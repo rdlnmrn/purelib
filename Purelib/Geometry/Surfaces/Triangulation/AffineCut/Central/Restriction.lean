@@ -22,7 +22,6 @@ open Purelib.Geometry
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 open Purelib.Topology.Surface.Triangulation (Corner)
 
-set_option genInjectivity false in
 /-- The exact signed restriction of a spatial plane in the source triangle's normalized chart.
 
 The normalized coordinates are the original source weights at corners

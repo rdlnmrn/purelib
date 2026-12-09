@@ -25,7 +25,6 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Ascending.Rational
 open Purelib.Polynomial.Dense.Rational.Bounds
 
-set_option genInjectivity false in
 /-- A uniform slope and first-order remainder bound for the exact original rational function.
 
 The same reduced denominator floor certifies both bounds. Both compare the

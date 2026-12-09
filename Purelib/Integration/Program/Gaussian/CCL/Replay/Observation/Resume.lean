@@ -116,7 +116,6 @@ public theorem IntegrationReplay.resume_execution (program : CachedProgram) (req
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- The exact resumed observation and new transcript indexed by the original saved record and extra bit count.
 
 The original successful continuation and trace equations bind both fields

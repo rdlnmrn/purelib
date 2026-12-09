@@ -8,6 +8,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Gaussian.Name.Coherent
+public import Purelib.Approximation.Gaussian.Name.UnitDisk
 public import Purelib.Approximation.Gaussian.Name.Coherent.Difference
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Process.Basic
@@ -52,7 +53,6 @@ namespace Purelib.Approximation.Gaussian.Name.Coherent
 
 /-! ## Finite local selection of the preimage of an exponential -/
 
-set_option genInjectivity false in
 /-- A displayed rational disk used only as a finite local cell. -/
 structure Cell where
   /-- The Gaussian rational center of the displayed cell. -/ center : Data.Gaussian.Basic.Canonical
@@ -145,6 +145,14 @@ theorem difference_normSq_le {cell : Cell} {left right : CoherentNamed}
         exact leftMember.possible_near leftPossible
       · decide
     _ = 4 * cell.radiusSq := by ring1
+
+/-- Two names in a common cell of squared radius at most one quarter have unit-disk difference. -/
+theorem difference_unitDisk {cell : Cell} {left right : CoherentNamed} (leftMember : CellMember cell left)
+    (rightMember : CellMember cell right) (radius : cell.radiusSq ≤ 1 / 4) :
+    Gaussian.Name.UnitDisk (Difference.difference left right).name where
+  possible_unit possible := (leftMember.difference_normSq_le rightMember possible).trans
+    ((Arithmetic.mul_le_mul_of_nonneg_left_direct radius (by decide : (0 : Fraction.Rational) ≤ 4)).trans_eq
+      (by decide +kernel))
 
 end CellMember
 

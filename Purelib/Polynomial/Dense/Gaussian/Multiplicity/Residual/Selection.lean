@@ -107,7 +107,6 @@ theorem all_lower_of_findSmallIndex_eq_none
                   point delta entries
                   recursive entry tailMember
 
-set_option genInjectivity false in
 /-- Proof-bearing selected squarefree factor. -/
 structure SmallFactor
     {p : CanonicalCoefficients.CoefficientPolynomial} (decomposition :

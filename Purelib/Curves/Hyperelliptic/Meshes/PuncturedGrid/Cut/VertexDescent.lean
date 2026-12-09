@@ -103,7 +103,6 @@ The finite lookup returns its membership and exact label equality; no choice or 
           ((Membership.mem_cons.mp member).resolve_left (Ne.symm same))
         ⟨tail.val, List.mem_cons_of_mem _ tail.property.1, tail.property.2⟩
 
-set_option genInjectivity false in
 /-- A cached vertex reading on the actual lifted surface that agrees with the retained cut-boundary reading.
 
 The complete finite value vector uses the original lifted vertex owner. Its

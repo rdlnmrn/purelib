@@ -18,7 +18,6 @@ open Purelib.Polynomial.Dense
 
 variable {K : Type*} [ExplicitField K] [DecidableEq K] {n : Nat}
 
-set_option genInjectivity false in
 /-- The same original polynomial matrix and proposed data with complete products and the actual monic target degree. -/
 structure Checked (matrix : Basic.Matrix K n) (data : ScaledInverseData K n) where
   /-- Both original coefficient products were computed and checked on the same retained data. -/
@@ -28,7 +27,6 @@ structure Checked (matrix : Basic.Matrix K n) (data : ScaledInverseData K n) whe
 
 constructive_injectivity Checked
 
-set_option genInjectivity false in
 /-- A proved failed scalar or product condition on this same proposed pencil data.
 
 Each outcome retains the violated condition. Product failures preserve their

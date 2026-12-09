@@ -238,7 +238,6 @@ section
 -- Preserve retained query-tail types while generating heterogeneous equality helpers.
 attribute [local irreducible] FirstQueryTail SecondQueryTail PairedQueryTail.Index PairedQueryTail.Ceiling
 
-set_option genInjectivity false in
 /-- Both differential requests retain their source-error floors. Only the
 shared face-refinement index is advanced by this constructor. -/
 structure PairedQueryTail (entry : SourceEntry plan

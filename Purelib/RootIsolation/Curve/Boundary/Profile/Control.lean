@@ -333,7 +333,6 @@ theorem controlledProfileRequest_not_spanning
       (controlledProfileRequestWidth_le_family entry boxes pairwise target)
       left right different
 
-set_option genInjectivity false in
 /-- An explicit owner meeting at the single sign-, separation-, and
 residual-controlled request. -/
 structure ControlledProfileRequestMeeting
@@ -431,7 +430,6 @@ theorem derivative_ne_zero
 
 end ControlledProfileRequestMeeting
 
-set_option genInjectivity false in
 /-- Total finite owner/outside result for one non-pole sample at the
 residual-controlled request. -/
 inductive ControlledProfileSampleClassification
@@ -483,7 +481,6 @@ Return its retained meeting witness when found, or proofs that the actual sample
         (Box.Family.Search.findContainingBoxIndex_none
           boxes point found)
 
-set_option genInjectivity false in
 /-- Fully computed sample/classification pair at the controlled request. -/
 structure RequestedControlledProfileSample
     (entry : SourcePersistentProfileResidualBoundaryProfileEventEntryAlias

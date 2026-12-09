@@ -60,7 +60,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence.Zero (ZeroIdentity)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
-set_option genInjectivity false in
 /-- Reusable denominator acquisition data indexed by the original coherent channel.
 
 It retains the exact refinement state, optional finite provenance, cached exact decision and any state-indexed candidate
@@ -93,7 +92,6 @@ inductive Route where
     Make one finite numerical smallness-or-apartness inspection. -/ | numerical
   deriving DecidableEq
 
-set_option genInjectivity false in
 /-- The history records actual candidate persistence, not a falsely claimed canonical refinement step. Optional
 provenance is kept unchanged. -/
 structure Step {channel : Coherent.CoherentNamed}

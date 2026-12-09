@@ -28,7 +28,6 @@ track readbacks without selecting new owners.
 
 namespace Purelib.RootIsolation.FTA.Squarefree
 
-set_option genInjectivity false in
 /-- A complete numerical isolation retaining exact degree count, ownership and maximality.
 
 The original isolation supplies the support and ordered owners. The owner
@@ -61,7 +60,6 @@ public structure BoxResult (p : Polynomial.Dense.Gaussian.Basic.CanonicalCoeffic
 
 constructive_injectivity BoxResult
 
-set_option genInjectivity false in
 /-- A coupled adapter retaining the exact original numerical isolation result.
 
 The stored box result carries its degree-sized family, owner-selection

@@ -1,14 +1,11 @@
 module
 import Purelib.Data.Fin
 import Purelib.Data.Nat.Order
-import Purelib.Approximation.Gaussian.Name.Coherent.Division.Sample
-import Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence
-import Purelib.Approximation.Gaussian.Name.Apart.Sampling
-import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Geometric
+import Purelib.Approximation.Gaussian.Geometric.Tail
 public import Purelib.Approximation.Gaussian.Geometric.Quotient
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
@@ -16,8 +13,6 @@ import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Process.Coherence.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Gaussian.Sequence.Equivalence
-import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Approximation.Matrix
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
@@ -27,7 +22,6 @@ import Purelib.Curves.Hyperelliptic.Periods.Matrix.Positivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
@@ -36,26 +30,18 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.LinearAlgebra.Matrix.Multiplication
 
-import Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
-import Purelib.Approximation.Matrix.PivotedScaledInverse
 import Purelib.Riemann.Periods.PeriodMatrix
 public import Purelib.Riemann.Periods.PeriodMatrix.ScalarReciprocal
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Nat.Cast.Defs
 import Mathlib.Order.Defs.PartialOrder
-import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
-import Purelib.Approximation.Gaussian.Name.Apart
 import Purelib.Approximation.Gaussian.Name.Basic
-import Purelib.Approximation.Gaussian.Process.Apart
-import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Approximation.Gaussian.Process.Coherence.Basic
-import Purelib.Approximation.Gaussian.Sequence.Name
 import Purelib.Approximation.Gaussian.Table.Basic
-import Purelib.Approximation.Gaussian.Table.Request
+import Purelib.Approximation.Gaussian.Table.Reading
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
@@ -89,7 +75,6 @@ open Purelib.Approximation.Gaussian.Geometric
 open Purelib.Approximation.Gaussian.Name
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
-open Purelib.Approximation.Gaussian.Name.Coherent.Division
 open Purelib.Approximation.Gaussian.Sequence
 open Purelib.Approximation.Gaussian.Sequence.Name
 open Purelib.Approximation.Rational
@@ -128,7 +113,7 @@ abbrev GeometricApproximation :=
 
 open Purelib.Approximation.Gaussian.Geometric.Quotient
   (SampleLower quotientApproximation quotientApproximation_sample
-    quotientApproximation_respects geometricOfExact_sample preparedOne_equivalent_rawOne)
+    geometricOfExact_sample)
 open Purelib.Data.Gaussian.Basic.Canonical
 
 /-! ## Synchronized normalization sources -/
@@ -182,47 +167,11 @@ theorem synchronizedEntry_core {genus : Nat}
         =
       Certificate.synchronizedNormalizedMatrix data index
         row column := by
-  let aSource := geometricMatrixOfNamed data.aMatrix
-  let bSource := geometricMatrixOfNamed data.bMatrix
-  let computed := canonicalScaledInverse data.aMatrix
-  let sampledA := sampledMatrix data.aMatrix index
-  let inverse :=
-    PivotedScaledInverse.completeScaledInverse sampledA
-  have inverseSamples :=
-    Purelib.Approximation.Matrix.PivotedScaledInverse.completeApproximation_sample aSource index
-  have aSourceSample :
-      Matrix.sampleMatrix aSource index =
-        sampledA := by
-    exact sample_geometricMatrixOfNamed data.aMatrix index
-  rw [aSourceSample] at inverseSamples
-  have computedScalarSample : computed.scalar.sample index = inverse.scalar := by
-    simpa only [computed, canonicalScaledInverse, aSource] using inverseSamples.1
-  have computedInverseSample :
-      Matrix.sampleMatrix computed.inverse
-          index = inverse.inverse := by
-    simpa only [computed, canonicalScaledInverse, aSource] using inverseSamples.2
-  have bSourceSample :
-      Matrix.sampleMatrix bSource index =
-        sampledMatrix data.bMatrix index := by
-    exact sample_geometricMatrixOfNamed data.bMatrix index
-  rw [show (normalizationNumerator data row
-    column).sample index =
-      Multiplication.mul inverse.inverse
-        (sampledMatrix data.bMatrix index) row column by
-    unfold normalizationNumerator
-    rw [geometricProductEntry_sample]
-    change Multiplication.mul
-        (Matrix.sampleMatrix computed.inverse
-          index)
-        (Matrix.sampleMatrix bSource index)
-          row column = _
-    rw [bSourceSample, computedInverseSample]]
-  rw [show (normalizationDenominator data).sample
-    index = inverse.scalar by
-    exact computedScalarSample]
-  unfold Certificate.synchronizedNormalizedMatrix
+  have factors := canonicalScaledInverse_sample data.aMatrix index
+  unfold normalizationNumerator normalizationDenominator Certificate.synchronizedNormalizedMatrix
     Certificate.synchronizedScaledInverse
-  rw [Energy.divideGaussianMatrix_apply]
+  rw [geometricProductEntry_sample, sample_geometricMatrixOfNamed, factors.1, factors.2,
+    Energy.divideGaussianMatrix_apply]
 
 /-- The geometric normalization source displays literally the raw matrix entry used by the finite energy transport
 argument at every index. -/
@@ -247,51 +196,6 @@ theorem synchronizedEntryApproximation_sample {genus : Nat}
 
 /-! ## Dropped sources for a certified tail anchor -/
 
-/-- One anchor value and the approximation's later-movement bound control the squared norm of every retained sample. -/
-private theorem drop_sample_normSq_lower (source :
-  GeometricApproximation)
-    (anchor index : Nat) :
-    Basic.normSq (source.sample anchor) / 2 -
-        quarterRadius source.errorScale anchor <=
-      Basic.normSq
-        ((source.drop anchor).sample index) := by
-  rw [GeometricApproximation.drop_sample]
-  have order : anchor <= anchor + index := Nat.le_add_right anchor index
-  have movementForward := source.later_close order
-  have reverseDifference :
-      source.sample anchor - source.sample (anchor + index) =
-        -(source.sample (anchor + index) - source.sample anchor) := by
-    apply Data.Gaussian.Basic.ext <;>
-      simp only [Data.Gaussian.Basic.sub_re,
-        Data.Gaussian.Basic.sub_im,
-        Data.Gaussian.Basic.neg_re,
-        Data.Gaussian.Basic.neg_im] <;> ring1
-  have movement :
-      Basic.normSq
-          (source.sample anchor - source.sample (anchor + index)) <=
-        quarterRadius source.errorScale anchor := by
-    rw [reverseDifference, Basic.normSq_neg]
-    exact movementForward
-  have triangle :=
-    Bounds.half_normSq_sub_le_normSq_sub
-      (source.sample anchor) (source.sample (anchor + index))
-  apply (Arithmetic.sub_le_iff_le_add_direct).2
-  calc
-    Basic.normSq (source.sample anchor) / 2 <=
-        Basic.normSq
-            (source.sample anchor - source.sample (anchor + index)) +
-          Basic.normSq
-            (source.sample (anchor + index)) :=
-      (Arithmetic.sub_le_iff_le_add_direct).1 triangle
-    _ <= quarterRadius source.errorScale anchor +
-        Basic.normSq
-          (source.sample (anchor + index)) :=
-      Arithmetic.add_le_add_right_direct movement _
-    _ = Basic.normSq
-          (source.sample (anchor + index)) +
-        quarterRadius source.errorScale anchor :=
-      Fraction.Field.add_comm _ _
-
 /-- The certified tail anchor is a uniform sample lower bound for the dropped canonical denominator stream. -/
 @[expose] def tailDenominatorLower {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
@@ -304,9 +208,8 @@ private theorem drop_sample_normSq_lower (source :
   positive := certificate.lowerSq_positive
   sample_lower := by
     intro index
-    exact drop_sample_normSq_lower
-      (normalizationDenominator data)
-      certificate.anchor index
+    rw [GeometricApproximation.drop_sample]
+    exact (normalizationDenominator data).normSq_lower_of_anchor (Nat.le_add_right certificate.anchor index)
 
 /-- One dropped equal-index normalized entry.
 
@@ -382,89 +285,6 @@ inverse presentation, since the adjugate is presentation-independent. -/
       certificate.anchor)
     (tailDenominatorLower certificate)
 
-/-- Prepared scalar samples are operationally the anchor-dropped raw scalar samples. -/
-@[expose] def preparedScalar_equivalent_droppedRaw {genus : Nat}
-    {curve : Basic.HyperellipticCurve genus}
-    {data : PeriodData curve}
-    (certificate : ScalarTailSeparationCertificate data.aMatrix) :
-    Equivalent
-      (preparedScalarSource
-        certificate.toScaledInverseCertificate).toApproximation
-      ((normalizationDenominator data).drop
-        certificate.anchor).toApproximation := by
-  let inverse := certificate.toScaledInverseCertificate
-  let raw := (normalizationDenominator data).drop
-    certificate.anchor
-  let prepared := preparedScalarSource inverse
-  have preparedToSampler : Equivalent
-    prepared.toApproximation
-      (Sampling.approximation inverse.scalar.name) :=
-    Equivalence.approximationEquivalentOfSamplesEq _ _ (by intro index; rfl)
-  have preparedToWrappedRaw : Equivalent
-      (Sampling.approximation inverse.scalar.name)
-      (Sampling.approximation (geometricNamed raw).name) := by
-    change NamedEquivalent inverse.scalar.name
-      (geometricNamed raw).name
-    exact NamedEquivalent.trans
-      (NamedEquivalent.symm inverse.canonicalScalarEquivalent)
-      (by
-        simpa only [inverse, raw,
-          normalizationDenominator,
-          ScalarTailSeparationCertificate.scalarSource] using
-          certificate.sourceEquivalent)
-  have wrappedRawToRaw : Equivalent
-      (Sampling.approximation (geometricNamed raw).name)
-      raw.toApproximation := by
-    simpa only [geometricNamed,
-      ofApproximation] using
-      Equivalent.toNamed_sampling raw.toApproximation
-  change Equivalent prepared.toApproximation
-    raw.toApproximation
-  exact Equivalent.trans preparedToSampler
-    (Equivalent.trans preparedToWrappedRaw
-      wrappedRawToRaw)
-
-/-! ## Operational equivalence with persistent normalization -/
-
-/-- Canonical sampler of the prepared denominator used by stateful division. -/
-@[expose] def preparedDenominatorSource {genus : Nat}
-    {curve : Basic.HyperellipticCurve genus}
-    {data : PeriodData curve}
-    (inverseLower : ScalarCandidateLowerCertificate data.aMatrix) :
-    GeometricApproximation :=
-  GeometricApproximation.ofNamed
-    inverseLower.toScaledInverseCertificate.scalar.name
-
-/-- Whole-ball apartness of the prepared scalar supplies the weaker sample lower bound needed by its equal-index
-quotient. -/
-@[expose] def preparedDenominatorLower {genus : Nat}
-    {curve : Basic.HyperellipticCurve genus}
-    {data : PeriodData curve}
-    (inverseLower : ScalarCandidateLowerCertificate data.aMatrix) :
-    SampleLower
-      (preparedDenominatorSource inverseLower)
-      where
-  lowerSq := inverseLower.toScaledInverseCertificate.scalarApart.certificate.lowerSq
-  positive :=
-    inverseLower.toScaledInverseCertificate.scalarApart.certificate.positive
-  sample_lower := by
-    intro index
-    exact Apart.Sampling.sampled_lower
-      inverseLower.toScaledInverseCertificate.scalar
-      inverseLower.toScaledInverseCertificate.scalarApart index
-
-/-- Equal-index reciprocal using the canonical sampler of the prepared stateful denominator. -/
-@[expose] def preparedReciprocalApproximation {genus : Nat}
-    {curve : Basic.HyperellipticCurve genus}
-    {data : PeriodData curve}
-    (inverseLower : ScalarCandidateLowerCertificate data.aMatrix) :
-    GeometricApproximation :=
-  quotientApproximation
-    (GeometricApproximation.ofNamed
-      (Coherence.exact 1).name)
-    (preparedDenominatorSource inverseLower)
-    (preparedDenominatorLower inverseLower)
-
 /-- Equal-index reciprocal using the unprepared raw scalar stream. -/
 @[expose] def rawReciprocalApproximation {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
@@ -476,68 +296,6 @@ quotient. -/
     (normalizationDenominator data)
     (normalizationDenominatorLower inverseLower)
 
-/-- Prepared scalar samples are operationally the raw fraction-free scalar samples from which apartification was
-constructed. -/
-@[expose] def preparedDenominator_equivalent_raw {genus : Nat}
-    {curve : Basic.HyperellipticCurve genus}
-    {data : PeriodData curve}
-    (inverseLower : ScalarCandidateLowerCertificate data.aMatrix) :
-    Equivalent
-      (preparedDenominatorSource
-      inverseLower).toApproximation
-      (normalizationDenominator
-        data).toApproximation := by
-  let inverse := inverseLower.toScaledInverseCertificate
-  let raw := normalizationDenominator data
-  let prepared := preparedDenominatorSource
-    inverseLower
-  have preparedToSampler : Equivalent
-    prepared.toApproximation
-      (Sampling.approximation inverse.scalar.name) :=
-    Equivalence.approximationEquivalentOfSamplesEq _ _
-      (by intro index; rfl)
-  have preparedToWrappedRaw : Equivalent
-      (Sampling.approximation inverse.scalar.name)
-      (Sampling.approximation
-        (geometricNamed raw).name) := by
-    change NamedEquivalent inverse.scalar.name
-      (geometricNamed raw).name
-    simpa only [inverse, raw,
-      normalizationDenominator,
-      canonicalInverseScalar] using
-      NamedEquivalent.symm
-        inverse.canonicalScalarEquivalent
-  have wrappedRawToRaw : Equivalent
-      (Sampling.approximation (geometricNamed raw).name)
-      raw.toApproximation := by
-    simpa only [geometricNamed,
-      ofApproximation] using
-      Equivalent.toNamed_sampling
-        raw.toApproximation
-  change Equivalent prepared.toApproximation
-    raw.toApproximation
-  exact Equivalent.trans preparedToSampler
-    (Equivalent.trans preparedToWrappedRaw
-      wrappedRawToRaw)
-
-/-- Replacing the apartified denominator sampler by its raw synchronized source preserves the reciprocal's finite
-operational value. -/
-@[expose] def preparedReciprocal_equivalent_raw {genus : Nat}
-    {curve : Basic.HyperellipticCurve genus}
-    {data : PeriodData curve}
-    (inverseLower : ScalarCandidateLowerCertificate data.aMatrix) :
-    Equivalent
-      (preparedReciprocalApproximation
-      inverseLower).toApproximation
-      (rawReciprocalApproximation
-        inverseLower).toApproximation := by
-  exact quotientApproximation_respects _ _ _ _
-    (preparedDenominatorLower inverseLower)
-    (normalizationDenominatorLower inverseLower)
-    preparedOne_equivalent_rawOne
-    (preparedDenominator_equivalent_raw
-      inverseLower)
-
 /-- The stateful reciprocal used by persistent normalization is operationally the equal-index reciprocal of the raw
 fraction-free scalar stream. -/
 @[expose] def inverseScalar_equivalent_rawReciprocal {genus : Nat}
@@ -548,65 +306,9 @@ fraction-free scalar stream. -/
       (inverseScalar inverseLower.toScaledInverseCertificate).name
       (geometricNamed
         (rawReciprocalApproximation
-        inverseLower)).name := by
-  let inverse := inverseLower.toScaledInverseCertificate
-  let one := Coherence.exact 1
-  let sampled :=
-    Sample.sampledQuotientApproximation one
-      inverse.scalar inverse.scalarApart
-  let prepared := preparedReciprocalApproximation
-    inverseLower
-  let raw := rawReciprocalApproximation
-    inverseLower
-  have actualToSampled : NamedEquivalent
-      (div one inverse.scalar
-        inverse.scalarApart).name sampled.toNamed := by
-    exact Equivalence.coherentDiv_toSampled
-      one inverse.scalar inverse.scalarApart
-  have sampledToPreparedApprox : Equivalent sampled
-    prepared.toApproximation :=
-    Equivalence.approximationEquivalentOfSamplesEq _ _
-      (by intro index; rfl)
-  have sampledToPrepared : NamedEquivalent
-    sampled.toNamed
-      (geometricNamed prepared).name := by
-    simpa only [geometricNamed,
-      ofApproximation] using
-      Equivalence.approximationEquivalent_toNamed
-        sampledToPreparedApprox
-  have preparedToRaw : NamedEquivalent
-    (geometricNamed prepared).name
-      (geometricNamed raw).name := by
-    simpa only [geometricNamed,
-      ofApproximation] using
-      Equivalence.approximationEquivalent_toNamed
-        (preparedReciprocal_equivalent_raw
-          inverseLower)
-  change NamedEquivalent
-    (div one inverse.scalar
-      inverse.scalarApart).name (geometricNamed raw).name
-  exact NamedEquivalent.trans actualToSampled
-    (NamedEquivalent.trans sampledToPrepared
-      preparedToRaw)
-
-/-- Replacing the apartified denominator sampler by its anchor-dropped raw source preserves the reciprocal's finite
-operational value. -/
-@[expose] def preparedScalarReciprocal_equivalent_droppedRaw {genus : Nat}
-    {curve : Basic.HyperellipticCurve genus}
-    {data : PeriodData curve}
-    (certificate : ScalarTailSeparationCertificate data.aMatrix) :
-    Equivalent
-      (preparedScalarReciprocal
-        certificate.toScaledInverseCertificate).toApproximation
-      (droppedRawReciprocal
-        certificate).toApproximation :=
-  quotientApproximation_respects _ _ _ _
-    (preparedScalarLower
-      certificate.toScaledInverseCertificate)
-    (tailDenominatorLower certificate)
-    preparedOne_equivalent_rawOne
-    (preparedScalar_equivalent_droppedRaw
-      certificate)
+        inverseLower)).name :=
+  inverseScalar_equivalent_reciprocal inverseLower.toScaledInverseCertificate (normalizationDenominator data)
+    (normalizationDenominatorLower inverseLower) inverseLower.toScaledInverseCertificate.canonicalScalarEquivalent
 
 /-- The stateful reciprocal of a certified tail is operationally the equal-index reciprocal of the anchor-dropped raw
 scalar stream. -/
@@ -618,44 +320,11 @@ scalar stream. -/
       (inverseScalar certificate.toScaledInverseCertificate).name
       (geometricNamed
         (droppedRawReciprocal certificate)).name :=
-        by
-  let inverse := certificate.toScaledInverseCertificate
-  let one := Coherence.exact 1
-  let sampled :=
-    Sample.sampledQuotientApproximation one
-      inverse.scalar inverse.scalarApart
-  let prepared := preparedScalarReciprocal inverse
-  let raw := droppedRawReciprocal certificate
-  have actualToSampled : NamedEquivalent
-      (div one inverse.scalar
-        inverse.scalarApart).name sampled.toNamed :=
-    Equivalence.coherentDiv_toSampled
-      one inverse.scalar inverse.scalarApart
-  have sampledToPreparedApprox : Equivalent sampled
-    prepared.toApproximation :=
-    Equivalence.approximationEquivalentOfSamplesEq _ _ (by intro index; rfl)
-  have sampledToPrepared : NamedEquivalent
-    sampled.toNamed
-      (geometricNamed prepared).name := by
-    simpa only [geometricNamed,
-      ofApproximation] using
-      Equivalence.approximationEquivalent_toNamed
-        sampledToPreparedApprox
-  have preparedToRaw : NamedEquivalent
-    (geometricNamed prepared).name
-      (geometricNamed raw).name := by
-    simpa only [geometricNamed,
-      ofApproximation] using
-      Equivalence.approximationEquivalent_toNamed
-
-          (preparedScalarReciprocal_equivalent_droppedRaw
-          certificate)
-  change NamedEquivalent
-    (div one inverse.scalar
-      inverse.scalarApart).name (geometricNamed raw).name
-  exact NamedEquivalent.trans actualToSampled
-    (NamedEquivalent.trans sampledToPrepared
-      preparedToRaw)
+  let source := normalizationDenominator data
+  inverseScalar_equivalent_reciprocal certificate.toScaledInverseCertificate (source.drop certificate.anchor)
+    (tailDenominatorLower certificate)
+    ((geometricNamed_drop_equivalent source certificate.anchor).symm.trans
+      certificate.toScaledInverseCertificate.canonicalScalarEquivalent)
 
 /-- A tail-normalized period entry is operationally equivalent to the dropped geometric approximation whose samples are
 the raw synchronized matrix at the shifted retained index. -/
@@ -671,71 +340,12 @@ the raw synchronized matrix at the shifted retained index. -/
         (droppedSynchronizedEntryApproximation data
           certificate
           row column)).name := by
-  let inverse := certificate.toScaledInverseCertificate
-  let numerator := matrixMul inverse.adjugate data.bMatrix row column
-  let reciprocal := inverseScalar inverse
-  let numeratorSource :=
-    (normalizationNumerator data row column).drop
-      certificate.anchor
-  let reciprocalSource := droppedRawReciprocal
-    certificate
-  let productSource :=
-    GeometricApproximation.mul
-      numeratorSource reciprocalSource
-  let synchronizedSource :=
-    droppedSynchronizedEntryApproximation data
-      certificate row column
-  have numeratorEquivalent : NamedEquivalent
-    numerator.name
-      (geometricNamed numeratorSource).name := by
-    simpa only [numerator, numeratorSource, inverse] using
-      NamedEquivalent.trans
-        (normalizationNumerator_equivalent_scaled
-          inverse row column)
-        (geometricNamed_drop_equivalent
-          (normalizationNumerator data row column)
-            certificate.anchor)
-  have reciprocalEquivalent : NamedEquivalent
-    reciprocal.name
-      (geometricNamed reciprocalSource).name := by
-    simpa only [reciprocal, reciprocalSource, inverse] using
-
-        tailInverseScalar_equivalent_droppedRawReciprocal
-        certificate
-  have productEquivalent : NamedEquivalent
-      (mul numerator reciprocal).name
-      (geometricNamed productSource).name :=
-    coherentMul_equivalent_geometricMul numerator reciprocal
-      numeratorSource reciprocalSource numeratorEquivalent reciprocalEquivalent
-  have productSamples : forall index, productSource.sample index =
-      synchronizedSource.sample index := by
-    intro index
-    change
-      (normalizationNumerator data row
-        column).sample
-          (certificate.anchor + index) *
-          ((1 : Gaussian) /
-            (normalizationDenominator data).sample
-              (certificate.anchor + index)) =
-        (normalizationNumerator data row
-          column).sample
-            (certificate.anchor + index) /
-          (normalizationDenominator data).sample
-            (certificate.anchor + index)
-    rw [ExplicitField.div_eq_mul_inv,
-      ExplicitField.div_eq_mul_inv]
-    ring1
-  have productToSynchronized : NamedEquivalent
-      (geometricNamed productSource).name
-      (geometricNamed synchronizedSource).name :=
-    geometricNamed_equivalent_of_samples productSource synchronizedSource
-      productSamples
-  have result := NamedEquivalent.trans
-    productEquivalent productToSynchronized
-  simpa only [reciprocalSource, numeratorSource, synchronizedSource,
-    NormalizedPeriodData.ofScaledInverse,
-    NormalizedPeriodData.omega, normalize_apply, numerator, reciprocal,
-    inverse] using result
+  rw [NormalizedPeriodData.omega, normalize_apply]
+  exact compareTailScalarQuotient _ _ (normalizationNumerator data row column) certificate.anchor
+    ((normalizationDenominator data).drop certificate.anchor) (droppedRawReciprocal certificate)
+    (tailDenominatorLower certificate)
+    (normalizationNumerator_equivalent_scaled certificate.toScaledInverseCertificate row column)
+    (tailInverseScalar_equivalent_droppedRawReciprocal certificate) (fun _ => rfl)
 
 /-- Persistent fraction-free matrix multiplication realizes the same equal-index `adj(A)B` numerator used by
 synchronized normalization. -/
@@ -749,25 +359,8 @@ synchronized normalization. -/
         data.bMatrix row column).name
       (geometricNamed
         (normalizationNumerator data row
-        column)).name := by
-  let inverse := inverseLower.toScaledInverseCertificate
-  let computed := canonicalScaledInverse data.aMatrix
-  let bSource := geometricMatrixOfNamed data.bMatrix
-  have equivalent := matrixMul_equivalent_geometricProduct
-    inverse.adjugate data.bMatrix computed.inverse bSource
-    (fun leftRow leftColumn => by
-      simpa only [inverse, adjugate,
-        canonicalAdjugate_apply, computed] using
-        NamedEquivalent.refl
-          (geometricNamed (computed.inverse leftRow leftColumn)).name)
-    (fun rightRow rightColumn => by
-      simpa only [bSource, geometricMatrixOfNamed_apply] using
-        named_equivalent_geometricOfNamed
-          (data.bMatrix rightRow rightColumn))
-    row column
-  simpa only [inverse, computed, bSource,
-    normalizationNumerator] using
-    equivalent
+        column)).name :=
+  normalizationNumerator_equivalent_scaled inverseLower.toScaledInverseCertificate row column
 
 /-- Every persistent normalized period entry is operationally equivalent to the geometric approximation whose index-`n`
 sample is literally the raw synchronized normalized matrix at index `n`. -/
@@ -782,58 +375,11 @@ sample is literally the raw synchronized normalized matrix at index `n`. -/
       (geometricNamed
         (synchronizedEntryApproximation data
           inverseLower row column)).name := by
-  let inverse := inverseLower.toScaledInverseCertificate
-  let numerator := matrixMul inverse.adjugate data.bMatrix row column
-  let reciprocal := inverseScalar inverse
-  let numeratorSource := normalizationNumerator
-    data row column
-  let reciprocalSource :=
-    rawReciprocalApproximation inverseLower
-  let productSource :=
-    GeometricApproximation.mul
-      numeratorSource reciprocalSource
-  let synchronizedSource :=
-    synchronizedEntryApproximation data
-      inverseLower row column
-  have productEquivalent : NamedEquivalent
-      (mul numerator reciprocal).name
-      (geometricNamed productSource).name := by
-    exact coherentMul_equivalent_geometricMul numerator reciprocal
-      numeratorSource reciprocalSource
-      (by
-        simpa only [numerator, inverse] using
-          normalizationNumerator_equivalent
-            inverseLower row column)
-      (by
-        simpa only [reciprocal, reciprocalSource, inverse] using
-          inverseScalar_equivalent_rawReciprocal
-            inverseLower)
-  have productSamples : forall index, productSource.sample index =
-      synchronizedSource.sample index := by
-    intro index
-    change
-      (normalizationNumerator data row
-        column).sample index *
-          ((1 : Gaussian) /
-            (normalizationDenominator data).sample
-              index) =
-        (normalizationNumerator data row
-          column).sample index /
-          (normalizationDenominator data).sample
-            index
-    rw [ExplicitField.div_eq_mul_inv,
-      ExplicitField.div_eq_mul_inv]
-    ring1
-  have productToSynchronized : NamedEquivalent
-      (geometricNamed productSource).name
-      (geometricNamed synchronizedSource).name :=
-    geometricNamed_equivalent_of_samples productSource synchronizedSource
-      productSamples
-  have result := NamedEquivalent.trans
-    productEquivalent productToSynchronized
-  simpa only [Certificate.normalizedData,
-    NormalizedPeriodData.omega, normalize_apply, numerator, reciprocal,
-    inverse, synchronizedSource] using result
+  rw [NormalizedPeriodData.omega, normalize_apply]
+  exact compareScalarQuotient _ _ (normalizationNumerator data row column) (normalizationDenominator data)
+    (rawReciprocalApproximation inverseLower) (normalizationDenominatorLower inverseLower)
+    (normalizationNumerator_equivalent inverseLower row column)
+    (inverseScalar_equivalent_rawReciprocal inverseLower) (fun _ => rfl)
 
 /-- Approximation-level form, exposing the raw synchronized sample index on the right rather than resampling its
 productive wrapper. -/
@@ -1169,140 +715,15 @@ theorem centerMatrix_close_synchronized {genus : Nat}
               comparisonPositive) row column) <
       comparisonRadius ^ 2 := by
   let normalized := Certificate.normalizedData data inverseLower
-  let entry := normalized.omega row column
   let prepared := normalized.prepareOmegaEntry centerTarget centerPositive row column
-  let refined := prepared.name
-  let center := prepared.center
-  let witness := (refined.process.witness refined.state).val
-  let persistent :=
-    persistentSampleIndex data inverseLower
-      comparisonRadius comparisonPositive
-  let persistentValue :=
-    (Sampling.approximation entry.name).sample persistent
-  let rawIndex :=
-    synchronizedSampleIndex data inverseLower
-      comparisonRadius
-      comparisonPositive
-  let rawValue :=
-    Certificate.synchronizedNormalizedMatrix data rawIndex
-      row column
-  have ballRadiusLt :
-      (refined.process.ball refined.state).radiusSq < centerTarget := by
-    change (prepared.name.process.ball prepared.name.state).radiusSq < centerTarget
-    rewrite [← prepared.ball_eq]
-    exact prepared.accurate
-  have centerAllowanceLt :
-      entry.coherent.allowance refined.state < centerTarget := by
-    have contract := normalized.omegaEntry_sharedRequest row column
-      centerTarget centerPositive 0
-    simpa only [entry, refined, prepared, NormalizedPeriodData.prepareOmegaEntry,
-      Table.Request.prepareEntry, NormalizedPeriodData.refinedOmegaEntry] using
-      contract.2.1
-  have persistentAllowanceLt :
-      entry.coherent.allowance
-          (Process.Sampling.stateAt entry.name.process entry.name.state
-            persistent) < comparisonTarget
-              comparisonRadius := by
-    simpa only [entry, persistent, normalized] using
-      persistentSampleAllowance_lt data
-        inverseLower comparisonRadius
-        comparisonPositive row column
-  have refinedPossible : entry.name.process.Possible refined.state witness := by
-    exact (refined.process.witness refined.state).property
-  have persistentPossible : entry.name.process.Possible
-      (Process.Sampling.stateAt entry.name.process entry.name.state
-        persistent) persistentValue := by
-    exact Process.Sampling.witnessAt_possible entry.name.process
-      entry.name.state persistent
-  have witnessInside := entry.name.process.possible_inside refinedPossible
-  have centerWitness : Basic.normSq (center - witness) <=
-      (refined.process.ball refined.state).radiusSq := by
-    have identity : center - witness = -(witness - center) := by
-      apply Data.Gaussian.Basic.ext <;>
-        simp only [Data.Gaussian.Basic.sub_re, Data.Gaussian.Basic.sub_im, Data.Gaussian.Basic.neg_re,
-          Data.Gaussian.Basic.neg_im] <;> ring1
-    rw [identity, Basic.normSq_neg]
-    exact witnessInside
-  have semanticClose : Basic.normSq (witness - persistentValue) <=
-      4 * (entry.coherent.allowance refined.state +
-        entry.coherent.allowance
-          (Process.Sampling.stateAt entry.name.process entry.name.state
-            persistent)) :=
-    entry.coherent.possible_close refinedPossible persistentPossible
-  have semanticSmall : Basic.normSq (witness - persistentValue) <
-      4 * (centerTarget + comparisonTarget
-        comparisonRadius) :=
-    semanticClose.trans_lt
-      (Arithmetic.mul_lt_mul_of_pos_left_direct (by decide)
-        (Arithmetic.add_lt_add_direct centerAllowanceLt
-          persistentAllowanceLt))
-  have operationalSmall : Basic.normSq (persistentValue - rawValue) <
-      comparisonTarget comparisonRadius := by
-    simpa only [persistentValue, rawValue, persistent, rawIndex, entry,
-      normalized] using
-      persistentSample_close_synchronized data
-        inverseLower comparisonRadius
-        comparisonPositive row column
-  have witnessRawSmall : Basic.normSq (witness - rawValue) <
-      2 * (4 * (centerTarget + comparisonTarget
-        comparisonRadius) +
-        comparisonTarget comparisonRadius) := by
-    calc
-      Basic.normSq (witness - rawValue) <=
-          2 * (Basic.normSq (witness - persistentValue) +
-            Basic.normSq (persistentValue - rawValue)) :=
-        Bounds.normSq_sub_le_via witness persistentValue rawValue
-      _ < 2 * (4 * (centerTarget + comparisonTarget
-        comparisonRadius) +
-          comparisonTarget comparisonRadius) :=
-        Arithmetic.mul_lt_mul_of_pos_left_direct (by decide)
-          (Arithmetic.add_lt_add_direct semanticSmall
-            operationalSmall)
-  have centerRawSmall : Basic.normSq (center - rawValue) <
-      18 * centerTarget + 20 * comparisonTarget
-        comparisonRadius := by
-    calc
-      Basic.normSq (center - rawValue) <=
-          2 * (Basic.normSq (center - witness) + Basic.normSq
-            (witness - rawValue)) :=
-        Bounds.normSq_sub_le_via center witness rawValue
-      _ < 2 * (centerTarget +
-          2 * (4 * (centerTarget + comparisonTarget
-            comparisonRadius) +
-            comparisonTarget comparisonRadius)) :=
-        Arithmetic.mul_lt_mul_of_pos_left_direct (by decide)
-          (Arithmetic.add_lt_add_direct
-            (centerWitness.trans_lt ballRadiusLt) witnessRawSmall)
-      _ = 18 * centerTarget +
-          20 * comparisonTarget comparisonRadius :=
-            by ring1
-  have belowThirtyEight :
-      18 * centerTarget + 20 * comparisonTarget
-        comparisonRadius <
-        38 * comparisonTarget comparisonRadius :=
-          by
-    have scaledCenter : 18 * centerTarget <
-        18 * comparisonTarget comparisonRadius :=
-      Arithmetic.mul_lt_mul_of_pos_left_direct (by decide)
-        centerSmall
-    calc
-      18 * centerTarget + 20 * comparisonTarget
-        comparisonRadius <
-          18 * comparisonTarget comparisonRadius +
-            20 * comparisonTarget comparisonRadius
-              :=
-        Arithmetic.add_lt_add_right_direct scaledCenter _
-      _ = 38 * comparisonTarget comparisonRadius :=
-        by
-        ring1
-  have finalSmall := centerRawSmall.trans
-    (belowThirtyEight.trans
-      (thirtyEight_comparisonTarget_lt_sq
-        comparisonPositive))
-  have centerReadback : center = normalized.omegaCenter centerTarget centerPositive row column :=
-    normalized.prepareOmegaEntry_center centerTarget centerPositive row column
-  rw [centerReadback] at finalSmall
-  simpa only [rawValue, rawIndex, normalized, Positivity.centerMatrix_apply] using finalSmall
+  let channel := normalized.omega row column
+  let stage := persistentSampleIndex data inverseLower comparisonRadius comparisonPositive
+  have estimate := prepared.center_close_of_possible (normalized.omegaEntry_mem_table row column) centerSmall.le
+    (Process.Sampling.witnessAt_possible channel.name.process channel.name.state stage)
+    (persistentSampleAllowance_lt data inverseLower comparisonRadius comparisonPositive row column).le
+    (persistentSample_close_synchronized data inverseLower comparisonRadius comparisonPositive row column).le
+  rw [Positivity.centerMatrix_apply, ← normalized.prepareOmegaEntry_center centerTarget centerPositive row column]
+  exact estimate.trans_lt (thirtyEight_comparisonTarget_lt_sq comparisonPositive)
 
 /-- Reindex the automatic comparison by a displayed equality, allowing dependent certificate packages to keep the
 computed natural index opaque. -/
@@ -1587,145 +1008,16 @@ theorem tailCenterMatrix_close_synchronized {genus : Nat}
                 certificate comparisonRadius
                 comparisonPositive) row column) <
       comparisonRadius ^ 2 := by
-  let normalized :=
-    NormalizedPeriodData.ofScaledInverse data
-      certificate.toScaledInverseCertificate
-  let entry := normalized.omega row column
+  let normalized := NormalizedPeriodData.ofScaledInverse data certificate.toScaledInverseCertificate
   let prepared := normalized.prepareOmegaEntry centerTarget centerPositive row column
-  let refined := prepared.name
-  let center := prepared.center
-  let witness := (refined.process.witness refined.state).val
-  let persistent :=
-    tailPersistentSampleIndex data certificate
-      comparisonRadius
-      comparisonPositive
-  let persistentValue :=
-    (Sampling.approximation entry.name).sample persistent
-  let rawIndex :=
-    certificate.anchor +
-      tailSynchronizedSampleIndex data certificate
-        comparisonRadius
-        comparisonPositive
-  let rawValue :=
-    Certificate.synchronizedNormalizedMatrix data rawIndex
-      row column
-  have ballRadiusLt :
-      (refined.process.ball refined.state).radiusSq < centerTarget := by
-    change (prepared.name.process.ball prepared.name.state).radiusSq < centerTarget
-    rewrite [← prepared.ball_eq]
-    exact prepared.accurate
-  have centerAllowanceLt :
-      entry.coherent.allowance refined.state < centerTarget := by
-    have contract := normalized.omegaEntry_sharedRequest row column
-      centerTarget centerPositive 0
-    simpa only [entry, refined, prepared, NormalizedPeriodData.prepareOmegaEntry,
-      Table.Request.prepareEntry, NormalizedPeriodData.refinedOmegaEntry] using
-      contract.2.1
-  have persistentAllowanceLt :
-      entry.coherent.allowance
-          (Process.Sampling.stateAt entry.name.process entry.name.state
-            persistent) < comparisonTarget
-              comparisonRadius := by
-    simpa only [entry, persistent, normalized] using
-      tailPersistentSampleAllowance_lt data
-        certificate comparisonRadius
-        comparisonPositive row column
-  have refinedPossible : entry.name.process.Possible refined.state witness :=
-    (refined.process.witness refined.state).property
-  have persistentPossible : entry.name.process.Possible
-      (Process.Sampling.stateAt entry.name.process entry.name.state
-        persistent) persistentValue :=
-    Process.Sampling.witnessAt_possible entry.name.process
-      entry.name.state persistent
-  have witnessInside := entry.name.process.possible_inside refinedPossible
-  have centerWitness : Basic.normSq (center - witness) <=
-      (refined.process.ball refined.state).radiusSq := by
-    have identity : center - witness = -(witness - center) := by
-      apply Data.Gaussian.Basic.ext <;>
-        simp only [Data.Gaussian.Basic.sub_re, Data.Gaussian.Basic.sub_im, Data.Gaussian.Basic.neg_re,
-          Data.Gaussian.Basic.neg_im] <;> ring1
-    rw [identity, Basic.normSq_neg]
-    exact witnessInside
-  have semanticClose : Basic.normSq (witness - persistentValue) <=
-      4 * (entry.coherent.allowance refined.state +
-        entry.coherent.allowance
-          (Process.Sampling.stateAt entry.name.process entry.name.state
-            persistent)) :=
-    entry.coherent.possible_close refinedPossible persistentPossible
-  have semanticSmall : Basic.normSq (witness - persistentValue) <
-      4 * (centerTarget + comparisonTarget
-        comparisonRadius) :=
-    semanticClose.trans_lt
-      (Arithmetic.mul_lt_mul_of_pos_left_direct (by decide)
-        (Arithmetic.add_lt_add_direct centerAllowanceLt
-          persistentAllowanceLt))
-  have operationalSmall : Basic.normSq (persistentValue - rawValue) <
-      comparisonTarget comparisonRadius := by
-    simpa only [persistentValue, rawValue, persistent, rawIndex, entry,
-      normalized] using
-      tailPersistentSample_close_synchronized data
-        certificate comparisonRadius
-        comparisonPositive row column
-  have witnessRawSmall : Basic.normSq (witness - rawValue) <
-      2 * (4 * (centerTarget + comparisonTarget
-        comparisonRadius) +
-        comparisonTarget comparisonRadius) := by
-    calc
-      Basic.normSq (witness - rawValue) <=
-          2 * (Basic.normSq (witness - persistentValue) +
-            Basic.normSq (persistentValue - rawValue)) :=
-        Bounds.normSq_sub_le_via witness persistentValue rawValue
-      _ < 2 * (4 * (centerTarget + comparisonTarget
-        comparisonRadius) +
-          comparisonTarget comparisonRadius) :=
-        Arithmetic.mul_lt_mul_of_pos_left_direct (by decide)
-          (Arithmetic.add_lt_add_direct semanticSmall
-            operationalSmall)
-  have centerRawSmall : Basic.normSq (center - rawValue) <
-      18 * centerTarget + 20 * comparisonTarget
-        comparisonRadius := by
-    calc
-      Basic.normSq (center - rawValue) <=
-          2 * (Basic.normSq (center - witness) + Basic.normSq
-            (witness - rawValue)) :=
-        Bounds.normSq_sub_le_via center witness rawValue
-      _ < 2 * (centerTarget +
-          2 * (4 * (centerTarget + comparisonTarget
-            comparisonRadius) +
-            comparisonTarget comparisonRadius)) :=
-        Arithmetic.mul_lt_mul_of_pos_left_direct (by decide)
-          (Arithmetic.add_lt_add_direct
-            (centerWitness.trans_lt ballRadiusLt) witnessRawSmall)
-      _ = 18 * centerTarget +
-          20 * comparisonTarget comparisonRadius :=
-            by ring1
-  have belowThirtyEight :
-      18 * centerTarget + 20 * comparisonTarget
-        comparisonRadius <
-        38 * comparisonTarget comparisonRadius :=
-          by
-    have scaledCenter : 18 * centerTarget <
-        18 * comparisonTarget comparisonRadius :=
-      Arithmetic.mul_lt_mul_of_pos_left_direct (by decide)
-        centerSmall
-    calc
-      18 * centerTarget + 20 * comparisonTarget
-        comparisonRadius <
-          18 * comparisonTarget comparisonRadius +
-            20 * comparisonTarget comparisonRadius
-              :=
-        Arithmetic.add_lt_add_right_direct scaledCenter _
-      _ = 38 * comparisonTarget comparisonRadius :=
-        by
-        ring1
-  have finalSmall := centerRawSmall.trans
-    (belowThirtyEight.trans
-      (thirtyEight_comparisonTarget_lt_sq
-        comparisonPositive))
-  have centerReadback : center = normalized.omegaCenter centerTarget centerPositive row column :=
-    normalized.prepareOmegaEntry_center centerTarget centerPositive row column
-  rw [centerReadback] at finalSmall
-  simpa only [rawValue, rawIndex, normalized, Positivity.centerMatrix_apply] using finalSmall
+  let channel := normalized.omega row column
+  let stage := tailPersistentSampleIndex data certificate comparisonRadius comparisonPositive
+  have estimate := prepared.center_close_of_possible (normalized.omegaEntry_mem_table row column) centerSmall.le
+    (Process.Sampling.witnessAt_possible channel.name.process channel.name.state stage)
+    (tailPersistentSampleAllowance_lt data certificate comparisonRadius comparisonPositive row column).le
+    (tailPersistentSample_close_synchronized data certificate comparisonRadius comparisonPositive row column).le
+  rw [Positivity.centerMatrix_apply, ← normalized.prepareOmegaEntry_center centerTarget centerPositive row column]
+  exact estimate.trans_lt (thirtyEight_comparisonTarget_lt_sq comparisonPositive)
 
 /-- Reindex the tail comparison by a displayed equality for a caller-supplied raw index. -/
 theorem tailCenterMatrix_close_synchronized_of_index_eq {genus : Nat}

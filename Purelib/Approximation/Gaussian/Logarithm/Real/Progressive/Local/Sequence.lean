@@ -41,7 +41,6 @@ completed positive real input or a completed logarithm.
 
 namespace Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Local.Sequence
 
-set_option genInjectivity false in
 /-- A rational sample sequence inside the real local-logarithm chart.
 
 Each displayed sample lies between one half and two, and later samples have squared movement within the earlier index's

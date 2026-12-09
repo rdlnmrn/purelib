@@ -462,7 +462,6 @@ attribute [local irreducible]
   Entry.next CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
-set_option genInjectivity false in
 /-- The four original paired-line banks on the SAME actual paid quarter realizations.
 
 This structure retains each shared original bank view. Each field retains
@@ -530,7 +529,6 @@ attribute [local irreducible]
   Entry.next CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
-set_option genInjectivity false in
 /-- The four original occurrence products on the same final grid and unchanged paid execution.
 
 Each component retains the corresponding input branch's actual head Walks;
@@ -925,7 +923,6 @@ attribute [local irreducible] Realization.DetourSpine components
   Entry.next CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
-set_option genInjectivity false in
 /-- The four actual signed quarter cofolds retain their literal preceding finishes and original seam comparisons.
 
 Each head uses the stored numeric bank on the one cached grid. The existing
@@ -1214,7 +1211,6 @@ attribute [local irreducible]
   Entry.next CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
-set_option genInjectivity false in
 /-- The whole original line/numeric/reference producer result retains its exact original dependent owners. -/
 structure DetourReference {degreeBound : Nat}
     (execution : Execution.Cache initial secondInput thirdInput fourthInput)

@@ -300,7 +300,6 @@ theorem fiberBound_lower (data : Data curve) {source point : Basic.Canonical}
 
 end Data
 
-set_option genInjectivity false in
 /-- Cache the two-axis route and full-rectangle clearance between the retained endpoints.
 
 The rectangle, endpoint witnesses and lower bound belong to the supplied

@@ -20,7 +20,6 @@ namespace Purelib.LinearAlgebra.Matrix.Pivot
 
 variable {K : Type*} [CommRing K] {rows columns : Nat}
 
-set_option genInjectivity false in
 /-- A selected original pivot retains its nonzero-entry parent and actual pivoted rectangle. -/
 structure Selection (matrix : Rectangular K (rows + 1) (columns + 1)) where
   /-- The original bounded nonzero-entry owner. -/

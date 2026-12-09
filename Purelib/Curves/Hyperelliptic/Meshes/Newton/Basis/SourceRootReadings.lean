@@ -132,7 +132,6 @@ variable {schedules initialSurface basis energyTarget coefficientTarget traceFlo
     box)
   (energyFloor : Nat)
 
-set_option genInjectivity false in
 /-- Retain the numerical source readings, radial fans and parameters at their computed stages. -/
 structure RootReadings where
   /-- The original source plans using the retained cap sample, basis polynomials and minimum depth. -/ plans :

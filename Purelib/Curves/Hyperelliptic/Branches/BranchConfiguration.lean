@@ -38,7 +38,6 @@ namespace Purelib.Curves.Hyperelliptic.Branches.BranchConfiguration
 open Purelib.Riemann.Curves.AlgebraicDifferentials
 open Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 
-set_option genInjectivity false in
 /-- One ramification site: an indexed finite polynomial root or the point at infinity used only by the odd-degree shape.
 
 Finite sites retain their original branch-family index. The infinity constructor is a separate semantic endpoint, used
@@ -175,7 +174,6 @@ theorem evenAt_injective {genus : Nat}
     evenAt_code] at codes
   exact codes
 
-set_option genInjectivity false in
 /-- The automatically isolated and exactly reindexed branch configuration.
 
 The retained finite branch family supplies every indexed ramification site. The ordered site map keeps its original
@@ -244,7 +242,6 @@ degree shape. -/
 
 /-! ## Standard finite pairing into branch cuts -/
 
-set_option genInjectivity false in
 /-- The two consecutive labels assigned to one of the `g+1` standard cuts.
 
 Both labels belong to the same original degree-shaped ramification enumeration. Their inequality distinguishes the two

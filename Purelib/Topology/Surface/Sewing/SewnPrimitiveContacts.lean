@@ -70,7 +70,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 
 open Purelib.Data.Gaussian.Basic.Canonical
 
-set_option genInjectivity false in
 /-- An oriented increment owned by one original face occurrence.
 
 The source and its ordered corner indices remain available before any primitive values are selected. -/
@@ -368,7 +367,6 @@ theorem source_increment (reading : FaceBank.EdgeReading bank owner) :
 
 end FaceBank.EdgeReading
 
-set_option genInjectivity false in
 /-- Projected reversal is certified from the actual sewing operation.
 
 The two retained source-face edges project to opposite mesh traversals; their primitive readings remain separate data.
@@ -464,7 +462,6 @@ theorem localAccuracy_of_sourceContacts {localValues : Fin faceCount → Primiti
       exact SewnPrimitiveContacts.SourceContact.localMismatch _ _ (FaceBank.build left) (FaceBank.build right) joined
         (bounded _ List.mem_cons_self)
 
-set_option genInjectivity false in
 /-- Generated geometry caches need only reproduce the certified source contacts.
 
 The entries retain the assembly's exact root/left/right contact order, with an equation linking the cache to its

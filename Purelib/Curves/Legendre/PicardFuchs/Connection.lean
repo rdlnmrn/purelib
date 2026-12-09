@@ -67,7 +67,6 @@ theorem secondConnection_cleared (parameter point :
     Polynomials.baseValue Polynomials.curveValue Polynomials.spatialDerivativeValue
   ring1
 
-set_option genInjectivity false in
 /-- One fully displayed row of the fraction-free connection reduction. The left side is twice the usual
 parameter-derivative numerator; the right side is the basis contribution plus the numerator of `d(R/y)`, with all powers
 of `y` cleared using `y² = f`. -/

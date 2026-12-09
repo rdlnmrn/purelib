@@ -57,7 +57,6 @@ namespace Purelib.Approximation.Gaussian.Acquisition.Signed.Gap.Canonical
 namespace Gap
 end Gap
 
-set_option genInjectivity false in
 /-- The retained result of the computed finite signed-acquisition schedule.
 
 It records the actual refinement count, the final state reached from the original start and a signed certificate indexed

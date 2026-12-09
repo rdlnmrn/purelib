@@ -257,7 +257,6 @@ theorem acquireShared_usesPrimitives (differential : Differentials.Basic.Differe
           acquireShared_usesPrimitives
           differential parentSheet shared remaining compared.2 aligned.2 budgets.2 later.2⟩
 
-set_option genInjectivity false in
 /-- Every actual local result retains exact readback to the one shared numerical bank. Generated scalar budgets and
 primitive caches may satisfy the same contracts without reproducing canonical searches or polynomial builds. -/
 structure Synchronized (domains : DomainBanks.FaceDomainBank frames faces.regulars) (differential :

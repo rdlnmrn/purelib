@@ -16,7 +16,6 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.RationalFunctions.Multivariate (RationalFunction)
 
-set_option genInjectivity false in
 /-- A uniform symmetric ordinate modulus for two original rational graphs on their common extent.
 
 Both arcs may move in either vertical direction. The constants bound the

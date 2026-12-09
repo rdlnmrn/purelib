@@ -222,7 +222,6 @@ theorem remaining_nil (head : SewingTree.SewnPatch faces) (remaining : List (Sew
         (Flatten.mem_flatMap.mpr ⟨other, List.mem_cons_self, (SewingConnected.SewnPatch.original_edge_mem other)
           (SewingConnected.SewnPatch.firstFace_mem other) member⟩) rfl).elim
 
-set_option genInjectivity false in
 /-- A displayed sole patch, retaining the exact checked forest it came from.
 
 The stored patch is the original forest's only entry. Its defining list equation

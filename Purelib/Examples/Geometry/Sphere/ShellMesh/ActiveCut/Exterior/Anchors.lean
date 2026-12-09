@@ -26,7 +26,6 @@ public def Affine (point : Rational → Vector3 Rational) : Prop :=
     Box.segmentPoint (environment (point start)) (environment (point finish)) time axis =
       environment (point (start + (finish - start) * time)) axis
 
-set_option genInjectivity false in
 /-- An original affine line and its retained signed bracket for the same sphere polynomial. -/
 public structure Anchor where
   /-- The world coordinates of a parameter on the original carrier line. -/

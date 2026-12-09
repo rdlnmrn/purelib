@@ -105,7 +105,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 open Purelib.Approximation.Rational in
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Retained A/B period preparations for one matrix position.
 
 Keeps separate quarter-target preparations, numerical and fragment thresholds, and geometric sample-error witnesses at a
@@ -195,7 +194,6 @@ open Purelib.Data.Rat in
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Canonical matrix comparison request with cached entries and a common index.
 
 Retains target positivity and all differential/cycle entries, with a common stage after their thresholds and the

@@ -146,7 +146,6 @@ termination_by p.natDegree
 decreasing_by
   all_goals first | exact divisorProper | exact cofactorProper
 
-set_option genInjectivity false in
 /-- Positive-degree branch of total general-polynomial preprocessing.
 
 The original nonzero and degree certificates accompany the occurrence
@@ -159,7 +158,6 @@ structure PositivePreprocessing (p : Basic.CanonicalCoefficients.CoefficientPoly
 
 constructive_injectivity PositivePreprocessing
 
-set_option genInjectivity false in
 /-- Total finite preprocessing distinguishes zero, constant and positive degree.
 
 Each branch retains the original Boolean or degree certificate. Positive degree

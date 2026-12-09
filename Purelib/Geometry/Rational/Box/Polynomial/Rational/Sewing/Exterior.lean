@@ -27,7 +27,6 @@ variable {coarseCount vertexCount faceCount count : Nat}
     (occurrence : Fin count × Fin 4) : OrientedEdge vertexCount :=
   (cells.get occurrence.1).boundaryEdge occurrence.2
 
-set_option genInjectivity false in
 /-- The ordered quadrilateral exterior words refine the three actual sides of an original face.
 
 The original face vertices embed into the independently indexed

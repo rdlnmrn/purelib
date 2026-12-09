@@ -34,7 +34,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-set_option genInjectivity false in
 /-- An exact original root at a join in its original checked chain.
 
 The position follows the chain constructors, retaining the root owner and
@@ -94,7 +93,6 @@ theorem ExactRootJoin.point_eq {n : Nat} {polynomial : GaussianPolynomial}
   | here same => exact same
   | later _ previous => exact previous
 
-set_option genInjectivity false in
 /-- A finite exact-root join scan, retaining each rejected original join. -/
 inductive ExactRootJoinAttempt {n : Nat} {polynomial : GaussianPolynomial}
     (root : ExactRoot polynomial) : {pieces : List (RawPiece n)} → Chain pieces → Type where
@@ -141,7 +139,6 @@ positive separation; the exact root and checked chain remain the same inputs. -/
     PointComparison root ⟨(pieces.get location.leftIndex).stop, 0⟩ start :=
   PointComparison.prepare root input ⟨(pieces.get location.leftIndex).stop, 0⟩ start
 
-set_option genInjectivity false in
 /-- Point comparisons for every join of the original checked chain.
 
 Each node retains the actual comparison at that join, including its paid
@@ -191,7 +188,6 @@ theorem TrackJoinScan.count_eq {n : Nat} {polynomial : GaussianPolynomial} {ambi
   | single => rfl
   | cons _ _ previous => exact congrArg (fun count => count + 1) previous
 
-set_option genInjectivity false in
 /-- A scanned join matched to the original tracked root, retaining both incident indices. -/
 structure TrackJoinMatch {n : Nat} {polynomial : GaussianPolynomial} {ambient : Box}
     {track : WindingOneTrack polynomial ambient} (root : CertifiedName track) (start : Nat)
@@ -322,7 +318,6 @@ theorem TrackJoinScan.allSeparated_of_find_none {n : Nat} {polynomial : Gaussian
     (noneFound : scan.find? = none) : scan.AllSeparated :=
   scan.allSeparated_of_allRejected (scan.allRejected_of_find_none noneFound)
 
-set_option genInjectivity false in
 /-- An original root reading located in one piece of the original checked path.
 
 The root certificate remains indexed by its original polynomial, ambient box
@@ -460,7 +455,6 @@ theorem RootLocation.fromBox_index {n : Nat} {pieces : List (RawPiece n)}
   unfold RootLocation.fromBox
   rfl
 
-set_option genInjectivity false in
 /-- The complete bounded scan of original cached root boxes through the original piece list.
 
 Every failed stage retains its actual cached state and failed box scan. An
@@ -770,7 +764,6 @@ def RootLocation.Attempt.locationOfRealSeparations {n : Nat} {pieces : List (Raw
   | none => rw [reading] at success; cases success
   | some location => exact ⟨location, rfl⟩
 
-set_option genInjectivity false in
 /-- The original squarefree track compared with both endpoints of its checked chain.
 
 Each comparison retains its actual equality or separation outcome, including
@@ -900,7 +893,6 @@ theorem TrackEndpointComparisons.last_value {n : Nat} {piece : RawPiece n} {tail
     | distinct _ => rw [comparison] at same; cases same
     | equal _ => rw [comparison] at same; cases same; rfl
 
-set_option genInjectivity false in
 /-- The position of one original cached root box relative to the original chain endpoints.
 
 The unresolved branch retains both failed strict comparisons. It includes
@@ -977,7 +969,6 @@ theorem RootLocation.DomainCheck.after_sample {n : Nat} {piece : RawPiece n} {ta
   have inside := root.sample_state_inside stage later order
   exact separated.trans_le inside.1
 
-set_option genInjectivity false in
 /-- A real sample program for an original tracked root, before selecting a path piece. -/
 structure RootLocation.RealSource {polynomial : GaussianPolynomial} {ambient : Box}
     {track : WindingOneTrack polynomial ambient} (root : CertifiedName track) where
@@ -1052,7 +1043,6 @@ def RootLocation.RealSource.ofQuadraticRegion {polynomial : GaussianPolynomial} 
     (selected.trans (projection.selectedStages_equivalent stages stages_ge).symm)
   exact ⟨projection, root.geometric_agrees.trans equivalent.toNamed, (fun _ => rfl), (fun _ => rfl)⟩
 
-set_option genInjectivity false in
 /-- An original real-source interior scan and its exact execution equation. -/
 structure RootLocation.InteriorScan {n : Nat} {pieces : List (RawPiece n)}
     {polynomial : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack polynomial ambient}
@@ -1079,7 +1069,6 @@ section
 variable {n : Nat} {piece : RawPiece n} {tail : List (RawPiece n)}
   {polynomial : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack polynomial ambient}
 
-set_option genInjectivity false in
 /-- Construction-equation laws for `RootLocation.ClassificationCache`. -/
 structure RootLocation.ClassificationCacheLaws
     (root : CertifiedName track) (input : Input.PositiveInput polynomial) (chain : Chain (piece :: tail))
@@ -1097,7 +1086,6 @@ structure RootLocation.ClassificationCacheLaws
   /-- The optional scan consumes exactly the supplied real source. -/
   interior_eq : interior = source.map (fun value => value.scan chain start budget)
 
-set_option genInjectivity false in
 /-- Same-owner cached evidence for classifying one tracked root against a checked path.
 
 The optional interior scan is present only when a real sample program was
@@ -1188,7 +1176,6 @@ theorem RootLocation.DomainCheck.current_eq {n : Nat} {piece : RawPiece n} {tail
   | .unresolved _ _ _ _ => True
   | _ => False
 
-set_option genInjectivity false in
 /-- A classification branch tied to the exact original cached attempts.
 
 Endpoint, join and interior results retain equations to the actual cached

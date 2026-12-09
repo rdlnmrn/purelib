@@ -66,7 +66,6 @@ namespace PhysicalSourceRequest
 
 end PhysicalSourceRequest
 
-set_option genInjectivity false in
 /-- Initial source plans and the aggregate error allocation. Physical owner
 queries determine the final source floors and sampling schedule downstream. -/
 structure PhysicalSourceRequest (prepared :

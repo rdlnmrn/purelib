@@ -37,7 +37,6 @@ public instance (levels : Fin 3 → Rational) (apex : Fin 3) (reverse : Bool) :
   unfold Fits
   infer_instance
 
-set_option genInjectivity false in
 /-- The selected original apex of a transverse affine cut. -/
 public structure Crossing (levels : Fin 3 → Rational) where
   /-- The actual opposite-sign vertex of the original oriented face. -/
@@ -47,7 +46,6 @@ public structure Crossing (levels : Fin 3 → Rational) where
   /-- The exact three retained signed vertex tests. -/
   fits : Fits levels apex reverse
 
-set_option genInjectivity false in
 /-- A finite affine cut check keeps the actual transversality evidence or the original obstruction. -/
 public inductive Outcome (levels : Fin 3 → Rational) where
   /-- The zero line passes through an exact original corner. -/

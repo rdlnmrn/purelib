@@ -42,7 +42,6 @@ public section
 
 namespace Purelib.RootIsolation.Track.CCL.Sample.Basic
 
-set_option genInjectivity false in
 /-- One total finite box-refinement request together with the exact CCL code
 of a displayed nonzero sample of the returned box.
 

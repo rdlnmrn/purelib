@@ -432,7 +432,6 @@ edge states satisfy `T_{h*} ψB = 0` (`≅ coker T_h`). -/
     Data.Vector Canonical n × Data.Vector Canonical n :=
   (toeplitzApply h ψA m, toeplitzApply h.adjointSymbol ψB m)
 
-set_option genInjectivity false in
 /-- Bulk-gapped 1D chiral Bloch Hamiltonian model retaining the off-diagonal symbol `h`,
 its complete `MatrixComparison h` (bulk winding and Fredholm boundary index), and certified
 whole-circle bulk gap on `H_Bloch(z) = [[0, h(z)], [h*(z), 0]]`. -/
@@ -503,7 +502,6 @@ theorem sublatticeSwap_chiralEdgeIndex {n : Nat} {h : MatrixLaurent n}
 
 end ChiralBlochModel
 
-set_option genInjectivity false in
 /-- Complete half-line edge-mode realization of a 1D chiral Bloch Hamiltonian retaining the
 coupled `BlockRecurrence h` normal form, explicit sublattice-`A` (`ker T_h`) and sublattice-`B`
 (`coker T_h ≅ ker T_{h*}`) edge-mode dimensions, startup vectors, and dual edge functionals. -/

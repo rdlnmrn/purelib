@@ -42,7 +42,6 @@ public section
 
 /-! ## Finite quandles -/
 
-set_option genInjectivity false in
 /-- A constructive finite quandle on `Fin m`: a binary operation `op` (`a ▷ b`) with explicit
 right inverse `invOp` (`a ▷⁻¹ b`) satisfying idempotence, right invertibility, and
 right self-distributivity. -/

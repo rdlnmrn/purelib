@@ -44,7 +44,6 @@ open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 /-- The executable finite vector carrier. -/
 abbrev Vector := Data.Vector
 
-set_option genInjectivity false in
 /-- An ordered finite coordinate axis with strictly increasing consecutive entries.
 
 The coordinates retain their original finite indices. Each adjacent pair
@@ -56,7 +55,6 @@ structure Axis (steps : Nat) where
 
 constructive_injectivity Axis
 
-set_option genInjectivity false in
 /-- A rectangular grid retaining its original horizontal and vertical ordered axes.
 
 The two axes retain their ordered coordinates and original step counts.
@@ -108,7 +106,6 @@ theorem upperRight_mem (geometry : Geometry columns rows) (column : Fin (columns
 
 end Geometry
 
-set_option genInjectivity false in
 /-- A retained box and overlap-ready inverse-root model for the original polynomial.
 
 The retained model belongs to the supplied polynomial on that exact box.
@@ -119,7 +116,6 @@ structure CachedCell (polynomial : Polynomial) where
 
 constructive_injectivity CachedCell
 
-set_option genInjectivity false in
 /-- A rectangular bank of retained inverse-root cells with exact original geometric box identities.
 
 Each cached cell remains indexed by its original column and row, and its box equals the corresponding original geometry
@@ -208,7 +204,6 @@ theorem refine_uniform_bound (bank : Bank polynomial geometry) (index : Nat)
 
 end Bank
 
-set_option genInjectivity false in
 /-- Cached adjacent-cell alignment signs for the same original rectangular inverse-model bank.
 
 Both sign vectors retain exact equations to the original edge-transition samples, preserving their column and row

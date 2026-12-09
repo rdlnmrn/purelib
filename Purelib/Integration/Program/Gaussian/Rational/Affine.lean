@@ -49,7 +49,6 @@ open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
 open Purelib.Integration.Partition (Interval)
 open Purelib.Integration.Partition
 
-set_option genInjectivity false in
 /-- Exact original affine parameter, pulled quotient and program caches over the retained integrand and interval.
 
 The erased equations retain original constructor provenance and whole-unit
@@ -512,7 +511,6 @@ open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 open Purelib.Polynomial.Ascending.Gaussian
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 
-set_option genInjectivity false in
 /-- The same programme model, singleton cell and completed primitive at one retained depth.
 
 The structure retains the original programme and depth as indices. Its

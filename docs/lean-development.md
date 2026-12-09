@@ -164,8 +164,9 @@ fields on `extends`; enforced by `purelib.source.structure-limits` and
   directly on the constructor), and bundle repeated `variable`/declaration
   parameter telescopes into compact context `structure`s. Use named field
   projections (never `.1`, `.2`, ...) on named `structure`s (enforced by
-  `linter.style.numericStructProj`). Put `set_option genInjectivity false in` on
-  new `structure`s where default constructor injectivity is not needed.
+  `linter.style.numericStructProj`). `lakefile.lean` disables Lean's default
+  `genInjectivity` globally (`⟨`genInjectivity, false⟩`); derive constructor
+  injectivity explicitly with `constructive_injectivity` when needed.
 
 ## Constructive proof techniques
 

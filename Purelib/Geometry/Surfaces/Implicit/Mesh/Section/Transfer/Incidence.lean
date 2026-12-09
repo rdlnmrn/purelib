@@ -93,7 +93,6 @@ public abbrev SeamMatches (checked : TransferSurvey next survey located directio
     (accepted : ∀ child, checked.Transferred child) (pair : Fin stage.owner.internalEdges.length) : Prop :=
   (checked.targetImages accepted).SeamMatches pair
 
-set_option genInjectivity false in
 /-- A whole transfer inspection keeps the first rejected child or the first incompatible shared edge. -/
 public inductive Outcome (checked : TransferSurvey next survey located direction) where
   /-- The indicated actual child has no transferred triangle for its submitted direction. -/

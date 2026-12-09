@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Topology.Mesh.IndexedQuadrilaterals.CyclicRefinement.Edges
+import Purelib.Topology.Mesh.IndexedQuadrilaterals.CyclicRefinement.Sewing
 public import Purelib.Topology.Mesh.CornerWalks
 import Purelib.Data.Fin.Cyclic.Bijection
 import Purelib.Data.Fin.Family

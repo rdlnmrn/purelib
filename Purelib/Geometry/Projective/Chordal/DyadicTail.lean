@@ -61,7 +61,6 @@ coordinate while strengthening the finite large-tail predicate.
 
 namespace Purelib.Geometry.Projective.Chordal.DyadicTail
 
-set_option genInjectivity false in
 /-- Projective meanings admitted by an unresolved loop-unary fragment. The `omega` constructor is the exact
 residual-zero case; affine tails retain the ordinary strict unary inequality. -/
 inductive LoopTail (count : Nat) where
@@ -113,7 +112,6 @@ end LoopTail
 
 /-! ## The analogous no-return name for exact zero -/
 
-set_option genInjectivity false in
 /-- Meanings admitted after the initial low selector followed by `count + 1` unary one bits. The affine predicate is
 exactly the parser inequality `2^count * N(value) < 1`; the extra constructor supplies the exact zero which the finite
 nonzero encoder deliberately excludes. -/

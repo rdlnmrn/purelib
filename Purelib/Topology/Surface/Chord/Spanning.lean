@@ -293,7 +293,6 @@ namespace IntegralPairing.SpanningCoordinates
 
 variable {integral : IntegralPairing word} {row : Data.Vector Int word.alphabet.count}
 
-set_option genInjectivity false in
 /-- The same integer combination, now of concrete cycles, and the corrected physical row. The bank is shared with the
 prepared chord-period programs. -/
 structure OnChords (span : IntegralPairing.SpanningCoordinates integral row) (bank : Sewing.ChordCycleBank word)

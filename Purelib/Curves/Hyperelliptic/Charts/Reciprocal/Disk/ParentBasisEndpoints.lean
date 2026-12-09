@@ -262,7 +262,6 @@ variable {edges : List ParameterEdge} {bank :
   Owners bank}
   {requests : ChartRequests target floor owners}
 
-set_option genInjectivity false in
 /-- The acquired original parent chart paths and all dependent basis endpoint comparisons at one cached reading stage.
 
 The common stage also retains the supplied external reading floor. -/

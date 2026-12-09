@@ -91,7 +91,6 @@ public instance (parameters : RegionParameters patch ready) (corner : Corner pat
   unfold Agrees
   infer_instance
 
-set_option genInjectivity false in
 /-- A vertex check either certifies all projected corners, or identifies the exact violating occurrence. -/
 public inductive Outcome (parameters : RegionParameters patch ready) where
   /-- Every actual compact corner reads its cached, consistently projected vertex. -/

@@ -18,7 +18,6 @@ open Purelib.Geometry.Gaussian.UnitCircle.Quarter
 @[expose] public def Valid (extra : Nat) (entry : UnitCircuitQuarter × Nat) : Prop :=
   entry.2 < extra + 1
 
-set_option genInjectivity false in
 /-- The result of checking an original polygon quarter/index pair. -/
 public inductive Check (extra : Nat) (entry : UnitCircuitQuarter × Nat) where
   /-- The occurrence lies within the original quarter grid. -/ | valid (bound : Valid extra entry)
@@ -131,7 +130,6 @@ public abbrev Code := List (Plane.Point Fraction.Rational)
 @[expose] public def Valid (points : Code) : Prop :=
   ∀ point ∈ points, UnitCircle.Presentation.Valid (coordinates point)
 
-set_option genInjectivity false in
 /-- A list check returns all unit certificates or the bounded nonunit occurrence. -/
 public inductive Check (points : Code) where
   /-- Each point is an exact unit vertex. -/ | accepted (valid : Valid points)

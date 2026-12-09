@@ -37,7 +37,6 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
   {maps : ∀ face, Pair.ParameterMap Rational (inputs face).form.determinant parameter}
   {positive : ∀ face, 0 < (maps face).factor}
 
-set_option genInjectivity false in
 /-- Materialized original matching transitions and their inverse matrices.
 
 Each transition is indexed by the same original cell and retains the frames

@@ -1,8 +1,8 @@
 module
+import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
-import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
@@ -55,7 +55,6 @@ import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Paths.PreparedPathDecomposition
 import Purelib.Riemann.Paths.RectangularSegmentSplitting
 import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Tactic.Ring
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis
 
@@ -115,16 +114,6 @@ variable {acquired :
 variable {faceIndex : Nat} {data : FragmentQueries.RowData occurrence
   faceIndex}
 
-/-- The full count-dependent fragment comparison coefficient is nonnegative when its total bound is nonnegative. -/
-private theorem fragmentCoefficient_nonnegative (count : Nat) {bound : InverseRootPolynomial.Coordinate}
-  (nonnegative : 0 ≤ bound) :
-    0 ≤ 2 * ((count : InverseRootPolynomial.Coordinate)^2 + 16 * (count :
-      InverseRootPolynomial.Coordinate)^4 * bound) :=
-  Arithmetic.mul_nonneg_direct (by decide) (add_nonneg (Arithmetic.sq_nonneg_direct _)
-    (Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct (by decide)
-      (Arithmetic.pow_nonneg_direct (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le count)) 4))
-      nonnegative))
-
 /-- Local area and endpoint tolerances pay the entire fragment-path comparison error.
 
 The actual fragment count and common total bound pay both internal areas and the full cross-fragment polygon. -/
@@ -158,44 +147,9 @@ theorem fragmentBlockError_lt
   have totalMax := PairedFragmentBlocks.maximum_le
     (OwnedFragments.OwnedFragment.totalBound (acquired := acquired))
     fragments nonnegative totals
-  have fourth : 0 ≤ 16 * (fragments.length : InverseRootPolynomial.Coordinate)^4 :=
-    Arithmetic.mul_nonneg_direct (by decide) (Arithmetic.pow_nonneg_direct
-      (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le _)) 4)
-  have cross := (Arithmetic.mul_le_mul_of_nonneg_right_direct
-    (Arithmetic.mul_le_mul_of_nonneg_left_direct errorMax fourth)
-      (PairedFragmentBlocks.maximum_nonnegative
-      (OwnedFragments.OwnedFragment.totalBound (acquired := acquired))
-      fragments)).trans
-      (Arithmetic.mul_le_mul_of_nonneg_left_direct totalMax (Arithmetic.mul_nonneg_direct
-        fourth tolerancePositive.le))
-  have estimate := Arithmetic.mul_le_mul_of_nonneg_left_direct
-    (Arithmetic.add_le_add_direct (Arithmetic.mul_le_mul_of_nonneg_left_direct areaMax
-      (Arithmetic.sq_nonneg_direct (fragments.length : InverseRootPolynomial.Coordinate)))
-      cross)
-      (by decide : (0 : InverseRootPolynomial.Coordinate) ≤ 2)
-  have bounded : FragmentBlocks.fragmentBlockError (acquired :=
-    acquired) fragments ≤
-      (2 * ((fragments.length : InverseRootPolynomial.Coordinate)^2 + 16 * (fragments.length :
-        InverseRootPolynomial.Coordinate)^4 * bound)) * tolerance :=
-    estimate.trans_eq (by ring1)
-  have denominatorPositive : 0 < 2 * ((fragments.length : InverseRootPolynomial.Coordinate)^2 + 16 *
-    (fragments.length : InverseRootPolynomial.Coordinate)^4 * bound) + 1 :=
-    Arithmetic.add_pos_of_nonneg_of_pos_direct
-      (BlockBudget.fragmentCoefficient_nonnegative _ nonnegative) (by
-      decide)
-  have paid : (2 * ((fragments.length : InverseRootPolynomial.Coordinate)^2 + 16 * (fragments.length :
-    InverseRootPolynomial.Coordinate)^4 * bound) + 1) * tolerance = target := by
-    rw [Fraction.Field.mul_comm]
-    exact Fraction.Field.div_mul_cancel_of_ne _ _ denominatorPositive.ne'
-  have strict := Arithmetic.add_lt_add_left_direct tolerancePositive
-    (2 * ((fragments.length : InverseRootPolynomial.Coordinate)^2 + 16 * (fragments.length :
-      InverseRootPolynomial.Coordinate)^4 * bound) * tolerance)
-  rw [Fraction.Field.add_comm _ 0, Fraction.Field.zero_add] at strict
-  exact bounded.trans_lt (strict.trans_eq ((by ring1 :
-    2 * ((fragments.length : InverseRootPolynomial.Coordinate)^2 + 16 * (fragments.length :
-      InverseRootPolynomial.Coordinate)^4 * bound) * tolerance + tolerance =
-      (2 * ((fragments.length : InverseRootPolynomial.Coordinate)^2 + 16 * (fragments.length :
-        InverseRootPolynomial.Coordinate)^4 * bound) + 1) * tolerance).trans paid))
+  exact Purelib.Approximation.Rational.Budget.Aggregate.powerPair_paid fragments.length 2 4 (by decide) (by decide)
+    (PairedFragmentBlocks.maximum_nonnegative (OwnedFragments.OwnedFragment.totalBound (acquired := acquired))
+      fragments) totalMax positive areaMax errorMax
 
 /-- One positive local cap pays areas, endpoint discrepancies and the
 cross-fragment polygon. The common source slope also bounds every block. -/

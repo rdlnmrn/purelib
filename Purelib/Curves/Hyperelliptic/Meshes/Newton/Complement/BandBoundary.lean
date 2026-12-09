@@ -157,7 +157,6 @@ namespace RetainedBandBank
 variable (excision : AllHoleExcision grid lifted) (traces :
   PerimeterTraces requests)
 
-set_option genInjectivity false in
 /-- The original interface and hole requests for one retained grid side with a common paid stage. -/
 structure SideRequests (side : GridSide) where
   /-- The request on retained-to-removed regular interfaces for this side. -/ interfaces : Request
@@ -180,7 +179,6 @@ constructive_injectivity SideRequests
 
 end RetainedBandBank
 
-set_option genInjectivity false in
 /-- All four original non-exterior side requests and a common stage paying the surface and requested floor. -/
 structure RemainingBandRequest (excision : Excision.AllHoleExcision grid lifted) (traces :
   PerimeterTraces requests)

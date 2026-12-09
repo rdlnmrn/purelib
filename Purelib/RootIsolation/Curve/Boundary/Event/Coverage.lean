@@ -79,7 +79,6 @@ of that computed family.  No root set or completed parameter is introduced.
 
 namespace Purelib.RootIsolation.Curve.Boundary.Event.Coverage
 
-set_option genInjectivity false in
 /-- A displayed rational polynomial root on a boundary, located in one
 specific member of the complete finite boundary-event family. -/
 structure LocatedBoundaryEvent

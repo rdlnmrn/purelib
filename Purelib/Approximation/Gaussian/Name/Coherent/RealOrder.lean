@@ -34,7 +34,6 @@ open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 
-set_option genInjectivity false in
 /-- A strict real-coordinate gap between two original coherent channels.
 
 Both retained process states preserve their own named input states. Every
@@ -302,7 +301,6 @@ private theorem sample_close (channel : CoherentNamed) (state : channel.name.pro
   let signed := Bounds.Square.signed_bounds_of_sq_le_sq (Bounds.Quarter.quarter_pos positive).le square
   exact ⟨signed.2, signed.1⟩
 
-set_option genInjectivity false in
 /-- One paid comparison-state request and its original channel's sampling floor for a positive strict gap. -/
 structure PaidEndpoint (channel : CoherentNamed) (state : channel.name.process.State)
     (gap : Rational) (positive : 0 < gap) where
@@ -318,7 +316,6 @@ structure PaidEndpoint (channel : CoherentNamed) (state : channel.name.process.S
 
 constructive_injectivity PaidEndpoint
 
-set_option genInjectivity false in
 /-- The actual two paid comparison-state requests and original sampling floors for a strict gap.
 
 Both finite requests retain their selected original states and semantic

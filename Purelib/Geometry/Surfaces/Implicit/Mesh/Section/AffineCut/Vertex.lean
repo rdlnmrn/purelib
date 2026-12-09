@@ -24,7 +24,6 @@ open EdgeSplit.Interior.Arc (OppositeSplit splitOpposite pairedCorner)
 variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
   {prepared : Prepared input equation} {proposal : MeshProposal prepared.flat.source}
 
-set_option genInjectivity false in
 /-- The cutting plane contains an actual entire original paired edge of the affine section. -/
 public structure AffineExistingEdge (mesh : SectionMesh proposal) (face : Fin prepared.flat.faceCount)
     (plane : Plane3 Rational) where
@@ -37,7 +36,6 @@ public structure AffineExistingEdge (mesh : SectionMesh proposal) (face : Fin pr
   /-- The cell is opposite the sole original off-plane vertex. -/
   along : mesh.manifold.incidence.corner (.interior pair side) = ⟨face, Corner.nextPosition cut.offPlane⟩
 
-set_option genInjectivity false in
 /-- The exact plane chord joining an original mesh corner to the inside of its opposite edge.
 
 The retained split starts at the actual original triangulation. Its radial
@@ -51,7 +49,6 @@ public structure AffineVertexChord (mesh : SectionMesh proposal) (face : Fin pre
   /-- The actual whole-mesh split and the resulting radial cell. -/
   split : OppositeSplit (⟨face, vertex⟩ : Corner mesh.owner) mesh.manifold.incidence
 
-set_option genInjectivity false in
 /-- All checked affine plane incidences with an original closed section face. -/
 public inductive PlaneFaceCut (mesh : SectionMesh proposal) (face : Fin prepared.flat.faceCount)
     (plane : Plane3 Rational) where

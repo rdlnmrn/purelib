@@ -88,7 +88,6 @@ section
 open Purelib.Data.Rat
 open Purelib.Geometry.Rational
 
-set_option genInjectivity false in
 /-- Alignment, refinement, continuation-allowance and root-lower-bound laws for a continued neighborhood. -/
 structure ContinuedNeighborhoodOriginLaws (polynomial : Polynomial) (count : Nat)
     (base : SeededNeighborhood polynomial count) (origin : Owner (polynomial.eval base.site.center))
@@ -111,7 +110,6 @@ structure ContinuedNeighborhoodOriginLaws (polynomial : Polynomial) (count : Nat
   /-- The cached root squared-norm lower bound is strictly positive. -/
   rootLower_positive : 0 < rootLower
 
-set_option genInjectivity false in
 /-- Radius, centered-box and pointwise movement laws for a continued neighborhood. -/
 structure ContinuedNeighborhoodBoxLaws (polynomial : Polynomial) (count : Nat)
     (base : SeededNeighborhood polynomial count) (continuationAllowance radius : Fraction.Rational)
@@ -126,7 +124,6 @@ structure ContinuedNeighborhoodBoxLaws (polynomial : Polynomial) (count : Nat)
   movement_small : ∀ point, box.Contains point →
     normSq (polynomial.eval base.site.center - polynomial.eval point) < continuationAllowance
 
-set_option genInjectivity false in
 /-- An aligned seeded neighborhood with a certified continuation radius and uniform root-norm lower bound.
 
 The retained seed owner refines the original origin owner. The continuation allowance is the minimum of its initial
@@ -507,7 +504,6 @@ theorem root_sum_lower (patch : ContinuedNeighborhood polynomial count) {first l
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- A root owner at the original polynomial's specified point, refining the retained seed-owner box.
 
 The record also caches the exact positive parameter squared norm used to convert relative residual requests into

@@ -236,7 +236,6 @@ theorem dyadic (parameterAt : Fraction.Rational → Gaussian.Basic.Canonical)
 
 end TargetsBounded
 
-set_option genInjectivity false in
 /-- A finite chain of actual sample frames, whole-subedge budgets and retained local matching rows.
 
 The next fibre in each node is the same nominal object used by its local

@@ -112,7 +112,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   {comparison : TerminalComparison.Data terminal differential} {point
     : Gaussian}
 
-set_option genInjectivity false in
 /-- An original endpoint preparation and cap-coordinate comparison request.
 
 The retained target pays both polynomial-to-source and source-to-chart errors while keeping an independent chart reading
@@ -143,7 +142,6 @@ variable {target : Coordinate} {floor : Nat} {index : Nat} {box :
   Geometry.Rational.Box}
   {capSample : Primitives.Sample cap differential index box}
 
-set_option genInjectivity false in
 /-- The retained endpoint, chart request and evaluation against one unchanged original source polynomial. -/
 structure Evaluation (request : PointRequest comparison point
   target floor)
@@ -212,7 +210,6 @@ end PointRequest
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathCover (Parent ParentData)
 
-set_option genInjectivity false in
 /-- The two original endpoint requests of one actual retained integration child. -/
 structure ChildRequest (comparison : TerminalComparison.Data terminal differential)
     (child : Parent curve differential) (target : Coordinate) (floor : Nat) where
@@ -263,7 +260,6 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FineCharts.ChildRequest 
 variable {index : Nat} {box : Geometry.Rational.Box} {capSample :
   Primitives.Sample cap differential index box}
 
-set_option genInjectivity false in
 /-- The two retained endpoint evaluations and their cached signed original child increment. -/
 structure Evaluation (request : ChildRequest comparison child
   target floor)
@@ -320,7 +316,6 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FineCharts.ChildRequest 
 
 end ChildRequest
 
-set_option genInjectivity false in
 /-- Chart requests indexed by the original retained integration child list.
 
 Each occurrence keeps its exact original child and endpoint owners before selecting the shared model floor. -/

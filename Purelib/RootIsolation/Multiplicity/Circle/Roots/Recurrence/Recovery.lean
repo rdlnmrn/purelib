@@ -46,7 +46,6 @@ abbrev Schedule (retained : Recurrence argument rows)
   Hermite.Recovery.Request retained.recurrence.basis retained.parameters.finalWeight retained.parameters.finalGain
     coefficients (fun tag => outside.selected tag) outside.commonFloor lower target
 
-set_option genInjectivity false in
 /-- One original full-window recovery schedule and its actual backward root-model budget.
 
 Both positive physical thresholds precede the schedule's late index and
@@ -128,7 +127,6 @@ abbrev Reading (request : Request retained coefficients lower target) (associati
 
 end Request
 
-set_option genInjectivity false in
 /-- The actual same-ledger root model and observed full-window recovery caches.
 
 The original factor association is prepared once from the retained request.

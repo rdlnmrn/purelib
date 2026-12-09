@@ -883,7 +883,6 @@ def checkedParentDyadicOfBoundAccepted {genus : Nat}
 
 end
 
-set_option genInjectivity false in
 open Purelib in
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Riemann.Integration in
@@ -1052,7 +1051,6 @@ def childEdges {genus : Nat}
       (PreparedSubdivisionParentModels.parentDyadicSubdivision
         parent.edge depth rootDiameter rootDiameterPositive safe) centers
 
-set_option genInjectivity false in
 open Purelib in
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Riemann.Branches in
@@ -1191,7 +1189,6 @@ def candidateChildEdges {genus : Nat}
         parent.edge candidate.depth rootDiameter rootDiameterPositive
           candidate.meshSafe))
 
-set_option genInjectivity false in
 open Purelib in
 open Purelib.Curves.Hyperelliptic.Differentials in
 /-- Actual child edges with a checked dyadic refinement from the original parent list.

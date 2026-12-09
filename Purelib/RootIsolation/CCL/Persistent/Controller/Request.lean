@@ -50,7 +50,6 @@ separate obligation; it is not postulated as a theorem here.
 
 namespace Purelib.RootIsolation.CCL.Persistent.Controller.Request
 
-set_option genInjectivity false in
 /-- Joint finite request: first contract the numerical box to the requested
 accuracy and then request exactly `count` additional bits unless an exact
 rational root is encountered. -/

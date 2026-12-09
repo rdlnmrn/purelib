@@ -143,7 +143,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 section AnnularFaces.Lifted
 
-set_option genInjectivity false in
 /-- The original annular hole's retained physical-list position and actual adjacent side lifts.
 
 The equality binds the listed physical hole to the annular owner, and all root-sheet side selections depend on that same

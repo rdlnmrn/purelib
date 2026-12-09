@@ -37,7 +37,6 @@ def namedPower_exact_mul (value : Canonical) (named : CoherentNamed) (exponent :
       (namedPower named exponent) (namedPower named exponent) (namedPower_exact value exponent)
       (NamedEquivalent.refl _))
 
-set_option genInjectivity false in
 /-- The original coherent powers and a regular difference factor at the same exponent.
 
 The source and principal powers retain their exact constructors. Their

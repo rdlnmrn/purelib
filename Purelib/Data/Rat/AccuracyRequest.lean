@@ -20,7 +20,6 @@ refinement, not compactness or a completed intersection.
 
 namespace Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- One positive rational accuracy demand. -/
 structure AccuracyRequest where
   /-- The retained rational tolerance of this request. -/ tolerance : Fraction.Rational

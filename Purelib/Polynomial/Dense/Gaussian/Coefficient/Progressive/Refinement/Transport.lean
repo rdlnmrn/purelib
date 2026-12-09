@@ -55,7 +55,6 @@ open Purelib.Data.Gaussian
 
 /-! ## One certified progressive-coefficient continuation step -/
 
-set_option genInjectivity false in
 /-- Sufficient finite data for transporting one winding box through one
 simultaneous coefficient refinement. -/
 structure StableRefinement

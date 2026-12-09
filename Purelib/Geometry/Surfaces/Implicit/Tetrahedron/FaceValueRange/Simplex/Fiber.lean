@@ -273,7 +273,6 @@ public def lastNegative (labels : Fin 4 → Bool) : List (Term Rational 4 × Rat
     let remaining := lastNegative labels tail
     if row.2 < 0 then max (degreeOn row.1.monomial labels) remaining else remaining
 
-set_option genInjectivity false in
 /-- The exact first rejected row or an accepted uniform coefficient-sign transition. -/
 public inductive GroupInspection (tables : Tables equation box index)
     (saved : Checked tables.polynomial tables.basis) (labels : Fin 4 → Bool) where

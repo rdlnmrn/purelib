@@ -35,7 +35,6 @@ namespace Purelib.RootIsolation.Progressive.Chamber.Path.Local
 
 /-! ## Paths retained inside one chamber -/
 
-set_option genInjectivity false in
 /-- A path explicitly retained inside one certified chamber.  Each step may
 carry a different finite Rouché calculation, but both endpoint owner families
 are the same chamber family. -/

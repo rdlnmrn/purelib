@@ -109,7 +109,6 @@ public def inspectAssignedStrips (scans : Arrangement projected bounds last face
     let trial := inspectPlacedCompletion scans.get complete strip
     ⟨trial, trial.verify⟩
 
-set_option genInjectivity false in
 /-- The coverage checker retains only the stages permitted by the actual original preceding decisions.
 
 Inconclusive outcomes keep the attempted indexed stage and an exact failed

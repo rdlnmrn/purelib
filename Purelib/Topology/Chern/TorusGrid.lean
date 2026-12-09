@@ -129,7 +129,6 @@ theorem finSumInt_comm : ∀ {m n : Nat} (f : Fin m → Fin n → Int),
 
 /-! ## Periodic `M × N` torus grids and link configurations -/
 
-set_option genInjectivity false in
 /-- A finite periodic `nx × ny` torus grid (`nx > 0`, `ny > 0`). -/
 structure Grid where
   /-- Number of horizontal vertices/plaquettes. -/ nx : Nat
@@ -207,7 +206,6 @@ theorem gridSumInt_transpose (g : Grid) (f : Fin g.nx → Fin g.ny → Int) :
 
 end Grid
 
-set_option genInjectivity false in
 /-- Nonzero Gaussian-rational link assignment on the directed edges of a periodic torus grid:
 - `linkX i j`: edge `(i, j) → (nextX i, j)`
 - `linkY i j`: edge `(i, j) → (i, nextY j)`

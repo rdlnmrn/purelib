@@ -2,14 +2,10 @@ module
 
 public import Purelib.Approximation.Gaussian.Process.Route
 import Purelib.Approximation.Gaussian.Process.Based
-import Purelib.Approximation.Gaussian.Process.Apart.Preparation
-import Purelib.Approximation.Gaussian.Process.Apart.Based
 import Purelib.Approximation.Gaussian.Process.Gamma.Inverse
 import Purelib.Approximation.Gaussian.Request.Basic
 import Purelib.Approximation.Gaussian.Request.Addition
 import Purelib.Approximation.Gaussian.Request.Multiplication
-import Purelib.Approximation.Gaussian.Request.Division
-import Purelib.Approximation.Rational.Request.Common
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Bounds.Quarter
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -44,7 +40,6 @@ abbrev Handler (m : Type → Type) (source : Gaussian.Process) :=
   (before : source.State) → (target : Fraction.Rational) → (positive : 0 < target) →
     m (Refinement (.input : Route source source) before target positive)
 
-set_option genInjectivity false in
 /-- One positive original source request and its exact continuation through the retained chart route.
 
 The input source state is fixed by the original route and current state. Its
@@ -76,12 +71,6 @@ private def mulTarget (left right : Gaussian.Process) (target : Fraction.Rationa
   ⟨Name.multiplicativeInputTarget (boundName left) (boundName right) target,
     Name.multiplicativeInputTarget_pos (boundName left) (boundName right) positive⟩
 
-/-- The original division request retains the same denominator lower quadrance and operand bounds. -/
-private def divTarget (left right : Gaussian.Process) (apart : Process.Apart right)
-    (target : Fraction.Rational) (positive : 0 < target) : { value : Fraction.Rational // 0 < value } :=
-  ⟨Name.divisionInputTarget (boundName left) (boundName right) apart.lowerSq target,
-    Name.divisionInputTarget_pos (boundName left) (boundName right) apart.lowerSq apart.positive positive⟩
-
 /-- Reconstruct the original based refinement from the same returned child state.
 
 Persistence is transported through the supplied original refinement equality;
@@ -97,29 +86,6 @@ private def basedAfter (process : Gaussian.Process) (base : process.State)
         intro value possible
         exact before.persists (process.refine_persists before.source target positive (next.property ▸ possible)) }
   ⟨state, Based.BasedState.eq_of_source_eq next.property⟩
-
-/-- Reconstruct the original whole-ball apart refinement from its returned child state.
-
-The original apartified refinement supplies only the logical lower-bound proof.
-All executable state comes from the retained child reply.
--/
-private def apartAfter (process : Gaussian.Process) (apart : Apart.Possible.PossibleApart process)
-    (before : Apart.Preparation.ApartState process apart) (target : Fraction.Rational) (positive : 0 < target)
-    (next : { state : process.State // state = process.refine before.source
-      (Common.commonTarget target (apart.lowerSq / 12)) (Common.commonTarget_pos positive apart.twelfth_pos) }) :
-    { state : Apart.Preparation.ApartState process apart //
-      state = (Apart.Preparation.apartify apart).refine before target positive } :=
-  let state : Apart.Preparation.ApartState process apart :=
-    { source := next.val
-      wholeBallLower := by
-        intro value inside
-        apply ((Apart.Preparation.apartify apart).refine before target positive).wholeBallLower
-        have originalInside :
-            (process.ball (process.refine before.source (Common.commonTarget target (apart.lowerSq / 12))
-              (Common.commonTarget_pos positive apart.twelfth_pos))).Contains value :=
-          next.property ▸ inside
-        exact originalInside }
-  ⟨state, Apart.Preparation.ApartState.eq_of_source_eq next.property⟩
 
 /-- Propagate a positive refinement through every original owned chart to one original source request.
 
@@ -174,30 +140,14 @@ def request {source : Gaussian.Process} : {current : Gaussian.Process} → (rout
           basedAfter current base before input inputPositive retained
         sourceStateEq := fun reply => (child.sourceStateEq reply) }
   | _, @Route.inverse _ current earlier base certificate count, before, target, positive =>
-      let candidateApart := Apart.Based.possibleApartOfBall current base certificate
-      let denominator := Apart.Preparation.apartify candidateApart
-      let inverse := Gamma.Inverse.inverseOfApartProcess current base certificate
-      let factor := Process.exact (Power.natPow Canonical.gamma count)⁻¹
-      let outerInput := mulTarget factor inverse target positive
-      let innerInput := divTarget (Process.exact Canonical.gamma⁻¹) denominator
-        (Apart.Preparation.apartifyApart candidateApart) outerInput.val outerInput.property
-      let input := Common.commonTarget innerInput.val (candidateApart.lowerSq / 12)
-      have inputPositive := Common.commonTarget_pos innerInput.property candidateApart.twelfth_pos
-      let child := earlier.request before.2.2.source.source input inputPositive
+      let chart := Gamma.Inverse.normalizedChart current base certificate count
+      let input := target / chart.coefficient
+      have inputPositive := Fraction.Order.Field.div_pos_direct positive chart.coefficient_pos
+      let child := earlier.request before.source input inputPositive
       { sourceTarget := child.sourceTarget
         sourcePositive := child.sourcePositive
-        rebuild := fun reply =>
-          let retained := child.rebuild reply
-          let based := basedAfter current base before.2.2.source input inputPositive retained
-          let apart := apartAfter (Based.based current base) candidateApart before.2.2
-            innerInput.val innerInput.property based
-          let state : (Gamma.Inverse.Scale.normalizedInverseProcess current base certificate count).State :=
-            ((), ((), apart.val))
-          have same : state = (Gamma.Inverse.Scale.normalizedInverseProcess current base certificate count).refine
-              before target positive :=
-            Prod.ext rfl (Prod.ext rfl apart.property)
-          ⟨state, same⟩
-        sourceStateEq := fun reply => (child.sourceStateEq reply) }
+        rebuild := fun reply => basedAfter current base before input inputPositive (child.rebuild reply)
+        sourceStateEq := fun reply => child.sourceStateEq reply }
 
 namespace Request
 

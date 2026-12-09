@@ -593,7 +593,6 @@ theorem EventZeroScan.coefficientOrder_unique {q : GaussianPolynomial} {ambient 
       exact (Division.Obstruction.Zero.ZeroIdentity.incompatible_prepared (earlier position.1 strict)
         positionPrepared).elim
 
-set_option genInjectivity false in
 /-- The original characteristic's coefficientwise zero-order data at one retained event.
 
 The position is in the original table, with operationally zero earlier entries,
@@ -686,7 +685,6 @@ theorem EventZeroScan.noHigherCoefficientShift {n : Nat} {piece : RawPiece n} {c
     at atPosition
   exact order.nonzero atPosition
 
-set_option genInjectivity false in
 /-- Coefficientwise shift and maximality for the original characteristic at one retained event. -/
 structure EventZeroScan.CharacteristicDivisibility {n : Nat} {piece : RawPiece n} {cache : CoefficientCache piece}
     {q : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack q ambient} (root : CertifiedName track)

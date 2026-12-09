@@ -36,7 +36,6 @@ open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Triangulation
 open Purelib.Data renaming Vector → VectorData
 
-set_option genInjectivity false in
 /-- The ordered vertices of a positively oriented rational parameter triangle. -/
 public structure Triangle where
   /-- The first original parameter vertex. -/
@@ -191,7 +190,6 @@ end Triangle
 
 universe u v
 
-set_option genInjectivity false in
 /-- The original checked charts, with their exact observation values.
 
 The observations may have a different dependent type on each original face.
@@ -214,7 +212,6 @@ public structure Charts (faces : Nat) (Ambient : Type u) (Observation : Fin face
 
 namespace Mesh
 
-set_option genInjectivity false in
 /-- Retained paired outgoing-edge clock and its unit-interval, endpoint and physical-agreement laws. -/
 public structure SeamClock {rootFaces vertices faces : Nat} {Ambient : Type u}
     {Observation : Fin rootFaces → Type v} (charts : Charts rootFaces Ambient Observation)
@@ -235,7 +232,6 @@ public structure SeamClock {rootFaces vertices faces : Nat} {Ambient : Type u}
       charts.position (source first.face) ((triangles first.face).edge first.position time) =
         charts.position (source last.face) ((triangles last.face).edge last.position (clock first time))
 
-set_option genInjectivity false in
 /-- Retained cell containment, strict interior disjointness and executable chart locator. -/
 public structure Coverage {rootFaces faces : Nat} {Ambient : Type u}
     {Observation : Fin rootFaces → Type v} (charts : Charts rootFaces Ambient Observation)
@@ -251,7 +247,6 @@ public structure Coverage {rootFaces faces : Nat} {Ambient : Type u}
 
 end Mesh
 
-set_option genInjectivity false in
 /-- A checked finite mesh restricted from one family of original charts.
 
 The current triangulation and incidence are produced by subdivisions of the

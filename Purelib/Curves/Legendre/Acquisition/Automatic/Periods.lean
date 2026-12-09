@@ -15,7 +15,6 @@ import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Output
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Positive
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Approximation.Matrix.Operational.Integral.Action
 import Purelib.Curves.Legendre.Periods.Fibre
 import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Dual
 
@@ -76,10 +75,7 @@ def transport {parameter :
       (CoherentNamed.mul
         (data.periods path 0) result.output).name
       (data.periods path 1).name :=
-  PeriodMonodromy.productiveRatio_ofHomogeneous
-    (data.periods path) data.aPeriod _ _ result.output
-    (data.periods_normalized path 0) (data.periods_normalized path 1)
-    result.output_equation
+  data.transport_of_cleared path result.output result.output_equation
 
 end Ready
 

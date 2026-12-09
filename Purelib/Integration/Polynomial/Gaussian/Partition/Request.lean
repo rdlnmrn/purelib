@@ -19,7 +19,6 @@ namespace Purelib.Integration.Polynomial.Gaussian.Partition
 open Purelib.Data.Rat
 
 open Purelib.Integration.Polynomial.Gaussian.Segment.Basic (PolynomialSegment)
-set_option genInjectivity false in
 /-- An original source-path-indexed list of rational cut requests, one per segment.
 
 The dependent constructors retain the original segment list while keeping the supplied cut order for every segment. -/
@@ -34,7 +33,6 @@ inductive Request.CutRequest : Source.PolynomialPath → Type
 constructive_injectivity Request.CutRequest
 
 @[expose] public section
-set_option genInjectivity false in
 /-- A serialized cut row containing its original source index and ordered rational cuts.
 
 The source index identifies the segment claimed by this row. The rational cuts retain their supplied list order,
@@ -48,7 +46,6 @@ constructive_injectivity Request.CutRow
 
 end
 
-set_option genInjectivity false in
 /-- A typed missing, extra or misindexed cut row for the exact original source and serialized rows.
 
 Later failures retain the matched original row and tail error, so the certificate identifies where the original request

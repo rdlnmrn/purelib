@@ -26,7 +26,6 @@ open Purelib.Approximation.Gaussian.Enclosure (Ball)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Approximation
 
-set_option genInjectivity false in
 /-- One common rational ball containing every sample of a retained original geometric program.
 
 The original coherent channel is the index. Its comparison identifies the

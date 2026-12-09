@@ -33,7 +33,6 @@ variable {bankCount vertexCount : Nat}
   {identifications : layout.Identifications} {prepared : layout.Preparation identifications}
   {accepted : prepared.Accepted}
 
-set_option genInjectivity false in
 /-- The directed exterior of a checked sewing, with the original position and derivative caches.
 
 The stored cycle order and the quotient jets retain the actual original
@@ -94,7 +93,6 @@ It retains the orientation of the two rays, including clockwise corners.
   let derivative : Point Rational := ⟨last.x - first.x, last.y - first.y⟩
   grid.density form.determinant * form.turningForm ray derivative
 
-set_option genInjectivity false in
 /-- The two original exterior observations at each retained edge position. -/
 structure Samples (saved : BoundaryJets prepared accepted) {metric : Field} {partials : Field.Expressions metric}
     (connection : Connection.Expressions metric partials) (grid clock : QuarterPeriod.Quadrature) where

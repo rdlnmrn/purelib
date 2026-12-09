@@ -25,7 +25,6 @@ namespace Inspection
 
 variable {equation : Sparse Rational 3} {box : Box} {index : Fin 6}
 
-set_option genInjectivity false in
 /-- An optional simplex refinement at the supplied capacity.
 
 An already resolved tetrahedron or an exact grid zero needs no expansion.

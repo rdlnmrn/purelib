@@ -67,7 +67,6 @@ attribute [local irreducible]
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
 
-set_option genInjectivity false in
 /-- The selected fine Piece, endpoint query, source Owner and retained Layer Block for an Origin. -/
 structure OriginBlock where
   /-- The identical original Piece selected by this exact retained fine Block occurrence. -/
@@ -83,7 +82,6 @@ structure OriginBlock where
   /-- The whole original Layer Block with its same Geometry, Route and paid acquisition. -/
   block : Block (regular := regular) piece queried sourceOwner agreement
 
-set_option genInjectivity false in
 /-- A literal fine Piece, its unchanged Block/source parents and the exact retained physical source occurrence.
 
 This structure exposes the selected mathematical parents hidden by the Entry's

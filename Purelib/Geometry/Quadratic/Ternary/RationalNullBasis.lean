@@ -253,7 +253,6 @@ theorem
         _ = parameter * (first + second) := by rw [cancel]; ring1
         _ = (first + second) * parameter + 0 * 1 := by ring1
 
-set_option genInjectivity false in
 /-- Finite cached basis data for one parametrized nonzero null direction. -/
 structure MinkowskiClifford.ParabolicConjugacy.NullBasisData
   [DecidableEq K]

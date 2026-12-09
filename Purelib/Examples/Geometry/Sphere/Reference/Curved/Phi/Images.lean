@@ -1954,7 +1954,6 @@ private def phaseRealBound (quarter : Quadrant)
     rewrite [phase_edge]
     exact floor.trans_eq real.symm)
 
-set_option genInjectivity false in
 /-- One actual phase row retains the original Source, clearing, reference edges and three independent comparisons. -/
 public structure PhaseRow (quarter : Quadrant) where
   /-- The cleared coordinate source for the first Jacobian column of the quadrant chart. -/
@@ -2126,7 +2125,6 @@ private theorem prepareSourceExpressions_original (quarter : Quadrant) (row : Ro
       let connection := Connection.Expressions.ofPartials partials
       (⟨partials, connection⟩ : SourceExpressions quarter row) := by rfl
 
-set_option genInjectivity false in
 /-- Retained source-expression computations indexed by their original quadrants. -/
 public structure SourceExpressionBank where
   /-- Each delayed row constructs and retains its original dependent expression tuple. -/
@@ -2423,7 +2421,6 @@ private theorem prepareSourceForms_original (quarter : Quadrant) (row : Row quar
       let correction := Connection.Scaled.FrameChange.ofPullback scaled row.pullback
       (⟨curvature, forms, correction⟩ : SourceForms quarter row banks) := by rfl
 
-set_option genInjectivity false in
 /-- Retained source-form computations indexed by their original expression rows. -/
 public structure SourceFormBank where
   /-- Each delayed row consumes the same retained source-expression tuple. -/

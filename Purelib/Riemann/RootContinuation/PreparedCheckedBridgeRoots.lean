@@ -102,7 +102,6 @@ open Purelib.Riemann.RootContinuation.PreparedCheckedBridgeRoots.HandoffOutcome 
 variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus}
 
 open Purelib.Approximation.Gaussian in
-set_option genInjectivity false in
 /-- Root-name agreements at the turn and return of a doubled path.
 
 Keeps the forward-finish/backward-start and backward-finish/forward-start comparisons separate. -/

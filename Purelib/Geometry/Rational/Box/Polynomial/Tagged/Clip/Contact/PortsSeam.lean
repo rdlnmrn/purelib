@@ -47,7 +47,6 @@ reach a finer corner when the finer bracket already excludes that corner.
     (firstSpan.lower < lower ∧ upper < firstSpan.upper) ∧
       (lastSpan.lower < lower ∧ upper < lastSpan.upper)
 
-set_option genInjectivity false in
 /-- Two original directed endpoint occurrences with checked common wall and corner separation. -/
 public structure SharedWall where
   /-- Both observations use the same original signed fiber on opposite sides. -/
@@ -171,7 +170,6 @@ public theorem refinement_width (depth : Nat) :
 
 end SharedWall
 
-set_option genInjectivity false in
 /-- An exact directed-wall attempt keeps the original cause if no enclosed seam was established. -/
 public inductive WallOutcome
   /-- The actual endpoints have different walls, directions, or face incidences. -/

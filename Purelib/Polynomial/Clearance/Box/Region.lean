@@ -38,7 +38,6 @@ hypothetical Newton extraction and elimination are confined to the proof.
 
 namespace Purelib.Polynomial.Clearance.Box.Region
 
-set_option genInjectivity false in
 /-- Cached quantitative clearance throughout the closed rational box,
 stronger than clearance merely on its four boundary sides. -/
 structure RegionClearance (p :

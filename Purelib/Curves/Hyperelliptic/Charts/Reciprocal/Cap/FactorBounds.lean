@@ -146,7 +146,6 @@ end FactorBounds
 
 end
 
-set_option genInjectivity false in
 /-- Cache the fixed numerator and its box norm together with the regular inverse ceiling. This data is independent of
 the primitive's Newton index. -/
 structure FactorBounds (cap : ReciprocalInnerInverse.Data curve collar) (differential : Differential

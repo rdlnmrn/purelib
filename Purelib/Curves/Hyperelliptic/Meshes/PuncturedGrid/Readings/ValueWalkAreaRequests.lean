@@ -131,7 +131,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
   {owner : OwnedPuncturedMesh curve}
   {domains : Domains owner}
 
-set_option genInjectivity false in
 /-- A paid opposite-sheet area request for the conjugate-linear combination of two original differential readings.
 
 The retained magnitude references and complete paired walk determine a single per-edge allowance and common request
@@ -227,7 +226,6 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.ValuePairedEdgeR
     (EdgeMagnitude.mixValues (owner := owner) leftReadings.values rightReadings.values coefficient)
     paired left right (RealizationError request) (RealizationBound leftFixed rightFixed coefficient)
 
-set_option genInjectivity false in
 /-- A paid area realization retaining the exact original request and mixed reading parents.
 
 Its comparison caches both selected source observations and proves the original target pays their actual area
@@ -396,7 +394,6 @@ theorem accurate (request : ValueAreaRequest (owner := owner) leftFixed rightFix
 
 end ValueAreaRequest
 
-set_option genInjectivity false in
 /-- A paid two-sheet word-increment request for the same conjugate-linear mixture of two differentials.
 
 Both original differential requests use a common scaled allowance, and their maximum stage pays the mixed cancellation

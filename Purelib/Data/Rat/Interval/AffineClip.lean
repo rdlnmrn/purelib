@@ -17,7 +17,6 @@ namespace Purelib.Data.Rat.Interval
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 
-set_option genInjectivity false in
 /-- An exact description of the parameter interval that passes the original test. -/
 public inductive Clip (domain : Interval) (test : Rational → Prop) where
   /-- No original parameter passes the test. -/

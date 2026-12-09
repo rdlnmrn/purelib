@@ -31,7 +31,6 @@ variable {atFinish : (box.axis (clockAxis normal firstClock)).Contains finish}
 public def angularFrame (sample : Sample direction request solve start atStart) : Pair Rational 1 × Pair Rational 1 :=
   (sample.retained.first.differential request.graphJet request.trimJet).calibratedFrameJet request.period
 
-set_option genInjectivity false in
 /-- The retained starting frame and ending ray of one original angular chord. -/
 public structure ChordEndpoints (first : Sample direction request solve start atStart)
     (last : Sample direction request solve finish atFinish) where
@@ -44,7 +43,6 @@ public structure ChordEndpoints (first : Sample direction request solve start at
   /-- The ending ray comes from the retained final clock's lower observation. -/
   last_eq : lastRay = last.angularFrame.1
 
-set_option genInjectivity false in
 /-- A strictly positive squared-norm floor along one original affine ray chord. -/
 public structure ChordFloor (firstRay lastRay : Pair Rational 1) where
   /-- The actual common floor used by the exact chord and nominal jet fee. -/
@@ -56,7 +54,6 @@ public structure ChordFloor (firstRay lastRay : Pair Rational 1) where
   /-- A quarter of the retained floor bounds the entire original affine chord. -/
   along : ∀ time : Rational, 0 ≤ time → time ≤ 1 → value / 4 ≤ (chordPoint firstRay lastRay time).norm
 
-set_option genInjectivity false in
 /-- One original angular chord retains its two calibrated rays and the two independent error terms. -/
 public structure AngularChord (first : Sample direction request solve start atStart)
     (last : Sample direction request solve finish atFinish) (chordGrid : Quadrature) where
@@ -78,7 +75,6 @@ public structure AngularChord (first : Sample direction request solve start atSt
   /-- The fee pays the difference from the exact original sample's stored angular value. -/
   paid : Fraction.abs (chord - (finish - start) * first.terms.angular) ≤ allowance
 
-set_option genInjectivity false in
 /-- A chord payment reports the original clock order or the measured unresolved norm floors. -/
 public inductive AngularChordOutcome (first : Sample direction request solve start atStart)
     (last : Sample direction request solve finish atFinish) (chordGrid : Quadrature) where

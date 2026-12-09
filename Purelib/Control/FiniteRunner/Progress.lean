@@ -8,7 +8,6 @@ section
 
 namespace Purelib.Control.FiniteRunner.Progress
 
-set_option genInjectivity false in
 /-- A successful result or one next state carrying evidence of progress.
 
 The supplied dependent family states what evidence must accompany the next state. The carrier adds no termination or

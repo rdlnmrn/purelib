@@ -207,7 +207,6 @@ theorem source_path (evaluated : Plan.Evaluation plan sample bank stage)
 open
   Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.IntervalChartPath.BasisIntervalChartRequest.Plan.Evaluation
   in
-set_option genInjectivity false in
 /-- Both polygon summaries refer to the original acquired root path. -/
 structure PathData (evaluated : Plan.Evaluation plan sample bank stage)
     (originals : PrimitiveBank covers index) (coefficients :

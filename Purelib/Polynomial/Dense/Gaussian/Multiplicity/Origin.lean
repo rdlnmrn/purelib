@@ -21,7 +21,6 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive (PositiveEntry)
 open Purelib.Data.Gaussian
 
-set_option genInjectivity false in
 /-- The original ordered factor-list occurrence with its same exact origin root.
 
 The bounded index retains its original positive multiplicity entry. Its
@@ -40,7 +39,6 @@ def Occurrence.certificate {entries : List PositiveEntry} (occurrence : Occurren
     Roots.Certificate.ExactRoot (entries.get occurrence.index).part.polynomial :=
   ⟨0, occurrence.root⟩
 
-set_option genInjectivity false in
 /-- An exact original origin occurrence or a checked nonzero origin value for every retained factor.
 
 Both branches refer to the same finite input list. The negative branch

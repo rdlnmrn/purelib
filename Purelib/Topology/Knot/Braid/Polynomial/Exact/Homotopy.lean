@@ -41,7 +41,6 @@ simultaneous midpoint, and a collision-free triple-projection vertex.
 
 namespace Purelib.Topology.Knot.Braid.Polynomial.Exact.Homotopy
 
-set_option genInjectivity false in
 /-- One local polynomial-space rewrite. Unlike a bare Artin word rewrite, each constructor contains the exact finite
 coefficient cell that realizes the move. Context words add unchanged polynomial excursions before and after the
 displayed cell.
@@ -114,7 +113,6 @@ theorem writhe_eq {strands : Nat} {left
 
 end PolynomialRewrite
 
-set_option genInjectivity false in
 /-- Finite polynomial homotopy is the displayed reflexive, symmetric, transitive closure of the concrete coefficient
 cells above.
 

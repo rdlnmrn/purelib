@@ -47,7 +47,6 @@ open Purelib.Riemann.Readings.PreparedBoundaryClosure.ClosedBoundaryDoublePath (
 open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
 open Purelib.Riemann.Topology.PreparedCycleModels (PreparedCycleData)
 
-set_option genInjectivity false in
 /-- An A tour and reference-bridge tour with the same retained root name and basepoint.
 
 Both closed boundary tours keep their original owners and certificates; exact equalities identify their initial names

@@ -1,7 +1,7 @@
 module
 
 import Purelib.Approximation.Rational.Geometric.Search
-public import Purelib.Riemann.Periods.PeriodMatrix.SynchronizedQuotient
+public import Purelib.Riemann.Periods.PeriodMatrix.SynchronizedQuotient.Cursor
 import Purelib.Algebra.FiniteSum.Fin.Rational
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Data.Rat.Geometric.QuarterRadius
@@ -29,7 +29,6 @@ open Purelib.Riemann.Integration.ScalarTailLower (ScalarTailLowerCertificate)
 open Purelib.Riemann.Readings.NamedMatrixActionBound (UniformActionBound)
 open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
 
-set_option genInjectivity false in
 /-- A finite positive reading of the retained synchronized quotient.
 
 One common index supplies the displayed matrix and the strict accuracy
@@ -44,6 +43,8 @@ public structure TailSynchronizedReading {size : Nat} (source : GeometricMatrix 
   value : GaussianMatrix size
   /-- The displayed matrix is exactly the selected original reading. -/
   value_eq : value = sampleMatrix source index
+  /-- The actual persistent homogeneous period table and its affine readback. -/
+  affine : PeriodCursor.AffineReading value
   /-- All later readings stay within the requested squared entry error. -/
   later_close : ∀ later, index ≤ later → ∀ row column,
     normSq ((source row column).sample later - value row column) < requested
@@ -80,7 +81,10 @@ public def prepareTailSynchronizedReading {size : Nat} (a b : NamedMatrix size)
   let scale := quotientComparisonScale held.values
   have scaleNonnegative : 0 ≤ scale := maximum_nonnegative _
   let selected := Search.Selection.build scale scaleNonnegative lower requested positive
-  let value := sampleMatrix held.values selected.stage
+  let cursor := held.toSynchronizedFactors.cursorAt (floor.threshold + selected.stage)
+  have separated : cursor.denominator.originReading ≠ 0 := held.cursorAt_separated _ (Nat.le_add_right _ _)
+  let value := cursor.quotient separated
+  have valueRead : value = sampleMatrix held.values selected.stage := held.cursorAt_quotient selected.stage
   let margin := raw.lower * coefficientNormSq (gaussianVectorOfRational vector) / aBound.scale
   have floorPaid : raw.threshold ≤ floor.threshold + selected.stage := by
     by_cases ordered : floor.threshold ≤ raw.threshold
@@ -89,12 +93,26 @@ public def prepareTailSynchronizedReading {size : Nat} (a b : NamedMatrix size)
         _ = floor.threshold + lower := Nat.add_comm _ _
         _ ≤ floor.threshold + selected.stage := Nat.add_le_add_left selected.lower _
     · exact (Nat.le_of_lt (Nat.lt_of_not_ge ordered)).trans (Nat.le_add_right _ _)
-  refine ⟨selected.stage, value, rfl, ?_, margin, raw.normalized_floor_positive aBound vector nonzero, ?_⟩
+  let affine : PeriodCursor.AffineReading value :=
+    ⟨cursor, separated, rfl, a, held.toSynchronizedFactors.scalarComparison _ cursor rfl⟩
+  refine ⟨selected.stage, value, valueRead, affine, ?_, margin,
+    raw.normalized_floor_positive aBound vector nonzero, ?_⟩
   · intro later ordered row column
     have movement := (held.values row column).later_close ordered
     have common := quarterRadius_scale_mono (quotientEntryScale_le held.values row column) selected.stage
-    rw [sampleMatrix_apply]
+    rw [valueRead, sampleMatrix_apply]
     exact (movement.trans common).trans_lt (selected.later_accurate (Nat.le_refl _))
-  · exact held.energy_lower raw aBound vector selected.stage floorPaid
+  · rw [valueRead]
+    exact held.energy_lower raw aBound vector selected.stage floorPaid
+
+/-- The normalized value keeps the exact homogeneous table prepared at the selected unshifted stage. -/
+public theorem prepareTailSynchronizedReading_cursor {size : Nat} (a b : NamedMatrix size)
+    (raw : RawEnergyTail a b) (floor : ScalarTailLowerCertificate a) (aBound : UniformActionBound a)
+    (held : TailSynchronizedPreparation a b floor)
+    (vector : RationalVector size) (nonzero : NonzeroVector vector) (requested : Rational) (positive : 0 < requested) :
+    let reading := prepareTailSynchronizedReading a b raw floor aBound held vector nonzero requested positive
+    reading.affine.scalarMatrix = a ∧
+      reading.affine.cursor = held.toSynchronizedFactors.cursorAt (floor.threshold + reading.index) := by
+  exact ⟨rfl, rfl⟩
 
 end Purelib.Riemann.Periods.PeriodMatrix

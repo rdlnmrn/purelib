@@ -48,7 +48,6 @@ link the retained boxes by refinement, strict containment and separation.
 
 namespace Purelib.RootIsolation.Nonnegativity.Step
 
-set_option genInjectivity false in
 /-- A retained winding-one track and negative complementary region.
 
 Both retain the original polynomial, ambient box and negative input state.

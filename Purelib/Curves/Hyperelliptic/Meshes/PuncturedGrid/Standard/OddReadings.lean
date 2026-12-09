@@ -144,7 +144,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 
 namespace OddReadings
 
-set_option genInjectivity false in
 /-- Original odd-degree physical loops with a shared exterior budget and one retained exterior component. -/
 structure OddPreparation
     (periods : TourChordPeriods.ChordPeriods row.span prepared components)
@@ -219,7 +218,6 @@ end OddReadings.OddPreparation
 
 namespace OddReadings
 
-set_option genInjectivity false in
 /-- The acquired odd exterior energy and small canonical boundary on the same original numerical bank. -/
 structure OddExteriorReadings
     {periods : TourChordPeriods.ChordPeriods row.span prepared components}
@@ -264,7 +262,6 @@ constructive_injectivity OddExteriorReadings
 
 end OddReadings
 
-set_option genInjectivity false in
 /-- The original odd-degree A/B readings with weighted holes and exterior energy paid on one shared bank. -/
 structure OddReadings
     (periods : TourChordPeriods.ChordPeriods row.span prepared components)

@@ -95,7 +95,6 @@ generator's operational square equation. -/
   exact Gaussian.denote_mul id (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
     original equation (left.evaluate point) (right.evaluate point)
 
-set_option genInjectivity false in
 /-- Cached coefficient readback and channel at an admitted original selected generator.
 
 The source expression, coordinate, generator, domain evidence and operational
@@ -237,7 +236,6 @@ are transported along the supplied comparison.
   rewrite [source.channel_eq]
   exact Gaussian.denote_transport id target generator equivalent source.value
 
-set_option genInjectivity false in
 /-- Caching equalities linking the retained source, factor polynomial, evaluated factor, scaled target and output. -/
 structure Denotation.ScalingLaws {original : Expression radicand} {point : Canonical} {generator : CoherentNamed}
     (source : Denotation original point generator) (factor : Coefficients)
@@ -255,7 +253,6 @@ structure Denotation.ScalingLaws {original : Expression radicand} {point : Canon
   /-- The product consumes the cached factor and original retained source channel. -/
   output_eq : output = CoherentNamed.mul (Coherence.exact factorValue) retainedSource.channel
 
-set_option genInjectivity false in
 /-- A cached polynomial scaling of one original denotation at its retained coordinate and generator.
 
 The factor is evaluated once. Its actual pair multiplication, interpreted
@@ -428,7 +425,6 @@ identity is read back only after the source and norm guards have passed. -/
   rewrite [source.channel_eq, target.channel_eq]
   exact NamedEquivalent.trans comparison unit
 
-set_option genInjectivity false in
 /-- Guard and caching equalities linking the retained source, attempt, preparation and reciprocal output. -/
 structure ReciprocalLaws {original : Expression radicand} {point : Canonical} {generator : CoherentNamed}
     (source : Denotation original point generator) (attempt : Inverse original)
@@ -447,7 +443,6 @@ structure ReciprocalLaws {original : Expression radicand} {point : Canonical} {g
   /-- The output is the quotient by the same prepared source channel. -/
   output_eq : output = prepared.quotient (Coherence.exact 1)
 
-set_option genInjectivity false in
 /-- Actual numerical inversion through the retained original source and algebraic norm attempt.
 
 The target denotation, factor observation, prepared denominator and quotient

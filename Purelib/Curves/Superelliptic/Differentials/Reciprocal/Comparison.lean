@@ -57,7 +57,6 @@ private theorem complementary_inverse (point : Canonical) (nonzero : point ≠ 0
       ring1
     _ = _ := by rw [cancel]; ring1
 
-set_option genInjectivity false in
 /-- The actual retained synchronized streams for the same saved cleared polynomial and original Y input. -/
 structure ReciprocalPrograms (polynomial : CoefficientPolynomial) (input : GeometricApproximation)
     (apart : Process.Apart.Possible.PossibleApart (CoherentNamed.ofApproximation input.toApproximation).name.process) :

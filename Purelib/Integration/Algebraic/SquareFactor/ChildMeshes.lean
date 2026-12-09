@@ -137,7 +137,6 @@ private theorem quarterRadius_div_four (scale : Coordinate) (depth : Nat) :
     quarterRadius_eq_mul_pow, scaleDiv, pow_succ]
   ring1
 
-set_option genInjectivity false in
 open Purelib.Integration.Algebraic.SquareFactor.ChildMeshes Purelib.Integration.Algebraic.SquareFactor.PathContinuation
   in
 open Purelib.Integration.Algebraic.SquareFactor in
@@ -474,7 +473,6 @@ private theorem comparison_displacement (parent : Basic.CellModel) (children : L
       rw [ih]
       rfl
 
-set_option genInjectivity false in
 open Purelib.Integration.Algebraic.SquareFactor.PathContinuation in
 open Purelib.Integration.Algebraic.SquareFactor in
 /-- The original full-parent dyadic mesh with its cached ordered child cell list. -/

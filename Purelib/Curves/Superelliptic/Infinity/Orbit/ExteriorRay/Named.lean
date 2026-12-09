@@ -59,7 +59,6 @@ variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
 variable {fineOccurrences : fineSources.SourceOccurrences}
   {finePrefixes : FrameSources.Prefixes fineActions}
 
-set_option genInjectivity false in
 /-- The named exterior parameter and two original affine images at a supplied paid seed.
 
 The actual scheduled chart and its positive radial parameter remain the

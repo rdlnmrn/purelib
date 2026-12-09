@@ -56,7 +56,6 @@ private theorem halfSum_bounds (center parameter first last value : Fraction.Rat
   exact ⟨Order.Arithmetic.le_of_mul_le_mul_right_direct lower (by decide +kernel),
     Order.Arithmetic.le_of_mul_le_mul_right_direct upper (by decide +kernel)⟩
 
-set_option genInjectivity false in
 /-- An exact Gaussian point on the original computed nodal conic.
 
 The ordered coordinates retain their defining product at the same original

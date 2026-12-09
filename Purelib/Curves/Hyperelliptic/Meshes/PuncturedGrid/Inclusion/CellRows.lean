@@ -63,7 +63,6 @@ theorem boundary_vertices {fine : ClearGrid curve.polynomial face.cell.box}
   exact ⟨⟨bounds.1, bounds.2.2.1⟩, ⟨bounds.2.1, bounds.2.2.1⟩,
     ⟨bounds.2.1, bounds.2.2.2⟩, ⟨bounds.1, bounds.2.2.2⟩, ⟨bounds.1, bounds.2.2.1⟩⟩
 
-set_option genInjectivity false in
 /-- Defining factory equalities for the retained local cut-grid bank, window and original boundary walk. -/
 structure CellRowsLaws
     (originals : RootEdgeBank frames × frames.CellRestriction face.cell face.member ×
@@ -90,7 +89,6 @@ structure CellRowsLaws
   /-- The retained old boundary is the whole original four-side factory. -/
   boundary_eq : boundary = CellBoundary.Cell.boundaryWalk face.cell face.member
 
-set_option genInjectivity false in
 /-- One materialized local fine bank retains the old inputs, every whole factory, window and four old side occurrences.
 
 The original boundary walk is retained once. Each of its literal finite

@@ -58,7 +58,6 @@ section Phase
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} [Curve.Bounds curve]
 
-set_option genInjectivity false in
 /-- The original saved circuit and its retained divisor-phase and degree-phase programs.
 
 All powers are built once from that same circuit. Their scalar exponent

@@ -50,7 +50,6 @@ variable {vertexCount faceCount targetVertexCount targetFaceCount : Nat}
 
 namespace Refinement
 
-set_option genInjectivity false in
 /-- An actual source-sector cut tree retains the ordered target corner occurrences and original chart maps.
 
 The target family retains actual occurrence indices and their independently
@@ -204,7 +203,6 @@ end Corner
 
 end Refinement
 
-set_option genInjectivity false in
 /-- A whole geometric refinement caches original-corner cut trees under their original bounded occurrence codes.
 
 The original face bank and target realization remain indices. Each stored entry retains the

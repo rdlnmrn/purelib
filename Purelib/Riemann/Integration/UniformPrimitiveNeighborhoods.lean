@@ -197,7 +197,6 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Riemann.RootContinuation
 
-set_option genInjectivity false in
 /-- Retained point ambient radius, symmetric point ambient box and polynomial Lipschitz majorant. -/
 structure BoundsPointData where
   /-- The retained positive radius of the enlarged point ambient box. -/
@@ -207,7 +206,6 @@ structure BoundsPointData where
   /-- The cached positive polynomial Lipschitz majorant on the point ambient box. -/
   slope : Coordinate
 
-set_option genInjectivity false in
 /-- Retained root ambient, seed-norm, root-diameter, predicted clearance and common neighborhood radius. -/
 structure BoundsRootData where
   /-- The retained uniform ambient box for the original segment's prepared roots. -/
@@ -223,7 +221,6 @@ structure BoundsRootData where
   /-- The retained positive common radius for observations, seed error and continuation movement. -/
   radius : Coordinate
 
-set_option genInjectivity false in
 /-- Exact provenance and positivity laws for retained point ambient and Lipschitz slope caches. -/
 structure BoundsPointLaws (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode)
     (requested : Option (Bounds.PointRadius segment)) (point : BoundsPointData) : Prop where
@@ -238,7 +235,6 @@ structure BoundsPointLaws (segment : Geometry.ClearPath.ClearSegment polynomial 
   /-- The retained polynomial slope majorant is strictly positive. -/
   slope_positive : 0 < point.slope
 
-set_option genInjectivity false in
 /-- Exact provenance and nonnegativity laws for retained root ambient, norm and seed majorant caches. -/
 structure BoundsRootLaws (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode)
     (roots : BoundsRootData) : Prop where
@@ -253,7 +249,6 @@ structure BoundsRootLaws (segment : Geometry.ClearPath.ClearSegment polynomial a
   /-- The retained seed norm majorant is nonnegative. -/
   seedNorm_nonnegative : 0 ≤ roots.seedNorm
 
-set_option genInjectivity false in
 /-- Exact provenance and positivity laws for retained root diameter, clearance and neighborhood radius caches. -/
 structure BoundsContinuationLaws (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode)
     (point : BoundsPointData) (roots : BoundsRootData) : Prop where
@@ -272,7 +267,6 @@ structure BoundsContinuationLaws (segment : Geometry.ClearPath.ClearSegment poly
   /-- The retained common neighborhood radius is strictly positive. -/
   radius_positive : 0 < roots.radius
 
-set_option genInjectivity false in
 /-- Uniform cached point, root, seed and continuation bounds for an original cleared polynomial segment.
 
 Exact equations retain the enlarged point ambient box, polynomial Lipschitz majorant, prepared root ambient and
@@ -743,7 +737,6 @@ section
 attribute [local irreducible] Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.mul
 
 open Purelib.Riemann.RootContinuation in
-set_option genInjectivity false in
 /-- An aligned seed of the exact uniformly prepared original owner with a retained uniform seed-norm bound.
 
 The explicit owner equation preserves the original prepared construction rather than merely comparing its root reading.

@@ -61,7 +61,6 @@ theorem normSq_sample_le_positiveCenterBound (approximation : GeometricApproxima
   rewrite [_root_.zero_add] at upper
   exact (approximation.sample_bounded index).trans upper
 
-set_option genInjectivity false in
 /-- The original coefficient presentations, actual finite source state, and quantitative denominator. -/
 structure CoprimePreparation (root : Residual annihilator parameter)
     (coprime : CoprimeCertificate annihilator polynomial) where

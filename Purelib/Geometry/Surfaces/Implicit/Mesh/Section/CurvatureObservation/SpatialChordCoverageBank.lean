@@ -29,7 +29,6 @@ variable {original : CurvatureObservation seed spatialDepth extraDepth quarter}
 @[expose] public def originalRow {count : Nat} (skipped : Nat) (row : Fin (count - skipped)) : Fin count :=
   ⟨skipped + row.val, by have bound := row.isLt; omega0⟩
 
-set_option genInjectivity false in
 /-- Store the original projected corners once for a suffix of the original radial rows at one common bracket depth.
 
 The original row is obtained by adding the retained skipped-row count.

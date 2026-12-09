@@ -51,7 +51,6 @@ open Purelib.RootIsolation
 variable {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Box} {start finish :
   Gaussian.Basic.Canonical}
 
-set_option genInjectivity false in
 /-- A reversible root edge retains clear segments and prepared transports in both directions.
 
 Both transports use the supplied endpoint frames and their exact affine

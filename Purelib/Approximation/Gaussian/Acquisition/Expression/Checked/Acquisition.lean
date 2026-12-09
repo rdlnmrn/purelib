@@ -26,7 +26,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 
 variable {arity : Nat} {environment : Fin arity → Annotated} {expression : Expr arity}
 
-set_option genInjectivity false in
 /-- One completed original checked expression and its same stored finite exact denominator decision. -/
 structure Finished (environment : Fin arity → Annotated) (expression : Expr arity) where
   /-- The actual original exact completion before its finite decision request. -/
@@ -123,7 +122,6 @@ projection.
 
 end Finished
 
-set_option genInjectivity false in
 /-- A checked production frontend result preserving success, the first exact invalid reciprocal or all pending work. -/
 inductive CheckedResult (environment : Fin arity → Annotated) (expression : Expr arity) where
   /-- The original output decision and numerical caches are ready for production acquisition. -/

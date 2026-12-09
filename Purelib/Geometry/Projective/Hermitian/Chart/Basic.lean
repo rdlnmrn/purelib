@@ -46,7 +46,6 @@ and Sturm event classifier.
 
 namespace Purelib.Geometry.Projective.Hermitian.Chart
 
-set_option genInjectivity false in
 /-- One parameterization paired with its finite proper parameter cell. -/
 structure BoundedChart (form : Hermitian.HermitianForm) where
   /-- The certified rational parametrization of the given Hermitian boundary. -/ parameterization :

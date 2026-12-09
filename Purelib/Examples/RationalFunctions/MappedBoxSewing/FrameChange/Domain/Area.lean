@@ -197,7 +197,6 @@ private theorem sourceAdmission (cell : Fin 2) (point : Canonical) (inside : box
     (actual : RationalMap.Differential (expressions.get cell) ⟨point.re, point.im⟩
       (mapAdmission cell point inside)) : (pullbacks.get cell).source.Admitted ⟨point.re, point.im⟩ :=
   (pullbacks.get cell).source_admitted actual (targetAdmission cell point inside actual)
-set_option genInjectivity false in
 /-- Exact numeric cache structures retain the original map and both genuine metric/connection/curvature chains.
 
 The supplied original box membership and map admission fix the actual
@@ -337,7 +336,6 @@ private theorem boundaryMapAdmission (cell : Fin 2) (side : Fin 4) (time : Ratio
     (lower : 0 ≤ time) (upper : time ≤ 1) :
     (expressions.get cell).Admitted ((sourcePreparations.get side).chartPoint time) :=
   mapAdmission cell _ (boundaryInside side time lower upper)
-set_option genInjectivity false in
 /-- Exact light boundary caches retain the original map and both actual connection chains.
 
 The source and target metric points, connections and differentiated

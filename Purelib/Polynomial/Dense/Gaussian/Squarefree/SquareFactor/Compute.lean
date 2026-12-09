@@ -212,7 +212,6 @@ theorem squarefree_decomposition_length (polynomial : Basic.CanonicalCoefficient
       Basic.DensePolynomial.eval_normalize, one_mul, -eq_self]
     rfl
 
-set_option genInjectivity false in
 /-- Total reduction: zero is an explicit branch; every nonzero input gets
 computed, certified square and squarefree factors, even when it is singular. -/
 inductive Outcome (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial) where

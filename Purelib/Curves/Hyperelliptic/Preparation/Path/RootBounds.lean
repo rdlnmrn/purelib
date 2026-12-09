@@ -163,7 +163,6 @@ private theorem largeSquareRadius_le {family : Bivariate.Basic.DenseBivariate Ca
   exact Fraction.Order.Basic.max_le (Fraction.Order.Basic.le_max_left _ _)
     ((Arithmetic.add_le_add_direct ratio (le_rfl : (1 : Rational) ≤ 1)).trans (Fraction.Order.Basic.le_max_right _ _))
 
-set_option genInjectivity false in
 /-- Common parameter and padded fibre boxes with one derivative separation budget for an original affine interval.
 
 Every original affine evaluation lies in the parameter hull. Every original

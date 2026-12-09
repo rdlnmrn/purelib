@@ -215,7 +215,6 @@ theorem width_square_le (endpoint : Rational) : (width endpoint (count endpoint)
     ring1
   exact same.trans_le (actual.trans_eq (by decide))
 
-set_option genInjectivity false in
 /-- Retain the actual final point, original anchored chart and original primitive path over their same endpoint.
 
 The point cache has an exact readback to the supplied physical target.
@@ -260,7 +259,6 @@ theorem castTarget_programs {source : CoherentNamed} {first last : Canonical}
 
 end Realization
 
-set_option genInjectivity false in
 /-- Exact cache structure for one original primitive edge and its actual target point and chart. -/
 private structure TargetEdge (source : CoherentNamed) (target : Canonical) : Type 1 where
   /-- The retained actual target circle point. -/

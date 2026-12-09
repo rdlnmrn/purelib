@@ -8,8 +8,9 @@ public import Purelib.Approximation.Gaussian.Pi.Integral
 public import Purelib.Approximation.Gaussian.Pi.Polygon
 public import Purelib.Approximation.Gaussian.Trigonometric.Name
 public import Purelib.Data.Gaussian.Constants
+import Purelib.Data.Nat.Order
 import Purelib.Algebra.NatCast
-import Purelib.Approximation.ElementaryFunction.Exponential.Operational.Inverse
+import Purelib.Approximation.Gaussian.Exponential.Laws
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Exponential.Horner.Addition.Sequence
@@ -31,6 +32,11 @@ import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
 import Purelib.Approximation.Gaussian.Trigonometric.Euler.Cayley
+import Purelib.Approximation.Gaussian.Translation.CCL.Cursor.RoundTrip
+import Purelib.Approximation.Gaussian.Name.Coherent.Power.Linear
+import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
+import Purelib.Approximation.Gaussian.Arithmetic.Neg
+import Purelib.Approximation.Gaussian.Sequence.Constant
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Approximation.Rational.Pi.Endpoint
@@ -71,6 +77,8 @@ open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 open Purelib.Approximation.Gaussian.Sequence
 open Purelib.Approximation.Gaussian.Trigonometric
+open Purelib.Approximation.Gaussian.Translation.CCL.Cursor.RoundTrip (certifiedApproximationCursorRoundTrip)
+open Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic (exact_add exact_mul)
 open Purelib.Approximation.Gaussian.Trigonometric.Euler.Cayley
 open Purelib.Approximation.Rational
 open Purelib.Data.Gaussian
@@ -137,44 +145,6 @@ private theorem quarterRadius_eq_inv_two_pow_sq (scale : Rational) (n : Nat) :
   rw [hpow, Fraction.Field.div_eq_mul_inv_direct scale, Fraction.Field.div_eq_mul_inv_direct 1]
   ring1
 
-private theorem le_emittedSampleIndex_of_quarterRadius (approx : ApproximationData) (scale : Rational)
-    (hscale : 1 ≤ scale) (hrad : ∀ m, approx.radiusSq m = quarterRadius scale m)
-    (k : Nat) : k ≤ Equivalence.Sampling.emittedSampleIndex approx k := by
-  let m := Equivalence.Sampling.emittedSampleIndex approx k
-  have hacc : approx.radiusSq m < quarterRadius 1 k :=
-    Process.Sampling.stateAt_accurate approx.toProcess (show approx.toProcess.State from (0 : Nat)) k
-  rw [hrad m] at hacc
-  cases Nat.lt_or_ge m k with
-  | inr hge => exact hge
-  | inl hlt =>
-      have hmono : quarterRadius 1 k ≤ quarterRadius 1 m :=
-        quarterRadius_antitone (by decide +kernel) (Nat.le_of_lt hlt)
-      have hsc : quarterRadius 1 m ≤ quarterRadius scale m := by
-        rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
-        exact Arithmetic.mul_le_mul_of_nonneg_right_direct hscale
-          (Arithmetic.pow_nonneg_direct (by decide +kernel) m)
-      have hle : quarterRadius 1 k ≤ quarterRadius scale m :=
-        hmono.trans hsc
-      exact False.elim (hacc.2 hle)
-
-private theorem pred_le_emittedSampleIndex_of_quarterRadius (approx : ApproximationData)
-    (hrad : ∀ m, approx.radiusSq m = quarterRadius (1 / 4) m)
-    (k : Nat) : k ≤ Equivalence.Sampling.emittedSampleIndex approx k + 1 := by
-  let m := Equivalence.Sampling.emittedSampleIndex approx k
-  have hacc : approx.radiusSq m < quarterRadius 1 k :=
-    Process.Sampling.stateAt_accurate approx.toProcess (show approx.toProcess.State from (0 : Nat)) k
-  rw [hrad m] at hacc
-  cases Nat.lt_or_ge (m + 1) k with
-  | inr hge => exact hge
-  | inl hlt =>
-      have hmono : quarterRadius 1 k ≤ quarterRadius 1 (m + 1) :=
-        quarterRadius_antitone (by decide +kernel) (Nat.le_of_lt hlt)
-      have heq : quarterRadius 1 (m + 1) = quarterRadius (1 / 4) m := by
-        rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow, pow_succ]
-        ring1
-      rw [heq] at hmono
-      exact False.elim (hacc.2 hmono)
-
 /-- Quarter-rotated dyadic polygon approximation to `i * π / 4`, staying inside the closed unit disk. -/
 private def quarterPolygonApprox : ApproximationData where
   sample k := quarter_unit_factor * Pi.Polygon.sample k
@@ -239,16 +209,7 @@ private def quarterExp : CoherentNamed :=
 private def quarterExpSqScale : Rational :=
   40 * Local.Budget.errorScale
 
-private theorem quarterExpSqScale_ge_one : (1 : Rational) ≤ quarterExpSqScale := by
-  have h1 : (1 : Rational) ≤ 40 := by decide +kernel
-  have h2 : (1 : Rational) ≤ Local.Budget.errorScale := by decide +kernel
-  have hmul := Arithmetic.mul_le_mul_direct h1 h2 (by decide +kernel) (by decide +kernel)
-  have hc : (1 : Rational) * 1 = 1 := by decide +kernel
-  rw [hc] at hmul
-  exact hmul
-
-private theorem quarterExpSqScale_nonneg : (0 : Rational) ≤ quarterExpSqScale :=
-  (by decide +kernel : (0 : Rational) ≤ 1).trans quarterExpSqScale_ge_one
+private theorem quarterExpSqScale_nonneg : (0 : Rational) ≤ quarterExpSqScale := by decide +kernel
 
 private def quarterExpSqApprox : ApproximationData where
   sample k := quarterExpApprox.sample k * quarterExpApprox.sample k
@@ -342,7 +303,8 @@ private theorem exists_sq_localExp_close_i (stage : Nat) (hstage : 4 ≤ stage) 
       (Local.Exact.exactLocalExpApproximation w hw)
       (Local.Exact.exactLocalExpApproximation w hw)
       prodApprox (fun _ => rfl)
-  let equiv := heq1.trans heq2
+  let equiv : Equivalent (Name.Sampling.approximation (stepExpProduct M hM4 M).name) prodApprox :=
+    Equivalent.trans (heq1.trans heq2) (certifiedApproximationCursorRoundTrip prodApprox).operational
   have htolPos : (0 : Rational) < 1 / (M : Rational) ^ 2 :=
     Field.div_pos_direct (by decide +kernel) hMsqPos
   let cmp := equiv.compare 0 stage (1 / (M : Rational) ^ 2) htolPos
@@ -369,26 +331,12 @@ private theorem exists_sq_localExp_close_i (stage : Nat) (hstage : 4 ≤ stage) 
       _ = rationalLiteral 256 1 (by decide) * 1 ^ 2 * ((M : Rational)⁻¹) ^ 2 := by rw [hc256, hinv]
       _ = rationalLiteral 256 1 (by decide) * ((M : Rational)⁻¹) ^ 2 := by ring1
   rw [h256] at hleftClose
-  let d := Equivalence.Sampling.emittedSampleIndex prodApprox cmp.rightIndex
-  have hprodScale : (1 : Rational) ≤ Horner.Addition.Sequence.expProductErrorScale := by
-    decide +kernel
-  have hdGe : stage ≤ d :=
-    Nat.le_trans cmp.right_ge
-      (le_emittedSampleIndex_of_quarterRadius prodApprox _ hprodScale (fun _ => rfl) cmp.rightIndex)
-  have hrightEq : (Name.Sampling.approximation prodApprox.toNamed).sample cmp.rightIndex =
-      Horner.Sample.sample w d * Horner.Sample.sample w d := by
-    rw [Equivalence.Sampling.emittedSample_eq]
-    rfl
-  rw [hrightEq] at hclose
-  refine ⟨d, hdGe, ?_⟩
+  let d := cmp.rightIndex
+  change normSq (leftVal - (Horner.Sample.sample w d * Horner.Sample.sample w d)) < 1 / (M : Rational) ^ 2 at hclose
+  refine ⟨d, cmp.right_ge, ?_⟩
   have htri := Norm.Bounds.normSq_sub_le_via
     (Horner.Sample.sample w d * Horner.Sample.sample w d) leftVal imaginaryUnit
-  have hsymm : normSq (Horner.Sample.sample w d * Horner.Sample.sample w d - leftVal) =
-      normSq (leftVal - (Horner.Sample.sample w d * Horner.Sample.sample w d)) := by
-    have hneg : Horner.Sample.sample w d * Horner.Sample.sample w d - leftVal =
-        -(leftVal - (Horner.Sample.sample w d * Horner.Sample.sample w d)) := by ring1
-    rw [hneg, Norm.Basic.normSq_neg]
-  rw [hsymm] at htri
+  rw [Norm.Bounds.normSq_sub_symm _ leftVal] at htri
   have hsum : normSq (leftVal - (Horner.Sample.sample w d * Horner.Sample.sample w d)) +
       normSq (leftVal - imaginaryUnit) ≤
       1 / (M : Rational) ^ 2 + rationalLiteral 256 1 (by decide) / (M : Rational) ^ 2 :=
@@ -407,30 +355,19 @@ private theorem exists_sq_localExp_close_i (stage : Nat) (hstage : 4 ≤ stage) 
   rw [h514] at hmul
   exact htri.trans hmul
 
-/-- Every sample of `quarterExpSqApprox` from `stage + 1` onward (`stage ≥ 4`) lies within
-`5188 / (2 ^ stage)²` of `i`. -/
-private theorem quarterExpSqApprox_sample_close_i (stage k : Nat) (hstage : 4 ≤ stage)
-    (hk : stage + 1 ≤ k) :
-    normSq (quarterExpSqApprox.sample k - imaginaryUnit) ≤
-      eulerScale / (((2 ^ stage : Nat) : Rational) ^ 2) := by
+/-- Independent polygon stages and Horner depths beyond the same dyadic floor give the Euler square bound. -/
+private theorem polygon_horner_square_close_i (stage m k : Nat) (hstage : 4 ≤ stage)
+    (hmGe : stage ≤ m) (hkGeStage : stage ≤ k) :
+    let a := Horner.Sample.sample (quarterPolygonApprox.sample m) k
+    normSq (a * a - imaginaryUnit) ≤ eulerScale / (((2 ^ stage : Nat) : Rational) ^ 2) := by
   let M := 2 ^ stage
   have hMpos : 0 < M := Nat.pow_pos (by decide)
-  have hMratPos : (0 : Rational) < (M : Rational) := natCast_pos hMpos
-  have hMsqPos : (0 : Rational) < (M : Rational) ^ 2 := Arithmetic.pow_pos_direct hMratPos 2
   let w := imaginaryUnit * realPoint (partialAngleSum M M / 2)
   have hw : normSq w ≤ 1 := half_partialAngleSum_unit M M hMpos (Nat.le_refl M)
   obtain ⟨d, hdGe, hwd⟩ := exists_sq_localExp_close_i stage hstage
-  let m := Equivalence.Sampling.emittedSampleIndex quarterPolygonApprox k
-  have hmStep : k ≤ m + 1 :=
-    pred_le_emittedSampleIndex_of_quarterRadius quarterPolygonApprox (fun _ => rfl) k
-  have hmGe : stage ≤ m := Nat.le_of_succ_le_succ (Nat.le_trans hk hmStep)
-  have hkGeStage : stage ≤ k := Nat.le_trans (Nat.le_succ stage) hk
   let zm := quarterPolygonApprox.sample m
   let zstage := quarterPolygonApprox.sample stage
   have hzmUnit : normSq zm ≤ 1 := quarterPolygonApprox.sample_bounded m
-  have hsampleEq : quarterExpApprox.sample k = Horner.Sample.sample zm k := by
-    change Horner.Sample.sample ((Name.Sampling.approximation quarterPolygonApprox.toNamed).sample k) k = _
-    rw [Equivalence.Sampling.emittedSample_eq]
   have hzm_zstage : normSq (zm - zstage) ≤ 1 / (4 * (M : Rational) ^ 2) := by
     have hlat := quarterPolygonApprox.later_close hmGe
     change normSq (zm - zstage) ≤ quarterRadius (1 / 4) stage at hlat
@@ -577,8 +514,6 @@ private theorem quarterExpSqApprox_sample_close_i (stage k : Nat) (hstage : 4 �
         _ = rationalLiteral 2080 1 (by decide) * ((M : Rational) ^ 2)⁻¹ := by rw [hc]
     rw [h2080] at hmul
     exact hmul
-  change normSq (quarterExpApprox.sample k * quarterExpApprox.sample k - imaginaryUnit) ≤ _
-  rw [hsampleEq]
   have htri := Norm.Bounds.normSq_sub_le_via (a * a) (b * b) imaginaryUnit
   have hsum := Arithmetic.add_le_add_direct hsqDiff hwd
   have hmul := Arithmetic.mul_le_mul_of_nonneg_left_direct hsum (by decide +kernel : (0 : Rational) ≤ 2)
@@ -603,62 +538,41 @@ private def quarterExpSq_equivalent_i :
   have hbridge : NamedEquivalent (CoherentNamed.mul quarterExp quarterExp).name quarterExpSqApprox.toNamed :=
     Sequence.Arithmetic.Multiplication.Bridge.mulToNamed_equivalent_pointwise
       quarterExpApprox quarterExpApprox quarterExpSqApprox (fun _ => rfl)
-  have happrox : NamedEquivalent quarterExpSqApprox.toNamed (Named.exact imaginaryUnit) := by
+  have happrox : Equivalent quarterExpSqApprox (Name.Sampling.approximation (Named.exact imaginaryUnit)) := by
     refine ⟨fun leftStart rightStart target hpos => ?_⟩
-    let stage := Geometric.Search.firstQuarterBelow eulerScale (4 + leftStart) target
+    let stage := Geometric.Search.firstQuarterBelow eulerScale (Nat.max 4 leftStart) target
     have hstageGe4 : 4 ≤ stage :=
-      Nat.le_trans (Nat.le_add_right 4 leftStart)
-        (Geometric.Search.firstQuarterBelow_ge eulerScale (4 + leftStart) target)
-    have hstageGeLeft : leftStart ≤ stage + 1 :=
-      Nat.le_trans (Nat.le_add_left leftStart 4)
-        (Nat.le_trans (Geometric.Search.firstQuarterBelow_ge eulerScale (4 + leftStart) target)
-          (Nat.le_succ stage))
+      Nat.le_trans (Purelib.Data.Nat.Order.le_max_left 4 leftStart)
+        (Geometric.Search.firstQuarterBelow_ge eulerScale (Nat.max 4 leftStart) target)
+    have hstageGeLeft : leftStart ≤ stage :=
+      Nat.le_trans (Purelib.Data.Nat.Order.le_max_right 4 leftStart)
+        (Geometric.Search.firstQuarterBelow_ge eulerScale (Nat.max 4 leftStart) target)
     have hacc : quarterRadius eulerScale stage < target :=
-      Geometric.Search.firstQuarterBelow_accurate eulerScale eulerScale_nonneg (4 + leftStart) target hpos
-    refine ⟨stage + 1, rightStart, hstageGeLeft, Nat.le_refl rightStart, ?_⟩
-    intro leftLater _ hleft _
-    change normSq ((Name.Sampling.approximation quarterExpSqApprox.toNamed).sample leftLater - imaginaryUnit) <
-      target
-    rw [Equivalence.Sampling.emittedSample_eq]
-    have hmGe : stage + 1 ≤ Equivalence.Sampling.emittedSampleIndex quarterExpSqApprox leftLater :=
-      Nat.le_trans hleft
-        (le_emittedSampleIndex_of_quarterRadius quarterExpSqApprox quarterExpSqScale
-          quarterExpSqScale_ge_one (fun _ => rfl) leftLater)
-    have hclose := quarterExpSqApprox_sample_close_i stage
-      (Equivalence.Sampling.emittedSampleIndex quarterExpSqApprox leftLater) hstageGe4 hmGe
+      Geometric.Search.firstQuarterBelow_accurate eulerScale eulerScale_nonneg (Nat.max 4 leftStart) target hpos
+    refine ⟨stage, rightStart, hstageGeLeft, Nat.le_refl rightStart, ?_⟩
+    intro k _ hleft _
+    let m := Equivalence.Sampling.emittedSampleIndex quarterPolygonApprox k
+    have polygonFloor : k < m + 1 := Equivalence.Sampling.index_lt_emitted_add quarterPolygonApprox k 1
+      (Basic.le_refl _)
+    have hclose := polygon_horner_square_close_i stage m k hstageGe4
+      (hleft.trans (Nat.le_of_lt_succ polygonFloor)) hleft
+    have sample : quarterExpApprox.sample k = Horner.Sample.sample (quarterPolygonApprox.sample m) k := by
+      change Horner.Sample.sample ((Name.Sampling.approximation quarterPolygonApprox.toNamed).sample k) k = _
+      rw [Equivalence.Sampling.emittedSample_eq]
+    change normSq (quarterExpApprox.sample k * quarterExpApprox.sample k - imaginaryUnit) < target
+    rw [sample]
     rw [← quarterRadius_eq_inv_two_pow_sq] at hclose
     exact hclose.trans_lt hacc
-  exact hbridge.trans happrox
+  exact hbridge.trans (Equivalent.trans (certifiedApproximationCursorRoundTrip quarterExpSqApprox).operational happrox)
 
 private def quarterPolygon_equivalent_mul :
     NamedEquivalent quarterPolygonCoherent.name
       (CoherentNamed.mul (CoherentNamed.Coherence.exact quarter_unit_factor) Pi.Polygon.named).name := by
-  let exactApprox : ApproximationData :=
-    { sample := fun _ => quarter_unit_factor
-      radiusSq := fun _ => 0
-      radiusSq_nonneg := fun _ => Basic.le_refl 0
-      later_close := by
-        intro _ _ _
-        have hz : quarter_unit_factor - quarter_unit_factor = 0 := by ring1
-        rw [hz, Norm.Basic.normSq_zero]
-      refineIndex := fun current _ _ => current
-      refineIndex_ge := fun current _ _ => Nat.le_refl current
-      refineIndex_accurate := fun _ _ hpos => hpos
-      centerBound := 1 / 16
-      centerBound_nonneg := by decide +kernel
-      sample_bounded := by
-        intro _
-        rw [normSq_quarter_unit_factor] }
+  let exactApprox := Constant.constantApproximation quarter_unit_factor
   have hexactEq : NamedEquivalent exactApprox.toNamed
-      (CoherentNamed.Coherence.exact quarter_unit_factor).name := by
-    refine ⟨fun l r _ hpos => ⟨l, r, Nat.le_refl l, Nat.le_refl r, ?_⟩⟩
-    intro ll _ _ _
-    change normSq ((Name.Sampling.approximation exactApprox.toNamed).sample ll - quarter_unit_factor) < _
-    rw [Equivalence.Sampling.emittedSample_eq]
-    change normSq (quarter_unit_factor - quarter_unit_factor) < _
-    have hz : quarter_unit_factor - quarter_unit_factor = 0 := by ring1
-    rw [hz, Norm.Basic.normSq_zero]
-    exact hpos
+      (CoherentNamed.Coherence.exact quarter_unit_factor).name :=
+    Equivalent.of_constant_samples _ _ quarter_unit_factor
+      (fun index => Equivalence.Sampling.emittedSample_eq exactApprox index) (fun _ => rfl)
   have hbridge : NamedEquivalent
       (CoherentNamed.mul (CoherentNamed.ofApproximation exactApprox) Pi.Polygon.named).name
       quarterPolygonCoherent.name :=
@@ -672,93 +586,6 @@ private def quarterPolygon_equivalent_mul :
       (CoherentNamed.Coherence.exact quarter_unit_factor)
       Pi.Polygon.named Pi.Polygon.named hexactEq (NamedEquivalent.refl _)
   exact hbridge.symm.trans hmulEq
-
-private def exact_mul_exact (a b : Canonical) :
-    NamedEquivalent
-      (CoherentNamed.mul (CoherentNamed.Coherence.exact a) (CoherentNamed.Coherence.exact b)).name
-      (CoherentNamed.Coherence.exact (a * b)).name := by
-  refine ⟨fun l r _ hpos => ⟨l, r, Nat.le_refl l, Nat.le_refl r, ?_⟩⟩
-  intro ll _ _ _
-  let prod := CoherentNamed.mul (CoherentNamed.Coherence.exact a) (CoherentNamed.Coherence.exact b)
-  let s := (Name.Sampling.approximation prod.name).sample ll
-  have hposs : prod.name.process.Possible prod.name.state s :=
-    Process.Sampling.witnessAt_possible_start prod.name.process prod.name.state ll
-  rcases hposs with ⟨u, v, hu, hv, heq⟩
-  change u = a at hu
-  change v = b at hv
-  change normSq (s - a * b) < _
-  rw [heq, hu, hv]
-  have hz : a * b - a * b = 0 := by ring1
-  rw [hz, Norm.Basic.normSq_zero]
-  exact hpos
-
-private def exact_add_exact (a b : Canonical) :
-    NamedEquivalent
-      (CoherentNamed.add (CoherentNamed.Coherence.exact a) (CoherentNamed.Coherence.exact b)).name
-      (CoherentNamed.Coherence.exact (a + b)).name := by
-  refine ⟨fun l r _ hpos => ⟨l, r, Nat.le_refl l, Nat.le_refl r, ?_⟩⟩
-  intro ll _ _ _
-  let sum := CoherentNamed.add (CoherentNamed.Coherence.exact a) (CoherentNamed.Coherence.exact b)
-  let s := (Name.Sampling.approximation sum.name).sample ll
-  have hposs : sum.name.process.Possible sum.name.state s :=
-    Process.Sampling.witnessAt_possible_start sum.name.process sum.name.state ll
-  rcases hposs with ⟨u, v, hu, hv, heq⟩
-  change u = a at hu
-  change v = b at hv
-  change normSq (s - (a + b)) < _
-  rw [heq, hu, hv]
-  have hz : (a + b) - (a + b) = 0 := by ring1
-  rw [hz, Norm.Basic.normSq_zero]
-  exact hpos
-
-private def exact_neg (a : Canonical) :
-    NamedEquivalent
-      (CoherentNamed.neg (CoherentNamed.Coherence.exact a)).name
-      (CoherentNamed.Coherence.exact (-a)).name := by
-  refine ⟨fun l r _ hpos => ⟨l, r, Nat.le_refl l, Nat.le_refl r, ?_⟩⟩
-  intro ll _ _ _
-  let ng := CoherentNamed.neg (CoherentNamed.Coherence.exact a)
-  let s := (Name.Sampling.approximation ng.name).sample ll
-  have hposs : ng.name.process.Possible ng.name.state s :=
-    Process.Sampling.witnessAt_possible_start ng.name.process ng.name.state ll
-  rcases hposs with ⟨u, hu, heq⟩
-  change u = a at hu
-  change normSq (s - (-a)) < _
-  rw [heq, hu]
-  have hz : (-a) - (-a) = 0 := by ring1
-  rw [hz, Norm.Basic.normSq_zero]
-  exact hpos
-
-private def exact_mul_add_right (a b : Canonical) (x : CoherentNamed) :
-    NamedEquivalent
-      (CoherentNamed.add
-        (CoherentNamed.mul (CoherentNamed.Coherence.exact a) x)
-        (CoherentNamed.mul (CoherentNamed.Coherence.exact b) x)).name
-      (CoherentNamed.mul (CoherentNamed.Coherence.exact (a + b)) x).name := by
-  let ea := CoherentNamed.Coherence.exact a
-  let eb := CoherentNamed.Coherence.exact b
-  let eab := CoherentNamed.Coherence.exact (a + b)
-  have hswap1 : NamedEquivalent
-      (CoherentNamed.add (CoherentNamed.mul ea x) (CoherentNamed.mul eb x)).name
-      (CoherentNamed.add (CoherentNamed.mul x ea) (CoherentNamed.mul x eb)).name :=
-    Sum.Congruence.coherentAdd_respects
-      (CoherentNamed.mul ea x) (CoherentNamed.mul x ea)
-      (CoherentNamed.mul eb x) (CoherentNamed.mul x eb)
-      (Laws.coherentMul_comm ea x) (Laws.coherentMul_comm eb x)
-  have hdist : NamedEquivalent
-      (CoherentNamed.add (CoherentNamed.mul x ea) (CoherentNamed.mul x eb)).name
-      (CoherentNamed.mul x (CoherentNamed.add ea eb)).name :=
-    (Name.Coherent.Law.Arithmetic.multiplication_distributive x ea eb).equivalent.symm
-  have hswap2 : NamedEquivalent
-      (CoherentNamed.mul x (CoherentNamed.add ea eb)).name
-      (CoherentNamed.mul (CoherentNamed.add ea eb) x).name :=
-    Laws.coherentMul_comm x (CoherentNamed.add ea eb)
-  have hcombine : NamedEquivalent
-      (CoherentNamed.mul (CoherentNamed.add ea eb) x).name
-      (CoherentNamed.mul eab x).name :=
-    Congruence.coherentMul_respects
-      (CoherentNamed.add ea eb) eab x x (exact_add_exact a b) (NamedEquivalent.refl x.name)
-  exact hswap1.trans (hdist.trans (hswap2.trans hcombine))
 
 public section
 
@@ -784,7 +611,7 @@ def exp_i_half_pi_polygon :
       quarterPolygonCoherent
       (CoherentNamed.mul (CoherentNamed.Coherence.exact quarter_unit_factor) Pi.Polygon.named)
       quarterPolygon_equivalent_mul quarterPolygon_equivalent_mul
-    have h2 := exact_mul_add_right quarter_unit_factor quarter_unit_factor Pi.Polygon.named
+    have h2 := Power.scale_add quarter_unit_factor quarter_unit_factor Pi.Polygon.named
     rw [hquarterSum] at h2
     have h3 : NamedEquivalent
         (CoherentNamed.mul (CoherentNamed.Coherence.exact (imaginaryUnit * half)) Pi.Polygon.named).name
@@ -795,7 +622,7 @@ def exp_i_half_pi_polygon :
         (CoherentNamed.Coherence.exact (imaginaryUnit * half))
         (CoherentNamed.mul (CoherentNamed.Coherence.exact imaginaryUnit) (CoherentNamed.Coherence.exact half))
         Pi.Polygon.named Pi.Polygon.named
-        (exact_mul_exact imaginaryUnit half).symm (NamedEquivalent.refl Pi.Polygon.named.name)
+        (exact_mul imaginaryUnit half).symm (NamedEquivalent.refl Pi.Polygon.named.name)
     have h4 := Laws.coherentMul_assoc
       (CoherentNamed.Coherence.exact imaginaryUnit) (CoherentNamed.Coherence.exact half) Pi.Polygon.named
     exact h1.trans (h2.trans (h3.trans h4))
@@ -840,13 +667,6 @@ private def exp_add_self (x : CoherentNamed) :
       (CoherentNamed.mul (Range.Coherent.exp x.name) (Range.Coherent.exp x.name)).name :=
   (Range.Addition.automaticExp_add x x).symm
 
-private def exp_mul_exp_neg (x : CoherentNamed) :
-    NamedEquivalent
-      (CoherentNamed.mul (Range.Coherent.exp x.name)
-        (Range.Coherent.exp (CoherentNamed.neg x).name)).name
-      (CoherentNamed.Coherence.exact (1 : Canonical)).name :=
-  Purelib.Approximation.ElementaryFunction.Exponential.Operational.Inverse.automaticExp_mul_neg x
-
 private def positivePhase_respects (left right : CoherentNamed)
     (heq : NamedEquivalent left.name right.name) :
     NamedEquivalent (Trigonometric.Name.positivePhase left).name
@@ -858,6 +678,23 @@ private def positivePhase_respects (left right : CoherentNamed)
   exact Range.Congruence.automaticExp_respects
     (CoherentNamed.rotate left) (CoherentNamed.rotate right) hrot
 
+/-- Two rotated half-scalings of a coherent channel add to its original rotation on finite prefixes. -/
+def rotated_half_add (channel : CoherentNamed) :
+    NamedEquivalent ((CoherentNamed.mul (CoherentNamed.Coherence.exact half) channel).rotate.add
+      (CoherentNamed.mul (CoherentNamed.Coherence.exact half) channel).rotate).name channel.rotate.name := by
+  let halfCh := CoherentNamed.mul (CoherentNamed.Coherence.exact half) channel
+  have hhalfSum : half + half = 1 := by decide +kernel
+  have hadd : NamedEquivalent (CoherentNamed.add halfCh halfCh).name channel.name := by
+    have h1 := Power.scale_add half half channel
+    rw [hhalfSum] at h1
+    exact h1.trans (Arithmetic.Mul.coherentMul_one_left channel)
+  have h1 := (Name.Coherent.Law.Arithmetic.multiplication_distributive
+    (CoherentNamed.Coherence.exact imaginaryUnit) halfCh halfCh).equivalent.symm
+  have h2 := Congruence.coherentMul_respects
+    (CoherentNamed.Coherence.exact imaginaryUnit) (CoherentNamed.Coherence.exact imaginaryUnit)
+    (CoherentNamed.add halfCh halfCh) channel (NamedEquivalent.refl _) hadd
+  exact h1.trans h2
+
 private def euler_of_half_turn (channel : CoherentNamed)
     (hhalf : NamedEquivalent
       (Trigonometric.Name.positivePhase
@@ -865,20 +702,7 @@ private def euler_of_half_turn (channel : CoherentNamed)
       (Named.exact imaginaryUnit)) :
     NamedEquivalent (Trigonometric.Name.positivePhase channel).name (Named.exact (-1)) := by
   let halfCh := CoherentNamed.mul (CoherentNamed.Coherence.exact half) channel
-  have hhalfSum : half + half = 1 := by decide +kernel
-  have hadd : NamedEquivalent (CoherentNamed.add halfCh halfCh).name channel.name := by
-    have h1 := exact_mul_add_right half half channel
-    rw [hhalfSum] at h1
-    exact h1.trans (Arithmetic.Mul.coherentMul_one_left channel)
-  have hrotAdd : NamedEquivalent
-      (CoherentNamed.add (CoherentNamed.rotate halfCh) (CoherentNamed.rotate halfCh)).name
-      (CoherentNamed.rotate channel).name := by
-    have h1 := (Name.Coherent.Law.Arithmetic.multiplication_distributive
-      (CoherentNamed.Coherence.exact imaginaryUnit) halfCh halfCh).equivalent.symm
-    have h2 := Congruence.coherentMul_respects
-      (CoherentNamed.Coherence.exact imaginaryUnit) (CoherentNamed.Coherence.exact imaginaryUnit)
-      (CoherentNamed.add halfCh halfCh) channel (NamedEquivalent.refl _) hadd
-    exact h1.trans h2
+  have hrotAdd := rotated_half_add channel
   let rh := CoherentNamed.rotate halfCh
   have hexp1 : NamedEquivalent
       (Trigonometric.Name.positivePhase channel).name
@@ -903,7 +727,7 @@ private def euler_of_half_turn (channel : CoherentNamed)
       (CoherentNamed.mul (CoherentNamed.Coherence.exact imaginaryUnit)
         (CoherentNamed.Coherence.exact imaginaryUnit)).name
       (Named.exact (-1)) := by
-    have h := exact_mul_exact imaginaryUnit imaginaryUnit
+    have h := exact_mul imaginaryUnit imaginaryUnit
     rw [hii] at h
     exact h
   exact hexp1.trans (hexp2.trans (hmul.trans hres))
@@ -929,60 +753,27 @@ def euler_identity_integral :
   (positivePhase_respects Pi.Integral.named Pi.Polygon.named
     Pi.Comparison.polygon_equivalent_integral.symm).trans euler_identity_polygon
 
-/-- Certified negative-phase Euler identity `exp(-i · π) = -1` on any coherent pi channel. -/
-private def euler_neg_of_pos (channel : CoherentNamed)
-    (hpos : NamedEquivalent (Trigonometric.Name.positivePhase channel).name (Named.exact (-1))) :
-    NamedEquivalent (Trigonometric.Name.negativePhase channel).name (Named.exact (-1)) := by
-  let r := CoherentNamed.rotate channel
-  let p := Range.Coherent.exp r.name
-  let n := Range.Coherent.exp (CoherentNamed.neg r).name
-  let em1 := CoherentNamed.Coherence.exact (-1 : Canonical)
-  let e1 := CoherentNamed.Coherence.exact (1 : Canonical)
-  have hinv : NamedEquivalent (CoherentNamed.mul p n).name e1.name :=
-    exp_mul_exp_neg r
-  have hneg1 : NamedEquivalent
-      (CoherentNamed.mul em1 (CoherentNamed.mul p n)).name
-      (CoherentNamed.mul em1 e1).name :=
-    Congruence.coherentMul_respects em1 em1 (CoherentNamed.mul p n) e1
-      (NamedEquivalent.refl em1.name) hinv
-  have hleft1 : NamedEquivalent
-      (CoherentNamed.mul em1 (CoherentNamed.mul p n)).name
-      (CoherentNamed.mul (CoherentNamed.mul em1 p) n).name :=
-    (Laws.coherentMul_assoc em1 p n).symm
-  have hleft2 : NamedEquivalent
-      (CoherentNamed.mul (CoherentNamed.mul em1 p) n).name
-      (CoherentNamed.mul (CoherentNamed.mul em1 em1) n).name :=
-    Congruence.coherentMul_respects (CoherentNamed.mul em1 p) (CoherentNamed.mul em1 em1) n n
-      (Congruence.coherentMul_respects em1 em1 p em1 (NamedEquivalent.refl em1.name) hpos)
-      (NamedEquivalent.refl n.name)
-  have hm1m1 : (-1 : Canonical) * (-1 : Canonical) = 1 := by decide +kernel
-  have hleft3 : NamedEquivalent
-      (CoherentNamed.mul (CoherentNamed.mul em1 em1) n).name
-      (CoherentNamed.mul e1 n).name := by
-    have h := exact_mul_exact (-1 : Canonical) (-1 : Canonical)
-    rw [hm1m1] at h
-    exact Congruence.coherentMul_respects (CoherentNamed.mul em1 em1) e1 n n h
-      (NamedEquivalent.refl n.name)
-  have hleft4 : NamedEquivalent (CoherentNamed.mul e1 n).name n.name :=
-    Arithmetic.Mul.coherentMul_one_left n
-  have hright : NamedEquivalent (CoherentNamed.mul em1 e1).name (Named.exact (-1)) := by
-    have h := exact_mul_exact (-1 : Canonical) (1 : Canonical)
-    have h1 : (-1 : Canonical) * 1 = -1 := by decide +kernel
-    rw [h1] at h
-    exact h
-  exact (hleft1.trans (hleft2.trans (hleft3.trans hleft4))).symm.trans (hneg1.trans hright)
+private def negativePhase_of_exact (channel : CoherentNamed) {a b : Canonical}
+    (known : NamedEquivalent (Trigonometric.Name.positivePhase channel).name (Named.exact a)) (inverse : b * a = 1) :
+    NamedEquivalent (Trigonometric.Name.negativePhase channel).name (Named.exact b) :=
+  Exponential.Laws.exp_neg_exact channel.rotate known inverse
 
 end
+
+/-- The negative half-pi phase on the polygon channel exponentiates to the south imaginary axis. -/
+def exp_neg_i_half_pi_polygon :
+    NamedEquivalent (Trigonometric.Name.negativePhase halfPiPolygon).name (Named.exact (-imaginaryUnit)) :=
+  negativePhase_of_exact halfPiPolygon exp_i_half_pi_polygon (by decide)
 
 /-- Certified negative-phase identity `exp(-i · π) = -1` on `Pi.Polygon.named`. -/
 def euler_neg_identity_polygon :
     NamedEquivalent (Trigonometric.Name.negativePhase Pi.Polygon.named).name (Named.exact (-1)) :=
-  euler_neg_of_pos Pi.Polygon.named euler_identity_polygon
+  negativePhase_of_exact Pi.Polygon.named euler_identity_polygon (by decide)
 
 /-- Certified negative-phase identity `exp(-i · π) = -1` on `Pi.Integral.named`. -/
 def euler_neg_identity_integral :
     NamedEquivalent (Trigonometric.Name.negativePhase Pi.Integral.named).name (Named.exact (-1)) :=
-  euler_neg_of_pos Pi.Integral.named euler_identity_integral
+  negativePhase_of_exact Pi.Integral.named euler_identity_integral (by decide)
 
 private def cosine_of_euler (channel : CoherentNamed)
     (hpos : NamedEquivalent (Trigonometric.Name.positivePhase channel).name (Named.exact (-1)))
@@ -995,13 +786,13 @@ private def cosine_of_euler (channel : CoherentNamed)
   have hsum : NamedEquivalent (CoherentNamed.add p n).name
       (CoherentNamed.Coherence.exact ((-1 : Canonical) + (-1 : Canonical))).name :=
     (Sum.Congruence.coherentAdd_respects p em1 n em1 hpos hneg).trans
-      (exact_add_exact (-1 : Canonical) (-1 : Canonical))
+      (exact_add (-1 : Canonical) (-1 : Canonical))
   have hmul : NamedEquivalent (Trigonometric.Name.cosine channel).name
       (CoherentNamed.Coherence.exact (((-1 : Canonical) + (-1 : Canonical)) * half)).name :=
     (Congruence.coherentMul_respects (CoherentNamed.add p n)
       (CoherentNamed.Coherence.exact ((-1 : Canonical) + (-1 : Canonical)))
       ehalf ehalf hsum (NamedEquivalent.refl ehalf.name)).trans
-      (exact_mul_exact ((-1 : Canonical) + (-1 : Canonical)) half)
+      (exact_mul ((-1 : Canonical) + (-1 : Canonical)) half)
   have hval : ((-1 : Canonical) + (-1 : Canonical)) * half = -1 := by decide +kernel
   rw [hval] at hmul
   exact hmul
@@ -1022,8 +813,8 @@ private def sine_of_euler (channel : CoherentNamed)
         (CoherentNamed.add em1 (CoherentNamed.Coherence.exact (-(-1 : Canonical)))).name :=
       Sum.Congruence.coherentAdd_respects em1 em1 (CoherentNamed.neg em1)
         (CoherentNamed.Coherence.exact (-(-1 : Canonical)))
-        (NamedEquivalent.refl em1.name) (exact_neg (-1 : Canonical))
-    exact h1.trans (exact_add_exact (-1 : Canonical) (-(-1 : Canonical)))
+        (NamedEquivalent.refl em1.name) (Arithmetic.Neg.exactNeg (-1 : Canonical))
+    exact h1.trans (exact_add (-1 : Canonical) (-(-1 : Canonical)))
   have hdiff : NamedEquivalent (CoherentNamed.sub p n).name
       (CoherentNamed.Coherence.exact ((-1 : Canonical) + -(-1 : Canonical))).name :=
     hsub.trans hsubExact
@@ -1032,7 +823,7 @@ private def sine_of_euler (channel : CoherentNamed)
     (Congruence.coherentMul_respects (CoherentNamed.sub p n)
       (CoherentNamed.Coherence.exact ((-1 : Canonical) + -(-1 : Canonical)))
       einv einv hdiff (NamedEquivalent.refl einv.name)).trans
-      (exact_mul_exact ((-1 : Canonical) + -(-1 : Canonical)) inverseTwoI)
+      (exact_mul ((-1 : Canonical) + -(-1 : Canonical)) inverseTwoI)
   have hval : ((-1 : Canonical) + -(-1 : Canonical)) * inverseTwoI = 0 := by decide +kernel
   rw [hval] at hmul
   exact hmul
@@ -1066,161 +857,10 @@ theorem truncatedExp_i_quarter_area_pow4_close_neg_one (stage d : Nat)
     normSq ((Taylor.Basic.truncatedExp z (d + 1)) ^ 4 - (-1 : Canonical)) ≤
       rationalLiteral 1047976 1 (by decide) / (((2 ^ stage : Nat) : Rational) ^ 2) := by
   let M := 2 ^ stage
-  have hMpos : 0 < M := Nat.pow_pos (by decide)
-  let w := imaginaryUnit * realPoint (partialAngleSum M M / 2)
-  have hw : normSq w ≤ 1 := half_partialAngleSum_unit M M hMpos (Nat.le_refl M)
-  obtain ⟨d0, hd0Ge, hwd0⟩ := exists_sq_localExp_close_i stage hstage
   let z := quarterPolygonApprox.sample stage
-  have hzUnit : normSq z ≤ 1 := quarterPolygonApprox.sample_bounded stage
-  have hz_w : normSq (z - w) ≤ 1 / (4 * (M : Rational) ^ 2) := by
-    let extra := Rational.Pi.Polygon.dyadicExtra stage
-    let polyArea := UnitCircle.Polygon.area extra
-    have hdiffEq : z - w =
-        imaginaryUnit * realPoint ((polyArea - 2 * partialAngleSum M M) / 4) := by
-      dsimp only [z, w, polyArea, extra]
-      rw [quarterPolygonApprox_sample_eq]
-      exact imaginary_real_quarter_sub _ _
-    rw [hdiffEq, normSq_imaginary_real]
-    have hextra : extra + 1 = M := Rational.Pi.Polygon.dyadicExtra_cells stage
-    have hupper : 2 * partialAngleSum M M =
-        upperIntegral (Rational.Pi.Endpoint.frontier extra).cells := by
-      rw [← hextra]
-      exact two_mul_partialAngleSum_eq_upperIntegral extra
-    have hin := Rational.Pi.Polygon.area_in_frontier extra
-    have hwidth := Rational.Pi.Endpoint.frontier_width extra
-    rw [hextra] at hwidth
-    have hnonneg : 0 ≤ 2 * partialAngleSum M M - polyArea := by
-      rw [hupper]
-      exact Arithmetic.sub_nonneg_direct hin.2
-    have hle : 2 * partialAngleSum M M - polyArea ≤ 2 / (M : Rational) := by
-      rw [hupper]
-      have hsub := Arithmetic.sub_le_sub_left_direct hin.1
-        (upperIntegral (Rational.Pi.Endpoint.frontier extra).cells)
-      change upperIntegral (Rational.Pi.Endpoint.frontier extra).cells - polyArea ≤
-        (integralBound (Rational.Pi.Endpoint.frontier extra).cells).width at hsub
-      rw [hwidth] at hsub
-      exact hsub
-    have hdivNonneg : 0 ≤ (2 * partialAngleSum M M - polyArea) / 4 :=
-      Field.div_nonneg_direct hnonneg (by decide +kernel : (0 : Rational) < 4).le
-    have hdivLe : (2 * partialAngleSum M M - polyArea) / 4 ≤ 1 / (2 * (M : Rational)) := by
-      apply (Field.div_le_iff_pos (by decide +kernel : (0 : Rational) < 4)).mpr
-      have hrhs : (1 / (2 * (M : Rational))) * 4 = 2 / (M : Rational) := by
-        rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct,
-          Fraction.Field.inv_mul_direct]
-        have h24 : (2 : Rational)⁻¹ * 4 = 2 := by decide +kernel
-        calc
-          1 * ((2 : Rational)⁻¹ * (M : Rational)⁻¹) * 4
-              = ((2 : Rational)⁻¹ * 4) * (M : Rational)⁻¹ := by ring1
-          _ = 2 * (M : Rational)⁻¹ := by rw [h24]
-      rw [hrhs]
-      exact hle
-    have hsq := Arithmetic.pow_le_pow_direct hdivNonneg hdivLe 2
-    have hnegSq : ((polyArea - 2 * partialAngleSum M M) / 4) ^ 2 =
-        ((2 * partialAngleSum M M - polyArea) / 4) ^ 2 := by
-      rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]
-      ring1
-    have hrhsSq : (1 / (2 * (M : Rational))) ^ 2 = 1 / (4 * (M : Rational) ^ 2) := by
-      rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct,
-        Fraction.Field.inv_mul_direct, Fraction.Field.inv_mul_direct,
-        Fraction.Field.inv_pow_direct]
-      have h2sq : ((2 : Rational)⁻¹) ^ 2 = (4 : Rational)⁻¹ := by decide +kernel
-      calc
-        (1 * ((2 : Rational)⁻¹ * (M : Rational)⁻¹)) ^ 2
-            = ((2 : Rational)⁻¹) ^ 2 * ((M : Rational)⁻¹) ^ 2 := by ring1
-        _ = (4 : Rational)⁻¹ * ((M : Rational)⁻¹) ^ 2 := by rw [h2sq]
-        _ = 1 * ((4 : Rational)⁻¹ * ((M : Rational)⁻¹) ^ 2) := by ring1
-    rw [hnegSq, ← hrhsSq]
-    exact hsq
-  have hsingle : normSq (Horner.Sample.sample z d - Horner.Sample.sample w d0) ≤
-      52 / (M : Rational) ^ 2 := by
-    have hlat : normSq (Horner.Sample.sample z d - Horner.Sample.sample z d0) ≤
-        10 / (M : Rational) ^ 2 := by
-      cases Nat.le_total d d0 with
-      | inl hdd0 =>
-          have hneg : Horner.Sample.sample z d - Horner.Sample.sample z d0 =
-              -(Horner.Sample.sample z d0 - Horner.Sample.sample z d) := by ring1
-          rw [hneg, Norm.Basic.normSq_neg]
-          have h1 := Horner.Sample.sample_later_close z hzUnit hdd0
-          have h2 := quarterRadius_antitone (by decide +kernel : (0 : Rational) ≤ 10) hd
-          rw [quarterRadius_eq_inv_two_pow_sq 10 stage] at h2
-          exact h1.trans h2
-      | inr hd0d =>
-          have h1 := Horner.Sample.sample_later_close z hzUnit hd0d
-          have h2 := quarterRadius_antitone (by decide +kernel : (0 : Rational) ≤ 10) hd0Ge
-          rw [quarterRadius_eq_inv_two_pow_sq 10 stage] at h2
-          exact h1.trans h2
-    have hinp : normSq (Horner.Sample.sample z d0 - Horner.Sample.sample w d0) ≤
-        16 / (M : Rational) ^ 2 := by
-      have h1 := Horner.Sample.sample_input_close z w hzUnit hw d0
-      have hle1 : 1 / (4 * (M : Rational) ^ 2) ≤ 1 / (M : Rational) ^ 2 := by
-        have hMsqPos : (0 : Rational) < (M : Rational) ^ 2 := Arithmetic.pow_pos_direct (natCast_pos hMpos) 2
-        have h4 : (1 : Rational) * (M : Rational) ^ 2 ≤ 4 * (M : Rational) ^ 2 :=
-          Arithmetic.mul_le_mul_of_nonneg_right_direct (by decide +kernel) hMsqPos.le
-        have h1M : (M : Rational) ^ 2 ≤ 4 * (M : Rational) ^ 2 := by
-          calc
-            (M : Rational) ^ 2 = 1 * (M : Rational) ^ 2 := by ring1
-            _ ≤ 4 * (M : Rational) ^ 2 := h4
-        exact Field.div_le_div_of_nonneg_left_direct (by decide +kernel) hMsqPos h1M
-      have h2 := Arithmetic.mul_le_mul_of_nonneg_left_direct (hz_w.trans hle1)
-        (by decide +kernel : (0 : Rational) ≤ 16)
-      have h16 : (16 : Rational) * (1 / (M : Rational) ^ 2) = 16 / (M : Rational) ^ 2 := by
-        rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]
-        ring1
-      rw [h16] at h2
-      exact h1.trans h2
-    have htri := Norm.Bounds.normSq_sub_le_via
-      (Horner.Sample.sample z d) (Horner.Sample.sample z d0) (Horner.Sample.sample w d0)
-    have hsum := Arithmetic.add_le_add_direct hlat hinp
-    have hmul := Arithmetic.mul_le_mul_of_nonneg_left_direct hsum (by decide +kernel : (0 : Rational) ≤ 2)
-    have h52 : 2 * (10 / (M : Rational) ^ 2 + 16 / (M : Rational) ^ 2) = 52 / (M : Rational) ^ 2 := by
-      rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct,
-        Fraction.Field.div_eq_mul_inv_direct]
-      ring1
-    rw [h52] at hmul
-    exact htri.trans hmul
   let a := Horner.Sample.sample z d
-  let b := Horner.Sample.sample w d0
-  have ha : normSq a ≤ 10 := Horner.Sample.sample_bounded z hzUnit d
-  have hb : normSq b ≤ 10 := Horner.Sample.sample_bounded w hw d0
-  have hsqClose : normSq (a * a - imaginaryUnit) ≤ eulerScale / (M : Rational) ^ 2 := by
-    have hsqDiff : normSq (a * a - b * b) ≤ rationalLiteral 2080 1 (by decide) / (M : Rational) ^ 2 := by
-      have hfac : a * a - b * b = (a + b) * (a - b) := by ring1
-      rw [hfac, Norm.Basic.normSq_mul]
-      have hab : normSq (a + b) ≤ 40 := by
-        have htri := Norm.Bounds.normSq_add_le_two a b
-        have h20 := Arithmetic.add_le_add_direct ha hb
-        have h40 := Arithmetic.mul_le_mul_of_nonneg_left_direct h20 (by decide +kernel : (0 : Rational) ≤ 2)
-        have hc : (2 : Rational) * (10 + 10) = 40 := by decide +kernel
-        rw [hc] at h40
-        exact htri.trans h40
-      have hmul := Arithmetic.mul_le_mul_direct hab hsingle (Norm.Basic.normSq_nonneg _) (by decide +kernel)
-      have h2080 : (40 : Rational) * (52 / (M : Rational) ^ 2) =
-          rationalLiteral 2080 1 (by decide) / (M : Rational) ^ 2 := by
-        have hc : (40 : Rational) * 52 = rationalLiteral 2080 1 (by decide) := by decide +kernel
-        rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]
-        calc
-          40 * (52 * ((M : Rational) ^ 2)⁻¹) = (40 * 52) * ((M : Rational) ^ 2)⁻¹ := by ring1
-          _ = rationalLiteral 2080 1 (by decide) * ((M : Rational) ^ 2)⁻¹ := by rw [hc]
-      rw [h2080] at hmul
-      exact hmul
-    have htri := Norm.Bounds.normSq_sub_le_via (a * a) (b * b) imaginaryUnit
-    have hsum := Arithmetic.add_le_add_direct hsqDiff hwd0
-    have hmul := Arithmetic.mul_le_mul_of_nonneg_left_direct hsum (by decide +kernel : (0 : Rational) ≤ 2)
-    have h5188 : 2 * (rationalLiteral 2080 1 (by decide) / (M : Rational) ^ 2 +
-          rationalLiteral 514 1 (by decide) / (M : Rational) ^ 2) =
-        eulerScale / (M : Rational) ^ 2 := by
-      have hc : (2 : Rational) * (rationalLiteral 2080 1 (by decide) + rationalLiteral 514 1 (by decide)) =
-          eulerScale := by decide +kernel
-      rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct,
-        Fraction.Field.div_eq_mul_inv_direct]
-      calc
-        2 * (rationalLiteral 2080 1 (by decide) * ((M : Rational) ^ 2)⁻¹ +
-              rationalLiteral 514 1 (by decide) * ((M : Rational) ^ 2)⁻¹)
-            = (2 * (rationalLiteral 2080 1 (by decide) + rationalLiteral 514 1 (by decide))) *
-                ((M : Rational) ^ 2)⁻¹ := by ring1
-        _ = eulerScale * ((M : Rational) ^ 2)⁻¹ := by rw [hc]
-    rw [h5188] at hmul
-    exact htri.trans hmul
+  have ha := Horner.Sample.sample_bounded z (quarterPolygonApprox.sample_bounded stage) d
+  have hsqClose := polygon_horner_square_close_i stage stage d hstage (Nat.le_refl _) hd
   dsimp only
   have haEq : a = Taylor.Basic.truncatedExp
       (imaginaryUnit *

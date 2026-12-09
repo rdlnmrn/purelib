@@ -33,7 +33,6 @@ no finite sites, and the identically-zero numerator has its own constructor.
 namespace Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side
 namespace PositiveSideInput
 
-set_option genInjectivity false in
 /-- Exact or shrinking-box observation supplied by one squarefree basis
 factor.  The exact constructor is used only when exact evaluation proves a
 displayed Gaussian-rational zero. -/

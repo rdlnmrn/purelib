@@ -10,6 +10,8 @@ public import Purelib.NumberTheory.Dirichlet.RatSeries
 import Purelib.Algebra.FiniteSum.Prefix
 import Purelib.Algebra.Group.Negation
 import Purelib.Algebra.NatCast
+import Purelib.Calculus.Analytic.ComplexVal.Division
+import Purelib.Calculus.Analytic.ComplexVal.OperationalEquivalence
 import Purelib.Calculus.Analytic.Majorant
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.SharpTriangle
@@ -25,7 +27,7 @@ import Purelib.Tactic.Ring
 # Riemann zeta, Dirichlet `L`-functions, and Abel continuation on `Re(s) > 0`
 
 Core Tier 2 analytic lift of the exact rational Dirichlet foundation onto `ComplexVal`
-(zero `CCL`, zero `Approximation.*`, zero integrals, zero quotients, zero axioms):
+using native complex exponentiation:
 
 - **Exact `q = 2^d`-adic condensation on the full half-plane `Re(s) > 1`**: closed-form Cauchy
   cutoffs (`dirichletCutoff`) and explicit tail bounds (`dirichlet_tail_normLe_of_pow`) for
@@ -653,7 +655,7 @@ private theorem char_normSq_le_one_sq {q : Nat} (χ : DirichletChar q Canonical)
   rw [h1]; exact χ.canonical_normSq_le_one n
 
 /-- **Dirichlet `L`-function** `L(s, χ) = ∑_{n=1}^∞ χ(n) · n^{-s}` on the full half-plane
-`Re(s) > 1`, constructed directly on `ComplexVal` with zero `CCL` imports (using the automatic
+`Re(s) > 1`, constructed directly on `ComplexVal` (using the automatic
 unit-disk bound `normSq (χ.val n) ≤ 1` for every `DirichletChar`). -/
 public def dirichletL {q : Nat} (χ : DirichletChar q Canonical) (s : Canonical) (hRe : 1 < s.re) :
     ComplexVal :=
@@ -684,7 +686,7 @@ public theorem dirichletL_tail_bound {q : Nat} (χ : DirichletChar q Canonical)
   rwa [hSimp] at hT
 
 /-- **Riemann zeta function** `ζ(s) = ∑_{n=1}^∞ n^{-s}` on the full half-plane `Re(s) > 1`,
-constructed directly on `ComplexVal` with zero `CCL` imports. -/
+constructed directly on `ComplexVal`. -/
 public def riemannZeta (s : Canonical) (hRe : 1 < s.re) : ComplexVal :=
   ComplexVal.ofCauchySeq
     (fun N => zetaPartialVal N s)
@@ -1120,7 +1122,7 @@ private theorem nonPrincipal_prefix_normSq_le {q : Nat} (χ : DirichletChar q Ca
 
 /-- **Non-principal Dirichlet `L`-function on the full half-plane `Re(s) > 0`** (including
 `L(1, χ)` and the entire critical strip `0 < Re(s) < 1` and critical line `Re(s) = 1/2`),
-constructed via complex Abel summation with zero `CCL` imports. -/
+constructed via complex Abel summation. -/
 public def dirichletLNonPrincipal {q : Nat} (χ : DirichletChar q Canonical)
     (hZero : χ.periodSum = 0) (s : Canonical) (hRe : 0 < s.re) : ComplexVal :=
   ComplexVal.ofCauchySeq
@@ -1177,7 +1179,7 @@ private theorem alt_prefix_sum_cases (N : Nat) :
 
 /-- **Dirichlet eta function** `η(s) = ∑_{n=1}^∞ (-1)^{n-1} · n^{-s}` on the full half-plane
 `Re(s) > 0` (including the entire critical strip `0 < Re(s) < 1` and critical line `Re(s) = 1/2`),
-constructed via complex Abel summation with zero `CCL` imports. -/
+constructed via complex Abel summation. -/
 public def dirichletEta (s : Canonical) (hRe : 0 < s.re) : ComplexVal :=
   ComplexVal.ofCauchySeq
     (fun N => etaPartialVal N s)
@@ -1270,36 +1272,14 @@ public theorem etaPartialVal_doubling (N : Nat) (s : Canonical) :
         sub_congr (eqv_refl _) (eqv_trans (left_distrib _ _ _) (add_congr (eqv_refl _) hEvenMul))
       apply eqv_trans hLHS
       apply eqv_trans _ (eqv_symm hRHS)
-      have hAb : ∀ a b c d : ComplexVal,
-          Eqv (ComplexVal.add (ComplexVal.add (ComplexVal.sub a b) c) (ComplexVal.neg d))
-            (ComplexVal.sub (ComplexVal.add (ComplexVal.add a c) d)
-              (ComplexVal.add b (ComplexVal.add d d))) := by
-        intro a b c d
-        have h1 : Eqv (ComplexVal.add (ComplexVal.add (ComplexVal.sub a b) c) (ComplexVal.neg d))
-            (ComplexVal.add (ComplexVal.add a c) (ComplexVal.add (ComplexVal.neg b) (ComplexVal.neg d))) := by
-          apply eqv_trans (add_congr (add_congr (sub_eqv_add_neg a b) (eqv_refl c)) (eqv_refl _))
-          apply eqv_trans (add_congr (add_assoc a (ComplexVal.neg b) c) (eqv_refl _))
-          apply eqv_trans (add_congr (add_congr (eqv_refl a) (add_comm (ComplexVal.neg b) c)) (eqv_refl _))
-          apply eqv_trans (add_congr (eqv_symm (add_assoc a c (ComplexVal.neg b))) (eqv_refl _))
-          exact add_assoc (ComplexVal.add a c) (ComplexVal.neg b) (ComplexVal.neg d)
-        have h2 : Eqv (ComplexVal.sub (ComplexVal.add (ComplexVal.add a c) d)
-              (ComplexVal.add b (ComplexVal.add d d)))
-            (ComplexVal.add (ComplexVal.add a c) (ComplexVal.add (ComplexVal.neg b) (ComplexVal.neg d))) := by
-          apply eqv_trans (sub_eqv_add_neg _ _)
-          apply eqv_trans (add_congr (eqv_refl _) (eqv_trans (neg_add b (ComplexVal.add d d))
-            (add_congr (eqv_refl _) (neg_add d d))))
-          apply eqv_trans (add_assoc (ComplexVal.add a c) d _)
-          apply add_congr (eqv_refl _)
-          apply eqv_trans (add_congr (eqv_refl d)
-            (eqv_symm (add_assoc (ComplexVal.neg b) (ComplexVal.neg d) (ComplexVal.neg d))))
-          apply eqv_trans (eqv_symm (add_assoc d (ComplexVal.add (ComplexVal.neg b) (ComplexVal.neg d))
-            (ComplexVal.neg d)))
-          apply eqv_trans (add_congr (eqv_trans (add_congr (eqv_refl d)
-            (add_comm (ComplexVal.neg b) (ComplexVal.neg d)))
-            (eqv_symm (add_assoc d (ComplexVal.neg d) (ComplexVal.neg b)))) (eqv_refl _))
-          exact add_congr (eqv_trans (add_congr (add_neg_eqv_zero d) (eqv_refl _)) (zero_add _)) (eqv_refl _)
-        exact eqv_trans h1 (eqv_symm h2)
-      exact hAb Z2 (ComplexVal.mul c2 Z1) tOdd tEven
+      ccl_equiv
+
+/-- Subtracting a doubled partial sum splits the error into its two sharp zeta tails. -/
+private theorem doubling_tail (factor total even half paired : ComplexVal)
+    (doubled : Eqv paired (ComplexVal.sub even (ComplexVal.mul factor half))) :
+    Eqv (ComplexVal.sub (ComplexVal.mul (ComplexVal.sub ComplexVal.one factor) total) paired)
+      (ComplexVal.sub (ComplexVal.sub total even) (ComplexVal.mul factor (ComplexVal.sub total half))) := by
+  ccl_equiv [doubled]
 
 /-- **Exact analytic doubling law on `Re(s) > 1`**:
 `η(s) ≈ (1 - 2 · 2^{-s}) · ζ(s)`. -/
@@ -1364,44 +1344,16 @@ public theorem dirichletEta_eqv_riemannZeta_mul (s : Canonical) (hRe1 : 1 < s.re
     exact normLe_of_eqv (sub_congr (hEq n) (hEq N)) hC
   have hProdT : NormLe (ComplexVal.sub (ComplexVal.mul (ComplexVal.sub ComplexVal.one c2) (riemannZeta s hRe1))
       (etaPartialVal (2 * N) s)) (eps / 4 + 2 * (eps / 8)) := by
-    have hRightDistSub : ∀ a b x : ComplexVal,
-        Eqv (ComplexVal.mul (ComplexVal.sub a b) x) (ComplexVal.sub (ComplexVal.mul a x) (ComplexVal.mul b x)) :=
-      fun a b x => eqv_trans (mul_congr (sub_eqv_add_neg a b) (eqv_refl x))
-        (eqv_trans (right_distrib a (ComplexVal.neg b) x)
-          (eqv_trans (add_congr (eqv_refl _) (neg_mul b x)) (eqv_symm (sub_eqv_add_neg _ _))))
-    have hSubSub : ∀ a b c d : ComplexVal,
-        Eqv (ComplexVal.sub (ComplexVal.sub a b) (ComplexVal.sub c d))
-          (ComplexVal.sub (ComplexVal.sub a c) (ComplexVal.sub b d)) := by
-      intro a b c d
-      have h1 : Eqv (ComplexVal.sub (ComplexVal.sub a b) (ComplexVal.sub c d))
-          (ComplexVal.add (ComplexVal.add a (ComplexVal.neg c)) (ComplexVal.add (ComplexVal.neg b) d)) := by
-        apply eqv_trans (sub_eqv_add_neg _ _)
-        apply eqv_trans (add_congr (sub_eqv_add_neg a b) (eqv_trans (neg_sub c d)
-          (eqv_trans (sub_eqv_add_neg d c) (add_comm d (ComplexVal.neg c)))))
-        apply eqv_trans (add_assoc a (ComplexVal.neg b) _)
-        apply eqv_trans (add_congr (eqv_refl a) (eqv_symm (add_assoc (ComplexVal.neg b) (ComplexVal.neg c) d)))
-        apply eqv_trans (add_congr (eqv_refl a)
-          (add_congr (add_comm (ComplexVal.neg b) (ComplexVal.neg c)) (eqv_refl d)))
-        apply eqv_trans (add_congr (eqv_refl a) (add_assoc (ComplexVal.neg c) (ComplexVal.neg b) d))
-        exact eqv_symm (add_assoc a (ComplexVal.neg c) (ComplexVal.add (ComplexVal.neg b) d))
-      have h2 : Eqv (ComplexVal.sub (ComplexVal.sub a c) (ComplexVal.sub b d))
-          (ComplexVal.add (ComplexVal.add a (ComplexVal.neg c)) (ComplexVal.add (ComplexVal.neg b) d)) := by
-        apply eqv_trans (sub_eqv_add_neg _ _)
-        exact add_congr (sub_eqv_add_neg a c)
-          (eqv_trans (neg_sub b d) (eqv_trans (sub_eqv_add_neg d b) (add_comm d (ComplexVal.neg b))))
-      exact eqv_trans h1 (eqv_symm h2)
+    have doubled : Eqv (etaPartialVal (2 * N) s)
+        (ComplexVal.sub (zetaPartialVal (2 * N) s) (ComplexVal.mul c2 (zetaPartialVal N s))) :=
+      etaPartialVal_doubling N s
     have hSplit : Eqv
         (ComplexVal.sub (ComplexVal.mul (ComplexVal.sub ComplexVal.one c2) (riemannZeta s hRe1))
           (etaPartialVal (2 * N) s))
         (ComplexVal.sub
           (ComplexVal.sub (riemannZeta s hRe1) (zetaPartialVal (2 * N) s))
-          (ComplexVal.mul c2 (ComplexVal.sub (riemannZeta s hRe1) (zetaPartialVal N s)))) := by
-      apply eqv_trans (sub_congr
-        (eqv_trans (hRightDistSub ComplexVal.one c2 (riemannZeta s hRe1))
-          (sub_congr (one_mul _) (eqv_refl _)))
-        (etaPartialVal_doubling N s))
-      exact eqv_trans (hSubSub _ _ _ _)
-        (sub_congr (eqv_refl _) (eqv_symm (ComplexVal.left_distrib_sub c2 _ _)))
+          (ComplexVal.mul c2 (ComplexVal.sub (riemannZeta s hRe1) (zetaPartialVal N s)))) :=
+      doubling_tail _ _ _ _ _ doubled
     exact normLe_of_eqv (eqv_symm hSplit) (normLe_sub hZeta2T (normLe_mul hBndC hZeta1T))
   have hTri := normLe_sub_trans hEtaT (normLe_sub_symm hProdT)
   refine normLe_mono hTri ?_
@@ -1427,9 +1379,7 @@ away from zero by `δ > 0`. -/
 public def riemannZetaCont (s : Canonical) (hRe : 0 < s.re) {δ : Rational} (hδ : 0 < δ)
     (hDen : NormGe (ComplexVal.sub ComplexVal.one
       (ComplexVal.mul (ofGaussian ⟨2, 0⟩) (natPow 2 (by omega0) (ofGaussian s)))) δ) : ComplexVal :=
-  ComplexVal.mul (dirichletEta s hRe)
-    (ComplexVal.inv (ComplexVal.sub ComplexVal.one
-      (ComplexVal.mul (ofGaussian ⟨2, 0⟩) (natPow 2 (by omega0) (ofGaussian s)))) δ hδ hDen)
+  preparedQuotient (dirichletEta s hRe) (prepareDivision _ hδ hDen) 0
 
 /-- `riemannZetaCont` satisfies `(1 - 2 · 2^{-s}) · ζ(s) ≈ η(s)` everywhere on `Re(s) > 0`. -/
 public theorem riemannZetaCont_mul_factor (s : Canonical) (hRe : 0 < s.re) {δ : Rational}
@@ -1441,12 +1391,8 @@ public theorem riemannZetaCont_mul_factor (s : Canonical) (hRe : 0 < s.re) {δ :
             (ComplexVal.mul (ofGaussian ⟨2, 0⟩) (natPow 2 (by omega0) (ofGaussian s))))
           (riemannZetaCont s hRe hδ hDen))
         (dirichletEta s hRe) := by
-  unfold riemannZetaCont
-  let f := ComplexVal.sub ComplexVal.one
-    (ComplexVal.mul (ofGaussian ⟨2, 0⟩) (natPow 2 (by omega0) (ofGaussian s)))
-  apply eqv_trans (mul_congr (eqv_refl f) (mul_comm (dirichletEta s hRe) _))
-  apply eqv_trans (eqv_symm (mul_assoc f _ (dirichletEta s hRe)))
-  exact eqv_trans (mul_congr (mul_inv_eqv_one hδ hDen) (eqv_refl _)) (one_mul _)
+  apply eqv_trans (mul_comm _ _)
+  exact (preparedQuotient_eqv_iff _ _ _ (prepareDivision _ hδ hDen) 0).mp (eqv_refl _)
 
 /-- `riemannZetaCont` agrees with `riemannZeta` everywhere on `Re(s) > 1`. -/
 public theorem riemannZetaCont_eqv_riemannZeta (s : Canonical) (hRe1 : 1 < s.re)
@@ -1455,13 +1401,7 @@ public theorem riemannZetaCont_eqv_riemannZeta (s : Canonical) (hRe1 : 1 < s.re)
       (ComplexVal.mul (ofGaussian ⟨2, 0⟩) (natPow 2 (by omega0) (ofGaussian s)))) δ) :
     Eqv (riemannZetaCont s ((by decide +kernel : (0 : Rational) < 1).trans hRe1) hδ hDen)
       (riemannZeta s hRe1) := by
-  unfold riemannZetaCont
-  let f := ComplexVal.sub ComplexVal.one
-    (ComplexVal.mul (ofGaussian ⟨2, 0⟩) (natPow 2 (by omega0) (ofGaussian s)))
-  apply eqv_trans (mul_congr (dirichletEta_eqv_riemannZeta_mul s hRe1) (eqv_refl _))
-  apply eqv_trans (mul_assoc f (riemannZeta s hRe1) _)
-  apply eqv_trans (mul_congr (eqv_refl f) (mul_comm (riemannZeta s hRe1) _))
-  apply eqv_trans (eqv_symm (mul_assoc f _ (riemannZeta s hRe1)))
-  exact eqv_trans (mul_congr (mul_inv_eqv_one hδ hDen) (eqv_refl _)) (one_mul _)
+  apply (preparedQuotient_eqv_iff _ _ _ (prepareDivision _ hδ hDen) 0).mpr
+  exact eqv_trans (mul_comm _ _) (eqv_symm (dirichletEta_eqv_riemannZeta_mul s hRe1))
 
 end Purelib.NumberTheory.Dirichlet

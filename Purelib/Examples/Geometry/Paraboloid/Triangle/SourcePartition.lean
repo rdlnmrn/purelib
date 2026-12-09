@@ -49,7 +49,6 @@ public theorem InverseTriangle.contains_inverse {continued : Named.Continuation 
   rw [directions.1, directions.2.1, directions.2.2]
   exact mapped
 
-set_option genInjectivity false in
 /-- An original source point owned by a kept inverse half of one original target grid cell. -/
 public structure SourceInterior (continued : Named.Continuation (interiorCensus name))
     (depth : Nat) (request : Rational) (point : Canonical) where
@@ -66,7 +65,6 @@ public structure SourceInterior (continued : Named.Continuation (interiorCensus 
     ⟨triangle.points.t.val.t, triangle.points.t.val.r⟩ ⟨triangle.points.r.val.t, triangle.points.r.val.r⟩
     ⟨triangle.points.s.val.t, triangle.points.s.val.r⟩
 
-set_option genInjectivity false in
 /-- An original source point owned by a displayed boundary rectangle. -/
 public structure SourceBoundary (continued : Named.Continuation (interiorCensus name))
     (depth : Nat) (point : Canonical) where

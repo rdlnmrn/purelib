@@ -318,7 +318,6 @@ theorem trace_rotationPow (rotation :
           unfold traceParameter
           ring1
 
-set_option genInjectivity false in
 /-- A supplied exact-order certificate retains the finite power table below the positive exponent as executable data. -/
 structure ExactOrderCertificate (rotation :
   Rotations.Basic.Rotation Fraction.Rational)

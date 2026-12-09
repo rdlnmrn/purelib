@@ -61,7 +61,6 @@ open Purelib.Data.Rat.Fraction.Compatibility
 
 section SynchronizedPeriodOffsets
 
-set_option genInjectivity false in
 /-- A retained finite geometric search paying an original nonnegative period offset scale. -/
 structure QuarterRequest (scale target : Rational) where
   /-- The original geometric offset scale is nonnegative. -/ nonnegative : 0 ≤ scale
@@ -104,7 +103,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {prepared : Prepared paired} {first second
     cycle : Fin genus} {target : Rational} {minimum : Nat}
 
-set_option genInjectivity false in
 attribute [local irreducible] Prepared.periodData in
 /-- The four retained witness-to-model offset searches for one original corrected A/B determinant row. -/
 structure Entry (prepared : Prepared paired) (first second cycle : Fin genus) (target :
@@ -155,7 +153,6 @@ end Entry
     Entry prepared first
     second cycle target)
 
-set_option genInjectivity false in
 /-- The retained synchronized offset schedule for all original determinant entries.
 
 Its cached stage pays every row and the supplied external minimum. -/

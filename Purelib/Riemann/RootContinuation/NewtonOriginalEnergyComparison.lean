@@ -83,7 +83,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Paid comparison between refined canonical and original sampled period energy.
 
 Retains the positive allowance, original period magnitude bounds, exact matrix target and the actual canonical matrix

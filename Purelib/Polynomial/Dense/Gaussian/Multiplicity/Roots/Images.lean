@@ -35,7 +35,6 @@ variable {entries : List PositiveEntry}
 @[expose] def weighted (context : PositiveContext entries) {K : Type*} (root : Block K) : Block K :=
   ⟨root.point, context.focus.multiplicity, context.focus.multiplicityPositive⟩
 
-set_option genInjectivity false in
 /-- The once-mapped final root list and its same original multiplicity-weighted image.
 
 The type retains the original factor context, its original simple root

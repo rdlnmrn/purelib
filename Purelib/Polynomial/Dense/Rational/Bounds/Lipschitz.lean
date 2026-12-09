@@ -12,6 +12,8 @@ import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
+import Purelib.Data.Rat.Bounds.Square
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 public import Purelib.Data.Rat.Interval.Bounds
 
@@ -149,5 +151,31 @@ public theorem eval_sub_sq_le
       rw [zero_mul])
   simpa only [Dense.Basic.DensePolynomial.eval, Dense.Basic.DensePolynomial.evalCoeffs, denseEvalSqLipschitzBound,
     denseHornerSqBounds] using specification.2.2.2.2
+
+open Purelib.Data.Rat.Fraction.Order.Arithmetic
+
+/-- Bound the squared variation of two polynomial evaluations with a common bounded coefficient.
+
+The slope depends only on a squared bound for the coefficient, so the same estimate applies
+to every sample of a varying real coefficient process. -/
+public theorem eval_add_scaled_sub_sq_le (p q : Basic.CoordinatePolynomial) (span : Data.Rat.Interval.Bounds)
+    {bound x y scalar : Fraction.Rational} (hx : span.Contains x) (hy : span.Contains y) (hs : scalar ^ 2 ≤ bound) :
+    ((p.eval x + scalar * q.eval x) - (p.eval y + scalar * q.eval y)) ^ 2 ≤
+      2 * (denseEvalSqLipschitzBound p span + bound * denseEvalSqLipschitzBound q span) * (x - y) ^ 2 := by
+  let a := p.eval x - p.eval y
+  let b := q.eval x - q.eval y
+  have pBound := eval_sub_sq_le p span hx hy
+  have qBound := eval_sub_sq_le q span hx hy
+  have scaled : (scalar * b) ^ 2 ≤ bound * (denseEvalSqLipschitzBound q span * (x - y) ^ 2) := by
+    rw [Field.mul_pow_direct]
+    exact (mul_le_mul_of_nonneg_right_direct hs (sq_nonneg_direct b)).trans
+      (mul_le_mul_of_nonneg_left_direct qBound ((sq_nonneg_direct scalar).trans hs))
+  have split := Data.Rat.Bounds.Square.add_sq_le_two a (scalar * b)
+  calc
+    _ = (a + scalar * b) ^ 2 := by dsimp only [a, b]; ring1
+    _ ≤ _ := split
+    _ ≤ _ := mul_le_mul_of_nonneg_left_direct (add_le_add_direct pBound scaled)
+      (by decide : (0 : Fraction.Rational) ≤ 2)
+    _ = _ := by ring1
 
 end Purelib.Polynomial.Dense.Rational.Bounds.Lipschitz

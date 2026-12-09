@@ -43,7 +43,6 @@ namespace Purelib.RootIsolation.CCL.Persistent
 
 namespace Controller.Basic
 
-set_option genInjectivity false in
 /-- Output contract of the remaining geometric controller.  A nonterminal
 step appends exactly one bit while preserving the persistent provider;
 otherwise it returns an exact displayed rational root in the current box. -/
@@ -61,7 +60,6 @@ constructive_injectivity StepResult
 
 end Controller.Basic
 
-set_option genInjectivity false in
 /-- Finite data needed to turn one persistent raw prefix into its next bit.
 The concrete implementation must be supplied by the constructive
 curve-count/equality-owner development. -/
@@ -74,7 +72,6 @@ constructive_injectivity Controller
 
 namespace Controller.Basic
 
-set_option genInjectivity false in
 /-- Result of structurally requesting a finite number of further bits. -/
 inductive AdvanceResult
     {p : CoefficientPolynomial} {ambient : Box}

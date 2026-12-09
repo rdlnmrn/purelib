@@ -1325,7 +1325,6 @@ theorem charPoly_monic : {N : Nat} → (M : Mat R N) →
         exact hProd (N + 1) (Nat.lt_succ_self N)
       rw [headEq, finSum_congr tailZero, finSum_zero, add_zero]
 
-set_option genInjectivity false in
 /-- Extract `(m, e_m, phi)` from any nonzero univariate polynomial `p` so that
 `e_m ≠ 0` and `p = X^m * (C e_m + X * phi)`. -/
 structure LowestTermDecomp (R : Type) [Zero R] where

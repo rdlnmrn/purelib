@@ -202,7 +202,6 @@ end Shape
 variable {indices : List (Fin faceCount)} {boundary : List (OrientedEdge vertexCount)}
   {patch : CutPatch faces indices boundary} {assembly : CutPatch.Assembly faces patch}
 
-set_option genInjectivity false in
 /-- Cache the geometry-only amplification in binary rational form.
 
 The request retains the indexed assembly profile, its exact amplification and a local tolerance determined by the

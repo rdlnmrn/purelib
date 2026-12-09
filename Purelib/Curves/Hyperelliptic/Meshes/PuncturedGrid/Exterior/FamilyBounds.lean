@@ -207,7 +207,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     (Search.firstQuarterBelow ((occurrence.recastComparison other).entered.domain.patch.transported.cell column
       row).model.bound 0 radius)
 
-set_option genInjectivity false in
 /-- The retained radius and exact source and face thresholds for one original cell query.
 
 The specification equalities bind all three cached values to the supplied cell geometry and target. -/
@@ -291,7 +290,6 @@ theorem CellQuery.accurate {entry : SourceEntry plan sample otherSample fine} (p
     (row : CellQueryRow occurrence other column
       requested) : Nat := row.maximum FamilyBounds.cellFaceWeight
 
-set_option genInjectivity false in
 /-- All query requirements are selected from the fixed face geometry, before any fragment readings or owner requests are
 constructed. -/
 structure PreOwnerQueries (occurrence : SurfaceOccurrence regular domains differential) (other :
@@ -340,7 +338,6 @@ theorem PreOwnerQueries.accurate {requested : Coordinate} (queries :
       (queries.face_eq.symm.trans_le facePaid))
   exact ((queries.rows.get piece.column).get piece.row).accurate piece positive sourceLe faceLe
 
-set_option genInjectivity false in
 /-- Acquire both differentials at one certified stage. The retained shared face banks, rather than separately acquired
 local primitives, own the values. -/
 structure OwnerFaceAcquisition {requested tolerance junctionTolerance : Coordinate}
@@ -429,7 +426,6 @@ theorem withMinimum_slope (plan : PairedSourcePlan occurrence other target minim
     (FamilyBounds.withMinimum plan next).parents.slope =
       plan.parents.slope := plan.parents.slope_eq.symm
 
-set_option genInjectivity false in
 /-- Both parity-aware cap primitives are sampled at the same computed source stage. The supplied floor can synchronize
 other retained requests. -/
 structure SourceCapSamples (plan : PairedSourcePlan occurrence other target minimum) (floor :
@@ -476,7 +472,6 @@ end SourceCapSamples
   Coordinate :=
   PairedFragmentBlocks.maximum (fun parent => parent.edge.pointMovement) occurrence.compared.entered.cache.parents
 
-set_option genInjectivity false in
 /-- Coefficients selected from retained preparation, before source or owner primitive evaluation. -/
 structure PreOwnerBounds (plan : PairedSourcePlan occurrence other target minimum) where
   /-- The cached original per-column query-density maxima. -/ queryRows : List Coordinate

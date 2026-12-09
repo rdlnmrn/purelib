@@ -53,7 +53,6 @@ private theorem total_positive {r s d : Nat} (P : Polytope r s) (S : FeasibleBas
   intro k
   exact P.basic_of_nonzero S i (fun bad => (by decide +kernel : (1 : Rational) ≠ 0) ((unit zero k).symm.trans bad))
 
-set_option genInjectivity false in
 private structure PositiveGame (m n : Nat) where
   A : Fin m → Fin n → Rational
   B : Fin m → Fin n → Rational

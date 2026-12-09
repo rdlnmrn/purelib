@@ -65,7 +65,6 @@ theorem refine_eq_of_same_box_attempt {parameter : Gaussian} {ambient : Box}
       have same := Option.some.inj agree
       exact (ready current epsilon positive result original).trans same.symm
 
-set_option genInjectivity false in
 /-- The source track is only a proof index.  Runtime data are the restored
 finite state and the cached original error scale. -/
 structure Cursor {parameter : Gaussian} {ambient : Box}
@@ -111,7 +110,6 @@ theorem Cursor.epsilon_positive {parameter : Gaussian} {ambient : Box} {track : 
   exact Data.Rat.Bounds.AccuracyRadius.accuracyRadius_pos (CoherentRoot.stepTarget_positive _
     _)
 
-set_option genInjectivity false in
 /-- Cursor, index, accuracy, budget and missed-attempt laws for `Inconclusive`. -/
 structure InconclusiveLaws {parameter : Gaussian} {ambient : Box} {track : Track parameter ambient}
     {index : Nat} (cursor : Cursor track index)
@@ -127,7 +125,6 @@ structure InconclusiveLaws {parameter : Gaussian} {ambient : Box} {track : Track
   /-- The original bounded attempt at the retained state and accuracy returned no refinement. -/
   missed : attempt cursor.state epsilon = none
 
-set_option genInjectivity false in
 /-- This certifies the failed bounded attempt, not failure of the original
 total track.  The successful prefix, request and remaining fallback are retained. -/
 structure Inconclusive {parameter : Gaussian} {ambient : Box} {track : Track parameter ambient}
@@ -184,7 +181,7 @@ Retain its original next-state equation and the track's next scale without repla
     (found : attempt cursor.state cursor.epsilon = some accepted) : Cursor
       track (index + 1) :=
   have same : accepted.state = CoherentRoot.state track (index + 1) := by
-    rw [CoherentRoot.state]
+    rw [CoherentRoot.state, Track.Basic.WindingOneTrack.refineSquared]
     have refined := refine_eq_of_same_box_attempt track cursor.checkedFirst
       _ cursor.state
       cursor.box_eq cursor.epsilon cursor.epsilon_positive accepted found
@@ -199,7 +196,7 @@ theorem Cursor.ofAccepted_state_eq {parameter : Gaussian} {ambient : Box} {track
     (found : attempt cursor.state cursor.epsilon = some accepted) :
     (cursor.ofAccepted accepted found).state = CoherentRoot.state track (index + 1) := by
   change accepted.state = _
-  rw [CoherentRoot.state]
+  rw [CoherentRoot.state, Track.Basic.WindingOneTrack.refineSquared]
   have refined := refine_eq_of_same_box_attempt track cursor.checkedFirst _
     cursor.state
     cursor.box_eq cursor.epsilon cursor.epsilon_positive accepted found
@@ -214,7 +211,7 @@ clearance data. The same cursor then continues through the ordinary sampler. -/
     (same : track.refine cursor.state cursor.epsilon cursor.epsilon_positive = next) :
     Cursor track (index + 1) :=
   have original : next = CoherentRoot.state track (index + 1) := by
-    rw [CoherentRoot.state]
+    rw [CoherentRoot.state, Track.Basic.WindingOneTrack.refineSquared]
     simpa only [current_eq, cursor.epsilon_eq] using same.symm
   ⟨next, cursor.scale, cursor.scale_eq, congrArg (fun state => state.box) original,
     cursor.checkedFirst⟩
@@ -228,7 +225,7 @@ theorem Cursor.ofRefinement_state_eq {parameter : Gaussian} {ambient : Box} {tra
     (cursor.ofRefinement next current_eq same).state = CoherentRoot.state track (index + 1) :=
       by
   change next = _
-  rw [CoherentRoot.state]
+  rw [CoherentRoot.state, Track.Basic.WindingOneTrack.refineSquared]
   simpa only [current_eq, cursor.epsilon_eq] using same.symm
 
 /-- Try the original bounded first attempt at the cursor's next accuracy.

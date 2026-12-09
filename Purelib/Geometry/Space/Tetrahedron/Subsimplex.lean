@@ -16,7 +16,6 @@ open Fraction (Rational)
 open Fraction.Order
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 
-set_option genInjectivity false in
 /-- The four actual smaller vertices in the original larger tetrahedron.
 
 Each supplied smaller vertex has its own retained original barycentric

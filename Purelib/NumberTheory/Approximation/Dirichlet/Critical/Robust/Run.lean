@@ -520,7 +520,6 @@ theorem robustRunBox_violationAtOffset
   apply Data.List.OfFn.Basic.mem_ofFn.mpr
   exact ⟨offset, rfl⟩
 
-set_option genInjectivity false in
 /-- A finite same-source bad-window run with a common proper rational stability box.
 
 The certificate retains the original windows and proves both consecutive-best status and threshold violation uniformly

@@ -30,7 +30,6 @@ open Purelib
 open Purelib.Data.Rat
 open Purelib.Polynomial
 
-set_option genInjectivity false in
 /-- Retain the once-generated algebraic proposals with the completed cover.
 The public path-bound record can cache this package as optional extra data.
 

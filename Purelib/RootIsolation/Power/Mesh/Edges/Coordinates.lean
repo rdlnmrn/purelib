@@ -179,7 +179,6 @@ theorem cached_displacement_constant (budget : Budget cell clearance degree) (me
     budget.displacement_sample entry.first input 0, input_eq]
   rfl
 
-set_option genInjectivity false in
 /-- Cached original inverse programs over an actual retained side's complete rational unit parameter interval.
 
 The supporting bank membership identifies the actual original leaf side.

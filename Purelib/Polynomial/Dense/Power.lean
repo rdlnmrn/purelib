@@ -115,7 +115,6 @@ theorem eval_derivative_power_succ (polynomial : DensePolynomial K) (index : Nat
   rewrite [eval_derivative_mul, eval_power, eval_derivative_power_mul]
   ring1
 
-set_option genInjectivity false in
 /-- The original polynomial's square, cube and fifth power retained as one shared multiplication cache.
 
 The cube consumes the same cached square, and the fifth power consumes the

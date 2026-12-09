@@ -70,7 +70,6 @@ def approximationCursorRoundTrip
       approximation :=
   Equivalent.toNamed_sampling approximation
 
-set_option genInjectivity false in
 /-- The complete certified relationship between one random-access finite approximation and its productive CCL name. The
 forward realizer, lossless cursor-forgetting map, operational round trip, per-request certificate, and cross-request
 prefix persistence are packaged as one reusable object. -/

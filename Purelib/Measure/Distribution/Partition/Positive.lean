@@ -23,7 +23,6 @@ sigma-algebra, completion, or limiting conditional expectation is formed.
 
 namespace Purelib.Measure
 
-set_option genInjectivity false in
 /-- Retain a finite partition of the exact distribution with strictly positive probability for every displayed event.
 
 Keep the original event list, occurrence-wise disjointness and coverage, and the positive probability witnesses needed

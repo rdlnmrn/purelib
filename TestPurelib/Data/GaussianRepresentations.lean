@@ -18,7 +18,6 @@ open Purelib.Data.ComplexContinuedFraction.Encoding
 
 namespace TestPurelib.Data.GaussianRepresentations
 
-set_option genInjectivity false in
 /-- Reference Height integer layout, retained only for certified correspondence. -/
 @[ext] private structure RetainedHeightInt where
   /-- The retained reference integer real coordinate. -/ re : Int
@@ -55,7 +54,6 @@ private theorem norm_correspondence (value : RetainedHeightInt) :
     (value.re * value.re + value.im * value.im).natAbs =
       GaussianInt.normNat (into value) := rfl
 
-set_option genInjectivity false in
 /-- Reference CCL Gaussian-denominator fields, with their actual nonzero evidence. -/
 private structure RetainedCCLFraction where
   /-- The reference displayed Gaussian-integer numerator. -/ num : Data.GaussianInt
@@ -126,7 +124,6 @@ example (value : Data.Gaussian.Basic.Canonical.Fraction.NaturalDenominator) :
 example (value : Data.Gaussian.Basic.Canonical.Fraction.NaturalDenominator) :
     value.toDisplayed.value = value.value := value.toDisplayed_value
 
-set_option genInjectivity false in
 /-- The reference Hurwitz displayed fraction layout with its actual Gaussian-integer denominator witness. -/
 private structure RetainedHurwitzFraction where
   /-- The reference Hurwitz Gaussian-integer numerator. -/ numerator : Data.GaussianInt

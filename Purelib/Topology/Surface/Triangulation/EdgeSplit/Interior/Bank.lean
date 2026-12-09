@@ -15,7 +15,6 @@ open Purelib.Topology.Surface.Triangulation.Insertion (oldVertex newVertex)
 
 universe u
 
-set_option genInjectivity false in
 /-- One original interior edge and the checked incidence and vertex readings of its entire owner.
 
 Every step keeps the exact edge slot and vertex observations at their
@@ -164,7 +163,6 @@ public theorem split_euler (bank : Bank Point) (sample : Point) :
   | [] => [(start, finish)]
   | sample :: later => (start, sample) :: pointPairs sample finish later
 
-set_option genInjectivity false in
 /-- Distinctness, endpoint, ancestry and Euler preservation laws for `Refinement`. -/
 public structure RefinementLaws (bank : Bank Point) (samples : List Point) (target : Bank Point)
     (pieces : List (Fin target.owner.internalEdges.length))
@@ -198,7 +196,6 @@ public structure RefinementLaws (bank : Bank Point) (samples : List Point) (targ
   euler :
     target.owner.eulerCharacteristic = bank.owner.eulerCharacteristic
 
-set_option genInjectivity false in
 /-- A repeated split retains the actual resulting incidence and both ordered and unchanged edge observations.
 
 The selected directed slot is replaced by one chronological row. Every

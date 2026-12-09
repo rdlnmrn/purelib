@@ -147,7 +147,6 @@ end GridLiftedFaces.BranchCellBank.LiftedFace
 
 namespace GridLiftedMesh.LiftedFaces
 
-set_option genInjectivity false in
 /-- The exact retained rectangle and oriented edge used by the route.
 
 The original bounded position and sheet identify the actual selected lifted face. Its directed edge equality and

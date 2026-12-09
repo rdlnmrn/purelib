@@ -3,7 +3,6 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Bridge
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
-import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 public import Purelib.Data.Rat.SmallWidth
 import Purelib.Data.Nat.Order
@@ -19,15 +18,12 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
-import Purelib.Approximation.Gaussian.Sequence.Constant
-import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
+import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Square
+import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 import Purelib.Data.Rat.Geometric.QuarterRadius
-import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 public import Purelib.Riemann.Normalization.InverseModelRootSamples
@@ -69,85 +65,6 @@ namespace Purelib.Riemann.Normalization.InverseModelRootChannels
 
 namespace RootSamples
 
-open Purelib.Approximation in
-open Purelib.Data in
-/-- A coherent finite approximation of the squared retained root samples.
-
-The original residual scale supplies the shrinking comparison radius and finite refinement procedure, while the retained
-root bound controls every squared reading. -/
-def squareApproximation (data : RootSamples model point) (inside : box.Contains point) :
-    Gaussian.Sequence.ApproximationData where
-  sample := fun index => let root := data.sample index; root * root
-  radiusSq := quarterRadius (4 * data.residualScale)
-  radiusSq_nonneg := quarterRadius_nonneg
-    (Arithmetic.mul_nonneg_direct (by decide) data.residualScale_nonnegative)
-  later_close := by
-    intro earlier later order
-    rw [Gaussian.Norm.Basic.normSq_eq_canonical]
-    have identity : data.sample later * data.sample later - data.sample earlier * data.sample earlier =
-        (data.sample later * data.sample later - data.parameter) -
-          (data.sample earlier * data.sample earlier - data.parameter) := by ring1
-    rw [identity]
-    calc
-      _ ≤ 2 * (normSq (data.sample later * data.sample later - data.parameter) +
-          normSq (data.sample earlier * data.sample earlier - data.parameter)) := (by
-              simpa only [Gaussian.Norm.Basic.normSq_eq_canonical]
-                using (Gaussian.Norm.Bounds.normSq_sub_le_two _ _))
-      _ ≤ 2 * (quarterRadius data.residualScale earlier +
-        quarterRadius data.residualScale earlier) :=
-        Arithmetic.mul_le_mul_of_nonneg_left_direct
-          (Arithmetic.add_le_add_direct
-            ((data.residual_bound inside later).trans
-              (quarterRadius_antitone data.residualScale_nonnegative order))
-            (data.residual_bound inside earlier)) (by decide)
-      _ = _ := by rw [quarterRadius_eq_mul_pow,
-        quarterRadius_eq_mul_pow]; ring1
-  refineIndex := fun current target _ => Search.firstQuarterBelow (4 * data.residualScale) current
-    target
-  refineIndex_ge := fun current target _ => Search.firstQuarterBelow_ge _ current target
-  refineIndex_accurate := fun current target positive =>
-    Search.firstQuarterBelow_accurate _
-      (Arithmetic.mul_nonneg_direct (by decide) data.residualScale_nonnegative) current target
-        positive
-  centerBound := data.bound ^ 2
-  centerBound_nonneg := Arithmetic.sq_nonneg_direct _
-  sample_bounded := fun index => by
-    rw [Gaussian.Norm.Basic.normSq_eq_canonical]
-    rw [normSq_mul, pow_two]
-    exact Arithmetic.mul_le_mul_direct (data.sample_bounded inside index)
-      (data.sample_bounded inside index) (normSq_nonneg _) data.bound_nonnegative
-
-open Purelib.Riemann in
-open Purelib.Approximation in
-open Purelib.Data in
-/-- Compare the squared sample approximation with the original polynomial value.
-
-A finite geometric search gives one common tail beyond both requested stages for every positive error. -/
-def squareEquivalent (data : RootSamples model point) (inside : box.Contains point) :
-    Equivalent (squareApproximation data inside)
-      (Gaussian.Sequence.Constant.constantApproximation data.parameter) where
-  compare := by
-    intro leftStart rightStart target positive
-    let start := max leftStart rightStart
-    let index := Search.firstQuarterBelow data.residualScale start target
-    have late := Search.firstQuarterBelow_ge data.residualScale start target
-    have leftBound : leftStart ≤ start := by
-      change leftStart ≤ max leftStart rightStart
-      rw [Nat.Order.max_eq_natMax]
-      exact Nat.Order.le_max_left _ _
-    have rightBound : rightStart ≤ start := by
-      change rightStart ≤ max leftStart rightStart
-      rw [Nat.Order.max_eq_natMax]
-      exact Nat.Order.le_max_right _ _
-    refine ⟨index, index, leftBound.trans late, rightBound.trans late, ?_⟩
-    intro left right leftLater _rightLater
-    simpa only [squareApproximation,
-      Gaussian.Sequence.Constant.constantApproximation, Gaussian.Norm.Basic.normSq_eq_canonical] using
-      (data.residual_bound inside left).trans_lt
-      ((quarterRadius_antitone data.residualScale_nonnegative leftLater).trans_lt
-        (Search.firstQuarterBelow_accurate data.residualScale data.residualScale_nonnegative
-          start target positive))
-
 open Purelib.Riemann in
 open Purelib.Approximation in
 /-- Certify the retained raw root channel's square law from its actual polynomial samples.
@@ -157,15 +74,14 @@ def square (data : RootSamples model point) (small : model.bound ≤ 1 / 256) (i
     SquareIdentity (CoherentNamed.ofApproximation (data.approximation small inside))
       data.parameter := by
   let source := data.approximation small inside
-  let product := squareApproximation data inside
-  have actualToProduct : NamedEquivalent
-      (Gaussian.Name.Basic.Named.mul source.toNamed source.toNamed) product.toNamed :=
-    Gaussian.Sequence.Arithmetic.Multiplication.Bridge.mulToNamed_equivalent_pointwise source source product (by
-      intro index; rfl)
-  have productToConstant := Gaussian.Sequence.Name.Equivalence.approximationEquivalent_toNamed
-    (squareEquivalent data inside)
-  exact actualToProduct.trans (productToConstant.trans
-    (Gaussian.Sequence.Name.Exact.exact_toConstantNamed data.parameter).symm)
+  let product := Gaussian.Sequence.Arithmetic.Square.squareApproximation source
+  apply Gaussian.Sequence.Arithmetic.Square.namedSquare_equivalent_exact source product data.parameter (fun _ => rfl)
+  exact Equivalent.of_geometric_residual product data.parameter data.residualScale data.residualScale_nonnegative
+    fun index => by
+      change Purelib.Data.Gaussian.Norm.Basic.normSq
+        (data.sample index * data.sample index - data.parameter) ≤ _
+      rw [Purelib.Data.Gaussian.Norm.Basic.normSq_eq_canonical]
+      exact data.residual_bound inside index
 
 end RootSamples
 
@@ -184,7 +100,6 @@ theorem parameter_nonzero (model : Model polynomial box) (point : Gaussian) (ins
 
 open Purelib.Riemann in
 open Purelib.Approximation in
-set_option genInjectivity false in
 /-- An operational root channel tied to one retained inverse-polynomial sample bank.
 
 The record keeps the model tolerance, containment, prepared denominator, square law and winding-owner attachment for the
@@ -221,7 +136,6 @@ attribute [local irreducible] RootSamples.approximation CoherentNamed.ofApproxim
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval SquareIdentity CoherentNamed.mul
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add
 
-set_option genInjectivity false in
 /-- The original sample bank, its apart preparation and its same-polynomial square certificate.
 
 This record retains the numerical fields of the original root channel at the

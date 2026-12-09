@@ -90,7 +90,6 @@ private theorem inverse_difference {left right : Gaussian} {leftLower rightLower
       rw [← normSq_mul, ← normSq_mul, identity]
     _ < _ := close
 
-set_option genInjectivity false in
 open Purelib.Approximation in
 /-- A finite comparison to one cached witness of a retained process state.
 
@@ -137,7 +136,6 @@ theorem close {value : Gaussian.Name.Coherent.CoherentNamed} {state : value.name
 
 end RebasedReading
 
-set_option genInjectivity false in
 /-- Cached scalar budgets and geometric-search index for a continued inverse-root request. -/
 structure InverseRequestBudget where
   /-- The cached quarter-target comparison budget. -/
@@ -149,7 +147,6 @@ structure InverseRequestBudget where
   /-- The retained polynomial-refinement floor. -/
   index : Nat
 
-set_option genInjectivity false in
 /-- Exact scalar budget equations, positivity and geometric-search law for an inverse-root request. -/
 structure InverseRequestBudgetLaws (rootLower target : Coordinate) (floor : Nat)
     (scales : InverseRequestBudget) : Prop where
@@ -164,7 +161,6 @@ structure InverseRequestBudgetLaws (rootLower target : Coordinate) (floor : Nat)
   /-- The index is the first geometric-quarter search result at or beyond the requested floor. -/
   index_eq : scales.index = firstQuarterBelow (1 / 256) floor scales.numeratorTarget
 
-set_option genInjectivity false in
 open Purelib.Riemann in
 open Purelib.Approximation in
 /-- A cached residual attempt with independent polynomial and owner-reading floors.

@@ -692,7 +692,6 @@ loop-base A-cycle data. -/
     (branchState 0) (branchState 1)
       (rawConnector 0 1)
 
-set_option genInjectivity false in
 /-- Prepared loop-base cycle data cached together with its raw geometric
 realization.  Carrying the dependent proof with the executable data avoids
 reconstructing the large bank value during downstream elaboration. -/
@@ -705,7 +704,6 @@ structure RealizedPreparedCycle
 
 constructive_injectivity RealizedPreparedCycle
 
-set_option genInjectivity false in
 /-- The four successful measured banks which make up the displayed A cycle.
 Keeping them in one payload gives downstream programs one owner for the
 finite work instead of six independently callable opaque computations. -/
@@ -738,7 +736,6 @@ inductive ABankFailureStage
 deriving DecidableEq
 derive_exposed_repr ABankFailureStage
 
-set_option genInjectivity false in
 /-- The first unfinished A-cycle bank attempt with its earlier completed banks.
 
 The original execution retains the failed path's reusable prefix and stopping
@@ -907,7 +904,6 @@ B-cycle data. -/
     Path.Gaussian.Lifted.Closed.ClosedLiftedPath 2 :=
   BranchCutLifts.doubleLift (rawConnector 0 2)
 
-set_option genInjectivity false in
 /-- The two successful measured banks which make up the displayed B cycle. -/
 structure PreparedBBanks where
   /-- The successful measured B forward connector bank, indexed by its original path, depth and starting owner. -/
@@ -928,7 +924,6 @@ inductive BBankFailureStage
 deriving DecidableEq
 derive_exposed_repr BBankFailureStage
 
-set_option genInjectivity false in
 /-- The first unfinished B-cycle bank attempt with its earlier completed banks.
 
 The original execution retains the failed path's reusable prefix and stopping
@@ -1026,7 +1021,6 @@ banks and retaining the constructive total fallback. -/
     PreparedCycleData LoopBaseBranches.baseCurve :=
   (preparedBCycleWitness token).data
 
-set_option genInjectivity false in
 /-- One runtime owner for the two independent measured bank attempts and
 their total theorem-facing witnesses.  The A and B thunks are deliberately
 separate: an A-only normalization request cannot force either B bank. -/

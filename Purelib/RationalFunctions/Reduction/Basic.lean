@@ -26,7 +26,6 @@ finite degree balances, and a coprimality certificate for the reduced pair.
 namespace Purelib.RationalFunctions.Reduction.Basic
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A nonzero displayed denominator and retained Euclidean data for the normalized polynomial pair.
 
 The Euclidean result supplies the common factor, reduced cofactors and their Bézout coefficients, together with the

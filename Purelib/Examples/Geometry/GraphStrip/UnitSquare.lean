@@ -682,7 +682,6 @@ private theorem normalized_residual (area boundary denominator allowance : Ratio
   exact (abs_sq_direct _).symm.trans_le
     (Arithmetic.pow_le_pow_direct (Arithmetic.abs_nonneg_direct _) absolute 2)
 
-set_option genInjectivity false in
 /-- A paid observation of the original varying square and its three separate Gauss–Bonnet terms.
 
 The selected strip keeps its original triangulation. The retained quarter
@@ -857,7 +856,6 @@ public theorem original_corner_period (quarter : QuarterPeriod.Quadrature) (bank
   rw [determinant_eq saved] at normalization
   exact normalization
 
-set_option genInjectivity false in
 /-- An exact observation of the prepared square in its original Euclidean field.
 
 One rational quarter quadrature supplies the corner normalization. The original

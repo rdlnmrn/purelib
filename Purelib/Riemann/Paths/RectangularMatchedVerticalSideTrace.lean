@@ -79,7 +79,6 @@ depth without merging physical junction occurrences. -/
 open Purelib.Data in
 open Purelib.Integration.Path in
 open Purelib.Riemann.Integration in
-set_option genInjectivity false in
 /-- Cached dyadic segments and their exact joined vertex word for the original matched vertical side.
 
 Each dependent segment retains its original paired piece, and the concatenation equation preserves the exact interval

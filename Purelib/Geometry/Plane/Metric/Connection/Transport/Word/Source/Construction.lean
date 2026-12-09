@@ -96,7 +96,6 @@ abbrev Factory : Type :=
 
 end AngularSource
 
-set_option genInjectivity false in
 /-- The specification equalities retained by an `AngularSource`. -/
 structure AngularSourceLaws (entry : Entry scale path differential coefficient rotationFactory normalizerFamily)
     (factory : AngularSource.Factory) (frozen width : Rational) (expression : RationalPolynomial)
@@ -110,7 +109,6 @@ structure AngularSourceLaws (entry : Entry scale path differential coefficient r
   /-- The actual source program has its original constructor provenance from those same retained coefficient tables. -/
   program_eq : program = factory.2 frozen width expression expression_eq
 
-set_option genInjectivity false in
 /-- Original frozen, span, expression and program caches indexed by the same actual physical step occurrence.
 
 The four original values have distinct runtime construction boundaries.
@@ -386,7 +384,6 @@ namespace Traversal
 
 variable (source : AngularSource entry factory)
 
-set_option genInjectivity false in
 /-- Retained affine unit-parameter polynomial, composed curve, differential and turning preparation data. -/
 structure PreparationData where
   /-- The SAME retained affine unit-parameter polynomial. -/
@@ -398,7 +395,6 @@ structure PreparationData where
   /-- Its same original turning preparation without another cleared-edge construction. -/
   prepared : Prepared curve 0 1
 
-set_option genInjectivity false in
 /-- Exact factory equations certifying all four retained unit-traversal caches. -/
 structure PreparationLaws (values : PreparationData) : Prop where
   /-- Every supplied cache retains the true original affine parameter equation. -/
@@ -410,7 +406,6 @@ structure PreparationLaws (values : PreparationData) : Prop where
   /-- The saved preparation retains the SAME supplied Differential in its original constructor equation. -/
   prepared_eq : values.prepared = Prepared.ofDifferential values.data 0 1
 
-set_option genInjectivity false in
 /-- Retain the missing affine map, composed curve, quotient Differential and preparation exactly once.
 
 These four dependent original objects have distinct construction boundaries.
@@ -649,7 +644,6 @@ def clearance (saved : Preparation source) (positive : 0 < determinant) :
     (fun time _ => denominator_lower source saved positive time)
     (fun time _ => point_lower source saved positive time)
 
-set_option genInjectivity false in
 /-- The original source traversal retains its actual preparation, clearance and independent scanner once.
 
 The outer cache is indexed by the SAME original Entry/AngularSource. Each
@@ -911,7 +905,6 @@ theorem midpointPivot_squared_lower (positive : 0 < determinant) (time : Rationa
     (Arithmetic.pow_le_pow_direct (by decide : (0 : Rational) ≤ 1)
       (midpointPivot_lower source saved positive time lower upper) 2)
 
-set_option genInjectivity false in
 /-- Retained midpoint pivot, transverse, derivative polynomials and quotient bounds. -/
 structure MidpointCacheData where
   /-- The SAME retained midpoint pivot array. -/
@@ -926,7 +919,6 @@ structure MidpointCacheData where
   values : Quotient.Values transverse pivot transverseDerivative pivotDerivative
     (⟨0, 1, by decide⟩ : Interval.Bounds)
 
-set_option genInjectivity false in
 /-- Exact factory equations certifying retained midpoint coordinate and bound caches. -/
 structure MidpointCacheLaws (data : MidpointCacheData) : Prop where
   /-- The supplied pivot retains its exact same original midpoint factory. -/
@@ -941,7 +933,6 @@ structure MidpointCacheLaws (data : MidpointCacheData) : Prop where
   values_eq : data.values = Quotient.Values.ofPolynomials
     data.transverse data.pivot data.transverseDerivative data.pivotDerivative ⟨0, 1, by decide⟩
 
-set_option genInjectivity false in
 /-- Retain the two new midpoint tables, their actual formal derivatives and six original quotient bounds once.
 
 The SAME original source and traversal preparation remain indices. The
@@ -1721,7 +1712,6 @@ variable {coefficient : Rational → Rational} {rotationFactory : Rational → R
   {normalizerFamily : Rational → RationalMap}
   {product : Multiplication}
 
-set_option genInjectivity false in
 /-- Retained productive heads, whole output fold, geometric fold and their equivalence controller. -/
 structure ObservationsData (count : Nat) : Type 1 where
   /-- The same retained original productive head vector. -/
@@ -1733,7 +1723,6 @@ structure ObservationsData (count : Nat) : Type 1 where
   /-- The same completed original comparison of its own productive and geometric observations. -/
   meaning : Equivalence.NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name
 
-set_option genInjectivity false in
 /-- Exact factory equations certifying retained whole-word observation caches. -/
 structure ObservationsLaws {bank : Bank scale path source coefficient rotationFactory product normalizerFamily}
     (program : Path.Index bank → RefinementProgram) (word : List (Path.Index bank))
@@ -1748,7 +1737,6 @@ structure ObservationsLaws {bank : Bank scale path source coefficient rotationFa
   meaning_eq : data.meaning = RefinementProgram.outputSum_equivalent_geometricSum_ofObservations program
     data.heads heads_eq word data.output data.geometric output_eq geometric_eq
 
-set_option genInjectivity false in
 /-- Exact original heads, whole folds and completed same-program controller for one retained source word. -/
 structure Observations {bank : Bank scale path source coefficient rotationFactory product normalizerFamily}
     (program : Path.Index bank → RefinementProgram) (word : List (Path.Index bank)) : Type 1 where

@@ -117,7 +117,6 @@ theorem polygon_triangle_scalars
     baseSpreadsEqual.symm.trans baseFirstValue, by
       rw [apexLogistic, baseFirstValue]⟩
 
-set_option genInjectivity false in
 /-- Distinctness and non-nullity certificate for the line joining two plane points. -/
 structure NonNullPair [DecidableEq K] (origin target : Plane.Point K) : Prop where
   /-- The two endpoints are distinct. -/
@@ -125,7 +124,6 @@ structure NonNullPair [DecidableEq K] (origin target : Plane.Point K) : Prop whe
   /-- The line through the two endpoints is non-null. -/
   nonNull : ¬ (Incidence.lineThrough origin target distinct).IsNull
 
-set_option genInjectivity false in
 /-- The center and three consecutive corner vertices of a regular polygon corner triangle. -/
 structure CornerVertices (K : Type*) [Algebra.Field.ExplicitField K] where
   /-- The common center of the three radii. -/
@@ -137,7 +135,6 @@ structure CornerVertices (K : Type*) [Algebra.Field.ExplicitField K] where
   /-- The third vertex of the corner triangle. -/
   third : Plane.Point K
 
-set_option genInjectivity false in
 /-- Non-null pair certificates for the three radii, two consecutive sides and short diagonal. -/
 structure CornerPairs [DecidableEq K] (vertices : CornerVertices K) : Prop where
   /-- The first radius has distinct endpoints and a non-null line. -/
@@ -153,7 +150,6 @@ structure CornerPairs [DecidableEq K] (vertices : CornerVertices K) : Prop where
   /-- The second side has distinct endpoints and a non-null line. -/
   sideTwo : NonNullPair vertices.second vertices.third
 
-set_option genInjectivity false in
 /-- One non-null reflection mirror through the center taking an origin vertex to its reflected image. -/
 structure CornerMirrorStep [DecidableEq K] (center origin image : Plane.Point K)
     (centerOrigin : NonNullPair center origin) (value : K) where
@@ -170,7 +166,6 @@ structure CornerMirrorStep [DecidableEq K] (center origin image : Plane.Point K)
     Spread.spread (Incidence.lineThrough center origin centerOrigin.distinct) mirror
       centerOrigin.nonNull mirrorNonNull = value
 
-set_option genInjectivity false in
 /-- Diagonal reflection, double radial spread, equal radii and nonparallel corner laws for a corner triangle. -/
 structure CornerSymmetryLaws [DecidableEq K] (value : K) (vertices : CornerVertices K)
     (pairs : CornerPairs vertices) : Prop where
@@ -200,7 +195,6 @@ structure CornerSymmetryLaws [DecidableEq K] (value : K) (vertices : CornerVerti
     ¬ (Incidence.lineThrough vertices.first vertices.second pairs.sideOne.distinct).Parallel
       (Incidence.lineThrough vertices.second vertices.third pairs.sideTwo.distinct)
 
-set_option genInjectivity false in
 /-- The finite three-vertex window used in the proof of Theorem 98. `second` is the reflection of `first` in the first
 intervening star line; `third` is obtained by the next reflection, and also by reflecting `first` in the middle radial
 line. -/

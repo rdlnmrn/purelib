@@ -97,7 +97,6 @@ theorem initialRadius_sq (ball : Ball) : ball.radiusSq ≤ (initialRadius ball) 
     (read : Basic.Canonical → Fraction.Rational) : Rat.Interval :=
   ballInterval read (process.ball origin) (initialRadius (process.ball origin)) (initialRadius_pos _).le
 
-set_option genInjectivity false in
 /-- A Gaussian process state with its retained finite coordinate interval.
 
 The original process and initial state remain indexed owners. Every actual
@@ -270,7 +269,6 @@ theorem request_accurate {process : Process} {origin : process.State} {read : Ba
 
 end State
 
-set_option genInjectivity false in
 /-- Two coordinate observations with a common retained state of their original Gaussian process.
 
 The common state need not be either coordinate's current state. Every

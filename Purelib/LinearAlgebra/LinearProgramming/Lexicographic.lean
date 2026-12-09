@@ -34,7 +34,6 @@ namespace LexOrder
 
 variable {a b c : Fin s → Rational}
 
-set_option genInjectivity false in
 /-- A comparison retains the first strict inequality or equality at every finite coordinate. -/
 inductive Comparison (a b : Fin s → Rational) where
   /-- The first differing coordinate is smaller on the left. -/
@@ -166,7 +165,6 @@ theorem initial_pos (b : Fin m → Rational) (nonnegative : ∀ i, 0 ≤ b i) (i
 @[expose] def action (U : LexRHS m) (v : Fin m → Rational) (i : Fin m) : Rational :=
   dot (fun k => U i k.succ) v
 
-set_option genInjectivity false in
 /-- An explicit two-sided inverse for the action of the nonconstant coefficients. -/
 structure Inverse (U : LexRHS m) where
   /-- Recover an input column from its image. -/
@@ -225,7 +223,6 @@ variable (U : LexRHS m) (c : Fin m → Rational)
 /-- Normalize the full symbolic right-hand side by its entering coefficient. -/
 @[expose] def ratio (i : Fin m) (k : Fin (m + 1)) : Rational := (c i)⁻¹ * U i k
 
-set_option genInjectivity false in
 /-- An eligible row whose ratio is strictly smaller than every other eligible row's ratio. -/
 structure LeavingRow where
   /-- The selected row of the actual tableau. -/

@@ -110,7 +110,6 @@ private def ratHornerEval (p : Basic.CoordinatePolynomial) (q : Rational) :
   rw [hEv] at actual
   exact actual
 
-set_option genInjectivity false in
 /-- A certified non-degenerate monotone return bracket `[u, v]` for `Q_n = P^[n] - X`,
 witnessing strict opposite endpoint signs (margin `m > 0`) and uniform nonzero derivative
 (`|Q_n'(x)| ≥ slopeFloor > 0` for all rational `x ∈ [u, v]`). -/
@@ -145,7 +144,6 @@ structure MonotoneReturnBracket (polynomial : CoefficientPolynomial) (n : Nat) w
 
 constructive_injectivity MonotoneReturnBracket
 
-set_option genInjectivity false in
 /-- Certified persisted periodic point of a perturbed polynomial `P̃` inside the same
 rational bracket `[u, v]`, retaining the preserved monotone bracket, isolated return site,
 return equivalence `P̃^[n](x̃) ≃ x̃`, and preserved derivative clearance `≥ slopeFloor / 2`. -/

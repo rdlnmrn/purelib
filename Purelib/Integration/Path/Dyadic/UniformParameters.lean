@@ -30,7 +30,6 @@ namespace Purelib.Integration.Path.Dyadic.UniformParameters
 
 open Purelib.Integration.Path.BoundaryRibbon
 
-set_option genInjectivity false in
 open Purelib.Integration.Path in
 /-- A retained uniform rational partition of the unit interval with a positive exact step.
 

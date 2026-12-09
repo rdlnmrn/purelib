@@ -97,7 +97,6 @@ theorem interpretation_budget (request : AccuracyRequest) :
       congrArg (fun scalar : Fraction.Rational => request.tolerance * scalar) (by decide +kernel)
     _ = _ := Fraction.Field.mul_comm _ _
 
-set_option genInjectivity false in
 /-- One cached denotation, its independent paid reading and the original observation comparison.
 
 The denotation retains the complete original interpretation factory on

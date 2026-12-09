@@ -81,7 +81,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
     UniformReciprocalModels.Data patch count}
   {regular : RegularBounds.Data cap}
 
-set_option genInjectivity false in
 /-- The chart-area request spine indexed by the actual original parent owners. -/
 inductive ChartRequests (target : Coordinate) (floor : Nat) :
     {edges : List ParameterEdge} → {bank : Bank regular data edges} →
@@ -134,7 +133,6 @@ variable {target : Coordinate} {floor index minimum : Nat} {box :
   Geometry.Rational.Box}
   {capSample : Primitives.Sample cap differential index box}
 
-set_option genInjectivity false in
 /-- The actual chart meshes indexed by the original request spine and one shared cap sample. -/
 inductive ChartPlans (capSample : Primitives.Sample cap differential index box) (minimum : Nat) :
     {edges : List ParameterEdge} → {bank : Bank regular data edges} →

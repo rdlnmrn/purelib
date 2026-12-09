@@ -66,7 +66,6 @@ public instance (saved : Attempt patch first source) (axis : Fin 3) (positive : 
   unfold SameChart
   infer_instance
 
-set_option genInjectivity false in
 /-- Inspect one original lifted source cell against one original indexed target atom.
 
 An unresolved enclosure retains the exact computed source observation,

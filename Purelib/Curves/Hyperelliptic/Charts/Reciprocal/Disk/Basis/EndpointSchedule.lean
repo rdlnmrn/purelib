@@ -105,7 +105,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
     Nat}
   {covers : BasisSourceCovers parent}
 
-set_option genInjectivity false in
 /-- The retained basis source locations and request at one original prepared chart endpoint.
 
 Each source row keeps its original owner and the source model floor separately from the chart root-reading stage. -/
@@ -140,7 +139,6 @@ variable {index stage minimum : Nat} {box : Geometry.Rational.Box}
   {comparison : ArcSamples.Data regular cell}
   {sample : ArcSamples.Sample comparison capSample}
 
-set_option genInjectivity false in
 /-- The actual source/chart comparison at the original retained endpoint reading.
 
 The exact source-sample readback preserves the shared numerical bank and original root coordinate. -/
@@ -329,7 +327,6 @@ namespace Mesh
 variable {depth : Nat} {mesh : Mesh regular model depth
   target floor}
 
-set_option genInjectivity false in
 /-- Requests for both extreme vertices and every midpoint are selected before the shared polynomial stage, retaining the
 original mesh owners. -/
 structure BasisEndpoints (mesh : Mesh regular model depth target floor)
@@ -376,7 +373,6 @@ variable {index stage minimum : Nat} {box : Geometry.Rational.Box}
   {sample : ArcSamples.Sample comparison capSample}
   {charts : ChartMesh mesh capSample minimum}
 
-set_option genInjectivity false in
 /-- The original mesh's complete basis endpoint and midpoint chart schedule.
 
 One shared polynomial bank supplies all plans, with a reading maximum also paying the original chart mesh. -/
@@ -418,7 +414,6 @@ variable {sources : BasisEndpoints mesh
     (BasisTreeSources.Plans.stage mesh.tree
     sources.tree tree) (max first.stage last.stage)), tree, rfl⟩
 
-set_option genInjectivity false in
 /-- The complete basis endpoint and midpoint comparisons bound to one exact original mesh evaluation. -/
 structure Evaluation (plan : Plan
   sources charts polynomials)

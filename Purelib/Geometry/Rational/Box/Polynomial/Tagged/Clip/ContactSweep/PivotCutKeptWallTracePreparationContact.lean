@@ -55,7 +55,6 @@ private def decideContactEdge (later : Bool) (slot : Fin saved.target.owner.boun
   dsimp only
   exact inferInstance
 
-set_option genInjectivity false in
 /-- The two actual prepared exterior occurrences coincide exactly with the two directed child chords. -/
 public structure ContactEdges where
   /-- The directed original boundary occurrence arriving at the moved representative. -/
@@ -96,7 +95,6 @@ public theorem tags (later : Bool) :
 
 end ContactEdges
 
-set_option genInjectivity false in
 /-- A local wall may need further contour subdivision before its original child chords are both present. -/
 public inductive ContactEdgesCheck
   | ready (edges : saved.ContactEdges)
@@ -167,7 +165,6 @@ private def decideContactRow (cut : parent.PivotCut low high) (later : Bool) (in
     | isFalse fails => isFalse (fun ⟨_, fits⟩ => fails fits)
   else isFalse (fun ⟨ready, _⟩ => admitted ready)
 
-set_option genInjectivity false in
 /-- Both refined child pieces are exact original admitted rows of one original contact bank. -/
 public structure ContactRows (cut : parent.PivotCut low high) where
   /-- The bank's original first child index in contour direction. -/
@@ -203,7 +200,6 @@ public theorem edgeTags {saved : PreparedMotion current trace} (edges : saved.Co
 
 end ContactRows
 
-set_option genInjectivity false in
 /-- Failure retains which actual refined child is absent from the supplied original bank. -/
 public inductive ContactRowsCheck (cut : parent.PivotCut low high)
   | ready (rows : ContactRows bank cut)

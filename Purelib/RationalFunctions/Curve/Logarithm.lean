@@ -45,7 +45,6 @@ open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
 open Purelib.Geometry.Rational.Plane.Turn
 open Purelib.Data.Rat.Fraction.Order
 
-set_option genInjectivity false in
 /-- An original parameter, original anchored chart and certified cache of that chart's actual output.
 
 The output is retained data, with equality to the original chart operation.

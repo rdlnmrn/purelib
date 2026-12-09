@@ -81,7 +81,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   {cap : ReciprocalInnerInverse.Data curve collar} {localBox :
     Geometry.Rational.Box}
 
-set_option genInjectivity false in
 /-- The initial derivative residual polynomials and their finite ceilings are prepared once and shared by all later
 comparison stages. -/
 structure Preparation (cap : ReciprocalInnerInverse.Data curve collar)
@@ -114,7 +113,6 @@ variable {initial : Model
   {differential : Differential genus} {index : Nat} {box :
     Geometry.Rational.Box}
 
-set_option genInjectivity false in
 /-- A cached polynomial cap comparison at one retained reciprocal refinement.
 
 The original cap sample, exact candidate value, coefficient and three residual terms remain linked by the

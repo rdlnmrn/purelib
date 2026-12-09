@@ -18,7 +18,6 @@ namespace Purelib.Approximation.Rational.Exceptional
 
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- A bounded rational source with effective uniform variation away from finitely many rational points.
 
 The source is globally enclosed by the supplied nonnegative magnitude on the

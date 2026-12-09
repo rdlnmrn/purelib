@@ -246,7 +246,6 @@ theorem Evaluation.source_area_unanchored (evaluated : Evaluation request sample
 
 namespace Evaluation
 
-set_option genInjectivity false in
 /-- Specification equalities and paid area accuracy for a complete source increment path. -/
 structure SourcePathLaws (evaluated : Evaluation request sample otherSample source otherSource depth)
     (path : List PrimitivePoint) (summary : Summary path)
@@ -269,7 +268,6 @@ structure SourcePathLaws (evaluated : Evaluation request sample otherSample sour
   accurate :
     Data.Gaussian.Norm.Basic.normSq (summary.areaValue - evaluated.capArea - correction) < target
 
-set_option genInjectivity false in
 /-- The actual source path and its one-pass summary, with every change of origin and the open-path endpoint chord
 retained in the correction. -/
 structure SourcePath (evaluated : Evaluation request sample otherSample source otherSource depth)

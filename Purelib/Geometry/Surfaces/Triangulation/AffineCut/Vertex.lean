@@ -17,7 +17,6 @@ open Purelib.Topology.Surface.Triangulation.Corner
 
 variable {levels : Fin 3 → Rational} {vertex : Fin 3}
 
-set_option genInjectivity false in
 /-- A cut on the original edge complementary to the only off-plane vertex. -/
 public structure Edge (levels : Fin 3 → Rational) where
   /-- The only original vertex that does not lie in the cutting plane. -/
@@ -27,7 +26,6 @@ public structure Edge (levels : Fin 3 → Rational) where
   /-- All other original vertices have exactly zero level. -/
   otherZero : ∀ slot, slot ≠ offPlane → levels slot = 0
 
-set_option genInjectivity false in
 /-- A cut from an original on-plane vertex to the inside of its original opposite edge. -/
 public structure Chord (levels : Fin 3 → Rational) (vertex : Fin 3) where
   /-- The displayed original vertex is in the cut. -/
@@ -39,7 +37,6 @@ public structure Chord (levels : Fin 3 → Rational) (vertex : Fin 3) where
   /-- The previous original vertex is strictly on the other side of the cut. -/
   last : 0 < oriented reverse (levels (previousPosition vertex))
 
-set_option genInjectivity false in
 /-- The complete cut shapes when the specified original vertex lies on the plane. -/
 public inductive Outcome (levels : Fin 3 → Rational) (vertex : Fin 3) where
   /-- The whole original triangle has zero level. -/

@@ -270,7 +270,6 @@ def denote_divideTerms_remainder {arity : Nat} (bindings : Fin arity → Coheren
           remaining below.2)).trans
           (denote_add bindings head later.2).symm
 
-set_option genInjectivity false in
 /-- One complete finite coefficient-division attempt on an original sparse polynomial and original variable.
 
 The original basis divisions, exact quotient/remainder outputs and coefficient

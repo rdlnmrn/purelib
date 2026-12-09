@@ -111,7 +111,6 @@ namespace CutBank
   HandleVector cut) : Prop :=
   values = cut.normal.normal.reduction.dualForward (cut.rows.get index).b.span.coefficients
 
-set_option genInjectivity false in
 /-- Complete normal-form coordinates, including unused coordinates. Keeping these entries makes the inverse readback
 exact, without quotienting away a physical or radical term. -/
 structure HandleRow (cut : PeriodCoordinates.CutBank prepared) (index : Fin genus) where

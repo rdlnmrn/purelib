@@ -15,7 +15,6 @@ open Basic (DenseBivariate)
 open Purelib.RootIsolation.Owner.Family.Basic (OwnerFamily)
 open Purelib.RootIsolation.Owner.Family.Transport (castOwnerFamily)
 
-set_option genInjectivity false in
 /-- An ordered finite path of the original affine preparations of one family.
 
 The original directions and parameter intervals remain separate at each
@@ -34,7 +33,6 @@ public inductive AffineChain (family : DenseBivariate Canonical) : Canonical →
 
 namespace RootHinge
 
-set_option genInjectivity false in
 /-- The preceding prepared affine leg together with its terminal root fibre and owner family. -/
 public structure IncomingFrame (family : DenseBivariate Canonical) (count : Nat) where
   /-- Origin of the preceding affine leg. -/
@@ -50,7 +48,6 @@ public structure IncomingFrame (family : DenseBivariate Canonical) (count : Nat)
   /-- Retained labelled root owners at `interval.upper`. -/
   owners : OwnerFamily (previous.polynomialAt interval.upper) count
 
-set_option genInjectivity false in
 /-- One affine leg occurrence together with its entry seam and remaining affine path. -/
 public structure PathStep (family : DenseBivariate Canonical) where
   /-- Entry parameter of this affine step. -/
@@ -70,7 +67,6 @@ public structure PathStep (family : DenseBivariate Canonical) where
   /-- Remaining affine path from this leg's upper endpoint to `finish`. -/
   tail : AffineChain family (Affine.line origin direction interval.upper) finish
 
-set_option genInjectivity false in
 /-- The retained leg-by-leg attempt after an exact original terminal frame.
 
 Each successful original occurrence retains its paid root trace, hinge

@@ -43,7 +43,6 @@ public instance cutContainsDecidable (cut : Direction parameter) (index : Fin or
 
 end
 
-set_option genInjectivity false in
 /-- Exact coverage of a supplied ray in an original finite word.
 
 Success retains the unique covering index and both membership readbacks.

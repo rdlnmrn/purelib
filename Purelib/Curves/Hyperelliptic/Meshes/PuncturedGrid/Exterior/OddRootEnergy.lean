@@ -146,7 +146,6 @@ variable {prepared :
     AllSurfacePreparation.Request.ChartRequest request
     chartTarget}
 
-set_option genInjectivity false in
 /-- Retained root-return request, chart plan, evaluation, shared energy and endpoint bank for
 `RootEnergyAcquisition`. -/
 structure RootEnergyData (charts : ChartRequest request chartTarget)
@@ -169,7 +168,6 @@ structure RootEnergyData (charts : ChartRequest request chartTarget)
   ends : Charts.Reciprocal.Disk.EnergyEndBank sampleValue sampleReadingIndex energy.depth
     charts.localChart roots.joined.spine.bank
 
-set_option genInjectivity false in
 /-- Stage, occurrence-readback, endpoint-bank and residual-bound laws for `RootEnergyAcquisition`. -/
 structure RootEnergyLaws (charts : ChartRequest request chartTarget)
     (component : ExteriorProgram.SurfaceComponent regular domains differential)
@@ -199,7 +197,6 @@ structure RootEnergyLaws (charts : ChartRequest request chartTarget)
         charts.localChart + 2 * data.roots.allowance)) +
         (80 * charts.localChart + 2 * data.roots.allowance))
 
-set_option genInjectivity false in
 /-- The actual odd surface energy and endpoint bank acquired after all original root-join stages.
 
 The shared sample, face primitives and chart readings retain their exact component occurrences and a certified residual

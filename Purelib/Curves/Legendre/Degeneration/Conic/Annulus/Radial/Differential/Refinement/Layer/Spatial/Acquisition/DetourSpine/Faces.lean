@@ -92,7 +92,6 @@ attribute [local irreducible]
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- An ordered fine-spine face assignment retains its actual source and terminal root selections.
 
 The same supplied signed spine and numerical head bank determine every

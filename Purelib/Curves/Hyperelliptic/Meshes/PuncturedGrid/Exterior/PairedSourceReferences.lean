@@ -139,7 +139,6 @@ section
 attribute [local irreducible] SourceBudget OtherSourceBudget
   PairedSourcePlan.Floor PairedSourcePlan.Parents
 
-set_option genInjectivity false in
 /-- Two source-fragment allocations and a paired parent request on one original exterior occurrence.
 
 The cached stage floor pays both retained fragment bounds before acquiring the two source primitive banks. -/
@@ -207,7 +206,6 @@ variable {stage fine : Nat} {box otherBox : Rational.Box}
     (otherSample : Charts.Reciprocal.Cap.Primitives.Sample cap other stage otherBox) (fine : Nat) :=
   Charts.Reciprocal.Disk.PairedParentRequest.Request.Evaluation plan.parents sample otherSample fine
 
-set_option genInjectivity false in
 /-- Two primitive references read from one retained paired parent evaluation.
 
 Their budgets equal the original source plan's two allocations, and their values equal the two cached source-summary

@@ -20,7 +20,6 @@ universe u
 -- bodies needed by clients reducing finite replay decisions.
 @[expose] public section
 
-set_option genInjectivity false in
 /-- A concrete discrepancy between a replay and its supplied finite trace.
 
 An error identifies the missing query, unequal expected and actual queries, or

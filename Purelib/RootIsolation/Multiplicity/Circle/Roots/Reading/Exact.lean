@@ -137,7 +137,6 @@ variable {parent : Weight K} {gain radius target tolerance : Rational}
 variable {parameters : Parameters tower parent gain radius} {observed : DensePolynomial Canonical}
 variable {embed : Canonical → K}
 
-set_option genInjectivity false in
 /-- Degree, provenance, payment, and realization laws for an exact linear root reading. -/
 structure ExactLaws (budget : Budget parameters target tolerance)
     (leading : Leading tower embed observed.leadingCoeff) (reading : GaussianReading parent embed)
@@ -164,7 +163,6 @@ structure ExactLaws (budget : Budget parameters target tolerance)
   /-- The model is constructed from those same cached source requests and expansion. -/
   sampled_eq : sampled = sources.realize reading gain_eq observed observed_eq [root.point] expansion bounded payment
 
-set_option genInjectivity false in
 /-- The same original exact linear root, source schedule, expansion and paid formal reading.
 
 The Gaussian factor and formal source remain separate owners connected by

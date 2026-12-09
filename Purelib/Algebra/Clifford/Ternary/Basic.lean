@@ -861,7 +861,6 @@ theorem mul_form_isAntisymmetric_of_bilinear_skew
       add_comm, add_left_comm, add_assoc] using
       skew (⟨0, 0, 1⟩ : Vector3 K) (⟨0, 0, 1⟩ : Vector3 K)
 
-set_option genInjectivity false in
 /-- A scalar and displayed vector representing the even Clifford algebra of the indexed form.
 
 The determinant-scaled convention uses the retained form pairing and adjugate cross for multiplication; no quotient or
@@ -1357,7 +1356,6 @@ open Purelib.Algebra.Clifford.Ternary.Basic.TernaryForm.EvenClifford
 namespace Purelib.Algebra.Quadratic.Ternary.Basic.TernaryForm
 
 open Purelib.Algebra.Clifford.Ternary.Basic.TernaryForm in
-set_option genInjectivity false in
 /-- An even Clifford representative with a certificate of nonzero reduced norm.
 
 The original scalar and vector coordinates are retained through the nominal parent, and the certificate supports

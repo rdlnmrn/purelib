@@ -40,7 +40,6 @@ namespace Purelib.Approximation.Gaussian.Translation
 
 namespace Realizer
 
-set_option genInjectivity false in
 /-- Refinement, reading-relation, precision and cost laws for one progressive translation response. -/
 structure TranslationResultLaws (source target : Representation) (observation : source.Observation)
     (request : Request) (source' : source.Observation) (output : target.Observation)
@@ -65,7 +64,6 @@ structure TranslationResultLaws (source target : Representation) (observation : 
   /-- The response schedule's work is at most its retained cost bound. -/
   cost_le : schedule.work ≤ costBound
 
-set_option genInjectivity false in
 /-- One certified response of a progressive finite realizer. Both directions of the reading relation are explicit;
 enclosure-only clients may choose a relation whose reverse direction contains the required witness data. -/
 structure TranslationResult
@@ -137,7 +135,6 @@ namespace Realizer.TranslationResult.mk
 
 end Realizer.TranslationResult.mk
 
-set_option genInjectivity false in
 /-- A request-driven translation. Coherence is derived below from the two explicit reading directions rather than
 incorrectly demanding that approximate target observations share the same rational representative. -/
 structure Realizer

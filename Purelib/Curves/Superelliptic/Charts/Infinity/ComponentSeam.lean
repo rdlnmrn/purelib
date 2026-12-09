@@ -129,7 +129,7 @@ def capCorrespondenceReadings (anchored : Anchored curve sheet)
   have base := Infinity.progressiveBase_respects curve.toCurve actual expected seam.1.apart apart same
   have value := Infinity.progressiveValue_respects curve.toCurve sheet actual expected
     seam.1.coordinate anchored.val.coordinates.1.1 seam.1.apart apart same
-  exact ⟨base.trans (Infinity.progressiveBase_exact curve.toCurve point anchored.val.nonzero apart), value⟩
+  exact ⟨base.trans (Infinity.progressiveBase_exact curve.toCurve point apart), value⟩
 
 /-- Both retained cap affine channels select the original identity-phase fibre owner.
 
@@ -218,8 +218,8 @@ def capOrdinaryReadings (anchored : Anchored curve sheet)
     prepared.property.2
   have overlapValue := prepared.val.overlap.equivalent.transport names rfl
   have channels := capCorrespondenceReadings anchored boundary collar seam
-  exact ⟨channels.1.trans ((Infinity.progressiveBase_exact curve.toCurve original.point
-    original.nonzero apart).symm.trans prepared.val.overlap.base_equivalent),
+  exact ⟨channels.1.trans ((Infinity.progressiveBase_exact curve.toCurve original.point apart).symm.trans
+    prepared.val.overlap.base_equivalent),
     channels.2.trans overlapValue⟩
 
 /-- The supplied ordinary overlap selects the correspondence's original identity-phase fibre label.

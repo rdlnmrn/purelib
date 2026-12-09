@@ -107,7 +107,6 @@ theorem bandAreaCoefficient_nonnegative (preparation :
     0 ≤ FineAreaRequests.bandAreaCoefficient preparation index :=
   RootContinuation.PreparedNewtonAreaRate.PreparedBandFamily.areaCoefficient_nonnegative _
 
-set_option genInjectivity false in
 /-- Cached coefficient bounds are fixed before extracting any requested band. -/
 structure FineAreaRequest (preparation : RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonPreparation original)
   (target radius : Fraction.Rational) where

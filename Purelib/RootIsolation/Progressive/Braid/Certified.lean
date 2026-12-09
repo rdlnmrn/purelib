@@ -40,7 +40,6 @@ namespace Purelib.RootIsolation.Progressive.Braid.Certified
 
 open Purelib.Topology.Knot.Braid (Word)
 
-set_option genInjectivity false in
 /-- A certified braid extraction for one closed finite root path.  The word
 is useful combinatorial output; `agrees` is the finite certificate that its
 strand action is exactly the root-owner monodromy. -/

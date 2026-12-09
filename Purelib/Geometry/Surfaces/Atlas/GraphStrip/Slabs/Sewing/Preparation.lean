@@ -46,7 +46,6 @@ and retained denominator floors. The empty bank has the unit fallback.
   exact Box.Hull.hullList_contains_of_mem belonged
     (contains_in_rect saved.across saved.encloses ⟨point.x, point.y⟩ inside)
 
-set_option genInjectivity false in
 /-- The finite geometry inspection retains every original bank result at one requested depth. -/
 structure BankInspection (layout : Sewing strips cuts points) (depth : Nat) where
   /-- Entries belong to the original strip and its original seam request. -/
@@ -114,7 +113,6 @@ theorem mem_unresolved (saved : BankInspection layout depth) (bank : Fin bankCou
   · intro notPaid
     exact Filter.mem_filter.mpr ⟨OfFn.Basic.mem_ofFn.mpr ⟨bank, rfl⟩, decide_eq_true notPaid⟩
 
-set_option genInjectivity false in
 /-- The finite bank inspection either certifies every chart or retains all unsuccessful ones. -/
 inductive Outcome (saved : BankInspection layout depth)
   /-- Each saved original chart is certified. -/

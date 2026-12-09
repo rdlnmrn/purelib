@@ -226,7 +226,6 @@ theorem fans_property {original target : Nat} (predicate : Gaussian → Gaussian
       · exact ih (fun index => apices index.succ) (fun index => apices_zero index.succ)
           (fun other member => oriented other (List.mem_cons_of_mem word member)) triangle member
 
-set_option genInjectivity false in
 /-- Pointwise vertex, apex, ambient boundary and orientation laws for the cached source coordinates. -/
 structure ReciprocalGeometrySourceLaws (attached : CapAttachment prepared)
     (sourceCoordinates : Data.Vector Gaussian (lifted.vertices.count + attached.words.length)) : Prop where
@@ -244,7 +243,6 @@ structure ReciprocalGeometrySourceLaws (attached : CapAttachment prepared)
   source_positive : ∀ triangle ∈ attached.caps,
     0 < coordinateTriangleArea 0 (sourceCoordinates triangle.third) (sourceCoordinates triangle.second)
 
-set_option genInjectivity false in
 /-- Pointwise inversion, disk-containment and projected-area positivity laws for the inverse coordinates. -/
 structure ReciprocalGeometryInverseLaws (attached : CapAttachment prepared)
     (sourceCoordinates coordinates :
@@ -265,7 +263,6 @@ structure ReciprocalGeometryInverseLaws (attached : CapAttachment prepared)
     0 < coordinateTriangleArea (coordinates triangle.first) (coordinates triangle.second)
       (coordinates triangle.third)
 
-set_option genInjectivity false in
 /-- Coordinates are evaluated once and kept with pointwise specifications and the orientation proof for every retained
 cap triangle. -/
 structure ReciprocalGeometry (attached : CapAttachment prepared) where

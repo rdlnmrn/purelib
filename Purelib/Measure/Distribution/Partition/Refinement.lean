@@ -33,7 +33,6 @@ namespace Purelib.Measure
 
 open Purelib Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- Retain exact fine-cell lists decomposing every coarse cell of two positive partitions of the same distribution.
 
 Each supplied list contains only cells of the original fine partition, is disjoint on the original atoms and has union

@@ -6,14 +6,13 @@ import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Field
 import Init.Prelude
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Tactic.Ring
+import Purelib.Geometry.Projective.Homography.Norm
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm
@@ -59,98 +58,13 @@ def reciprocal {source : Nat →
         (Fraction.Order.Field.inv_pos_direct lowerPositive).le)
   later_close := by
     intro earlier later order
-    have laterNonzero : source later ≠ 0 := by
-      intro zero
-      have bound := lowerBound later
-      rw [zero, Basic.normSq_zero] at bound
-      exact (not_le_of_gt lowerPositive) bound
-    have earlierNonzero : source earlier ≠ 0 := by
-      intro zero
-      have bound := lowerBound earlier
-      rw [zero, Basic.normSq_zero] at bound
-      exact (not_le_of_gt lowerPositive) bound
-    have laterInverseBound : Basic.normSq (Data.Gaussian.Field.inv (source later))
-      ≤ lower⁻¹ := by
-      rw [Data.Gaussian.Field.normSq_inv _ laterNonzero]
-      exact Fraction.Order.Field.inv_le_inv_of_pos_direct lowerPositive
-        (lowerBound later)
-    have earlierInverseBound : Basic.normSq (Data.Gaussian.Field.inv (source
-      earlier)) ≤ lower⁻¹ := by
-      rw [Data.Gaussian.Field.normSq_inv _ earlierNonzero]
-      exact Fraction.Order.Field.inv_le_inv_of_pos_direct lowerPositive
-        (lowerBound earlier)
-    have reverseDistance :
-        Basic.normSq (source earlier - source later) =
-          Basic.normSq (source later - source earlier) := by
-      have identity : source earlier - source later =
-          -(source later - source earlier) := by
-        apply Data.Gaussian.Basic.ext <;>
-          simp only [Data.Gaussian.Basic.sub_re, Data.Gaussian.Basic.sub_im,
-            Data.Gaussian.Basic.neg_re, Data.Gaussian.Basic.neg_im] <;> ring1
-      rw [identity, Basic.normSq_neg]
-    change Basic.normSq (Data.Gaussian.Field.inv (source later) -
-      Data.Gaussian.Field.inv (source earlier)) ≤ _
-    rw [Data.Gaussian.Field.inverse_sub_inverse_direct
-      laterNonzero earlierNonzero, Basic.normSq_mul, Basic.normSq_mul,
-      Data.Gaussian.Field.normSq_inv _ laterNonzero, Data.Gaussian.Field.normSq_inv _ earlierNonzero,
-      reverseDistance]
-    have inverseProductBound :
-        Basic.normSq (Data.Gaussian.Field.inv (source later)) *
-          Basic.normSq (Data.Gaussian.Field.inv (source earlier)) ≤
-          lower⁻¹ * lower⁻¹ :=
-      Fraction.Order.Arithmetic.mul_le_mul_direct laterInverseBound
-        earlierInverseBound (Basic.normSq_nonneg _)
-        (Fraction.Order.Field.inv_pos_direct lowerPositive).le
-    calc
-      (Basic.normSq (source later))⁻¹ *
-          Basic.normSq (source later - source earlier) *
-            (Basic.normSq (source earlier))⁻¹ =
-        Basic.normSq (source later - source earlier) *
-          (Basic.normSq (Data.Gaussian.Field.inv (source later)) *
-            Basic.normSq (Data.Gaussian.Field.inv (source earlier))) := by
-            rw [Data.Gaussian.Field.normSq_inv _ laterNonzero, Data.Gaussian.Field.normSq_inv _ earlierNonzero]
-            calc
-              ((Basic.normSq (source later))⁻¹ *
-                    Basic.normSq (source later - source earlier)) *
-                  (Basic.normSq (source earlier))⁻¹ =
-                (Basic.normSq (source later - source earlier) *
-                    (Basic.normSq (source later))⁻¹) *
-                  (Basic.normSq (source earlier))⁻¹ := by
-                    rw [Fraction.Field.mul_comm
-                      (Basic.normSq (source later))⁻¹
-                      (Basic.normSq (source later - source earlier))]
-              _ = Basic.normSq (source later - source earlier) *
-                  ((Basic.normSq (source later))⁻¹ *
-                    (Basic.normSq (source earlier))⁻¹) :=
-                Fraction.Field.mul_assoc _ _ _
-      _ ≤
-        quarterRadius
-            channel.errorScale earlier * (lower⁻¹ * lower⁻¹) :=
-          Fraction.Order.Arithmetic.mul_le_mul_direct
-            (channel.later_close order) inverseProductBound
-            (Fraction.Order.Arithmetic.mul_nonneg_direct (Basic.normSq_nonneg _)
-              (Basic.normSq_nonneg _))
-            (quarterRadius_nonneg
-              channel.errorScale_nonneg earlier)
-      _ = quarterRadius
-          (channel.errorScale * (lower⁻¹ * lower⁻¹)) earlier := by
-        rw [quarterRadius_eq_mul_pow,
-          quarterRadius_eq_mul_pow]
-        calc
-          (channel.errorScale * (1 / 4 : Fraction.Rational) ^ earlier) *
-                (lower⁻¹ * lower⁻¹) =
-              channel.errorScale *
-                ((1 / 4 : Fraction.Rational) ^ earlier *
-                  (lower⁻¹ * lower⁻¹)) :=
-            Fraction.Field.mul_assoc _ _ _
-          _ = channel.errorScale *
-                ((lower⁻¹ * lower⁻¹) *
-                  (1 / 4 : Fraction.Rational) ^ earlier) := by
-            rw [Fraction.Field.mul_comm
-              ((1 / 4 : Fraction.Rational) ^ earlier) (lower⁻¹ * lower⁻¹)]
-          _ = (channel.errorScale * (lower⁻¹ * lower⁻¹)) *
-                (1 / 4 : Fraction.Rational) ^ earlier :=
-            (Fraction.Field.mul_assoc _ _ _).symm
+    rw [← Data.Gaussian.Field.inv_eq, ← Data.Gaussian.Field.inv_eq]
+    have bound := Geometry.Projective.Homography.normSq_inv_sub_inv_le lowerPositive lowerPositive
+      (lowerBound later) (lowerBound earlier)
+    have factor := Fraction.Order.Arithmetic.mul_nonneg_direct (Fraction.Order.Field.inv_pos_direct lowerPositive).le
+      (Fraction.Order.Field.inv_pos_direct lowerPositive).le
+    exact bound.trans ((Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct (channel.later_close order)
+      factor).trans_eq (quarterRadius_mul _ _ _))
   centerBound := lower⁻¹
   centerBound_nonneg :=
     (Fraction.Order.Field.inv_pos_direct lowerPositive).le

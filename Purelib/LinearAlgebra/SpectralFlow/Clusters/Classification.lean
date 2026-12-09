@@ -19,7 +19,6 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece)
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 
-set_option genInjectivity false in
 /-- A bounded scan of the same original root's retained boxes against one rectangle.
 
 Every failed stage retains both failed tests and the actual retained box. Budget

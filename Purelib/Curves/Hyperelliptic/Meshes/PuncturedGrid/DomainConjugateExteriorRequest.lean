@@ -99,7 +99,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {domain : Face.Periods.PeriodDomain models sheet} {box :
     Rational.Box}
 
-set_option genInjectivity false in
 /-- A coefficient-independent request comparing the original conjugate local energy with its stitched exterior.
 
 The fixed face slope allocates a retained reading cap, and the model request uses that exact cap on the same prepared

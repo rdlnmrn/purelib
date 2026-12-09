@@ -125,7 +125,6 @@ variable {fans :
   Disk.Basis.CommonParentSamples.Samples coefficients radialDepth retained.anchors
     retained.sources request.schedule.bank plans inputs readings fans
 
-set_option genInjectivity false in
 /-- The actual common-parent samples together with their paid connection at the original target.
 
 The connection retains the same parent bank, acquired readings and chosen coefficient vector. -/

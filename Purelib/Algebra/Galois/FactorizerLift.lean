@@ -1245,7 +1245,6 @@ theorem towerMonogenicHom_ext {K : Type*} [ExplicitField K] [DecidableEq K]
   apply sumFin_congr; intro i
   rw [ψ1.map_mul, ψ2.map_mul, hHomPow ψ1, hHomPow ψ2, hBase, hGen]
 
-set_option genInjectivity false in
 /-- Nominal intermediate state for lifting a `PolyFactorizer K` onto `E : FinFieldExt K d`
 by adjoining the `d` basis vectors one at a time. -/
 private structure LiftStage {K : Type u} [ExplicitField K] [DecidableEq K]

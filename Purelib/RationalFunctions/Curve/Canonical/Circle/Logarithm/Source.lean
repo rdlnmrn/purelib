@@ -693,10 +693,7 @@ def unitLoop_diamond_compare (diamond : DiamondSource 1)
   have retained := RefinementProgram.outputSum_map_compare_ofObservations_original
     diamond.programs (fun _ => kernelProgram) diamondObservations targetHeads
     diamondObservationsOriginal targetOriginal pairs entries diamondOutput kernelOutput diamondOriginal kernelMap
-  let last := Eq.ndrec (motive := fun name => Equivalence.NamedEquivalent paired.first.name name)
-    paired.equivalent (congrArg CoherentNamed.name retained.2)
-  let first := Eq.ndrec (motive := fun name => Equivalence.NamedEquivalent name kernelOutput.name)
-    last (congrArg CoherentNamed.name retained.1)
+  let first := paired.onOutputs diamondOutput kernelOutput retained.1 retained.2
   let loop := unitLoop_source_output_equivalent seed firstDifferential secondDifferential
     thirdDifferential fourthDifferential kernelProgram kernelAdmitted kernels programs kernelsOriginal original
     kernelObservations observations kernelObservationsOriginal observationsOriginal kernelOutput wordOutput

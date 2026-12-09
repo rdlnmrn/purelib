@@ -41,7 +41,6 @@ attribute [local instance high] SubNegMonoid.toNeg
 
 public section
 
-set_option genInjectivity false in
 /-- An exact Gaussian-rational meromorphic element on the punctured disk
 `0 < |z - regular.center| < regular.radius`, representing `(z - c)^{-poleOrder} * regular(z)`. -/
 structure RatMeromorphicElement where

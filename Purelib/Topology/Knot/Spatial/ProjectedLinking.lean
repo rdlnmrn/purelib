@@ -37,8 +37,6 @@ open Purelib.Topology.Knot.Spatial.RationalLinking
 
 public section
 
-set_option genInjectivity false
-
 /-! ## Local constructive rational order helpers -/
 
 private theorem rat_lt_trans {a b c : Rational} (h1 : a < b) (h2 : b < c) : a < c :=

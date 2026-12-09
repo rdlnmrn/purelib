@@ -104,7 +104,6 @@ The residual is evaluated on the actual left and right surface readings and comp
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Synchronized original and surface determinant requests.
 
 Both quarter-budget requests are retained with a common stage above their thresholds and a strict full-budget residual

@@ -44,7 +44,6 @@ def decidePoint (p :
   else
     exact .clear equal
 
-set_option genInjectivity false in
 /-- One point bundled with its exact polynomial-evaluation decision. -/
 structure EvaluatedPoint (p :
   CoefficientPolynomial)

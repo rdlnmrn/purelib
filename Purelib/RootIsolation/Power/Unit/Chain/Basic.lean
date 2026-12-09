@@ -29,7 +29,6 @@ namespace Purelib.RootIsolation.Power.Unit.Chain.Basic
 
 open Purelib.Data.Gaussian
 
-set_option genInjectivity false in
 /-- A finite chain of uniformly small unit-parameter moves.  Its dependent
 endpoints guarantee that the chamber paths assembled from it really join. -/
 inductive UnitChain (degree : RootDegree)

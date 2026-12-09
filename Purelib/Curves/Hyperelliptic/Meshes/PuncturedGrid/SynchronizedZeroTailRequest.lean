@@ -122,7 +122,6 @@ namespace SynchronizedZeroTailRequest
 
 end SynchronizedZeroTailRequest
 
-set_option genInjectivity false in
 /-- A retained original synchronized sample controlling every sufficiently late stream value.
 
 The exact finite movement cutoff and acquired geometric request remain cached for reuse at all later indices. -/

@@ -31,7 +31,6 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Integration.Partition
 open Purelib.Data.List.Rat.Linear
 
-set_option genInjectivity false in
 /-- Defining budget, scale, mesh and grid equations for an exceptional-source preparation. -/
 structure PreparationLaws {source : Fraction.Rational → Fraction.Rational}
     (modulus : Rational.Exceptional.Modulus source) (request : AccuracyRequest)
@@ -50,7 +49,6 @@ structure PreparationLaws {source : Fraction.Rational → Fraction.Rational}
   /-- The retained partition is the original computed grid for that mesh. -/
   partition_eq : partition = Uniform.Grid.forWidth mesh
 
-set_option genInjectivity false in
 /-- A positive request with its computed regular and exceptional mesh budgets.
 
 The original source modulus remains the indexed owner. The finite exception
@@ -481,7 +479,6 @@ theorem frontier_width_lt {source : Fraction.Rational → Fraction.Rational}
 
 end Preparation
 
-set_option genInjectivity false in
 /-- A completed finite exceptional-source request with its actual source frontier and paid width.
 
 The original exception list, global magnitude, regular modulus, mesh and

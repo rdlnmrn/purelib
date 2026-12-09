@@ -141,7 +141,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
 
-set_option genInjectivity false in
 /-- The executable geometry and frame are shared across both sheets and all point/accuracy requests on this face. -/
 structure FaceModels (frames : RootFrames bank.grid) (face :
     RegularFace bank) where
@@ -180,7 +179,6 @@ theorem source_name {vertices : VertexBank bank.grid} {edges : RootEdgeBank fram
       lifted.quad.first) := by
   rw [lifted.first_eq, VertexBank.ownerName_index, models.frame_eq]
 
-set_option genInjectivity false in
 /-- A retained point location and transported inverse-root cell on the original requested sheet.
 
 The covering box belongs to the cached mesh, and the cell retains its original source frame owner. -/
@@ -214,7 +212,6 @@ theorem query_residual_lt {models :
       (1 - curve.polynomial.eval point * (request.model.value.eval point) ^ 2) < target :=
   request.residual_lt point query.located.contains
 
-set_option genInjectivity false in
 /-- Both actual lifted sheets share the materialized axes and face budget. Each retains its own operational source, cell
 traces and computed gauge. -/
 structure RectangularModels (models :
@@ -266,7 +263,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {base : FramedPuncturedGrid curve branches higher}
 
-set_option genInjectivity false in
 /-- Lookup and cache both actual quadrilateral occurrences once. This connects the analytic queries to the existing
 triangulation indices. -/
 structure ModelFace (lifted : Meshes.LiftedPuncturedGrid base) (position : Fin base.faces.regulars.length) where

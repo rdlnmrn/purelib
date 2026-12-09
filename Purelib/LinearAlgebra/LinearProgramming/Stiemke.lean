@@ -1,8 +1,9 @@
 module
 
-public import Purelib.LinearAlgebra.LinearProgramming.Duality
+public import Purelib.Data.Rat.Fraction
+import Purelib.LinearAlgebra.LinearProgramming.Duality
 import Purelib.Data.Fin.Check
-import Purelib.LinearAlgebra.LinearProgramming.StandardForm
+public import Purelib.LinearAlgebra.LinearProgramming.StandardForm
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
@@ -18,7 +19,6 @@ open Purelib.Algebra.FiniteSum.Fin
 
 variable {m n : Nat} (M : Fin m → Fin n → Rational)
 
-set_option genInjectivity false in
 /-- A strictly positive rational vector annihilated by each displayed row. -/
 structure PositiveKernel where
   /-- The rational kernel coordinates. -/
@@ -28,7 +28,6 @@ structure PositiveKernel where
   /-- The vector solves the original homogeneous equations. -/
   kernel : ∀ i, dot (M i) point = 0
 
-set_option genInjectivity false in
 /-- A nonnegative vector in the row space with a displayed strictly positive coordinate. -/
 structure RowSeparation where
   /-- Multipliers producing the nonnegative row-space vector. -/
@@ -42,7 +41,6 @@ structure RowSeparation where
 
 namespace Stiemke
 
-set_option genInjectivity false in
 private structure Coordinate (k : Fin n) where
   point : Fin n → Rational
   nonnegative : ∀ j, 0 ≤ point j

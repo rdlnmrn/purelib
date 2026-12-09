@@ -82,7 +82,6 @@ public theorem readWithNormalSecantsParallel_eq (original : CurvatureReading pre
   unfold readWithNormalSecantsParallel readWithNormalSecants readWithNormalSecantsUsing
   exact congrArg Subtype.val (curvatureFaces_eq _)
 
-set_option genInjectivity false in
 /-- The original radial placements and the original certified boundary edits of a whole section reading.
 
 Each omitted cell is paid using its own original signed period and

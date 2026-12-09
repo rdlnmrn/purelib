@@ -75,7 +75,6 @@ theorem eval_iterPoly_add (P : CoordinatePolynomial) (m n : Nat) (x : Rational) 
 
 /-! ### Covering orientation and proper interior subintervals -/
 
-set_option genInjectivity false in
 /-- Orientation of an interval covering: increasing or decreasing endpoint map. -/
 inductive Orientation where
   /-- Left endpoint maps at or below target lower; right at or above target upper. -/
@@ -536,7 +535,6 @@ private def findLast (pred : Nat → Bool) (upper : Nat) (h0 : pred 0 = true) :
 
 /-! ### One-step rational grid pullback -/
 
-set_option genInjectivity false in
 /-- Certified output of pulling an interior target `K ⊂ int(J)` back one step
 along `RatCover P orient I J`. -/
 structure PullbackStep (P : CoordinatePolynomial) (orient : Orientation)
@@ -1181,7 +1179,6 @@ def pullbackStep (P : CoordinatePolynomial) (orient : Orientation)
 
 /-! ### Multi-step covering chains and pullback walks -/
 
-set_option genInjectivity false in
 /-- A finite chain of `k ≥ 1` oriented rational covering steps `I₀ → I₁ → … → I_k`. -/
 inductive CoverChain (P : CoordinatePolynomial) :
     Nat → Interval.Bounds → Interval.Bounds → Orientation → Type where
@@ -1210,7 +1207,6 @@ inductive CoverChain (P : CoordinatePolynomial) :
     chain.region 0 = src := by
   cases chain <;> rfl
 
-set_option genInjectivity false in
 /-- Certified output of pulling an interior target `K ⊂ int(target)` back along
 a `k`-step rational covering chain `I₀ → … → I_k`. -/
 structure PullbackWalk {P : CoordinatePolynomial} {k : Nat} {src tgt : Interval.Bounds}

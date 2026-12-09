@@ -94,7 +94,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {domains : PuncturedGrid.Face.DomainBanks.FaceDomainBank current.frames grid.faces.regulars}
     {differential : Differentials.Basic.Differential genus}
 
-set_option genInjectivity false in
 /-- A dependent bank of original regular-region requests in the exact retained occurrence order.
 
 Every entry keeps its original face, cut words, common error allocation and supplied stage floor. -/
@@ -145,7 +144,6 @@ def index : {occurrences : List
   | _, .nil => floor
   | _, .cons head tail => max head.request.index tail.index
 
-set_option genInjectivity false in
 /-- The actual numerical receipts for the retained request bank on one shared reading bank and sewn surface. -/
 inductive Samples {stage : Nat} {shared : PuncturedGrid.Face.PrimitiveData.FacePrimitiveBank
   differential stage domains}

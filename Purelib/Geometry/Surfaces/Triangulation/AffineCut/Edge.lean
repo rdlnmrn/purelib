@@ -127,7 +127,6 @@ public theorem SameClosedSide.of_root_outside {first last clock : Rational}
     else
       exact (outside (clock_inside firstBelow (Arithmetic.lt_of_not_ge_direct lastBelow) root)).elim
 
-set_option genInjectivity false in
 /-- The exact root classification of a level interpolated between two supplied endpoints. -/
 public inductive EdgeRoot (first last : Rational) where
   /-- The level is constant, so there is no unique interior crossing to insert. -/

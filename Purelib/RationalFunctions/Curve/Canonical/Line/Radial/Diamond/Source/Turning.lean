@@ -61,7 +61,6 @@ variable {parameter : Rational}
 
 namespace TurnObservation
 
-set_option genInjectivity false in
 /-- Exact provenance equations linking a retained signed-turn observation to its original source and period caches. -/
 structure Laws (source : Source parameter) (turn : Lifted parameter)
     {originalWord : List RefinementProgram}
@@ -91,7 +90,6 @@ structure Laws (source : Source parameter) (turn : Lifted parameter)
 
 end TurnObservation
 
-set_option genInjectivity false in
 /-- Existing original phase/source/quotient owners retain the actual signed-turn reading and its construction equations.
 
 The source, original lifted turn, full-period comparison and already paid

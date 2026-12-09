@@ -46,7 +46,6 @@ namespace Purelib.Algebra.Quaternion.Projective.Rational.Packs
 
 namespace SquareClassPacks
 
-set_option genInjectivity false in
 /-- A positive prime square class with its retained rational quaternion preimage.
 
 The entry stores the prime, its exact positive target, the four-square preimage, and equalities linking all retained
@@ -105,7 +104,6 @@ theorem
   Separation.SquareClassPacks.distinct_primes_not_equivalent left right different
 
 open Purelib.Algebra.Quaternion.Projective.Rational.Packs.SquareClassPacks in
-set_option genInjectivity false in
 /-- A finite requested number of pairwise inequivalent positive square-class entries.
 
 The list retains each prime target and its quaternion preimage, together with exact length and pairwise inequivalence

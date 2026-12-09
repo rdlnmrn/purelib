@@ -90,7 +90,6 @@ theorem identity (first second : Rational) (left right : Canonical) :
 
 end QuadraticSum
 
-set_option genInjectivity false in
 /-- One actual original quadratic residual together with its retained cofactor sample cache. -/
 structure QuadraticTerm {parameter : Rational} {channel : CoherentNamed}
     (original : Residual (Power.Gaussian.rootPolynomial ⟨parameter, 0⟩ ⟨2, by decide⟩) channel)
@@ -106,7 +105,6 @@ structure QuadraticTerm {parameter : Rational} {channel : CoherentNamed}
 
 constructive_injectivity QuadraticTerm
 
-set_option genInjectivity false in
 /-- Both actual original quadratic residuals with their unchanged sum channel and retained cofactor sample caches.
 
 The original two input records remain stored with their identities. Finite

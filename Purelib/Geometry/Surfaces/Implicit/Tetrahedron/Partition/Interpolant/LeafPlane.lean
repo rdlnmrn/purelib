@@ -18,7 +18,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 variable {box : Box} {partition : box.Partition} {equation : Sparse Rational 3}
   {volume : SectionVolume equation partition} {leaf : Fin partition.leaves.length}
 
-set_option genInjectivity false in
 /-- All six actual tetrahedral extensions of one original leaf read a single retained affine plane.
 
 The first original plane remains the representative. Equality of the
@@ -46,7 +45,6 @@ private def planeDecision (first last : Plane3 Rational) : Decidable (first = la
         else exact .isFalse (fun equal => constant (congrArg Plane3.constant equal))
       else exact .isFalse (fun equal => normal (congrArg Plane3.normal equal))
 
-set_option genInjectivity false in
 /-- The original sampled leaf has one affine plane or an actual differing original tetrahedron. -/
 public inductive Outcome (volume : SectionVolume equation partition) (leaf : Fin partition.leaves.length) where
   /-- All six actual original planes coincide. -/

@@ -42,7 +42,6 @@ open Newton.Restart.Separated (Overlap)
 variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical}
   {interval : Interval.Bounds} {data : Prepared family origin direction interval} {bounds : data.RootBounds}
 
-set_option genInjectivity false in
 /-- The squarefree input and one retained axis certificate for an original fibre.
 
 Every root on that fibre uses the same original input and elimination.
@@ -110,7 +109,6 @@ public abbrev Carrier (budget : RootStepBudget bounds) (parameter : Rational) :=
   {owner : LocalOwner (data.polynomialAt parameter) //
     owner.box.Refines bounds.fibreBox ∧ budget.floor ≤ owner.clearance.bound}
 
-set_option genInjectivity false in
 /-- One restart with its exact original track overlap and new winding state.
 
 The overlap retains the same selected refinement in the old and new boxes.
@@ -186,7 +184,6 @@ public theorem bridgeAt_box (budget : RootStepBudget bounds) (regular : data.Reg
 
 end RootStepBudget
 
-set_option genInjectivity false in
 /-- One actual affine root step with its original source owner, bridge and target restart.
 
 The bridge retains exactly the source box. The target restart refines the

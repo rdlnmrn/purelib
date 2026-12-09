@@ -22,7 +22,6 @@ variable {box : Box} {first last : box.Partition} {equation : Sparse Rational 3}
   {source : SectionVolume equation first} {target : SectionVolume equation last}
   {shared : CommonRefinement first last} {saved : Samples source target shared} {time : Rational}
 
-set_option genInjectivity false in
 /-- A selection of actual common tetrahedra includes the complete support of the original event group. -/
 public structure EventCells (saved : Samples source target shared) (time : Rational) where
   /-- One actual retained original event from the nonempty simultaneous group. -/
@@ -39,7 +38,6 @@ public def EventRegion.cells {axis : Fin 3} (region : EventRegion saved time axi
   ⟨region.candidate.anchor, region.candidate.member, fun cell => decide (region.candidate.Includes cell),
     fun cell incident => decide_eq_true (region.covers cell incident)⟩
 
-set_option genInjectivity false in
 /-- A finite original cell-selection check retains the source mask and any missed event support. -/
 public inductive CellInspection (saved : Samples source target shared) (time : Rational)
     (keeps : Index shared.partition → Bool) where

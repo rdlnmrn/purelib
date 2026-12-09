@@ -179,7 +179,6 @@ theorem b_output_automatic (canonical : branches = Branches.BranchIsolation.data
   | succ genus =>
     exact IntersectionRow.b_output row differential
 
-set_option genInjectivity false in
 /-- Both original standard programs receive automatic primitive comparisons.
 The common tail is selected before evaluating either period sample. -/
 structure PrimitiveComparison (differential : Fin genus) (minimum : Nat) (target : Fraction.Rational) where

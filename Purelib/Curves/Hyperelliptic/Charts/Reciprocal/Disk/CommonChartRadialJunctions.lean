@@ -130,7 +130,6 @@ theorem junction_radial_accurate (branch : HyperellipticReciprocal.originOrder c
         Evaluation.chartPoint_readback evaluated branch (CommonChartBank.junctionRight common i) 0]
   exact bound
 
-set_option genInjectivity false in
 /-- Numerical radial values and the actual endpoint wedge are computed once; their readbacks tie this certificate to the
 original bank's chart paths. -/
 structure RadialJunction (radialDepth : Nat) (i : Fin (common.intervals.length - 1)) where

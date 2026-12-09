@@ -33,7 +33,6 @@ variable {columns rows : Nat} {geometry : Geometry columns rows} {cuts : GridCut
   {mesh : ObservationMesh cuts box}
   {values : Fin (columns + 1) → Fin (rows + 1) → Gaussian → PrimitivePoint}
 
-set_option genInjectivity false in
 /-- Stitched side-sum and corner-join equalities for `Perimeter`. -/
 structure PerimeterLaws (assembly : ClippedAssembly mesh values)
     (bottom right top left : Gaussian) : Prop where
@@ -60,7 +59,6 @@ structure PerimeterLaws (assembly : ClippedAssembly mesh values)
     sumFin (fun row : Fin mesh.boundaryRows =>
       edgeArea (assembly.corners 0 row.castSucc).upperLeft (assembly.corners 0 row.succ).lowerLeft)
 
-set_option genInjectivity false in
 /-- The four cached stitched perimeter sides of an exact clipped observation assembly.
 
 Each side retains its original side sums and adjacent-corner join contributions, with the common

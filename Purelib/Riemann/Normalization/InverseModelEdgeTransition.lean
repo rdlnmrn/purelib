@@ -73,7 +73,6 @@ theorem OverlapSample.flip_eq_build {polynomial : Polynomial} {leftBox rightBox 
   · rw [← right.residual_eq]
     exact right.residualBound point rightInside
 
-set_option genInjectivity false in
 /-- A retained sign transition between two inverse-root models along a segment contained in both model boxes.
 
 The four original endpoint containments and the start-point overlap sample determine the sign reused throughout the

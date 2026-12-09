@@ -101,7 +101,6 @@ open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Integration.Path.IncrementArea (Summary pathArea)
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 
-set_option genInjectivity false in
 /-- A materialized decomposition of one actual indexed word. -/
 structure FourLegWord {count : Nat} (word : List (OrientedEdge count)) where
   /-- The retained forward connector word or its exact numerical summary. -/ forward : List (OrientedEdge count)
@@ -126,7 +125,6 @@ def castWord (legs : FourLegWord word)
     FourLegWord other :=
   ⟨legs.forward, legs.rightLoop, legs.backward, legs.leftLoop, equal.symm.trans legs.word_eq⟩
 
-set_option genInjectivity false in
 /-- Local source increments or already sewn increments may be supplied. The statement never assumes they are an exact
 global vertex primitive. -/
 structure Sample (legs : FourLegWord word)

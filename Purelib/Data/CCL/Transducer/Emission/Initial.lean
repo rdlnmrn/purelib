@@ -48,7 +48,6 @@ open Purelib.Approximation.Gaussian.Process.Based
 open Purelib.Data.CCL.Transducer
 open Purelib.Data.Gaussian
 
-set_option genInjectivity false in
 /-- The exact original initial norm decision, retaining its same cached ball and selected high-sector decision. -/
 inductive Selection (ball : Ball) where
   /-- The original strict low-norm branch. -/ | low (small : Norm.Basic.normSq ball.center < 1)

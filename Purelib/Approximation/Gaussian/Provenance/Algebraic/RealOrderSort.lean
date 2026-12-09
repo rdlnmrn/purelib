@@ -147,7 +147,6 @@ def reverseEvidence (edge : Insertion.Edge comparator chooser
     ((congrArg (fun second => Evidence channel owner real edge.comparison.first second) secondSame).mp
       edge.comparison.evidence)
 
-set_option genInjectivity false in
 /-- Equality or strict order from the exact retained edge comparison.
 
 Each branch records the original orientation, the transported original
@@ -207,7 +206,6 @@ def EdgeRelation.order {edge : Insertion.Edge comparator chooser
   | .reverseEqual _ _ _ equal _ => .inl equal.symm
   | .reverseStrict _ _ _ strict _ => .inr strict
 
-set_option genInjectivity false in
 /-- Executable relation readbacks for the exact edges of one retained ordered list. -/
 inductive EdgeRelations : {values : List Alpha} →
     Insertion.Edges comparator chooser comparisons values → Type (max u 2) where

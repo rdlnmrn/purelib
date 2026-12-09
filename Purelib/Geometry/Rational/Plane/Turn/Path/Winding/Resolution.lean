@@ -301,7 +301,6 @@ section Leaves
 
 open Purelib.Data.List
 
-set_option genInjectivity false in
 /-- The retained certificate of one original resolved cell.
 
 An event payload keeps the scanner certificate itself. A geometric payload

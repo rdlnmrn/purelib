@@ -123,7 +123,6 @@ public theorem original_word : occurrence.word =
     rfl
   exact move occurrence.cell occurrence.member occurrence.location.cell_eq
 
-set_option genInjectivity false in
 /-- The two original lifted mesh triangles accounting for one retained regular circuit occurrence.
 
 The cached face location fixes the original arriving sheet and both signed triangle indices, with their exact word-value
@@ -160,7 +159,6 @@ def faceCorrection (mesh : GridLiftedMesh.LiftedMesh vertices edges faces) :
 
 end RegularOccurrence
 
-set_option genInjectivity false in
 /-- The explanatory list and flattened face terms both use the same cached locations. No root transport or mesh triangle
 is reconstructed. -/
 structure FaceCorrections (mesh : GridLiftedMesh.LiftedMesh vertices edges faces)

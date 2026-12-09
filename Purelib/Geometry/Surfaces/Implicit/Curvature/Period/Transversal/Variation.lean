@@ -34,7 +34,6 @@ open Purelib.Polynomial.Dense.Rational.Bounds
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.RationalFunctions.Multivariate (RationalFunction)
 
-set_option genInjectivity false in
 /-- The actual geometric inputs to one radially weighted quarter-period sample. -/
 public structure WeightedInput where
   /-- The original Jacobian weight at the radial tag. -/
@@ -339,7 +338,6 @@ private theorem Gap.environment {first last : WeightedInput} {distance : Rationa
 
 end WeightedInput
 
-set_option genInjectivity false in
 /-- A retained variation rate for the actual weighted period under a common squared denominator floor. -/
 public structure WeightedVariation (radius floor : Rational) where
   /-- The squared difference factor for the actual original inputs. -/

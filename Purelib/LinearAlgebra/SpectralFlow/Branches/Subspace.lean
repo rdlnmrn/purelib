@@ -49,7 +49,6 @@ open Purelib.LinearAlgebra.SpectralFlow.Algebra
 
 /-! ## 1. Simple eigenpair certificate and Rayleigh quotient -/
 
-set_option genInjectivity false in
 /-- A certified eigenpair approximation `(v, λ)` for a simple eigenvalue inside `cand`,
 retaining the nonzero vector `v`, its exact squared norm `‖v‖²`, its Rayleigh quotient `λ`,
 and an explicit rational upper bound on the relative residual `‖(A - λ I) v‖² ≤ residualBound * ‖v‖²`. -/
@@ -681,7 +680,6 @@ theorem extractExactSimpleEigenpair_eigenEq {n : Nat} {A : SquareMatrix Canonica
     _ = 0 + ⟨pair.rayleigh, 0⟩ * pair.vector i := by rw [hWi]
     _ = ⟨pair.rayleigh, 0⟩ * pair.vector i := zero_add _
 
-set_option genInjectivity false in
 /-- Outcome of aligning the phase of `curr` to a reference vector `ref`. -/
 inductive PhaseAlignmentOutcome {n : Nat} {A : SquareMatrix Canonical n}
     {hA : IsHermitian A} {cand : EigenvalueCandidate}
@@ -745,7 +743,6 @@ and residual bound, or certifying exact orthogonality `⟨ref, curr.vector⟩ = 
 
 /-! ## 3. Uniform interval enclosure for spectral projections along a gap-cleared piece -/
 
-set_option genInjectivity false in
 /-- Certified uniform Frobenius enclosure for half-line spectral projections `P_{< μ}(t)`
 along a rational parameter interval `[lower, upper]` of a polynomial Hermitian piece. -/
 structure ProjectionIntervalEnclosure {n : Nat} (piece : RawPiece n)

@@ -71,7 +71,6 @@ namespace Purelib.Riemann.RootContinuation.RequestedNewtonPrimitiveParents
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- A cached original primitive-minus-numerical area with its quantitative bound.
 
 The stored value retains an exact signed readback and squared-norm payment against the supplied target. -/
@@ -128,7 +127,6 @@ namespace Purelib.Riemann.RootContinuation.RequestedNewtonPrimitiveParents
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Original requested primitive parents with separately retained area charges.
 
 The exact parent list indexes the ordered bank; every head stores its own comparison and actual cached charge before the

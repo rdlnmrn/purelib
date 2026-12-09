@@ -91,7 +91,6 @@ variable {genus count index depth : Nat} {curve : HyperellipticCurve genus}
   {box : Geometry.Rational.Box} {capSample :
     Primitives.Sample cap differential index box}
 
-set_option genInjectivity false in
 /-- A dependent spine of original reciprocal area cells and their cached cap paths.
 
 Every entry is indexed by the retained comparison bank, common source sample and finite depth; the original source paths

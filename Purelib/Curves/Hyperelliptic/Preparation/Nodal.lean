@@ -25,7 +25,6 @@ open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.LinearFactor (RootPower)
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic (SquarefreeCertificate)
 
-set_option genInjectivity false in
 /-- An affine ordinary node in an exact specialized hyperelliptic polynomial.
 
 The displayed root has order two on the retained power scan. Its cofactor
@@ -61,7 +60,6 @@ theorem smoothingDerivative_eq (family : GaussianBivariate) (parameter point : C
       (Purelib.Polynomial.Dense.Derivative.derivative (Bivariate.Specialization.atOuter point family)).eval parameter :=
   Bivariate.Derivative.eval_inner family point parameter
 
-set_option genInjectivity false in
 /-- The finite diagnostic outcome at the original parameter and affine point.
 
 A wrong degree or multiplicity retains the failed exact condition. A

@@ -33,7 +33,6 @@ variable {cyclic : Cyclic generator} {parent : Weight K} {gain radius : Rational
     Norm.Basic.normSq (sumFin (fun row => reading.read (generator row column) * point ^ row.val) -
       point * point ^ column.val) ≤ residual
 
-set_option genInjectivity false in
 /-- One original cyclic observation retains its candidate, residual and constructed child reading.
 
 The parameter cache and actual parent reading remain indices. The complete

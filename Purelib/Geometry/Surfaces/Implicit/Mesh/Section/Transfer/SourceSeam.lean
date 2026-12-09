@@ -68,7 +68,6 @@ public abbrev SourceSeamObstruction (mesh : SectionMesh proposal) (next : Prepar
     (original (sourceSeamCorner mesh pair false endpoint).face)
     (original (sourceSeamCorner mesh pair true endpoint).face)
 
-set_option genInjectivity false in
 /-- The exact direction and target residual disposition of this original shared endpoint. -/
 public inductive SourceSeamCheck (mesh : SectionMesh proposal) (next : Prepared nextInput equation)
     (original : Fin prepared.flat.faceCount → Fin 3 → Rational)

@@ -23,7 +23,6 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Multivariate
 open Purelib.RationalFunctions.Multivariate (RationalFunction)
 
-set_option genInjectivity false in
 /-- A physical rectangle enclosing the original strip while retaining its exact horizontal extent. -/
 public structure PhysicalEnclosure (strip : GraphStrip) where
   /-- The enclosing physical rectangle. -/

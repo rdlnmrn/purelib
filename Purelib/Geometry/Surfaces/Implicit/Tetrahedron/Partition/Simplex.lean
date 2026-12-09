@@ -23,7 +23,6 @@ open TetrahedronInspection (Inspection)
 
 variable {equation : Sparse Rational 3} {box : Box} {partition : box.Partition}
 
-set_option genInjectivity false in
 /-- The retained simplex preparation and selected inspection at each original tetrahedron. -/
 public structure Simplex (original : SectionVolume equation partition) (budget : Nat) where
   /-- One refinement per original tetrahedron, indexed by the original inspection. -/

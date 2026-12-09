@@ -42,7 +42,6 @@ public abbrev CenterLeaf (shared : CommonRefinement first last) (points : Fin 3 
   { leaf : Fin shared.partition.leaves.length //
     (shared.partition.leaves.get leaf).Contains (triangleBarycenter points) }
 
-set_option genInjectivity false in
 /-- Which original boundary or tetrahedron facet of a single common leaf can require a cut. -/
 public inductive PlaneLocation where
   /-- The lower or upper bound of this common leaf along the actual axis. -/
@@ -68,7 +67,6 @@ public abbrev PlaneSource (shared : CommonRefinement first last) :=
   | .lastFacet tetrahedron slot =>
     (last.leaves.get (shared.lastParents source.1).val).tetrahedronWeightPlane tetrahedron slot
 
-set_option genInjectivity false in
 /-- Inspect a current triangle against the original root and its two common leaf parents. -/
 public inductive ChildCheck (shared : CommonRefinement first last) (points : Fin 3 → Fin 3 → Rational) where
   /-- One actual corner is outside the root of the requested common refinement. -/
@@ -174,7 +172,6 @@ public def inspect (shared : CommonRefinement first last) (proper : box.Proper)
     (stage : Stage source sourcePoints) : Survey shared stage :=
   DependentVector.ofFn (fun child => inspectChild shared proper (corners stage child))
 
-set_option genInjectivity false in
 /-- One actual failed child and its exact selected cutting plane. -/
 public structure Offender {shared : CommonRefinement first last} {stage : Stage source sourcePoints}
     (survey : Survey shared stage) where
@@ -192,7 +189,6 @@ public theorem Offender.fresh {shared : CommonRefinement first last} {stage : St
     {survey : Survey shared stage} (saved : Offender survey) : saved.plane ∉ stage.planes :=
   fun earlier => saved.straddles (stage.sides saved.plane earlier saved.child)
 
-set_option genInjectivity false in
 /-- Locate all children, retain the first unrepairable child, or pick its exact offending plane. -/
 public inductive Selection {shared : CommonRefinement first last} {stage : Stage source sourcePoints}
     (survey : Survey shared stage) where
@@ -222,7 +218,6 @@ public def select {shared : CommonRefinement first last} {stage : Stage source s
       else
         exact .cut ⟨child, plane, read, side⟩
 
-set_option genInjectivity false in
 /-- A terminal inspection with the exact reason no further cutting occurred. -/
 public inductive Terminal {shared : CommonRefinement first last} {stage : Stage source sourcePoints}
     (survey : Survey shared stage) (fuel : Nat) where
@@ -245,7 +240,6 @@ public inductive Terminal {shared : CommonRefinement first last} {stage : Stage 
   | coordinates (saved : Offender survey) (step : Stage.Step stage saved.plane)
       (child : Fin step.run.triangulation.2.1) (failure : ¬ (step.inspection.coordinates.get child).Ready)
 
-set_option genInjectivity false in
 /-- A bounded repair trace retaining each exact accepted step and full terminal inspection. -/
 public inductive Sweep (shared : CommonRefinement first last) :
     Stage source sourcePoints → Nat → Type 2 where

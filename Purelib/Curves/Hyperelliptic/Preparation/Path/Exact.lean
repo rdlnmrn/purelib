@@ -26,7 +26,6 @@ namespace Prepared
 variable {family : Bivariate.Basic.DenseBivariate Canonical} {origin direction : Canonical}
   {interval : Interval.Bounds}
 
-set_option genInjectivity false in
 /-- An exact failure of one of the two original scalar regularity conditions. -/
 inductive ExactObstruction (data : Prepared family origin direction interval) : Type 1 where
   /-- The original leading coefficient has a rational or named algebraic zero on the leg. -/

@@ -2034,8 +2034,7 @@ def unit_potential_ofObservations (canonical : Source 1)
           firstCompared actualFoldOriginal.symm)) actualFoldOriginal)
     (seedZero : NamedEquivalent Chart.Anchor.Unit.exactOneAnchor.output.name
       (CoherentNamed.Coherence.exact 0).name)
-    (seedZeroOriginal : seedZero = (Arithmetic.Add.coherentAdd_zero_right _).trans
-      (Chart.Primitive.localOutput_zero 1 Chart.Anchor.Unit.exactOneAnchor.chart (of_decide_eq_true rfl)))
+    (seedZeroOriginal : seedZero = Chart.Primitive.unitOutput_zero)
     (potential : CoherentNamed)
     (potentialOriginal : potential = CoherentNamed.add
       (CoherentNamed.mul (CoherentNamed.Coherence.exact Constants.half) normName)
@@ -2113,8 +2112,7 @@ theorem unit_potential_ofObservations_original (canonical : Source 1)
           firstCompared actualFoldOriginal.symm)) actualFoldOriginal)
     (seedZero : NamedEquivalent Chart.Anchor.Unit.exactOneAnchor.output.name
       (CoherentNamed.Coherence.exact 0).name)
-    (seedZeroOriginal : seedZero = (Arithmetic.Add.coherentAdd_zero_right _).trans
-      (Chart.Primitive.localOutput_zero 1 Chart.Anchor.Unit.exactOneAnchor.chart (of_decide_eq_true rfl)))
+    (seedZeroOriginal : seedZero = Chart.Primitive.unitOutput_zero)
     (potential : CoherentNamed)
     (potentialOriginal : potential = CoherentNamed.add
       (CoherentNamed.mul (CoherentNamed.Coherence.exact Constants.half) normName)

@@ -106,7 +106,6 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryCounts (nodup_ofF
 open Purelib.Topology.Surface.Sewing.SewingRetraction (wordValue wordValue_append)
 open Purelib.Integration.Path.BoundaryRibbon (area)
 
-set_option genInjectivity false in
 /-- The one or two original terminal branch labels left after retaining the ordered genus-many pairs. -/
 inductive PairEnding (Alpha : Type) where
   /-- Retain the original single terminal reference label or its actual branch tour. -/ | odd (reference : Alpha)
@@ -132,7 +131,6 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs.PairEn
 
 end PairEnding
 
-set_option genInjectivity false in
 /-- The original ordered label list split into exactly the requested number of consecutive pairs and its retained
 terminal labels. -/
 structure LabelPairs {Alpha : Type} (count : Nat) (labels : List Alpha) where
@@ -176,7 +174,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     BasedBranchBank lifted}
     {sheet : Fin 2}
 
-set_option genInjectivity false in
 /-- The actual reference and terminal branch tours indexed by the original ending labels and starting sheet. -/
 inductive EndingTours (bank : BasedBranchBank lifted) (sheet : Fin 2) :
   PairEnding (BranchIsolation.Data.Index branches) → Type
@@ -343,7 +340,6 @@ labels. -/
     | odd equal => exact Or.inl (degree.trans equal)
     | even equal => exact Or.inr (degree.trans equal))
 
-set_option genInjectivity false in
 /-- The actual genus-many paired branch walks with retained terminal tours and physical reference-hole ownership.
 
 The original ordered labels, cumulative A prefixes and actual starting sheet remain unchanged. -/

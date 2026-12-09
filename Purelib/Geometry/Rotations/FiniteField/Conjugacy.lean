@@ -73,7 +73,6 @@ variable {K : Type*} [ExplicitField K]
 
 namespace Purelib.Geometry.Rotations.FiniteField.Conjugacy
 
-set_option genInjectivity false in
 /-- A displayed special-orthogonal transformation carrying one nonzero null vector to another. -/
 structure NullVectorTransport (source target :
   Coordinates3.Vector K) where
@@ -404,7 +403,6 @@ theorem oneNonzeroPublic
     (presentation : FiniteOddFieldPresentation K) : (1 : K) ≠ 0 := by
   exact oneNonzero presentation
 
-set_option genInjectivity false in
 /-- Cached conjugator between two specified rotations. The equation uses the paper's row-vector convention, so the
 displayed conjugate is `gᵀ * left * g`. -/
 structure ParabolicConjugacyWitness
@@ -517,7 +515,6 @@ theorem
     leftSpreadZero leftNonidentity rightSpreadZero rightNonidentity
   exact ⟨classification.conjugator, classification.conjugates⟩
 
-set_option genInjectivity false in
 /-- The completed finite classification package: all count and fiber data from Problem 69 together with the stronger
 single-conjugacy-class theorem for its nonidentity parabolic stratum. -/
 structure

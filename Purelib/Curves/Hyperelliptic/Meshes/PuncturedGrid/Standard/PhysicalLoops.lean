@@ -180,7 +180,6 @@ theorem b_physical_closed
 
 end PhysicalLoops
 
-set_option genInjectivity false in
 /-- The computed physical boundary-loop corrections for both original standard period rows.
 
 Both integer rows share one retained canonical boundary decomposition, with their exterior and two-lap hole

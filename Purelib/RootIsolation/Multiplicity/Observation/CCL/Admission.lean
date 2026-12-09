@@ -7,7 +7,7 @@ public import Purelib.RootIsolation.Multiplicity.Observation.CCL.Name
 public import Purelib.RootIsolation.Multiplicity.Observation.Track
 public import Purelib.RootIsolation.Multiplicity.Site.Realization
 public import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
-public import Purelib.Riemann.RootContinuation.CoherentRoot.InitialName
+public import Purelib.Riemann.RootContinuation.CoherentRoot.Comparison
 public import Purelib.Riemann.RootContinuation.CoherentRoot.PointComparison
 import Purelib.Approximation.Gaussian.Division.Prepared.Rational
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
@@ -45,7 +45,6 @@ open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 variable {source opposite : CoefficientPolynomial} {input : PositiveSideInput source opposite}
 variable {context : PositiveContext input.entries}
 
-set_option genInjectivity false in
 /-- Exact scalar evidence or the actual original higher-site root realization at one retained observation and index.
 
 The exact branch keeps the original displayed point. The higher branch is
@@ -70,7 +69,6 @@ inductive Evidence : (observation : FactorObservation input context) → Observa
 
 constructive_injectivity Evidence
 
-set_option genInjectivity false in
 /-- Algebraic evidence for one original productive multiplicity-observation name.
 
 The original observation, attachment and index remain its parents. The same

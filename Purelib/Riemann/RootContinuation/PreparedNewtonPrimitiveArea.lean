@@ -114,7 +114,6 @@ open Purelib.Integration.Path in
 open Purelib.Integration.Polynomial.Gaussian.Path in
 open Purelib.Riemann.Paths in
 open Purelib.Riemann.Readings in
-set_option genInjectivity false in
 /-- Cached original primitive and prepared-increment area summaries with exact total readbacks.
 
 Both summaries are indexed by the actual ordered increment lists, retaining the original primitive request sum and

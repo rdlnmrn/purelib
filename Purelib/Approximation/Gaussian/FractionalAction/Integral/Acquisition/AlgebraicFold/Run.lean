@@ -43,7 +43,6 @@ section
 
 attribute [local irreducible] Step.LeafState HeadAt HeadPending HeadRows
 
-set_option genInjectivity false in
 /-- One selected original head and its original algebraic rows.
 
 The original cursor must be at the supplied head search and have no attached
@@ -98,7 +97,6 @@ denominator or its next state and progress witness. -/
     { result : Acquisition.Step.StepResult matrix tau retained.val.search //
       result = Acquisition.Step.step matrix tau retained.val.search }
 
-set_option genInjectivity false in
 /-- The actual algebraic row decision and its complete retained head request.
 
 The original result retains either its successful head or its exact zero
@@ -148,7 +146,6 @@ attribute [local irreducible] HeadRequest.preparedCursor HeadRequest.resume Head
   Purelib.Approximation.Matrix.Operational.Integral.Basic.integralGeometricMatrix
   Purelib.Approximation.Matrix.Operational.Integral.Basic.integralNamedMatrix
 
-set_option genInjectivity false in
 /-- The selected branch and actual next owner of one retained numerical preflight. -/
 inductive Preflight.Outcome {tau : CoherentNamed} {input : Provenance.Algebraic.Sidecar tau}
     {matrix : IntegralMatrix} {remaining : List IntegralMatrix}
@@ -165,7 +162,6 @@ inductive Preflight.Outcome {tau : CoherentNamed} {input : Provenance.Algebraic.
       (selected : observed.2.val = .progressed next progress)
       (resumed_eq : resumed = observed.1.val.resume next)
 
-set_option genInjectivity false in
 /-- The selected branch and actual next owner of one retained algebraic decision. -/
 inductive Decision.Outcome {tau : CoherentNamed} {input : Provenance.Algebraic.Sidecar tau}
     {matrix : IntegralMatrix} {remaining : List IntegralMatrix}

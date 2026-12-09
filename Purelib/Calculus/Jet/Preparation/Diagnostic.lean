@@ -36,7 +36,6 @@ derive_exposed_repr MissingCertificate
 universe u
 
 open Purelib.Calculus.Jet.Preparation in
-set_option genInjectivity false in
 /-- Return a constructed value or a tag describing missing finite evidence.
 
 The rejected case records an outstanding certificate kind; it carries no proof that the value cannot be constructed. -/

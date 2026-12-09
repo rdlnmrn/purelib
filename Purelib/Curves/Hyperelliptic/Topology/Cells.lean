@@ -139,7 +139,6 @@ theorem evenBasePositive (genus : Nat) : 0 < evenBaseCount genus := by
   unfold evenBaseCount branchCount
   omega0
 
-set_option genInjectivity false in
 /-- Two vertices over infinity, followed by one vertex over every finite ramified point. -/
 inductive EvenVertex (genus : Nat) : Type
   /-- One of the two separate sheet vertices above unramified infinity. -/ | infinity (sheet : Attachment.Sheet)
@@ -311,7 +310,6 @@ abbrev OddCellComplex (genus : Nat) :=
   Ramified.Polygon.cellComplex (oddBasePositive genus)
     (fun base => Attachment.selectLiftBijection (oddLowerSheet base))
 
-set_option genInjectivity false in
 /-- Explicit attaching data for the four faces of an even-degree double cover. -/
 structure EvenCellComplex (genus : Nat) where
   /-- The two distinct sheet labels above unramified infinity. -/ infinityVertices : List Attachment.Sheet

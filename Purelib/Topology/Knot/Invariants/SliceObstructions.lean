@@ -33,7 +33,6 @@ public section
 
 /-! ## Fox–Milnor certificates and slice obstructions -/
 
-set_option genInjectivity false in
 /-- Explicit Fox–Milnor factorization certificate witnessing
 `p(t) = ± t^shiftExp · f(t) · f(t⁻¹)`. -/
 structure FoxMilnorPolyWitness (p : LaurentInt) where

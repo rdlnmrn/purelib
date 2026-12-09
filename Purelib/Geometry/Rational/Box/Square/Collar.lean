@@ -29,7 +29,6 @@ open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- Two strictly nested positive square radii determining a finite rectangular boundary collar. -/
 structure Collar where
   /-- The half-width of the original boundary square. -/

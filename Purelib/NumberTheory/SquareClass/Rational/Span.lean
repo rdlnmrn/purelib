@@ -249,7 +249,6 @@ The map keeps the target list order and its exact coordinate count. -/
     List (Data.Vector.Boolean (support targets).length) :=
   targets.map (signatureVector (support targets))
 
-set_option genInjectivity false in
 /-- Finite profile of the positive square-class image of supplied generators.
 
 The cached prime support and Boolean vectors retain the supplied target order.

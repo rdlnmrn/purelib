@@ -26,7 +26,6 @@ open Purelib.Approximation.Gaussian in
 /-- The exact Gaussian approximation-data carrier exposed by a certified program. -/
 abbrev Approximation := Sequence.ApproximationData
 
-set_option genInjectivity false in
 /-- The sample and rational allowance readbacks for one original model type.
 
 Both functions read the same supplied model type. Their exact results
@@ -39,7 +38,6 @@ constructive_injectivity ModelOperations
 
 variable {Model : Type u} {operations : ModelOperations Model}
 
-set_option genInjectivity false in
 /-- A retained original model with cached sample and allowance and their defining readback equalities.
 
 The retained model and its two cached readings are linked by the supplied
@@ -99,7 +97,6 @@ open Purelib.Data.Gaussian in
 @[expose, reducible] def SampleBounds (stage : Nat → CachedModel operations) (centerBound : Coordinate) : Prop :=
   ∀ index, Data.Gaussian.Norm.Basic.normSq (stage index).sample ≤ centerBound
 
-set_option genInjectivity false in
 /-- A retained model-cache sequence with geometric allowances, later-sample comparison and uniform sample bounds.
 
 The original stage models and both cached readbacks remain linked by their exact cache equalities; error and center
@@ -117,7 +114,6 @@ structure Program (operations : ModelOperations Model) where
 
 constructive_injectivity Program
 
-set_option genInjectivity false in
 /-- A producer paired with a certified program whose original stage models equal that producer's model readbacks.
 
 The retained producer and program remain separate owners. At every stage,
@@ -140,7 +136,6 @@ theorem View.sample_eq {Producer : Type v} {modelAt : Producer → Nat → Model
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- A current stage and strictly positive rational target for a certified refinement request.
 
 The starting stage and rational target are retained together. Positivity
@@ -157,7 +152,6 @@ end
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- The original current stage and target together with a certificate that the target is not positive.
 
 The original stage and target are retained with a proof that positivity
@@ -232,7 +226,6 @@ end
 
 open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- Index, cache-readback, radius, accuracy and center-bound laws for a prepared program stage. -/
 structure PreparedLaws (program : Program operations) (request : Request)
     (index : Nat) (cache : CachedModel operations) (radiusSq : Coordinate) : Prop where
@@ -253,7 +246,6 @@ structure PreparedLaws (program : Program operations) (request : Request)
   /-- The retained cached sample obeys the original program's center bound. -/
   center_bounded : Data.Gaussian.Norm.Basic.normSq cache.sample ≤ program.centerBound
 
-set_option genInjectivity false in
 /-- The exact selected stage cache with its retained index, radius, accuracy and center-bound certificates.
 
 The cache remains equal to the original program stage, and both radius and model allowance are below the original

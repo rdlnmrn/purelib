@@ -90,7 +90,6 @@ open Purelib.Polynomial.Dense.Basic (DensePolynomial)
     have h := congrArg (fun v : Vec K 1 => v 0) h0
     rw [vectorOfFn_apply, vecZero_apply] at h; exact h)
 
-set_option genInjectivity false in
 /-- A tower of height `h` of degree-`2` field extensions starting from `K`, realizing an
 explicit `FinFieldExt K d` of degree `d = 2 ^ h`. -/
 inductive QuadraticFieldTower (K : Type*) [ExplicitField K] [DecidableEq K] (h10 : (1 : K) ≠ 0) :

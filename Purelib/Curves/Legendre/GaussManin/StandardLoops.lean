@@ -39,7 +39,6 @@ that stronger statement to changing-fibre continuation.
 
 namespace Purelib.Curves.Legendre.GaussManin.StandardLoops
 
-set_option genInjectivity false in
 /-- Unconditional productive period columns for the three standard closed loops. These use actual base-fibre period
 programs and the dual action of the certified homology matrices; no impossible equality between different fibres is
 requested. -/

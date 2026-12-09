@@ -1,4 +1,6 @@
 module
+public import Purelib.LinearAlgebra.Coordinates2.Integral
+public import Purelib.Geometry.Projective.Line.Matrix
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Comparison
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Composition.Basic
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Inverse
@@ -38,6 +40,30 @@ each homology matrix, and proves that this finite fold is exactly the dual
 open Purelib.Approximation
 
 open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
+
+open Purelib.Geometry.Projective
+open Purelib.LinearAlgebra.Coordinates2 renaming Matrix → ChartMatrix
+
+/-- Transport the whole homogeneous input through a traversal-order integral word with one matrix action. -/
+@[expose] def projectiveWord (steps : List LinearAlgebra.Matrix.Basic.IntegralMatrix) (point : Line.GaussianLine) :
+    Line.GaussianLine :=
+  Line.Matrix.act (ChartMatrix.ofIntegralMatrix (Word.matrixProduct steps)) point
+
+/-- Concatenating words acts on the original homogeneous coordinates in traversal order, even through a pole. -/
+theorem projectiveWord_append (first second : List LinearAlgebra.Matrix.Basic.IntegralMatrix)
+    (point : Line.GaussianLine) : projectiveWord (first ++ second) point = projectiveWord second
+      (projectiveWord first point) := by
+  unfold projectiveWord
+  rw [Word.matrixProduct_append, ChartMatrix.ofIntegralMatrix_mul, Line.Matrix.act_mul]
+
+/-- An integral left inverse restores both coordinates, even when an intermediate denominator vanishes. -/
+theorem projectiveWord_reversal (forward reverse : List LinearAlgebra.Matrix.Basic.IntegralMatrix)
+    (inverse : Multiplication.mul (Word.matrixProduct reverse) (Word.matrixProduct forward) = Multiplication.identity)
+    (point : Line.GaussianLine) : projectiveWord reverse (projectiveWord forward point) = point := by
+  unfold projectiveWord
+  rw [← Line.Matrix.act_mul, ← ChartMatrix.ofIntegralMatrix_mul, inverse, ChartMatrix.ofIntegralMatrix_identity]
+  apply Line.Proj.ext <;>
+    (simp only [Line.Matrix.act, ChartMatrix.identity, one_mul, zero_mul, add_zero, zero_add, -eq_self, -iff_self]; rfl)
 
 /-- Independently prepared finite words with the same exact folded matrix produce operationally equivalent
 single-product outputs. -/

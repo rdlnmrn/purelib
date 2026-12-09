@@ -50,7 +50,6 @@ variable {bankCount vertexCount : Nat}
   let gaussianAt (point : Canonical) := curvature.gaussian.eval (environment (⟨point.re, point.im⟩ : Point Rational))
   periodDensity grid (periodParameterPullback strip determinantAt) (densityPullback strip chart gaussianAt) tag
 
-set_option genInjectivity false in
 /-- Retain the original selected metric and reusable chart and curve data of a sewn region.
 
 The same exact chart and two edge-jet tables are used for rate selection
@@ -113,7 +112,6 @@ def cellAdmission (sources : PeriodSources layout metric)
 
 end PeriodSources
 
-set_option genInjectivity false in
 /-- Paired geodesic and connection observations on the retained directed occurrence jets. -/
 structure OccurrenceSamples (occurrences : EdgeJetBank layout) {partials : Field.Expressions metric}
     (connection : Connection.Expressions metric partials) (grid clock : QuarterPeriod.Quadrature) where
@@ -122,7 +120,6 @@ structure OccurrenceSamples (occurrences : EdgeJetBank layout) {partials : Field
   /-- The observed first-axis connection on those same occurrence jets. -/
   connections : ConnectionSamples occurrences connection grid clock
 
-set_option genInjectivity false in
 /-- Signed rational observations of the original cell areas, exterior sides, and exterior corners.
 
 Each area sample uses the metric of the same original region. The boundary
@@ -334,7 +331,6 @@ theorem paid (samples : PeriodSamples region metric grid clock spatial) (request
 
 end PeriodSamples
 
-set_option genInjectivity false in
 /-- A paid reading keeps both of its selected grids and the original signed observations. -/
 structure PaidPeriodReading (region : Region prepared inside) (metric : Field) (request : Observation.Request) where
   /-- The selected quarter-period quadrature grid. -/
@@ -377,7 +373,6 @@ residuals with the actual retained observations.
 
 end PeriodSources
 
-set_option genInjectivity false in
 /-- A finite comparison with the original sewn Euler count at the requested squared error.
 
 Both cases retain the exact constituent observations obtained with the

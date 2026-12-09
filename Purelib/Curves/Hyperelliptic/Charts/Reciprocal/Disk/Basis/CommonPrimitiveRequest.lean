@@ -117,7 +117,6 @@ variable {cover : Cover data} {target :
 variable {minimum : Nat} {common :
   BasisCommonCover cover covers minimum}
 
-set_option genInjectivity false in
 /-- Specification equalities, positivity and paid area allowance for a common primitive request. -/
 structure CommonPrimitiveRequestLaws (regular : RegularBounds.Data cap)
     (common : BasisCommonCover cover covers minimum) (allowance : Coordinate) (floor : Nat)
@@ -143,7 +142,6 @@ structure CommonPrimitiveRequestLaws (regular : RegularBounds.Data cap)
   /-- The retained request stage equals the actual original plan stage. -/
   index_eq : stage = plans.stage
 
-set_option genInjectivity false in
 /-- A paid common-interval primitive schedule controlling the complete original source/pullback area discrepancy.
 
 The shared slope, interval count and squared allowance fix one tolerance before the original chart and source reading
@@ -304,7 +302,6 @@ theorem bounded (request :
     (Arithmetic.mul_le_mul_of_nonneg_right_direct request.paid
       (Arithmetic.sq_nonneg_direct _))
 
-set_option genInjectivity false in
 /-- The certificate retains both complete path summaries and the paid error; it does not infer closure or equality of
 independently chosen origins. -/
 structure Acquisition (request :

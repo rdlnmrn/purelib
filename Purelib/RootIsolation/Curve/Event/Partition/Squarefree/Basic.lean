@@ -70,7 +70,6 @@ the common cut guard vanish.
 
 namespace Purelib.RootIsolation.Curve.Event.Partition.Squarefree
 
-set_option genInjectivity false in
 /-- A squarefree common leaf retains the ordinary aligned box-condition
 records and the stronger Taylor width that makes the root-event count
 semantically exhaustive. -/
@@ -194,7 +193,6 @@ def eventState
     rw [← leaf.eventCount_eq_sturmRootCount2]
     exact countNonzero
 
-set_option genInjectivity false in
 /-- Exhaustive squarefree leaf status.  A zero event count now carries a
 pointwise no-root certificate; the other branch starts the persistent
 nonzero-event transducer. -/
@@ -231,7 +229,6 @@ def classify
 
 end SquarefreeClassifiedLeaf
 
-set_option genInjectivity false in
 /-- Executed squarefree/Taylor subdivision with an exhaustive classifier on
 every emitted leaf. -/
 structure SquarefreeEventPartition
@@ -263,7 +260,6 @@ def classifySquarefreeEvents
     squarefree curve box root leaf member
   classify_cell := fun _leaf _member => rfl
 
-set_option genInjectivity false in
 /-- Constructive location in the exhaustive squarefree partition. -/
 structure LocatedSquarefreeParameter
     {event : Dense.Basic.RationalPolynomial} {eventNonzero : event.isZero = false}

@@ -35,7 +35,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 variable {model : Sparse Rational 2} {source} {cell : ClipCell model source} {contactDepth : Nat}
 variable (piece : ContactPiece cell contactDepth)
 
-set_option genInjectivity false in
 /-- The exact last central root knot of the original certain clock. -/
 public structure TerminalCut (rootDepth : Nat) where
   /-- The source equation at the last certain clock, before its terminal interval. -/
@@ -197,7 +196,6 @@ private theorem terminalDet_eq {rootDepth : Nat} (cut : TerminalCut piece rootDe
   conv_lhs => rw [← finish_on_kept_wall piece cut axis kept]
   exact clock_det piece piece.exitClock.lower (timeAt piece cut.finish) _ _
 
-set_option genInjectivity false in
 /-- The actual terminal region when the outgoing face is the original kept longitudinal face. -/
 public structure ExitTriangle {rootDepth : Nat} (cut : TerminalCut piece rootDepth) where
   /-- The outgoing original face is perpendicular to the entering face. -/
@@ -660,7 +658,6 @@ public theorem truncationAreaReading_abs_le (axis : (piece.port true).axis = (pi
 
 end TerminalCut
 
-set_option genInjectivity false in
 /-- Finite terminal attachment distinguishes a sweep, the kept turn triangle and the discarded-face turn. -/
 public inductive TerminalFill {rootDepth : Nat} (cut : TerminalCut piece rootDepth)
   | sweep (axis : (piece.port true).axis = (piece.port false).axis)

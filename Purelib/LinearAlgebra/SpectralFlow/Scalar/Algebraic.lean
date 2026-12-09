@@ -49,7 +49,6 @@ open Purelib.Data.List.Pairwise (pairwise_append)
 open Purelib.Polynomial.Dense.Rational.Roots
 open FactorAt (negativeInertia)
 
-set_option genInjectivity false in
 /-- An open rational cut with one distinct zero and its computed linear-factor multiplicity. -/
 structure AlgebraicEvent (p : CoordinatePolynomial) where
   /-- Rational isolating interval. -/
@@ -330,7 +329,6 @@ theorem jump_eq_rational {r : Rational} (f : FactorAt p r) (inside : e.cell.inte
   unfold jump FactorAt.jump
   rw [lo, hi]
 
-set_option genInjectivity false in
 /-- Outcome of one midpoint bisection step on an isolated algebraic event. -/
 inductive BisectStep (e : AlgebraicEvent p) where
   /-- The midpoint itself is the exact rational root inside the cut. -/
@@ -357,7 +355,6 @@ def bisect : BisectStep e := by
 
 end AlgebraicEvent
 
-set_option genInjectivity false in
 /-- The complete left-to-right list of distinct interior events and its signed sum. -/
 structure AlgebraicInventory (p : CoordinatePolynomial) (cell : Interval.Proper.Cell) where
   /-- Each list entry retains its own isolating cut and order. -/

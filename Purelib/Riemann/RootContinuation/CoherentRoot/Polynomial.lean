@@ -238,7 +238,6 @@ theorem differenceStateIndices_mono {firstPolynomial secondPolynomial : Gaussian
   rewrite [Nat.add_sub_of_le ordered] at actual
   exact actual
 
-set_option genInjectivity false in
 /-- An exact view of a retained squarefree root certificate, its original input and a linked numerical channel.
 
 The record contains the actual original polynomial, ambient, track and
@@ -609,7 +608,6 @@ theorem geometric_residual_le {polynomial : GaussianPolynomial} {ambient : Box}
   exact (congrArg (fun value : Canonical => normSq (polynomial.eval value))
     (samples.trans original)).trans_le (certificate.residual index)
 
-set_option genInjectivity false in
 /-- A paid tail of one actual retained root output, with its original search and comparison.
 
 The numerical residual scale and finite search result are retained values.

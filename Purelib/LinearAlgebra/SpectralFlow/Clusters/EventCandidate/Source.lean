@@ -406,7 +406,6 @@ theorem eventBlockPowers_first {n d : Nat} (spectral parameter : Canonical) (spe
     eventBlockPowers n d spectral parameter (Fin.mkDivMod ⟨0, spectralPositive⟩ ⟨0, parameterPositive⟩) = 1 := by
   rw [eventBlockPowers_apply, pow_zero, pow_zero, one_mul]
 
-set_option genInjectivity false in
 /-- Defining equations for the companion, coefficient matrices, and block companion of an event candidate source. -/
 structure EventCandidateMatrixLaws {n : Nat} {piece : RawPiece n} {cache : CoefficientCache piece}
     {q : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack q ambient}
@@ -423,7 +422,6 @@ structure EventCandidateMatrixLaws {n : Nat} {piece : RawPiece n} {cache : Coeff
   /-- The block matrix uses exactly those original coefficient matrices. -/
   matrix_eq : matrix = eventBlockCompanion n q.natDegree coefficients
 
-set_option genInjectivity false in
 /-- Defining equations for the pencil, isolation, and factor-root caches of an event candidate source. -/
 structure EventCandidatePencilLaws {m : Nat} (matrix : SquareMatrix Canonical m)
     (pencil : Pencil.Certificate matrix) (isolation : FTA.Multiplicity.Basic.BoxResult pencil.polynomial)
@@ -435,7 +433,6 @@ structure EventCandidatePencilLaws {m : Nat} (matrix : SquareMatrix Canonical m)
   /-- Root caches use exactly the factor list returned by this isolation. -/
   roots_eq : roots = FactorRootCaches.build (resultFactors isolation)
 
-set_option genInjectivity false in
 /-- A retained pencil and its original isolation attempt for one algebraic parameter event.
 
 The computed pencil scalar may contain extraneous roots, including roots associated with

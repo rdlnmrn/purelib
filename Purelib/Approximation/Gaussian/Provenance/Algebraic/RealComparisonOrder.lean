@@ -2,6 +2,7 @@ module
 
 public import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealComparisonBounds
 public import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder
+public import Purelib.Approximation.Gaussian.Equivalence.NamedComparison
 import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealBracket
 import Purelib.Approximation.Gaussian.Division.Obstruction.Zero
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Prepared
@@ -31,7 +32,7 @@ namespace Purelib.Approximation.Gaussian.Provenance.Algebraic.Sidecar
 
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent
-open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
+open Purelib.Approximation.Gaussian.Equivalence (NamedComparison NamedEquivalent)
 open Purelib.Approximation.Gaussian.Enclosure.Ball.Imaginary
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat
@@ -102,7 +103,6 @@ def readOrder {first second : CoherentNamed} {left : Sidecar first} {right : Sid
       rewrite [selected] at evidence
       exact .inr evidence.order
 
-set_option genInjectivity false in
 /-- The checked original real comparison and its derived strict-order classification.
 
 Both the original equality/distinctness comparison and the derived strict real
@@ -112,7 +112,7 @@ structure OrderResult {first second : CoherentNamed} (left : Sidecar first) (rig
     (firstReal : NamedEquivalent first.name first.conj.name)
     (secondReal : NamedEquivalent second.name second.conj.name) where
   /-- The checked operational equality or whole-ball-apart difference comparison. -/
-  comparison : Comparison first second
+  comparison : NamedComparison first second
   /-- Equality or a strict ordering of the unchanged original channels. -/
   order : NamedEquivalent first.name second.name ⊕ (RealOrder.Strict first second ⊕ RealOrder.Strict second first)
 
@@ -881,7 +881,6 @@ private theorem mul_sym_bounds {m n x y : Rational} (mNn : 0 ≤ m) (nNn : 0 ≤
     Basic.max_le (Basic.max_le (le_refl _) negLe) (Basic.max_le negLe (le_refl _))
   exact ⟨loEq.trans h.1, h.2.trans hiEq⟩
 
-set_option genInjectivity false in
 /-- Stage-backed box enclosure for an arithmetic provenance tree with zero `stateAt` evaluations. -/
 structure BoxState (channel : CoherentNamed) where
   /-- The retained process state backing this box enclosure. -/

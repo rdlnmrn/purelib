@@ -19,7 +19,6 @@ open _root_.Purelib.Data (Sign)
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Retain the four formal coordinate signs of two factor centers.
 
 Each factor supplies a real and an imaginary sign. Product-center coordinates are

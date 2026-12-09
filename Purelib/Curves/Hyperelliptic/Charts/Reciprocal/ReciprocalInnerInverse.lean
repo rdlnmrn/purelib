@@ -141,7 +141,6 @@ theorem residual_step_bound {residual : Gaussian} {bound :
           decide]
       ring1
 
-set_option genInjectivity false in
 /-- A cached finite inverse-root polynomial and residual with a uniform box bound.
 
 Their pointwise specifications retain the original polynomial, seed and exact finite Newton step count. -/
@@ -368,7 +367,6 @@ public theorem initial_bound (seed : Seed curve.polynomial.leadingCoeff) {point 
     ((Arithmetic.mul_le_mul_of_nonneg_left_direct
     (add_le_add seedScalar perturbation) (by decide)).trans (by decide +kernel))
 
-set_option genInjectivity false in
 /-- A retained regular inverse-root model across the original reciprocal inner box.
 
 The reversed polynomial, leading-coefficient owner, seeded seven-step model and clearance retain their exact original

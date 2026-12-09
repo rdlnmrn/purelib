@@ -182,7 +182,6 @@ end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData.FacePri
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 
-set_option genInjectivity false in
 /-- Cached three-corner readings for every retained lifted triangle.
 
 The materialized vector retains the mesh's original triangle indices. Its

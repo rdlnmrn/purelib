@@ -213,7 +213,6 @@ private theorem remNat_eq_iff_emod_eq {p : Nat} (hPos : 0 < p) (x y : Int) :
 
 /-! ## Exact modular residue ring `ModP p hPos` (`ℤ/pℤ`) -/
 
-set_option genInjectivity false in
 /-- Exact modular residue class in `ℤ/pℤ` for a positive modulus `p > 0`, represented by its
 canonical natural remainder `val < p`. -/
 structure ModP (p : Nat) (hPos : 0 < p) where
@@ -420,7 +419,6 @@ end ModP
 
 /-! ## Exact Eisenstein integer ring `ℤ[ω]` (`ω² + ω + 1 = 0`) -/
 
-set_option genInjectivity false in
 /-- Exact Eisenstein integer `re + im · ω ∈ ℤ[ω]` where `ω² + ω + 1 = 0`, the trace and
 shape field ring of the hyperbolic figure-eight knot `4₁`. -/
 structure EisensteinInt where

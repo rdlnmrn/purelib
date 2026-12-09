@@ -2,14 +2,16 @@ module
 
 public import Purelib.RootIsolation.Progressive.Power.Frame.Preparation.Localization
 public import Purelib.Riemann.RootContinuation.CoherentRoot.Family
-public import Purelib.RootIsolation.Power.Localization.Product
+public import Purelib.Approximation.Gaussian.Geometric
+public import Purelib.Approximation.Gaussian.Provenance.Power
+public import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
+public import Purelib.RootIsolation.Power.Localization
+public import Purelib.RootIsolation.Exact.Separation
+import Purelib.RootIsolation.Power.Localization.Product
 public import Purelib.Data.Vector.Dependent
 import Purelib.RootIsolation.Exact.Basic
-import Purelib.Approximation.Gaussian.Provenance.Power
 
-import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
 import Purelib.Riemann.RootContinuation.CoherentRoot.Comparison
-import Purelib.RootIsolation.Exact.Separation
 
 open Purelib.RootIsolation.Residual
 
@@ -189,7 +191,6 @@ def selected_output (frame : Prepared nonzero degree degreeTwo)
   cases localized_eq
   exact frame.selection_output_equivalent roots source selected (outputs.get (Power.Localization.ownerIndex selected))
 
-set_option genInjectivity false in
 /-- One original family output, product, power equation and complete retained owner selection.
 
 The actual supplied localization remains the parent of the selection. Both

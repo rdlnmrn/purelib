@@ -21,7 +21,6 @@ open Purelib.LinearAlgebra.PolynomialMatrix
 open Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled
 open Purelib.Polynomial.Dense
 
-set_option genInjectivity false in
 /-- A proved failed nonzero scalar or original coefficient product on one retained proposal. -/
 inductive Invalid (p : CoefficientPolynomial)
     (data : Basic.ScaledInverseData Canonical (p.natDegree + p.natDegree)) where
@@ -32,7 +31,6 @@ inductive Invalid (p : CoefficientPolynomial)
 
 constructive_injectivity Invalid
 
-set_option genInjectivity false in
 /-- The actual accepted proposal or retained failed proposal followed by the original total fallback. -/
 inductive Construction (p : CoefficientPolynomial) :
     Basic.ScaledInverseData Canonical (p.natDegree + p.natDegree) → Type where
@@ -45,7 +43,6 @@ inductive Construction (p : CoefficientPolynomial) :
 
 constructive_injectivity Construction
 
-set_option genInjectivity false in
 /-- A retained nonzero polynomial scalar and scaled inverse of the same original Sylvester matrix.
 
 The complete specialized product laws concern this same retained data. The

@@ -223,7 +223,6 @@ public theorem firstNonzero_some_spec
 
 end NonzeroEvaluation
 
-set_option genInjectivity false in
 /-- One retained Gaussian point at which the original polynomial is nonzero.
 
 The value witness refers to the original polynomial at that same displayed

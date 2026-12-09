@@ -696,7 +696,6 @@ variable {cell : ClearGrid.Cell polynomial ambient}
       ⟨if right then cell.box.xUpper else cell.box.xLower, if top then cell.box.yUpper else cell.box.yLower⟩
       (mesh.vertices.corner_mem right top)).2.frame
 
-set_option genInjectivity false in
 /-- One actual common-depth cell refinement and its four original grid-to-cell transport comparisons.
 
 The original bank, cell budget and input mesh remain parameters. The

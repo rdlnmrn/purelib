@@ -59,7 +59,6 @@ public def crossingPoint (first : Fin owner.boundary.length) (time : Rational) :
   let start := points corner.vertex
   line start (points corner.next.vertex - start) time
 
-set_option genInjectivity false in
 /-- The same retained original wall intersects the actual old radial strictly inside both segments. -/
 public structure Fan where
   /-- First original boundary slot of the attachment. -/
@@ -84,7 +83,6 @@ public structure Fan where
   /-- The exact radial intersection lies strictly within the retained kept span. -/
   wall_inside : cut.keptSpan.lower < axis.other.read crossing ∧ axis.other.read crossing < cut.keptSpan.upper
 
-set_option genInjectivity false in
 /-- A finite fan attachment retains the precise original geometric obstruction. -/
 public inductive FanCheck (first second : Fin owner.boundary.length)
     (radial : Fin owner.internalEdges.length) (reversed : Bool)

@@ -54,7 +54,6 @@ entire clear curve arc, rather than excluding only a selected rational point.
 
 namespace Purelib.RootIsolation.Curve.Clearance.Residual
 
-set_option genInjectivity false in
 /-- A positive pointwise lower bound for the original polynomial residual on
 the non-pole part of one displayed rational curve interval. -/
 structure Certificate

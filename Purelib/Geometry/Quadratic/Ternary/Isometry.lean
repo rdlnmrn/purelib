@@ -77,7 +77,6 @@ theorem preservesMatrix_of_bilinear_rowMul (form :
 
 /-! ## Form-relative isometries and special orthogonal matrices -/
 
-set_option genInjectivity false in
 /-- An executable isometry of a displayed ternary form. Its inverse is cached together with both multiplication
 certificates. -/
 structure Isometry (form : TernaryForm K) where

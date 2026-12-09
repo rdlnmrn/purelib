@@ -48,7 +48,6 @@ public theorem cornerRow_weight (bank : TargetBank images) (ready : ∀ child, b
         coordinate :=
   (bank.get corner.face).2.rowsIn_weight rfl (ready corner.face) corner.position coordinate
 
-set_option genInjectivity false in
 /-- The outcome on an actual paired common-mesh edge using the two retained target assignments. -/
 public inductive PairedOutcome (bank : TargetBank images) (ready : ∀ child, bank.Located child)
     (rightMesh : SectionMesh nextProposal) (pair : Fin stage.owner.internalEdges.length) where

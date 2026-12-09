@@ -1,5 +1,9 @@
 module
 
+import Purelib.Approximation.CCL.Prefix.HalfPlane
+import Purelib.Data.CCL.Encoding.Encoder.Blocks
+import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Owners
+
 -- Fixture proofs reduce the original private finite preparation and affine-scaling bodies.
 import Purelib.Riemann.Normalization.InverseModelRootSamples
 import Purelib.Riemann.RootContinuation.SquareRootProvenance
@@ -232,7 +236,6 @@ private abbrev AnchorComparison (cap : ReciprocalInnerInverse.Data curve collar)
     (Name.Sampling.approximation (Name.Coherent.CoherentNamed.Coherence.exact (cap.polynomial.eval 0)).name)
     0 0 (anchorTarget cap cached radius)
 
-set_option genInjectivity false in
 /-- Radius, comparison, sampler and index laws for `AnchorRequest`. -/
 private structure AnchorRequestLaws (cap : ReciprocalInnerInverse.Data curve collar)
     (cached : OriginPreparation cap) (radius : Fraction.Rational)
@@ -253,7 +256,6 @@ private structure AnchorRequestLaws (cap : ReciprocalInnerInverse.Data curve col
     (cached.certificate.apart.certificate.lowerSq / 8)
     (Fraction.Order.Field.div_pos_direct cached.certificate.apart.certificate.positive (by decide +kernel))
 
-set_option genInjectivity false in
 /-- The request cache consists solely of exact views of the original radius, comparison, sampler and selected index. -/
 private structure AnchorRequest (cap : ReciprocalInnerInverse.Data curve collar)
     (cached : OriginPreparation cap) where
@@ -443,6 +445,20 @@ public def checkInputs : IO Unit := do
   unless Coefficient.coefficient table.val (Primitives.parameterOrder curve) == 0 do
     throw (IO.userError "ramified coefficient readback changed")
   Purelib.System.IO.println "CAP_NONZERO_FORM_INPUTS_PASS"
+
+private def exteriorFraction : Data.GaussianInt.Fraction := ⟨⟨355, 0⟩, ⟨113, 0⟩, by decide⟩
+
+private def exteriorEncoding := Data.CCL.Encoding.Encoder.Blocks.encodeBlocks exteriorFraction (by decide)
+
+/-- A saved prefix pays the original curve radius and decodes its actual reciprocal before cap construction. -/
+public def checkExteriorPrefix : IO Unit := do
+  let enclosure := Approximation.CCL.Prefix.chordalEnclosure exteriorEncoding.realizes
+  let .within prepare := Disk.Owners.ExteriorReading.inspect curve enclosure
+    | throw (IO.userError "the six completed blocks for 355/113 failed the original exterior test")
+  let reading := prepare exteriorEncoding.realizes
+  unless decide (reading.coordinate.value = exteriorFraction.value⁻¹) &&
+      decide (reading.coordinate.value = (⟨113 / 355, 0⟩ : Canonical)) do
+    throw (IO.userError "the retained reciprocal coordinate differs from the original affine source")
 
 /-- Execute only the original numerical origin preparation, preserving the same actual cap factory. -/
 public def checkOriginPreparation (sheet : Fin 2) : IO Unit := do

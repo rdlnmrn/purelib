@@ -52,7 +52,6 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 open Purelib.Geometry.Rational
 
-set_option genInjectivity false in
 /-- Cached affine parameter polynomial and its real and imaginary coordinate tables on one oriented line. -/
 public structure PathComponents (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial)
     (origin direction : Canonical) where
@@ -65,7 +64,6 @@ public structure PathComponents (polynomial : Basic.CanonicalCoefficients.Coeffi
 
 constructive_injectivity PathComponents
 
-set_option genInjectivity false in
 /-- Cached interval component enclosures, lower-endpoint sample, value ceiling and squared-Lipschitz slope. -/
 public structure CoarseEstimates (parameterPolynomial : Basic.CanonicalCoefficients.CoefficientPolynomial)
     (realPolynomial imagPolynomial : Rational.Basic.CoordinatePolynomial) (interval : Interval.Bounds) where
@@ -81,7 +79,6 @@ public structure CoarseEstimates (parameterPolynomial : Basic.CanonicalCoefficie
 
 constructive_injectivity CoarseEstimates
 
-set_option genInjectivity false in
 /-- Executable geometry and estimates for one polynomial on the exact line
 `origin + t * direction`; the oriented direction is never changed.
 

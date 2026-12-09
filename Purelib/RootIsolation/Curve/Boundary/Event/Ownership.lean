@@ -125,8 +125,6 @@ theorem controlled_event_contains_of_uniform_strip
     (sampleDenominatorNonzero :
       entry.parent.parent.chart.parameterization.curve.denominatorAt
         sampleParameter ≠ 0)
-    (samplePointInside : box.Contains
-      (entry.parent.parent.chart.parameterization.curve.point sampleParameter))
     (sampleLeft : box.xLower + radius <
       (entry.parent.parent.chart.parameterization.curve.point
         sampleParameter).re)
@@ -150,66 +148,55 @@ theorem controlled_event_contains_of_uniform_strip
   let curve := entry.parent.parent.chart.parameterization.curve
   let samplePoint := curve.point sampleParameter
   let point := curve.point parameter
-  by_cases contained : box.Contains point
-  · exact contained
-  · have eventUpper := entry.chordalSq_le
-        (Complete.Control.boundaryControlledRequestWidth_pos
-          boundary boxes pairwise targetPositive)
-        sampleInside parameterInside
-    have leftTransport :
+  have eventUpper := entry.chordalSq_le
+      (Complete.Control.boundaryControlledRequestWidth_pos
+        boundary boxes pairwise targetPositive)
+      sampleInside parameterInside
+  have leftTransport :
+      Chordal.Basic.chordalSq
+          (entry.parent.parent.chart.projective sampleParameter)
+          (entry.parent.parent.chart.projective parameter) =
         Chordal.Basic.chordalSq
-            (entry.parent.parent.chart.projective sampleParameter)
-            (entry.parent.parent.chart.projective parameter) =
-          Chordal.Basic.chordalSq
-            (Proj.affine samplePoint)
-            (entry.parent.parent.chart.projective parameter) := by
-      simpa only [curve, samplePoint,
-        Hermitian.Chart.BoundedChart.projective] using
-        Curve.Projective.chordalSq_projective_eq_affine
-          curve sampleParameter sampleDenominatorNonzero
-            (entry.parent.parent.chart.projective parameter)
-    have rightEquivalent :
-        (entry.parent.parent.chart.projective parameter).Equivalent
-          (Proj.affine point) := by
-      simpa only [curve, point,
-        Hermitian.Chart.BoundedChart.projective] using
-        Curve.Projective.projective_equivalent_affine
-          curve parameter denominatorNonzero
-    have rightTransport :
+          (Proj.affine samplePoint)
+          (entry.parent.parent.chart.projective parameter) := by
+    simpa only [curve, samplePoint,
+      Hermitian.Chart.BoundedChart.projective] using
+      Curve.Projective.chordalSq_projective_eq_affine
+        curve sampleParameter sampleDenominatorNonzero
+          (entry.parent.parent.chart.projective parameter)
+  have rightEquivalent :
+      (entry.parent.parent.chart.projective parameter).Equivalent
+        (Proj.affine point) := by
+    simpa only [curve, point,
+      Hermitian.Chart.BoundedChart.projective] using
+      Curve.Projective.projective_equivalent_affine
+        curve parameter denominatorNonzero
+  have rightTransport :
+      Chordal.Basic.chordalSq
+          (Proj.affine samplePoint)
+          (entry.parent.parent.chart.projective parameter) =
         Chordal.Basic.chordalSq
-            (Proj.affine samplePoint)
-            (entry.parent.parent.chart.projective parameter) =
-          Chordal.Basic.chordalSq
-            (Proj.affine samplePoint) (Proj.affine point) :=
-      Chordal.Equivalence.chordalSq_eq_of_equivalent_right
-        (entry.parent.parent.chart.projective_valid parameter)
-        (Line.Gaussian.Proj.affine_hasNonzeroCoordinate point)
-        rightEquivalent (Proj.affine samplePoint)
-    have affineUpper :
-        Chordal.Basic.chordalSq
-            (Proj.affine samplePoint) (Proj.affine point) ≤
-          entry.parent.parent.chart.uniformChordalVariationCoefficient *
-            Complete.Control.boundaryControlledRequestWidth
-              boundary boxes pairwise target ^ 2 := by
-      rw [← rightTransport, ← leftTransport]
-      exact eventUpper
-    have diameterSmall :
+          (Proj.affine samplePoint) (Proj.affine point) :=
+    Chordal.Equivalence.chordalSq_eq_of_equivalent_right
+      (entry.parent.parent.chart.projective_valid parameter)
+      (Line.Gaussian.Proj.affine_hasNonzeroCoordinate point)
+      rightEquivalent (Proj.affine samplePoint)
+  have affineUpper :
+      Chordal.Basic.chordalSq
+          (Proj.affine samplePoint) (Proj.affine point) ≤
         entry.parent.parent.chart.uniformChordalVariationCoefficient *
-            Complete.Control.boundaryControlledRequestWidth
-              boundary boxes pairwise target ^ 2 <
-          Chordal.Box.Interior.interiorStripChordalGap box radius :=
-      (entry.controlled_chordal_diameter_lt targetPositive).trans_le targetLeGap
-    have affineLower : Chordal.Box.Interior.interiorStripChordalGap box radius ≤
-        Chordal.Basic.chordalSq
-          (Proj.affine samplePoint) (Proj.affine point) := by
-      exact Chordal.Box.Interior.interiorStripChordalGap_le_affine_of_outside radiusPositive
-        (by simpa only [curve, samplePoint] using samplePointInside)
-        (by simpa only [curve, samplePoint] using sampleLeft)
-        (by simpa only [curve, samplePoint] using sampleRight)
-        (by simpa only [curve, samplePoint] using sampleBottom)
-        (by simpa only [curve, samplePoint] using sampleTop)
-        (by simpa only [curve, point] using contained)
-    exact (not_lt_of_ge affineLower) (affineUpper.trans_lt diameterSmall) |>.elim
+          Complete.Control.boundaryControlledRequestWidth
+            boundary boxes pairwise target ^ 2 := by
+    rw [← rightTransport, ← leftTransport]
+    exact eventUpper
+  have diameterSmall :
+      entry.parent.parent.chart.uniformChordalVariationCoefficient *
+          Complete.Control.boundaryControlledRequestWidth
+            boundary boxes pairwise target ^ 2 <
+        Chordal.Box.Interior.interiorStripChordalGap box radius :=
+    (entry.controlled_chordal_diameter_lt targetPositive).trans_le targetLeGap
+  exact Chordal.Box.Interior.contains_of_chordalSq_lt_stripGap radiusPositive
+    sampleLeft sampleRight sampleBottom sampleTop (affineUpper.trans_lt diameterSmall)
 
 end Purelib.RootIsolation.Curve.Boundary.Event.Ownership
 
@@ -410,7 +397,6 @@ theorem familyEventRequest_not_spanning
       leftParameterInside rightParameterInside leftDenominatorNonzero
       rightDenominatorNonzero leftPointInside rightPointInside
 
-set_option genInjectivity false in
 /-- A finite region index together with its explicit meeting certificate. -/
 structure FamilyRequestMeeting
     {p : CoefficientPolynomial} {reference :
@@ -452,7 +438,6 @@ theorem FamilyRequestMeeting.index_unique
 
 /-! ## Executable classification of one displayed event sample -/
 
-set_option genInjectivity false in
 /-- A denominator-safe rational parameter computed inside one requested
 event interval. -/
 structure NonpoleRequestSample
@@ -520,7 +505,6 @@ def nonpoleRequestSample
           denominatorZero,
           Gaussian.Norm.Basic.normSq_zero] }
 
-set_option genInjectivity false in
 /-- Total finite result for one explicit non-pole parameter in the
 family-wide event request: either its affine curve point has a uniquely
 determined region owner, or it is certified outside every displayed box. -/
@@ -585,7 +569,6 @@ def classifySample
   | none =>
       exact .outside (Box.Family.Search.findContainingBoxIndex_none boxes point found)
 
-set_option genInjectivity false in
 /-- Fully computed sample/classification pair for one family-wide event
 request. -/
 structure RequestedEventSampleClassification

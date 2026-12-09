@@ -159,7 +159,6 @@ theorem rootTarget_root_paid {physicalAllowance rootAllowance requested :
           physicalPositive rootPositive tail plans.2 sourcePaid.2 (targetPaid.trans (Fraction.Order.Basic.min_le_right
           ..))⟩
 
-set_option genInjectivity false in
 /-- An executable common request retains the certificates consumed by both
 physical and root boundary estimates. Source payment is established separately. -/
 structure RootRequest (physicalAllowance rootAllowance : InverseRootPolynomial.Coordinate)

@@ -61,7 +61,6 @@ public theorem cellTriangle_area (cell : RayBox) (upper : Bool) :
 @[expose] public def horizontalChord (anchor last : Vector3 Rational) : Point Rational :=
   ⟨last.t - anchor.t, last.r - anchor.r⟩
 
-set_option genInjectivity false in
 /-- The three actual inverse readings of one original target half rectangle in one original named sheet.
 
 The target box, triangle orientation, named owner and common request

@@ -86,7 +86,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
       bank)}
     {domains : Face.DomainBanks.FaceDomainBank frames faces}
 
-set_option genInjectivity false in
 /-- A coefficient-independent request for the complete stitched exterior of both original sheets.
 
 It retains the initial local boundary request, fixed exterior-reading caps and their exact refined preparation with a

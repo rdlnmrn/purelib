@@ -241,7 +241,6 @@ def connector {genus : Nat} {curve :
     (connector branches degreeGtOne left right).segmentCount = 2 := by
   rfl
 
-set_option genInjectivity false in
 /-- A finite representative of a cut to infinity: it reaches the right edge of the isolator's ambient square along a
 certified polynomial-clear line.
 
@@ -289,7 +288,6 @@ def infinityExit {genus : Nat} {curve :
     (infinityExit branches degreeGtOne finite).path.segmentCount = 1 := by
   rfl
 
-set_option genInjectivity false in
 /-- Refined version of an infinity exit whose finite endpoint follows the nested owner track.
 
 The clear path begins at the exact selected refinement of the original root track. Its retained endpoint lies on the
@@ -347,7 +345,6 @@ theorem infinityExitAt_withinAmbient {genus : Nat}
       state.box.y_valid.trans state.refinesAmbient.2.2.2⟩
     (.nil _)
 
-set_option genInjectivity false in
 /-- Certified content of one branch cut with fixed semantic endpoints.
 
 Each constructor keeps its original ordered semantic endpoints and retained clear path or infinity exit. The degree
@@ -385,7 +382,6 @@ inductive Certificate {genus : Nat} (curve :
 
 constructive_injectivity Purelib.Curves.Hyperelliptic.Branches.Cuts.Certificate
 
-set_option genInjectivity false in
 /-- Geometry of one branch cut. Its endpoints are stored explicitly, so a cut system can state exact agreement with the
 branch enumeration.
 
@@ -465,7 +461,6 @@ def geometryBetween {genus : Nat} {curve :
   certificate := certificateBetween branches left right different
 
 open Purelib.Curves.Hyperelliptic.Branches.BranchConfiguration in
-set_option genInjectivity false in
 /-- All `g+1` standard cuts constructed from the one persistent branch configuration.
 
 Every finite cut retains the original branch configuration. The endpoint equations link each selected geometry to the

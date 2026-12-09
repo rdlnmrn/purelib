@@ -178,7 +178,6 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentBl
 variable {faceIndex : Nat} {data :
   RowData occurrence faceIndex}
 
-set_option genInjectivity false in
 /-- Retain the descending physical fragments and the exact ascending reverse of their cached source increments. -/
 structure ReverseSourceRun (acquired : BasisPreparedCommonRequest.Acquisition request polynomials originals cells
   coefficients depth)

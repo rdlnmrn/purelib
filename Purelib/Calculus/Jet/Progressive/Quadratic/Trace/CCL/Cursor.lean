@@ -1,16 +1,15 @@
 module
+public import Purelib.Approximation.Gaussian.Projective.Chart
+public import Purelib.Approximation.Gaussian.Sequence.Reciprocal
 import Purelib.Data.Gaussian.Basic
-import Purelib.Approximation.Gaussian.Name.Coherent.CCL.Cursor.Basic
-public import Purelib.Approximation.Gaussian.Name.Coherent.CCL.Table
+public import Purelib.Approximation.Gaussian.Name.Coherent.CCL.Table.Reading
 import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Basic
 public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Projection
-
-open Purelib.Approximation.Gaussian.Name.Coherent.CCL.Cursor.Basic (ChannelCursor)
 
 open Purelib.Calculus.Jet.Progressive.Quadratic (Trace)
 
 section
-@[expose] public section
+public section
 
 /-!
 # Synchronized quadratic laws for nonterminating CCL channels
@@ -37,19 +36,16 @@ open Purelib.Data
 
 The table orders increment, base, output, slope and remainder channels. Each channel uses its own process-state
 representation of the same supplied natural index. -/
-def cursorTableAt {increment : Nat →
+@[expose] def cursorTableAt {increment : Nat →
   Gaussian.Basic.Canonical} (trace : Trace increment)
     (index : Nat) : Table.TableCursor :=
-  ⟨[ChannelCursor.atState
-      trace.incrementChannel (trace.incrementState index),
-    ChannelCursor.atState
-      trace.baseChannel (trace.baseState index),
-    ChannelCursor.atState
-      trace.outputChannel (trace.outputState index),
-    ChannelCursor.atState
-      trace.slopeChannel (trace.slopeState index),
-    ChannelCursor.atState
-      trace.remainderChannel (trace.remainderState index)]⟩
+  Table.TableCursor.atApproximationIndex [trace.incrementApproximation, trace.baseApproximation,
+    trace.outputApproximation, trace.slopeApproximation, trace.remainderApproximation] index
+
+/-- The original quadratic certificate gives all five cursor readings at the same index. -/
+theorem cursorTableAt_readings {increment : Nat → Gaussian.Basic.Canonical} (trace : Trace increment) (index : Nat) :
+    (trace.cursorTableAt index).originReadings = [increment index, (trace.certificate index).base,
+      (trace.certificate index).output, (trace.certificate index).slope, (trace.certificate index).remainder] := rfl
 
 /-- The cursor table at any index retains the trace's five channels in their displayed order.
 
@@ -58,12 +54,43 @@ original channel list. -/
 @[simp] theorem cursorTableAt_channels {increment :
   Nat → Gaussian.Basic.Canonical}
     (trace : Trace increment) (index : Nat) :
-    (trace.cursorTableAt index).channels = trace.channels := by
-  simp only [cursorTableAt,
-    Table.TableCursor.channels,
-    Trace.channels, List.map,
-    ChannelCursor.atState, -eq_self, -iff_self]
-  rfl
+    (trace.cursorTableAt index).channels = trace.channels := rfl
+
+open Purelib.Approximation.Gaussian
+open Purelib.Geometry.Projective
+
+/-- Read the reciprocal of the base channel as a homogeneous expression with its original denominator cursor. -/
+@[expose] def reciprocalBase {increment : Nat → Gaussian.Basic.Canonical} (trace : Trace increment) :
+    Projective.Basic.Pair :=
+  (Projective.Basic.Pair.ofAffine (Expression.leaf trace.baseChannel)).reciprocal
+
+/-- Read the reciprocal of the output channel as a homogeneous expression with its original denominator cursor. -/
+@[expose] def reciprocalOutput {increment : Nat → Gaussian.Basic.Canonical} (trace : Trace increment) :
+    Projective.Basic.Pair :=
+  (Projective.Basic.Pair.ofAffine (Expression.leaf trace.outputChannel)).reciprocal
+
+/-- Both reciprocal readings retain the indexed certificate, even when either value is zero. -/
+theorem reciprocal_readAt {increment : Nat → Gaussian.Basic.Canonical} (trace : Trace increment) (index : Nat) :
+    trace.reciprocalBase.readAt trace.reciprocalBase.numerator.output.name.state (trace.baseState index) =
+      (⟨1, (trace.certificate index).base⟩ : Line.GaussianLine) ∧
+    trace.reciprocalOutput.readAt trace.reciprocalOutput.numerator.output.name.state (trace.outputState index) =
+      (⟨1, (trace.certificate index).output⟩ : Line.GaussianLine) :=
+  ⟨rfl, rfl⟩
+
+/-- Inspect the homogeneous base reciprocal at a common trace index for affine readout on the original schedule. -/
+@[expose] def checkReciprocalBase {increment : Nat → Gaussian.Basic.Canonical} (trace : Trace increment)
+    (index : Nat) :=
+  trace.baseApproximation.checkReciprocal index
+    (trace.reciprocalBase.readAt trace.reciprocalBase.numerator.output.name.state (trace.baseState index))
+    (trace.reciprocal_readAt index).1
+
+/-- Inspect the homogeneous output reciprocal at the same trace index, retaining any original pole witness. -/
+@[expose] def checkReciprocalOutput {increment : Nat → Gaussian.Basic.Canonical} (trace : Trace increment)
+    (index : Nat) :=
+  trace.outputApproximation.checkReciprocal index
+    (trace.reciprocalOutput.readAt trace.reciprocalOutput.numerator.output.name.state (trace.outputState index))
+    (trace.reciprocal_readAt index).2
+
 end Trace
 
 end Purelib.Calculus.Jet.Progressive.Quadratic.Trace

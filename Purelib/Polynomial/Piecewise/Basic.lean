@@ -135,7 +135,6 @@ theorem polyAntideriv_eval_neg (p : CoordinatePolynomial) (x : Rational) :
     _ = 0 - (polyAntideriv p).eval x := by rw [hSum]
     _ = -((polyAntideriv p).eval x) := by ring1
 
-set_option genInjectivity false in
 /-- A single rational polynomial piece on a proper rational interval `[start, stop]`. -/
 structure Piece where
   /-- Left rational endpoint. -/
@@ -243,7 +242,6 @@ theorem firstPiece_mem : ∀ (ps : List Piece) (hne : ps ≠ []), firstPiece ps 
   | [], hne => (hne rfl).elim
   | _ :: _, _ => .head _
 
-set_option genInjectivity false in
 /-- A nonempty joined finite chain of rational polynomial pieces on `[start, stop]`. -/
 structure PiecewisePoly where
   /-- Ordered polynomial pieces forming the chain. -/

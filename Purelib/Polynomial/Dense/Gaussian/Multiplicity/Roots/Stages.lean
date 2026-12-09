@@ -35,7 +35,6 @@ abbrev factor (contexts : List (PositiveContext entries)) (index : Fin contexts.
     DensePolynomial Canonical :=
   (contexts.get index).focus.part.polynomial
 
-set_option genInjectivity false in
 /-- A source-indexed chain of original factor towers in successive coefficient algebras.
 
 The cached mapped factor retains its exact original context and coefficient
@@ -223,7 +222,6 @@ according to its source multiplicity.
         (fun _ _ equal => injective (tower.embed_injective equal))
       .adjoin mapped rfl normalized (Map.map_natDegree function mapZero injective source) tower roots rfl remaining
 
-set_option genInjectivity false in
 /-- The complete original side contexts and their actual once-per-factor adjunction stages.
 
 The original context list and its complete bounded index enumeration are

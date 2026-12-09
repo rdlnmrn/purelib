@@ -37,7 +37,6 @@ open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 
-set_option genInjectivity false in
 /-- One supplied intrinsic rational face chart keeps its original Gram form and ordered local coordinate bank. -/
 structure FaceData where
   /-- The original supplied symmetric metric, including its original determinant cache. -/
@@ -62,7 +61,6 @@ end FaceData
 
 variable {vertexCount faceCount : Nat}
 
-set_option genInjectivity false in
 /-- A positive metric realization retains its actual original face, input and materialized corner caches. -/
 structure Face (owner : Stokes.Triangulation vertexCount faceCount) (index : Fin faceCount) (data : FaceData) where
   /-- The original supplied Gram form has positive leading minors. -/
@@ -196,7 +194,6 @@ theorem cornerTurns_halfTurn (face : Face owner index data) :
   rewrite [face.cornerTurn_first, face.cornerTurn_second, face.cornerTurn_third]
   exact face.triangle.liftedSum_eq_halfTurn face.positive
 
-set_option genInjectivity false in
 /-- Face preparation retains actual metric and orientation success or the specific original violated condition. -/
 inductive Preparation (owner : Stokes.Triangulation vertexCount faceCount) (index : Fin faceCount)
     (data : FaceData) where

@@ -1,5 +1,6 @@
 module
 
+import Purelib.Curves.Legendre.FractionalWords.Periods
 import Purelib.Curves.Legendre.Acquisition.Words
 import Purelib.Approximation.Gaussian.Acquisition.Annotated.Basic
 import Purelib.Topology.Knot.Braid.Word.Basic
@@ -75,5 +76,25 @@ example {tau : CoherentNamed} (input : Words.State.Input tau)
     (reading : Purelib.Approximation.Gaussian.Provenance.Rational.Basic.RationalSidecar tau) (word : Braid.Word 3) :
     (Words.rational input reading word 1).1.next.cachedRational = some reading :=
   Words.rational_cached input reading word 1
+
+open Purelib.Geometry.Projective.Line
+open Purelib.Curves.Legendre.FractionalWords.Periods
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Product
+
+-- At every source state the negative shear reaches infinity exactly when 1 is possible.
+-- A scaled representative has the same direction but cannot come from an input pair with denominator one.
+example (source : Purelib.Approximation.Gaussian.Process) (s : source.State) :
+    let word : Braid.Word 3 := [⟨1, .negative⟩]
+    ((projectivePeriodObservation word source s).Possible Proj.omega ↔ source.Possible s 1) ∧
+      ¬ (projectivePeriodObservation word source s).Possible ⟨2, 0⟩ := by
+  let word : Braid.Word 3 := [⟨1, .negative⟩]
+  have pole : projectiveWord (periodBraidMatrices word.inverse) Proj.omega = Proj.affine 1 := by decide +kernel
+  have scaled : (projectiveWord (periodBraidMatrices word.inverse) ⟨2, 0⟩).q ≠ 1 := by decide +kernel
+  constructor
+  · refine (projectivePeriodObservation_possible_iff_reverse word source s _).trans ?_
+    dsimp only
+    rw [pole]
+    exact ⟨And.right, fun member => ⟨rfl, member⟩⟩
+  · exact fun possible => scaled ((projectivePeriodObservation_possible_iff_reverse word source s _).mp possible).1
 
 end TestPurelib.Curves.Legendre.RationalAcquisition

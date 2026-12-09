@@ -60,7 +60,6 @@ open Purelib.Data.Gaussian
 
 /-! ## Transport with a retained coarse evaluation box -/
 
-set_option genInjectivity false in
 /-- Rouché transport on `box`, with the coefficient perturbation estimated
 on a retained enclosing `budgetBox`.  Keeping that coarse box in the state is
 what permits the next allowance target to be chosen before the newly refined

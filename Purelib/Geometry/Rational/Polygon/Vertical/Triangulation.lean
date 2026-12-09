@@ -126,7 +126,6 @@ private theorem distinctFaces {triangles : List CoordinateTriangle} (mesh : Coor
     unfold side Point.Vector.displacement Point.Determinant.positionDeterminant
     ring1
 
-set_option genInjectivity false in
 /-- The original triangle candidate retains its common seam cuts, face cache and finite mesh.
 
 Positive orientation is checked on exactly the generated faces. Incidence
@@ -166,7 +165,6 @@ abbrev LocationWeights (faces : List CoordinateTriangle) (index : Fin faces.leng
   let face := faces[index.val]'index.isLt
   LiesOnTriangle.Weights point (Chain.point face.first) (Chain.point face.second) (Chain.point face.third)
 
-set_option genInjectivity false in
 /-- An exact face query retains its indexed barycentric hit or excludes every original face. -/
 inductive Location (faces : List CoordinateTriangle) (point : Point Rational) where
   /-- The first original face containing the query and its barycentric weights. -/
@@ -220,7 +218,6 @@ instance {saved : Prepared loops} (triangles : Triangles saved) (face : Fin tria
   unfold Triangles.Positive
   infer_instance
 
-set_option genInjectivity false in
 /-- The oriented faces retain their original accepted gluing and checked manifold links. -/
 structure Triangles.Surface {saved : Prepared loops} (triangles : Triangles saved) where
   /-- All original generated faces have positive oriented area. -/
@@ -236,7 +233,6 @@ structure Triangles.Surface {saved : Prepared loops} (triangles : Triangles save
 
 constructive_injectivity Triangles.Surface
 
-set_option genInjectivity false in
 /-- The original candidate with its positive planar manifold or its checked finite stopping reason. -/
 inductive Triangles.Preparation {saved : Prepared loops} (triangles : Triangles saved) where
   /-- The actual original oriented triangulation passed both checks. -/

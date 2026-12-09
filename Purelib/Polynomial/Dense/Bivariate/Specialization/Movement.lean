@@ -33,7 +33,6 @@ open Dense.Gaussian.Bounds.Box (denseLipschitzBound denseLipschitzBound_pos
   normSq_eval_sub_eval_le_denseLipschitzBound)
 open Dense.Gaussian.Bounds.Perturbation.Value
 
-set_option genInjectivity false in
 /-- A retained parameter-movement bound on the original polynomial evaluations over the fibre box. -/
 public structure Movement (family : Basic.DenseBivariate Canonical) (parameterBox fibreBox : Box) where
   /-- The squared-movement multiplier computed before individual fibre queries. -/

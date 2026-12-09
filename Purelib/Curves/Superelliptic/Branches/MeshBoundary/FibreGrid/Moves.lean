@@ -281,7 +281,6 @@ private theorem vertical_small (word : ClockWord depth)
       (word.get (rightPosition word parts index)) (word.get (leftPosition word parts index))
       timeInside timeInside toInside fromInside⟩
 
-set_option genInjectivity false in
 /-- Actual horizontal and vertical local moves on one retained original two-clock fibre bank.
 
 The original fibre grid and dyadic edge word remain data values. Both

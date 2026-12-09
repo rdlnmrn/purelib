@@ -233,7 +233,6 @@ section Entries
 
 variable (models : FaceModels frames face)
 
-set_option genInjectivity false in
 /-- Original face entries at the four actual corner-frame Owners in their signed side order. -/
 structure CornerEntries where
   /-- The original face entry at the lower-left cell anchor corner. -/

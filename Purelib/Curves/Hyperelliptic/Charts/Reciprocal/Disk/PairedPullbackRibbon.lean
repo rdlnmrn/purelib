@@ -364,7 +364,6 @@ theorem PairedPullback.endpoint_bound (source : SourcePrimitive data index) (oth
       simp only [quarterRadius_eq_mul_pow, -eq_self, -iff_self]
       ring1
 
-set_option genInjectivity false in
 /-- A shared finite model-stage request for two original source-to-cap pullback comparisons.
 
 The independent covered cells retain their original slopes and anchors; the same paid scale controls the ribbon and its
@@ -444,7 +443,6 @@ theorem accurate_at (request : PairedPullbackRequest
   exact bound.trans_lt (paid.trans_lt ((quarterRadius_antitone request.scale_nonnegative later).trans_lt
     (request.error_eq ▸ request.accurate)))
 
-set_option genInjectivity false in
 /-- Stage-readiness and common-interval containment laws for `Evaluation`. -/
 structure EvaluationDomainLaws
     (request : PairedPullbackRequest comparison otherComparison target minimum)
@@ -462,7 +460,6 @@ structure EvaluationDomainLaws
   /-- The retained common parameter interval is ordered. -/
   ordered : lower ≤ upper
 
-set_option genInjectivity false in
 /-- Source-area, cap-area, endpoint-wedge and remainder accuracy laws for `Evaluation`. -/
 structure EvaluationAreaLaws (source : SourcePrimitive data index)
     (otherSource : SourcePrimitive otherData index)
@@ -489,7 +486,6 @@ structure EvaluationAreaLaws (source : SourcePrimitive data index)
   /-- The retained geometric discrepancy or actual ribbon remainder is strictly below the original target. -/
   accurate : normSq remainder < target
 
-set_option genInjectivity false in
 /-- The cached actual paired source area, cap area and open endpoint correction.
 
 Both original covered intervals and the common model floor remain explicit, and the retained remainder is certified

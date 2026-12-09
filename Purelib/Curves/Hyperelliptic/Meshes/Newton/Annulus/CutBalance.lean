@@ -116,7 +116,6 @@ theorem sources_distinct : ∀ {word : List (Stokes.OrientedEdge lifted.vertices
       · exact CutBalance.route_distinct route
       · exact CutBalance.sources_distinct tail source member
 
-set_option genInjectivity false in
 /-- Retained inner-boundary routes, source occurrences and cut source word.
 
 The sources reproduce the route spine in order, and the cut word retains
@@ -220,7 +219,6 @@ theorem source_word_nonloop {sources : List (Topology.Surface.Sewing.SewnPrimiti
 
 end CutBalance.AllHoleExcision.SewnAnnulus
 
-set_option genInjectivity false in
 /-- All three geometric contributions are retained with a complete pairing
 of their projected cancellation. The outer word is the caller's already
 prepared Newton word, not a fresh source lookup. -/

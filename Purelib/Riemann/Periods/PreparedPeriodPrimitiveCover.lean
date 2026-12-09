@@ -67,7 +67,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {source :
   Differential genus}
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Retain uniform bounds for the original segments with one common radius floor.
 
 The dependent list follows the actual parent edges, allowing their bounds to pass through checked refinement while
@@ -161,7 +160,6 @@ The positive common radius and movement bounds certify each endpoint using the o
 end SegmentBounds
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Retain original segment bounds with one positive common radius.
 
 The dependent bounds follow the supplied parent list and supply the fixed geometric threshold used by later scheduled
@@ -193,7 +191,6 @@ end PeriodCoverSeed
 open Purelib.Curves in
 open Purelib.Approximation in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Retain an actual scheduled state together with its inherited segment bounds.
 
 The state is stored for executable use, while a proof identifies it with the original schedule at the specified stage.
@@ -241,7 +238,6 @@ end BoundedPeriodStage
 
 open Purelib.Curves in
 open Purelib.Approximation in
-set_option genInjectivity false in
 /-- Retain an arbitrarily late original schedule stage with primitive coverage.
 
 The computed stage meets the requested minimum and a positive movement threshold. Its actual state, original bounds and

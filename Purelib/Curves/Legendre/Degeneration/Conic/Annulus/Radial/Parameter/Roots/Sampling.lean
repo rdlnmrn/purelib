@@ -112,7 +112,6 @@ section
 
 attribute [local irreducible] Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- Two actual full-root residual observations and their retained original source-comparison cache.
 
 The original source input state comes from the comparison with the exact

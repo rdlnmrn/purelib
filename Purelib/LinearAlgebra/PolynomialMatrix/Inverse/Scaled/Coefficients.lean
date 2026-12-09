@@ -53,7 +53,6 @@ private theorem evaluateIdentity {left right : PolynomialMatrix.Basic.Matrix K n
     ((congrArg (· + (right row column).eval point) zero).trans
       (AddZeroClass.zero_add _))
 
-set_option genInjectivity false in
 /-- The actual cached left/right products and scalar identity of one original polynomial matrix and retained inverse.
 
 Both finite coefficient comparisons concern these same cached products. Their
@@ -94,7 +93,6 @@ theorem specializations {matrix : PolynomialMatrix.Basic.Matrix K n} {data : Sca
 
 end Products
 
-set_option genInjectivity false in
 /-- A proved failed coefficient product of the same original matrix and proposed inverse data.
 
 The failure retains both actual product records and their defining equations.

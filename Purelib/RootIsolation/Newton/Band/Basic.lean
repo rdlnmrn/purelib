@@ -48,7 +48,6 @@ public section
 
 namespace Purelib.RootIsolation.Newton.Band.Basic
 
-set_option genInjectivity false in
 /-- Four full-line polynomial clearances along the sides of a box throughout a containing box. -/
 structure BoxLineClearances (p : CoefficientPolynomial)
     (container box : Box) where
@@ -61,7 +60,6 @@ structure BoxLineClearances (p : CoefficientPolynomial)
   /-- The polynomial is clear on the box's top horizontal line throughout the containing box. -/
   top : Basic.HorizontalLineClearance p container box.yUpper
 
-set_option genInjectivity false in
 /-- Positivity, displacement, nesting, winding and accuracy laws for a certified Newton band output. -/
 structure OutputLaws {p : CoefficientPolynomial} {ambient : Box}
     (current : State.Raw.RawWindingState p ambient) (epsilon : Fraction.Rational)
@@ -86,7 +84,6 @@ structure OutputLaws {p : CoefficientPolynomial} {ambient : Box}
   /-- The extracted box's squared diagonal is at most the squared requested accuracy. -/
   diagonalSq_le : band.box.diagonalSq ≤ epsilon ^ 2
 
-set_option genInjectivity false in
 /-- A strictly nested winding-four band together with four full-line
 clearances in both the current and fixed ambient boxes.
 

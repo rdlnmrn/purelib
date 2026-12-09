@@ -173,7 +173,6 @@ theorem sourceParameters_last (forward : Bool) (range : PreparedAxisPartitions.I
 
 end SourceChordData
 
-set_option genInjectivity false in
 /-- Unit-interval, chord-readback, orientation, and endpoint-axis laws for a cached source chord fragment. -/
 structure SourceChordDataLaws (comparison : prepared.ClosedBoundaryComparison other requested minimum)
     (vertical : Bool) (physical : PreparedAxisPartitions.Interval)
@@ -196,7 +195,6 @@ structure SourceChordDataLaws (comparison : prepared.ClosedBoundaryComparison ot
     SourceIntervals.axisCoordinate vertical
       ((comparison.Parent index).edge.point (BoundaryTraceParameters.lastParameter forward range)) = physical.upper
 
-set_option genInjectivity false in
 /-- A cached source fragment retaining its original closed-bank parent, oriented unit subinterval, endpoint chord and
 full dyadic sample.
 

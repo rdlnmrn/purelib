@@ -209,7 +209,6 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentAr
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentBlocks (fragmentLocalTolerance
   fragmentLocalTolerance_positive)
 
-set_option genInjectivity false in
 /-- Choose block and reference-mesh requirements before acquiring either primitive bank. Fragment counts come from the
 retained geometric partition. -/
 structure RunRequest (occurrence : SurfaceOccurrence regular domains differential)
@@ -232,7 +231,6 @@ constructive_injectivity RunRequest
     decide)),
     SourceRuns.sourceRunRefinement covers target positive minimum⟩
 
-set_option genInjectivity false in
 /-- Keep the computed run error alongside the samples and its specification. Subsequent comparisons consume this cached
 value and its paid certificate. -/
 structure CertifiedRun (acquired : BasisPreparedCommonRequest.Acquisition request polynomials originals cells

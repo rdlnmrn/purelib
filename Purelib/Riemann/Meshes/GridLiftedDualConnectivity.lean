@@ -73,7 +73,6 @@ namespace Purelib.Riemann.Meshes.GridLiftedDualConnectivity
 open Purelib.Data.Gaussian in
 open Purelib.Polynomial in
 open Purelib.Riemann.Meshes in
-set_option genInjectivity false in
 /-- An original lifted triangle located at a retained regular grid incident.
 
 The original vertex, regular face, sheet and upper/lower triangle flag retain an exact equality to the requested

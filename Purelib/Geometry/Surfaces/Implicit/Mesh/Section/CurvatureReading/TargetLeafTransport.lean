@@ -23,7 +23,6 @@ variable {ambient : Space.Box} {input : SectionInput ambient} {equation : Sparse
   {rows : List (ProjectedRow original cornerDepth)} {target : Box} {depth : Nat}
   {samples : AtlasVertices original vertexDepth}
 
-set_option genInjectivity false in
 /-- One leaf's retained source tag and signed-area comparison against its actual inverse count.
 
 The diagnostic retains the contributing original rows and any offending

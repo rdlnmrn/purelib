@@ -130,7 +130,6 @@ def Field.bound {source : Gaussian} {ambient :
   | .bottom => state.ambientBottomClearance.bound
   | .top => state.ambientTopClearance.bound
 
-set_option genInjectivity false in
 /-- A retained failure of the finite nonstationary ambient-transport replay checks.
 
 Zero or stationary parameters, failed clearance and missed reserve identify this attempted reconstruction, without
@@ -224,7 +223,6 @@ theorem carriedState_owner_eq_reservedTransport {source target :
     dite_eq_left reserveSmall]
   rfl
 
-set_option genInjectivity false in
 /-- Displacement readback and five clearance inequalities for a checked ambient transport. -/
 structure CheckedClearanceLaws {source : Gaussian} {ambient : Box} (state : State source ambient)
     (target : Gaussian) (displacement : Coordinate) : Prop where
@@ -241,7 +239,6 @@ structure CheckedClearanceLaws {source : Gaussian} {ambient : Box} (state : Stat
   /-- The retained displacement is smaller than the original top ambient-line bound. -/
   topSmall : displacement < state.ambientTopClearance.bound
 
-set_option genInjectivity false in
 /-- Parameter nondegeneracy, reserve clearance and output-identity laws for a checked ambient transport. -/
 structure CheckedTransportLaws {source : Gaussian} {ambient : Box} (state : State source ambient)
     (target : Gaussian) (reserve : Coordinate)
@@ -260,7 +257,6 @@ structure CheckedTransportLaws {source : Gaussian} {ambient : Box} (state : Stat
   /-- The reconstructed owner equals the original reserved transport from the same restored state. -/
   value_eq : value = reservedTransport (ownerOfState sourceNonzero state) targetNonzero small reserve
 
-set_option genInjectivity false in
 /-- The exact successful ambient transport with all retained checks and owner identity.
 
 The certificate binds the displacement, five original bounds, transported reserve and output to the same original state

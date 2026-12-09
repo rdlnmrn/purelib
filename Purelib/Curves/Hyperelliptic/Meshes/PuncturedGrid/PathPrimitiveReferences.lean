@@ -124,7 +124,6 @@ namespace References
         References.build differential
           parentSheet remaining compared.2⟩
 
-set_option genInjectivity false in
 /-- All scalar totals are folded together once, not once per later request. -/
 structure Profile where
   /-- The retained maximum sufficient grid stage of the original segment references. -/ index : Nat
@@ -229,7 +228,6 @@ theorem normSum_le (differential : Differentials.Basic.Differential genus) (pare
 
 end References
 
-set_option genInjectivity false in
 /-- Generated reference banks supply the same checked preparations and
 cached totals. There is no condition equating them with `References.build`. -/
 structure ReferenceBank (differential : Differentials.Basic.Differential genus) (parentSheet : Fin 2)

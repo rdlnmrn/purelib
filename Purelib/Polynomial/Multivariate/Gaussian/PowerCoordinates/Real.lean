@@ -22,7 +22,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
-set_option genInjectivity false in
 /-- Cached exact rational coefficients indexed by their original bounded Gaussian power-coordinate cache. -/
 structure RationalCoordinates {arity degree : Nat} {polynomial : Sparse Canonical arity} {index : Fin arity}
     (coordinates : PowerCoordinates polynomial index degree) where
@@ -33,7 +32,6 @@ structure RationalCoordinates {arity degree : Nat} {polynomial : Sparse Canonica
 
 constructive_injectivity RationalCoordinates
 
-set_option genInjectivity false in
 /-- Exact real-coordinate success or every retained nonreal coefficient obligation at the original cache. -/
 inductive RealCheck {arity degree : Nat} {polynomial : Sparse Canonical arity} {index : Fin arity}
     (coordinates : PowerCoordinates polynomial index degree) where

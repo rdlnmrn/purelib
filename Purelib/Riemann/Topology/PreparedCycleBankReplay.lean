@@ -42,7 +42,6 @@ variable {genus : Nat} {curve : Curves.Hyperelliptic.Basic.HyperellipticCurve ge
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.RootIsolation in
-set_option genInjectivity false in
 /-- One endpoint ambient box paired with its winding-one state for boundary replay. -/
 structure BoundaryEndpointState (curve : Basic.HyperellipticCurve genus) where
   /-- Original ambient box of the winding-one state. -/
@@ -51,7 +50,6 @@ structure BoundaryEndpointState (curve : Basic.HyperellipticCurve genus) where
   state : State.WindingOne.Basic.WindingOneState curve.polynomial ambient
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- The four endpoint root owners retained for a four-part boundary replay. -/
 structure BoundaryOwners (curve : Basic.HyperellipticCurve genus) (leftAnchor rightAnchor : Gaussian) where
   /-- Original root owner at the forward path's start. -/
@@ -65,7 +63,6 @@ structure BoundaryOwners (curve : Basic.HyperellipticCurve genus) (leftAnchor ri
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- Original owners and paths for a four-part boundary replay.
 
 Retains both winding-one states, the clear connector and its containment, four distinct root owners and a positive
@@ -267,7 +264,6 @@ end BoundaryInput
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- Original two-direction bridge replay input.
 
 Retains one clear path and its containment, distinct forward and backward endpoint owners, and a positive root diameter.

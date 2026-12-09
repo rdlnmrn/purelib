@@ -83,7 +83,6 @@ first-kind matrices supply the complete lower-index coefficient matrix.
 
 end Connection
 
-set_option genInjectivity false in
 /-- Retained first-kind and raised Levi–Civita coefficients of the same original differential.
 
 The lower-index matrices are computed from the original retained derivative

@@ -39,7 +39,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.RationalFunctions
 open Purelib.RootIsolation
 
-set_option genInjectivity false in
 /-- The four original box sides, in left, right, bottom and top checking order. -/
 inductive Side where
   /-- The lower real coordinate. -/ | left
@@ -78,7 +77,6 @@ namespace Side
 
 end Side
 
-set_option genInjectivity false in
 /-- Proposed finite line cofactors and original boundary probes, without validity assumptions. -/
 structure Data where
   /-- Every proposed side may carry its own untrusted finite cofactor pair. -/
@@ -88,7 +86,6 @@ structure Data where
 
 constructive_injectivity Data
 
-set_option genInjectivity false in
 /-- A violated geometric, winding-one or submitted-certificate condition.
 
 Certificate and probe failures concern the submitted data. Contact carries
@@ -116,7 +113,6 @@ inductive Invalid (p : CoefficientPolynomial) (ambient proposed : Box) (data : D
 
 constructive_injectivity Invalid
 
-set_option genInjectivity false in
 /-- The exact finite boundary-probe scan, retaining its first failure or unprocessed tail. -/
 inductive ProbeScan (p : CoefficientPolynomial) (box : Box) : List Canonical → Nat → Type where
   /-- No probes remain; no further budget is consumed. -/
@@ -184,7 +180,6 @@ theorem used_le {p box probes fuel} (scan : ProbeScan p box probes fuel) : scan.
 
 end ProbeScan
 
-set_option genInjectivity false in
 /-- Checked original line cofactors in the exact supplied side order. -/
 inductive Certificates (p : CoefficientPolynomial) (box : Box) : List Side → Type where
   /-- The empty side list requires no certificates. -/
@@ -196,7 +191,6 @@ inductive Certificates (p : CoefficientPolynomial) (box : Box) : List Side → T
 
 constructive_injectivity Certificates
 
-set_option genInjectivity false in
 /-- The actual budgeted side scan, including missing evidence, failed identities and every unprocessed tail. -/
 inductive SideScan (p : CoefficientPolynomial) (box : Box) (data : Data) : List Side → Nat → Type where
   /-- No original sides remain. -/
@@ -314,7 +308,6 @@ theorem fromCertificates_box {p : CoefficientPolynomial} {ambient proposed : Box
       | cons bottom rest => cases rest with
         | cons top rest => cases rest; rfl
 
-set_option genInjectivity false in
 /-- The actual finite condition preventing completion of the original admission attempt. -/
 inductive Stopping {p : CoefficientPolynomial} {proposed : Box} {data : Data} {budget : Nat}
     (probes : ProbeScan p proposed data.probes budget)
@@ -328,7 +321,6 @@ inductive Stopping {p : CoefficientPolynomial} {proposed : Box} {data : Data} {b
 
 constructive_injectivity Stopping
 
-set_option genInjectivity false in
 /-- An unfinished finite admission retains all original attempted and unprocessed work.
 
 The probe and side scans are the actual procedures on their supplied budgets.
@@ -351,7 +343,6 @@ structure Pending (p : CoefficientPolynomial) (ambient proposed : Box) (data : D
 
 constructive_injectivity Pending
 
-set_option genInjectivity false in
 /-- Probe-scan, side-scan, fuel-budget and cofactor-extraction laws for an admitted winding-one box. -/
 structure AcceptedScanLaws (p : CoefficientPolynomial) (proposed : Box) (data : Data) (budget : Nat)
     (probes : ProbeScan p proposed data.probes budget)
@@ -366,7 +357,6 @@ structure AcceptedScanLaws (p : CoefficientPolynomial) (proposed : Box) (data : 
   /-- The side cache is read from the same actual successful finite scan. -/
   certificates_eq : sides.certificates = some certificates
 
-set_option genInjectivity false in
 /-- Geometry, winding-four and admitted-state provenance laws for an admitted winding-one box. -/
 structure AcceptedStateLaws (p : CoefficientPolynomial) (ambient proposed : Box)
     (certificates : Certificates p proposed Side.all) (winding : Int)
@@ -384,7 +374,6 @@ structure AcceptedStateLaws (p : CoefficientPolynomial) (ambient proposed : Box)
   /-- No different proposed box is substituted. -/
   box_eq : state.box = proposed
 
-set_option genInjectivity false in
 /-- One exact checked state and the actual original finite work that admitted it. -/
 structure Accepted (p : CoefficientPolynomial) (ambient proposed : Box) (data : Data) (budget : Nat) where
   /-- The same original positive preprocessing and multiplicity decomposition. -/
@@ -459,7 +448,6 @@ theorem box_eq (result : Accepted p ambient proposed data budget) : result.state
 
 end Accepted
 
-set_option genInjectivity false in
 /-- Exact coefficient classification, checked winding-one admission, witnessed failure or finite inconclusivity. -/
 inductive Outcome (p : CoefficientPolynomial) (ambient proposed : Box) (data : Data) (budget : Nat) where
   /-- The original polynomial is identically zero. -/ | zero (certificate : p.isZero = true)

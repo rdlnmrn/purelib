@@ -29,7 +29,6 @@ open Purelib.LinearAlgebra.Matrix.Determinant
 open Purelib.Polynomial.Approximation.Evaluation
 open Purelib.Polynomial.Approximation.CoherentEvaluation
 
-set_option genInjectivity false in
 /-- A cached actual characteristic table, retaining its original matrix entries. -/
 structure CoefficientCache {n : Nat} (piece : RawPiece n) where
   /-- The actual retained bivariate coefficient table. -/
@@ -97,7 +96,6 @@ def coherentCoefficient_respects {n : Nat} {piece : RawPiece n} (cache : Coeffic
   Horner.horner_respects left right (CoherentNamed.Coherence.exact 0) (CoherentNamed.Coherence.exact 0)
     equivalent (Equivalence.NamedEquivalent.refl _) (cache.table.coeffs.get index).coeffs
 
-set_option genInjectivity false in
 /-- A cached parameter polynomial at one displayed spectral coordinate.
 
 The polynomial is the affine restriction of the same retained characteristic

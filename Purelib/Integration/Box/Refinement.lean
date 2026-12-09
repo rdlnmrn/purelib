@@ -28,7 +28,6 @@ namespace Purelib.Integration.Box.Refinement
 namespace BoxIntegrationCell
 end BoxIntegrationCell
 
-set_option genInjectivity false in
 open Purelib.Geometry.Rational in
 open Purelib.Integration in
 /-- A retained box cell split into content-conserving children with tighter value enclosures.

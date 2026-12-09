@@ -28,7 +28,6 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 open Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
 open Purelib.Polynomial.Dense.Division
 
-set_option genInjectivity false in
 /-- A retained maximal power of one displayed linear factor in the original polynomial.
 
 The factor cache is a finite multiplication chain at the supplied root. Its

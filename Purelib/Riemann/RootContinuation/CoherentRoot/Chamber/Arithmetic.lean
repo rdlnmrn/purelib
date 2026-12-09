@@ -88,7 +88,6 @@ variable {firstPath : ChamberPath firstStart firstFinish} {secondPath : ChamberP
 variable {firstIndex : firstStart.Index} {secondIndex : secondStart.Index}
 variable {first : Root firstStart firstIndex} {second : Root secondStart secondIndex}
 
-set_option genInjectivity false in
 /-- Arithmetic on the actual initial and final caches of two original continued occurrences.
 
 The traces remain indices of this certificate. Their original root owners,
@@ -169,7 +168,6 @@ def productReverseEquivalent (forward : Arithmetic .mul firstTrace secondTrace)
     (NamedEquivalent.trans (Name.Coherent.Arithmetic.Product.Laws.coherentMul_comm
       firstTrace.endpoint.certificate.value secondTrace.endpoint.certificate.value) backward.endpoint.equivalent)
 
-set_option genInjectivity false in
 /-- A retained endpoint arithmetic selection supplying exact zero or denominator preparation.
 
 The selected root belongs to the actual endpoint arithmetic cache. Repeated

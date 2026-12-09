@@ -1,7 +1,8 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Polynomial.Power.Gaussian
-public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
+public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Preparation
+public import Purelib.Approximation.Gaussian.Division.Prepared.Equivalence
 import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.Approximation.Gaussian.Division.Prepared.Decision
@@ -53,7 +54,6 @@ open Purelib.Data in
 open Purelib.Polynomial in
 open Purelib.Geometry in
 open Purelib.RootIsolation in
-set_option genInjectivity false in
 /-- Retain one finite square-root occurrence linked to an existing numerical channel.
 
 The original ambient box and winding-one track are executable data, and operational equivalence connects the unchanged
@@ -104,7 +104,6 @@ theorem Owner.persistent {parameter : Gaussian.Basic.Canonical} {channel : Gauss
 
 open Purelib.Approximation in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Attach an exact square equation and optional finite root owner to a retained numerical channel.
 
 The original Gaussian coefficient is explicit, and the optional owner preserves its track and operational channel link
@@ -149,11 +148,17 @@ def Sidecar.observe {channel : Gaussian.Name.Coherent.CoherentNamed} (sidecar : 
 
 /-- Decide exact zero or apartness using the actual rational coefficient.
 
-For a nonzero coefficient, the cached square-equation comparison supplies the precision and prepared equivalent
-denominator. -/
+For a nonzero coefficient with an owner, the retained winding boxes prepare the denominator.
+A sidecar carrying only its square equation uses the existing residual comparison. -/
 def Sidecar.decide {channel : Gaussian.Name.Coherent.CoherentNamed} (sidecar : Sidecar channel) :
     Approximation.Gaussian.Division.Prepared.Decision channel :=
-  RootContinuation.SquareRootProvenance.decide sidecar.square
+  match sidecar.owner with
+  | none => RootContinuation.SquareRootProvenance.decide sidecar.square
+  | some owner =>
+    if zero : sidecar.parameter = 0 then
+      .excluded (RootContinuation.SquareRootProvenance.zero_of_square (zero ▸ sidecar.square))
+    else
+      .prepared ((RootContinuation.CertifiedSquareRoot.prepareTrack zero owner.track).transport owner.equivalent.symm)
 
 end
 
@@ -190,13 +195,15 @@ open Purelib.Approximation in
 open Purelib.Data in
 /-- Compute and retain a square-root channel and provenance from a coefficient and finite sheet label.
 
-A nonzero coefficient acquires its selected track once; the repeated-zero case returns the exact zero channel for either
-label. -/
+Each nonzero sheet starts at its original winding box. Its comparison with the residual-indexed samples
+retains sheet identity. A repeated zero returns the exact zero channel for either label. -/
 def isolated (parameter : Gaussian.Basic.Canonical) (sheet : Fin 2) :
     (channel : Gaussian.Name.Coherent.CoherentNamed) × Sidecar channel :=
   if nonzero : parameter ≠ 0 then
     let track := Branches.SquareRootSheets.track nonzero sheet
-    ⟨RootContinuation.CertifiedSquareRoot.rawRoot track, tracked track⟩
+    let input := RootContinuation.CertifiedSquareRoot.windingInput nonzero
+    let channel := Purelib.RootIsolation.Track.Approximation.Process.refiningName track input
+    ⟨channel, Sidecar.ofOwner ⟨_, track, RootContinuation.CertifiedSquareRoot.windingName_equivalent track input⟩⟩
   else ⟨Gaussian.Name.Coherent.CoherentNamed.Coherence.exact 0, zeroSidecar⟩
 
 open Purelib.Data in
@@ -211,7 +218,6 @@ open Purelib.Data in
     exact (Decidable.of_not_not nonzero).symm
 
 open Purelib.Approximation in
-set_option genInjectivity false in
 /-- Retain a coherent numerical channel with optional algebraic provenance.
 
 The optional sidecar is indexed by that exact channel and can be discarded while preserving its process and output. -/

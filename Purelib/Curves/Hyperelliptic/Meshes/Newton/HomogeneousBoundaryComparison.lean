@@ -118,7 +118,6 @@ variable {stage : Nat} {cache : PuncturedGrid.RegularDomainMeshes.RegularMeshes.
   {request : HomogeneousPhysicalComparison.Request prepared newSheet excision magnitudes
     error floor}
 
-set_option genInjectivity false in
 /-- Evaluate each pair's physical-hole sum once; coefficient combinations
 consume these cached values rather than retraversing the hole polygons. -/
 structure HoleSamples (excision : AllHoles.Excision.AllHoleExcision grid current) where

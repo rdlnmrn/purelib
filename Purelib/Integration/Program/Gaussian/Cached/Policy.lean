@@ -37,7 +37,6 @@ namespace Purelib.Integration.Program.Gaussian.Cached
 
 open Purelib.Data.Nat in
 open Purelib.Integration.Program.Gaussian.Cached in
-set_option genInjectivity false in
 /-- A retained positive-stride sampling schedule and exact prefix-cache allocation request. -/
 structure Policy where
   /-- The retained positive-stride source-index schedule. -/ schedule : Data.Nat.Schedule.PositiveStride

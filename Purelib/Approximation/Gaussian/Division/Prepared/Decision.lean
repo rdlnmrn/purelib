@@ -24,7 +24,6 @@ decisions while leaving the original numerical channel unchanged.
 
 namespace Purelib.Approximation.Gaussian.Division.Prepared
 
-set_option genInjectivity false in
 /-- An exact division decision for the retained coherent channel.
 
 The alternatives supply either an equivalent apart denominator presentation or an operational identity to zero. -/

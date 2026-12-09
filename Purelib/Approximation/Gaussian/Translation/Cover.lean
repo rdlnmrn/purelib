@@ -27,7 +27,6 @@ digit cell need not use identical internal coordinates.
 
 namespace Purelib.Approximation.Gaussian.Translation
 
-set_option genInjectivity false in
 /-- A finite family of target observations used when a boundary prevents one target observation from covering every
 source reading. -/
 structure Cover

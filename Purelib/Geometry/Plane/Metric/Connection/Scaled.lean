@@ -41,7 +41,6 @@ open Purelib.RationalFunctions.Multivariate (RationalFunction)
 open Purelib.LinearAlgebra.Coordinates2 (Matrix)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
-set_option genInjectivity false in
 /-- The specification equalities retained by `Scaled`. -/
 structure ScaledLaws {metric : Field} {partials : Field.Expressions metric}
     {connection : Expressions metric partials} (curvature : Curvature.Expressions connection)
@@ -62,7 +61,6 @@ structure ScaledLaws {metric : Field} {partials : Field.Expressions metric}
   /-- Curvature scaling consumes those exact original expressions. -/
   curvatureCoefficientCache_eq : curvatureCoefficientCache.get = RationalFunction.mul curvature.gaussian density
 
-set_option genInjectivity false in
 /-- Rational scaled coefficients retaining their original determinant coefficient factorization.
 
 The ratio is constructed once from the original density and first metric

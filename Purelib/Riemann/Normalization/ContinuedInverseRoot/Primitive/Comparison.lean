@@ -47,7 +47,6 @@ variable {polynomial : Coefficients} {count : Nat} {patch : ContinuedNeighborhoo
 
 namespace PrimitiveValue
 
-set_option genInjectivity false in
 /-- A paid comparison of an actual source primitive polynomial with an original bank-channel reading.
 
 The original polynomial cache, source point and linear denotation reading

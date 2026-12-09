@@ -37,7 +37,6 @@ indexed by the original ordered isolation track list. -/
   | linear root degree => exact PUnit.unit
   | higher boxes degree => exact Family.ofTracks boxed.entry.degreePositive boxes.isolation.tracks
 
-set_option genInjectivity false in
 /-- One actual returned factor, its original preprocessing context, and its root cache.
 
 The parent factor remains an index, and its focused entry is identified with
@@ -150,7 +149,6 @@ def FactorReadback.higherRoot_real_agrees {n : Nat} {piece : RawPiece n}
   let retained := readback.contextHigherRoot boxes degree observed index
   factorRealApproximation_agrees piece hermitian t preprocessing readback.context _ retained.1 retained.2
 
-set_option genInjectivity false in
 /-- Cached readbacks following the actual ordered returned-factor spine. -/
 inductive FactorReadbacks {n : Nat} (piece : RawPiece n) (t : Rational)
     (preprocessing : Compute.PositivePreprocessing (atParameter piece.entries ⟨t, 0⟩)) :

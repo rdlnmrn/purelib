@@ -109,7 +109,6 @@ theorem sourceSlopeMaximum_nonnegative {parents : List (CenteredEdge curve diffe
 
 end ParentCovers
 
-set_option genInjectivity false in
 /-- Two local tolerances pay internal areas and the polygon of parent totals separately. The endpoint tolerance is
 capped by one to fix a norm bound before constructing any requested polynomial bank. -/
 structure SideAreaBudget (slope : Coordinate) (count : Nat) (target :
@@ -196,7 +195,6 @@ target. -/
 
 end SideAreaBudget
 
-set_option genInjectivity false in
 /-- Coupled source, reciprocal and area requests on the original retained parent covers.
 
 Each occurrence keeps its own reciprocal mesh and actual source request while sharing the caller's budgets and stage
@@ -396,7 +394,6 @@ theorem whole_area_error {parents : List (CenteredEdge curve differential)} {cov
 
 end CoupledAreaParents
 
-set_option genInjectivity false in
 /-- Positivity, comparison-readback, total-readback and area-closeness laws for a coupled area request. -/
 structure CoupledAreaRequestLaws {parents : List (CenteredEdge curve differential)}
     (covers : ParentCovers parents) (sourceTarget reciprocalTarget areaTarget : Coordinate)
@@ -423,7 +420,6 @@ structure CoupledAreaRequestLaws {parents : List (CenteredEdge curve differentia
   /-- The cached full side areas differ by less than the original requested area target. -/
   close : Basic.normSq (left.area - right.area) < areaTarget
 
-set_option genInjectivity false in
 /-- A full side area trace and an actual controlled prepared request built from precisely the same local banks. Cached
 summaries retain their literal paths and exact integral readbacks. -/
 structure CoupledAreaRequest {parents : List (CenteredEdge curve differential)} (covers :

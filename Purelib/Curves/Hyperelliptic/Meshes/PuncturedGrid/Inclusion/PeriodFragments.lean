@@ -155,7 +155,6 @@ public theorem stage_inside (period : PreparedGridPeriodPrograms.PeriodWalk orig
   rw [period.initial_eq, RootClosedWalk.initial_parents]
   exact PreparedPolynomialSheetPropagation.prepared_endpoints curve source 0 period.closed.traced.prepared
 
-set_option genInjectivity false in
 /-- The request is retained verbatim; only its finite geometric split uses the new grid. In particular the result
 estimates the original period name. -/
 structure IncludedFragments (period : PreparedGridPeriodPrograms.PeriodWalk original point owner source)

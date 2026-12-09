@@ -179,7 +179,6 @@ private def realizeCyclePlusOneLoop {m : Nat} {hm : 2 ≤ m} (hm3 : 3 ≤ m) {in
         omega0))
   exact MinimalOrbit.ofMarkovOrbit (realizeCycleOfDegree sc.graph adm hDeg excl)
 
-set_option genInjectivity false in
 /-- Witness of a strictly shorter minimal odd periodic orbit extracted from a covering graph. -/
 structure ShorterOddWitness (polynomial : CoefficientPolynomial) (m : Nat) : Type 2 where
   /-- The extracted shorter odd period. -/

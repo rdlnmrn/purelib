@@ -72,7 +72,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {lifted : LiftedPuncturedGrid base}
   {aRows bRows : List (Int × List (OrientedEdge lifted.vertices.count))}
 
-set_option genInjectivity false in
 /-- Cached Gaussian cast and squared norm for one exterior coefficient of `TwoExteriorBudget`. -/
 structure TwoExteriorRow where
   /-- The cached Gaussian cast of the original exterior coefficient. -/
@@ -80,7 +79,6 @@ structure TwoExteriorRow where
   /-- The cached squared norm of the retained coefficient value. -/
   norm : Coordinate
 
-set_option genInjectivity false in
 /-- Cast, squared-norm and payment laws for one exterior row of `TwoExteriorBudget`. -/
 structure TwoExteriorRowLaws {rows : List (Int × List (OrientedEdge lifted.vertices.count))}
     (split : PhysicalLoopSplit lifted rows) (target allowance : Coordinate)
@@ -92,7 +90,6 @@ structure TwoExteriorRowLaws {rows : List (Int × List (OrientedEdge lifted.vert
   /-- The retained allowance pays the original coefficient weight within one quarter of the requested target. -/
   paid : (row.norm + 1) * allowance ≤ target / 4
 
-set_option genInjectivity false in
 /-- Denominator, allowance, positivity and row-payment laws for `TwoExteriorBudget`. -/
 structure TwoExteriorBudgetLaws (a : PhysicalLoopSplit lifted aRows) (b : PhysicalLoopSplit lifted bRows)
     (target : Coordinate) (aRow bRow : TwoExteriorRow) (coefficient allowance : Coordinate) : Prop where
@@ -107,7 +104,6 @@ structure TwoExteriorBudgetLaws (a : PhysicalLoopSplit lifted aRows) (b : Physic
   /-- Cast, squared-norm and payment laws for the B exterior row. -/
   bLaws : TwoExteriorRowLaws b target allowance bRow
 
-set_option genInjectivity false in
 /-- A common positive exterior allowance paying the two original weighted boundary coefficients.
 
 The actual Gaussian coefficient casts and their squared norms are cached, and both weighted errors are bounded by one

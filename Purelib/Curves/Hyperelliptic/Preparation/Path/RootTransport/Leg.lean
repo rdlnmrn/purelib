@@ -29,7 +29,6 @@ open Purelib.RootIsolation
 variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical}
   {interval : Interval.Bounds} {data : Prepared family origin direction interval} {bounds : data.RootBounds}
 
-set_option genInjectivity false in
 /-- The target fibre inputs along one paid chain of original affine interval occurrences.
 
 Each step retains the exact endpoint incidence and common movement payment.
@@ -93,7 +92,6 @@ public def terminalFibre {start finish : Rational} {parts : List Partition.Inter
 
 end RootFibreRoute
 
-set_option genInjectivity false in
 /-- The exact ordered family trace through all original occurrences of a paid affine route.
 
 Each child consumes the preceding family's actual restarted owners.
@@ -158,7 +156,6 @@ public theorem terminal_cons {start middle finish : Rational} {parts : List Part
 
 end RootFamilyTrace
 
-set_option genInjectivity false in
 /-- Starting-fibre admission, cached fibre, degree-indexed isolation and initial root seed for `RootContinuation`. -/
 public structure RootContinuationInitial {bounds : data.RootBounds} (budget : RootStepBudget bounds) where
   /-- The original starting parameter belongs to its own closed interval. -/
@@ -174,7 +171,6 @@ public structure RootContinuationInitial {bounds : data.RootBounds} (budget : Ro
   /-- One retained initial restart for each original isolated root track. -/
   seed : RootSeed budget startInside initialIsolation
 
-set_option genInjectivity false in
 /-- Original root continuation on a regular affine leg of degree at least two.
 
 The root enclosure and exact dyadic route share one boundary budget. The

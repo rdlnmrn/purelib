@@ -144,7 +144,6 @@ theorem corner_partition (form : Gram Rational) (positive : form.Positive) (a b 
     Point.Vector.opposite_opposite, Point.Vector.opposite_opposite]
   exact partition
 
-set_option genInjectivity false in
 /-- A metric corner with cached vectors and turn, indexed by its original vertices.
 
 The defining equalities bind every cache to the supplied points and original
@@ -210,7 +209,6 @@ theorem unique {form : Gram Rational} {a b c : Point Rational} (first second : C
 
 end Corner
 
-set_option genInjectivity false in
 /-- The original triangle corners together with their derived geometric dissection.
 
 The certificate retains the three source-indexed corners. Membership uses

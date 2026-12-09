@@ -51,7 +51,6 @@ theorem endpointOrientation_finish (source target : Canonical) :
     (endpointOrientation source target).finish (endpointBox source target) = target :=
   ext (orientedEndpoints source.re target.re).2 (orientedEndpoints source.im target.im).2
 
-set_option genInjectivity false in
 /-- A cleared oriented rectangle between two original Legendre parameters.
 
 The cached box is their exact coordinate hull, including tied or equal
@@ -76,7 +75,6 @@ constructive_injectivity Between
 
 namespace Between
 
-set_option genInjectivity false in
 /-- The outcome of testing the original coordinate hull at both excluded parameters.
 
 When an excluded parameter is contained, the result keeps both literal

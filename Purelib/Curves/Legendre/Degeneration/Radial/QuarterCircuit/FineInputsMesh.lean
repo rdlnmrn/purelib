@@ -75,7 +75,6 @@ attribute [local irreducible]
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
 
-set_option genInjectivity false in
 /-- The retained fine circuit inputs, execution, lifted grid, frame, basis and source path. -/
 structure CircuitInputs where
   /-- The retained fine circuit inputs linked to the supplied fine-input cache. -/
@@ -91,7 +90,6 @@ structure CircuitInputs where
   /-- The retained lifted source path linked to the supplied source path. -/
   path : Cached sourcePath
 
-set_option genInjectivity false in
 /-- The retained target schedule, model count, floor, sheet, stage and mesh tolerance. -/
 structure ScheduleInputs where
   /-- The retained cell-endpoint targets linked to the supplied source targets. -/
@@ -107,7 +105,6 @@ structure ScheduleInputs where
   /-- The retained mesh target tolerance linked to the supplied target. -/
   targetValue : Cached meshTarget
 
-set_option genInjectivity false in
 /-- The original fine inputs, execution, grid, frame, differential and independent requests are retained as data. -/
 structure Inputs where
   /-- The retained fine circuit inputs, execution, lifted grid, frame, basis and source path. -/
@@ -177,7 +174,6 @@ attribute [local irreducible]
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
 
-set_option genInjectivity false in
 /-- Actual original source, mesh and crop products on the SAME four computed fine inputs and given lifted grid.
 
 The original meshWord owns the unique assembly/root-chain construction.

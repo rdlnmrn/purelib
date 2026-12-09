@@ -9,12 +9,13 @@ import Std.Sync.Semaphore
 open System Lake DSL
 
 package purelib where
-  version := v!"4.1.0"
+  version := v!"4.1.1"
   builtinLint? := true
   -- These weak options apply to project modules, including Core-only sources.
   -- See docs/linting.md for the selected policies and intentional exclusions.
   leanOptions :=
-  #[⟨`weak.linter.unusedVariables, true⟩, ⟨`weak.linter.unusedSectionVars, true⟩, ⟨`weak.linter.missingDocs, true⟩,
+  #[⟨`genInjectivity, false⟩,
+    ⟨`weak.linter.unusedVariables, true⟩, ⟨`weak.linter.unusedSectionVars, true⟩, ⟨`weak.linter.missingDocs, true⟩,
     ⟨`weak.linter.unusedTactic, true⟩, ⟨`weak.linter.dupNamespace, true⟩, ⟨`weak.linter.style.nativeDecide, true⟩,
     ⟨`weak.linter.style.openClassical, true⟩, ⟨`weak.linter.style.maxHeartbeats, true⟩,
     ⟨`weak.linter.style.longLine, true⟩, ⟨`weak.linter.style.longLine.maxLineLength, 120⟩,
@@ -1470,6 +1471,7 @@ private def startModularPipeline (pkg : Package) (directory : FilePath) (startSt
   let minFreeCores := max 16 (min 24 (threads / 3))
   let busyThreshold := (threads * 60) / 100
   let maxWaveJobs := max 16 ((threads * 85) / 100)
+  let hasJobserver := (← IO.getEnv "PURELIB_JOBSERVER_FIFO").isSome
   IO.asTask (prio := .dedicated) do
     let mut pending : Array (Module × Job ModuleOutputArtifacts) := elabJobs
     let mut completed : Array Lean.Name := Array.mkEmpty elabJobs.size
@@ -1518,7 +1520,7 @@ private def startModularPipeline (pkg : Package) (directory : FilePath) (startSt
           let content := arrayToLines completed (·.toString) ++ "\n"
           try
             writeCurrent waveManifest content
-            let waveJobs := min maxWaveJobs (max minFreeCores freeCores)
+            let waveJobs := if hasJobserver then maxWaveJobs else min maxWaveJobs (max minFreeCores freeCores)
             let env := baseEnv.push ("LEAN_NUM_THREADS", some (toString waveJobs))
             let args := #[
               "--supervisor", (sysroot / "bin/purelib-supervise").toString,

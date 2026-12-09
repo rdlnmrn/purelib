@@ -45,7 +45,6 @@ logarithm domain.
 
 namespace Purelib.Approximation.Gaussian.Name.Coherent.Refinement.LogarithmState
 
-set_option genInjectivity false in
 /-- Retained automatic-search state for one fixed target name. -/
 structure State (target : CoherentNamed) where
   /-- The exact retained state of the original target process. -/ source : target.name.process.State

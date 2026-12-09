@@ -4,52 +4,59 @@ public import Purelib.Riemann.Integration.ScalarTailLower
 public import Purelib.Approximation.Gaussian.Geometric.Quotient
 import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Geometric
-import Purelib.Approximation.Gaussian.Equivalence.Sampling
-import Purelib.Approximation.Gaussian.Name.Apart.Sampling
 public import Purelib.Approximation.Gaussian.Name.Coherent
+import Purelib.Approximation.Gaussian.Geometric.Reciprocal
+import Purelib.Approximation.Gaussian.Geometric.Apart
+import Purelib.Algebra.Field.ExplicitField
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
-import Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence
-import Purelib.Approximation.Gaussian.Name.Coherent.Division.Sample
-import Purelib.Approximation.Gaussian.Name.Sampling
-import Purelib.Approximation.Gaussian.Sequence.Equivalence
-import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
-import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Gaussian.Field
 
 /-! # Operational reciprocals of the original late fraction-free scalar -/
 
 namespace Purelib.Riemann.Periods.PeriodMatrix
 
+open Purelib.Algebra.Field (ExplicitField)
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
-open Purelib.Approximation.Gaussian.Name
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
-open Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence (coherentDiv_toSampled_ofCache)
-open Purelib.Approximation.Gaussian.Name.Coherent.Division.Sample (sampledQuotientApproximation)
-open Purelib.Approximation.Gaussian.Sequence.Equivalence (approximationEquivalentOfSamplesEq)
-open Purelib.Approximation.Gaussian.Sequence.Name.Equivalence (approximationEquivalent_toNamed)
-open Purelib.Approximation.Gaussian.Geometric.Quotient
-  (SampleLower preparedOne_equivalent_rawOne quotientApproximation quotientApproximation_respects)
+open Purelib.Approximation.Gaussian.Geometric.Quotient (SampleLower quotientApproximation quotientApproximation_sample)
 open Purelib.Riemann.Integration.ScalarTailLower (ScalarTailLowerCertificate)
 
-/-- Canonical sampler of one prepared scalar name. -/
-@[expose] public def preparedScalarSource {size : Nat} {matrix : NamedMatrix size}
-    (inverse : ScaledInverseCertificate matrix) : GeometricApproximation :=
-  GeometricApproximation.ofNamed inverse.scalar.name
+/-- Compare a named normalized entry with the equal-index quotient using its already prepared reciprocal.
 
-/-- Whole-ball apartness of the prepared scalar supplies the weaker sample lower bound needed by its equal-index
-quotient. -/
-@[expose] public def preparedScalarLower {size : Nat} {matrix : NamedMatrix size}
-    (inverse : ScaledInverseCertificate matrix) : SampleLower (preparedScalarSource inverse) where
-  lowerSq := inverse.scalarApart.certificate.lowerSq
-  positive := inverse.scalarApart.certificate.positive
-  sample_lower := fun index => Apart.Sampling.sampled_lower inverse.scalar inverse.scalarApart index
+The reciprocal can come from any retained approximation whose samples read back the scalar inverse.
+The numerator and denominator keep their supplied indices and the denominator keeps its own floor. -/
+public def compareScalarQuotient (entry reciprocal : CoherentNamed)
+    (numerator denominator reciprocalSource : GeometricApproximation) (floor : SampleLower denominator)
+    (entryEq : NamedEquivalent entry.name (geometricNamed numerator).name)
+    (reciprocalEq : NamedEquivalent reciprocal.name (geometricNamed reciprocalSource).name)
+    (samples : ∀ index, reciprocalSource.sample index = 1 / denominator.sample index) :
+    NamedEquivalent (CoherentNamed.mul entry reciprocal).name
+      (geometricNamed (quotientApproximation numerator denominator floor)).name := by
+  let product := GeometricApproximation.mul numerator reciprocalSource
+  apply NamedEquivalent.trans
+    (ScaledInverseCertificate.coherentMul_equivalent_geometricMul entry reciprocal numerator reciprocalSource
+      entryEq reciprocalEq)
+  apply ScaledInverseCertificate.geometricNamed_equivalent_of_samples product
+  intro index
+  dsimp only [product]
+  rw [GeometricApproximation.mul_sample, samples, quotientApproximation_sample,
+    ExplicitField.div_eq_mul_inv, ExplicitField.div_eq_mul_inv,
+    _root_.one_mul]
 
-/-- Equal-index reciprocal using the canonical sampler of the prepared stateful denominator. -/
-@[expose] public def preparedScalarReciprocal {size : Nat} {matrix : NamedMatrix size}
-    (inverse : ScaledInverseCertificate matrix) : GeometricApproximation :=
-  quotientApproximation (GeometricApproximation.ofNamed (Coherence.exact 1).name)
-    (preparedScalarSource inverse) (preparedScalarLower inverse)
+/-- A certified affine entry uses the original numerator name at the scalar tail's offset.
+
+The denominator and its reciprocal are already prepared on that tail and can be shared by every matrix entry. -/
+public def compareTailScalarQuotient (entry reciprocal : CoherentNamed)
+    (numerator : GeometricApproximation) (offset : Nat)
+    (denominator reciprocalSource : GeometricApproximation) (floor : SampleLower denominator)
+    (entryEq : NamedEquivalent entry.name (geometricNamed numerator).name)
+    (reciprocalEq : NamedEquivalent reciprocal.name (geometricNamed reciprocalSource).name)
+    (samples : ∀ index, reciprocalSource.sample index = 1 / denominator.sample index) :
+    NamedEquivalent (CoherentNamed.mul entry reciprocal).name
+      (geometricNamed (quotientApproximation (numerator.drop offset) denominator floor)).name :=
+  compareScalarQuotient entry reciprocal (numerator.drop offset) denominator reciprocalSource floor
+    (entryEq.trans (geometricNamed_drop_equivalent numerator offset)) reciprocalEq samples
 
 /-- The retained positive scalar floor at the shifted canonical sample indices.
 
@@ -64,34 +71,19 @@ public def tailScalarSampleLower {size : Nat} {a : NamedMatrix size}
     rw [readback, GeometricApproximation.drop_sample]
     exact lower.sample_lower _ (Nat.le_add_right lower.threshold index)⟩
 
-/-- The original prepared scalar sampler reads the same operational value as the canonical tail.
+/-- The named inverse agrees with the single geometric reciprocal of any equivalent, sample-separated scalar.
 
-The comparison composes the retained apartification equivalence with the
-finite-prefix comparison on the supplied canonical scalar.
--/
-private def preparedScalar_equivalent_tail {size : Nat} {a : NamedMatrix size}
-    (inverse : ScaledInverseCertificate a) (lower : ScalarTailLowerCertificate a)
-    (scalar raw prepared : GeometricApproximation)
-    (scalarRead : scalar = (canonicalScaledInverse a).scalar)
-    (rawRead : raw = (canonicalScaledInverse a).scalar.drop lower.threshold)
-    (preparedRead : prepared = preparedScalarSource inverse) :
-    Equivalent prepared.toApproximation raw.toApproximation := by
-  have scalarNameRead : (geometricNamed scalar).name = (canonicalInverseScalar a).name :=
-    congrArg (fun source => (geometricNamed source).name) scalarRead
-  have rawApproxRead : (scalar.drop lower.threshold).toApproximation = raw.toApproximation :=
-    congrArg GeometricApproximation.toApproximation
-      ((congrArg (fun source => source.drop lower.threshold) scalarRead).trans rawRead.symm)
-  let cachedDrop := Eq.mp (congrArg (Equivalent scalar.toApproximation) rawApproxRead)
-    (geometricDropEquivalent scalar lower.threshold)
-  let canonicalToRaw := NamedEquivalent.transport scalarNameRead rfl
-    (approximationEquivalent_toNamed cachedDrop)
-  let preparedToWrappedRaw := NamedEquivalent.trans inverse.canonicalScalarEquivalent.symm canonicalToRaw
-  have preparedToSampler : Equivalent prepared.toApproximation (Sampling.approximation inverse.scalar.name) :=
-    approximationEquivalentOfSamplesEq _ _ (fun index =>
-      congrArg (fun (source : GeometricApproximation) => source.sample index) preparedRead)
-  have wrappedRawToRaw : Equivalent (Sampling.approximation (geometricNamed raw).name) raw.toApproximation :=
-    Equivalent.toNamed_sampling raw.toApproximation
-  exact Equivalent.trans preparedToSampler (Equivalent.trans preparedToWrappedRaw wrappedRawToRaw)
+The original named denominator supplies cancellation. The geometric reciprocal uses the given scalar's
+own samples and floor. This applies unchanged to an unshifted source or to a certified tail. -/
+public def inverseScalar_equivalent_reciprocal {size : Nat} {a : NamedMatrix size}
+    (inverse : ScaledInverseCertificate a) (source : GeometricApproximation) (floor : SampleLower source)
+    (same : NamedEquivalent (geometricNamed source).name inverse.scalar.name) :
+    NamedEquivalent (inverseScalar inverse).name
+      (geometricNamed (quotientApproximation (GeometricApproximation.exact 1) source floor)).name :=
+  let reciprocal := quotientApproximation (GeometricApproximation.exact 1) source floor
+  let apart := source.possibleApart floor.lowerSq floor.positive floor.sample_lower
+  (source.reciprocal_equivalent_of_value apart inverse.scalar inverse.scalarApart same reciprocal
+    (fun _ => rfl)).symm
 
 /-- Prepare the original named and late geometric reciprocals with their finite comparison.
 
@@ -108,28 +100,17 @@ public def prepareTailScalarReciprocal {size : Nat} {a : NamedMatrix size}
     (late : {value : GeometricApproximation // value = quotientApproximation (GeometricApproximation.exact 1) raw
       (tailScalarSampleLower lower raw rawRead)}) ×
     NamedEquivalent named.val.name (geometricNamed late.val).name := by
-  let one := Coherence.exact 1
-  let preparedName := inverse.scalar
-  let apart := inverse.scalarApart
-  let named := CoherentNamed.div one preparedName apart
-  let sampled := sampledQuotientApproximation one preparedName apart
-  let denominator := GeometricApproximation.ofNamed preparedName.name
-  let prepared := quotientApproximation (GeometricApproximation.ofNamed one.name) denominator
-    (preparedScalarLower inverse)
-  have preparedRead : prepared = preparedScalarReciprocal inverse := rfl
   let paid := tailScalarSampleLower lower raw rawRead
   let reciprocal := quotientApproximation (GeometricApproximation.exact 1) raw paid
-  have actualToSampled : NamedEquivalent named.name sampled.toNamed :=
-    coherentDiv_toSampled_ofCache one preparedName apart sampled rfl
-  have sampledToPrepared : NamedEquivalent sampled.toNamed (geometricNamed prepared).name :=
-    approximationEquivalent_toNamed (approximationEquivalentOfSamplesEq _ _ (fun index =>
-      (congrArg (fun (source : GeometricApproximation) => source.sample index) preparedRead).symm))
-  have preparedToRaw : NamedEquivalent (geometricNamed prepared).name (geometricNamed reciprocal).name :=
-    approximationEquivalent_toNamed
-      (quotientApproximation_respects _ _ _ _ (preparedScalarLower inverse) paid preparedOne_equivalent_rawOne
-        (preparedScalar_equivalent_tail inverse lower scalar raw denominator scalarRead rawRead rfl))
-  exact ⟨⟨named, rfl⟩, ⟨reciprocal, rfl⟩,
-    NamedEquivalent.trans actualToSampled (NamedEquivalent.trans sampledToPrepared preparedToRaw)⟩
+  have rawEq : scalar.drop lower.threshold = raw :=
+    (congrArg (fun source : GeometricApproximation => source.drop lower.threshold) scalarRead).trans rawRead.symm
+  let canonicalToRaw := NamedEquivalent.transport
+    (congrArg (fun source => (geometricNamed source).name) scalarRead)
+    (congrArg (fun source => (geometricNamed source).name) rawEq)
+    (geometricNamed_drop_equivalent scalar lower.threshold)
+  let comparison := inverseScalar_equivalent_reciprocal inverse raw paid
+    (canonicalToRaw.symm.trans inverse.canonicalScalarEquivalent)
+  exact ⟨⟨inverseScalar inverse, rfl⟩, ⟨reciprocal, rfl⟩, comparison⟩
 
 /-- The original named inverse and the late geometric reciprocal are operationally equivalent.
 

@@ -38,7 +38,6 @@ theorem mem_of_intervals
     (⟨horizontal, vertical⟩ : Cell polynomial ambient) ∈ grid.cells :=
   Flatten.mem_flatMap.mpr ⟨horizontal, hMember, Map.mem_map.mpr ⟨vertical, vMember, rfl⟩⟩
 
-set_option genInjectivity false in
 /-- The actual adjacent retained grid cell of one original oriented side, or its exact ambient-boundary equality.
 
 An adjacent result keeps complete original interval and line data, grid

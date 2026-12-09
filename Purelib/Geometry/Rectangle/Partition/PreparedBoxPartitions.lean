@@ -423,7 +423,6 @@ public def sideOccurrences (width : Nat) : List (SideOccurrence width) :=
   (List.ofFn (fun code : Fin width =>
     [(code, (0 : Fin 4)), (code, (1 : Fin 4)), (code, (2 : Fin 4)), (code, (3 : Fin 4))])).flatten
 
-set_option genInjectivity false in
 /-- The exact width, four ordered outer words and paired side occurrences at one dyadic depth.
 
 The width belongs to the original four-child cardinality. Every entry keeps

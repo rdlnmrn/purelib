@@ -114,7 +114,6 @@ attribute [local irreducible] BoundaryGrid.Radius BoundaryGrid.Payment BoundaryG
   BoundaryGrid.Source BoundaryGrid.Framing BoundaryGrid.RadiusEq BoundaryGrid.Meshes BoundaryGrid.Realized
   BoundaryGrid.Sides BoundaryGrid.Assembly BoundaryGrid.Boundary BoundaryGrid.Sources BoundaryGrid.Occurrences
 
-set_option genInjectivity false in
 /-- The retained side classifications, incidence assembly, boundary preparation and signed frame sources.
 
 All five caches share the same framed bank and materialized ordinary meshes.
@@ -136,7 +135,6 @@ structure BoundaryGrid.BoundarySources
   /-- The actual complete source occurrences in native order. -/
   occurrences : BoundaryGrid.Occurrences sources
 
-set_option genInjectivity false in
 /-- The actual paid radius, chosen grid and all original outer-frame source caches.
 
 One retained cache owns the original arithmetic branch, its same numerical

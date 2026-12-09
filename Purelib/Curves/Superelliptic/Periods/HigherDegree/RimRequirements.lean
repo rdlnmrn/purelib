@@ -33,7 +33,6 @@ open RootProducts.ComponentCoordinates
 open ReciprocalPreparation
 open BoundaryGrid.ComponentPoint (boundaryTangentBound)
 
-set_option genInjectivity false in
 /-- Infinity-disk reading and model quarter-radius targets derived from `coefficientBound`. -/
 public structure RimReadingTargets where
   /-- Reading comparison target `coefficientBound / 16`. -/
@@ -45,7 +44,6 @@ public structure RimReadingTargets where
   /-- Positivity of `modelTarget`. -/
   modelTargetPos : 0 < modelTarget
 
-set_option genInjectivity false in
 /-- Positive coefficient, word and ordinary leaf-tolerance budgets for infinity-rim contacts. -/
 public structure RimBudgets where
   /-- Target coefficient discrepancy `coefficientBound` paying the linear word term. -/
@@ -61,7 +59,6 @@ public structure RimBudgets where
   /-- Positivity of `ordTol`. -/
   ordTolPos : 0 < ordTol
 
-set_option genInjectivity false in
 /-- Pre-stage infinity-rim contact requirements for one differential row family. -/
 public structure RimRequirements where
   /-- Uniform upper bound on `8 * (movementRate saved source)^2`. -/

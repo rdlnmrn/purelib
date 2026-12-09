@@ -85,7 +85,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   {initial : Model
     (HyperellipticReciprocal.polynomial curve) localBox}
 
-set_option genInjectivity false in
 /-- Cached reciprocal and cap-factor ceilings for the original differential comparison.
 
 The exact collar-box coordinate bound and combined error scale are retained with their original model and clearance

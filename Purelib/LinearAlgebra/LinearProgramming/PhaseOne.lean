@@ -26,7 +26,6 @@ variable {m n : Nat}
 
 namespace Program
 
-set_option genInjectivity false in
 private structure AuxiliaryZero (p : Program m n) where
   dictionary : Dictionary p.auxiliary m
   zero : dictionary.tableau.objective = 0
@@ -82,7 +81,6 @@ private theorem exchange_preserves {l : Fin m} {e : Fin n} (nz : Z.dictionary.ta
         Purelib.Algebra.Ring.Normalization.sub_zero]
       exact redundant j
 
-set_option genInjectivity false in
 private structure RowStep (Z : p.AuxiliaryZero) (l : Fin m) where
   next : p.AuxiliaryZero
   cleaned : next.Clean l
@@ -121,7 +119,6 @@ where
         · exact s.preserves _ (covered i (fun mem =>
             (Membership.mem_cons.mp mem).elim same omitted)))
 
-set_option genInjectivity false in
 private structure OriginalRows (Z : p.AuxiliaryZero) where
   indices : List (Fin m)
   distinct : indices.Nodup

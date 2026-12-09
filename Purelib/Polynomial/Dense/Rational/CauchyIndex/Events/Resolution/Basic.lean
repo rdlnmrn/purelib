@@ -22,7 +22,6 @@ open Purelib.Polynomial
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- The proof-bearing branch chosen by the finite Cauchy-event scanner.
 
 The neutral branch retains the denominator strict-sign certificate and

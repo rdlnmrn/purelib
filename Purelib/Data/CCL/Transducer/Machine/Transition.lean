@@ -29,7 +29,6 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry.Projective
 
-set_option genInjectivity false in
 /-- Relate later possible tails to earlier possible tails with the same images under the two retained frames. -/
 structure Transition {before after : Machine}
     (earlier : Cursor.Image.Machine.Frame before) (later : Cursor.Image.Machine.Frame after) : Prop where
@@ -89,7 +88,6 @@ theorem compose {before middle after : Machine}
       (Mat2.act_hasNonzeroCoordinate earlier.determinantNonzero
         (Line.Gaussian.Proj.affine_hasNonzeroCoordinate previous))
 
-set_option genInjectivity false in
 /-- A computed predecessor tail with its retained image, pulled coordinates and original possibility proof. -/
 structure Predecessor {before after : Machine}
     {earlier : Cursor.Image.Machine.Frame before} {later : Cursor.Image.Machine.Frame after}

@@ -33,7 +33,6 @@ open Purelib.Algebra
 open Purelib.Data.List
 open Purelib.Data.Int
 
-set_option genInjectivity false in
 /-- Integer coefficients together with their common positive denominator.
 
 The positive common denominator and ordered integer table belong to the same

@@ -226,7 +226,6 @@ public theorem Events.quietCut_spec {count : Nat} {boxes : Fin count → Box} {f
         | ordered _ _ => exact True.intro
         | crossing crossing => exact Or.inl crossing.window_inside.2
 
-set_option genInjectivity false in
 /-- A computed midpoint has the same strict sides of the original coordinates. -/
 private structure MidpointSide (points : List Rational) (point : Rational) where
   /-- The exact midpoint produced from the original consecutive coordinates. -/
@@ -282,7 +281,6 @@ private def midpointSide (point : Rational) :
         · exact (after.2 (atHead.symm ▸ above)).elim
         · exact result.after parameter later after
 
-set_option genInjectivity false in
 /-- A quiet rational request is represented by a midpoint of the same original window gap. -/
 public structure Events.CutRepresentative {count : Nat} {boxes : Fin count → Box} {first last : Rational}
     (events : Events boxes first last) (point : Rational) where
@@ -358,7 +356,6 @@ public theorem Events.CutRepresentative.future {count : Nat} {boxes : Fin count 
   result.after _ (events.parameters_eq.symm ▸
     List.Mem.tail _ (Membership.mem_append.mpr (Or.inl (events.windowCuts_mem found).1))) future
 
-set_option genInjectivity false in
 /-- An interpolation block bounded by two paid cuts of the same original event table. -/
 public structure Block {count : Nat} {boxes : Fin count → Box} {first last : Rational}
     (events : Events boxes first last) where

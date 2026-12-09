@@ -96,7 +96,6 @@ theorem start_injective {box : Rational.Box}
     | exact (ne_of_lt proper.2 y).elim
     | exact (ne_of_lt proper.2 y.symm).elim
 
-set_option genInjectivity false in
 /-- The retained oriented side starting at the displayed original rectangle corner. -/
 structure AtCorner (box : Rational.Box)
   (point : Data.Gaussian.Basic.Canonical) where
@@ -176,7 +175,6 @@ theorem corner_start (regular :
   rw [regular.indexed_cell]
   exact regular.corner.start_eq
 
-set_option genInjectivity false in
 /-- The cached original lifted face at a retained regular corner and requested sheet.
 
 Its lookup equality fixes the exact occurrence selected from the original lifted mesh. -/

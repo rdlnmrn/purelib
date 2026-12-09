@@ -35,7 +35,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CCL in
 open Purelib.Data in
 open Purelib.Calculus.Jet.Progressive.Quadratic.Displayed in
 open Purelib.Calculus.Jet.Quadratic.Basic in
-set_option genInjectivity false in
 /-- Five channel requests retaining one exact displayed quadratic certificate.
 
 Every request is indexed by the same calculation, positive rational target and bit count. The retained certificate is

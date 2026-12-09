@@ -62,7 +62,6 @@ open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
 open Purelib in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Cached primitive readings at the exact retained mesh vertex owners.
 
 Each value is evaluated through its original cell anchor and offset; the vector length and readback equations retain the

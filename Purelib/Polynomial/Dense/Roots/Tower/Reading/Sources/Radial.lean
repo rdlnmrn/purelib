@@ -33,7 +33,6 @@ variable
   {parent : Weight K} {gain radius target tolerance : Rational}
   {parameters : Parameters tower parent gain radius}
 
-set_option genInjectivity false in
 /-- Positivity, nonnegativity, and producer-equality laws for a radial source schedule request. -/
 structure RadialLaws (budget : Budget parameters target tolerance) {embed : Canonical → K} {coefficient : Canonical}
     (leading : Leading tower embed coefficient) (separation width : Rational)
@@ -61,7 +60,6 @@ structure RadialLaws (budget : Budget parameters target tolerance) {embed : Cano
   sources_eq : sources = Sources.ofInverseNorm budget leading separation radial.cap
     separationPositive radial.cap_positive coefficientInverse coefficientInverse_eq inverseNorm inverseNorm_eq
 
-set_option genInjectivity false in
 /-- The original radial request and source schedule sharing their same retained coefficient and root-bound caches.
 
 The original budget, leading invariant, pair-separation floor and collar

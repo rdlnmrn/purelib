@@ -7,10 +7,15 @@ public import Purelib.Curves.Superelliptic.Periods.HigherDegree.ContactSchedule
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.RimVal
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.SurfaceCuts
 import Purelib.Data.Rat.Geometric.QuarterRadius
+public import Purelib.Curves.Superelliptic.Periods.HigherDegree.AssemblyClocks
+public import Purelib.Curves.Superelliptic.Periods.HigherDegree.FreeCutSources
+import Purelib.Curves.Superelliptic.Periods.HigherDegree.SplitAssemble
 
 /-! # Opaque-clock wrapper for `freeCut_contactProofs` -/
 
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
+
+section
 
 open Purelib
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_pos)
@@ -236,6 +241,118 @@ public theorem freeCut_contactOpaque : freeCut_contactOpaqueStatement := by
       perimeter closed payments sameOrdinary sameMesh fineInternal fineContacts banks finitePolygon
       bank contacts originalContacts annularStage rimMoveStage uniformTol uniformTolPos)
     hOrdQuarter hCapSampleGe hCapDepthGe hDiskObsGe hDiskModelGe hDiskObsMono
+
+end
+
+end
+
+section
+
+open Purelib
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
+open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Riemann.Branches.ClearSheetContinuation (Subdivision)
+open Purelib.Topology.Surface.Boundary.BoundaryContactSources (BoundaryContactBank)
+open Purelib.Topology.Surface.Cut.BoundaryWord (ClosedCutWord)
+open Purelib.Topology.Surface.Sewing (SewingForest)
+open Purelib.Topology.Surface.Sewing.SewingConnected.SewingForest (SinglePolygon)
+open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (ContactBank)
+open Purelib.Topology.Surface.Word.ProjectedEdgePairs (ProjectedEdgePairing)
+open Purelib.Curves.Superelliptic.Branches (Neighborhoods)
+open Purelib.Curves.Superelliptic.Branches.Neighborhoods
+open BranchGrid (LiftedMeshes)
+open BranchGrid.Framed (FixedSlopeFrame)
+open BranchGrid.LiftedMeshes.VertexPreparation (Collars EnergyCollars)
+open BranchGrid.LiftedMeshes.VertexPreparation.Collars (Caps ModelScalars)
+open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps (FixedSlopeSupportRadii FrameAttachment)
+open BranchGrid.PuncturedFaces.CellMeshes (InverseSources)
+open BranchGrid.PuncturedFaces.CellMeshes.Refinement (Coordinates Exteriors)
+open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Coordinates (LeafModels LeafRefinements)
+open Purelib.Curves.Superelliptic.Charts.Infinity
+open RootProducts
+open RootProducts.ComponentCoordinates
+open ReciprocalPreparation
+open BoundaryGrid
+open BoundaryGrid.SourcePayments
+
+attribute [local irreducible]
+  SourceWedgeSmallAt
+  basisCapDepthClock
+  basisCapSampleClock
+  basisDiskModelClock
+  basisDiskObsClock
+  prepareOrdinaryChartSources
+  prepareFixedSlopeTablesOnBanks
+  prepareFixedSlopeChartSources
+  DiskRimPreparation.prepareClosureChartSources
+
+set_option cleanup.letToHave false in
+/-- Contact-mismatch bundle stated over the packaged source helpers. -/
+public theorem freeCut_contactOnSources {sheets : Nat} {curve : Curve sheets}
+    {neighborhoods : Neighborhoods curve} {higher : 1 < curve.polynomial.natDegree}
+    {products : RootProducts curve} (charts : ComponentCoordinates products)
+    {refRows : curve.RowPolynomials (referenceCoefficients curve)}
+    (saved : BoundaryGrid (prepareReciprocals charts refRows 3) neighborhoods higher 7)
+    (frame : FixedSlopeFrame saved.source)
+    {prepared : LiftedMeshes frame.domains.val.bank ⟨sheets, neighborhoods.sheetsPositive⟩}
+    {realized : prepared.VertexPreparation}
+    {scalars : ModelScalars prepared}
+    (uniformOrdinary : UniformOrdinaryFloor prepared scalars)
+    (energyCollars : EnergyCollars (domains := frame.domains) realized frame.paidAt 3 1
+      (uniformCapSlope frame) (branchEnergyReserve uniformOrdinary.ordinaryFloor curve.polynomial.natDegree))
+    (radiusBound : FixedSlopeSupportRadii frame energyCollars.val)
+    {fine : energyCollars.val.Refinement}
+    (fineOrdered : scalars.2.2.depth ≤ prepared.cells.depth + fine.1)
+    {fineRealized : prepared.VertexPreparation ⟨prepared.cells.depth + fine.1, fine.2.val⟩}
+    {caps : Caps energyCollars.val fine fineRealized}
+    {fineCoords : Coordinates fine.2.val}
+    (models : LeafModels (degree := ⟨sheets, neighborhoods.sheetsPositive⟩) fineCoords scalars.2.2 0 0)
+    (attached : FrameAttachment fineRealized caps)
+    (perimeter : attached.Perimeter) (closed : perimeter.Closure)
+    (heldPayments : SourcePayments.WithChords.{0} saved (Nat.max 7 fine.1) 11)
+    (sameOrdinary : SameOrdinary saved saved.source frame.domains ⟨prepared, realized⟩)
+    (sameMesh :
+      let Mesh := fun f : (base : BoundaryGrid.Source neighborhoods higher) × BoundaryGrid.Framing base =>
+        BoundaryGrid.Meshes f.2
+      (⟨⟨saved.source, saved.framed⟩, saved.meshes⟩ : Sigma Mesh) = ⟨⟨saved.source, frame.domains.val⟩, prepared⟩)
+    (fineInternal : fineCoords.InternalContacts)
+    {fineLocations : Exteriors.Sewing.Coordinates fineRealized.sewn.2 fineCoords}
+    (fineContacts : Exteriors.Sewing.Contacts fineRealized.sewn.2 fineCoords fineLocations)
+    (banks : caps.CornerBanks)
+    {finiteForest : SewingForest attached.1.val.family.attachment.indexed.triangulation.faces}
+    (finitePolygon : SinglePolygon finiteForest)
+    (bank : ContactBank (perimeter.prepareClosedCut closed fineCoords finitePolygon).2.patch.assembly)
+    {pairing : ProjectedEdgePairing
+      (perimeter.prepareClosedCut closed fineCoords finitePolygon).2.patch.cut.vertexLabels
+      (perimeter.prepareClosedCut closed fineCoords finitePolygon).2.patch.cut.boundary}
+    (contacts : BoundaryContactBank (perimeter.prepareClosedCut closed fineCoords finitePolygon).2.patch.cut pairing)
+    (hContacts : contacts = BoundaryContactBank.build
+      (perimeter.prepareClosedCut closed fineCoords finitePolygon).2.patch.cut pairing)
+    (annularStage rimMoveStage : Nat)
+    (ordTol : Nat → Rational) (ordTolPos : ∀ s, 0 < ordTol s)
+    (ordPaid : ∀ s, LeafRefinements (degree := ⟨sheets, neighborhoods.sheetsPositive⟩) models (ordTol s))
+    (capDepth capSample diskModel diskObs : Nat → Nat)
+    (hEq : ClockEqs charts saved frame energyCollars.val radiusBound
+      fineOrdered models attached perimeter heldPayments.1 sameOrdinary sameMesh
+      fineInternal fineContacts banks
+      (fun k => bank.perContactAllowance (quarterRadius 1 k))
+      (freeCut_alPos bank)
+      annularStage rimMoveStage
+      uniformOrdinary.tolerance uniformOrdinary.tolerance_pos
+      ordTol ordTolPos ordPaid capDepth capSample diskModel diskObs)
+    (cb : ClockBoundsPack uniformOrdinary.tolerance annularStage rimMoveStage
+      ordTol capSample capDepth diskObs diskModel) :
+    RegionContactProofs attached.1.val.family closed (perimeter.prepareClosedCut closed fineCoords finitePolygon).2
+      (freeCutOrdSources fineOrdered models attached ordTol ordPaid cb)
+      (freeCutCapSources frame radiusBound caps banks capSample capDepth cb)
+      (freeCutDiskSources charts saved perimeter closed heldPayments.1 sameOrdinary sameMesh diskObs diskModel cb)
+      bank contacts :=
+  freeCut_contactOpaque charts saved frame energyCollars.val radiusBound fineOrdered
+    models attached perimeter closed heldPayments.1 sameOrdinary sameMesh fineInternal fineContacts
+    banks finitePolygon bank contacts hContacts annularStage rimMoveStage
+    uniformOrdinary.tolerance uniformOrdinary.tolerance_pos
+    ordTol ordTolPos ordPaid capDepth capSample diskModel diskObs hEq
+    cb.hOrdQuarter cb.hCapSampleSelf cb.hCapDepthSelf cb.hDiskObsSelf cb.hDiskModelSelf cb.hDiskObsMono
 
 end
 

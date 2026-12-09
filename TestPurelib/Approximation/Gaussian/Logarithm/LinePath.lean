@@ -7855,10 +7855,7 @@ private def firstPositiveZero : NamedEquivalent WholeEndpoint.firstName.name
 /-- The actual original unit seed's local programme and exact-zero correction give its operational zero output. -/
 private def unitSeedZero : NamedEquivalent Chart.Anchor.Unit.exactOneAnchor.output.name
     (CoherentNamed.Coherence.exact 0).name :=
-  (Arithmetic.Add.coherentAdd_zero_right
-    (Chart.Coherent.localOutputCoherentNamed Chart.Anchor.Unit.exactOneInput.name
-      Chart.Anchor.Unit.exactOneAnchor.chart)).trans
-    (Chart.Primitive.localOutput_zero 1 Chart.Anchor.Unit.exactOneAnchor.chart (of_decide_eq_true rfl))
+  Chart.Primitive.unitOutput_zero
 
 /-- The original unit potential is zero with the same exact radius-half and imaginary factors. -/
 private def firstPotentialZero : NamedEquivalent WholeEndpoint.firstPotential.name

@@ -229,7 +229,6 @@ variable {vertexCount faceCount : Nat} {faces : Fin faceCount → OrientedTriang
 
 variable {sample : CachedSample patch localValues} {keep : Fin faceCount → Bool}
 
-set_option genInjectivity false in
 /-- The local area is computed from exactly the retained source occurrences, not from a projected vertex assignment or a
 separately prepared surface. -/
 structure LocalArea (selected : FaceSelection sample keep) where
@@ -296,7 +295,6 @@ variable {vertexCount faceCount : Nat} {faces : Fin faceCount → OrientedTriang
 variable {indices : List (Fin faceCount)} {boundary : List (OrientedEdge vertexCount)}
   {cut : CutPatch faces indices boundary} {assembly : CutPatch.Assembly faces cut}
 
-set_option genInjectivity false in
 /-- A cached sewing request paying the area error for original selected face occurrences.
 
 The local error is capped at one and weighted by magnitude and the complete assembly face count. -/

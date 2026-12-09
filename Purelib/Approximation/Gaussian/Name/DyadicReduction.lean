@@ -7,6 +7,8 @@ public import Purelib.Approximation.Gaussian.Name.UnitDisk
 import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Gaussian.Cast
+import Purelib.Algebra.NatCast
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Init.Prelude
@@ -85,6 +87,21 @@ theorem dyadicDenominator_pos (input : Gaussian.Name.Basic.Named) :
 The exact Gaussian factor retains reciprocal real coordinate and zero imaginary coordinate. -/
 @[expose] def inverseDyadic (input : Gaussian.Name.Basic.Named) : Data.Gaussian.Basic.Canonical :=
   ⟨1 / dyadicDenominator input, 0⟩
+
+/-- The original integer power of two cancels the exact Gaussian range-reduction coefficient. -/
+theorem denominator_mul_inverseDyadic (input : Gaussian.Name.Basic.Named) :
+    ((2 ^ rangeExponent input : Nat) : Data.Gaussian.Basic.Canonical) * inverseDyadic input = 1 := by
+  have scale : ((2 ^ rangeExponent input : Nat) : Data.Gaussian.Basic.Canonical) = ⟨dyadicDenominator input, 0⟩ :=
+    Data.Gaussian.Basic.ext ((Data.Gaussian.Cast.natCast_re _).trans (NatCast.pow 2 _))
+      (Data.Gaussian.Cast.natCast_im _)
+  rw [scale]
+  apply Data.Gaussian.Basic.ext
+  · change dyadicDenominator input * (1 / dyadicDenominator input) - 0 * 0 = 1
+    rw [Fraction.Field.div_eq_mul_inv_direct, one_mul, Fraction.Field.mul_inv_cancel _
+      (dyadicDenominator_pos input).ne', zero_mul]
+    decide
+  · change dyadicDenominator input * 0 + 0 * (1 / dyadicDenominator input) = 0
+    rw [mul_zero, zero_mul, add_zero]
 
 /-- The squared norm of the inverse dyadic factor is the scale-one quarter-radius at the computed exponent.
 

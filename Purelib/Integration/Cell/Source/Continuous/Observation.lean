@@ -52,7 +52,6 @@ abbrev Entry {source : Fraction.Rational → Fraction.Rational} {modulus : Ratio
     upper := bound.upper
     range_valid := bound.valid }
 
-set_option genInjectivity false in
 /-- A source reply whose original rational tag differs from the requested partition start. -/
 structure InvalidTag {source : Fraction.Rational → Fraction.Rational} {modulus : Rational.Uniform.Modulus source}
     (prepared : Preparation modulus) where

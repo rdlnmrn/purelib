@@ -1,4 +1,6 @@
 module
+public import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchor.Unit
+import Purelib.Approximation.Gaussian.Arithmetic.Add
 
 public import Purelib.Approximation.Gaussian.Logarithm.Local.Primitive
 public import Purelib.Approximation.Gaussian.Logarithm.Chart.Exact.Reconstruction
@@ -101,6 +103,14 @@ theorem output_eq_add {input : CoherentNamed} (branch : Anchored.AnchoredChart i
     branch.output = CoherentNamed.add (Coherent.localOutputCoherentNamed input.name branch.chart)
       (Coherent.correctionCoherentNamed input.name branch.chart
         branch.correctionCoherent) := rfl
+
+/-- The original unit anchor has zero logarithm, from its zero reduced coordinate and its exact zero correction. -/
+@[expose] def unitOutput_zero :
+    Equivalence.NamedEquivalent Anchor.Unit.exactOneAnchor.output.name (CoherentNamed.Coherence.exact 0).name :=
+  (Arithmetic.Add.coherentAdd_zero_right (Coherent.localOutputCoherentNamed (Named.exact 1)
+    Anchor.Unit.exactOneAnchor.chart)).trans (localOutput_zero 1 Anchor.Unit.exactOneAnchor.chart (by
+      change (1 * 1 - 1) / (1 * 1 + 1) = (0 : Canonical)
+      decide +kernel))
 
 /-- Construct an original primitive edge between supplied anchored outputs from their actual retained source stages.
 
@@ -210,7 +220,7 @@ primitive paths then identify their actual program sums. -/
 def compare_ofCell {input start : CoherentNamed}
     (left right : Anchored.AnchoredChart input)
     (leftPath : PrimitivePath start left.output) (rightPath : PrimitivePath start right.output)
-    (cell : Cell) (small : cell.radiusSq ≤ 1 / 16)
+    (cell : Cell) (small : cell.radiusSq ≤ 1 / 4)
     (leftMember : Cell.CellMember cell left.output) (rightMember : Cell.CellMember cell right.output) :
     Equivalence.NamedEquivalent leftPath.integralSum.name rightPath.integralSum.name := by
   have terminal := Name.Coherent.Difference.equivalent_of_difference_zero left.output right.output
@@ -241,7 +251,7 @@ def transition_ofTranslationCell {input : CoherentNamed}
     (unit : Equivalence.NamedEquivalent (Exponential.Progressive.Range.Name.named increment.name)
       (Named.exact 1))
     (reference : Anchored.AnchoredChart input) (reference_eq : reference = source.translateUnit increment unit)
-    (cell : Cell) (small : cell.radiusSq ≤ 1 / 16)
+    (cell : Cell) (small : cell.radiusSq ≤ 1 / 4)
     (referenceMember : Cell.CellMember cell reference.output) (targetMember : Cell.CellMember cell target.output) :
     Equivalence.NamedEquivalent (Transition.transition source target).name increment.name := by
   have target_eq := Name.Coherent.Difference.equivalent_of_difference_zero reference.output target.output
@@ -267,7 +277,7 @@ def transition_ofTranslationCellViews {input : CoherentNamed}
     (referenceView targetView : CoherentNamed)
     (referenceEquivalent : Equivalence.NamedEquivalent reference.output.name referenceView.name)
     (targetEquivalent : Equivalence.NamedEquivalent target.output.name targetView.name)
-    (cell : Cell) (small : cell.radiusSq ≤ 1 / 16)
+    (cell : Cell) (small : cell.radiusSq ≤ 1 / 4)
     (referenceMember : Cell.CellMember cell referenceView) (targetMember : Cell.CellMember cell targetView) :
     Equivalence.NamedEquivalent (Transition.transition source target).name increment.name := by
   have target_eq := Name.Coherent.Difference.equivalent_of_difference_zero reference.output target.output

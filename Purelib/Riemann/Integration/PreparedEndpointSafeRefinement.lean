@@ -37,7 +37,6 @@ open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (DirectParentBl
 variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {differential :
   Purelib.Curves.Hyperelliptic.Differentials.Basic.Differential genus}
 
-set_option genInjectivity false in
 /-- An original direct parent refinement block together with its retained root-query comparison budget.
 
 The block and budget share the exact original centered edge, preserving both the child construction and the parent root

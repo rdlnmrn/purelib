@@ -44,7 +44,6 @@ def ofAtoms {bounding current : Rational.Box} :
 
 end Stable
 
-set_option genInjectivity false in
 /-- Retain a proper strictly nested box on which one original finite Hermitian formula has constant truth.
 
 The original ordered atom-form family owns the exact retained sample,

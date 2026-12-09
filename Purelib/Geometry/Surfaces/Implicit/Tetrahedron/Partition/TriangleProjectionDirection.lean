@@ -46,7 +46,6 @@ public theorem pointOnLine_step_eq_zero_of_nonparallel {point first last : Fin 3
     exact False.elim (independent (Vector3.ext (each Vector3.t rfl rfl) (each Vector3.r rfl rfl)
       (each Vector3.s rfl rfl)))
 
-set_option genInjectivity false in
 /-- A shared source point with nonparallel original rays and a nonzero independent target residual. -/
 public structure DirectionObstruction (volume : SectionVolume equation partition)
     (point first last : Fin 3 → Rational) where

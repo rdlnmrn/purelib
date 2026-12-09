@@ -118,7 +118,6 @@ def RegularCapBasis (refinement : CapRefinement.Refinement geometry coarse
   parameters) :=
   Readings.AffineBasisEnergy.AffineBasis parameters.mesh.mesh.triangulation refinement.coordinates genus
 
-set_option genInjectivity false in
 /-- Retain the actual basis values, derivatives and coefficient-independent
 error budget on one original reciprocal cap triangle. -/
 structure RegularBasisSample (refinement : CapRefinement.Refinement geometry

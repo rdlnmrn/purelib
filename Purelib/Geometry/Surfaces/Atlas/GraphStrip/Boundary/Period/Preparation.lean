@@ -51,7 +51,6 @@ section
 attribute [local irreducible] Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.sub Purelib.Data.Rat.Fraction.add
 
-set_option genInjectivity false in
 /-- The native and framed scan banks retain the original curves, wraps, and calibrated angular source.
 
 The original native side and corner comparisons and the independent target

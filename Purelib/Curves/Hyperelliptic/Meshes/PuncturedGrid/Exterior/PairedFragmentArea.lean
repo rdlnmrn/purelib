@@ -129,7 +129,6 @@ theorem sourceDensity_nonnegative (entry : PairedFragmentQueries.SourceEntry
   PairedFragmentValues.queryDensity entry piece index *
     (occurrence.compared.entered.domain.geometry.box piece.column piece.row).diagonalSq
 
-set_option genInjectivity false in
 /-- Cached coefficients valid at every later face index, selected without
 reading a fine primitive sample or assuming a successful accuracy test. -/
 structure UniformFragmentBounds (entry : PairedFragmentQueries.SourceEntry

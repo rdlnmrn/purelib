@@ -47,7 +47,6 @@ has to prove that every later finite possibility was already an earlier one.
 This is the invariant needed to keep previously emitted CCL digits valid.
 -/
 
-set_option genInjectivity false in
 /-- Containment, persistence, accuracy and centre-bound laws for a finite enclosure process. -/
 structure ProcessLaws (State : Type) (ball : State → Enclosure.Ball)
     (Possible : State → Data.Gaussian.Basic.Canonical → Prop)
@@ -69,7 +68,6 @@ structure ProcessLaws (State : Type) (ball : State → Enclosure.Ball)
   center_bounded : ∀ (state : State),
     Data.Gaussian.Norm.Basic.normSq (ball state).center ≤ centerBound
 
-set_option genInjectivity false in
 /-- A finite enclosure process with persistent possibilities and terminating refinement.
 
 Each state retains a ball and an actual possible rational witness; refinement preserves earlier possibilities and meets

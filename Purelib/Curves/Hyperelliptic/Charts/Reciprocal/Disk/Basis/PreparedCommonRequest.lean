@@ -189,7 +189,6 @@ open Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests (ControlledLoc
     DyadicPrimitivePaths.dyadicIncrements (fun parameter => value (parent.edge.point parameter))
       (rows.get row).localRequest.request.block.depth 0 1
 
-set_option genInjectivity false in
 /-- A common area request and basis source plans sharing one original primitive bank.
 
 A positive per-row source allowance and one cached maximum stage pay the area comparison and all prepared rows. -/
@@ -281,7 +280,6 @@ theorem preparedRows_index (request :
   rw [DependentVector.ofFn_get]
   rfl
 
-set_option genInjectivity false in
 /-- Both consumers retain the same original polynomials. The prepared side also retains its actual child blocks,
 coefficient bounds and index readbacks. -/
 structure Acquisition (request :

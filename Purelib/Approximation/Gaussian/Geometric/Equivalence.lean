@@ -217,6 +217,34 @@ def comparison_of_sample_eq_of_errorScale_le (first second : GeometricApproximat
         (Order.Arithmetic.add_le_add_direct bounded (Fraction.Order.Basic.le_refl second.errorScale))
         (show (0 : Fraction.Rational) ≤ 2 by decide)) floor).trans_lt accurate)
 
+/-- An eventual equal-index distance bound compares the independent tails of the original samplers.
+
+Only the second stream pays for moving between indices. The first sampler needs no geometric rate.
+-/
+def equivalent_of_eventual_close (first : Sequence.ApproximationData) (second : GeometricApproximation)
+    (close : ∀ target : Fraction.Rational, 0 < target →
+      {floor : Nat // ∀ n, floor ≤ n → Gaussian.Norm.Basic.normSq (first.sample n - second.sample n) < target}) :
+    Equivalent first second.toApproximation where
+  compare := by
+    intro leftStart rightStart target positive
+    let tolerance := target / 10
+    have ht : 0 < tolerance := Order.Field.div_pos_direct positive (by decide)
+    let residual := close tolerance ht
+    let floor := Search.firstQuarterBelow second.errorScale rightStart tolerance
+    have paid := Search.firstQuarterBelow_accurate second.errorScale second.errorScale_nonneg rightStart tolerance ht
+    refine ⟨max leftStart (max residual.val floor), floor, Order.le_max_left _ _,
+      Search.firstQuarterBelow_ge .., ?_⟩
+    intro i j hi hj
+    have later := (Order.le_max_right leftStart (max residual.val floor)).trans hi
+    have hiFloor := (Order.le_max_right residual.val floor).trans later
+    have drift := (second.samples_sub_le hiFloor hj).trans_lt
+      (Order.Arithmetic.mul_lt_mul_of_pos_left_direct (by decide) paid)
+    have difference := Gaussian.Norm.Bounds.normSq_sub_le_via (first.sample i) (second.sample i) (second.sample j)
+    exact (difference.trans_lt (Order.Arithmetic.mul_lt_mul_of_pos_left_direct (by decide)
+      (Order.Arithmetic.add_lt_add_direct (residual.property i ((Order.le_max_left _ _).trans later)) drift))).trans_eq
+      ((by ring1 : 2 * (tolerance + 4 * tolerance) = tolerance * 10).trans
+        (Fraction.Field.div_mul_cancel_of_ne target 10 (by decide)))
+
 /-- A geometrically shrinking scalar sample residual compares both original finite-request approximations.
 
 The supplied residual refers to the same index in both retained streams.

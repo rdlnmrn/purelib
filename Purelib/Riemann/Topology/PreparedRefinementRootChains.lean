@@ -54,7 +54,6 @@ variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.Hyperelliptic
   Purelib.Curves.Hyperelliptic.Differentials.Basic.Differential genus}
 
 open Purelib.Approximation.Gaussian in
-set_option genInjectivity false in
 /-- An ordered prepared-edge chain whose original root names are joined by retained operational equivalences.
 
 The empty chain retains its endpoint comparison. Each nonempty step compares the incoming name with the original child

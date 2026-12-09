@@ -109,7 +109,6 @@ variable {data : FirstData occurrence
 open Purelib.Riemann.Readings.RectangularPointReadings (PointReadings)
 open Purelib.Integration.Path.ConjugateIncrementComparison (conjugateFirst)
 
-set_option genInjectivity false in
 /-- A conjugate centered physical sample retaining both original point-reading banks and exact pointwise value
 readbacks.
 

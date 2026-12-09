@@ -333,7 +333,6 @@ theorem get_ofFunction (bindings : List (Basic.Binding environment))
 
 end Admissions
 
-set_option genInjectivity false in
 /-- The exact first absent required original slot, retaining the unchanged source index and relevant prefix. -/
 structure Missing (bindings : List (Basic.Binding environment)) (slots : Slots bindings)
     (required : Fin bindings.length → Bool) where
@@ -458,7 +457,6 @@ these same admitted leaf caches and the original retained child annotations.
       let retained := construction bindings admissions child built supported
       (congrArg Annotated.channel source).symm ▸ retained.mul retained
 
-set_option genInjectivity false in
 /-- The once inspected pure-power form of an actual original admitted sidecar. -/
 structure PowerInspection {channel : CoherentNamed} (sidecar : Algebraic.Sidecar channel) where
   /-- The actual recognized original-channel equation or typed coefficient mismatch. -/
@@ -535,7 +533,6 @@ theorem supply_slots : (bindings : List (Basic.Binding environment)) → (powers
 
 end Powers
 
-set_option genInjectivity false in
 /-- One retained normalization and its once computed inferred annotation on the exact same original compilation. -/
 structure Normalization {expression : Basic.Expr arity} (compiled : Basic.Compiled environment expression) where
   /-- The actual original polynomial normalization and cached leaf inspections. -/
@@ -656,7 +653,6 @@ theorem PowerInspection.replacementComplete {channel : CoherentNamed} (sidecar :
           intro term present
           exact mem_map.mpr ⟨term, mem_append.mpr (Or.inl present), rfl⟩
 
-set_option genInjectivity false in
 /-- One retained coefficient reduction through an actual original bounded generator and its original equation.
 
 Its exact predecessor, coefficient attempt and selected-coordinate power cache
@@ -753,7 +749,6 @@ theorem prepare_form {size : Nat} {bindings : Fin size → CoherentNamed} {origi
 
 end Reduction
 
-set_option genInjectivity false in
 /-- The current partial equation bank, chronological coefficient attempts and exact retained final reading. -/
 structure Reduced {expression : Basic.Expr arity} {compiled : Basic.Compiled environment expression}
     (retained : Normalization compiled) (slots : Slots compiled.bindings) where
@@ -855,7 +850,6 @@ end Reduced
   | none => PUnit
   | some retained => Reduced retained slots
 
-set_option genInjectivity false in
 /-- An original total-expression compilation and its actual materialized partial admission views. -/
 structure Cached (environment : Fin arity → Annotated) (expression : Basic.Expr arity) where
   /-- The actual original total compilation, retaining its child annotations and source root caches. -/
@@ -931,7 +925,6 @@ theorem required_some {expression : Basic.Expr arity} (cached : Cached environme
 
 end Cached
 
-set_option genInjectivity false in
 /-- Original, normalized or exact reduced output evidence at the unchanged original compiled channel. -/
 inductive Certificate {expression : Basic.Expr arity} (cached : Cached environment expression) : Type 1 where
   /-- Reuse an actual original output sidecar. -/

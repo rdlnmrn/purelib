@@ -26,7 +26,6 @@ open Purelib.Polynomial
 
 namespace Purelib.Polynomial.Dense.Rational.Nonzero.Search.List
 
-set_option genInjectivity false in
 /-- A finite scan certifies its exact ordered evaluations and first nonzero result or finite-list exhaustion.
 
 A found head retains its exact nonzero polynomial value. A missed head
@@ -47,7 +46,6 @@ public inductive Receipt (p : Basic.CoordinatePolynomial) : List Fraction.Ration
       (tail : Receipt p remaining evaluations result) :
       Receipt p (point :: remaining) ((point, value) :: evaluations) result
 
-set_option genInjectivity false in
 /-- One certified finite scan retains its result and every actual evaluation at its original polynomial and list. -/
 public structure Scan (p : Basic.CoordinatePolynomial) (points : List Fraction.Rational) where
   /-- The first original candidate with a nonzero value, or exhaustion of the finite list. -/ result :

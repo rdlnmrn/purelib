@@ -23,7 +23,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.List
 
-set_option genInjectivity false in
 /-- An original indexed atom or explicitly labelled root leaf of the acquisition syntax. -/
 inductive Leaf (arity : Nat) where
   /-- Retain the original atom index in its original environment. -/
@@ -39,7 +38,6 @@ constructive_injectivity Leaf
   | .atom index => environment index
   | .root parameter sheet => Annotated.root parameter sheet
 
-set_option genInjectivity false in
 /-- An actual retained leaf annotation, authenticated against its entire original constructor.
 
 The equality binds root ownership as well as its channel and parameter. A
@@ -164,7 +162,6 @@ theorem channels_append_right {arity : Nat} {environment : Fin arity → Annotat
     channels (first ++ second) (DependentProduct.rightIndex first second index) = channels second index :=
   congrArg (fun binding : Binding environment => binding.channel) (read_append_right first second index)
 
-set_option genInjectivity false in
 /-- A checked original occurrence or a proved absence in the displayed finite binding table. -/
 inductive Lookup {arity : Nat} {environment : Fin arity → Annotated}
     (bindings : List (Binding environment)) (leaf : Leaf arity) where

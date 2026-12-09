@@ -42,7 +42,6 @@ two native corners.
   projectiveSegment ⟨first.x, first.y⟩ ⟨last.x, last.y⟩
     (BarycentricSquare.normalizer side.nativeStart) (BarycentricSquare.normalizer side.nativeFinish)
 
-set_option genInjectivity false in
 /-- The original side curve and its two formal derivatives are retained together. -/
 structure Jets (surface : triangles.Surface) (side : SquareSide triangles) where
   /-- The cached original weighted rational curve. -/

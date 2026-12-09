@@ -47,7 +47,6 @@ refinement, not a falsely labelled canonical `Progress` transition.
 
 namespace Purelib.Approximation.Gaussian.Name.Coherent.Refinement
 
-set_option genInjectivity false in
 /-- Cached data from exactly one prescribed source refinement. Keeping the source equality separate from the ball
 equality avoids recomputing either executable object in downstream tests. -/
 structure Inspection (denominator :

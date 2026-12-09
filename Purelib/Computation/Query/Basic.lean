@@ -16,7 +16,6 @@ namespace Purelib.Computation.Query.Basic
 
 universe u v w x y
 
-set_option genInjectivity false in
 /-- One query and its recorded reply.
 
 The two fields retain their supplied carrier types and values. Their constructor
@@ -48,7 +47,6 @@ actual projection error instead of a partial successful trace. -/
 
 end Trace
 
-set_option genInjectivity false in
 /-- A returned value together with the finite trace that produced it.
 
 The value and ordered trace are retained directly. Constructor certificates

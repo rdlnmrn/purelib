@@ -29,7 +29,6 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Integration.Exponential.Real.Observation
 
-set_option genInjectivity false in
 /-- A retained paired point with its original numerical owner and unit witness. -/
 structure Saved where
   /-- The actual retained original numerical point. -/
@@ -178,7 +177,6 @@ theorem occurrences_cells (frontier : NumericalFrontier Horner.Real.source) :
     (occurrences frontier).map Subtype.val = frontier.cells :=
   Purelib.Data.List.attach_map_subtype_val frontier.cells
 
-set_option genInjectivity false in
 /-- A paired result for one actual occurrence of the original frontier. -/
 structure Completed (frontier : NumericalFrontier Horner.Real.source) where
   /-- The actual original frontier occurrence. -/
@@ -188,7 +186,6 @@ structure Completed (frontier : NumericalFrontier Horner.Real.source) where
 
 constructive_injectivity Completed
 
-set_option genInjectivity false in
 /-- Retained progress of a finite paired observation batch. -/
 structure BatchProgress (Completed Occurrence Saved Failure : Type) where
   /-- Completed original occurrences in their original order. -/

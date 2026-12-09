@@ -1573,7 +1573,6 @@ theorem retainedParametricResetStepOfPreparedOwner
   · rw [advanceCache.ambientBox, cachedAmbientBox]
     exact Rational.Box.refines_refl _
 
-set_option genInjectivity false in
 /-- Terminal clearance bounds and subdivision readback laws for an eight-step same-box result. -/
 structure EightStepSameBoxResultLaws
     {polynomial : CoefficientPolynomial}
@@ -1609,7 +1608,6 @@ structure EightStepSameBoxResultLaws
       PreparedClearPathModels.zeroEndpoint PreparedClearPathModels.oneEndpoint
       workingRootDiameter workingRootDiameter_positive
 
-set_option genInjectivity false in
 /-- The original eight-step subdivision with its exact terminal owner and cached readbacks.
 
 Retains all prepared source boxes, endpoint, ordered dyadic edges and requests, plus terminal state and separate

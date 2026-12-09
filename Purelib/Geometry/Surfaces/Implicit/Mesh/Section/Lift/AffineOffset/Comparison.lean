@@ -27,7 +27,6 @@ variable {box : Box} {firstInput lastInput : SectionInput box} {equation : Spars
   {firstRanges : DerivativeRanges equation (firstInput.partition.leaves.get (divNat first.cell))}
   {lastRanges : DerivativeRanges equation (lastInput.partition.leaves.get (divNat last.cell))}
 
-set_option genInjectivity false in
 /-- The native samples and their signed displacement lie in retained original intervals.
 
 The first enclosure contains both original endpoint evaluations. The

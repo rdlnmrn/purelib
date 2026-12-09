@@ -49,7 +49,6 @@ theorem readingRange_width {source : Fraction.Rational → Fraction.Rational}
   change (tag.reading + variation) - (tag.reading - variation) = variation + variation
   ring1
 
-set_option genInjectivity false in
 /-- A positive integration request with its computed variation, mesh and original normalized partition.
 
 The source and its original modulus remain the indexed owners. The requested
@@ -168,7 +167,6 @@ theorem frontier_width_lt {source : Fraction.Rational → Fraction.Rational}
 
 end Preparation
 
-set_option genInjectivity false in
 /-- A completed finite request retaining its preparation, actual source frontier and paid width.
 
 The cached frontier is exactly the one built from the retained preparation,

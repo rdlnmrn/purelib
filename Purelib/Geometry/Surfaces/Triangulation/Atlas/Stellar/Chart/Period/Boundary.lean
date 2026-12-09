@@ -107,7 +107,6 @@ public theorem cornerAtVertex_readback (triangle : Triangle) (region : Region tr
   unfold cornerAtVertex
   rfl
 
-set_option genInjectivity false in
 /-- One actual generated boundary slot's normalized values with original source labels. -/
 private structure SlotReading where
   /-- The original outgoing triangle edge that contains the incoming slot. -/
@@ -161,7 +160,6 @@ private theorem grouped_sum {Row : Type} (label : Row â†’ Fin 3) (value : Row â†
            (grouped label value tail 0 + grouped label value tail 1 + grouped label value tail 2) := by ring1
       _ = _ := by rw [selected, previous]
 
-set_option genInjectivity false in
 /-- Observed smooth sides and original vertex turns on the three directed chart edges.
 
 The original observation fixes the area, metric, grids and period. These

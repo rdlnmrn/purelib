@@ -73,7 +73,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
       bank)}
   {domains : Face.DomainBanks.FaceDomainBank frames faces}
 
-set_option genInjectivity false in
 /-- Two sheetwise bilinear requests with one common subdivision depth and reading stage.
 
 Each sheet receives half the positive target; the retained requests use the same original coarse faces. -/

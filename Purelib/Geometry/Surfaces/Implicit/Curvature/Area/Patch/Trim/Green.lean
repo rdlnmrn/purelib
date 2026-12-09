@@ -78,7 +78,6 @@ public theorem green_le (leaf : AreaLeaf patch trim jet grid depth) (kept : leaf
     exact patch.orientation.ne_zero ((patch.tests.secants normal).derivative_contains ambient)
   exact leaf.greenCorners.boundaryPeriod_add_fullTurn_le jet grid leaf.height.point regular
 
-set_option genInjectivity false in
 /-- The exact observed corner lifts, boundary period, and allowance on a kept area leaf. -/
 public structure GreenComparison (leaf : AreaLeaf patch trim jet grid depth) where
   /-- The four actual lifted corner tags. -/
@@ -96,7 +95,6 @@ public structure GreenComparison (leaf : AreaLeaf patch trim jet grid depth) whe
   /-- The valid comparison keeps the original cached area. -/
   bound : Fraction.abs (boundary + leaf.greenArea) ≤ fee
 
-set_option genInjectivity false in
 /-- The local scheduler retains the computed comparison even when its payment exceeds the request.
 
 A leaf without checked kept-mask evidence reports its original positive

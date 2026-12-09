@@ -244,7 +244,6 @@ variable {edges : Nat} {parameters otherParameters : Fin (edges + 1) →
   ChartPathRequestAt (sample := sample) (otherSample :=
   otherSample) joins (target := target) (floor := floor) i) : Nat := request.stage
 
-set_option genInjectivity false in
 /-- Paired chart requests retained at every original path vertex with one common reading stage.
 
 The dependent vector keeps each original coordinate join and both differential samples. -/
@@ -474,7 +473,6 @@ theorem compare (readings : request.Readings) (original :
     exact bounded
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedChartReadings.ChartPathRequest in
-set_option genInjectivity false in
 /-- Cached original and chart path samples with both full-area and endpoint-corrected finite comparison certificates. -/
 structure AreaEvaluation (request : ChartPathRequest
   (sample := sample) (otherSample := otherSample) joins (target := target) (floor := floor)) where
@@ -518,7 +516,6 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedChartReadings.Cha
   (edges : Coordinate)^2 * (32 * (4 * magnitude + 1) * 16)
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedChartReadings.ChartPathRequest in
-set_option genInjectivity false in
 /-- A positive vertex tolerance paying the requested original paired path area discrepancy.
 
 The tolerance also satisfies the finite comparison's smallness condition and permits a zero-edge path. -/
@@ -614,7 +611,6 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedChartReadings.Cha
   refined = request.withTarget budget.tolerance budget.positive
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedChartReadings.ChartPathRequest in
-set_option genInjectivity false in
 /-- The original paired path request with its paid tolerance, exact retargeting and cached area evaluation.
 
 Both complete and endpoint-corrected area discrepancies are bounded by the same original requested target. -/

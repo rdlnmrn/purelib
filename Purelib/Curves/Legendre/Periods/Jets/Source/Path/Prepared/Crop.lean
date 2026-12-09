@@ -87,7 +87,6 @@ attribute [local irreducible]
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
   Fraction.mul Fraction.add Fraction.sub
 
-set_option genInjectivity false in
 /-- The original supplied crop, its genuine vertex evidence and all actual source/model/moving caches. -/
 structure Crop where
   /-- The entire original supplied crop closure, including its retained endpoint-comparison functions. -/
@@ -278,7 +277,6 @@ attribute [local irreducible]
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
   Fraction.mul Fraction.add Fraction.sub
 
-set_option genInjectivity false in
 /-- Two actual physical Points, their independent direct-Query comparisons, both new joins and their actual payments. -/
 structure Points (requested : AccuracyRequest) where
   /-- Both actual independent physical Point caches with their original sampleAt equations. -/
@@ -420,7 +418,6 @@ attribute [local irreducible]
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
   Fraction.mul Fraction.add Fraction.sub
 
-set_option genInjectivity false in
 /-- The actual crop, real restricted models, moving observations and separately paid physical endpoint attachments. -/
 structure Acquisition (comparisonRequest requested : AccuracyRequest) where
   /-- The retained source crop, rooted endpoint queries, restricted models and moving path. -/

@@ -25,6 +25,7 @@ import Purelib.Data.Rat.Bounds.AccuracyRadius
 import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Data.Rat.Fraction.Compatibility
+public import Purelib.Approximation.Gaussian.Sequence.Equivalence.Boxes
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Tactic.QuotientFreeOmega
@@ -312,6 +313,29 @@ private theorem states_not_separated_of_initial_strict
   rw [exactlyFour] at atLeastEight
   omega0
 
+/-- The original boxes around a retained tail, using the actual retained sampler for every finite request. -/
+@[expose] def tailBoxes {p : Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
+    (track : WindingOneTrack p ambient) (base : Nat)
+    (retained : {value : CoherentRoot.Approximation // value = (CoherentRoot.approximation track).tail base}) :
+    Sequence.SampleBoxes retained.val where
+  box i := (CoherentRoot.state track (max base i)).box
+  inside i := by
+    have sample := (congrArg (fun actual : CoherentRoot.Approximation => actual.sample i) retained.property).trans
+      (Sequence.ApproximationData.tail_sample (CoherentRoot.approximation track) base i)
+    rw [sample, CoherentRoot.approximation_sample]
+    exact (CoherentRoot.state track (max base i)).box.contains_anchor
+  request start target positive := by
+    let i := retained.val.refineIndex start target positive
+    refine ⟨i, retained.val.refineIndex_ge .., ?_⟩
+    intro j hj
+    have order : max base i ≤ max base j := by
+      rw [Nat.Order.max_eq_natMax, Nat.Order.max_eq_natMax]
+      exact Nat.Order.max_le_max (Nat.le_refl _) hj
+    have paid := retained.val.refineIndex_accurate start target positive
+    have radius := congrArg (fun actual : CoherentRoot.Approximation => actual.radiusSq i) retained.property
+    exact (CoherentRoot.state_diagonal_le track _).trans_lt
+      ((quarterRadius_antitone (CoherentRoot.scale_positive track).le order).trans_lt (radius.symm.trans_lt paid))
+
 /-- Compare retained original winding-track tails whose later boxes cannot be separated.
 
 The complete approximation equalities keep both original tracks and tail
@@ -333,189 +357,13 @@ changing either requested starting index.
       value = (CoherentRoot.approximation outer).tail outerBase})
     (innerRetained : {value : CoherentRoot.Approximation //
       value = (CoherentRoot.approximation inner).tail innerBase}) :
-    Equivalence.Equivalent outerRetained.val innerRetained.val where
-  compare := by
-    intro outerStart innerStart target targetPositive
-    let smallTarget := target / 4
-    have smallPositive : 0 < smallTarget :=
-      Fraction.Order.Field.div_pos_direct targetPositive (by decide)
-    let outerApprox := outerRetained.val
-    let innerApprox := innerRetained.val
-    let outerIndex := outerApprox.refineIndex (max outerStart 1)
-      smallTarget smallPositive
-    let innerIndex := innerApprox.refineIndex innerStart
-      smallTarget smallPositive
-    have close {outerLater innerLater : Nat} (outerOrder : outerIndex ≤ outerLater)
-        (innerOrder : innerIndex ≤ innerLater) :
-        Norm.Basic.normSq (outerApprox.sample outerLater - innerApprox.sample innerLater) < target := by
-      let outerRawIndex := max
-        outerBase outerLater
-      let innerRawIndex := max
-        innerBase innerLater
-      have outerIndexPositive : 0 < outerRawIndex := by
-        have oneLeOuterIndex : 1 ≤ outerIndex :=
-          (show 1 ≤ max outerStart 1 from by
-            rewrite [Nat.Order.max_eq_natMax]
-            exact Nat.Order.le_max_right outerStart 1).trans
-            (outerApprox.refineIndex_ge (max outerStart 1)
-              smallTarget smallPositive)
-        have oneLeLater : 1 ≤ outerLater := oneLeOuterIndex.trans outerOrder
-        exact oneLeLater.trans (by
-          dsimp only [outerRawIndex]
-          rewrite [Nat.Order.max_eq_natMax]
-          exact Nat.Order.le_max_right _ _)
-      have laterNotSeparated := notSeparated outerRawIndex outerIndexPositive innerRawIndex
-      let overlap := Box.overlapPoint
-        (CoherentRoot.state outer outerRawIndex).box
-        (CoherentRoot.state inner innerRawIndex).box
-      have overlapInside :=
-        Box.contains_overlapPoint_of_not_separated laterNotSeparated
-      have outerDistance :
-          normSq
-            ((CoherentRoot.state outer outerRawIndex).box.anchor -
-              overlap) ≤
-            (CoherentRoot.state outer
-              outerRawIndex).box.diagonalSq :=
-        by
-          rw [← Norm.Basic.normSq_eq_canonical]
-          exact (CoherentRoot.state outer
-          outerRawIndex).box.normSq_sub_le_diagonalSq
-            (CoherentRoot.state outer
-              outerRawIndex).box.contains_anchor overlapInside.1
-      have innerDistance :
-          normSq
-            (overlap -
-              (CoherentRoot.state inner
-                innerRawIndex).box.anchor) ≤
-            (CoherentRoot.state inner
-              innerRawIndex).box.diagonalSq :=
-        by
-          rw [← Norm.Basic.normSq_eq_canonical]
-          exact (CoherentRoot.state inner
-          innerRawIndex).box.normSq_sub_le_diagonalSq overlapInside.2
-            (CoherentRoot.state inner
-              innerRawIndex).box.contains_anchor
-      have outerRawOrder :
-          max outerBase outerIndex ≤
-            outerRawIndex := by
-        dsimp only [outerRawIndex]
-        rewrite [Nat.Order.max_eq_natMax,
-          Nat.Order.max_eq_natMax]
-        exact Nat.Order.max_le_max (Nat.le_refl _) outerOrder
-      have innerRawOrder :
-          max innerBase innerIndex ≤
-            innerRawIndex := by
-        dsimp only [innerRawIndex]
-        rewrite [Nat.Order.max_eq_natMax,
-          Nat.Order.max_eq_natMax]
-        exact Nat.Order.max_le_max (Nat.le_refl _) innerOrder
-      have outerDiagonalSmall :
-          (CoherentRoot.state outer
-            outerRawIndex).box.diagonalSq < smallTarget := by
-        calc
-          (CoherentRoot.state outer
-              outerRawIndex).box.diagonalSq ≤
-              quarterRadius
-                (CoherentRoot.scale outer) outerRawIndex :=
-            CoherentRoot.state_diagonal_le outer outerRawIndex
-          _ ≤ quarterRadius
-                (CoherentRoot.scale outer)
-                (max outerBase
-                  outerIndex) :=
-            quarterRadius_antitone
-              (CoherentRoot.scale_positive outer).le
-              outerRawOrder
-          _ < smallTarget := by
-            have radiusRead := congrArg (fun actual : CoherentRoot.Approximation =>
-              actual.radiusSq outerIndex) outerRetained.property
-            change outerApprox.radiusSq outerIndex =
-              quarterRadius (CoherentRoot.scale outer)
-                (max outerBase outerIndex) at radiusRead
-            exact radiusRead.symm.trans_lt (outerApprox.refineIndex_accurate
-              (max outerStart 1) smallTarget smallPositive)
-      have innerDiagonalSmall :
-          (CoherentRoot.state inner
-            innerRawIndex).box.diagonalSq < smallTarget := by
-        calc
-          (CoherentRoot.state inner
-              innerRawIndex).box.diagonalSq ≤
-              quarterRadius
-                (CoherentRoot.scale inner) innerRawIndex :=
-            CoherentRoot.state_diagonal_le inner innerRawIndex
-          _ ≤ quarterRadius
-                (CoherentRoot.scale inner)
-                (max innerBase
-                  innerIndex) :=
-            quarterRadius_antitone
-              (CoherentRoot.scale_positive inner).le
-              innerRawOrder
-          _ < smallTarget := by
-            have radiusRead := congrArg (fun actual : CoherentRoot.Approximation =>
-              actual.radiusSq innerIndex) innerRetained.property
-            change innerApprox.radiusSq innerIndex =
-              quarterRadius (CoherentRoot.scale inner)
-                (max innerBase innerIndex) at radiusRead
-            exact radiusRead.symm.trans_lt (innerApprox.refineIndex_accurate innerStart smallTarget
-              smallPositive)
-      have outerSample : outerApprox.sample outerLater =
-          (CoherentRoot.approximation outer).sample (max outerBase outerLater) :=
-        (congrArg (fun actual : CoherentRoot.Approximation => actual.sample outerLater)
-          outerRetained.property).trans
-            (Sequence.ApproximationData.tail_sample (CoherentRoot.approximation outer)
-              outerBase outerLater)
-      have innerSample : innerApprox.sample innerLater =
-          (CoherentRoot.approximation inner).sample (max innerBase innerLater) :=
-        (congrArg (fun actual : CoherentRoot.Approximation => actual.sample innerLater)
-          innerRetained.property).trans
-            (Sequence.ApproximationData.tail_sample (CoherentRoot.approximation inner)
-              innerBase innerLater)
-      have outerAnchor := outerSample.trans (CoherentRoot.approximation_sample outer outerRawIndex)
-      have innerAnchor := innerSample.trans (CoherentRoot.approximation_sample inner innerRawIndex)
-      have anchorDifference :=
-        congrArg₂ (fun left right : Gaussian.Basic.Canonical => left - right) outerAnchor innerAnchor
-      have samples := (congrArg Norm.Basic.normSq anchorDifference).trans (Norm.Basic.normSq_eq_canonical _)
-      refine samples.trans_lt ?_
-      calc
-        normSq
-            ((CoherentRoot.state outer
-                outerRawIndex).box.anchor -
-              (CoherentRoot.state inner
-                innerRawIndex).box.anchor) ≤
-            2 * (normSq
-                ((CoherentRoot.state outer
-                  outerRawIndex).box.anchor - overlap) +
-              normSq (overlap -
-                (CoherentRoot.state inner
-                  innerRawIndex).box.anchor)) :=
-          by
-            have scalar := Norm.Bounds.normSq_sub_le_via
-              (CoherentRoot.state outer outerRawIndex).box.anchor overlap
-              (CoherentRoot.state inner innerRawIndex).box.anchor
-            simpa only [Norm.Basic.normSq_eq_canonical] using scalar
-        _ ≤ 2 *
-            ((CoherentRoot.state outer
-                outerRawIndex).box.diagonalSq +
-              (CoherentRoot.state inner
-                innerRawIndex).box.diagonalSq) :=
-          Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
-            (Order.Arithmetic.add_le_add_direct outerDistance innerDistance) (by decide)
-        _ < 2 * (smallTarget + smallTarget) :=
-          Order.Arithmetic.mul_lt_mul_of_pos_left_direct
-            (by decide)
-            (Order.Arithmetic.add_lt_add_direct
-              outerDiagonalSmall innerDiagonalSmall)
-        _ = target := Fraction.Compatibility.two_quarter_sums target
-    exact
-      { leftIndex := outerIndex
-        rightIndex := innerIndex
-        left_ge := (show outerStart ≤ max outerStart 1 from by
-          rewrite [Nat.Order.max_eq_natMax]
-          exact Nat.Order.le_max_left outerStart 1).trans
-          (outerApprox.refineIndex_ge (max outerStart 1)
-            smallTarget smallPositive)
-        right_ge := innerApprox.refineIndex_ge innerStart
-          smallTarget smallPositive
-        close := close }
+    Equivalence.Equivalent outerRetained.val innerRetained.val :=
+  (tailBoxes outer outerBase outerRetained).equivalentFrom (tailBoxes inner innerBase innerRetained)
+    (fun i => max i 1) (fun i => by rw [Nat.Order.max_eq_natMax]; exact Nat.Order.le_max_left _ _)
+    fun start i hi j => by
+      have one : 1 ≤ max start 1 := by rw [Nat.Order.max_eq_natMax]; exact Nat.Order.le_max_right _ _
+      have later : i ≤ max outerBase i := by rw [Nat.Order.max_eq_natMax]; exact Nat.Order.le_max_right _ _
+      exact notSeparated (max outerBase i) (one.trans (hi.trans later)) (max innerBase j)
 
 /-- Compare original tailed winding-track approximations whose later boxes cannot be separated.
 

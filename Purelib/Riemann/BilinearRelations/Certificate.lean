@@ -35,7 +35,6 @@ namespace Riemann.BilinearRelations.Certificate
 open Purelib.Curves in
 open Purelib.Integration in
 open Purelib.Approximation in
-set_option genInjectivity false in
 /-- Finite Stokes data identifying the period-pairing cycle sum with a canceling boundary.
 
 The boundary is either retained reversed edge pairs or closed primitive paths. Both constructors retain operational
@@ -145,7 +144,6 @@ namespace Riemann.BilinearRelations.Certificate
 
 open Purelib.Riemann in
 open Purelib.Curves in
-set_option genInjectivity false in
 /-- The canonical finite Stokes closure for unnormalized period data.
 
 The retained closure establishes the first bilinear relation before any A-period inverse or normalized energy request is
@@ -177,7 +175,6 @@ namespace Riemann.BilinearRelations
 
 open Purelib.Riemann in
 open Purelib.Curves in
-set_option genInjectivity false in
 /-- Pre-normalization Stokes closure together with certified normalized finite-cell energy.
 
 Both components concern the same normalized period data and its original unnormalized parent. -/

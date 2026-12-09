@@ -50,7 +50,6 @@ open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 
 /-! ## Section 1: Ring-hom polynomial evaluation and polynomial norm `polyNorm` -/
 
-set_option genInjectivity false in
 /-- Minimal ring homomorphism bundle into any `[CommRing W]`. -/
 structure RingMap (R : Type*) [CommRing R] (W : Type*) [CommRing W] where
   /-- Underlying function `R → W`. -/

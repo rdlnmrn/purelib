@@ -23,7 +23,6 @@ natural depth.
 namespace Purelib.Calculus.Jet.First.Basic
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- A Gaussian rational value paired with its first-order coefficient.
 
 Both components are explicit finite data. The record carries no function or differentiability assertion; its arithmetic

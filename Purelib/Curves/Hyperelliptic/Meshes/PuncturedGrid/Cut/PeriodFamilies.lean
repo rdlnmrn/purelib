@@ -74,7 +74,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {domains : Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars}
     {differential : Fin genus}
 
-set_option genInjectivity false in
 /-- All geometric and comparison entries are stored dependent data.
 Reading another cycle never reconstructs its preparation or comparison. -/
 structure PrimitiveFamily (periods : Data.Vector
@@ -128,7 +127,6 @@ theorem ofSegments_bank (segments : DependentVector (fun index =>
 variable (family : PrimitiveFamily periods domains
   differential)
 
-set_option genInjectivity false in
 /-- Select scalar tolerances for every cycle before sampling any primitive.
 The maximum includes an independent surface floor and handles empty banks. -/
 structure Budget (targets : Data.Vector Readings.PreparedPrimitiveChargeBounds.Coordinate count)
@@ -227,7 +225,6 @@ variable {family : PrimitiveFamily periods domains
   differential} {targets : Data.Vector Readings.PreparedPrimitiveChargeBounds.Coordinate count}
   {surfaceFloor : Nat}
 
-set_option genInjectivity false in
 /-- A family of requested periods retaining one actual shared numerical primitive bank.
 
 Each original period keeps its own requested stage floor together with exact common-index and heterogeneous cache

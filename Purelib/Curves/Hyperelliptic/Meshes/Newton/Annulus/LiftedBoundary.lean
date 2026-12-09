@@ -159,7 +159,6 @@ theorem doubleBoundary_return (annulus : AnnularFaces grid index) {frames :
           · exact ⟨other, member, equal⟩)
         ⟨rest.val, List.mem_cons_of_mem _ rest.property.1, rest.property.2⟩
 
-set_option genInjectivity false in
 /-- One cached closed indexed boundary tour together with its sheet-zero anchor vertex index. -/
 structure LiftedLoop (count : Nat) where
   /-- The cached indexed edge word of this closed lifted boundary tour. -/
@@ -167,7 +166,6 @@ structure LiftedLoop (count : Nat) where
   /-- The retained original indexed sheet-zero anchor of this tour. -/
   anchor : Fin count
 
-set_option genInjectivity false in
 /-- Exact edge-word and anchor readback equations for one cached lifted boundary tour. -/
 structure LiftedLoopLaws {count : Nat} (loop : LiftedLoop count)
     (expectedEdges : List (OrientedEdge count)) (expectedAnchor : Fin count) : Prop where
@@ -176,7 +174,6 @@ structure LiftedLoopLaws {count : Nat} (loop : LiftedLoop count)
   /-- The cached sheet-zero anchor matches the expected original vertex index. -/
   anchor_eq : loop.anchor = expectedAnchor
 
-set_option genInjectivity false in
 /-- The retained selected lifted faces together with their cached annular and complementary triangle lists. -/
 structure LiftedTriangles (annulus : AnnularFaces grid index)
     (lifted : LiftedPuncturedGrid grid.punctured) where
@@ -187,7 +184,6 @@ structure LiftedTriangles (annulus : AnnularFaces grid index)
   /-- The cached original lifted triangles outside the selected annulus. -/
   complement : List (OrientedTriangle lifted.vertices.count)
 
-set_option genInjectivity false in
 /-- Triangle-selection, partition, hole-membership, and boundary-tour readback laws for `Lifted`. -/
 structure LiftedLaws {annulus : AnnularFaces grid index}
     {lifted : LiftedPuncturedGrid grid.punctured}
@@ -216,7 +212,6 @@ structure LiftedLaws {annulus : AnnularFaces grid index}
     (hole.liftedBoundary lifted.vertices lifted.edges)
     (lifted.vertices.index hole.cell.box.anchor (hole.cell.anchor_mem hole.member) 0)
 
-set_option genInjectivity false in
 /-- All runtime lists and loop anchors are retained. Generated caches can provide these same geometric and indexed
 readbacks without replaying lookup.
 

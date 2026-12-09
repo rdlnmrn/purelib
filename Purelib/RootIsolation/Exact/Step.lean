@@ -45,7 +45,6 @@ complementary cells. The original remaining occurrences and support persist.
 
 namespace Purelib.RootIsolation.Exact.Step
 
-set_option genInjectivity false in
 /-- Retain one positive-region replacement and its exact numeric changes.
 
 The result refers to the original partition state. Its support is unchanged,

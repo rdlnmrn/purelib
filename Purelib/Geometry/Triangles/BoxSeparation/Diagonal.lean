@@ -24,7 +24,6 @@ open Purelib.Geometry.Triangles.Crossing.Chain (point)
 
 attribute [local instance high] Purelib.Algebra.Group.Negation.subNegZeroMonoid
 
-set_option genInjectivity false in
 /-- The original diagonal separates the strict point into a strict box half or a tie.
 
 The strict branches retain positive barycentric coordinates on the three actual

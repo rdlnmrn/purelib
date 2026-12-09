@@ -23,7 +23,6 @@ namespace Purelib.Data.List.Deduplicate.Ordered
 open Purelib.Data.Fin (Check)
 open Purelib.Data.List
 
-set_option genInjectivity false in
 /-- Retained unique array, original-index lookup table, and checked correspondence for a finite family. -/
 public structure OrderedDeduplication {Alpha : Type} {count : Nat} (source : Fin count → Alpha) where
   /-- Deduplicated entries in exact first-occurrence array order. -/
@@ -41,7 +40,6 @@ public structure OrderedDeduplication {Alpha : Type} {count : Nat} (source : Fin
   /-- Every retained unique entry occurs at an actual original index. -/
   origin : ∀ slot : Fin values.size, ∃ index : Fin count, values[slot.val]'slot.isLt = source index
 
-set_option genInjectivity false in
 /-- Certified uniqueness or an explicit colliding pair for a finite family. -/
 public inductive CheckUnique {Alpha : Type} {count : Nat} (source : Fin count → Alpha) where
   /-- Distinct original indices carry distinct entries. -/

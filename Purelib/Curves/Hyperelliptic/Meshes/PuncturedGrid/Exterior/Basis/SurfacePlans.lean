@@ -77,7 +77,6 @@ variable {basis : Charts.Reciprocal.ReciprocalPaddedBasisBounds.BasisBounds boun
 
 namespace Entry
 
-set_option genInjectivity false in
 /-- One retained component's numerical inputs, common-parent plans and cached reading threshold.
 
 The exact original entry, supplied cap sample and basis polynomials index all retained data. -/

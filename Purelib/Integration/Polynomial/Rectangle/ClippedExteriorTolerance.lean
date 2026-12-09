@@ -26,7 +26,6 @@ Its slope ceiling and geometry are fixed before numerical refinement. -/
 namespace Purelib.Integration.Polynomial.Rectangle
 
 open Purelib.Riemann.Normalization in
-set_option genInjectivity false in
 /-- A positive error cap paying for the exact rectangular seam-and-corner shape weight.
 
 The retained cap is at most one, and its product with the explicit count-and-slope weight is bounded by the original

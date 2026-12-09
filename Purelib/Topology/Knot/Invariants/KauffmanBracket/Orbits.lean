@@ -398,7 +398,6 @@ theorem involutions_orbitCount_even {N : Nat} (α β : Bijection N N)
 
 /-! ## Universal symmetric orbit-counting transfer bridge -/
 
-set_option genInjectivity false in
 /-- Symmetric orbit-transfer certificate between two finite bijections `f₁` and `f₂`
 with `K₁` and `K₂` closed internal orbits respectively, proving `orbitCount f₁ + K₂ = orbitCount f₂ + K₁`. -/
 structure OrbitBridge {N₁ N₂ : Nat} (f₁ : Bijection N₁ N₁) (f₂ : Bijection N₂ N₂) (K₁ K₂ : Nat) where

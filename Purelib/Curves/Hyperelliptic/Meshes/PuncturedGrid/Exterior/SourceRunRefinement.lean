@@ -115,7 +115,6 @@ theorem scale_nonnegative_for_run (count : Nat) (density : Coordinate) : 0 ≤
 
 end SourceRunRefinement
 
-set_option genInjectivity false in
 /-- A retained finite depth and positive width paying the complete source-run resampling target.
 
 The exact geometric search result, minimum depth and quarter-radius bound certify the request before fine samples are

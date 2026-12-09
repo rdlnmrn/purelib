@@ -35,7 +35,6 @@ open Purelib.Data.Rat
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Proof-bearing finite strict-sign certificate.
 
 The retained sample lies in the interval, and its squared value exceeds the

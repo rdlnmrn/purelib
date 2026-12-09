@@ -53,7 +53,6 @@ variable {parameter : Purelib.Data.Gaussian.Basic.Canonical}
 
 open Purelib.Approximation.Gaussian in
 open Purelib.Curves.Hyperelliptic.Branches in
-set_option genInjectivity false in
 /-- A negated source channel attached to an original owner and selected on the opposite sheet.
 
 The retained attachment and name selection share the same original parameter; the stored index equation identifies the
@@ -107,7 +106,6 @@ open Purelib.Curves.Hyperelliptic.Branches in
   simpa only [data.index_eq] using equivalent
 
 open Purelib.Approximation.Gaussian in
-set_option genInjectivity false in
 /-- A common retained sampling stage controlling the sum of two original names.
 
 All later sample pairs have squared norm below the original target, and the selected stage remains above the supplied

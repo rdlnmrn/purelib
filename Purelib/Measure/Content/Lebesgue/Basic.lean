@@ -249,7 +249,6 @@ theorem measure_eq_lebesgueRegularPart_add_lebesgueSingularPart
   exact (target.measure_intersection_add_complement
     event source.supportEvent).symm
 
-set_option genInjectivity false in
 /-- Retain regular and singular contents decomposing all measurements of the exact target relative to the original
 source.
 

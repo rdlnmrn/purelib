@@ -79,7 +79,6 @@ theorem congruence_mul {n : Nat} (matrix first second : SquareMatrix Canonical n
     ← Multiplication.mul_assoc (mul (adjoint first) matrix) first second,
     ← Multiplication.mul_assoc (adjoint second) (mul (mul (adjoint first) matrix) first) second]
 
-set_option genInjectivity false in
 /-- One reduction retains a preliminary basis change and the resulting leading reduction.
 
 The intermediate matrix is the actual congruence of the original matrix. Its
@@ -240,7 +239,6 @@ determines the shear, its inverse and the proved nonzero resulting pivot. -/
 
 end Reduction
 
-set_option genInjectivity false in
 /-- A finite Hermitian pivot scan either certifies the original zero matrix or reduces it. -/
 inductive ReductionResult {n : Nat} (matrix : SquareMatrix Canonical (n + 1)) where
   /-- Every original matrix entry is zero. -/

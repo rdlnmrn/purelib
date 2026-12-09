@@ -161,7 +161,6 @@ theorem normSq_sumFin_le {n : Nat} (f : Fin n → Canonical) :
 
 /-! ## Progressive rational-enclosure channels -/
 
-set_option genInjectivity false in
 /-- A progressive rational-enclosure channel supplying Gaussian-rational observations
 with explicit certified squared-radius error bounds at each precision stage `k : Nat`. -/
 structure CoeffChannel where
@@ -341,7 +340,6 @@ private theorem natCast_nonneg_rat (n : Nat) : (0 : Rational) ≤ (n : Rational)
 private theorem natCast_succ_pos_rat (k : Nat) : (0 : Rational) < ((k + 1 : Nat) : Rational) :=
   add_pos_of_nonneg_of_pos_direct (natCast_nonneg_rat k) (by decide : (0 : Rational) < 1)
 
-set_option genInjectivity false in
 /-- A finite-support Laurent symbol whose coefficients are supplied by progressive rational channels. -/
 structure ProgressiveSymbol where
   /-- Explicit finite negative-exponent support bound `p`. -/
@@ -499,7 +497,6 @@ end ProgressiveSymbol
     rw [hNormEq]
     exact cert.lower z hUnit
 
-set_option genInjectivity false in
 /-- Complete certified realization of one concrete compatible coefficient reading `c`, retaining
 its actual `Normalized` symbol, whole-circle `Certificate`, and full `Toeplitz.Comparison`. -/
 structure PreparedReading {d : Nat} (poleOrder : Nat) (c : Fin (d + 1) → Canonical) where
@@ -581,7 +578,6 @@ end PreparedReading
 
 /-! ## Typed executable preparation with finite budgets and unresolved diagnostics -/
 
-set_option genInjectivity false in
 /-- Explicit finite execution budget for progressive Laurent index certification. -/
 structure ProgressiveRequest where
   /-- Maximum precision stage `k ≤ maxPrecision` to sample from the channels. -/
@@ -592,7 +588,6 @@ deriving DecidableEq
 
 constructive_injectivity ProgressiveRequest
 
-set_option genInjectivity false in
 /-- Complete progressive index certificate certifying every compatible coefficient reading
 at precision stage `stage ≤ req.maxPrecision`. -/
 structure ProgressiveCertificate (sym : ProgressiveSymbol) (req : ProgressiveRequest) where
@@ -674,7 +669,6 @@ theorem cross_certificate_agree {req₁ req₂ : ProgressiveRequest}
 
 end ProgressiveCertificate
 
-set_option genInjectivity false in
 /-- Typed unresolved failure diagnostics for bounded progressive certification.
 
 Distinguishes an exact displayed unit-circle zero at the sampled reading (possible
@@ -696,7 +690,6 @@ inductive UnresolvedReason (sym : ProgressiveSymbol) (req : ProgressiveRequest) 
       (margin : Rational) (marginPos : 0 < margin)
       (radiusSq : Rational) (notClose : ¬ (radiusSq ≤ margin / 16))
 
-set_option genInjectivity false in
 /-- Complete typed outcome of bounded progressive Laurent certification. -/
 inductive ProgressiveOutcome (sym : ProgressiveSymbol) (req : ProgressiveRequest) where
   /-- Index and winding certified across every compatible reading at a stage within budget. -/

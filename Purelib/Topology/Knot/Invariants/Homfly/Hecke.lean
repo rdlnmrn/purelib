@@ -234,7 +234,6 @@ theorem permDist_swapAt {n i : Nat} {p : List Nat} (hp : PermDist n p) :
   | [] => true
   | (p, c) :: rest => decide (c ≠ BivariateInt.zero) && isCanHFrom p rest
 
-set_option genInjectivity false in
 /-- Canonical finite linear combination in the Iwahori–Hecke algebra over `BivLaurentInt`. -/
 structure HeckeElem where
   /-- Strictly sorted list of `(permutation, nonzero BivLaurentInt coefficient)` terms. -/

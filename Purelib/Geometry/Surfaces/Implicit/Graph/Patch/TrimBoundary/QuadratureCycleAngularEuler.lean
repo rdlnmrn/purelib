@@ -212,7 +212,6 @@ public theorem periodValue_gap_le (angular : AngularTotal angles) (boundary : Bo
 
 variable {frames frameForward}
 
-set_option genInjectivity false in
 /-- Both original grids pay the retained depth checks and the original angular-to-Euler comparison. -/
 public structure EulerAngularPayment
     (boundary : BoundaryTotal observed) (region : Region [closed.keptPolygon orbit])
@@ -229,7 +228,6 @@ public structure EulerAngularPayment
   paid : Fraction.abs (boundary.terms.angular -
     (region.triangles.mesh.triangulation.eulerCharacteristic : Rational)) ≤ retagValue + radius
 
-set_option genInjectivity false in
 /-- The actual angular request records which of its two original grids pays the selected cutoff. -/
 public inductive EulerAngularOutcome
     (boundary : BoundaryTotal observed) (region : Region [closed.keptPolygon orbit])

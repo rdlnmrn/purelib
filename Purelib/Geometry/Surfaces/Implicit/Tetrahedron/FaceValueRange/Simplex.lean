@@ -2,6 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.FaceValueRange
 public import Purelib.Polynomial.Multivariate.Rational.CoefficientPartition
+import Purelib.Polynomial.Multivariate.Rational.Homogeneous
 import Purelib.Polynomial.Multivariate.Rational.Homogeneous.Composition
 import Purelib.Algebra.FiniteSum.Fin
 
@@ -23,7 +24,6 @@ open Purelib.Geometry.Space.Tetrahedron (Barycentric)
 open Purelib.Polynomial.Multivariate
 open Purelib.Polynomial.Multivariate.Sparse.CoefficientPartition (Checked Inspection)
 
-set_option genInjectivity false in
 /-- The original polynomial and its original normalization power on one tetrahedron's barycentric coordinates. -/
 public structure Tables (equation : Sparse Rational 3) (box : Box) (index : Fin 6) where
   /-- The composed original equation in the four original vertex variables. -/
@@ -88,7 +88,6 @@ private def tables (equation : Sparse Rational 3) (box : Box) (index : Fin 6) (d
 public def contributionCount (equation : Sparse Rational 3) : Nat :=
   (equation.terms.length + 1) * 4 ^ equation.totalDegree
 
-set_option genInjectivity false in
 /-- The actual first stopped count in the coefficient contribution preflight.
 
 The retained count already exceeds the supplied capacity. The remaining
@@ -115,7 +114,6 @@ public theorem Limit.exceedsCapacity {required budget : Nat} (limited : Limit re
       _ = _ := limited.original
   exact Nat.lt_of_lt_of_le limited.exceeds same
 
-set_option genInjectivity false in
 /-- The capacity comparison retains the actual stopped stage when the allowance is too large. -/
 private inductive Capacity (required budget : Nat) where
   | fits (within : required ≤ budget)
@@ -137,7 +135,6 @@ private def capacity (budget count : Nat) : (remaining : Nat) → Capacity (coun
         .stopped ⟨limited.count, limited.remaining, limited.exceeds, limited.original.trans same.symm⟩
     else .stopped ⟨count, degree + 1, Nat.lt_of_not_ge small, rfl⟩
 
-set_option genInjectivity false in
 /-- The finite coefficient attempt for the actual original equation, tetrahedron and capacity. -/
 public inductive Preparation (equation : Sparse Rational 3) (box : Box) (index : Fin 6) (budget : Nat) where
   /-- The actual raw contribution allowance exceeds the stated capacity, so no expanded tables were computed. -/

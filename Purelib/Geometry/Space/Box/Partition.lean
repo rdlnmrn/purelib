@@ -20,7 +20,6 @@ open Purelib.Data.Rat
 open Purelib.Data
 open Purelib.Data.List
 
-set_option genInjectivity false in
 /-- An interior cut of the selected coordinate interval of the original box. -/
 public structure Cut (box : Box) where
   /-- The coordinate whose interval is split. -/
@@ -172,7 +171,6 @@ private theorem above_proper (cut : Cut box) (proper : box.Proper) : cut.above.P
 
 end Cut
 
-set_option genInjectivity false in
 /-- A finite subdivision retains every interior cut of the original closed box.
 
 Both subtrees are indexed by the exact child of that cut. The leaf case

@@ -48,7 +48,6 @@ variable {cell : RayBox} {request : Rational}
 public def doubledTargetQuarter (cell : RayBox) (grid : QuarterPeriod.Quadrature) : Rational :=
   TriangleRead.targetQuarter cell false grid + TriangleRead.targetQuarter cell true grid
 
-set_option genInjectivity false in
 /-- The two original inverse triangles and their common polynomial jet on one named leaf.
 
 Their projected anchors stay in the same retained continuation. This
@@ -119,7 +118,6 @@ public theorem abs_sub_le (saved : InverseCell continued same cell request) (gri
 
 end InverseCell
 
-set_option genInjectivity false in
 /-- One actual original leaf's result for the common target rectangle. -/
 public inductive CellLeaf (continued : Continuation census) (index : Fin partition.leaves.length)
     (cell : RayBox) (request : Rational) where

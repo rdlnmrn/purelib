@@ -58,7 +58,6 @@ public structure RegionBoundary (region : proposal.Accepted (Part mesh leaves))
   /-- Every actual selected original pair is retained by the extracted region. -/
   fromOriginal : ∀ originalIndex, ∃ localIndex, BoundaryMatch region entries localIndex originalIndex
 
-set_option genInjectivity false in
 /-- Verification exposes the original local or cycle position of a failed boundary comparison. -/
 public inductive RegionBoundaryCheck (region : proposal.Accepted (Part mesh leaves))
     (cycle : Cycle mesh leaves entries names) where

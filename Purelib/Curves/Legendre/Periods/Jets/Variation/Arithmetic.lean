@@ -104,7 +104,6 @@ theorem second_scalar_eq (parameter : Canonical) (coordinate : Fin 2) (point : C
   rewrite [pairs]
   exact (Variation.secondReading_specification parameter coordinate point observation.witness).symm
 
-set_option genInjectivity false in
 /-- Both actual original coefficient banks on the two original paid root observations.
 
 The source and target certificates remain indexed by the same displayed

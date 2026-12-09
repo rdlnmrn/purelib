@@ -1,4 +1,7 @@
 module
+public import Purelib.LinearAlgebra.Coordinates2.Integral
+public import Purelib.Geometry.Projective.Line.Matrix
+import Purelib.Geometry.Projective.Line.Gaussian
 
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Homogeneous
 import Purelib.Approximation.Gaussian.Provenance.Rational.Division
@@ -46,7 +49,6 @@ theorem row_value (input : RationalSidecar tau) (matrix : IntegralMatrix) (index
       Cast.integralGaussian (matrix index 1) * input.value :=
   (Eq.refl _).trans (Eq.refl _)
 
-set_option genInjectivity false in
 /-- Input-retention and row-channel laws for `Rows`. -/
 structure RowsLaws (input : RationalSidecar tau) (matrix : IntegralMatrix)
     (source : RationalSidecar tau) (request : IntegralMatrix)
@@ -60,7 +62,6 @@ structure RowsLaws (input : RationalSidecar tau) (matrix : IntegralMatrix)
   /-- The cache is the original matrix's second row. -/
   numerator_eq : numerator = fractionalNumerator matrix tau
 
-set_option genInjectivity false in
 /-- Both original matrix rows and exact readings, retaining the complete original input and request. -/
 structure Rows (input : RationalSidecar tau) (matrix : IntegralMatrix) where
   /-- The exact original input sidecar. -/
@@ -106,7 +107,20 @@ theorem Rows.numerator_eq {input : RationalSidecar tau} {matrix : IntegralMatrix
   let numerator := fractionalNumerator matrix tau
   ⟨input, matrix, denominator, row input matrix 0, numerator, row input matrix 1, ⟨rfl, rfl, rfl, rfl⟩⟩
 
-set_option genInjectivity false in
+open Purelib.Geometry.Projective
+open Purelib.LinearAlgebra.Coordinates2 renaming Matrix → ChartMatrix
+
+/-- The projective matrix image reads the actual two cached rows in numerator–denominator order. -/
+theorem readRows_projective (input : RationalSidecar tau) (matrix : IntegralMatrix) :
+    let rows := readRows input matrix
+    Line.Matrix.act (ChartMatrix.ofIntegralMatrix matrix) (Line.Proj.affine input.value) =
+      ⟨rows.numeratorReading.value, rows.denominatorReading.value⟩ := by
+  dsimp only
+  change _ = (⟨(row input matrix 1).value, (row input matrix 0).value⟩ : Line.GaussianLine)
+  rw [row_value, row_value]
+  apply Line.Proj.ext <;>
+    simp only [Line.Matrix.act, Line.Proj.affine, ChartMatrix.ofIntegralMatrix, mul_one] <;> apply add_comm
+
 /-- An actual prepared fractional step with its exact original rows, productive output and retained rational reading. -/
 structure Ready {input : RationalSidecar tau} {matrix : IntegralMatrix} (rows : Rows input matrix) where
   /-- The same cached original rows used by this action. -/
@@ -158,6 +172,14 @@ theorem Ready.output_spec {input : RationalSidecar tau} {matrix : IntegralMatrix
   rcases ready with ⟨sourceRows, sourceRows_eq, nonzero, preparation, preparation_eq,
     output, output_eq, reading, value_eq⟩
   exact output_eq
+
+/-- Exiting the actual homogeneous row cache at a nonzero final denominator recovers the prepared affine reading. -/
+theorem Ready.projective_reading {input : RationalSidecar tau} {matrix : IntegralMatrix}
+    (ready : Ready (readRows input matrix)) :
+    (Line.Matrix.act (ChartMatrix.ofIntegralMatrix matrix) (Line.Proj.affine input.value)).Equivalent
+      (Line.Proj.affine ready.reading.value) := by
+  rw [readRows_projective, ready.value_eq]
+  exact Line.Gaussian.Proj.equivalent_affineReading _ ready.nonzero
 
 end Purelib.Approximation.Gaussian.FractionalAction.Integral.Rational
 

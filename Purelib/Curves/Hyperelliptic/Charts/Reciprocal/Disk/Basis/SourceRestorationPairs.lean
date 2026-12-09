@@ -36,6 +36,7 @@ import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
+public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceRestorationPairs.Pairs
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceRestorationBudget
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonArcRequest
@@ -108,114 +109,12 @@ open
 
 namespace SourceRestoration
 
-/-- The original path indexed by a retained increment-area summary.
-
-The readback retains the summary's exact original path index and does not reconstruct or select another path. -/
-@[expose] def summaryPath {path : List Gaussian} (_ : Path.IncrementArea.Summary
-  path) : List Gaussian := path
-
-/-- Pair complete restored polygons with the retained source polygons in
-original parent order, including the actual incoming predecessor at each step. -/
-@[expose] def pairs : {parents : List (Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)} →
-    (anchors : UniformReciprocalCover.ParentCovers parents) → (sources :
-      SourceLocations.BasisParentSourceCovers parents) →
-    (bank : CommonParentBank.BasisCommonParentBank anchors sources basis
-      allowance coefficientTarget coverFloor floor) →
-    (plans : CommonParentPlans.Plans capSample polynomials minimum anchors
-      sources bank) → (inputs : CommonParentPlans.NumericalBank index anchors
-      sources) →
-    (readings : CommonParentPlans.Readings anchors sources bank plans inputs
-      stage) →
-    (prepared : CommonParentSamples.FanPreparations energyFloor anchors
-      sources bank plans inputs readings) →
-    (samples : CommonParentSamples.Samples coefficients radialDepth anchors
-      sources bank plans inputs readings prepared) →
-    (comparisons : CommonPreparedBank.Samples.PreparedComparisons anchors
-      sources bank plans inputs readings prepared samples) →
-    Gaussian → List (List Gaussian × List
-      Gaussian)
-  | _, .nil, _, _, _, _, _, _, _, _, _ => []
-  | _, .cons _ _ _ tail, sources, bank, plans, inputs, readings, prepared, samples, comparisons, previous =>
-      (summaryPath
-        ((Sample.PreparedComparison.restoredIntegral
-        comparisons.1 previous)), comparisons.1.weighted.values.map Prod.fst) ::
-        pairs
-          tail sources.tail bank.2 plans.2 inputs.2 readings.2 prepared.2 samples.2 comparisons.2
-          samples.1.endpoints.last.2
-
-section
-open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceRestorationPairs.Samples.SourceRestoration
-/-- The source sides of the original block pairs are exactly the retained source-resampling polygons at the chosen
-schedule. -/
-theorem right (scheduled : Nat) : {parents : List (Integration.PreparedSubdivisionModelCore.CenteredEdge curve
-  differential)} →
-    (anchors : UniformReciprocalCover.ParentCovers parents) → (sources :
-      SourceLocations.BasisParentSourceCovers parents) →
-    (bank : CommonParentBank.BasisCommonParentBank anchors sources basis
-      allowance coefficientTarget coverFloor floor) →
-    (plans : CommonParentPlans.Plans capSample polynomials minimum anchors
-      sources bank) → (inputs : CommonParentPlans.NumericalBank index anchors
-      sources) →
-    (readings : CommonParentPlans.Readings anchors sources bank plans inputs
-      stage) →
-    (prepared : CommonParentSamples.FanPreparations energyFloor anchors
-      sources bank plans inputs readings) →
-    (samples : CommonParentSamples.Samples coefficients radialDepth anchors
-      sources bank plans inputs readings prepared) →
-    (comparisons : CommonPreparedBank.Samples.PreparedComparisons anchors
-      sources bank plans inputs readings prepared samples) →
-    (previous : Gaussian) →
-    (pairs anchors sources
-      bank plans inputs readings prepared samples comparisons previous).map Prod.snd =
-      (WeightedResampling.BasisCommonParentBank.Samples.sourceResamplingPairs
-        scheduled anchors sources bank plans inputs readings prepared samples comparisons).map Prod.snd
-  | _, .nil, _, _, _, _, _, _, _, _, _ => rfl
-  | _, .cons _ _ _ tail, sources, bank, plans, inputs, readings, prepared, samples, comparisons, _ =>
-      congrArg (List.cons (comparisons.1.weighted.values.map Prod.fst))
-        (right scheduled tail sources.tail bank.2 plans.2 inputs.2 readings.2 prepared.2 samples.2 comparisons.2
-          samples.1.endpoints.last.2)
-
-end
-
-/-- The original restoration/source pairing has one block for each retained parent. -/
-theorem length : {parents : List (Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)} →
-    (anchors : UniformReciprocalCover.ParentCovers parents) → (sources :
-      SourceLocations.BasisParentSourceCovers parents) →
-    (bank : CommonParentBank.BasisCommonParentBank anchors sources basis
-      allowance coefficientTarget coverFloor floor) →
-    (plans : CommonParentPlans.Plans capSample polynomials minimum anchors
-      sources bank) → (inputs : CommonParentPlans.NumericalBank index anchors
-      sources) →
-    (readings : CommonParentPlans.Readings anchors sources bank plans inputs
-      stage) →
-    (prepared : CommonParentSamples.FanPreparations energyFloor anchors
-      sources bank plans inputs readings) →
-    (samples : CommonParentSamples.Samples coefficients radialDepth anchors
-      sources bank plans inputs readings prepared) →
-    (comparisons : CommonPreparedBank.Samples.PreparedComparisons anchors
-      sources bank plans inputs readings prepared samples) →
-    (previous : Gaussian) →
-    (pairs anchors sources
-      bank plans inputs readings prepared samples comparisons previous).length = parents.length
-  | _, .nil, _, _, _, _, _, _, _, _, _ => rfl
-  | _, .cons _ _ _ tail, sources, bank, plans, inputs, readings, prepared, samples, comparisons, _ =>
-      congrArg Nat.succ
-
-          (length
-          tail sources.tail bank.2 plans.2 inputs.2 readings.2 prepared.2 samples.2 comparisons.2
-          samples.1.endpoints.last.2)
-
 open
   SourceRestorationBudget.BasisCommonParentRequest.Plan.Acquisition.Sample.PreparedComparison
   (uniformSourceAreaError uniformSourceTotalError)
 open
   CommonPreparedRestoration.BasisCommonParentRequest.Plan.Acquisition.Sample.PreparedComparison
   (incoming_gap)
-
-/-- The larger of the retained restored-total bound and original source-slope bound. -/
-@[expose] def totalBound (slope : Coordinate) : Coordinate := max
-  (Sample.PreparedComparison.restoredTotalBound
-  (basis := basis) (allowance := allowance)) slope
 
 /-- The area, increment and magnitude bounds for one original restored/source block pair.
 
@@ -333,45 +232,44 @@ private theorem boundsFromHead (slope : Coordinate) (branch :
     ∀ pair ∈ pairs anchors
       sources bank plans inputs readings prepared samples comparisons previous,
       BlockBounds (basis :=
-        basis) (allowance := allowance) (coefficients := coefficients) slope pair
-  | _, .nil, _, _, _, _, _, _, _, _, _, _, _, _, _, _, member => False.elim (List.not_mem_nil member)
-  | _, .cons _ _ _ .nil, _, _, _, _, _, _, _, _, _, _, _, head, _, pair, member => by
-      rcases List.Membership.mem_cons.mp member with same | empty
-      · exact same ▸ head
-      · exact False.elim (List.not_mem_nil empty)
-  | _, .cons _ _ _ (.cons _ _ _ _), sources, bank, plans, inputs, readings, prepared, samples, comparisons, joins,
-    later, _, head, slopeLe, pair, member =>
-    by
+        basis) (allowance := allowance) (coefficients := coefficients) slope pair := by
+  intro parents anchors
+  induction anchors with
+  | nil =>
+      intro sources bank plans inputs readings prepared samples comparisons joins later
+        previous head slopeLe pair member
+      exact False.elim (List.not_mem_nil member)
+  | cons _ _ _ tail ih =>
+      intro sources bank plans inputs readings prepared samples comparisons joins later
+        previous head slopeLe pair member
       rcases List.Membership.mem_cons.mp member with same | member
       · exact same ▸ head
-      · have tailSlope := (Fraction.Order.Basic.le_max_right _ _).trans slopeLe
-        have nextSlope := (Fraction.Order.Basic.le_max_left _ _).trans tailSlope
-        have nextGap :=
-          Sample.PreparedComparison.incoming_gap
-          samples.1 samples.2.1 joins.1.request branch
-          ((Nat.Order.le_max_left ..).trans later) ((Nat.Order.le_max_left ..).trans later)
-        have nextTotals :=
-          Sample.PreparedComparison.restored_after_total_bounds
-          samples.1 comparisons.2.1 joins.1.request branch
-          ((Nat.Order.le_max_left ..).trans later) ((Nat.Order.le_max_left ..).trans later)
-        have nextHead :=
-          bounds_of_summaries
-          slope
-
-            ((Sample.PreparedComparison.restoredIntegral
-            comparisons.2.1 samples.1.endpoints.last.2)) comparisons.2.1.weighted.source
-
-            ((PreparedComparison.restored_source_area_uniform
-            comparisons.2.1) _ nextGap nextSlope)
-
-            ((PreparedComparison.restored_source_total_uniform
-            comparisons.2.1) _ nextGap) nextTotals.1 nextSlope
-            (PreparedComparison.source_total_bound
-            comparisons.2.1)
-        exact
-          boundsFromHead
-          slope branch _ _ bank.2 plans.2 inputs.2 readings.2 prepared.2 samples.2 comparisons.2 joins.2
-          ((Nat.Order.le_max_right ..).trans later) samples.1.endpoints.last.2 nextHead tailSlope pair member
+      · cases tail with
+        | nil => exact False.elim (List.not_mem_nil member)
+        | cons _ _ _ _ =>
+            have tailSlope := (Fraction.Order.Basic.le_max_right _ _).trans slopeLe
+            have nextSlope := (Fraction.Order.Basic.le_max_left _ _).trans tailSlope
+            have nextGap :=
+              Sample.PreparedComparison.incoming_gap
+              samples.1 samples.2.1 joins.1.request branch
+              ((Nat.Order.le_max_left ..).trans later) ((Nat.Order.le_max_left ..).trans later)
+            have nextTotals :=
+              Sample.PreparedComparison.restored_after_total_bounds
+              samples.1 comparisons.2.1 joins.1.request branch
+              ((Nat.Order.le_max_left ..).trans later) ((Nat.Order.le_max_left ..).trans later)
+            have nextHead :=
+              bounds_of_summaries
+              slope
+                ((Sample.PreparedComparison.restoredIntegral
+                comparisons.2.1 samples.1.endpoints.last.2)) comparisons.2.1.weighted.source
+                ((PreparedComparison.restored_source_area_uniform
+                comparisons.2.1) _ nextGap nextSlope)
+                ((PreparedComparison.restored_source_total_uniform
+                comparisons.2.1) _ nextGap) nextTotals.1 nextSlope
+                (PreparedComparison.source_total_bound
+                comparisons.2.1)
+            exact ih sources.tail bank.2 plans.2 inputs.2 readings.2 prepared.2 samples.2 comparisons.2 joins.2
+              ((Nat.Order.le_max_right ..).trans later) samples.1.endpoints.last.2 nextHead tailSlope pair member
 
 /-- The original initial source value pays the first restoration block at the common source-slope bound. -/
 private theorem firstBounds (slope : Coordinate) (branch :
@@ -398,9 +296,12 @@ private theorem firstBounds (slope : Coordinate) (branch :
     HeadBounds slope anchors
       sources bank plans inputs readings prepared samples comparisons
       (CommonParentConnection.Samples.firstValues anchors sources bank plans
-        inputs readings prepared samples).1
-  | _, .nil, _, _, _, _, _, _, _, _, _ => trivial
-  | _, .cons _ _ _ _, sources, bank, _, _, _, _, samples, comparisons, slopeLe => by
+        inputs readings prepared samples).1 := by
+  intro parents anchors
+  cases anchors with
+  | nil => intro sources bank plans inputs readings prepared samples comparisons slopeLe; trivial
+  | cons _ _ _ _ =>
+      intro sources bank plans inputs readings prepared samples comparisons slopeLe
       have nextSlope := (Fraction.Order.Basic.le_max_left _ _).trans slopeLe
       have nonnegative : 0 ≤ Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
         Algebra.FiniteSum.Fin.sumFin_zero.symm.trans_le
@@ -417,12 +318,10 @@ private theorem firstBounds (slope : Coordinate) (branch :
         slope
         ((Sample.PreparedComparison.restoredIntegral
         comparisons.1 samples.1.endpoints.first.2)) comparisons.1.weighted.source
-
           ((PreparedComparison.restored_source_area_uniform
           comparisons.1) _ gap nextSlope)
           ((PreparedComparison.restored_source_total_uniform
           comparisons.1) _ gap)
-
           ((Sample.PreparedComparison.restored_first_total_bounds
           comparisons.1) branch).1 nextSlope
           (PreparedComparison.source_total_bound

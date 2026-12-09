@@ -28,7 +28,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data (Vector)
 
-set_option genInjectivity false in
 /-- One rational inverse bracket retains both actual endpoint evaluations of its original map.
 
 Unlike a square-root bracket, the map is supplied and its endpoint

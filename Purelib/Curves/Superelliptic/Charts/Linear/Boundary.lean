@@ -127,7 +127,6 @@ variable {charts : ComponentCoordinates prepared} {component : Fin prepared.comp
   {collar : {value : Box.Square.Collar // value = charts.inverseCollar component data}}
   {side : Fin 4} {source : GeometricApproximation}
 
-set_option genInjectivity false in
 /-- The original source floor, reciprocal cache, collar inverse and paired image of one saved boundary.
 
 All executable data are the original owners. The dependent structure retains

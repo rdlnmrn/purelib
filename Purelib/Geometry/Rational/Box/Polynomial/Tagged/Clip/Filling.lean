@@ -17,7 +17,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 variable {model : Sparse Rational 2} {source : Canonical → Rational}
 variable (cell : ClipCell model source)
 
-set_option genInjectivity false in
 /-- The original strictly retained box, including the sign and geometric width certificates. -/
 public structure Kept where
   /-- The entire original retained interval lies inside the weak clipping inequality. -/
@@ -57,7 +56,6 @@ public theorem interior_eq (kept : Kept cell) : cell.interior = cell.sample.weig
 
 end Kept
 
-set_option genInjectivity false in
 /-- Retain the original leaf classification, together with the geometric check for a kept box. -/
 public inductive Filling
   | kept (saved : Kept cell)

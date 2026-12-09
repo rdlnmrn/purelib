@@ -27,7 +27,6 @@ namespace Purelib.Polynomial.Dense.Rational.Bounds.Quadratic
 open Purelib.Data.Rat
 open Purelib.Polynomial
 
-set_option genInjectivity false in
 /-- A nonnegative global lower bound for the absolute value of a retained rational polynomial.
 
 The bound is accompanied by a pointwise proof for every rational parameter; zero is a valid inconclusive lower bound. -/

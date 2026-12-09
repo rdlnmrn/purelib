@@ -80,7 +80,6 @@ theorem higherInsideStage_factor (index : Fin (factors.get factor).entry.part.po
   rw [← higherOwnerBox_eq spectrum preprocessing factors nonempty pairwise observed factor boxes degree branch]
   exact stage.property
 
-set_option genInjectivity false in
 /-- The retained scan result for one original higher-factor index.
 
 An inside result stores the actual computed assignment. An unresolved result

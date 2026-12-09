@@ -40,7 +40,6 @@ open ReciprocalPreparation
 open BoundaryGrid
 open Purelib.Curves.Superelliptic.Curve.RowPolynomials (BoundaryPrimitive)
 
-set_option genInjectivity false in
 /-- Pure 0-binder nominal bundle of stage-independent pre-stage clocks for infinity-rim dyadic wedges. -/
 public structure RimWedgeSchedule where
   /-- Common stage-independent dyadic step scale bounding both infinity-disk and ordinary step quadrances. -/

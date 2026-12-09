@@ -25,13 +25,11 @@ universe u v w x
 
 namespace History
 
-set_option genInjectivity false in
 /-- One original request and the complete code saved after answering it. -/
 structure Step (Request : Type u) (Code : Type v) where
   /-- The exact original tagged request. -/ request : Request
   /-- The complete retained next code. -/ next : Code
 
-set_option genInjectivity false in
 /-- A chronological chain certifies every saved step from its exact preceding code.
 
 The transition predicate retains its original code and saved step arguments.
@@ -122,7 +120,6 @@ theorem complete {other : Code → Step Request Code → Prop} (condition : Code
       exact .cons step (finish _ step head (evidence step.next (List.Mem.head _)))
         (induction (fun code member => evidence code (List.Mem.tail step.next member)))
 
-set_option genInjectivity false in
 /-- A chronological defect retains the actual preceding code and original failing suffix. -/
 inductive Invalid (reason : Code → Step Request Code → Type w) :
     Code → List (Step Request Code) → Type (max u v w) where
@@ -169,7 +166,6 @@ def check {reason : Code → Step Request Code → Type w}
 
 end Chain
 
-set_option genInjectivity false in
 /-- A saved-history interpreter retains its current valid code and exact unconsumed certified suffix.
 
 The current intrinsic certificate and saved-chain index concern the same code.
@@ -216,7 +212,6 @@ theorem execute_reading {Request : Type u} {State : Type v} {Reading : Type w} (
 
 end History
 
-set_option genInjectivity false in
 /-- A finite history stores its original initial code and complete chronological saved requests.
 
 The request and code carriers remain independent nominal owners. No intrinsic
@@ -228,14 +223,12 @@ structure History (Request : Type u) (Code : Type v) where
 
 namespace History
 
-set_option genInjectivity false in
 /-- A retained history has valid initial code and a chain certified from that exact code. -/
 structure Valid {Request : Type u} {Code : Type v} (validCode : Code → Prop)
     (validStep : Code → Step Request Code → Prop) (history : History Request Code) : Prop where
   /-- The original initial code has intrinsic validity. -/ initial : validCode history.initial
   /-- Every saved request consumes its exact preceding code. -/ chain : Chain validStep history.initial history.steps
 
-set_option genInjectivity false in
 /-- A history defect identifies its original initial-code failure or chronological request-chain failure.
 
 The supplied defect families keep their representation-specific conditions.
@@ -299,7 +292,6 @@ saved request, preserving order and repeated occurrences.
 
 namespace State
 
-set_option genInjectivity false in
 /-- Matching a request selects its exact saved step and suffix, or leaves the saved path permanently.
 
 A saved selection carries the original remaining-list equality and matching
@@ -367,7 +359,6 @@ theorem answers_from {Request : Type u} {Code : Type v} {Reply : Type w}
 
 end State
 
-set_option genInjectivity false in
 /-- A finite containment attempt retains all rejected original codes and the exact inspected budget.
 
 Every saved code is checked using the supplied containment decision. The cached
@@ -407,7 +398,6 @@ theorem unresolved_iff {Request : Type u} {Code : Type v}
 
 end Attempt
 
-set_option genInjectivity false in
 /-- History checking retains validity, an identified independent defect or a complete finite containment attempt.
 
 Success certifies the exact supplied history. Independent invalidity and failed
@@ -470,7 +460,6 @@ theorem check_of_valid {Request : Type u} {Code : Type v} {valid prepared : Hist
   | inconclusive attempt =>
       exact (attempt.outside (all history certificate attempt.rejected attempt.member)).elim
 
-set_option genInjectivity false in
 /-- A trace defect retains the original occurrence whose complete saved reply disagrees with its interpreter. -/
 structure TraceInvalid {Question : Type u} {Reply : Type v} (oracle : Question → Reply)
     (trace : Basic.Trace Question Reply) where

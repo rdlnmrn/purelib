@@ -18,7 +18,6 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.LinearAlgebra (Matrix)
 
-set_option genInjectivity false in
 /-- The cached center bounds for two named matrices and their total.
 
 The finite total bounds the quadrance of every retained A and B sample at

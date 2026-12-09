@@ -1,11 +1,13 @@
 module
+public import Purelib.Computation.Query.Path.Spine
 
 public import Purelib.Approximation.Gaussian.Observation.Cursor.Transcript
+public import Purelib.Geometry.Projective.Chordal.Enclosure
+import Purelib.Geometry.Projective.Line.Matrix.Gaussian
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Computation.Query.Path
 import Purelib.Approximation.Gaussian.Observation.Cursor.Request
-import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.CCL.Progressive.Cursor.Request
 import Purelib.Data.List.Append
 import Purelib.Data.List.Map
 import Purelib.Data.List.Membership
@@ -32,7 +34,6 @@ open Purelib.Data.Rat
 open Purelib.Computation.Query
 open Purelib.Geometry.Projective
 
-set_option genInjectivity false in
 /-- The actual original mixed-request source retains its executed history and complete current numerical reply. -/
 structure State (initial : Machine.Snapshot) where
   /-- The actual original cached cursor history. -/ history : Machine.History initial
@@ -62,9 +63,31 @@ namespace State
 theorem numerical {initial : Machine.Snapshot} (state : State initial) : Reply.Numerical state.reply :=
   state.replyEq.symm ▸ Reply.ofSnapshot_numerical state.history.current
 
+/-- Enclose every valid projective reading of the cached reply around the chart image of its tail-ball centre.
+
+The centre-to-candidate bound pays the cached transport coefficient once. All data come from the
+current reply, including the matrix and squared radius, so this makes no request to the source. -/
+@[expose] def chordalEnclosure {initial : Machine.Snapshot} (state : State initial) :
+    Chordal.Enclosure (fun p => Subtype fun _ : Reply.Candidate state.reply p =>
+      Line.Gaussian.Proj.HasNonzeroCoordinate p) := by
+  let reply := state.reply
+  let matrix := reply.cursor.matrix
+  let center := Line.Matrix.act matrix (Line.Proj.affine reply.ball.center)
+  have det := state.history.current.frame.determinantNonzero
+  have matrixEq : matrix = state.history.current.frame.matrix :=
+    congrArg (fun r : Reply => r.cursor.matrix) state.replyEq
+  have nonsingular := matrixEq.symm ▸ det
+  have affineValid := Line.Gaussian.Proj.affine_hasNonzeroCoordinate
+  have validCenter := Line.Matrix.Gaussian.Mat2.act_hasNonzeroCoordinate nonsingular (affineValid reply.ball.center)
+  have numerical := state.numerical
+  refine ⟨center, reply.coefficient * reply.ball.radiusSq, validCenter,
+    Fraction.Order.Arithmetic.mul_nonneg_direct numerical.coefficientPositive.le reply.ball.radiusSq_nonneg,
+    fun r => r.property, ?_⟩
+  intro p reading
+  exact reading.val.chordalSq_le_center numerical reading.property
+
 end State
 
-set_option genInjectivity false in
 /-- An actual request returns its same retained next state and complete numerical prefix or accuracy certificate. -/
 structure Result {initial : Machine.Snapshot} (before : State initial) (request : Request) where
   /-- The actual same original source after the finite request. -/ next : State initial
@@ -96,29 +119,24 @@ def request {initial : Machine.Snapshot} (before : State initial) (request : Req
   | enclosure target positive =>
       let coefficient := before.reply.coefficient
       have coefficientPositive : 0 < coefficient := before.numerical.coefficientPositive
-      have scalePositive : 0 < 4 * coefficient :=
-        Fraction.Order.Arithmetic.mul_pos_direct (by decide) coefficientPositive
-      let ballTarget := target / (4 * coefficient)
-      have ballTargetPositive : 0 < ballTarget := Fraction.Order.Field.div_pos_direct positive scalePositive
+      have cached : coefficient = Chordal.Transport.transportCoefficient before.history.current.frame.matrix :=
+        before.numerical.coefficientEq.trans (congrArg Chordal.Transport.transportCoefficient
+          (congrArg (fun reply => reply.cursor.matrix) before.replyEq))
+      let ballTarget := before.history.current.frame.cylinderBallTargetWithCoefficient coefficient cached target
+      have ballTargetPositive : 0 < ballTarget :=
+        Data.CCL.Progressive.Cursor.Request.ballTarget_pos coefficientPositive positive
       let history := before.history.refine ballTarget ballTargetPositive
       let reply := Reply.withCoefficient history.current coefficient
-      have coefficientEq : coefficient = Chordal.Transport.transportCoefficient history.current.frame.matrix := by
-        have oldEq := congrArg (fun reply => reply.cursor.matrix) before.replyEq
-        exact (before.numerical.coefficientEq.trans
-          (congrArg Chordal.Transport.transportCoefficient oldEq)).trans
-            (congrArg Chordal.Transport.transportCoefficient
-              (before.history.refine_matrix ballTarget ballTargetPositive).symm)
+      have coefficientEq : coefficient = Chordal.Transport.transportCoefficient history.current.frame.matrix :=
+        cached.trans (congrArg Chordal.Transport.transportCoefficient
+          (before.history.refine_matrix ballTarget ballTargetPositive).symm)
       let next := State.withCoefficient history coefficient coefficientEq
       have wordEq : next.reply.cursor.emitted = before.reply.cursor.emitted :=
         (before.history.refine_words ballTarget ballTargetPositive).1.trans
           (congrArg (fun reply => reply.cursor.emitted) before.replyEq).symm
-      have accurate : next.reply.allowanceSq < target := by
-        have scaled := (Fraction.Order.Field.lt_div_iff_pos scalePositive).mp
+      have accurate : next.reply.allowanceSq < target :=
+        Data.CCL.Progressive.Cursor.Request.scaledRadius_lt coefficientPositive
           (before.history.refine_accurate ballTarget ballTargetPositive)
-        change (4 * coefficient) * history.current.ball.radiusSq < target
-        have commute : history.current.ball.radiusSq * (4 * coefficient) =
-            (4 * coefficient) * history.current.ball.radiusSq := Fraction.Field.mul_comm _ _
-        exact commute ▸ scaled
       exact
         { next := next
           earlier := before.history.refine_earlier ballTarget ballTargetPositive
@@ -133,25 +151,26 @@ theorem request_sourceCalls_mono {initial : Machine.Snapshot} (before : State in
   | bits count => exact before.history.advance_sourceCalls_mono count
   | enclosure target positive =>
       change before.history.sourceCalls ≤
-        (before.history.refine (target / (4 * before.reply.coefficient)) _).sourceCalls
+        (before.history.refine
+          (Data.CCL.Progressive.Cursor.Request.ballTarget before.reply.coefficient target) _).sourceCalls
       rewrite [Machine.History.refine_sourceCalls]
       exact Nat.le_add_right _ 3
 
-/-- A bit request pays at most the actual seven-call inverse transition per requested bit.
+/-- A bit request pays at most the actual six-call inverse transition per requested bit.
 
 Buffered bits reuse the same observation and pay zero. This upper bound does
 not identify bits with source calls; the returned history retains its exact
 actual branch costs.
 -/
 theorem request_bits_sourceCalls_le {initial : Machine.Snapshot} (before : State initial) (count : Nat) :
-    (request before (.bits count)).next.sourceCalls ≤ before.sourceCalls + 7 * count :=
+    (request before (.bits count)).next.sourceCalls ≤ before.sourceCalls + 6 * count :=
   before.history.advance_sourceCalls_le count
 
 /-- An explicit enclosure request adds one routed refinement and its same cached ball and witness reads. -/
 theorem request_enclosure_sourceCalls {initial : Machine.Snapshot} (before : State initial)
     (target : Fraction.Rational) (positive : 0 < target) :
     (request before (.enclosure target positive)).next.sourceCalls = before.sourceCalls + 3 :=
-  before.history.refine_sourceCalls (target / (4 * before.reply.coefficient)) _
+  before.history.refine_sourceCalls (Data.CCL.Progressive.Cursor.Request.ballTarget before.reply.coefficient target) _
 
 namespace State
 
@@ -180,7 +199,6 @@ end State
 @[expose] def answer {initial : Machine.Snapshot} (state : State initial) (question : Question) : Reply :=
   (Source.request (state.execute question.previous) question.request).next.reply
 
-set_option genInjectivity false in
 /-- A recorded numerical occurrence retains its original question, snapshot and exact cached complete reply. -/
 structure Occurrence {initial : Machine.Snapshot} (origin : State initial) where
   /-- The actual finite path question asked at this occurrence. -/ question : Question
@@ -204,53 +222,11 @@ namespace Occurrence
 
 end Occurrence
 
-set_option genInjectivity false in
-/-- The actual new requests form one chronological path from their exact preceding numerical replies. -/
-inductive Spine {initial : Machine.Snapshot} (origin : State initial) :
-    List Request → Reply → List (Occurrence origin) → List Request → Reply → Prop where
-  /-- An empty actual path retains the same numerical reply. -/ | nil (path : List Request) (reply : Reply) :
-      Spine origin path reply [] path reply
-  /-- One actual occurrence consumes the preceding path and exact exposed word. -/ | cons
-      (occurrence : Occurrence origin) (path : List Request) (reply : Reply)
-      (questionEq : occurrence.question.previous = path)
-      (wordEq : occurrence.previousWord = reply.cursor.emitted)
-      {remaining : List (Occurrence origin)} {endPath : List Request} {endReply : Reply}
-      (tail : Spine origin occurrence.question.path occurrence.reply remaining endPath endReply) :
-      Spine origin path reply (occurrence :: remaining) endPath endReply
+/-- The chronological request path of this source binds the exact word in each preceding reply. -/
+abbrev Spine {initial : Machine.Snapshot} (origin : State initial) :=
+  Path.Spine (Occurrence.question (origin := origin)) Occurrence.reply Occurrence.previousWord
+    (fun reply : Reply => reply.cursor.emitted)
 
-namespace Spine
-
-/-- Each actual new request occurrence extends the original finite path by one. -/
-theorem length_path {initial : Machine.Snapshot} {origin : State initial}
-    {path : List Request} {reply : Reply} {occurrences : List (Occurrence origin)}
-    {endPath : List Request} {endReply : Reply} (spine : Spine origin path reply occurrences endPath endReply) :
-    endPath.length = path.length + occurrences.length := by
-  induction spine with
-  | nil path _ => exact (Nat.add_zero path.length).symm
-  | cons occurrence path reply questionEq wordEq tail induction =>
-      have questionLength : occurrence.question.path.length = path.length + 1 := by
-        change (occurrence.question.previous ++ [_]).length = _
-        rewrite [Data.List.Append.length_append, questionEq]
-        rfl
-      exact induction.trans ((congrArg (fun count => count + _) questionLength).trans
-        ((Nat.add_assoc _ _ _).trans
-          (congrArg (fun count => path.length + count) (Nat.add_comm _ _))))
-
-/-- Append an actual new occurrence at the exact current path and numerical reply. -/
-theorem append {initial : Machine.Snapshot} {origin : State initial}
-    {path : List Request} {reply : Reply} {occurrences : List (Occurrence origin)}
-    {endPath : List Request} {endReply : Reply} (spine : Spine origin path reply occurrences endPath endReply)
-    (occurrence : Occurrence origin) (questionEq : occurrence.question.previous = endPath)
-    (wordEq : occurrence.previousWord = endReply.cursor.emitted) :
-    Spine origin path reply (occurrences ++ [occurrence]) occurrence.question.path occurrence.reply := by
-  induction spine with
-  | nil path reply => exact .cons occurrence path reply questionEq wordEq (.nil _ _)
-  | cons earlier path reply earlierQuestion earlierWord tail induction =>
-      exact .cons earlier path reply earlierQuestion earlierWord (induction questionEq wordEq)
-
-end Spine
-
-set_option genInjectivity false in
 /-- State, spine, history-retention and trace laws for a mixed-request recording. -/
 structure RecordingLaws {initial : Machine.Snapshot} (origin : State initial) (current : State initial)
     (path : List Request) (occurrences spine : List (Occurrence origin))
@@ -270,7 +246,6 @@ structure RecordingLaws {initial : Machine.Snapshot} (origin : State initial) (c
   /-- Every original occurrence's checkpoint remains in the actual current history. -/
   retained : ∀ occurrence ∈ occurrences, occurrence.snapshot ∈ current.history.snapshots
 
-set_option genInjectivity false in
 /-- An actual mixed-request recording keeps its source state, path, original occurrences and exact ordered trace. -/
 structure Recording {initial : Machine.Snapshot} (origin : State initial) where
   /-- The same retained original source state after the actual request path. -/
@@ -490,7 +465,7 @@ theorem request_sourceCalls_mono {initial : Machine.Snapshot} {origin : State in
 /-- A retained bit request has its same original finite upper bound on additional supplied-source calls. -/
 theorem request_bits_sourceCalls_le {initial : Machine.Snapshot} {origin : State initial}
     (recording : Recording origin) (count : Nat) :
-    (recording.request (.bits count)).sourceCalls ≤ recording.sourceCalls + 7 * count :=
+    (recording.request (.bits count)).sourceCalls ≤ recording.sourceCalls + 6 * count :=
   Source.request_bits_sourceCalls_le recording.current count
 
 /-- An actual enclosure request adds exactly its original refinement and two cached source readings. -/

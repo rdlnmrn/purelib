@@ -19,7 +19,6 @@ namespace Purelib.Polynomial.Multivariate
 
 open Purelib.Data.List.Membership (mem_cons)
 
-set_option genInjectivity false in
 /-- One coefficient attached to a finite monomial in the original variable order. -/
 structure Term (R : Type) (arity : Nat) where
   /-- The exponent vector of this occurrence. -/
@@ -828,7 +827,6 @@ theorem multiplyBalanced_hom [Zero R] [Add R] [Mul R] [DecidableEq R] {M : Type 
 
 end Terms
 
-set_option genInjectivity false in
 /-- A finite sparse polynomial carrying its canonical monomial and coefficient invariants. -/
 structure Sparse (R : Type) [Zero R] (arity : Nat) where
   /-- The original finite, strictly ordered coefficient list. -/

@@ -76,7 +76,6 @@ theorem area_word_eq {count : Nat} {areas : VectorData CachedProgram count}
 
 end Bank
 
-set_option genInjectivity false in
 /-- The sum cache retains both actual aggregate observations and their original ordered-fold equations. -/
 structure SumComparison {count : Nat} {areas : VectorData CachedProgram count}
     {programs : VectorData (VectorData RefinementProgram 4) count}

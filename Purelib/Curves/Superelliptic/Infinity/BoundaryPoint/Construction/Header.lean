@@ -59,7 +59,6 @@ attribute [local irreducible] ComponentPoint.Point ComponentPoint.Roots Componen
   ComponentPoint.Matching ComponentPoint.Readings ComponentPoint.Compared ComponentPoint.Observation
   ComponentPoint.Realization
 
-set_option genInjectivity false in
 /-- An actual point's saved parameter roots, signed observations and original frame realization.
 
 The same eight retained values include the actual point and its original
@@ -97,7 +96,6 @@ end ComponentPointMetadata
 
 namespace ComponentPoint
 
-set_option genInjectivity false in
 /-- The original point, parameter parents, inputs, matching and complete realization as one exact view.
 
 Each dependent field retains its actual preceding owner. The reciprocal

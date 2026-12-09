@@ -49,7 +49,6 @@ digit cell need not use identical internal coordinates.
 
 namespace Purelib.Approximation.Gaussian.Translation.Observation
 
-set_option genInjectivity false in
 /-- A direct conversion of one fixed observation. It cannot claim precision which was not already supplied by the
 source. -/
 structure ObservationMap

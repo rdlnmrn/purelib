@@ -30,7 +30,6 @@ by the persistent next-bit controller.
 
 namespace Purelib.Geometry.Projective.Hermitian
 
-set_option genInjectivity false in
 /-- A generalized rational circle or line in Hermitian normal form. -/
 @[ext]
 structure HermitianForm where

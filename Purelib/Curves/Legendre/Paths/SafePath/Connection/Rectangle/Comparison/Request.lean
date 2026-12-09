@@ -175,7 +175,6 @@ section
 -- Generate projections with the original signed path indices kept opaque.
 attribute [local irreducible] Orientation.boundaryPath Orientation.boundaryAxis
 
-set_option genInjectivity false in
 /-- A requested comparison retains both original ordinary paths and both actual matched boundary caches.
 
 It also keeps the original coarse bank, the dyadic ordinary selection and

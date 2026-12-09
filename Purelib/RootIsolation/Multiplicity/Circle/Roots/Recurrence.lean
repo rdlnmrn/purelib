@@ -41,7 +41,6 @@ variable {source opposite : CoefficientPolynomial} {input : PositiveSideInput so
 variable {clearance : Certificate source} {family : PositiveFamily input}
 variable {inventory : PositiveInventory clearance input family}
 
-set_option genInjectivity false in
 /-- Defining preparation equalities for `Recurrence`. -/
 structure RecurrenceLaws (argument : PositiveArgument inventory) (rows : Nat)
     (prepared : Multiplicity.Roots.Prepared input) (owners : Owners prepared inventory)
@@ -60,7 +59,6 @@ structure RecurrenceLaws (argument : PositiveArgument inventory) (rows : Nat)
   /-- The parameter cache precedes observations and belongs to the same original stages. -/
   parameters_eq : parameters = Reading.Bank.prepareParameters prepared bounds
 
-set_option genInjectivity false in
 /-- The actual original recurrence and startup normal form with fixed geometric model parameters.
 
 The complete source companion and full Hermite basis remain distinct from

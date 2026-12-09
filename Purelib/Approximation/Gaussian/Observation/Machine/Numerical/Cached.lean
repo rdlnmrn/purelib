@@ -24,7 +24,6 @@ universe u v w x
 
 variable {Instruction : Type u} {Request : Type v} {Reply : Type w}
 
-set_option genInjectivity false in
 /-- An actual retained reply and its correctly indexed next source context.
 
 The context family retains its original source owner. The supplied original
@@ -39,7 +38,6 @@ structure Answer (Context : State Request Reply â†’ Type x) (registers : Reply â
   /-- The cached reply agrees with the original pure answer at this exact path question. -/ replyEq :
     reply = oracle (query.question state)
 
-set_option genInjectivity false in
 /-- A retained finite source execution with every actual configuration and its original context.
 
 The same numerical simulation payload retains counters, callers, original

@@ -74,7 +74,6 @@ theorem dyadicTrack_original (input : FTA.Squarefree.Input polynomial)
   (dyadicTrack_castDegree input elimination.degree_eq elimination.certificate initial).symm.trans
     (congrArg (fun certificate => dyadicTrack input certificate initial) elimination.original_eq)
 
-set_option genInjectivity false in
 /-- Exact retained refinements covering a consecutive finite loaded of the same pure root policy.
 
 Each requested index has an actual member with the complete original current
@@ -139,7 +138,6 @@ theorem state_withRefinements (track : WindingOneTrack polynomial ambient)
 
 end Accelerated
 
-set_option genInjectivity false in
 /-- Factory identities and strict box-nesting laws for an accelerated root source. -/
 structure AcceleratedLaws (input : FTA.Squarefree.Input polynomial)
     (track : WindingOneTrack polynomial ambient) (start : Nat)
@@ -160,7 +158,6 @@ structure AcceleratedLaws (input : FTA.Squarefree.Input polynomial)
   /-- The retained comparison consumes those same two owners and their strict nesting. -/
   comparison_eq : comparison = original.equivalent_nested input root nested
 
-set_option genInjectivity false in
 /-- A new accelerated root source compared with its retained original owner.
 
 The paid state is an actual positive-index cache read from the original root.
@@ -332,7 +329,6 @@ theorem algebraic_origin (prepared : Accelerated input track start) :
   Track.Observation.withRefinements
     (dyadicTrack input elimination.certificate track.initial) loaded.entries
 
-set_option genInjectivity false in
 /-- A loaded dyadic root compared with the same original initial owner.
 
 The actual original certificate remains a field beside the retained

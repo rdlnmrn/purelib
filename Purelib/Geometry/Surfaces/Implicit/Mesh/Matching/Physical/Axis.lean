@@ -47,7 +47,6 @@ public instance (face : Fin faceCount) : Decidable (mesh.RespectsPlane position 
     @Nat.decidableForallFin _ _ (fun _ => inferInstance)
   infer_instance
 
-set_option genInjectivity false in
 /-- The selected physical lower cap has a checked axis separation and actual directed excision. -/
 public structure AxisExcision where
   /-- No original face crosses the displayed coordinate plane. -/
@@ -67,7 +66,6 @@ variable {firstAmbient lastAmbient firstCount lastCount : Nat}
   (lastPosition : Fin lastProposal.vertexCount → Vector3 Rational)
   (axis : Fin 3) (level : Rational)
 
-set_option genInjectivity false in
 /-- The displayed plane admits two actual excisions and their exact geometric comparison, or a typed failure. -/
 public inductive AxisReplacement
   /-- The actual original first triangle has corners strictly on both sides. -/

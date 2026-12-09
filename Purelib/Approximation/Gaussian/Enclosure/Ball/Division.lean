@@ -1,4 +1,5 @@
 module
+import Purelib.Geometry.Projective.Line.Hermitian
 public import Purelib.Approximation.Gaussian.Enclosure.Ball.Apart
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Data.Gaussian.Basic
@@ -17,6 +18,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Geometry.Projective.Line.Hermitian.Proj (normSq_cross_le)
 open Purelib.Data.Gaussian.Norm
 open Purelib.Data.Rat.Fraction.Order
 
@@ -89,38 +91,9 @@ theorem contains_div {numerator denominator :
   have denominatorBoundPositive : 0 < denominatorBound :=
     Arithmetic.mul_pos_direct apart.positive
       denominatorCenterPositive
-  have numeratorDifference :
-      x * denominator.center - numerator.center * y =
-        (x - numerator.center) * denominator.center -
-          numerator.center * (y - denominator.center) := by
-    apply Data.Gaussian.Basic.ext <;>
-      simp only [Data.Gaussian.Basic.sub_re, Data.Gaussian.Basic.sub_im, Data.Gaussian.Basic.mul_re,
-        Data.Gaussian.Basic.mul_im] <;> ring1
-  have numeratorEstimate :
-      Basic.normSq (x * denominator.center - numerator.center * y) ≤
-        numeratorBound := by
-    rw [numeratorDifference]
-    calc
-      Basic.normSq ((x - numerator.center) * denominator.center -
-          numerator.center * (y - denominator.center)) ≤
-          2 *
-            (Basic.normSq ((x - numerator.center) * denominator.center) +
-              Basic.normSq (numerator.center *
-                (y - denominator.center))) := Bounds.normSq_sub_le_two _ _
-      _ = 2 *
-          (Basic.normSq (x - numerator.center) * denominatorCenterNorm +
-            Basic.normSq numerator.center *
-              Basic.normSq (y - denominator.center)) := by
-        rw [Basic.normSq_mul, Basic.normSq_mul]
-      _ ≤ numeratorBound := by
-        dsimp only [numeratorBound]
-        apply Arithmetic.mul_le_mul_of_nonneg_left_direct
-        · exact add_le_add
-            (Arithmetic.mul_le_mul_of_nonneg_right_direct
-              xInside (Basic.normSq_nonneg denominator.center))
-            (Arithmetic.mul_le_mul_of_nonneg_left_direct
-              yInside (Basic.normSq_nonneg numerator.center))
-        · decide
+  have numeratorEstimate : Basic.normSq (x * denominator.center - numerator.center * y) ≤ numeratorBound :=
+    normSq_cross_le ⟨x, y⟩ ⟨numerator.center, denominator.center⟩ xInside
+      ((Bounds.normSq_sub_symm denominator.center y).trans_le yInside) (le_refl _) (le_refl _)
   have denominatorEstimate : denominatorBound ≤
       Basic.normSq y * denominatorCenterNorm :=
     Arithmetic.mul_le_mul_of_nonneg_right_direct

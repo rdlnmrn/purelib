@@ -134,7 +134,6 @@ def cellQueryScale (occurrence :
     Face.FragmentQueries.uniformQueryDensity
       (occurrence.recastComparison (Periods.PeriodMatrix.standardDifferential row)).entered.bounds column height)
 
-set_option genInjectivity false in
 /-- Cached source and face thresholds paying one original cell's basis-query target.
 
 The allocated radius, every basis-row refinement threshold and their finite maximum are chosen before acquiring
@@ -274,7 +273,6 @@ def faceIndex {column : Fin (occurrence.compared.entered.domain.steps + 1)} {tar
 
 end QuerySchedule.QueryRow
 
-set_option genInjectivity false in
 /-- Retain all cell thresholds once, before selecting any source or face
 polynomial. The same schedule serves every coefficient vector and parent. -/
 structure QuerySchedule (occurrence :

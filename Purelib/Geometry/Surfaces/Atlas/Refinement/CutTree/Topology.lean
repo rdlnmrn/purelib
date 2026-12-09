@@ -34,7 +34,6 @@ open Purelib.Topology.Polygon.Stokes
 open Purelib.Topology.Polygon.Stokes.Triangulation (IntervalSewing intervalEdges)
 open Purelib.Topology.Surface.Triangulation
 
-set_option genInjectivity false in
 /-- The four original directed side words of an actual indexed box incidence.
 
 The coordinates are the original native coordinates, and every boundary
@@ -194,7 +193,6 @@ end FourBanks
 
 namespace MatchedCut
 
-set_option genInjectivity false in
 /-- Retained original child clocks, common refinement and side placement along a shared cut seam. -/
 public structure Clocks {box : Box} (cut : CoordinateCut box)
     {segments firstVertices lastVertices firstFaces lastFaces : Nat}
@@ -214,7 +212,6 @@ public structure Clocks {box : Box} (cut : CoordinateCut box)
   /-- The actual second child boundary uses the reversed common directed clock. -/
   lastPlacement : right.clock (cut.bank 1) = partition common.partition
 
-set_option genInjectivity false in
 /-- Seam edge orientation and shared-vertex coordinate agreement between the two cut children. -/
 public structure Seam {box : Box} (cut : CoordinateCut box)
     {segments firstVertices lastVertices firstFaces lastFaces : Nat}
@@ -230,7 +227,6 @@ public structure Seam {box : Box} (cut : CoordinateCut box)
   shared : ∀ (index : Fin (segments + 1)),
     left.coordinate (Fin.castAdd firstVertices index) = right.coordinate (Fin.castAdd lastVertices index)
 
-set_option genInjectivity false in
 /-- Exterior word and vertex-coordinate readback laws for the sewn parent four-side incidence. -/
 public structure ResultLaws {box : Box} (cut : CoordinateCut box)
     {segments firstVertices lastVertices firstFaces lastFaces : Nat}
@@ -250,7 +246,6 @@ public structure ResultLaws {box : Box} (cut : CoordinateCut box)
 
 end MatchedCut
 
-set_option genInjectivity false in
 /-- A cut keeps the two actual child incidences and their common directed seam.
 
 The shared interval belongs to the original checked common clock. Its two
@@ -347,7 +342,6 @@ public theorem lastCoordinates (matched : MatchedCut cut left right)
 
 end MatchedCut
 
-set_option genInjectivity false in
 /-- A child triangulation and its four-side incidence along a seam with `segments + 1` shared vertices. -/
 public structure SeamChild (box : Box) (segments : Nat) where
   /-- Vertices of the child outside the shared seam. -/
@@ -359,7 +353,6 @@ public structure SeamChild (box : Box) (segments : Nat) where
   /-- Four-side boundary incidence of the child triangulation. -/
   banks : FourBanks box owner
 
-set_option genInjectivity false in
 /-- A conforming realization follows the same original integral tree and exact four-side incidence.
 
 Each split consumes the actual two original descendants and a finite

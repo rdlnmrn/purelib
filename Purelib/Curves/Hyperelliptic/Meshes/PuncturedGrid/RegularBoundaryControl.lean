@@ -346,7 +346,6 @@ theorem boundary_loss {boundary energy : InverseRootPolynomial.Gaussian}
 
 end RegularBoundaryControl.AllSurfacePreparation
 
-set_option genInjectivity false in
 /-- One acquisition controls the physical period correction and the signed energy loss. Every tolerance and refinement
 is derived from the two positive requests; all original source, cap and energy caches remain available. -/
 structure RegularBoundaryControl (prepared :

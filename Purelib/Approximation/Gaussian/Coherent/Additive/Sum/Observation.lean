@@ -58,7 +58,6 @@ open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction
 open Purelib.Data.Rat.Fraction (Rational)
 
-set_option genInjectivity false in
 /-- One independently refined cached ball endpoint of a centre payment.
 
 The original state and cached ball remain indices. The retained refinement and
@@ -86,7 +85,6 @@ structure CenterRefinement (original : CoherentNamed)
   /-- The semantic allowance pays the selected target. -/
   paid : original.coherent.allowance refined < target
 
-set_option genInjectivity false in
 /-- A finite payment comparing two cached balls of the same coherent process.
 
 The original states and balls remain indices. Both witnesses come from actual
@@ -344,7 +342,6 @@ def headEquivalent (head : CoherentNamed) (view : GeometricApproximation)
   exact Eq.ndrec (motive := fun source => Equivalence.Equivalent source
     (Name.Sampling.approximation view.toApproximation.toNamed)) retained same
 
-set_option genInjectivity false in
 /-- An actual ordered tail retains both folds, their comparison and exact original-list identities. -/
 structure ObservedFold {Index : Type} (heads : Index → CoherentNamed)
     (views : Index → GeometricApproximation) (word : List Index) where
@@ -559,7 +556,6 @@ section
 open Purelib.Approximation.Gaussian.Arithmetic
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
 
-set_option genInjectivity false in
 /-- A paired original tail retains both actual folds, their scalar comparison and literal ordered identities. -/
 private structure ScaledFold {Index : Type} (source target : Index → CoherentNamed) (factor : CoherentNamed)
     (word : List Index) where
@@ -650,7 +646,6 @@ open Purelib.Algebra.Ring
 
 open Purelib.Data.List
 
-set_option genInjectivity false in
 /-- An exact coefficient fold retains its original complete coherent sum and exact signed reading. -/
 private structure Coefficients (counts : List Int) where
   /-- The cached signed integer total of the coefficient list. -/
@@ -943,7 +938,6 @@ section Differences
 
 open Purelib.Approximation.Gaussian.Coherent.Additive
 
-set_option genInjectivity false in
 /-- Three original proper tails retain their ordered fold identities and the difference comparison. -/
 private structure DifferenceFold {Index : Type} (first last difference : Index → CoherentNamed)
     (word : List Index) where
@@ -1093,7 +1087,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
 
-set_option genInjectivity false in
 /-- Two original ordered head words retain both whole folds and their completed comparison. -/
 structure OutputComparison (source target : List CoherentNamed) where
   /-- The first retained ordered head fold. -/

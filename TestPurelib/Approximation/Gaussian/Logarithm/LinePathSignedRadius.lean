@@ -3082,7 +3082,6 @@ private abbrev Cache (count : Nat) := DyadicSource.Observed
 /-- Complete only the missing original source stages through their one intrinsic construction branch. -/
 private def prepare (count : Nat) : Cache count := DyadicSource.Observed.prepare count
 
-set_option genInjectivity false in
 /-- The source-side fields of the previous whole-cache type for all-input factory agreement. -/
 private structure PreviousSourceCache (count : Nat) where
   /-- The retained dyadic logarithm source. -/
@@ -3096,7 +3095,6 @@ private structure PreviousSourceCache (count : Nat) where
     actual = Comparison.output_equivalent_geometric_ofObservations
       source.val.program head.val geometric.val head.property geometric.property}
 
-set_option genInjectivity false in
 /-- The exact previous whole-cache type is retained solely for all-input factory agreement. -/
 private structure PreviousCache (count : Nat) where
   /-- The retained dyadic source, output head, geometric stream and comparison. -/
@@ -3543,7 +3541,6 @@ private abbrev Cache {count : Nat} (forward : Observed.Cache count) := DyadicSou
 private def prepare {count : Nat} (forward : Observed.Cache count) : Cache forward :=
   DyadicSource.Reversed.prepare forward
 
-set_option genInjectivity false in
 /-- The exact previous reversed tuple is retained only to verify whole-factory agreement. -/
 private structure PreviousCache {count : Nat} (forward : Observed.Cache count) where
   /-- The retained reversed dyadic source. -/

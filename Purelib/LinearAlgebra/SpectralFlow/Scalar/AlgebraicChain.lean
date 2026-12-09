@@ -91,7 +91,6 @@ theorem joined_algebraic_flow_eq (left right : RawPiece 1)
     (invR.boundary.upperFactor.endpoint_jumps_of_regular hi).2, Int.zero_add, Int.add_zero] at full
   exact full
 
-set_option genInjectivity false in
 /-- Cached inward inertias and the sum of all event and join jumps between them. -/
 private structure Reading (a b : Int) where
   enter : Int

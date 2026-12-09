@@ -126,7 +126,6 @@ attribute [local irreducible]
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
   Fraction.mul Fraction.add Fraction.sub Fraction.square
 
-set_option genInjectivity false in
 /-- Four complete original coarse caches are retained before choosing any finer layer. -/
 structure CoarseCircuit where
   /-- The retained depth-seven coarse envelope cache on the first quarter. -/
@@ -138,7 +137,6 @@ structure CoarseCircuit where
   /-- The retained depth-seven coarse envelope cache on the fourth quarter. -/
   fourth : Coarse circuit.fourth
 
-set_option genInjectivity false in
 /-- All four scalar depth choices are retained before the first new layer observation. -/
 structure DepthCircuit (coarse : CoarseCircuit (circuit := circuit)) (accuracy target : AccuracyRequest) where
   /-- The retained sufficient depth choice on the first quarter. -/
@@ -191,7 +189,6 @@ attribute [local irreducible]
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
   Fraction.mul Fraction.add Fraction.sub Fraction.square
 
-set_option genInjectivity false in
 /-- Four genuine fine inputs retain the requests, coarse caches, paid depths and complete endpoint query factories.
 
 The first two levels are complete requests and an allocation computed before
@@ -578,7 +575,6 @@ attribute [local irreducible]
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
   Fraction.mul Fraction.add Fraction.sub Fraction.square
 
-set_option genInjectivity false in
 /-- A fine execution retains the source attachment, first paid realization and ordered continuation/closing caches. -/
 structure Execution where
   /-- The actual original first source attachment with its complete factory, not a replacement Owner. -/
@@ -641,7 +637,6 @@ attribute [local irreducible]
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
   Fraction.mul Fraction.add Fraction.sub Fraction.square
 
-set_option genInjectivity false in
 /-- Four actual numerical inputs prepared at the geometric repeat-window depth.
 
 These inputs carry their own numerical accuracy and endpoint queries.  The
@@ -773,7 +768,6 @@ attribute [local irreducible]
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
   Fraction.mul Fraction.add Fraction.sub Fraction.square
 
-set_option genInjectivity false in
 /-- A geometry execution retains the source attachment, initial realization and actual closed circuit cache. -/
 structure Execution (sourceFactories : FineInputs.SourceFactories circuit) where
   /-- The original source attachment used by this execution. -/

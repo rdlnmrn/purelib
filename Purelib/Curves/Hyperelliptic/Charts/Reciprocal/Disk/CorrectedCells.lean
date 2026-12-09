@@ -102,7 +102,6 @@ variable {genus count index depth readingIndex floor : Nat} {curve :
   {compared : ComparedCell comparison source capSample
     depth}
 
-set_option genInjectivity false in
 /-- The original fine cap path with two explicit endpoint corrections and its cached summary.
 
 The incoming connector is retained in the first correction, and the summary preserves all original internal excursions

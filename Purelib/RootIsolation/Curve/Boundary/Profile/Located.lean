@@ -63,7 +63,6 @@ count is converted into a root-existence statement.
 
 namespace Purelib.RootIsolation.Curve.Boundary.Profile.Located
 
-set_option genInjectivity false in
 /-- A supplied displayed rational polynomial root, located in the complete
 condition-profile boundary family. -/
 structure LocatedBoundaryProfileEvent

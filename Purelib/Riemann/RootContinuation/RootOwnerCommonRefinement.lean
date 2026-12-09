@@ -164,7 +164,6 @@ theorem nearby_inside {inner outer : Box} (strict : inner.StrictInterior outer)
   exact ⟨by convert left using 1; ring1, by convert right using 1; ring1,
     by convert bottom using 1; ring1, by convert top using 1; ring1⟩
 
-set_option genInjectivity false in
 /-- An indexed refinement of the original second root owner lying strictly inside both original owner boxes.
 
 The record retains the exact second-owner refinement equation and two separate strict interior witnesses, so the common

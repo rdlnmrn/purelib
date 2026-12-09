@@ -14,7 +14,6 @@ public abbrev Code := Fraction.Presentation.Code × Coprime.Presentation.Code
 @[expose] public def Valid (code : Code) : Prop :=
   Fraction.Presentation.Valid code.1 ∧ Coprime.Presentation.Valid code.1.1.natAbs code.1.2 code.2
 
-set_option genInjectivity false in
 /-- The result of checking canonical coordinates and supplied coefficients. -/
 public inductive Check (code : Code) where
   /-- The denominator and coefficient equation are valid. -/

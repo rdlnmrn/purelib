@@ -29,7 +29,6 @@ namespace Observation
 
 universe u v w
 
-set_option genInjectivity false in
 /-- One original root-witness, numerator or denominator request at the retained edge start. -/
 inductive Question where
   /-- Read the original transported root's exact initial witness. -/ | root
@@ -41,7 +40,6 @@ variable {polynomial : SquareFactor.GaussianPolynomial} {request : SquareFactor.
   {prepared : SquareFactor.Prepared polynomial request} {segment : PathInput.Segment}
   {data : PathInput.Data prepared segment} {safe : data.Safe}
 
-set_option genInjectivity false in
 /-- The complete cached root or polynomial reading with its original edge and polynomial ownership. -/
 inductive Reply (edge : OwnedCells.Edge safe) where
   /-- Retain the exact original root certificate and its same witness. -/ | root (cached : StartReading edge)
@@ -50,7 +48,6 @@ inductive Reply (edge : OwnedCells.Edge safe) where
   /-- Retain the original denominator's certified polynomial value. -/ | denominator
       (reading : Reading prepared.weight.denominator)
 
-set_option genInjectivity false in
 /-- A supplied cell reply violates its requested operation or its original evaluation point. -/
 inductive Invalidity : Type 1 where
   /-- The reply names a different original operation from the requested one. -/ | operation

@@ -1,6 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Geometry.Projective.Line.Basic
 public import Purelib.Geometry.Projective.Line.Gaussian
 
@@ -53,6 +54,29 @@ The original ordered homogeneous pairs determine the signed cross product withou
 representative. -/
 @[expose] def cross (x y : GaussianLine) : Gaussian.Basic.Canonical :=
   x.p * y.q - y.p * x.q
+
+open Purelib.Data.Gaussian.Norm.Basic (normSq)
+
+/-- Squared displacement of the two coordinates bounds the alternating product before either pair is divided.
+
+The coefficients use only the second pair. Either denominator may vanish, and the supplied upper bounds can
+be the exact squared norms or finite enclosures. -/
+theorem normSq_cross_le (x y : GaussianLine) {dp dq p q : Fraction.Rational}
+    (numeratorMovement : normSq (x.p - y.p) ≤ dp) (denominatorMovement : normSq (y.q - x.q) ≤ dq)
+    (numeratorBound : normSq y.p ≤ p) (denominatorBound : normSq y.q ≤ q) :
+    normSq (cross x y) ≤ 2 * (dp * q + p * dq) := by
+  have split : cross x y = (x.p - y.p) * y.q + y.p * (y.q - x.q) := by
+    unfold cross
+    ring1
+  rw [split]
+  apply (Gaussian.Norm.Bounds.normSq_add_le_two _ _).trans
+  rw [Gaussian.Norm.Basic.normSq_mul, Gaussian.Norm.Basic.normSq_mul]
+  apply Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct _ (by decide)
+  exact add_le_add
+    (Fraction.Order.Arithmetic.mul_le_mul_direct numeratorMovement denominatorBound
+      (Gaussian.Norm.Basic.normSq_nonneg _) ((Gaussian.Norm.Basic.normSq_nonneg _).trans numeratorMovement))
+    (Fraction.Order.Arithmetic.mul_le_mul_direct numeratorBound denominatorMovement
+      (Gaussian.Norm.Basic.normSq_nonneg _) ((Gaussian.Norm.Basic.normSq_nonneg _).trans numeratorBound))
 
 /-- The sum of the coordinate squared norms is nonnegative.
 

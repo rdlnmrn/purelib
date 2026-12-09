@@ -6,7 +6,6 @@ public import Purelib.LinearAlgebra.Gaussian.QuadraticForm
 public import Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
 public import Purelib.LinearAlgebra.Matrix.Multiplication
 public import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Approximation.Matrix.PivotedScaledInverse
 import Purelib.Approximation.Matrix
 import Purelib.Data.Gaussian.Basic
 
@@ -72,12 +71,7 @@ vector into an explicit nonzero raw differential combination. -/
   have scalarSample :
       (PeriodMatrix.canonicalScaledInverse data.aMatrix).scalar.sample index =
         inverse.scalar := by
-    unfold PeriodMatrix.canonicalScaledInverse inverse sampled
-    have samples :=
-      Purelib.Approximation.Matrix.PivotedScaledInverse.completeApproximation_sample
-        (PeriodMatrix.geometricMatrixOfNamed data.aMatrix) index
-    rw [PeriodMatrix.sample_geometricMatrixOfNamed] at samples
-    exact samples.1
+    exact (PeriodMatrix.canonicalScaledInverse_sample data.aMatrix index).1
   have scalarNonzero : inverse.scalar ≠ 0 := by
     intro inverseZero
     apply inverseLower.sample_scalar_nonzero index

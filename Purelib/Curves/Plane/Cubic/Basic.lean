@@ -27,7 +27,6 @@ namespace Purelib.Curves.Plane.Cubic.Basic
 
 open Purelib.Algebra
 
-set_option genInjectivity false in
 /-- The quadratic, linear and constant coefficients of a plane cubic curve. -/
 structure CubicLowerTerms (K : Type*) where
   /-- The coefficient of x squared. -/
@@ -43,7 +42,6 @@ structure CubicLowerTerms (K : Type*) where
   /-- The constant coefficient. -/
   c : K
 
-set_option genInjectivity false in
 /-- A displayed cubic `⟨g:h:i:j:d:e:f:a:b:c⟩`, with a genuinely nonzero cubic part. -/
 structure CubicCurve (K : Type*) [Zero K] where
   /-- The coefficient of x cubed. -/

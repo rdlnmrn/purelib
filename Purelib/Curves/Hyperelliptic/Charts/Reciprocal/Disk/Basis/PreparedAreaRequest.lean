@@ -81,7 +81,6 @@ variable {cover : UniformReciprocalCover.Cover data} {target :
 variable {minimum : Nat} {common : CommonCover.BasisCommonCover cover covers
   minimum}
 
-set_option genInjectivity false in
 /-- A paid homogeneous area request for one retained finite primitive combination.
 
 It retains the original common primitive request, half allowance and source target together with the exact scalar

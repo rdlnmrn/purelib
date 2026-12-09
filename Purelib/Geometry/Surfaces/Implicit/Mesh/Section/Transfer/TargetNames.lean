@@ -71,7 +71,6 @@ private theorem path_image_eq (joined : ∀ pair, images.SeamMatches pair)
     · exact congrArg images.corner atStart.symm
     · exact (crossing_image_eq joined crossing).trans (inductionHypothesis inRest)
 
-set_option genInjectivity false in
 /-- Projected positions indexed by the original common-stage mesh vertices.
 
 Each stored position reads the transferred image of every original
@@ -107,7 +106,6 @@ public def projectVertices (images : TargetImages stage next)
 
 namespace VertexProjection
 
-set_option genInjectivity false in
 /-- The original exact position scan proves distinct vertex images or identifies a collision. -/
 public inductive Outcome (projected : VertexProjection images) where
   /-- Two different original common-stage vertices have the same projected spatial position. -/
@@ -124,7 +122,6 @@ private abbrev Entry (projected : VertexProjection images) :=
 private abbrev Separates {projected : VertexProjection images} (first last : Entry projected) : Prop :=
   first.val.2 = last.val.2 → first.val.1 = last.val.1
 
-set_option genInjectivity false in
 /-- A checked tail is pairwise separated or supplies the exact original collision. -/
 private inductive Scan (projected : VertexProjection images) (entries : List (Entry projected)) where
   /-- Two cached entries retain different original names despite equal positions. -/

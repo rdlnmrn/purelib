@@ -17,7 +17,6 @@ public abbrev Code := Nat × Interval
   Purelib.Data.List.getElem? intervals code.1 = some code.2 ∧
     code.2.start ≤ point ∧ point < code.2.finish
 
-set_option genInjectivity false in
 /-- The first invalid condition or a proof that the proposal is an owner. -/
 public inductive Check (intervals : List Interval) (point : Fraction.Rational) (code : Code) where
   /-- The original list has no occurrence at the proposed index. -/
@@ -125,7 +124,6 @@ public abbrev Code := Nat × Interval
   Purelib.Data.List.getElem? intervals code.1 = some code.2 ∧
     code.2.start ≤ child.start ∧ child.finish ≤ code.2.finish
 
-set_option genInjectivity false in
 /-- The first invalid condition or a proof that the proposal is an owner. -/
 public inductive Check (intervals : List Interval) (child : Interval) (code : Code) where
   /-- The original list has no occurrence at the proposed index. -/

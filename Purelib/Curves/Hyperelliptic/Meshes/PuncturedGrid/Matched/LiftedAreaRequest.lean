@@ -105,7 +105,6 @@ namespace HorizontalCrossing
 variable {first : mesh.LocatedFace firstPosition firstSheet} {nextPosition : Fin faces.regulars.length}
   {firstUpper lastUpper : Bool}
 
-set_option genInjectivity false in
 /-- The actual retained horizontal crossing trace, common-corner preparation and numerical area request.
 
 Both original face sheets and the selected differential parents remain tied to the same trace. -/
@@ -144,7 +143,6 @@ namespace VerticalCrossing
 variable {first : mesh.LocatedFace firstPosition firstSheet} {nextPosition : Fin faces.regulars.length}
   {firstUpper lastUpper : Bool}
 
-set_option genInjectivity false in
 /-- The actual retained vertical crossing trace, common-corner preparation and numerical area request.
 
 Both original face sheets and the selected differential parents remain tied to the same trace. -/

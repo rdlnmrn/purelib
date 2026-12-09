@@ -28,7 +28,6 @@ open Purelib.Data.Gaussian
 
 /-! ## Effective algebraic closure on the certified simple-root locus -/
 
-set_option genInjectivity false in
 /-- Finite unique-index ownership of a rational box by one chamber seed. -/
 structure ChamberOwnership
     {reference : Dense.Gaussian.Coefficient.Progressive.Table.CoefficientTable} (chamber :

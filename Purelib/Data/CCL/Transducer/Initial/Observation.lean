@@ -40,7 +40,6 @@ namespace Purelib.Data.CCL.Transducer.Initial.Observation
 open Purelib.Data.CCL.Transducer.Emission.Initial
 
 open Purelib.Data.ComplexContinuedFraction.Encoding in
-set_option genInjectivity false in
 /-- Distinguish the initial low-entry, unary and selected-sector observations. -/
 inductive Decision where
   /-- The initial center selects the low-normalization entry. -/ | low

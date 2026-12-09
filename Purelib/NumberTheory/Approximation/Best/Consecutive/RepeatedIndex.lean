@@ -59,7 +59,6 @@ open Purelib.Algebra
 /-- The Gaussian integer `2`, the canonical axial coefficient of quadrance four. -/
 @[expose] def doubledAxisStep : GaussianInt := ⟨2, 0⟩
 
-set_option genInjectivity false in
 /-- The normalized finite data consumed by the three canonical transition
 exclusions. -/
 structure NormalizedCylinderData (coefficient : GaussianInt) where

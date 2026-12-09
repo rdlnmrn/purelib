@@ -25,7 +25,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- Sign premises on the fixed quadrance bounds, inverse norm, and radial collar width. -/
 structure Premises (candidateBound readBound beta width : Rational) : Prop where
   /-- The candidate quadrance bound is nonnegative. -/
@@ -37,7 +36,6 @@ structure Premises (candidateBound readBound beta width : Rational) : Prop where
   /-- The prescribed collar width is positive. -/
   widthPositive : 0 < width
 
-set_option genInjectivity false in
 /-- Retained half-collar width together with its inside quadrance ceiling and outside floor. -/
 structure Collar (width : Rational) where
   /-- Half the prescribed collar, shared by the two radial endpoints. -/
@@ -55,7 +53,6 @@ structure Collar (width : Rational) where
 
 constructive_injectivity Collar
 
-set_option genInjectivity false in
 /-- Fixed rational data sufficient to preserve half an original radial collar.
 
 The coefficient and denominator are computed once before either endpoint

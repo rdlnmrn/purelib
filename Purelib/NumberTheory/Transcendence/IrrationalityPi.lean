@@ -41,7 +41,8 @@ import Purelib.Data.Rat.Rounding.Floor
 import Purelib.NumberTheory.Transcendence.Hermite
 import Purelib.NumberTheory.Transcendence.HermiteDivisibility
 import Purelib.NumberTheory.Transcendence.PolynomialIntegralBound
-import Purelib.NumberTheory.Transcendence.Preparation
+import Purelib.Approximation.Gaussian.Division.Prepared.Equivalence
+import Purelib.Approximation.Gaussian.Division.Prepared.FromEvidence
 import Purelib.Polynomial.Ascending.Gaussian.Affine
 import Purelib.Polynomial.Ascending.Gaussian.Affine.Derivative
 import Purelib.Polynomial.Ascending.Gaussian.Affine.Integral
@@ -94,7 +95,6 @@ open Purelib.Integration
 open Purelib.NumberTheory.Transcendence.Hermite
 open Purelib.NumberTheory.Transcendence.HermiteDivisibility
 open Purelib.NumberTheory.Transcendence.PolynomialIntegralBound
-open Purelib.NumberTheory.Transcendence.Preparation
 open Purelib.NumberTheory.Transcendence.TruncatedExpBounds
 open Purelib.Polynomial.Ascending.Gaussian (CoefficientPolynomial)
 open Purelib.Polynomial.Ascending.Gaussian
@@ -3733,24 +3733,6 @@ private def polygonDiffApprox_equivalent (q : Rational) :
       (neg_exact_equivalent (realPoint q))
   exact h1.trans h2
 
-private theorem emittedSampleIndex_polygonDiff_ge (q : Rational) (k : Nat) :
-    k ≤ Equivalence.Sampling.emittedSampleIndex (polygonDiffApprox q) k := by
-  let stage := Equivalence.Sampling.emittedSampleIndex (polygonDiffApprox q) k
-  have hacc := Process.Sampling.stateAt_accurate (polygonDiffApprox q).toProcess
-    (show (polygonDiffApprox q).toProcess.State from (0 : Nat)) k
-  change quarterRadius 4 stage < quarterRadius 1 k at hacc
-  cases Nat.decLe k stage with
-  | isTrue h => exact h
-  | isFalse hnot =>
-      exfalso
-      have hle : stage ≤ k := by omega0
-      have hant := quarterRadius_antitone (by decide +kernel : (0 : Rational) ≤ 1) hle
-      have h14 : quarterRadius 1 stage ≤ quarterRadius 4 stage := by
-        rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
-        exact Arithmetic.mul_le_mul_of_nonneg_right_direct (by decide +kernel : (1 : Rational) ≤ 4)
-          (Arithmetic.pow_nonneg_direct (by decide +kernel) stage)
-      exact (not_le_of_gt hacc) (hant.trans h14)
-
 public section
 
 /-- Quantitative irrationality of `π` on dyadic inscribed-polygon areas for any ratio `a / b` (`0 < b`). -/
@@ -3894,30 +3876,13 @@ theorem polygon_area_sub_rational_eventually_ge (q : Rational) :
 def prepared_pi_polygon_sub_rational (q : Rational) :
     Division.Prepared
       (CoherentNamed.sub Polygon.named (CoherentNamed.Coherence.exact (realPoint q))) := by
-  let margin : Rational := piIrrationalityMarginSq q.den / 4
-  have hmarginPos : 0 < margin :=
-    Field.div_pos_direct (piIrrationalityMarginSq_pos q.den) (by decide +kernel)
-  let prepDiff : Division.Prepared (CoherentNamed.ofApproximation (polygonDiffApprox q)) :=
-    prepared_of_eventually_apart_fast
-      (CoherentNamed.ofApproximation (polygonDiffApprox q))
-      (1 / 64 : Rational) (by decide +kernel)
-      margin hmarginPos
-      (by
-        obtain ⟨stage0, hstage0⟩ := polygon_area_sub_rational_eventually_ge q
-        refine ⟨stage0, ?_⟩
-        intro j hj
-        rw [show (CoherentNamed.ofApproximation (polygonDiffApprox q)).name =
-            (polygonDiffApprox q).toNamed from rfl,
-          Equivalence.Sampling.emittedSample_eq (polygonDiffApprox q) j]
-        change 4 * margin ≤ normSq (Polygon.sample (Equivalence.Sampling.emittedSampleIndex (polygonDiffApprox q) j) -
-          realPoint q)
-        rw [Polygon.sample_eq_area]
-        have h4m : 4 * margin = piIrrationalityMarginSq q.den := by
-          dsimp only [margin]
-          rw [Fraction.Field.mul_comm]
-          exact Fraction.Field.div_mul_cancel_of_ne _ 4 (by decide +kernel)
-        rw [h4m]
-        exact hstage0 _ (Nat.le_trans hj (emittedSampleIndex_polygonDiff_ge q j)))
+  let prepDiff := Division.Prepared.ofSampleFloor (polygonDiffApprox q) (piIrrationalityMarginSq q.den)
+      (piIrrationalityMarginSq_pos q.den) (by
+    obtain ⟨start, tail⟩ := polygon_area_sub_rational_eventually_ge q
+    refine ⟨start, fun n hn => ?_⟩
+    change piIrrationalityMarginSq q.den ≤ normSq (Polygon.sample n - realPoint q)
+    rw [Polygon.sample_eq_area]
+    exact tail n hn)
   exact Division.Prepared.transport prepDiff (polygonDiffApprox_equivalent q)
 
 /-- Certified `Division.Prepared` witness for `Pi.Integral.named - q` for any canonical rational `q`. -/

@@ -59,7 +59,6 @@ open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 
 variable {parameter : Rational}
 
-set_option genInjectivity false in
 /-- An endpoint observation retains its genuine prefix and both original source folds.
 
 Only constructor provenance is stored. The normalized fold retains the
@@ -1261,7 +1260,6 @@ private theorem pair_sample_le (canonical : Source parameter)
   rewrite [value] at paid
   exact paid
 
-set_option genInjectivity false in
 /-- Retained canonical quadrant, interval parameters, endpoint weights and weighted points. -/
 structure WeightedEndpoints where
   /-- The canonical diamond quadrant containing the weighted interval. -/
@@ -1279,7 +1277,6 @@ structure WeightedEndpoints where
   /-- The weighted ending point. -/
   stopPoint : Canonical
 
-set_option genInjectivity false in
 /-- Retained homography matrix, denominator floor, tangent bound and remainder bound. -/
 structure HomographyBounds where
   /-- The endpoint-weight homography matrix. -/

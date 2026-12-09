@@ -82,7 +82,6 @@ theorem pairingAt_diagonal (word : List (Pairing.Coefficients count)) (index : F
   | nil => rfl
   | cons letter rest ih => rw [Pairing.pairingAt, ih]; ring1
 
-set_option genInjectivity false in
 /-- Retain the total coefficient vector and alternating matrix of the original word.
 
 Both retained caches carry entrywise certificates for that exact ordered

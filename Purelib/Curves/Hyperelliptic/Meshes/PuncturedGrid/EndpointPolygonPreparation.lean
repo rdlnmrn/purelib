@@ -76,7 +76,6 @@ variable {count : Nat}
   {last : Fin (count + 1) → Path.JoinedTrace.VertexTrace (Integration.RectangularOwnedTriangulation.OwnedVertex
     rightDomain.geometry)}
 
-set_option genInjectivity false in
 /-- One original bank of common-origin contact paths for the retained paired endpoint polygon.
 
 Both domain owners and their containment certificates remain attached to each actual prepared path. -/

@@ -92,7 +92,6 @@ open Purelib.Algebra in
 open Purelib.Data in
 open Purelib.Data.Rat in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- Cached monomial variation bounds on one original ambient box.
 
 The record retains each basis polynomial's exact squared-norm Lipschitz bound, their sum and the

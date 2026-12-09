@@ -23,7 +23,6 @@ namespace Purelib.Integration
 
 /-! ## Certified finite subdivision -/
 
-set_option genInjectivity false in
 open Purelib in
 /-- A retained parent cell replaced by a finite list of children with conserved weight and tighter ranges.
 

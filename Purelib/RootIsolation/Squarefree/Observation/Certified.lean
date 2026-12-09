@@ -28,7 +28,6 @@ copying the polynomial isolation algorithm.
 
 namespace Purelib.RootIsolation.Squarefree.Observation.Certified
 
-set_option genInjectivity false in
 /-- Complete result for one squarefree side, with degree count, internal
 separation, and atomic maximality retained as fields. -/
 structure SquarefreeSideResult

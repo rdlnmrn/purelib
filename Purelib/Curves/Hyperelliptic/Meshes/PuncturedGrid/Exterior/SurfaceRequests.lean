@@ -155,7 +155,6 @@ theorem sourceBound_le (occurrences : List (SurfaceOccurrence regular domains di
       · exact Fraction.Order.Basic.le_max_left _ _
       · exact (ih item member).trans (Fraction.Order.Basic.le_max_right _ _)
 
-set_option genInjectivity false in
 /-- One actual exterior surface occurrence and its paid source/cap comparison request. -/
 structure Entry (regular : RegularBounds.Data cap) (domains : FaceDomainBank lifted.frames
   base.faces.regulars)
@@ -209,7 +208,6 @@ end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceRequests.A
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceRequests.AllSurfacePreparation
 
-set_option genInjectivity false in
 /-- Count-paid occurrence slope, side-area budget, component period plans, and common local allowance for
 `Request`. -/
 structure RequestBudgets (prepared : ExteriorProgram.AllSurfacePreparation regular domains differential)
@@ -229,7 +227,6 @@ structure RequestBudgets (prepared : ExteriorProgram.AllSurfacePreparation regul
   /-- The cached positive allowance simultaneously paying original count, area and period obligations. -/
   localTarget : Coordinate
 
-set_option genInjectivity false in
 /-- Ordered occurrence request entries and common model and reading stages for `Request`. -/
 structure RequestEntries
     {prepared : ExteriorProgram.AllSurfacePreparation regular domains differential}
@@ -242,7 +239,6 @@ structure RequestEntries
   /-- The cached common reading stage for all original occurrence requests. -/
   readingIndex : Nat
 
-set_option genInjectivity false in
 /-- Count, source-slope, period-minimum, local-allowance, positivity, and payment laws for `Request`. -/
 structure RequestBudgetLaws
     {prepared : ExteriorProgram.AllSurfacePreparation regular domains differential}
@@ -267,7 +263,6 @@ structure RequestBudgetLaws
   total_paid :
     (budgets.count : Coordinate) * ((budgets.count : Coordinate) * budgets.localTarget) < target
 
-set_option genInjectivity false in
 /-- Occurrence-projection, entry-count, and stage-maximum readback laws for `Request`. -/
 structure RequestEntryLaws
     {prepared : ExteriorProgram.AllSurfacePreparation regular domains differential}
@@ -283,7 +278,6 @@ structure RequestEntryLaws
   /-- The reading stage is exactly the retained entry reading maximum. -/
   readingIndex_eq : schedule.readingIndex = Entry.readingMaximum schedule.entries
 
-set_option genInjectivity false in
 /-- The complete count-paid source/cap request on the original exterior occurrence bank.
 
 One common allowance pays total, area and retained period obligations before model and reading stages are selected. -/
@@ -504,7 +498,6 @@ variable {localTarget localArea : Coordinate} {floor index depth
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceRequests.AllSurfacePreparation
 
-set_option genInjectivity false in
 /-- One original exterior occurrence evaluated on the shared cap and face banks.
 
 The actual shared face increment retains separate comparisons to the cached source and cap totals. -/
@@ -645,7 +638,6 @@ end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceRequests.A
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceRequests.AllSurfacePreparation
 
-set_option genInjectivity false in
 /-- The complete evaluated exterior occurrence bank retaining its exact original request ordering. -/
 structure Samples (entries : List
   (Entry regular domains

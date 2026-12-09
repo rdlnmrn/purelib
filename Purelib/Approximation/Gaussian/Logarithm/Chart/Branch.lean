@@ -46,7 +46,6 @@ single-valued logarithm is introduced.
 
 namespace Purelib.Approximation.Gaussian.Logarithm.Chart.Branch
 
-set_option genInjectivity false in
 /-- A supplied correction is semantically anchored when its CCL exponential agrees operationally with the exact
 reciprocal of the displayed chart factor.
 

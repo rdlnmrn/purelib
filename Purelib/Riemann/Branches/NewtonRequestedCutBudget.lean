@@ -170,7 +170,6 @@ end CutAnnularReadings
 open Purelib.Riemann in
 open Purelib.Curves in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- A retained cut request whose local correction and outer-occurrence allowances are paid.
 
 The positive cut target is allocated against the original total target before sampling. Both guarantees concern the same

@@ -83,7 +83,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   {data : ReciprocalInnerInverse.Data curve collar} {parameter :
     Gaussian}
 
-set_option genInjectivity false in
 /-- A paid derivative-to-root comparison request on the same original cap model channel.
 
 The exact differential numerator, positive weight and inverse-root request retain the original parameter, target and

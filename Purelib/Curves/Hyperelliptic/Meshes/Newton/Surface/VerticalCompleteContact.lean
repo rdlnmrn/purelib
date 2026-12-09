@@ -202,7 +202,6 @@ end Traces
     (domains := domains) source matching.1 matching.2.1 matching.2.2) requests firstTraces.pieces lastTraces.pieces
     (VerticalPieces.build _ _ equal matching.2.2) endpoints traces part part floor
 
-set_option genInjectivity false in
 /-- A complete paid vertical contact on the actual lifted corner owner.
 
 Its endpoint preparation, perimeter traces and request retain the original neighboring faces and shared global

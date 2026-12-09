@@ -34,7 +34,6 @@ namespace Purelib.RationalFunctions.ArgumentPrinciple.Squarefree
 
 open Purelib.Polynomial in
 open Purelib.RationalFunctions in
-set_option genInjectivity false in
 /-- A nonzero reduced quotient with executable squarefree certificates for both cofactors. -/
 structure SquarefreeInput
     (numerator denominator : CoefficientPolynomial) where
@@ -82,7 +81,6 @@ end SquarefreeInput
 open Purelib.Polynomial in
 open Purelib.RootIsolation in
 open Purelib.RationalFunctions in
-set_option genInjectivity false in
 /-- Degree-exact squarefree zero and pole observations with joint separation and outer winding.
 
 Both finite side results retain the same reduced input, including constant and linear cases. The common outer square has

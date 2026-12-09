@@ -304,7 +304,6 @@ theorem SegmentPosition.time_unique {query first last : Canonical}
       (1 - right.time) * first.re + right.time * last.re at scalar
     exact scalar_parameter_unique real scalar
 
-set_option genInjectivity false in
 /-- Strict membership or its exclusion for one noncollapsed original segment. -/
 inductive StrictPosition (query first last : Canonical) where
   /-- The query lies strictly inside the original segment. -/
@@ -424,7 +423,6 @@ theorem Attempt.strictCollapsed_second_resolved {a b c d : Canonical} (work : At
   next _ => split <;> trivial
   next _ => split <;> trivial
 
-set_option genInjectivity false in
 /-- A common strict rational coordinate or proof the two original intervals have none. -/
 inductive ScalarOverlap (left right : Purelib.Data.Rat.Interval) where
   /-- A rational value strictly inside both open intervals. -/

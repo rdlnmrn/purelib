@@ -74,7 +74,6 @@ attribute [local irreducible]
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
 
-set_option genInjectivity false in
 /-- Factory equalities for the retained physical crop, endpoint caches, sample crop and face replacement. -/
 structure CroppedLeafLaws
     (physical : CropComparisons parent interval.lower interval.upper fragment.lower_inside fragment.upper_inside)
@@ -95,7 +94,6 @@ structure CroppedLeafLaws
   /-- The retained replacement is the whole original through-anchor construction on those same endpoint caches. -/
   replacement_eq : replacement = upper.throughAnchor
 
-set_option genInjectivity false in
 /-- The actual original crop, both endpoint caches and its retained same-face replacement.
 
 The output uses existing certified products throughout. The two paths

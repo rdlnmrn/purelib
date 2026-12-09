@@ -32,7 +32,6 @@ open Purelib.Approximation.Rational.Geometric
 open Purelib.Algebra
 open Purelib.Algebra.FiniteSum.Rational.Squares (coordinateSum)
 
-set_option genInjectivity false in
 /-- A rational tag in each original closed square of a retained reading. -/
 structure Tagged (quarter : Quadrant) (depth : Nat) where
   /-- The original reading, including its circle cache. -/

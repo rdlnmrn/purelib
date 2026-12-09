@@ -860,7 +860,6 @@ private theorem dedupMonicPolys_pairwise_ne {K : Type*} [ExplicitField K] [Decid
             exact Bool.noConfusion hF
           · exact dedupMonicPolys_pairwise_ne rest
 
-set_option genInjectivity false in
 /-- Certified squarefree part `poly` of a nonzero polynomial `f ∈ K[X]`, built from `PolyFactorizer K`. -/
 structure SquarefreePart {K : Type*} [ExplicitField K] [DecidableEq K]
     (f : DensePolynomial K) where
@@ -1718,7 +1717,6 @@ theorem galois_solvable_of_abelian_stabilizer {K : Type*} [ExplicitField K] [Dec
 
 /-! ## Section 3: Galois compositum of `(M, G_M)` with a polynomial `g ∈ K[X]` -/
 
-set_option genInjectivity false in
 /-- Result of forming the Galois compositum of `(M, G_M)` with the splitting field of `g ∈ K[X]`. -/
 structure GaloisCompositumData {K : Type u} [ExplicitField K] [DecidableEq K]
     {dM : Nat} (M : FinFieldExt K dM) (g : DensePolynomial K) where
@@ -2123,7 +2121,6 @@ theorem prime_root_of_unity_generates {K : Type*} [ExplicitField K] [DecidableEq
     rw [length_ofFn, ← DensePolynomial.natDegree_add_one_eq_degreeCount hBinNz, hBinDeg] at hBound
     exact Nat.lt_irrefl (p + 1) hBound
 
-set_option genInjectivity false in
 /-- Result of adjoining a primitive `p`-th root of unity to a solvable Galois extension `M`. -/
 structure PrimeZetaClosure {K : Type u} [ExplicitField K] [DecidableEq K]
     {dM : Nat} (M : FinFieldExt K dM) (s p : Nat) where
@@ -2998,7 +2995,6 @@ private theorem splits_prod_combine {R : Type*} [CommRing R]
         exact ringProdFin_cast hSucc _ _ fun k => rfl
   exact hGo n1 r1
 
-set_option genInjectivity false in
 /-- Result of adjoining a prime-degree `p`-th root of `r ∈ M1` to a solvable Galois extension `M1`. -/
 structure PrimeRadicalClosure {K : Type u} [ExplicitField K] [DecidableEq K]
     {d1 : Nat} (M1 : FinFieldExt K d1) (s p : Nat) (r : AlgElem M1.toFinAlgebra) where

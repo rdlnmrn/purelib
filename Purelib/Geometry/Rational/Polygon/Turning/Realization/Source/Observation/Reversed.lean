@@ -38,7 +38,6 @@ variable {parameter : Rational} {positive : 0 < parameter} {Item : Type} {turns 
   {original : Realization positive turns base entries} {sources : Sources original}
   {count : Nat} {countOriginal : count = entries.length}
 
-set_option genInjectivity false in
 /-- Defining reversal, head, occurrence and fold equations for a reversed source observation. -/
 structure ReversedLaws (actual : Observation original sources count countOriginal)
     (programs : DependentVector fun entry =>
@@ -72,7 +71,6 @@ structure ReversedLaws (actual : Observation original sources count countOrigina
   folds_geometric : folds.2 = RefinementProgram.geometricSum
     (occurrences.map fun occurrence => (programs.get occurrence.1) occurrence.2)
 
-set_option genInjectivity false in
 /-- Reversed observations retain genuine backward programs, preparations, heads, word and both complete folds.
 
 Every constructor equation refers to the supplied original forward cache.

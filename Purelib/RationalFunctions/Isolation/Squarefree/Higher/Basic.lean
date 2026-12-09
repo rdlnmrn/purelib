@@ -25,7 +25,6 @@ namespace Purelib.RationalFunctions.Isolation.Squarefree.Higher.Basic
 
 open Purelib.Polynomial in
 open Purelib.RationalFunctions in
-set_option genInjectivity false in
 /-- A retained reduction with squarefree numerator and denominator of degree at least two.
 
 Both squarefreeness certificates and degree bounds refer to the exact cofactors in the retained reduction of the indexed
@@ -71,7 +70,6 @@ end HigherSquarefreeInput
 
 open Purelib.Polynomial in
 open Purelib.RationalFunctions in
-set_option genInjectivity false in
 /-- A result retaining the supplied higher-degree squarefree input.
 
 The indexed original polynomials and the input's exact reduction and certificates are preserved by this wrapper. -/

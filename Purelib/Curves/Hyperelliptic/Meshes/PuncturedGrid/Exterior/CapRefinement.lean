@@ -97,7 +97,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     Caps.AllSurfacePreparation.CapAttachment prepared}
   {depth : Nat}
 
-set_option genInjectivity false in
 /-- The original unit-square mesh mapped into one actual reciprocal cap triangle.
 
 The indexed incidence is retained, every vertex remains in the disk and every mapped face has nonnegative coordinate

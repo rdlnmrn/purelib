@@ -35,7 +35,6 @@ variable {firstPrepared : Prepared firstCurve firstStart firstStop}
 variable {secondPrepared : Prepared secondCurve secondStart secondStop}
 variable {firstExpression secondExpression : Ascending.Rational.Basic.RationalPolynomial}
 
-set_option genInjectivity false in
 /-- Two original curve reductions with a proved actual endpoint meeting and cached composed turn and raw reading.
 
 The original curve, expression, derivative, path and comparison owners remain

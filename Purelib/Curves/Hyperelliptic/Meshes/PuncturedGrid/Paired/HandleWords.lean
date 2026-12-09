@@ -145,7 +145,6 @@ def CycleWeightsEq (cut : PeriodCoordinates.CutBank prepared) (weights :
   CycleWeights cut) : Prop :=
   ∀ row column, vget (vget weights row) column = cut.normal.normal.reduction.cycleRows row column
 
-set_option genInjectivity false in
 /-- The shared original chord bank and exact cached normal-form cycle-row matrix. -/
 structure HandleChains (cut : PeriodCoordinates.CutBank prepared) where
   /-- The retained chord realization of the original complete cut bank. -/ chords : cut.OnChords

@@ -139,7 +139,6 @@ inverse parametrization or a global polygon-inside theorem.
     else .inr ⟨(1, middle), rfl, negative middle middleNonnegative⟩
   else .inr ⟨(0, first), rfl, negative first firstNonnegative⟩
 
-set_option genInjectivity false in
 /-- A retained original polygon corner with its computed neighbor triangle and signed determinant.
 
 The three coordinate readbacks belong to the same original active word.
@@ -314,7 +313,6 @@ outcome, including its original bounded vertex position.
     | .inl readings => .inl ⟨readings, atCorner⟩
     | .inr gap => .inr (.inr gap)
 
-set_option genInjectivity false in
 /-- A computed positively oriented corner whose other original active vertices have strict outside certificates.
 
 The retained corner owns the actual coordinate and area caches. The
@@ -748,7 +746,6 @@ theorem erase_embedded {coordinates : Fin vertexCount → Canonical}
 
 end Candidate
 
-set_option genInjectivity false in
 /-- An explicit violation of one original corner's positive strict-empty-triangle criterion.
 
 Nonpositive orientation retains that actual corner cache. A blocked vertex

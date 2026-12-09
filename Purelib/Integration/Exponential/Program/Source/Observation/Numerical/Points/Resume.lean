@@ -44,7 +44,6 @@ abbrev Stopped (savedLeft : List (NumericalPoint (Points.finiteProcess depth)))
 abbrev Pair (index : Independent.Index left right) :=
   Independent.Cache.SelectedPair left right effectiveLeft effectiveRight request index
 
-set_option genInjectivity false in
 /-- An originally stopped batch does not contain a pending receipt for its failed occurrence. -/
 inductive Invalid where
   /-- The cached failure names an occurrence different from the batch failure. -/
@@ -52,7 +51,6 @@ inductive Invalid where
   /-- The checked pending view found no receipt or a different occurrence. -/
   | pending (invalid : Cached.PendingAccessFailure depth left right)
 
-set_option genInjectivity false in
 /-- One finite retry, retaining all original owners and any later stopped batch. -/
 inductive Result (savedLeft : List (NumericalPoint (Points.finiteProcess depth)))
     (savedRight : List (NumericalPoint Horner.Real.source)) (stopped : Stopped depth left right effectiveLeft

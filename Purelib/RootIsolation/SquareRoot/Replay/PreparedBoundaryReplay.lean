@@ -74,7 +74,6 @@ abbrev Box := Geometry.Rational.Box
 /-- The original finite polynomial-pair witness used by a side-clearance check. -/
 abbrev Witness := Clearance.Pair.Replay.Witness
 
-set_option genInjectivity false in
 /-- Four retained polynomial-pair witnesses, one for each ordered side of the box.
 
 The four fields retain the original cofactor tables in left, right, bottom and top order until each corresponding side
@@ -98,7 +97,6 @@ inductive Side where
 deriving DecidableEq
 derive_exposed_repr PreparedBoundaryReplay.Side
 
-set_option genInjectivity false in
 /-- The exact boundary-check request and its failing side and polynomial-pair reason.
 
 The original polynomial, box and requested bound remain attached to the actual failing side and its retained
@@ -114,7 +112,6 @@ structure Failure where
 
 constructive_injectivity Failure
 
-set_option genInjectivity false in
 /-- A boundary-clearance certificate with exactly the supplied polynomial, box and requested bound.
 
 The certificate concerns the same retained polynomial and box; its bound equality preserves the exact original requested
@@ -212,7 +209,6 @@ inductive Method where
     coefficient and gap bound establishes the requested bound. -/ | quadratic
 derive_exposed_repr PreparedBoundaryReplay.Method
 
-set_option genInjectivity false in
 /-- The checked quadratic boundary certificate together with the method establishing its bound.
 
 The original parameter, box and requested bound identify the retained boundary certificate, and the method records which
@@ -227,7 +223,6 @@ structure QuadraticChecked (parameter : Gaussian) (box :
 
 constructive_injectivity QuadraticChecked
 
-set_option genInjectivity false in
 /-- A retained failure of both applicable routes to the requested quadratic clearance.
 
 Distinguish nonpositive requests, invalid witnesses and an insufficient Bézout bound whose coefficient-based fallback

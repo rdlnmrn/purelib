@@ -80,7 +80,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 
 variable (request : PhysicalMeshRequest basis initial)
 
-set_option genInjectivity false in
 /-- A perimeter assembled from the same mesh and shared primitive values as
 its physical sample. Existing assemblies can be supplied directly. -/
 structure OccurrencePerimeter (cache : RegularDomainMeshes.RegularMeshes.Numerics

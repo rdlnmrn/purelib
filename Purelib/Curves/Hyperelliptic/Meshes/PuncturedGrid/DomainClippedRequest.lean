@@ -103,7 +103,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {domain : PeriodDomain models sheet} {box :
     Box}
 
-set_option genInjectivity false in
 /-- A paid clipped-boundary comparison for one original basis pair on the actual observation mesh.
 
 The two original clipped side realizations retain their source intervals and paid bounds. The request consumes the
@@ -164,7 +163,6 @@ theorem accurate (request : Curves.Hyperelliptic.Meshes.PuncturedGrid.DomainClip
     (readings.rows.get first) (readings.rows.get second)
 
 end ClippedPairRequest
-set_option genInjectivity false in
 /-- All basis pairs select scalar requests before the shared numerical bank. No row or primitive is sampled by this
 finite index selection.
 

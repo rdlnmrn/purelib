@@ -39,7 +39,6 @@ open Purelib.Geometry.Rational
 
 /-! ## Projection-ordered chamber frames -/
 
-set_option genInjectivity false in
 /-- A chamber frame equipped with a rationally certified left-to-right root
 order in one rational rotation chart. `orderToOwner` deliberately remains separate from the chamber's
 internal owner numbering.  The sampled local owners may be strict refinements

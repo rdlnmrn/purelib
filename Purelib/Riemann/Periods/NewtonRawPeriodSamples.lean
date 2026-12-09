@@ -106,7 +106,6 @@ open Purelib.Curves.Hyperelliptic in
 open Purelib.Data in
 open Purelib.Riemann.RootContinuation in
 open Purelib.Topology.Surface in
-set_option genInjectivity false in
 /-- Cached readings for a raw period schedule.
 
 Retains basis-indexed triangle readings and shared energy surfaces and pairs, together with physical, annular,

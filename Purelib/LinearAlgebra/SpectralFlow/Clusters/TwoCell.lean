@@ -86,7 +86,6 @@ theorem CellCountOutcome.windings_of_counts
 variable {firstCell secondCell : ParameterCell piece}
 variable (join : firstCell.upper = secondCell.lower)
 
-set_option genInjectivity false in
 /-- Two original adjacent cell preparations with their common parameter join.
 
 Each outcome remains independently inspectable, including its unpaid boundary

@@ -23,7 +23,6 @@ variable {patch : Patch equation box normal}
   base := fun coordinate => box.endpoint coordinate upper
   base_inside := fun coordinate _ => box.endpoint_contains coordinate upper
 
-set_option genInjectivity false in
 /-- Original trim secants with strict slope tests in both planar directions of the same chart. -/
 public structure Slopes (patch : Patch equation box normal) (trim : Sparse Rational 3) where
   /-- The same ambient trim secants are used on all four original walls. -/
@@ -69,7 +68,6 @@ public theorem Slopes.slice_joint_iff (saved : Slopes patch trim) (first upper :
       · exact (offHeight n).elim
     exact isWall.symm ▸ fixed
 
-set_option genInjectivity false in
 /-- The actual two endpoint observations of the complete original transverse wall. -/
 public structure Endpoints (saved : Slopes patch trim) (first upper : Bool) where
   /-- The original lower transverse clock and its complete height decision. -/
@@ -87,7 +85,6 @@ public def Endpoints.read (saved : Slopes patch trim) (first upper : Bool) (heig
 
 variable {slopes : Slopes patch trim} {first upper : Bool}
 
-set_option genInjectivity false in
 /-- Classify a whole original wall from the retained pair of original corner observations. -/
 public inductive Wall (saved : Endpoints slopes first upper) where
   /-- The increasing oriented trim is already positive at the lower wall endpoint. -/
@@ -147,7 +144,6 @@ public def bracket {saved : Endpoints slopes first upper} (wall : Wall saved) (c
 
 end Wall
 
-set_option genInjectivity false in
 /-- The finite bank checks each of the four original walls with the same chart, trim and secant bank. -/
 public structure Observation (slopes : Slopes patch trim) where
   /-- The supplied height depth for each original cached endpoint. -/
@@ -180,7 +176,6 @@ public def observe (slopes : Slopes patch trim) (heightDepth : Nat) : Observatio
     fun first upper => by cases first <;> cases upper <;> rfl,
     fun first upper => by cases first <;> cases upper <;> rfl⟩
 
-set_option genInjectivity false in
 /-- A boundary attempt keeps both original slope decisions and any admitted wall observations. -/
 public inductive Attempt (patch : Patch equation box normal) (secants : SecantRanges trim box) where
   /-- The first slope still allows zero, and the second original decision is retained. -/
@@ -206,7 +201,6 @@ public def inspect (patch : Patch equation box normal) (trim : Sparse Rational 3
 
 variable {slopes : Slopes patch trim}
 
-set_option genInjectivity false in
 /-- Exactly one of the two walls parallel to the selected coordinate has a checked crossing. -/
 public structure WallChoice (observed : Observation slopes) (first : Bool) where
   /-- The original selected side transverse to this wall's clock direction. -/
@@ -216,7 +210,6 @@ public structure WallChoice (observed : Observation slopes) (first : Bool) where
   /-- The opposite original wall is disjoint from the joint level. -/
   opposite : (observed.wall first (!upper)).Clear
 
-set_option genInjectivity false in
 /-- Check a pair of parallel walls while retaining any failed original sign conditions. -/
 public inductive WallSelection (observed : Observation slopes) (first : Bool) where
   /-- One original wall crosses and its checked opposite is clear. -/
@@ -265,7 +258,6 @@ public theorem WallChoice.covers {observed : Observation slopes} {first : Bool}
   subst upper
   exact ⟨rfl, saved.bracket.covers joint⟩
 
-set_option genInjectivity false in
 /-- The joint level crosses two adjacent original walls, with checked exclusions on the other two.
 
 The original brackets retain both equations at both ends. At a certified
@@ -277,7 +269,6 @@ public structure Adjacent (observed : Observation slopes) where
   /-- The crossing of the wall parallel to the second chart coordinate. -/
   last : WallChoice observed false
 
-set_option genInjectivity false in
 /-- The adjacent-wall check retains both original directional selections on an inconclusive attempt. -/
 public inductive AdjacentOutcome (observed : Observation slopes) where
   /-- The original joint level is bracketed on the two chosen adjacent walls. -/

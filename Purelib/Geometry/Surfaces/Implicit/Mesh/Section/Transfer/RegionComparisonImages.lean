@@ -22,7 +22,6 @@ variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
   {vertices faces : Nat} {original : Triangulation vertices faces}
   {originalPoints : Fin vertices → Vector3 Rational} {stage : Stage original originalPoints}
 
-set_option genInjectivity false in
 /-- The actual projected face reports, including any obstruction to comparing the two closed meshes. -/
 public inductive Comparison (images : TargetImages stage next) (right : SectionMesh proposal) where
   /-- The actual opposite source seam endpoints have incompatible projected coordinates. -/
@@ -34,7 +33,6 @@ public inductive Comparison (images : TargetImages stage next) (right : SectionM
   | checked (bank : TargetBank images) (ready : ∀ child, bank.Located child)
       (checked : TargetBank.ComparisonOutcome bank ready right)
 
-set_option genInjectivity false in
 /-- The retained placement diagnostics and exact Euler comparison of the two closed meshes. -/
 public inductive TopologyComparison (images : TargetImages stage next) (right : SectionMesh proposal) where
   /-- The actual opposite source seam endpoints have incompatible projected coordinates. -/

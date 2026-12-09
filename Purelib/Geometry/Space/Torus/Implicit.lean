@@ -23,7 +23,6 @@ open Purelib.LinearAlgebra.Coordinates3 (Matrix3)
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 open Purelib.Polynomial.Multivariate
 
-set_option genInjectivity false in
 /-- The major and minor radii of a ring torus with a positive central clearance. -/
 public structure Radii where
   /-- The radius of the circle through the tube centers. -/

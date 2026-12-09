@@ -61,7 +61,6 @@ public instance (position : Fin orbit.length) (first last : Canonical) :
   unfold FrameForward
   infer_instance
 
-set_option genInjectivity false in
 /-- The finite frame check retains its original rays even when an original signed clock fails. -/
 public inductive FrameOutcome
   /-- The original calibrated endpoint rays both use the original strict local clock. -/

@@ -26,7 +26,6 @@ variable {Alpha : Type u} {Evidence : Alpha → Alpha → Type v}
 variable (compare : (first second : Alpha) → Evidence first second)
 variable (choose : (first second : Alpha) → Evidence first second → Bool)
 
-set_option genInjectivity false in
 /-- One actual comparison and its branch choice on the original payloads. -/
 structure Compared where
   /-- The original first payload. -/
@@ -44,7 +43,6 @@ structure Compared where
 
 constructive_injectivity Compared
 
-set_option genInjectivity false in
 /-- An adjacent pair read from one exact retained comparison occurrence.
 
 The index reads the original comparison cache. The direction records whether
@@ -118,7 +116,6 @@ def Edge.appendRight {comparisons : List (Compared compare choose)} {left right 
     rewrite [same]
     exact edge.second_eq
 
-set_option genInjectivity false in
 /-- A comparison-backed edge for every neighboring pair of one retained list. -/
 inductive Edges (comparisons : List (Compared compare choose)) : List Alpha → Type (max u v) where
   /-- The empty list has no neighboring pair. -/
@@ -172,7 +169,6 @@ def Edges.transition {comparisons : List (Compared compare choose)} {values : Li
       (selected.before ++ selected.left :: selected.right :: selected.after) := selected.split ▸ edges
   exact Edges.atSplit compare choose selected.left selected.right selected.after selected.before split
 
-set_option genInjectivity false in
 /-- An insertion prefix records its last original entry when it is nonempty. -/
 inductive Prefix where
   /-- No entry precedes the inserted entry. -/
@@ -192,7 +188,6 @@ constructive_injectivity Prefix
   | .empty => none
   | .nonempty _ last => some last
 
-set_option genInjectivity false in
 /-- The original insertion split and both available cached boundary comparisons.
 
 The prefix and suffix are the exact input occurrences. Boundary operations
@@ -342,7 +337,6 @@ def Placement.splice {entry : Alpha} {entries values : List Alpha}
 
 variable (weak : Alpha → Alpha → Prop)
 
-set_option genInjectivity false in
 /-- The output and actual comparison trace of one finite insertion.
 
 The permutation preserves every input occurrence. If the input is weakly
@@ -409,7 +403,6 @@ def insert
         | inl equal => exact equal.symm ▸ after
         | inr inTail => exact original.1 value inTail
 
-set_option genInjectivity false in
 /-- One sorted list with the original comparison trace and exact occurrence certificate. -/
 structure Sorted (entries : List Alpha) where
   /-- The original payloads in weak pairwise order. -/

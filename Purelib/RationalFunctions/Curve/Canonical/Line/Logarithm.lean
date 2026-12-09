@@ -2081,7 +2081,6 @@ end IntervalSource
 
 namespace DyadicSource
 
-set_option genInjectivity false in
 /-- Retained executable dyadic source, output head, geometric stream and controller for `SourceObservation`. -/
 structure SourceObservationData (count : Nat) where
   /-- The retained original positive source and every rational constructor cache. -/
@@ -2093,7 +2092,6 @@ structure SourceObservationData (count : Nat) where
   /-- The same completed original output-to-geometric controller. -/
   comparison : NamedEquivalent output.name geometric.toApproximation.toNamed
 
-set_option genInjectivity false in
 /-- Defining provenance equations for `SourceObservationData`. -/
 structure SourceObservationLaws {count : Nat} (data : SourceObservationData count) : Prop where
   /-- The retained rational source is the same original positive interval construction. -/
@@ -2106,7 +2104,6 @@ structure SourceObservationLaws {count : Nat} (data : SourceObservationData coun
   comparison_eq : data.comparison = Comparison.output_equivalent_geometric_ofObservations
     data.source.program data.output data.geometric output_eq geometric_eq
 
-set_option genInjectivity false in
 /-- Retained original dyadic interval source together with its completed program observation.
 
 The output head, geometric stream and output-to-geometric controller retain
@@ -2154,7 +2151,6 @@ theorem comparison_original {count : Nat} (obs : SourceObservation count) :
 
 end SourceObservation
 
-set_option genInjectivity false in
 /-- Retained executable physical doubling path, ordered positions and whole unit folds for `UnitFold`. -/
 structure UnitFoldData (count : Nat) where
   /-- The original finite doubling path beside its original source. -/
@@ -2166,7 +2162,6 @@ structure UnitFoldData (count : Nat) where
   /-- The same whole geometric fold of that original unit stream. -/
   unitGeometric : GeometricApproximation
 
-set_option genInjectivity false in
 /-- Defining provenance equations for `UnitFoldData`. -/
 structure UnitFoldLaws (unitHead : CoherentNamed) (unitView : GeometricApproximation) {count : Nat}
     (data : UnitFoldData count) : Prop where
@@ -2179,7 +2174,6 @@ structure UnitFoldLaws (unitHead : CoherentNamed) (unitView : GeometricApproxima
   /-- The geometric unit fold preserves the same supplied stream and actual occurrence order. -/
   unitGeometric_eq : data.unitGeometric = Sum.geometricList (data.positions.map fun _ => unitView)
 
-set_option genInjectivity false in
 /-- Retained physical doubling path, ordered positions and whole folds of the supplied unit caches.
 
 The doubling path supplies the exact bounded vertex positions over which the
@@ -2233,7 +2227,6 @@ theorem unitGeometric_original {unitHead : CoherentNamed} {unitView : GeometricA
 
 end UnitFold
 
-set_option genInjectivity false in
 /-- A dyadic observation retains the nine original ordered source, programme and path caches.
 
 The final controller carries its exact original finite-source factory
@@ -2545,7 +2538,6 @@ theorem prepare_original (count : Nat) :
 
 end Observed
 
-set_option genInjectivity false in
 /-- Retained executable opposite source, observation caches and cancellation for `Reversed`. -/
 structure ReversedData {unit : DyadicSource 1} {unitHead : CoherentNamed} {unitView : GeometricApproximation}
     {unitOriginal : unitHead = unit.program.output} {unitViewOriginal : unitView = unit.program.geometric}
@@ -2566,7 +2558,6 @@ structure ReversedData {unit : DyadicSource 1} {unitHead : CoherentNamed} {unitV
   cancellation : NamedEquivalent (CoherentNamed.add (Observed.output forward) output).name
     (CoherentNamed.Coherence.exact 0).name
 
-set_option genInjectivity false in
 /-- Defining provenance equations for `ReversedData`. -/
 structure ReversedLaws {unit : DyadicSource 1} {unitHead : CoherentNamed} {unitView : GeometricApproximation}
     {unitOriginal : unitHead = unit.program.output} {unitViewOriginal : unitView = unit.program.geometric}
@@ -2593,7 +2584,6 @@ structure ReversedLaws {unit : DyadicSource 1} {unitHead : CoherentNamed} {unitV
     (Observed.output_original forward) output_eq (Observed.geometric_original forward) geometric_eq
     (Observed.comparison forward) data.comparison (Observed.comparison_original forward) comparison_eq
 
-set_option genInjectivity false in
 /-- A reversed dyadic observation retains its same forward parent and genuine original opposite source.
 
 Both independent original programmes and their observations remain saved.
@@ -2892,7 +2882,6 @@ variable (calibration : Calibration calibrationContext)
 
 namespace Signed
 
-set_option genInjectivity false in
 /-- Retain a forward dyadic observation and its derived positive-count reading controller. -/
 structure Down (count : Nat) where
   /-- The completed forward dyadic observation bank. -/
@@ -2904,7 +2893,6 @@ structure Down (count : Nat) where
   /-- The controller retains the exact original forward-reading factory. -/
   reading_original : reading = Observed.reading actual calibration periodName periodOriginal row rowOriginal
 
-set_option genInjectivity false in
 /-- Retain forward and reversed dyadic observations and their derived negative-count reading controller. -/
 structure Up (count : Nat) where
   /-- The completed forward dyadic observation bank. -/

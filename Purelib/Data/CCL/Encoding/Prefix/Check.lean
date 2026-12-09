@@ -22,7 +22,6 @@ open Purelib.Data.CCL.Encoding
 open Purelib.Geometry.Projective
 open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2
 
-set_option genInjectivity false in
 /-- A supplied canonical cursor violates one identified original affine representation condition. -/
 inductive Invalid (cursor : Cursor) where
   /-- The supplied parser cache does not belong to the exact supplied word. -/ | parser

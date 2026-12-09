@@ -33,7 +33,6 @@ namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Composition.B
 
 /-! ## Precisely indexed productive composition -/
 
-set_option genInjectivity false in
 /-- Lightweight dependent carrier for three preparation types. Keeping this carrier independent of fractional process
 expressions prevents generated structure recursors from unfolding the complete action tree. -/
 structure

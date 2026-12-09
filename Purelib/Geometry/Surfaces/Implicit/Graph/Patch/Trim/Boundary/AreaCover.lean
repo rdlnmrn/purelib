@@ -36,7 +36,6 @@ private def spatialRefines (inner outer : Box) : Decidable (inner.Refines outer)
 @[expose] public def ChartWithin (ambient : Box) (normal : Fin 3) (arc : ChartArc equation trim) : Prop :=
   arc.normal = normal ∧ arc.box.Refines ambient
 
-set_option genInjectivity false in
 /-- The original signed trim range excludes zero, or the whole original prism must be covered.
 
 A one-sided area mask may include zero. Boundary exclusion requires a
@@ -97,7 +96,6 @@ public abbrev CoverRows (area : AreaReading patch trim jet grid depth mesh)
     (bank : Fin count → ChartArc equation trim) :=
   DependentVector fun index : Fin area.cells.length => CellCover bank (area.cells.get index).item
 
-set_option genInjectivity false in
 /-- Every relevant area prism is covered by a chart of the actual original bank. -/
 public structure AreaCover (area : AreaReading patch trim jet grid depth mesh)
     (bank : Fin count → ChartArc equation trim) where
@@ -108,7 +106,6 @@ public structure AreaCover (area : AreaReading patch trim jet grid depth mesh)
   /-- Each original row either excludes the trim boundary or supplies its actual chart. -/
   resolved : ∀ index, (rows.get index).Resolved
 
-set_option genInjectivity false in
 /-- Bounded coverage retains the original failed chart or cell occurrence. -/
 public inductive AreaCoverOutcome (area : AreaReading patch trim jet grid depth mesh)
     (bank : Fin count → ChartArc equation trim) where

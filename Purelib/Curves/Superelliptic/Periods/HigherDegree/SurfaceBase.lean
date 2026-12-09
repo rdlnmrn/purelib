@@ -17,7 +17,6 @@ open RootProducts.ComponentCoordinates
 open ReciprocalPreparation
 open BoundaryGrid
 
-set_option genInjectivity false in
 /-- Nominal Stage 1 bundle: base charts, canonical fixed-slope frame, boundary fibres, and uniform floors. -/
 public structure PreparedBase {sheets : Nat} (curve : Curve sheets)
     (atLeastTwo : 2 ≤ sheets) (higher : 1 < curve.polynomial.natDegree)

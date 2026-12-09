@@ -150,7 +150,6 @@ theorem single_handle_clear (first last row column : Fin count)
   exact ⟨rowZero row rowFirst rowLast, rowZero column columnFirst columnLast,
     columnZero row rowFirst rowLast, columnZero column columnFirst columnLast⟩
 
-set_option genInjectivity false in
 /-- Retained literal surgery data, with every stage's actual preconditions and the terminal residual's zero certificate.
 -/
 inductive WordSurgeryTrace : (word : List (SignedWord.SignedGenerator count)) →
@@ -214,7 +213,6 @@ theorem length_accounting {word : List (SignedWord.SignedGenerator count)} {inte
 
 end WordSurgeryTrace
 
-set_option genInjectivity false in
 /-- A full integral congruence normal form and its geometric word trace. -/
 structure WordNormalForm (word : List (SignedWord.SignedGenerator count)) (integral : Surgery.IntegralWordSignature
   word) where
@@ -237,7 +235,6 @@ structure ClearOnWord (extra : LinearAlgebra.Matrix.IntegralMatrix count) (word 
   /-- Every positively used word index selects a zero column in the extra matrix. -/ column : ∀ index, 0 <
     SignedGenerator.occurrences ⟨index, false⟩ word → ∀ other, extra other index = 0
 
-set_option genInjectivity false in
 /-- A retained reduction of an augmented word matrix with an unchanged extra summand.
 
 The result keeps disjoint used pivots, their literal surgery trace and the exact output split into the extra matrix and
@@ -299,7 +296,6 @@ theorem ClearOnWord.after_handle {word : List (SignedWord.SignedGenerator count)
     rw [LinearAlgebra.Matrix.matrixOfFn_apply] at zero
     rw [LinearAlgebra.Matrix.matrixOfFn_apply, clear.column index original, zero, zero_add]
 
-set_option genInjectivity false in
 /-- The finite handle step retains the matrix, target signature, and its certificates before recursing on the shorter
 word. -/
 structure PreparedHandle {word : List (SignedWord.SignedGenerator count)}

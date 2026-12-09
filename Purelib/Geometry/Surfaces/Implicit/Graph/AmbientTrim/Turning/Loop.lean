@@ -22,7 +22,6 @@ open Purelib.Integration.Partition renaming Interval → ClockCell
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod (Quadrature)
 
-set_option genInjectivity false in
 /-- One actual checked root-clock schedule of an original arc. -/
 public inductive ContactArcReading (height : Sparse Rational 2) (grid : Quadrature)
     {level : Sparse Rational 2} {source} {cell : ClipCell level source} {depth : Nat}
@@ -109,7 +108,6 @@ variable {source : Canonical → Rational} {original : Observation mesh source} 
 variable {clip : ClipObservation original (ambientTrimPolynomial height normal ambient)} {bank : PieceBank clip depth}
 variable {seed : Fin bank.rows.length} {table : List bank.Endpoints}
 
-set_option genInjectivity false in
 /-- The original directed cycle selected by the same retained clip discovery. -/
 public structure Cycle (seen : bank.Discovery seed table) where
   /-- The original ordered contact occurrence indices. -/
@@ -127,7 +125,6 @@ public def ofDiscovery (seen : bank.Discovery seed table) : Option (Cycle seen) 
 
 variable {seen : bank.Discovery seed table} (geometry : Cycle seen) (grid : Quadrature)
 
-set_option genInjectivity false in
 /-- Carry the actual signed result of one original arc at the selected loop resolution. -/
 public structure Row (clockDepth rootDepth : Nat) where
   /-- The original ambient-trim clip cell carrying this contact arc. -/
@@ -137,7 +134,6 @@ public structure Row (clockDepth rootDepth : Nat) where
   /-- The retained root-clock schedule and reading on that contact piece. -/
   reading : ContactArcReading height grid piece clockDepth rootDepth
 
-set_option genInjectivity false in
 /-- The original loop's ordered arc attempts, with both numerical resolutions explicitly retained. -/
 public structure Reading (clockDepth rootDepth : Nat) where
   /-- Every original arc has a position, including a failed clock or bracket attempt. -/

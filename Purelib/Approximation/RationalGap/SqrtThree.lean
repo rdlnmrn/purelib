@@ -47,7 +47,6 @@ request.  No square root or completed real is defined.
 
 namespace Purelib.Approximation.SqrtThree
 
-set_option genInjectivity false in
 /-- Finite rational data straddling the positive square-three gap. -/
 structure Bracket where
   /-- The retained lower rational endpoint. -/ lower : Fraction.Rational
@@ -226,7 +225,6 @@ def initialBracket : Bracket where
   upper_square_gt := by decide
   ordered := by decide
 
-set_option genInjectivity false in
 /-- A reachable-style state retains an explicit refinement certificate back to the initial rational bracket. -/
 structure State where
   /-- The retained square-three bracket at this state. -/ bracket : Bracket

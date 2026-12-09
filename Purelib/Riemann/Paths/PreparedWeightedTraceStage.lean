@@ -56,7 +56,6 @@ variable {genus count : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.Hyperel
 open Purelib.Algebra in
 open Purelib.Riemann in
 open Purelib.Approximation in
-set_option genInjectivity false in
 /-- A schedule threshold paying both weighted model error and retained spatial depth.
 
 The same original source bank, row requests and trace allocation determine the predecessor stage. Both guarantees hold

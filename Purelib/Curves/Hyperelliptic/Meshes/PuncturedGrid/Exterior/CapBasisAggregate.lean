@@ -104,7 +104,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 
-set_option genInjectivity false in
 /-- One original cap triangle with its actual reciprocal refinement and retained regular basis sample. -/
 structure RegularBasisFace (geometry :
   CapAttachment.ReciprocalGeometry attached)
@@ -164,7 +163,6 @@ theorem buildMany_coarses (geometry :
 
 end RegularBasisFace
 
-set_option genInjectivity false in
 /-- Every original cap triangle appears once, sharing the same basis and
 refinement parameters. Its full homogeneous budget is cached. -/
 structure RegularBasisCap (geometry :
@@ -202,7 +200,6 @@ variable {polynomials : CapBasisEnergy.RegularBasisPolynomials cap index
     (fun _ member => member), Squares.coordinateSum (entries.map (fun entry =>
       entry.sample.budget.total)), rfl⟩
 
-set_option genInjectivity false in
 /-- The cached actual whole-cap boundary area for the supplied coefficient vector. -/
 structure Evaluation (prepared : RegularBasisCap geometry
   parameters polynomials)

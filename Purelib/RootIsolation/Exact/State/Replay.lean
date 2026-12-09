@@ -39,7 +39,6 @@ namespace Purelib.RootIsolation.Exact.State.Replay
 variable {p : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box} {degreeBound
   : Nat}
 
-set_option genInjectivity false in
 /-- Cache every executable field; all other isolation-state fields are
 proofs and can be transported without running the original constructor. -/
 structure StateCache (original : IsolationState p ambient)

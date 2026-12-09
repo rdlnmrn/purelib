@@ -61,7 +61,6 @@ abbrev RegionClearance := Polynomial.Clearance.Box.Region.RegionClearance
 abbrev DensePrimitive := Polynomial.Dense.Gaussian.Primitive.Certificate.DensePrimitive
 
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- Cached numerator and inverse-model squared-norm bounds for a polynomial with retained box clearance.
 
 The exact cache equations retain the dense numerator evaluation bound and one plus four divided by the original positive
@@ -400,7 +399,6 @@ theorem primitive_increment_le (edge : EdgeTransition left right start finish)
 end EdgeTransition
 
 open Purelib.Riemann.Normalization in
-set_option genInjectivity false in
 /-- A retained additive offset aligning two original primitive polynomials at the transition's start.
 
 The offset equation keeps the exact start evaluations and the original transition sign, so the resulting aligned value
@@ -491,7 +489,6 @@ theorem drift_le {clearance : RegionClearance polynomial leftBox}
 end PrimitiveEdgeAnchor
 
 open Purelib.Approximation.Rational in
-set_option genInjectivity false in
 /-- A cached geometric refinement index making the original edge primitive-comparison scale smaller than a requested
 target.
 

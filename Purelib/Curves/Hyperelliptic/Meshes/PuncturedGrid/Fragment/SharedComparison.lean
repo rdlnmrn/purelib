@@ -257,7 +257,6 @@ theorem shared_increment_le (readings : RectangularSharedPrimitives.SharedPrimit
 
 end SharedComparison
 
-set_option genInjectivity false in
 /-- Cached scalar comparison for an original fragment and shared mesh.
 
 The endpoint difference and ordered analytic-charge sum are retained caches.

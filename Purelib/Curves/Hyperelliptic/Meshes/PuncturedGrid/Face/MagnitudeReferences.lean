@@ -118,7 +118,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {sheet : Fin 2} {domain : PeriodDomain models sheet}
     {differential : Differential genus}
 
-set_option genInjectivity false in
 /-- A fixed primitive reference from the original face anchor to one actual retained corner.
 
 The route, incoming sheet owner and entered domain are retained together, and the unit request fixes a bound before any
@@ -171,7 +170,6 @@ theorem bounded {corner : Fin 4} (fixed :
 
 end CornerReference
 
-set_option genInjectivity false in
 /-- Retain the three non-anchor corner references and their common stage and bound.
 
 The original three references determine the cached nested maximum stage and the

@@ -47,7 +47,6 @@ variable {leftColumns leftRows rightColumns rightRows count genus : Nat}
     Differential genus}
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Retain one physical trace in the parameters of its original parent edge.
 
 The finite parameter vector is linked both to the affine rescaling of the original trace and to its exact physical

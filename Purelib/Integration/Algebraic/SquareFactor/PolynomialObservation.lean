@@ -45,7 +45,6 @@ open Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Integration.Algebraic.SquareFactor in
 open Purelib.Integration.Program.Gaussian.CCL.Replay in
-set_option genInjectivity false in
 /-- The exact prepared polynomial-path entry with a retained policy observation and its source contract.
 
 The indices preserve the original polynomial, differential, segment, sheet, domain, numerical request and bit count. -/
@@ -176,7 +175,6 @@ end Observation
 
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Integration.Algebraic.SquareFactor in
-set_option genInjectivity false in
 /-- One retained prepared polynomial-path entry with separate policy records and their exact source comparison. -/
 structure Comparison (polynomial : SquareFactor.GaussianPolynomial) (differential : SquareFactor.Request)
     (segment : PathInput.Segment) (sheet : Fin 2) (domain : ObservationInput.Domain)

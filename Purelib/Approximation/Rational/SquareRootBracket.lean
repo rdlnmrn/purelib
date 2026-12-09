@@ -49,7 +49,6 @@ namespace Purelib.Approximation.Rational.SquareRootBracket.KernelApproximation
 
 /-! ## Finite square-root brackets -/
 
-set_option genInjectivity false in
 /-- Defining construction equations for the radicand, floor numerator, denominator and endpoints of `SqrtBracket`. -/
 structure SqrtBracketEquations
     (target : TheoremSixtyTwo.PositiveSquareClassRepresentative) (scale : Nat)
@@ -67,7 +66,6 @@ structure SqrtBracketEquations
   /-- The upper endpoint uses the successor floor numerator and common denominator. -/
   upper_eq : upper = (lowerNumerator + 1 : Nat) / (denominator : Fraction.Rational)
 
-set_option genInjectivity false in
 /-- Sign, square bracketing and reciprocal-width certificates for `SqrtBracket`. -/
 structure SqrtBracketBounds
     (target : TheoremSixtyTwo.PositiveSquareClassRepresentative)
@@ -83,7 +81,6 @@ structure SqrtBracketBounds
   /-- The exact endpoint width is the reciprocal of the retained denominator. -/
   width_eq : upper - lower = 1 / (denominator : Fraction.Rational)
 
-set_option genInjectivity false in
 /-- Cached finite bracket around the square root of a positive rational target.
 
 The parameter `scale` requests denominator refinement by `scale + 1`. The

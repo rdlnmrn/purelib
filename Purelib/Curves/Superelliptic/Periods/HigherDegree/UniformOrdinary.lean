@@ -66,7 +66,6 @@ open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.Sewing.Vertices.M
 open Curve.RowPolynomials (BoundaryPrimitive)
 open Curve.RowPolynomials.FaceEvaluation.AlignedInversePreparation.CanonicalPrimitive (leafTolerance)
 
-set_option genInjectivity false in
 /-- Compact scalar ordinary floor, reciprocal tolerance, and depth certificate valid for all normalized vectors. -/
 public structure UniformOrdinaryFloor {sheets : Nat}
     {DegreeShape : CoefficientPolynomial → Type} {curve : Curve sheets DegreeShape}

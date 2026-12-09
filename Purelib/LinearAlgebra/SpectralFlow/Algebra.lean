@@ -170,7 +170,6 @@ theorem directSumPiece_hermitian {m n : Nat} {p1 : RawPiece m} {p2 : RawPiece n}
   · rw [Blocks.block_rl, Blocks.block_lr, Rectangular.ofFn_apply, Rectangular.ofFn_apply]; decide +kernel
   · rw [Blocks.block_rr, Blocks.block_rr]; exact h2 r2 c2
 
-set_option genInjectivity false in
 /-- Witness that two piece lists share identical parameter intervals at every piece position. -/
 inductive SameMesh {m n : Nat} : List (RawPiece m) → List (RawPiece n) → Type where
   /-- Empty lists share the empty mesh. -/
@@ -338,7 +337,6 @@ theorem signedFlow_directSum {m n : Nat}
   rw [invSum.signedFlow_eq_inertia_diff, inv1.signedFlow_eq_inertia_diff, inv2.signedFlow_eq_inertia_diff]
   exact directSum_inertia_diff c1 c2 mesh
 
-set_option genInjectivity false in
 /-- Positive action-gap lower bound certifying invertibility of a matrix `M`. -/
 structure EndpointActionGap {n : Nat} (M : SquareMatrix Canonical n) where
   /-- Positive action-gap lower bound. -/
@@ -350,7 +348,6 @@ structure EndpointActionGap {n : Nat} (M : SquareMatrix Canonical n) where
 
 constructive_injectivity EndpointActionGap
 
-set_option genInjectivity false in
 /-- Action-gap and tolerance parameters for `suspensionWinding` on a checked Hermitian chain. -/
 structure ChainActionGap {n : Nat} {piece : RawPiece n} {tail : List (RawPiece n)}
     (chain : Chain (piece :: tail)) where
@@ -2264,7 +2261,6 @@ theorem congruencePiece_hermitian {n : Nat} (P : PolyMatrix n) {piece : RawPiece
   rw [Evaluation.evalMatrix_apply, adjoint_apply, Evaluation.evalMatrix_apply] at hRC
   exact hRC
 
-set_option genInjectivity false in
 /-- Matching piecewise polynomial basis family `P_i` aligned with a piece list and agreeing at joins. -/
 inductive CongruenceFamily {n : Nat} : List (RawPiece n) → List (PolyMatrix n) → Type where
   /-- Single piece paired with a single polynomial basis matrix. -/

@@ -146,7 +146,6 @@ theorem negative_left_owner_above {strands : Nat}
 
 /-! ## Elementary polynomial loops -/
 
-set_option genInjectivity false in
 /-- An explicit exact split polynomial loop with one signed adjacent crossing. `ownerTransport` records the persistent
 root permutation; the coefficient vertices are computed rather than supplied as opaque data.
 

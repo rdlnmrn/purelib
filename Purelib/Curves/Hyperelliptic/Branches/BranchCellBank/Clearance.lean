@@ -67,7 +67,6 @@ theorem neighborhoodLower_le (patch : ContinuedNeighborhood curve.polynomial cou
     neighborhoodLower (curve := curve) (count := count) patch ≤ Norm.Basic.normSq (curve.polynomial.eval point) :=
   (patch.parameter_lower inside).trans_eq (Norm.Basic.normSq_eq_canonical (curve.polynomial.eval point)).symm
 
-set_option genInjectivity false in
 /-- Defining factory equations and positivity law for one branch-hole clearance preparation. -/
 structure ClearancePreparationLaws (bounds : List Rational) (lower : Rational)
     (replies : DependentVector (fun index : Data.Index branches =>
@@ -95,7 +94,6 @@ structure ClearancePreparationLaws (bounds : List Rational) (lower : Rational)
   /-- The new grid retains the exact extension factory from the original bank and same two side-line caches. -/
   grid_eq : grid = Extension.extend bank.grid vertical horizontal
 
-set_option genInjectivity false in
 /-- Original row replies and exact added-line caches extend the same bank at a common positive margin.
 
 The finite list retains every supplied neighborhood occurrence. Each branch

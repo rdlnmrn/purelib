@@ -111,7 +111,6 @@ def LeftBank := SharedVerticalBank.Data (occurrence := occurrence) traces.left c
 /-- The retained original shared basis-row reading bank on the right perimeter trace. -/
 def RightBank := SharedVerticalBank.Data (occurrence := occurrence) traces.right cache
 
-set_option genInjectivity false in
 /-- Store each side's basis readings once, including all duplicate junction owners. No row or primitive is reacquired
 when the perimeter is read back. -/
 structure Banks where
@@ -138,7 +137,6 @@ variable (coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus)
 def SideSample (side : GridLiftedDualSteps.GridSide) := CenteredBilinearPath.Sample (SharedPerimeter.values traces cache
   coefficients side)
 
-set_option genInjectivity false in
 /-- Cache the four centered areas, original areas and endpoint chords for one coefficient vector; subsequent boundary
 comparisons consume these samples. -/
 structure Samples where

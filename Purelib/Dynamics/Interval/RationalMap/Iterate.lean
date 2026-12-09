@@ -171,7 +171,6 @@ end HomogSubst
 theorem eval_denseX (x : Rational) : denseX.eval x = x := by
   change (0 * x + 1) * x + 0 = x; ring1
 
-set_option genInjectivity false in
 /-- A rational map `f(x) = num(x) / den(x)` given by two dense rational polynomials. -/
 structure Map where
   /-- Numerator polynomial `P(X)`. -/
@@ -1322,7 +1321,6 @@ def strict_lt_div {a b d : CoherentNamed} (hd : Strict (Coherence.exact 0) d)
 
 /-! ### Certified denominator positivity on `[lo, hi]` -/
 
-set_option genInjectivity false in
 /-- Certified strict positivity `Q(x) ≥ clearance > 0` for every operationally real `x ∈ [lo, hi]`. -/
 structure PositiveOn (Q : CoordinatePolynomial) (lo hi : CoherentNamed) : Type 2 where
   /-- Uniform positive rational lower bound on `Q(x)` across `[lo, hi]`. -/

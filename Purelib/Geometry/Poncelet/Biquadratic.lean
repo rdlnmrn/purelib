@@ -44,7 +44,6 @@ variable {K : Type*} [ExplicitField K]
 
 /-! ## Projective line `ℙ¹(K)` and branch-minimal quadratic root swap -/
 
-set_option genInjectivity false in
 /-- A quotient-free point `[u₀ : u₁]` on the projective line `ℙ¹(K)`. -/
 structure P1Point (K : Type*) [ExplicitField K] where
   /-- First homogeneous coordinate `u₀`. -/ u0 : K
@@ -506,7 +505,6 @@ theorem evalBiq_eq_zero_of_eq [DecidableEq K] {H : Mat3 K} {u₁ u₂ s₁ s₂ 
   unfold evalBiq at h0 ⊢
   rw [hvu, hvs, Mat3.mulVec_scale, dot_scale_left, dot_scale_right, h0]; ring1
 
-set_option genInjectivity false in
 /-- A `(2, 2)`-biquadratic flag `(u, s) ∈ ℙ¹(K) × ℙ¹(K)` satisfying `evalBiq H u s = 0`. -/
 structure BiqFlag {K : Type*} [ExplicitField K] (H : Mat3 K) where
   /-- First `ℙ¹` coordinate `u = [u₀ : u₁]`. -/ u : P1Point K
@@ -826,7 +824,6 @@ theorem alignMat_congruence_stdJPos {h01 : K} (hh : h01 ≠ 0) (h02 : K) :
       _ = 2 * h02 ^ 2 * (h01 ^ 2)⁻¹ - 2 * h02 ^ 2 * (h01 ^ 2)⁻¹ := by rw [hInv]
       _ = 1 * (h01 ^ 2)⁻¹ * 0 := by ring1
 
-set_option genInjectivity false in
 /-- Aligned 6-parameter biquadratic chart `H̃ = [[0, 1, 0], [a₂, a₁, a₀], [b₂, b₁, b₀]]`
 with explicit smoothness and nondegeneracy witnesses. -/
 structure BiqChart (K : Type*) [ExplicitField K] where

@@ -413,7 +413,6 @@ private theorem normalized_polynomial : normalized.polynomial = polynomial := by
 /-- The actual minimal pole order is one. -/
 private theorem normalized_pole : normalized.poleOrder = 1 := by decide +kernel
 
-set_option genInjectivity false in
 /-- Retain a comparison with its same original dependent boundary paths and clearance. -/
 private structure PolynomialResult (source : CoefficientPolynomial) where
   /-- Boundary substitutions for the source polynomial. -/

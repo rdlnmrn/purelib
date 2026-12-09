@@ -215,9 +215,8 @@ variable {curve : Curve sheets} {sheet : Fin sheets} {input : GeometricApproxima
 /-- The original affine x program agrees with the exact retained x tail consumed by its ordinary inverse cache. -/
 def base_equivalent (overlap : Overlap curve sheet input inside coordinate apart center nonzero ordinarySheet) :
     NamedEquivalent (progressiveBase curve input apart).name overlap.baseSamples.toApproximation.toNamed :=
-  (progressiveBase_equivalent curve input apart).trans
-    (Sequence.Name.Equivalence.approximationEquivalent_toNamed
-      ((progressiveBaseSamples curve input apart).tail_equivalent overlap.floor))
+  Sequence.Name.Equivalence.approximationEquivalent_toNamed
+    ((progressiveBaseSamples curve input apart).tail_equivalent overlap.floor)
 
 /-- The actual infinity affine y program agrees with the same retained ordinary sheet's original inverse caches.
 
@@ -232,8 +231,7 @@ def equivalent (overlap : Overlap curve sheet input inside coordinate apart cent
   Samples.equivalent_of_values (progressiveBaseSamples curve input apart)
     (progressiveValueSamples curve sheet input inside coordinate apart) overlap
     (progressiveBase curve input apart) (progressiveValue curve sheet input inside coordinate apart)
-    (progressiveBase_equivalent curve input apart)
-    (progressiveValue_equivalent curve sheet input inside coordinate apart)
+    (NamedEquivalent.refl _) (NamedEquivalent.refl _)
     (progressiveEquation curve sheet input inside coordinate apart)
 
 /-- The actual infinity affine y samples and retained ordinary inverse samples are operationally equivalent. -/
@@ -242,7 +240,7 @@ def sample_equivalent (overlap : Overlap curve sheet input inside coordinate apa
       overlap.ordinaryCoordinate.geometric.toApproximation :=
   GeometricApproximation.equivalent_of_named
     (progressiveValueSamples curve sheet input inside coordinate apart) overlap.ordinaryCoordinate.geometric
-    ((progressiveValue_equivalent curve sheet input inside coordinate apart).symm.trans overlap.equivalent)
+    overlap.equivalent
 
 /-- Equivalent infinity refinements on shared ordinary regions retain the same original ordinary fibre label.
 

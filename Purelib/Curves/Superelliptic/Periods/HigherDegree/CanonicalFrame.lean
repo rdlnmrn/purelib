@@ -23,7 +23,6 @@ open RootProducts.ComponentCoordinates
 open ReciprocalPreparation
 open BoundaryGrid
 
-set_option genInjectivity false in
 /-- Nominal fixed-slope frame whose `ChartDomains.val` is `saved.framed` definitionally. -/
 public structure CanonicalFixedSlopeFrame {sheets : Nat} {curve : Curve sheets}
     {neighborhoods : Neighborhoods curve} {higher : 1 < curve.polynomial.natDegree}

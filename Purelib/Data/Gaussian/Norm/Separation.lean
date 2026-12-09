@@ -70,6 +70,13 @@ theorem factor_normSq_lower {left right : Canonical} {lower upper : Rational}
     _ ≤ Norm.Basic.normSq left * upper :=
       Order.Arithmetic.mul_le_mul_of_nonneg_left_direct rightBound (Norm.Basic.normSq_nonneg left)
 
+/-- A quarter of a squared-norm floor survives a perturbation whose squared norm is at most that quarter. -/
+theorem lower_of_close {a b : Canonical} {m : Rational}
+    (large : 4 * m ≤ Norm.Basic.normSq a) (close : Norm.Basic.normSq (a - b) ≤ m) :
+    m ≤ Norm.Basic.normSq b :=
+  other_normSq_lower_of_sum (a - b) b m
+    ((by ring1 : a = (a - b) + b) ▸ large) close
+
 end Purelib.Data.Gaussian.Norm.Bounds
 
 end

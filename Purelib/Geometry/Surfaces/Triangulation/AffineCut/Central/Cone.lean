@@ -34,7 +34,6 @@ public def coneDeterminant (center : Vector3 Rational) (corners : Fin 3 → Vect
     (facet : Fin 3) : Rational :=
   Vector3.determinant (triangleEdge corners 1) (triangleEdge corners 2) (coneDirection center corners facet)
 
-set_option genInjectivity false in
 /-- The finite, normalized inward cone facets of an original triangle from a given center.
 
 Each facet contains the center and the original opposite edge. Its

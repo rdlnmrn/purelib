@@ -56,7 +56,6 @@ open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Projective.Hermitian (HermitianForm distanceSqForm)
 
-set_option genInjectivity false in
 /-- One candidate pair and its cached target-crossing and local-flip check. -/
 structure RecoveryCandidate (faces : List CoordinateTriangle) (targetFirst targetLast : Canonical) where
   /-- The first selected original shared-edge coordinate. -/ first : Canonical
@@ -101,7 +100,6 @@ theorem recoveryCandidates_contains (faces : List CoordinateTriangle) (targetFir
     ⟨first, last, pair, prepared, rfl, checked, rfl⟩)
   exact Map.mem_map_of_mem member
 
-set_option genInjectivity false in
 /-- A ready candidate in its original ordered finite attempt list. -/
 structure RecoveryLocation {faces : List CoordinateTriangle} {targetFirst targetLast : Canonical}
     (candidates : List (RecoveryCandidate faces targetFirst targetLast)) where
@@ -118,7 +116,6 @@ structure RecoveryLocation {faces : List CoordinateTriangle} {targetFirst target
 
 constructive_injectivity RecoveryLocation
 
-set_option genInjectivity false in
 /-- A finite ready-candidate search or a proof that every supplied attempt is not ready. -/
 inductive RecoverySearch {faces : List CoordinateTriangle} {targetFirst targetLast : Canonical}
     (candidates : List (RecoveryCandidate faces targetFirst targetLast)) where
@@ -179,7 +176,6 @@ theorem DiagonalCrossing.Attempt.noStrict_of_nonparallel {a b c d : Canonical}
   exact ⟨by rw [firstEq]; exact strict.1, by rw [firstEq]; exact strict.2.1,
     by rw [secondEq]; exact strict.2.2.1, by rw [secondEq]; exact strict.2.2.2⟩
 
-set_option genInjectivity false in
 /-- Strict crossing, proven exclusion, or an unresolved parallel intersection attempt. -/
 inductive DiagonalCrossing.StrictDecision {a b c d : Canonical} (work : DiagonalCrossing.Attempt a b c d) where
   /-- A retained bounded crossing has four strict interior parameter bounds. -/
@@ -217,7 +213,6 @@ a disjointness certificate excludes every bounded crossing directly.
   | .disjoint reject => .excluded (fun value _ => reject value)
   | .unresolved zero _ _ _ _ _ _ => .unresolved zero
 
-set_option genInjectivity false in
 /-- The replacement diagonal's cached strict-target intersection decision for one retained candidate. -/
 structure RecoveryCandidate.ProgressPreparation {faces : List CoordinateTriangle} {targetFirst targetLast : Canonical}
     (candidate : RecoveryCandidate faces targetFirst targetLast) where
@@ -247,7 +242,6 @@ constructive_injectivity RecoveryCandidate.ProgressPreparation
   let decision := attempt.strictDecision result
   ⟨attempt, rfl, result, rfl, decision, rfl⟩
 
-set_option genInjectivity false in
 /-- A local progress check on the same cached target-crossing flip and replacement diagonal.
 
 A clear replacement proves only that this replacement has no strict
@@ -778,7 +772,6 @@ theorem LineCuts.Ordered.pairLocalTraces_completedSidePositions {lineFirst lineL
           exact ordered.pairLocalTraces_sidePositions (.split middle position onLine distinct firstEdge lastEdge)
             (.split middle rightPosition rightLine rightDistinct rightFirst rightLast)
 
-set_option genInjectivity false in
 /-- The original two selected cuts, their paired traces and endpoint completion for one input edge pair. -/
 structure LineCuts.PairStep {lineFirst lineLast first last : Canonical} {faces : List CoordinateTriangle}
     (work : LineCuts lineFirst lineLast faces) (pair : EdgePair first last faces) where
@@ -1088,7 +1081,6 @@ theorem IndexedSeamPair.transport_splitIndexed_sources {lineFirst lineLast : Can
 abbrev LoopCandidate (faces : List CoordinateTriangle) :=
   Σ vertex : Canonical, EdgeLocation vertex vertex faces
 
-set_option genInjectivity false in
 /-- A coordinate loop and its exact original indexed side occurrence. -/
 structure IndexedLoop (faces : List CoordinateTriangle) where
   /-- The original indexed oriented side, including its two corner slots. -/

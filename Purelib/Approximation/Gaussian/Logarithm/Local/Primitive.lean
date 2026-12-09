@@ -59,7 +59,6 @@ theorem dense_eval (depth : Nat) (point : Basic.Canonical) :
   (Ascending.Gaussian.RationalEmbedding.Evaluation.toDense_eval _ point).trans
     (Local.Polynomial.eval_localLog point depth)
 
-set_option genInjectivity false in
 /-- A retained source polynomial, its actual derivative and its original spatial integration pullback.
 
 Unlike the original pullback, this view retains the pre-derivative source

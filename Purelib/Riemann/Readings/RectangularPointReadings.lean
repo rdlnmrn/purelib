@@ -56,7 +56,6 @@ open Purelib.Riemann.Integration.RectangularSharedPrimitives (SharedPrimitiveVal
 
 open Purelib in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Cached primitive readings and containing cell owners for an original finite point family.
 
 The retained owner vector has the exact point count, and each original coordinate and aligned-value readback is stored

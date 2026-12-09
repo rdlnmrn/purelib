@@ -1418,7 +1418,6 @@ theorem fta_root_ballValue (m : DensePolynomial Rational)
 
 /-! ## Section 3: Complex Embedding and Complex Conjugation on Galois Extensions of `ℚ` -/
 
-set_option genInjectivity false in
 /-- A constructive complex embedding of a finite field extension `L / ℚ` into `BallValue`. -/
 structure GaloisComplexEmbedding {N : Nat} (L : FinFieldExt Rational N) where
   /-- Ring homomorphism map `L → BallValue`. -/

@@ -118,7 +118,6 @@ namespace Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 open Purelib.Data in
 open Purelib.Polynomial in
 open Purelib.RootIsolation in
-set_option genInjectivity false in
 /-- A grid walk with certified transport between specified endpoint sheets.
 
 The retained vertex membership proofs and sheet equation concern the supplied root-edge bank and the actual walk

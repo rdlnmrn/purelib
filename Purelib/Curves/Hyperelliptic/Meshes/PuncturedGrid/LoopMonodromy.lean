@@ -114,7 +114,6 @@ end LoopMonodromy.Grid
 
 namespace LoopMonodromy.Grid
 
-set_option genInjectivity false in
 /-- A retained actual grid loop, usable as a parity reference at its base.
 
 The displayed loop remains based at the retained vertex and follows actual grid edges. Its raw winding certificate fixes
@@ -142,7 +141,6 @@ the finite parity reference while preserving the original walk. -/
 
 end LoopMonodromy.Grid.WindingOneReference
 
-set_option genInjectivity false in
 /-- Retain the actual integration preparation and a checked sheet action. Consumers read the cached bit rather than
 rerunning owner classification.
 

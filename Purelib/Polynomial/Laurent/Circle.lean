@@ -34,7 +34,6 @@ open Rat.Fraction (Rational)
 open Purelib.Polynomial.Clearance.Circle (Certificate)
 open Purelib.RootIsolation.Multiplicity.Circle renaming Comparison → PolynomialComparison
 
-set_option genInjectivity false in
 /-- Exact construction equalities for retained original Laurent quotient paths. -/
 public structure SubstitutionsLaws {source : LaurentPolynomial} (normalized : Normalized source)
     (numeratorPaths : Boundary.Substitutions normalized.polynomial)
@@ -54,7 +53,6 @@ public structure SubstitutionsLaws {source : LaurentPolynomial} (normalized : No
   /-- The quotient consumes the same original numerator and stored denominator paths. -/
   quotient_eq : quotient = Paths.prepare numeratorPaths denominatorPaths
 
-set_option genInjectivity false in
 /-- Retained original quotient paths for one normalized original Laurent expression.
 
 The numerator is its same cached polynomialization. The denominator is the
@@ -220,7 +218,6 @@ public theorem denominator_raw {source : LaurentPolynomial} {normalized : Normal
 
 end Substitutions
 
-set_option genInjectivity false in
 /-- An independent original Laurent winding compared with the complete original polynomial root inventory.
 
 The same polynomial boundary paths remain indexed throughout. Its original

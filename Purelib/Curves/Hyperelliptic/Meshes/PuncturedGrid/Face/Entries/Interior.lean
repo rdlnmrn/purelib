@@ -98,7 +98,6 @@ attribute [local irreducible]
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
 
-set_option genInjectivity false in
 /-- Defining factory equalities linking the retained interior-entry acquisition caches to their builders. -/
 structure AcquisitionLaws (models : FaceModels frames face) (inside : face.cell.box.Contains base)
     (owner : Owner (curve.polynomial.eval base))
@@ -124,7 +123,6 @@ structure AcquisitionLaws (models : FaceModels frames face) (inside : face.cell.
   /-- The stored Entry is the complete original-owner result of the retained round-trip data. -/
   entry_eq : entry = ofRoundTrip models inside pointFrame outward inward forward backward selected
 
-set_option genInjectivity false in
 /-- Retain the complete new interior-entry acquisition on the original supplied owner.
 
 Each field stores one original factory result together with its complete equality.

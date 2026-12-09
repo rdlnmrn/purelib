@@ -1324,7 +1324,6 @@ private abbrev Coordinate := Fraction.Rational
 private abbrev Gaussian := Gaussian.Basic.Canonical
 open Purelib.Data.Gaussian.Basic.Canonical
 
-set_option genInjectivity false in
 /-- The reference value and derivative Gaussian norm bounds for the finite Horner recurrence. -/
 private structure HornerNormBounds where
   /-- The retained bound on the squared polynomial value. -/ value : Coordinate
@@ -1384,7 +1383,6 @@ private abbrev Coordinate := Fraction.Rational
 private abbrev Gaussian := Gaussian.Basic.Canonical
 open Purelib.Data.Gaussian.Basic.Canonical
 
-set_option genInjectivity false in
 /-- The reference value and derivative rational square bounds for the finite Horner recurrence. -/
 private structure HornerSqBounds where
   /-- The retained bound on the squared polynomial value. -/ value : Coordinate

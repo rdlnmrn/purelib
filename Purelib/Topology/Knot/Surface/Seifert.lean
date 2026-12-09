@@ -41,7 +41,6 @@ public section
 
 /-! ## Braid Seifert surface data and Euler / genus invariants -/
 
-set_option genInjectivity false in
 /-- Canonical homology basis cycle `γ = (gap, r₁, r₂)` on the braid Seifert surface,
 formed by two consecutive bands `r₁ < r₂` connecting disk `gap` to disk `gap + 1`. -/
 structure SeifertCycle where

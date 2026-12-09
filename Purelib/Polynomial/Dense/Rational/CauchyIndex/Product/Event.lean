@@ -39,7 +39,6 @@ open Purelib.Polynomial.Dense.Rational.CauchyIndex.Product
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Nonzero imaginary coordinates and complex-product coordinate equalities at one endpoint of a local Cauchy event. -/
 structure LocalEventEndpointLaws (A B C D E H : Dense) (point : Fraction.Rational) : Prop where
   /-- The first factor imaginary coordinate is nonzero at this endpoint. -/
@@ -53,7 +52,6 @@ structure LocalEventEndpointLaws (A B C D E H : Dense) (point : Fraction.Rationa
   /-- The product imaginary coordinate obeys complex multiplication at this endpoint. -/
   productImagEq : H.eval point = A.eval point * D.eval point + B.eval point * C.eval point
 
-set_option genInjectivity false in
 /-- Retain three finite Cauchy events with coordinated formal product signs.
 
 The original polynomial pairs and interval index all three event records.

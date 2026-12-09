@@ -792,7 +792,6 @@ def realizeOddFloored {P : CoordinatePolynomial} {m : Nat}
 
 /-! ### Finite Euclidean factor stripping and Bézout lifting from `P^[2]` -/
 
-set_option genInjectivity false in
 /-- A single divisor factor of `f` extracted during Euclidean stripping. -/
 private structure DivFactor (f : CoordinatePolynomial) where
   div : CoordinatePolynomial
@@ -804,7 +803,6 @@ private def evalProd {f : CoordinatePolynomial} : List (DivFactor f) → Rationa
   | [], _ => 1
   | e :: es, x => e.div.eval x * evalProd es x
 
-set_option genInjectivity false in
 /-- Result of stripping all common factors of `f` from a nonzero polynomial `g`. -/
 private structure StripResult (f g : CoordinatePolynomial) where
   factors : List (DivFactor f)
@@ -873,7 +871,6 @@ private def stripFactor (f g : CoordinatePolynomial) (hg : g.isZero = false) :
     StripResult f g :=
   stripFactorAux f g.natDegree g hg (Nat.le_refl _)
 
-set_option genInjectivity false in
 /-- A divisor factor equipped with a weak `SignChange` on `I`. -/
 private structure DivisorSignChange (f : CoordinatePolynomial) (I : Interval.Bounds) where
   entry : DivFactor f
@@ -1552,7 +1549,6 @@ private theorem perm_cast_val {P : CoordinatePolynomial} {m1 m2 : Nat}
 
 /-! ### Full Sharkovsky construction on `RatBracketCycle` -/
 
-set_option genInjectivity false in
 /-- Helper record for an odd cycle extracted from an even cycle with a same-side vertex. -/
 private structure ExtractedOdd (P : CoordinatePolynomial) (m : Nat) where
   period : Nat

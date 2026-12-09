@@ -22,7 +22,6 @@ universe u
 variable {Point : Type u} {vertices otherFaces : Nat}
   {original : Stokes.Triangulation vertices (otherFaces + 1)} {sourceGluing : Gluing original}
 
-set_option genInjectivity false in
 /-- A current placement of one original paired edge.
 
 An intact edge keeps both original oriented occurrences together in a single
@@ -60,7 +59,6 @@ public theorem vertex_read (placement : PairPlacement point slots index requeste
 
 end PairPlacement
 
-set_option genInjectivity false in
 /-- Preservation laws linking a subdivision schedule back to its original incidence and positions. -/
 public structure ScheduleLaws {vertexCount faceTail : Nat}
     {owner : Stokes.Triangulation vertexCount (faceTail + 1)} {gluing : Gluing owner}
@@ -88,7 +86,6 @@ public structure ScheduleLaws {vertexCount faceTail : Nat}
   boundary_read : ∀ index : Fin original.boundary.length,
     owner.boundary.get ⟨index.val, boundary_count.symm ▸ index.isLt⟩ = (original.boundary.get index).map oldVertex
 
-set_option genInjectivity false in
 /-- The current triangulation, gluing, incidence and vertex positions of an interior-split schedule. -/
 public structure ScheduleState (Point : Type u) where
   /-- The actual current vertex count. -/
@@ -104,7 +101,6 @@ public structure ScheduleState (Point : Type u) where
   /-- Read all current original and inserted vertex positions. -/
   point : Fin vertexCount → Point
 
-set_option genInjectivity false in
 /-- The actual triangulation, geometry and occurrence placements during original-pair subdivision.
 
 The request is indexed by the actual original paired edge bank. The current
@@ -320,7 +316,6 @@ private theorem splitAt_old_inserted (saved : Schedule source points request)
     (index : Fin original.internalEdges.length) : Prop :=
   ∃ vertex, (saved.pair index).vertex = some vertex
 
-set_option genInjectivity false in
 /-- A finite schedule step retains its existing vertex indices and fulfills the selected request. -/
 public structure Advance (saved : Schedule source points request) (index : Fin original.internalEdges.length) where
   /-- The actual next triangulation and occurrence data. -/
@@ -334,7 +329,6 @@ public structure Advance (saved : Schedule source points request) (index : Fin o
   retained : ∀ origin vertex, (saved.pair origin).vertex = some vertex →
     ∃ kept, (target.pair origin).vertex = some kept ∧ kept.val = vertex.val ∧ target.point kept = saved.point vertex
 
-set_option genInjectivity false in
 /-- Decide the next action once for all views of this same original request. -/
 private inductive Choice (saved : Schedule source points request) (index : Fin original.internalEdges.length) where
   | unasked (missing : request index = none)
@@ -386,7 +380,6 @@ private def advanceChoice (saved : Schedule source points request) (index : Fin 
 public def advance (saved : Schedule source points request) (index : Fin original.internalEdges.length) :
     saved.Advance index := advanceChoice saved index (choose saved index)
 
-set_option genInjectivity false in
 /-- A finished finite list of original pair requests, with all requested samples accounted for. -/
 public structure Finished (saved : Schedule source points request) (indices : List (Fin original.internalEdges.length))
     where
@@ -418,7 +411,6 @@ public def run (saved : Schedule source points request) :
       rcases finished.retained origin first read with ⟨last, final, endIndex, endPoint⟩
       exact ⟨last, final, endIndex.trans index, endPoint.trans point⟩
 
-set_option genInjectivity false in
 /-- An actual current pair whose two directions are separate from all transported original slots.
 
 Every request selects an original pair whose two oriented slots are still
@@ -442,7 +434,6 @@ public structure ProtectedPair (saved : Schedule source points request) where
     (side : Bool) : Fin (otherFaces + 1) :=
   saved.faceParent (saved.checked.corner (.interior pair side)).face
 
-set_option genInjectivity false in
 /-- The same protected pair retained in an actual later schedule state. -/
 public structure PairTransport {saved : Schedule source points request} (original : ProtectedPair saved)
     (target : Schedule source points request) where
@@ -519,7 +510,6 @@ public def keepPairRun (saved : Schedule source points request) (kept : Protecte
     ⟨endpoint.retained, fun side => (endpoint.points side).trans (next.points side),
       fun side => (endpoint.faces side).trans (next.faces side)⟩
 
-set_option genInjectivity false in
 /-- The protected radial edge created in one incidence side by executing an actual original split. -/
 public structure RadialPair (saved : Schedule source points request) (index : Fin original.internalEdges.length)
     (parent : Bool) (target : Schedule source points request) where
@@ -573,7 +563,6 @@ private def splitRadial (saved : Schedule source points request) (index : Fin or
     rw [sides parent] at ancestry
     exact (congrArg saved.faceParent fromSelected).trans ancestry
 
-set_option genInjectivity false in
 /-- The created radial of a particular scheduled request, or the exact reason the request made no new split. -/
 public inductive RadialOutcome (saved : Schedule source points request) (index : Fin original.internalEdges.length)
     (parent : Bool) (target : Schedule source points request) where
@@ -598,7 +587,6 @@ public def advanceRadial (saved : Schedule source points request) (index : Fin o
     (parent : Bool) : RadialOutcome saved index parent (saved.advance index).target :=
   radialChoice saved index parent (choose saved index)
 
-set_option genInjectivity false in
 /-- One original triangle whose three outgoing occurrences still form one whole current face. -/
 public structure UntouchedFace (saved : Schedule source points request) (face : Fin (otherFaces + 1)) where
   /-- The actual current triangle corresponding to the original triangle. -/
@@ -691,7 +679,6 @@ private theorem keepFreshChoice (saved : Schedule source points request)
       rw [reading] at fresh
       cases fresh
 
-set_option genInjectivity false in
 /-- The actual final chord from an original cut edge to its original opposite vertex. -/
 public structure VertexChord (index : Fin original.internalEdges.length) (side : Bool) (sample : Point)
     (target : Schedule source points request) where
@@ -795,7 +782,6 @@ public def runVertexChord (source : Incidence sourceGluing) (points : Fin vertic
   (start source points request).vertexChord index side sample accepted only rfl (startFace source points request _)
     indices member
 
-set_option genInjectivity false in
 /-- After the first edge cut, the other original side has the first inserted vertex opposite it. -/
 public structure PendingChord (saved : Schedule source points request) (arc : Arc source) where
   /-- The actual first inserted label in the current triangulation. -/
@@ -894,7 +880,6 @@ private def keepPendingChoice (saved : Schedule source points request) (arc : Ar
       exact (edgeCorner_vertex saved.checked selected corner.previous).trans
         (congrArg Insertion.oldVertex pending.opposite)
 
-set_option genInjectivity false in
 /-- The actual final chord between the original entry and exit requests after both are split. -/
 public structure EdgeChord (arc : Arc source) (target : Schedule source points request) where
   /-- The protected paired slot of the actual chord. -/

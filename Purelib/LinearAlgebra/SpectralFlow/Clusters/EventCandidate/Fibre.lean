@@ -79,7 +79,6 @@ def EventCandidateSource.rootName {n : Nat} {piece : RawPiece n} {cache : Coeffi
     (source : EventCandidateSource root view input) (index : ResultIndex source.isolation) : Name.Basic.Named :=
   isolationRootName source.isolationInventory.result source.isolationInventory.roots index
 
-set_option genInjectivity false in
 /-- The actual positive branch of one retained candidate isolation. -/
 structure CandidatePositiveBranch {n : Nat} {piece : RawPiece n} {cache : CoefficientCache piece}
     {q : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack q ambient}
@@ -147,7 +146,6 @@ variable {n : Nat} {piece : RawPiece n} {cache : CoefficientCache piece}
   {q : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack q ambient}
   {root : CertifiedName track} {view : NormalizedCache cache} {input : FTA.Positive.Input.PositiveInput q}
 
-set_option genInjectivity false in
 /-- Branch, localization, selection and index-location laws for `CandidateLocation`. -/
 structure CandidateLocationLaws
     (source : EventCandidateSource root view input) (spectral : Reading)
@@ -174,7 +172,6 @@ structure CandidateLocationLaws
   located_eq : located = source.isolationInventory.locateSourceIndex branch.observed preparation
     decomposition_eq selection
 
-set_option genInjectivity false in
 /-- A candidate residual located using its original isolation and retained localization work.
 
 The preparation, stable selection and located branch index are computed once;
@@ -336,7 +333,6 @@ variable {n : Nat} {piece : RawPiece n} {cache : CoefficientCache piece}
   {q : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack q ambient}
   {root : CertifiedName track} {view : NormalizedCache cache} {input : FTA.Positive.Input.PositiveInput q}
 
-set_option genInjectivity false in
 /-- Preparation, residual and location-construction laws for `CandidateFibreLocation`. -/
 structure CandidateFibreLocationLaws
     (source : EventCandidateSource root view input) (positive : 0 < n) (table : CoefficientTable)
@@ -360,7 +356,6 @@ structure CandidateFibreLocationLaws
   /-- The location uses that exact retained residual. -/
   location_eq : location = source.prepareLocation spectral residual
 
-set_option genInjectivity false in
 /-- Locate an actual characteristic-fibre zero among the original candidate owners.
 
 The computed inverse and coefficient bounds, residual and location retain the

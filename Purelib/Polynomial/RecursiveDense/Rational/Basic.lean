@@ -31,7 +31,6 @@ abbrev DensePolynomial :=
 /- Finite recursively dense polynomials in exactly the displayed number of
 variables.  `Coefficients` is a project-owned finite list constructor so the
 kernel sees the mutual recursion directly, without a nested inductive. -/
-set_option genInjectivity false in
 mutual
   /-- A rational polynomial represented recursively by its finite number of variables.
 

@@ -30,7 +30,6 @@ unit-associate denominators and hence the same denominator quadrance.
 namespace Purelib.Data.GaussianInt.Fraction
 
 -- Preserve this original duplicated nominal/API name; the source formerly suppressed the linter module-wide.
-set_option genInjectivity false in
 /-- Retain a reduced Gaussian fraction together with explicit Bezout coefficients.
 
 The original integral numerator and nonzero denominator satisfy a displayed linear

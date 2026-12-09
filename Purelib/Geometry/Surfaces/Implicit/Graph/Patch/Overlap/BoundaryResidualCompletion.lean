@@ -50,7 +50,6 @@ public def unassigned {debt : List CoordinateTriangle} {strip : CoordinateTriang
     | .placed .. => none
     | .unresolved _ => some (scan.work.leaves.get atom)).filterMap id
 
-set_option genInjectivity false in
 /-- The exact original strip scans and checked completion of one assigned target residue.
 
 Each scan cuts the original strip triangle at the original target atom
@@ -122,7 +121,6 @@ public theorem orientation_of_checked (trial : Completion saved chart debt)
   rw [read] at paid
   exact paid
 
-set_option genInjectivity false in
 /-- The automatic completion checks original boundary and signed areas separately. -/
 public inductive Outcome (trial : Completion saved chart debt) where
   /-- The actual directed boundary matched and every checked atom has the retained orientation. -/

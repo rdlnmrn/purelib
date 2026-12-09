@@ -414,7 +414,6 @@ attribute [local irreducible]
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
 
-set_option genInjectivity false in
 /-- The controlled crop and common-reading bank at its selected scalar budget. -/
 structure ValueZeroReadings (domains : FaceDomainBank frames faces.regulars)
     (requested requestTarget coefficientTarget : Rational)

@@ -37,7 +37,6 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
   {inputs : VectorData FaceData faceCount} {surface : Manifold gluing orders}
   {realization : FaceBank owner inputs}
 
-set_option genInjectivity false in
 /-- Two original request results retain the same completed source reading and its original expression equation.
 
 The initial recording and both dependent successor results are the original

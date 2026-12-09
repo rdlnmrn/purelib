@@ -15,7 +15,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Polynomial.Approximation.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 
-set_option genInjectivity false in
 /-- The same original child residual's actual pure-power inspection and matching requested exponent. -/
 structure PowerReading {channel : CoherentNamed} (sidecar : Algebraic.Sidecar channel) (exponent : Nat) where
   /-- The actual original residual's inspected coefficient form and operational power identity. -/

@@ -24,7 +24,6 @@ abbrev CertifiedBatch (target : Index → Item) (indices : List Index) :=
     CertifiedBatch target (index :: indices) :=
   ⟨build index point :: tail.val, by rw [correct index point, tail.property]; rfl⟩
 
-set_option genInjectivity false in
 /-- A stopped batch retains its actual certified prefix and its original remaining indices.
 
 The failed occurrence is between the completed prefix and unattempted suffix;

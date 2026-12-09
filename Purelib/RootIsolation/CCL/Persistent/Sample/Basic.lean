@@ -55,7 +55,6 @@ separate obligation; it is not postulated as a theorem here.
 
 namespace Purelib.RootIsolation.CCL.Persistent.Sample.Basic
 
-set_option genInjectivity false in
 /-- One displayed nonzero rational point in a box that has the indicated raw
 CCL prefix. -/
 structure CompatibleSample (word :
@@ -70,7 +69,6 @@ constructive_injectivity CompatibleSample
 
 namespace CompatibleSample
 
-set_option genInjectivity false in
 /-- Proof-bearing local decision data at one compatible sample. -/
 structure NextDecision (word :
   SourcePersistentCCLWordAlias) (input : Canonical) where
@@ -127,7 +125,6 @@ the geometric obligation of the controller. -/
 
 end CompatibleSample
 
-set_option genInjectivity false in
 /-- Persistent compatibility means that a sample can be computed in every
 supplied later winding-one subbox, not merely in the currently displayed
 box.  The quantification is over explicit finite states and refinement

@@ -96,7 +96,6 @@ def iterateChannel_iterate_eq (polynomial : CoefficientPolynomial) (k : Nat) :
     exact (coherent_agrees polynomial (iterateChannel (iterate polynomial k) n x) k).trans
       (Itinerary.iterate_congr polynomial k (iterateChannel_iterate_eq polynomial k n x))
 
-set_option genInjectivity false in
 /-- Canonical certified exact-period orbit of a rational polynomial `P`. -/
 structure MinimalOrbit (polynomial : CoefficientPolynomial) (period : Nat) : Type 2 where
   /-- Positivity of the period. -/
@@ -211,7 +210,6 @@ def ofPeriodicOrbit {input : Input} {n : Nat} {pos : 0 < n}
 
 end MinimalOrbit
 
-set_option genInjectivity false in
 /-- Minimal validated input for Sharkovsky's theorem: a rational polynomial `P` together
 with `m ≥ 1` admitted real algebraic channels forming a minimal `m`-cycle. -/
 structure CycleInput (m : Nat) : Type 2 where
@@ -458,7 +456,6 @@ end CycleInput
 
 /-! ### Insertion sort of distinct real algebraic channels -/
 
-set_option genInjectivity false in
 /-- Strictly sorted list of cycle indices, carrying type-level `Strict` order witnesses. -/
 private structure SortedList {m : Nat} (input : CycleInput m) where
   list : List (Fin m)
@@ -634,7 +631,6 @@ private theorem strictlySorted_injective {m : Nat} (input : CycleInput m)
       exact False.elim (hS.false_of_self)
     · exact Fin.ext (by omega0)
 
-set_option genInjectivity false in
 /-- Bijection, vertex-correspondence, cyclic-order and Markov-adjacency laws for a sorted cycle. -/
 structure SortedCycleLaws {m : Nat} (hm : 2 ≤ m) (input : CycleInput m)
     (partition : OrderedPartition (m - 1)) (sorted rankOf : Fin m → Fin m)
@@ -658,7 +654,6 @@ structure SortedCycleLaws {m : Nat} (hm : 2 ≤ m) (input : CycleInput m)
       decide (((perm src.castSucc).val ≤ dst.val ∧ dst.val + 1 ≤ (perm src.succ).val) ∨
               ((perm src.succ).val ≤ dst.val ∧ dst.val + 1 ≤ (perm src.castSucc).val))
 
-set_option genInjectivity false in
 /-- Sorted real partition, cyclic permutation `perm : Fin m → Fin m`, and canonical
 Markov covering graph induced by a minimal `m`-cycle (`m ≥ 2`). -/
 structure SortedCycle {m : Nat} (hm : 2 ≤ m) (input : CycleInput m) : Type 2 where

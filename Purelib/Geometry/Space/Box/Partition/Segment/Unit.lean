@@ -21,7 +21,6 @@ open Tetrahedra (Index)
 
 variable {box : Box} {partition : box.Partition} {first last : Fin 3 → Rational}
 
-set_option genInjectivity false in
 /-- Either the selected original tetrahedron owns the whole segment or a displayed endpoint fails. -/
 public inductive UnitOutcome (partition : box.Partition) (first last : Fin 3 → Rational)
     (cell : Index partition) where

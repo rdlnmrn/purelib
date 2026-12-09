@@ -101,7 +101,6 @@ theorem requestEvent_width_le
   Sturm.Track.Request.request_width_le event eventNonzero
     (leaf.eventState countNonzero) epsilon positive
 
-set_option genInjectivity false in
 /-- Executable zero/nonzero split of the already-classified curve-event
 integer.  The nonzero branch carries the persistent shrinking state rather
 than only a proposition about the count. -/

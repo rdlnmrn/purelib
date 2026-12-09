@@ -25,7 +25,6 @@ open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Rat.Fraction (Rational)
 open Rat.Fraction.Order
 
-set_option genInjectivity false in
 /-- Cached incoming sample tolerances at the original ordered target occurrences.
 
 The empty schedule has the fixed positive terminal tolerance one. A nonempty
@@ -52,7 +51,6 @@ namespace Schedule
     Schedule (target :: remaining) → Schedule remaining
   | .cons _ tail => tail
 
-set_option genInjectivity false in
 /-- Exact backward payment certificates for the same stored ordered schedule.
 
 Each original target is positive. The current incoming tolerance is exactly
@@ -153,7 +151,6 @@ end Schedule
 
 namespace Expansion
 
-set_option genInjectivity false in
 /-- Each original retained synthetic head remainder pays its corresponding original ordered target.
 
 The tail certificate concerns the same stored quotient expansion. This is a

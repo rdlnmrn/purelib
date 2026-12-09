@@ -49,7 +49,6 @@ public theorem around_signedTriangleArea_rectangle (box : Box) (anchor : Point R
 variable {equation : Sparse Rational 3} {space : Space.Box} {normal : Fin 3}
   {derivatives : DerivativeRanges equation space}
 
-set_option genInjectivity false in
 /-- The four directed ambient tags projecting to the same original rectangle's exact corners. -/
 public structure RectangleCorners (patch : Patch equation space normal) (box : Box) where
   /-- The ambient tag over the lower left. -/

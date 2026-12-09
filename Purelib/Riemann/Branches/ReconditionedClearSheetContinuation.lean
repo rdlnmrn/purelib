@@ -111,7 +111,6 @@ end
 
 open Purelib.Polynomial in
 open Purelib.Riemann.Branches in
-set_option genInjectivity false in
 /-- A finite cleared-segment subdivision retaining the exact reconditioned owner after each step.
 
 Each tail starts at the fresh owner assigned by the preceding certified continuation, preserving the dependent endpoint

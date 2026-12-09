@@ -1,5 +1,7 @@
 module
 
+public import Purelib.Geometry.Space.Sphere.Stereographic.Projective
+public import Purelib.Data.CCL.Encoding.Cylinder.Projective
 public import Purelib.Geometry.Space.Sphere.Stereographic.Cells.Integral
 public import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Frame.Source
 import Purelib.Geometry.Plane.Metric.Connection.Expressions
@@ -45,6 +47,31 @@ open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.RationalFunctions.Curve.Canonical
 open Purelib.Riemann.Periods
 open Purelib.Topology.Surface.Triangulation
+
+/-- Two readings of a completed projective prefix enclose their sphere positions across both poles. -/
+theorem prefix_position_quadrance {blocks : List Data.CCL.Encoding.Block}
+    {x y : Projective.Line.GaussianLine}
+    (left : Data.CCL.Encoding.Cylinder.Projective.ProjectiveRealizes blocks x)
+    (right : Data.CCL.Encoding.Cylinder.Projective.ProjectiveRealizes blocks y) :
+    ((projectivePosition x).sub (projectivePosition y)).quadrance ≤ 4 * (1 / 2 : Rational) ^ blocks.length := by
+  rw [projectivePosition_quadrance left.valid right.valid]
+  exact Data.Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
+    (left.chordalSq_le_half_pow right) (by decide +kernel)
+
+/-- A common completed prefix bounds two ambient points read in independently selected hemisphere charts.
+The prefix may realize rescaled representatives of the two original coordinate pairs. -/
+theorem prefix_coverage_quadrance {blocks : List Data.CCL.Encoding.Block}
+    {x y : Projective.Line.GaussianLine}
+    (left : Data.CCL.Encoding.Cylinder.Projective.ProjectiveRealizes blocks x)
+    (right : Data.CCL.Encoding.Cylinder.Projective.ProjectiveRealizes blocks y)
+    {u v : Purelib.LinearAlgebra.Coordinates3.Vector Rational} (first : Coverage u) (last : Coverage v)
+    (firstEq : x.Equivalent first.homogeneousCoordinates) (lastEq : y.Equivalent last.homogeneousCoordinates) :
+    (u.sub v).quadrance ≤ 4 * (1 / 2 : Rational) ^ blocks.length := by
+  have firstRead := (projectivePosition_eq_of_equivalent left.valid first.homogeneousCoordinates_valid firstEq).trans
+    first.projectivePosition_coordinates
+  have lastRead := (projectivePosition_eq_of_equivalent right.valid last.homogeneousCoordinates_valid lastEq).trans
+    last.projectivePosition_coordinates
+  exact firstRead ▸ lastRead ▸ prefix_position_quadrance left right
 
 /-- Store the original sphere boundary preparations' actual quadratic frame traces once. -/
 def frameEdges := FramePath.Edges.ofPreparations Integral.preparations

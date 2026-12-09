@@ -51,7 +51,6 @@ and no completed or infinite carrier is used.
 
 namespace Purelib.RootIsolation.Newton.Extraction.Separated.Basic
 
-set_option genInjectivity false in
 /-- Protected-source, radius, displacement and Taylor laws for a separated Newton extraction. -/
 structure SeparatedSourceLaws
     {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
@@ -75,7 +74,6 @@ structure SeparatedSourceLaws
     2 * (36 * Dense.Gaussian.Bounds.Box.Taylor.denseTaylorRemainderBound p current.box * radius ^ 2) ≤
       separation.margin
 
-set_option genInjectivity false in
 /-- Centered-square geometry, clearance-bound, winding and diagonal-accuracy laws for a separated Newton box. -/
 structure SeparatedBoxLaws
     {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
@@ -104,7 +102,6 @@ structure SeparatedBoxLaws
   /-- The extracted box's squared diagonal is at most the squared requested accuracy. -/
   diagonalSq_le : box.diagonalSq ≤ epsilon ^ 2
 
-set_option genInjectivity false in
 /-- Strictly nested Newton-square output obtained without a global
 squarefree certificate for the displayed polynomial.
 

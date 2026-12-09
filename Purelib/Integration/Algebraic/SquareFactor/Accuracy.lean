@@ -55,7 +55,6 @@ variable {polynomial : GaussianPolynomial} {request :
     Segment}
 
 open Purelib.Approximation.Rational in
-set_option genInjectivity false in
 /-- Nonnegativity, positivity and defining equations for cached accuracy resolution parameters. -/
 structure ResolutionLaws (data : Data prepared segment)
     (weight target parameterScale rootScale rootDiameter : Coordinate) (minimumDepth : Nat) : Prop where
@@ -72,7 +71,6 @@ structure ResolutionLaws (data : Data prepared segment)
   /-- The retained depth equals the first quarter radius below half the original target. -/
   minimumDepth_eq : minimumDepth = Geometric.Search.firstQuarterBelow parameterScale 0 (target / 2)
 
-set_option genInjectivity false in
 /-- Cached parameter and root scales with a positive root-diameter request and a sufficient minimum dyadic depth.
 
 The equations retain the original weight and target, allocating half the target to each of the parameter and root
@@ -251,7 +249,6 @@ end
 end Resolution
 
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- The exact original sheet run compiled from a retained direction-weighted target resolution.
 
 The compiled owner and mesh remain indexed by that resolution's original diameter and minimum depth. -/

@@ -48,7 +48,6 @@ attribute [local irreducible]
   basisDiskModelClock
   basisDiskObsClock
 
-set_option genInjectivity false in
 /-- Natural cell-count dimensions of the closed cap-and-disk surface triangulation. -/
 public structure SurfaceCounts where
   /-- Ordinary mesh vertex count. -/
@@ -62,7 +61,6 @@ public structure SurfaceCounts where
   /-- Infinity disk count. -/
   diskCount : Nat
 
-set_option genInjectivity false in
 /-- Spanning sewing forest, single cut polygon, and normalized handle cycles of a closed triangulation. -/
 public structure SurfaceCutData {vertices faces : Nat} (tri : Triangulation vertices faces) (g : Nat) where
   /-- Spanning sewing forest on the closed surface. -/
@@ -75,7 +73,6 @@ public structure SurfaceCutData {vertices faces : Nat} (tri : Triangulation vert
   /-- Handle count equals the holomorphic differential dimension `g`. -/
   count : cycles.2.1.2.pivots.length = g
 
-set_option genInjectivity false in
 /-- Pure `Type 0` closed-surface triangulation, cap/disk closure, spanning cut, and handle cycles. -/
 public structure PureSurfaceData (g : Nat) where
   /-- Natural vertex, face, cap, and disk counts of the closed surface. -/
@@ -123,7 +120,6 @@ public structure PureSurfaceData (g : Nat) where
 public theorem PureSurfaceData.count {g : Nat} (S : PureSurfaceData g) :
     S.cycles.2.1.2.pivots.length = g := S.cut.count
 
-set_option genInjectivity false in
 /-- Ordinary energy floor and per-cap/per-disk energy loss budgets for `PureAssemblyData`. -/
 public structure PureEnergyBudgets {g : Nat} (geom : PureSurfaceData g) where
   /-- Uniform ordinary energy floor. -/
@@ -135,7 +131,6 @@ public structure PureEnergyBudgets {g : Nat} (geom : PureSurfaceData g) where
   /-- Per-disk energy loss budget. -/
   diskLoss : Nat → GaussianVector g → Fin geom.diskCount → Rational
 
-set_option genInjectivity false in
 /-- Ordinary, cap, and infinity-disk chart source families for each basis differential. -/
 public structure PureRegionSources {g : Nat} (geom : PureSurfaceData g) where
   /-- Ordinary chart source families for each basis differential. -/
@@ -145,7 +140,6 @@ public structure PureRegionSources {g : Nat} (geom : PureSurfaceData g) where
   /-- Infinity disk chart source families for each basis differential. -/
   diskSources : Fin g → (row : Fin geom.diskCount) → ChartSourceFamily (geom.closed.1.get row).1.length
 
-set_option genInjectivity false in
 /-- Linear combination primitive values across ordinary, cap, and infinity-disk faces. -/
 public structure PureRegionCombinations {g : Nat} (geom : PureSurfaceData g) where
   /-- Linear combination primitive values on ordinary faces. -/
@@ -156,7 +150,6 @@ public structure PureRegionCombinations {g : Nat} (geom : PureSurfaceData g) whe
   diskComb : Nat → GaussianVector g → (row : Fin geom.diskCount) → Fin (geom.closed.1.get row).1.length →
     PrimitiveValues 3
 
-set_option genInjectivity false in
 /-- Pure `Type 0` topological assembly data decoupled from `ClosedSurfacePeriodProofs`. -/
 public structure PureAssemblyData (g : Nat) where
   /-- Closed surface triangulation, cut polygon, and handle cycles. -/
@@ -269,7 +262,6 @@ public def PureAssemblyData.toPurePeriods {g : Nat} (D : PureAssemblyData g) (hV
   preparePeriodsFromAllProofs D.geom.finite D.geom.closed D.geom.polygon D.geom.cycles D.geom.count D.bank D.contacts
     D.ordFloor D.ordFloorPos hValid
 
-set_option genInjectivity false in
 /-- Pure `Type 0`/`Type 1` bundle of the six basis clocks and their monotonicity/floor pack. -/
 public structure PureClocks (Paid : Rational → Type _) (uniformTol : Rational)
     (annularStage rimMoveStage : Nat) where

@@ -70,7 +70,6 @@ public theorem bottomIndex_successor (row : saved.sources.BottomRightRow)
       (prepared.components.loop.frames.chainIndex lower.occurrence)).value
     suffix.chain.liftParameterVertices
 
-set_option genInjectivity false in
 /-- Retain the first original reversed suffix edge and the original radial inverse once before the bottom rows.
 
 The edge's bounded ordinal, both scalar values, and the chord direction

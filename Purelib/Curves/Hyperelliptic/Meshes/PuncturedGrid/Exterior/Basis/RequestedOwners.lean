@@ -143,7 +143,6 @@ Every retained budget has unit allowance and meets the selected block owner tole
     OwnerRequest occurrence (budgets.get
     position).budget.tolerance)
 
-set_option genInjectivity false in
 /-- The retained length budgets, original owner requests and shared face stage for a complete fragment bank.
 
 The cached maximum pays both the existing cell-query schedule and every original point-owner request. -/
@@ -174,7 +173,6 @@ constructive_injectivity OwnerPreparation
   ⟨budgets, owners, max selected.queries.faceIndex (owners.maximum (fun _ owner =>
     OwnerRequest.index owner)), rfl⟩
 
-set_option genInjectivity false in
 /-- A fragment carries the two local budget facts consumed by block assembly. -/
 structure BudgetedFragment (selected : BlockRequest
   occurrence covers fragmentCount target)

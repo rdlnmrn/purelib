@@ -143,7 +143,6 @@ namespace EndpointPolygonPreparation
 
 variable {geometry : PairedEndpointReadingsGeometry first last}
 
-set_option genInjectivity false in
 /-- Retained primitive-overlap bounds, endpoint contact bank and bank equality for one differential side. -/
 structure AreaRequestSide
     (preparation : EndpointPolygonPreparation (leftEntry := leftEntry) (rightEntry := rightEntry) geometry)
@@ -156,7 +155,6 @@ structure AreaRequestSide
   /-- The contact bank is exactly the original endpoint preparation's bank. -/ bank_eq :
     bank = preparation.contacts differential sheet
 
-set_option genInjectivity false in
 /-- A computed contact request comparing the two original endpoint polygons.
 
 The original differential bounds and contact banks determine a common magnitude from the retained domain steps, with the

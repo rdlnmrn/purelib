@@ -90,7 +90,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
   {regular : RegularBounds.Data cap}
   {parents : List (PreparedSubdivisionModelCore.CenteredEdge curve differential)}
 
-set_option genInjectivity false in
 /-- A complete exterior-side comparison request indexed by the original prepared parent bank.
 
 The retained finite parent count pays source, reciprocal, coefficient, total and full-area errors before the common
@@ -193,7 +192,6 @@ theorem area_paid (request : Request prepared totalTarget
         slopeNonnegative))
     (by decide : (0 : Coordinate) ≤ 2)).trans_lt request.budget.paid
 
-set_option genInjectivity false in
 /-- The actual retained source integrator and complete source/cap paths with their paid total and area comparisons.
 
 All parent evaluations and primitive joins remain cached, and the source total reads back the exact original controlled

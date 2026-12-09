@@ -7,6 +7,7 @@ import Purelib.Data.List.Membership
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Geometric
+import Purelib.Approximation.Gaussian.Geometric.Tail
 import Purelib.Approximation.Gaussian.Name.Apart
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -138,7 +139,6 @@ abbrev GeometricMatrix (size : Nat) :=
     Hyperelliptic.Differentials.Basic.Differential genus :=
   ⟨index⟩
 
-set_option genInjectivity false in
 /-- All certified `a`- and `b`-period integration programs for one curve and
 one common lifted symplectic cycle family. -/
 structure PeriodData {genus : Nat} (curve : Hyperelliptic.Basic.HyperellipticCurve genus) where
@@ -774,6 +774,15 @@ matrix.  This is a total finite construction; its scalar may be zero. -/
   completeApproximation
     (geometricMatrixOfNamed matrix)
 
+/-- Both factors of the canonical inverse read the complete fraction-free inverse of the same finite sample. -/
+theorem canonicalScaledInverse_sample {size : Nat} (matrix : NamedMatrix size) (index : Nat) :
+    let inverse := Inverse.PivotedScaledInverse.completeScaledInverse (sampledMatrix matrix index)
+    (canonicalScaledInverse matrix).scalar.sample index = inverse.scalar ∧
+      Matrix.sampleMatrix (canonicalScaledInverse matrix).inverse index = inverse.inverse := by
+  have readings := completeApproximation_sample (geometricMatrixOfNamed matrix) index
+  rw [sample_geometricMatrixOfNamed] at readings
+  exact readings
+
 /-- At each synchronized sample, the squared norm of the canonical scalar
 for a one-by-one matrix is exactly the fourth power of the squared norm of
 its sole entry. -/
@@ -811,7 +820,6 @@ theorem normSq_canonicalScaledInverse_one_scalar_sample
       geometricNamed ((canonicalScaledInverse matrix).inverse row column) :=
   SquareMatrix.matrixOfFn_apply _ _ _
 
-set_option genInjectivity false in
 /-- A constructive fraction-free inverse certificate may apartify any
 coherent scalar source operationally equivalent to the canonical
 fraction-free scalar.  In particular, the source can be a certified finite
@@ -828,7 +836,6 @@ structure ScaledInverseCertificate {size : Nat} (matrix : NamedMatrix size) wher
 
 constructive_injectivity ScaledInverseCertificate
 
-set_option genInjectivity false in
 /-- A simple synchronized-sample presentation of the remaining inverse
 trust boundary.  Every quantified value is an explicit Gaussian rational at
 one finite sampler index. -/
@@ -845,7 +852,6 @@ floor. -/
 
 constructive_injectivity ScalarCandidateLowerCertificate
 
-set_option genInjectivity false in
 /-- A uniform candidate lower bound for the sole entry of a one-by-one named
 matrix.  This is the exact genus-one A-period nonvanishing obligation before
 the pivot-complete scalar's fourth-power encoding is applied. -/
@@ -880,7 +886,6 @@ dimension-one pivot-complete inverse calculation. -/
 
 end OneByOneEntryCandidateLowerCertificate
 
-set_option genInjectivity false in
 /-- A uniform positive rational projection of the sole entry of a one-by-one
 matrix.  The direction is not required to be a unit vector; its exact squared
 norm is retained so finite Cauchy--Schwarz can recover a norm lower bound. -/
@@ -939,52 +944,6 @@ choosing a square root or normalizing the displayed rational direction. -/
 
 end OneByOneEntryDirectionalLowerCertificate
 
-/-- A generic tail estimate for a geometric Gaussian approximation.  One
-anchor value and the approximation's built-in later-movement bound control
-the squared norm of every later sample. -/
-private theorem geometric_tail_normSq_lower
-    (source : GeometricApproximation) {anchor index : Nat}
-    (order : anchor <= index) :
-    Gaussian.Norm.Basic.normSq (source.sample anchor) / 2 -
-        quarterRadius source.errorScale anchor <=
-      Gaussian.Norm.Basic.normSq (source.sample index) := by
-  have movementForward := source.later_close order
-  have reverseDifference :
-      source.sample anchor - source.sample index =
-        -(source.sample index - source.sample anchor) := by
-    apply Gaussian.Basic.ext <;>
-      simp only [Gaussian.Basic.sub_re,
-        Gaussian.Basic.sub_im,
-        Gaussian.Basic.neg_re,
-        Gaussian.Basic.neg_im] <;> ring1
-  have movement :
-      Gaussian.Norm.Basic.normSq
-          (source.sample anchor - source.sample index) <=
-        quarterRadius source.errorScale anchor := by
-    rw [reverseDifference, Gaussian.Norm.Basic.normSq_neg]
-    exact movementForward
-  have triangle :=
-    Gaussian.Norm.Bounds.half_normSq_sub_le_normSq_sub
-      (source.sample anchor) (source.sample index)
-  have translated := Arithmetic.add_le_add_right_direct
-    (triangle.trans movement)
-    (Gaussian.Norm.Basic.normSq (source.sample index) -
-      quarterRadius source.errorScale anchor)
-  have leftIdentity :
-      (Gaussian.Norm.Basic.normSq (source.sample anchor) / 2 -
-          Gaussian.Norm.Basic.normSq (source.sample index)) +
-        (Gaussian.Norm.Basic.normSq (source.sample index) -
-          quarterRadius source.errorScale anchor) =
-      Gaussian.Norm.Basic.normSq (source.sample anchor) / 2 -
-        quarterRadius source.errorScale anchor := by ring1
-  have rightIdentity :
-      quarterRadius source.errorScale anchor +
-        (Gaussian.Norm.Basic.normSq (source.sample index) -
-          quarterRadius source.errorScale anchor) =
-      Gaussian.Norm.Basic.normSq (source.sample index) := by ring1
-  rw [leftIdentity, rightIdentity] at translated
-  exact translated
-
 /-- The geometric approximation carried by the sole entry of a one-by-one
 named matrix. -/
 @[expose] def oneByOneEntryApproximation (matrix : NamedMatrix 1) :
@@ -992,7 +951,6 @@ named matrix. -/
   Geometric.GeometricApproximation.ofNamed
     (matrix 0 0).name
 
-set_option genInjectivity false in
 /-- A finite prefix/tail presentation of genus-one A-period separation.  All
 fields are rational checks at finitely many displayed samples. -/
 structure OneByOneEntrySeparationCertificate
@@ -1113,7 +1071,7 @@ theorem lowerSq_positive {matrix : NamedMatrix 1}
     · exact (Basic.min_le_left _ _).trans
         (certificate.prefix_lower index beforeAnchor)
     · exact (Basic.min_le_right _ _).trans
-        (geometric_tail_normSq_lower
+        (Geometric.GeometricApproximation.normSq_lower_of_anchor
           (oneByOneEntryApproximation matrix)
           (Nat.le_of_not_gt beforeAnchor))
 
@@ -1126,7 +1084,6 @@ exact fourth-power scalar calculation. -/
 
 end OneByOneEntrySeparationCertificate
 
-set_option genInjectivity false in
 /-- Finite presentation of inverse-scalar separation.  The caller checks a
 positive lower bound on the finite prefix strictly before `anchor` and one
 strict rational clearance inequality at the anchor.  The displayed geometric
@@ -1246,7 +1203,7 @@ private theorem tail_lower {size : Nat} {matrix : NamedMatrix size}
           certificate.anchor <=
       Gaussian.Norm.Basic.normSq
         ((canonicalScaledInverse matrix).scalar.sample index) := by
-  exact geometric_tail_normSq_lower
+  exact Geometric.GeometricApproximation.normSq_lower_of_anchor
     (canonicalScaledInverse matrix).scalar order
 
 /-- The finite prefix/tail presentation expands into the established uniform
@@ -1313,12 +1270,7 @@ theorem sampledMatrix_leftKernel_trivial {size : Nat}
     Inverse.PivotedScaledInverse.completeScaledInverse sampled
   have scalarSample :
       (canonicalScaledInverse matrix).scalar.sample index = computed.scalar := by
-    unfold canonicalScaledInverse computed sampled
-    have samples :=
-      completeApproximation_sample
-        (geometricMatrixOfNamed matrix) index
-    rw [sample_geometricMatrixOfNamed] at samples
-    exact samples.1
+    exact (canonicalScaledInverse_sample matrix index).1
   have scalarNonzero : computed.scalar ≠ 0 := by
     intro computedZero
     apply certificate.sample_scalar_nonzero index
@@ -1392,7 +1344,6 @@ theorem oneByOneEntryTailClearanceAt_eq_scalarTailClearanceAt
   unfold oneByOneEntryApproximation
   rw [Geometric.GeometricApproximation.ofNamed_sample]
 
-set_option genInjectivity false in
 /-- One finite tail-clearance check for the canonical fraction-free inverse
 scalar.  Unlike `ScalarSeparationCertificate`, this record makes no
 claim about the discarded prefix. -/
@@ -1485,7 +1436,6 @@ theorem scalarTailSeparationAt?_isSome_iff {size : Nat}
     · intro contradictory
       exact False.elim (positive contradictory)
 
-set_option genInjectivity false in
 /-- A tail certificate found within an explicit finite search bound.  The
 strict bound is retained so successful scans can be audited without replaying
 the recursion. -/
@@ -1579,7 +1529,7 @@ theorem sample_nonzero_of_anchor_le {size : Nat} {matrix : NamedMatrix size}
     (order : certificate.anchor <= index) :
     (canonicalScaledInverse matrix).scalar.sample index ≠ 0 := by
   intro sampleZero
-  have lower := geometric_tail_normSq_lower
+  have lower := Geometric.GeometricApproximation.normSq_lower_of_anchor
     (canonicalScaledInverse matrix).scalar order
   change certificate.lowerSq <=
     Gaussian.Norm.Basic.normSq
@@ -1624,7 +1574,7 @@ centre. -/
           Gaussian.Norm.Basic.normSq
             ((canonicalScaledInverse matrix).scalar.sample
               (certificate.anchor + later))
-        exact geometric_tail_normSq_lower
+        exact Geometric.GeometricApproximation.normSq_lower_of_anchor
           (canonicalScaledInverse matrix).scalar (by omega0) }
 
 end ScalarTailSeparationCertificate
@@ -2566,7 +2516,6 @@ entries a direct consequence of multiplication congruence. -/
         (inverseScalar inverse) := by
   exact SquareMatrix.matrixOfFn_apply _ _ _
 
-set_option genInjectivity false in
 /-- Period data plus the finite nondegeneracy certificate needed to construct
 its normalized period matrix. -/
 structure NormalizedPeriodData {genus : Nat}
@@ -2602,7 +2551,6 @@ theorem ofScaledInverse_aInverse {genus : Nat} {curve : Hyperelliptic.Basic.Hype
     (data : NormalizedPeriodData curve) : NamedMatrix genus :=
   normalize data.toPeriodData.aMatrix data.toPeriodData.bMatrix data.aInverse
 
-set_option genInjectivity false in
 /-- Operational symmetry is the finite constructive first bilinear relation. -/
 structure SymmetryCertificate {genus : Nat}
     {curve : Hyperelliptic.Basic.HyperellipticCurve genus} (data : NormalizedPeriodData curve) where
@@ -2613,7 +2561,6 @@ structure SymmetryCertificate {genus : Nat}
 
 constructive_injectivity SymmetryCertificate
 
-set_option genInjectivity false in
 /-- Fraction-free form of the first bilinear relation after applying the
 canonically derived adjugate: the numerator `adj(A) B` is operationally
 symmetric. -/
@@ -2759,7 +2706,6 @@ theorem prepareOmegaEntry_radiusSq {genus : Nat}
 
 end NormalizedPeriodData
 
-set_option genInjectivity false in
 /-- A finite box certificate for one requested positivity check.  It proves
 the strict rational lower bound for every matrix of readings consistent with
 the finitely returned CCL balls, not for an assumed completed matrix. -/
@@ -2809,7 +2755,6 @@ theorem center_positive {genus : Nat} {curve : Hyperelliptic.Basic.Hyperelliptic
 
 end PositiveRequestCertificate
 
-set_option genInjectivity false in
 /-- Pointwise constructive positive-definiteness at every finite request. -/
 structure PointwisePositivity {genus : Nat}
     {curve : Hyperelliptic.Basic.HyperellipticCurve genus} (data : NormalizedPeriodData curve) where
@@ -2820,7 +2765,6 @@ structure PointwisePositivity {genus : Nat}
 
 constructive_injectivity PointwisePositivity
 
-set_option genInjectivity false in
 /-- The finite constructive Riemann bilinear relations for the normalized
 period matrix. -/
 structure BilinearRelationsCertificate {genus : Nat}

@@ -63,7 +63,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
 
-set_option genInjectivity false in
 /-- The original regular-face side has a retained adjacent cell location or an exact ambient-boundary certificate. -/
 inductive SideNeighbor (faces :
   PuncturedFaces bank) (face : RegularFace bank) (side :
@@ -94,7 +93,6 @@ end Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces.SideNeighbor
 
 namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
 
-set_option genInjectivity false in
 /-- The four retained neighboring-cell or ambient-boundary certificates of one original regular face. -/
 structure FaceNeighbors (faces :
   PuncturedFaces bank) (face : RegularFace bank) where
@@ -129,7 +127,6 @@ end Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces.FaceNeighbors
 
 namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
 
-set_option genInjectivity false in
 /-- A cached dependent vector of all four side certificates for every original regular face. -/
 structure NeighborBank (faces :
   PuncturedFaces bank) where

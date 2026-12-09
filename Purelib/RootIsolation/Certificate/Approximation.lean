@@ -37,7 +37,6 @@ rational implementation merely to check an inequality.
 
 namespace Purelib.RootIsolation.Certificate.Approximation
 
-set_option genInjectivity false in
 /-- Pure generated data for one rational approximation to a selected square
 root.  All proof fields reduce to comparisons of integer cross-products. -/
 structure RootApproximationCertificate where

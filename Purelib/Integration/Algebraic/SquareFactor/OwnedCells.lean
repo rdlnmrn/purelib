@@ -85,7 +85,6 @@ variable {polynomial : Purelib.Curves.Hyperelliptic.Differentials.SquareFactor.G
   {data : Purelib.Integration.Algebraic.SquareFactor.PathInput.Data prepared segment}
 
 open Purelib.Integration.Algebraic.SquareFactor in
-set_option genInjectivity false in
 /-- A retained continuation edge with its original source cache and certified small movement.
 
 The starting endpoint, root owner and exact step request remain linked to the cached prepared owner used for transport.
@@ -262,7 +261,6 @@ theorem source_components (edge : OwnedCells.Edge safe) (fraction : OwnedCells.C
   rfl
 
 open Purelib.Riemann.RootContinuation in
-set_option genInjectivity false in
 /-- The original starting root certificate and its same cached rational witness on one retained continuation edge.
 
 Both equations retain the exact source construction. Model assembly consumes
@@ -376,7 +374,6 @@ theorem source_candidate_error_le (edge : OwnedCells.Edge safe) (fraction : Owne
 end Edge
 
 open Purelib.Integration.Algebraic.SquareFactor in
-set_option genInjectivity false in
 /-- A retained continuation edge and its cached exact cell model. -/
 structure Cell (safe : data.Safe) where
   /-- The original retained continuation edge. -/ edge : Edge safe
@@ -423,7 +420,6 @@ theorem source_candidate_error_le (cell : OwnedCells.Cell safe) (fraction : Owne
 
 open Purelib.Integration.Algebraic.SquareFactor in
 open Purelib.Integration.Polynomial.Gaussian.Cell in
-set_option genInjectivity false in
 /-- A local model observation tied to the exact source process state and requested fraction.
 
 The possible-reading proof names the retained source, and the parameter equality identifies the observation with the
@@ -615,7 +611,6 @@ theorem compileSubdivision_requests {safe : data.Safe} {left : Endpoint}
 end
 
 open Purelib.Integration.Algebraic.SquareFactor in
-set_option genInjectivity false in
 /-- The exact selected subdivision mesh together with its cached ordered compiled cells.
 
 The selection equation retains the original sheet and resolution request, and the cell equation ties compilation to that

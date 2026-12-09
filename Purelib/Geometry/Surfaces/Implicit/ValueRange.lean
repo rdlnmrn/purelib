@@ -17,7 +17,6 @@ open Fraction.Order
 open Purelib.Geometry.Space (Box)
 open Purelib.Polynomial.Multivariate (Sparse)
 
-set_option genInjectivity false in
 /-- A strict sign on a rational interval retains the corresponding nonzero endpoint. -/
 public inductive StrictSign (range : Bounds) where
   /-- All values in the interval are positive. -/
@@ -67,7 +66,6 @@ public theorem margin_le_abs {range : Bounds} (sign : StrictSign range) {value :
   | positive _ => exact inside.1.trans (Basic.le_max_left _ _)
   | negative _ => exact (Arithmetic.neg_le_neg_direct inside.2).trans (Basic.le_max_right _ _)
 
-set_option genInjectivity false in
 /-- A strict sign decision keeps its original interval and the checked endpoint evidence. -/
 public inductive Check (range : Bounds) where
   /-- The original range excludes zero with a retained strict sign. -/
@@ -83,7 +81,6 @@ public def check (range : Bounds) : Check range :=
 
 end StrictSign
 
-set_option genInjectivity false in
 /-- The original equation's signed interval evaluation on a specified box. -/
 public structure ValueRange (equation : Sparse Rational 3) (box : Box) where
   /-- The retained whole-box interval. -/

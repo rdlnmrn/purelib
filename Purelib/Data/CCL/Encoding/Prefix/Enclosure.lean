@@ -28,7 +28,6 @@ open Purelib.Geometry
 open Purelib.Geometry.Projective
 open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2
 
-set_option genInjectivity false in
 /-- Retain a proper rational enclosure uniformly representing one exact raw CCL prefix.
 
 The exact exposed word, its original parsed state and the adjugate of its
@@ -88,7 +87,6 @@ theorem represented (enclosure : Enclosure) {point : Gaussian.Basic.Canonical}
     (inside : enclosure.box.Contains point) : Parser.Semantics.Prefix.Represented enclosure.word point :=
   ⟨enclosure.tail point, enclosure.stateSpec ▸ enclosure.tail_represents inside⟩
 
-set_option genInjectivity false in
 /-- Retain one exact nonzero rational realization of the original exposed raw prefix inside its proper enclosure.
 
 The original box sample, cached-chart affine tail and integral fraction are
@@ -187,7 +185,6 @@ theorem refine_inverseMatrix (enclosure : Enclosure) (inner : Rational.Box) (pro
 theorem refine_box (enclosure : Enclosure) (inner : Rational.Box) (proper : inner.Proper)
     (refines : inner.Refines enclosure.box) : (enclosure.refine inner proper refines).box = inner := rfl
 
-set_option genInjectivity false in
 /-- Retain one actual next-bit prefix extension and its strictly nested proper enclosure.
 
 The next word appends exactly the retained bit to the original exposed word.

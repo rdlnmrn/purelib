@@ -107,7 +107,6 @@ The ordered positivity laws show its retained norm is positive and hence nonzero
   normNonzero := RayOrderedExplicitField.positive_ne_zero_direct
     (proportion_norm_pos_of_isNonzero proportion nonzero)
 
-set_option genInjectivity false in
 /-- A displayed non-null quaternion representative with oriented ray equivalence.
 
 The underlying projective proportion is retained directly; equivalence is defined separately using positive homogeneous
@@ -374,7 +373,6 @@ theorem conjugate_mul_equivalent_identity (proportion :
 end RayProportion
 
 open Purelib.Algebra.Quaternion.Ray.Basic in
-set_option genInjectivity false in
 /-- Retain quaternion group laws on ray representatives modulo positive scaling.
 
 Associativity and identity hold exactly, while left and right inverse laws retain ray equivalences with the stored

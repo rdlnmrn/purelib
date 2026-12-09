@@ -115,7 +115,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
   {owner : OwnedPuncturedMesh curve}
   {domains : Domains owner}
 
-set_option genInjectivity false in
 /-- The mixed chart request caches both single-differential source requests at one allowance and pays their
 conjugate-linear combination. -/
 structure MixedChartAreaRequest (leftDifferential rightDifferential : Differential genus)
@@ -330,7 +329,6 @@ budgets. -/
   SourceChartComparison.Comparison sample.values sources source (ErrorBudget request)
     (MagnitudeBudget leftFixed rightFixed coefficient)
 
-set_option genInjectivity false in
 /-- Both actual input banks/readings and the selected signed request are retained, together with their original-parent
 equalities and cached comparison. The supplied source polygon is physically retained by comparison.source. -/
 structure Realization (request : MixedChartAreaRequest (owner := owner) leftDifferential rightDifferential

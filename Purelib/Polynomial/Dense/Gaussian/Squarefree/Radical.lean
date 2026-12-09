@@ -18,7 +18,6 @@ open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Factorization.Identity
 open Power (polynomialPower)
 
-set_option genInjectivity false in
 /-- A squarefree factor of the source whose finite power is divisible by the source.
 
 The two coefficient identities preserve exactly the same zeros after any field extension.

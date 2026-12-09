@@ -161,7 +161,6 @@ end
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
 open Purelib.Topology.Surface in
-set_option genInjectivity false in
 /-- Four original canonical period preparations sharing a paid determinant-row budget.
 
 The retained magnitude, original boundary and cycle index distinct first/second A/B requests with the same target and

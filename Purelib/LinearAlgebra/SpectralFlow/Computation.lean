@@ -54,7 +54,6 @@ private def decideSquareMatrixEq {k : Nat} (left right : SquareMatrix Canonical 
           rw [ite_eq_right h] at z
           exact Nat.noConfusion z)
 
-set_option genInjectivity false in
 /-- Proved nontransverse obstruction at a singular piece join `t_join = leftPiece.stop = rightPiece.start`. -/
 inductive JoinObstruction {n : Nat} (leftPiece rightPiece : RawPiece n)
     (leftHerm : CoefficientHermitian leftPiece) (rightHerm : CoefficientHermitian rightPiece)
@@ -95,7 +94,6 @@ inductive JoinObstruction {n : Nat} (leftPiece rightPiece : RawPiece n)
 
 constructive_injectivity JoinObstruction
 
-set_option genInjectivity false in
 /-- Outcome of resolving a singular join between two adjacent pieces. -/
 inductive JoinResolution {n : Nat} (leftPiece rightPiece : RawPiece n)
     (leftHerm : CoefficientHermitian leftPiece) (rightHerm : CoefficientHermitian rightPiece)
@@ -528,7 +526,6 @@ theorem resolveJoinCrossing_step {n : Nat} (leftPiece rightPiece : RawPiece n)
           ⟨model, by rw [resolveJoinCrossing.eq_2, hScan]; exact hEq,
             nextLeftGt.le.trans hL, hR.trans nextRightLt.le⟩
 
-set_option genInjectivity false in
 /-- Ordering bounds placing a singular join's left and right cuts inside `[startPoint, next.stop)`. -/
 structure JoinCutBounds {n : Nat} {piece next : RawPiece n}
     {hermitian : CoefficientHermitian piece} {nextHermitian : CoefficientHermitian next}
@@ -541,7 +538,6 @@ structure JoinCutBounds {n : Nat} {piece next : RawPiece n}
   /-- Right cut of the join crossing model precedes `next.stop`. -/
   rightCutLtStop : joinModel.cuts.rightCut < next.stop
 
-set_option genInjectivity false in
 /-- Complete certified crossing inventory for a checked chain starting at `startPoint` in its head piece. -/
 inductive PathInventoryFrom {n : Nat} :
     {piece : RawPiece n} → {tail : List (RawPiece n)} → Chain (piece :: tail) →
@@ -714,7 +710,6 @@ theorem PathInventory.signedFlow_eq_inertia_diff {n : Nat} {piece : RawPiece n} 
           (chain.lastPiece.eval_hermitian chain.lastHermitian chain.lastPiece.stop)).signCounts.negative : Int) :=
   PathInventoryFrom.signedFlow_eq_inertia_diff inv
 
-set_option genInjectivity false in
 /-- Bounded request parameters for executable spectral flow preparation. -/
 structure FlowRequest where
   /-- Bisection budget for certifying constant-inertia clearances of `H`, `D`, `R`, and positive polynomials. -/
@@ -729,7 +724,6 @@ constructive_injectivity FlowRequest
 /-- Default moderate finite budgets for spectral flow preparation. -/
 @[expose] def FlowRequest.default : FlowRequest := ⟨12, 12, 10⟩
 
-set_option genInjectivity false in
 /-- Complete typed outcome of preparing spectral flow on a raw piecewise-polynomial matrix path. -/
 inductive FlowOutcome {n : Nat} (pieces : List (RawPiece n)) (request : FlowRequest) where
   /-- The raw path failed piece ordering, Hermitian symmetry or join validation. -/
@@ -781,7 +775,6 @@ inductive FlowOutcome {n : Nat} (pieces : List (RawPiece n)) (request : FlowRequ
 
 constructive_injectivity FlowOutcome
 
-set_option genInjectivity false in
 /-- Helper outcome for resolving a chain tail starting from `startPoint` in its head piece. -/
 private inductive TailOutcome {n : Nat} {piece : RawPiece n} {tail : List (RawPiece n)}
     (chain : Chain (piece :: tail)) (startPoint : Rational)
@@ -937,7 +930,6 @@ def prepare {n : Nat} (pieces : List (RawPiece n)) (request : FlowRequest := Flo
                       | .inconclusive unres reason => .inconclusive chain rfl unres reason
                       | .ok inv => .success chain rfl startEp startClear hStart endEp endClear hEnd inv
 
-set_option genInjectivity false in
 /-- Certified rational cut returned by `findClearCut` inside an open interval `(lower, upper)`. -/
 structure ClearCutWitness (poly : Poly) (lower upper : Rational) (ordered : lower < upper) where
   /-- Clear interior rational cut point. -/
@@ -953,7 +945,6 @@ structure ClearCutWitness (poly : Poly) (lower upper : Rational) (ordered : lowe
 
 constructive_injectivity ClearCutWitness
 
-set_option genInjectivity false in
 /-- Certified clear-join head resolution step for `ChainResolutionPlan.clearJoin`. -/
 structure ClearJoinStep {n : Nat} (request : FlowRequest) (piece : RawPiece n)
     (hermitian : CoefficientHermitian piece) (startPoint : Rational) (startLt : startPoint < piece.stop) where
@@ -972,7 +963,6 @@ structure ClearJoinStep {n : Nat} (request : FlowRequest) (piece : RawPiece n)
 
 constructive_injectivity ClearJoinStep
 
-set_option genInjectivity false in
 /-- Certified singular-join cuts and transverse `JoinCrossingModel` resolution between consecutive chain pieces. -/
 structure SingularJoinResolution {n : Nat} (request : FlowRequest) {piece next : RawPiece n}
     (hermitian : CoefficientHermitian piece) (nextHermitian : CoefficientHermitian next)
@@ -1005,7 +995,6 @@ structure SingularJoinResolution {n : Nat} (request : FlowRequest) {piece next :
 
 constructive_injectivity SingularJoinResolution
 
-set_option genInjectivity false in
 /-- Certified singular-join resolution and head segment step for `ChainResolutionPlan.singularJoin`. -/
 structure SingularJoinStep {n : Nat} (request : FlowRequest) {piece next : RawPiece n}
     (hermitian : CoefficientHermitian piece) (nextHermitian : CoefficientHermitian next)
@@ -1025,7 +1014,6 @@ structure SingularJoinStep {n : Nat} (request : FlowRequest) {piece next : RawPi
 
 constructive_injectivity SingularJoinStep
 
-set_option genInjectivity false in
 /-- Complete piece-by-piece resolution plan certifying that `prepareChainFrom request chain startPoint` succeeds
 with a concrete `PathInventoryFrom`. -/
 inductive ChainResolutionPlan {n : Nat} (request : FlowRequest) :

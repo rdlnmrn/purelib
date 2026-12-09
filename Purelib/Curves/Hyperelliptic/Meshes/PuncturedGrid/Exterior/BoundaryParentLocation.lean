@@ -74,7 +74,6 @@ def occurrenceParents (occurrences : List
   regular domains differential)) :=
   (occurrences.map (fun occurrence => occurrence.compared.entered.cache.parents)).flatten
 
-set_option genInjectivity false in
 /-- An original occurrence and local cache index identifying the supplied parent.
 
 The occurrence membership and exact parent readback preserve position and repeated parent data. -/

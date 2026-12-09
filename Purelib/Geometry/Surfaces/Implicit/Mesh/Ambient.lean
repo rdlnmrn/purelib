@@ -28,7 +28,6 @@ open TetrahedronInspection (VertexReadings)
 
 variable {box : Box}
 
-set_option genInjectivity false in
 /-- Finite ambient positions and the proposed global index of every original tetrahedron corner. -/
 public structure AmbientProposal (partition : box.Partition) where
   /-- The number of submitted ambient positions. -/
@@ -65,7 +64,6 @@ public instance (proposal : AmbientProposal partition) (cell : Index partition) 
 
 end AmbientProposal
 
-set_option genInjectivity false in
 /-- The checked ambient index bank of the original partition. -/
 public structure AmbientVertices (partition : box.Partition) where
   /-- The submitted original ambient data. -/
@@ -218,7 +216,6 @@ namespace AmbientProposal
 
 variable {partition : box.Partition}
 
-set_option genInjectivity false in
 /-- The checked ambient bank or an exact failure at original indices. -/
 public inductive Outcome (proposal : AmbientProposal partition) where
   /-- The original submitted bank was certified. -/
@@ -360,7 +357,6 @@ public theorem corner_eq_of_position_eq (ambient : AmbientVertices partition)
     ambient.proposal.corner first i = ambient.proposal.corner last j :=
   ambient.unique _ _ ((ambient.vertex_eq first i).trans (same.trans (ambient.vertex_eq last j).symm))
 
-set_option genInjectivity false in
 /-- The exact original equation values on a checked ambient bank. -/
 public structure Samples (ambient : AmbientVertices partition) (equation : Sparse Rational 3) where
   /-- The value at each original ambient index in its retained order. -/

@@ -140,7 +140,6 @@ def forSurface (preparations : BasisArcRequest.BasisArcPreparations regular doma
 
 end PhysicalMeshRequest.PhysicalBasisRequest
 
-set_option genInjectivity false in
 /-- The complete surface and all exterior occurrences share one physical depth and one numerical stage. Piece-count
 readbacks identify the actual budgets. -/
 structure PhysicalMeshRequest (basis : PhysicalBasisRequest regular domains target minimum floor)

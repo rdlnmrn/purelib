@@ -17,7 +17,6 @@ public section
 
 namespace Purelib.Computation.Machine
 
-set_option genInjectivity false in
 /-- An actual machine frame retains its original program, next instruction counter and finite register contents. -/
 structure Frame where
   /-- The exact original instruction list executed by this frame. -/ program : Program
@@ -76,7 +75,6 @@ theorem instruction_delay_end (ticks : Nat) : (delay ticks).instruction ticks = 
 
 end Program
 
-set_option genInjectivity false in
 /-- A finite configuration is running, has returned a final value, or retains an identified invalid call input. -/
 inductive Configuration where
   /-- The actual active frame and its original finite caller stack. -/ | running (frame : Frame) (stack : List Frame)

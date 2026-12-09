@@ -105,7 +105,6 @@ def RecoveryIteration.Terminal.recoveredDecision {original : CoordinateTriangle}
   | exhausted _ _ _ _ _ => exact isFalse (fun impossible => impossible)
   | recovered _ _ _ _ => exact isTrue trivial
 
-set_option genInjectivity false in
 /-- Successive recovery attempts with exact intermediate refinements.
 
 Each stage retains its actual run and its cached terminal, with an equality

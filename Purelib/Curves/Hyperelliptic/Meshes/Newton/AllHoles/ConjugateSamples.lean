@@ -124,7 +124,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     right.values)
   (pair : ConjugatePair leftSurface rightSurface)
 
-set_option genInjectivity false in
 /-- One original annular selection with cached conjugate area and its actual physical-hole area.
 
 Both caches have specification equalities tied to the same retained entry and supplied sewn conjugate pair. -/
@@ -151,7 +150,6 @@ constructive_injectivity ConjugateTerm
   ⟨entry, selected, Stokes.edgeListArea pair.values (selected.triangles.flatMap OrientedTriangle.boundary), rfl,
     entry.source.entry.conjugatePhysicalHoleArea left right, rfl⟩
 
-set_option genInjectivity false in
 /-- The complete ordered conjugate annular term list and its retained aggregate area and hole caches.
 
 The entry-list equality preserves the original comparison's order and multiplicity, and both aggregate equalities refer

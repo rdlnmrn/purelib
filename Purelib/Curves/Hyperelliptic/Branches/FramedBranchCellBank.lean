@@ -77,7 +77,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Data curve}
   {higher : 1 < curve.polynomial.natDegree}
 
-set_option genInjectivity false in
 /-- A branch bank whose removed faces are genuine interior holes. The semantic fields also accept independently
 generated checked grids and rows.
 

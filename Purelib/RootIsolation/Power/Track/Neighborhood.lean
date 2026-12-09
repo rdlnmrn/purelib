@@ -40,7 +40,6 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Data.Gaussian.Basic.Canonical
 
-set_option genInjectivity false in
 /-- A positive polynomial-coordinate neighborhood carrying one original power-root track.
 
 The original observation and source track remain parameters of the object.

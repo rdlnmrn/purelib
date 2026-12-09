@@ -29,7 +29,6 @@ namespace Purelib.Data.List.Prefix.Cursor
 
 open Purelib.Data
 
-set_option genInjectivity false in
 /-- Retain a cursor splitting one fixed finite Boolean word into emitted and pending
 parts.
 

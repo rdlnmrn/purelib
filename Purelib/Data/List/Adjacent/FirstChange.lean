@@ -16,7 +16,6 @@ namespace Purelib.Data.List.Adjacent
 universe u
 variable {Alpha : Type u}
 
-set_option genInjectivity false in
 /-- The first adjacent pair with different labels in an original finite list.
 
 Every entry before the left endpoint has its label, so the displayed pair is
@@ -41,7 +40,6 @@ structure FirstChange (label : Alpha → Bool) (entries : List Alpha) where
 
 constructive_injectivity FirstChange
 
-set_option genInjectivity false in
 /-- The result of scanning a nonempty list for its first change. -/
 inductive ChangeScan (label : Alpha → Bool) (first : Alpha) (tail : List Alpha) where
   /-- Every occurrence has the first occurrence's label. -/

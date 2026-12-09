@@ -184,7 +184,6 @@ theorem combine_difference_bound (coefficients : Fin basisCount → BoundaryRibb
     combinedErrors combinedCentered).trans_eq (by ring1)
 
 open Purelib.Integration.Path in
-set_option genInjectivity false in
 /-- A positive cap at most one paying the specified ribbon difference target.
 
 The retained payment includes factor 512, the original edge count squared, and the sum of the supplied magnitude and

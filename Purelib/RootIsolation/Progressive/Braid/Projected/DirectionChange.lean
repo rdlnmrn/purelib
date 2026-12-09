@@ -44,7 +44,6 @@ public structure Orders {count : Nat} (boxes : Fin count → Box) (first last : 
   lastOrder : ∀ left right, left ≠ right → Before last (boxes left) (boxes right) ∨
     Before last (boxes right) (boxes left)
 
-set_option genInjectivity false in
 /-- One inverted pair's signed geometric data under affine change of the original slopes.
 
 The original boxes index both endpoint comparisons and every possible
@@ -117,7 +116,6 @@ public theorem Crossing.height_at_tie {first last slope : Rational} {left right 
       fun other => crossing.inversion.slopes_ne (Basic.le_antisymm _ _ other ordered)⟩
     exact crossing.inversion.below_at_tie reverse leftInside rightInside same
 
-set_option genInjectivity false in
 /-- The classification at an original ordered pair index of a change of projection.
 
 Only the orientation facing forward in the first chart can report the

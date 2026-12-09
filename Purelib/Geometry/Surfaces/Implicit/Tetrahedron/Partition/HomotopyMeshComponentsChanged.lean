@@ -39,7 +39,6 @@ public theorem RetainedMesh.vertexPosition_eq (phase : RetainedMesh before)
 public abbrev RetainedMesh.SingleCut (phase : RetainedMesh before) (cells : EventCells saved time) :=
   Selection.SelectedExcision phase.mesh.manifold.incidence (phase.InCells cells)
 
-set_option genInjectivity false in
 /-- An event region can yield one directed seam or several components on the actual retained meshes.
 
 A last single-cut failure keeps the already accepted first cut, and a
@@ -80,7 +79,6 @@ public def checkCellReplacement (window : EventWindow saved early time late) (ce
           (Selection.comparePhysical firstCut lastCut firstPhase.vertexPosition lastPhase.vertexPosition)
   | other => exact .components other
 
-set_option genInjectivity false in
 /-- The automatic region check retains the actual changing tetrahedra and both original phase meshes. -/
 public inductive ChangedReplacementCheck (firstPhase : RetainedMesh before) (lastPhase : RetainedMesh after)
     (time : Rational) where

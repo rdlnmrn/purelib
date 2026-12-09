@@ -55,7 +55,6 @@ theorem word_eq (ledger : Recurrence argument rows) :
 
 end Selection
 
-set_option genInjectivity false in
 /-- A cached selected/full coordinate inclusion tied to the same original complete recurrence basis.
 
 The coordinate map consumes the retained boundary selection. Its complete

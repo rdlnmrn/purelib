@@ -27,7 +27,6 @@ open Fraction.Order
 open Purelib.Geometry.Space.Tetrahedron (Barycentric)
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 
-set_option genInjectivity false in
 /-- A permutation of the three coordinate axes, read in increasing order. -/
 public structure AxisOrder where
   first : Fin 3
@@ -501,7 +500,6 @@ private theorem orderedBarycentric_coordinate {box : Box} (point : Fin 3 → Rat
     change _ = bounds.lower + third * (bounds.upper - bounds.lower)
     ring1
 
-set_option genInjectivity false in
 /-- The location of an original box point in one of its six tetrahedra.
 
 The index selects the same original corner path used by the barycentric

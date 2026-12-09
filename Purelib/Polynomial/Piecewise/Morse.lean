@@ -370,7 +370,6 @@ theorem PiecewisePoly.bounds_of_supBoundedBy {f : PiecewisePoly} {M : Rational}
 
 /-! ## 2. 1D Morse critical-point classification and Morse–Euler boundary identity -/
 
-set_option genInjectivity false in
 /-- Morse classification of an interior critical point (`f' = 0`) from the sign jump of `f'`. -/
 inductive CriticalKind where
   /-- Strict local minimum: `f'` crosses from negative to positive (`jump = +1`). -/
@@ -387,7 +386,6 @@ constructive_injectivity CriticalKind
 @[expose] def CriticalKind.ofDerivJump (j : Int) : CriticalKind :=
   if j = 1 then .localMin else if j = -1 then .localMax else .inflection
 
-set_option genInjectivity false in
 /-- One interior critical point of a polynomial piece, retaining its isolating cut, derivative order,
 sign jump, and Morse type. -/
 structure CriticalPoint (p : CoordinatePolynomial) (cell : Interval.Proper.Cell) where

@@ -55,7 +55,6 @@ private theorem residual_at (query : QueryAt budget mesh coordinates position ou
   exact (congrArg₂ (fun first last : Canonical => normSq (first ^ degree.value - last))
     sampleEq valueEq).trans_le (query.power_residual stage)
 
-set_option genInjectivity false in
 /-- The retained quarter-radicand request, its paid stage, clipped positive floor and same-output tail.
 
 All numerical quantities are actual stored values. The final field is the

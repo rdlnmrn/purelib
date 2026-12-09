@@ -13,7 +13,6 @@ namespace Purelib.Computation.Arithmetic.Cost.Basic
 
 /-! ## The finite schoolbook work model -/
 
-set_option genInjectivity false in
 /-- Separate counts of arithmetic work and canonical normalization work.
 
 The two natural-number charges are retained independently; addition and finite summation combine each component without

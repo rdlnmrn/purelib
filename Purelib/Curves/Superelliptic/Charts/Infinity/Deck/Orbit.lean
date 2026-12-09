@@ -886,27 +886,19 @@ and multiplied division count of the retained orbit reading.
     (apart : Process.Apart.Possible.PossibleApart (CoherentNamed.ofApproximation input.toApproximation).name.process)
     (index : Fin sheets) : NamedEquivalent (coordinates.value apart index).name
       (coordinates.1.phaseValue apart index).name := by
-  let originalParameter := input.prepared apart
-  let rotatedParameter := (parameter selected index.val input).prepared
-    (parameterPossibleApart selected index.val input apart)
-  let originalUnit := Coordinates.Progressive.value coordinates.1.1
-  let rotatedUnit := Coordinates.Progressive.value (coordinates.2 index)
-  let rotatedApart := (parameter selected index.val input).preparedApart
-    (parameterPossibleApart selected index.val input apart)
   let originalValue := Infinity.progressiveValue curve.toCurve sheet input
     (fun position => Deck.input_inside selected sheet ((refines_step selected sheet).contains (inside position)))
     coordinates.1.1 apart
-  have numerators := CoherentNamed.divPower.respects rotatedUnit originalUnit rotatedParameter rotatedParameter
-    rotatedApart rotatedApart (coordinates.unit_equivalent index) (NamedEquivalent.refl _)
-    curve.toCurve.infinityRootPower
-  have separate := CoherentNamed.divPower.by_product originalUnit rotatedParameter (phaseValue selected index.val)
-    originalParameter rotatedApart (phaseApart selected index.val) (input.preparedApart apart)
-    (preparedParameter_equivalent selected index.val input apart) curve.toCurve.infinityRootPower
+  have samples := Infinity.valueSamples_phase curve.toCurve input (parameter selected index.val input)
+    coordinates.1.1.geometric (coordinates.2 index).geometric apart
+    (parameterPossibleApart selected index.val input apart)
+    (phaseValue selected index.val) (phaseApart selected index.val) (coordinates.unit_equivalent index)
+    (preparedParameter_equivalent selected index.val input apart)
   have originalPhase := CoherentNamed.divPower.by_namedPower originalValue (phaseValue selected index.val)
     selected.value
     (phaseApart selected index.val) selected.apart index.val curve.toCurve.infinityRootPower
     (phase_equivalent selected index.val)
-  exact numerators.trans (separate.trans originalPhase)
+  exact samples.trans originalPhase
 
 /-- Equivalent retained parameter streams preserve every actual phase-power reading of the original infinity bank.
 
@@ -968,22 +960,14 @@ def value_successor (coordinates : Coordinates selected sheet input inside)
       (Infinity.progressiveBase curve.toCurve (parameter selected index.val input)
         (parameterPossibleApart selected index.val input apart)).name
       (Infinity.progressiveBase curve.toCurve input apart).name := by
-  let originalParameter := input.prepared apart
-  let rotatedParameter := (parameter selected index.val input).prepared
-    (parameterPossibleApart selected index.val input apart)
-  let originalBase := Infinity.progressiveBase curve.toCurve input apart
   have unit : NamedEquivalent
       (Name.Coherent.Power.namedPower (phaseValue selected index.val) curve.toCurve.infinityBasePower).name
       (CoherentNamed.Coherence.exact 1).name := by
     rw [curve.infinityBasePower_eq]
     exact phase_unit selected index.val
-  have separate := CoherentNamed.divPower.by_product (CoherentNamed.Coherence.exact 1) rotatedParameter
-    (phaseValue selected index.val) originalParameter
-    ((parameter selected index.val input).preparedApart (parameterPossibleApart selected index.val input apart))
-    (phaseApart selected index.val) (input.preparedApart apart)
-    (preparedParameter_equivalent selected index.val input apart) curve.toCurve.infinityBasePower
-  exact separate.trans (CoherentNamed.divPower.by_unit_power originalBase (phaseValue selected index.val)
-    (phaseApart selected index.val) curve.toCurve.infinityBasePower unit)
+  exact base_equivalent_of_phase curve.toCurve input (parameter selected index.val input) apart
+    (parameterPossibleApart selected index.val input apart) (phaseValue selected index.val)
+    (phaseApart selected index.val) (preparedParameter_equivalent selected index.val input apart) unit
 
 /-- Every actual phase-power cache reconstructs the original curve equation at the same unrotated affine x name. -/
 @[expose] def equation (coordinates : Coordinates selected sheet input inside)

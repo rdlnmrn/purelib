@@ -122,7 +122,6 @@ theorem lt_quadranceRadius {ceiling : Rational} (lessOne : ceiling < 1) : ceilin
   exact (show ceiling * 2 = ceiling + ceiling by ring1).trans_lt
     (translated.trans_eq (by ring1))
 
-set_option genInjectivity false in
 /-- Specification equalities and uniform tail bound for an `Inside` mode decay request. -/
 structure InsideLaws (ceiling : Rational) (order : Nat) (epsilon radius rate gap coefficient : Rational)
     (index : Nat) : Prop where
@@ -140,7 +139,6 @@ structure InsideLaws (ceiling : Rational) (order : Nat) (epsilon radius rate gap
   bound : ∀ (point : Canonical), Norm.Basic.normSq point ≤ ceiling →
     ∀ later, index ≤ later → Norm.Basic.normSq (entry point order later) ≤ epsilon
 
-set_option genInjectivity false in
 /-- A computed uniform inside-mode request on the same strict rational quadrance ceiling.
 
 The radius, larger rate and gap are retained from the same ceiling. Their
@@ -291,7 +289,6 @@ theorem outside_lower {point coefficient : Canonical} {gap floor : Rational}
           (Order.Arithmetic.mul_le_mul_of_nonneg_right_direct chooseSquared
             (Order.Arithmetic.pow_nonneg_direct (Norm.Basic.normSq_nonneg point) extra))) coefficientNonnegative
 
-set_option genInjectivity false in
 /-- A computed finite individual-mode growth witness from explicit outside and coefficient quadrance gaps. -/
 structure Outside (gap floor : Rational) (order : Nat) (target : Rational) where
   /-- The original natural ceiling of the finite growth request. -/

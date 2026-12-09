@@ -130,7 +130,6 @@ theorem lineMargin_le_cell (grid : Geometry.Grid.ClearGrid polynomial ambient) (
       (Basic.le_min (lineMargin_le_horizontal grid _ y.1)
         (lineMargin_le_horizontal grid _ y.2)))
 
-set_option genInjectivity false in
 /-- Cached executable numbers used by every branch assigned to this grid.
 Alternative checked caches need the semantic bounds, not equality to the
 canonical minimum or radius calculation.
@@ -225,7 +224,6 @@ theorem dominates {sourceAmbient : Box} (budget : BranchBudget grid) (state :
 
 end BranchBudget
 
-set_option genInjectivity false in
 /-- The retained refined branch state and its strictly containing grid cell.
 These are executable witnesses, not a proposition asserting that a search
 will eventually find a face.

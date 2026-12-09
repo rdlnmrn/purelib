@@ -22,7 +22,6 @@ namespace Purelib.RootIsolation.Progressive.Chamber.Frame
 
 open Dense.Gaussian.Coefficient (Monic)
 
-set_option genInjectivity false in
 /-- Complete degree-indexed isolated owners of the exact monic reference polynomial. -/
 public structure Certificate (reference : Monic) where
   /-- The displayed degree admits at least two owners. -/
@@ -41,7 +40,6 @@ public structure Certificate (reference : Monic) where
 
 constructive_injectivity Certificate
 
-set_option genInjectivity false in
 /-- An exact monic reference and its original squarefree isolated-owner certificate. -/
 public structure ChamberFrame where
   /-- Descending rational coefficients of the monic reference. -/

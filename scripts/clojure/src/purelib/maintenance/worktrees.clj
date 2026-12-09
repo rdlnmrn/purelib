@@ -19,7 +19,8 @@
   ([root args] (git! root args true))
   ([root args check?]
    (let [environment (assoc (apply dissoc (into {} (System/getenv)) redirects) "GIT_OPTIONAL_LOCKS" "0")
-         result (try (files/run! (into ["git" "-C" (str root)] args) {:capture? true :environment environment})
+         result (try (files/run! (into ["git" "-C" (str root) "-c" "maintenance.auto=false" "-c" "gc.auto=0"] args)
+                                 {:capture? true :environment environment})
                      (catch java.nio.charset.CharacterCodingException error
                        (throw (ex-info "Git output must be valid UTF-8" {} error)))
                      (catch Exception error
@@ -93,22 +94,32 @@
           deleted (when (str/ends-with? text " (deleted)") (files/path (subs text 0 (- (count text) 10))))]
       (or (.startsWith target ^Path path) (and deleted (.startsWith ^Path deleted ^Path path))))
     (catch java.io.IOException _ false)
+    (catch java.nio.file.InvalidPathException _ false)
     (catch SecurityException _ false)))
+(defn- directory-entries [^Path directory]
+  (try
+    (with-open [stream (Files/newDirectoryStream directory)]
+      (let [it (.iterator stream)]
+        (loop [acc (transient [])]
+          (let [entry (try (when (.hasNext it) (.next it))
+                           (catch java.nio.file.DirectoryIteratorException _ ::stop))]
+            (if (or (nil? entry) (= entry ::stop))
+              (persistent! acc)
+              (recur (conj! acc entry)))))))
+    (catch java.io.IOException _ [])
+    (catch SecurityException _ [])))
 (defn active-processes
   "Find visible cwd, executable and open-file use without signalling those processes."
   [path]
   (b/require! (Files/isDirectory (b/path "/proc") b/no-links) "retirement's process-use check requires Linux /proc")
-  (with-open [folders (Files/newDirectoryStream (b/path "/proc"))]
-    (vec (sort
-      (keep (fn [^Path folder]
-              (when (re-matches #"[0-9]+" (str (.getFileName folder)))
-                (when (or (link-used? (.resolve folder "cwd") path)
-                          (link-used? (.resolve folder "exe") path)
-                          (try (with-open [fds (Files/newDirectoryStream (.resolve folder "fd"))]
-                                 (boolean (some #(link-used? % path) (iterator-seq (.iterator fds)))))
-                               (catch java.io.IOException _ false) (catch java.nio.file.DirectoryIteratorException _ false)
-                               (catch SecurityException _ false)))
-                  (Long/parseLong (str (.getFileName folder)))))) (iterator-seq (.iterator folders)))))))
+  (vec (sort
+    (keep (fn [^Path folder]
+            (when (re-matches #"[0-9]+" (str (.getFileName folder)))
+              (when (or (link-used? (.resolve folder "cwd") path)
+                        (link-used? (.resolve folder "exe") path)
+                        (boolean (some #(link-used? % path) (directory-entries (.resolve folder "fd")))))
+                (Long/parseLong (str (.getFileName folder))))))
+          (directory-entries (b/path "/proc"))))))
 (defn- select-worktree [root cwd target rows]
   (or (some #(when (= (get % "branch") (str "refs/heads/" target)) %) rows)
       (let [paths (set [(files/canonical (.resolve (b/path cwd) ^String target))

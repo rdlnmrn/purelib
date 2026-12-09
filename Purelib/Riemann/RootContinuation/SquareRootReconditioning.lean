@@ -523,7 +523,6 @@ end
 
 open Purelib.Polynomial.Dense.Gaussian in
 open Purelib.RootIsolation in
-set_option genInjectivity false in
 /-- A common root track and certified refinement connecting the original and assigned fresh owners.
 
 The common initial box lies strictly inside the original owner, while its retained radius refinement lies strictly

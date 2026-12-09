@@ -52,7 +52,6 @@ theorem lifted_eq_of_turn_scale (positive : form.Positive) (original : Corner fo
 
 end Corner
 
-set_option genInjectivity false in
 /-- The two retained child triangle dissections of an original metric edge split.
 
 Their indices preserve both old endpoints, the opposite original vertex,

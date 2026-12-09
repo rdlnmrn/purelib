@@ -52,7 +52,6 @@ constructive non-return route for an opaque exact rational result.
 
 namespace Purelib.Approximation.Gaussian.Process.Sector
 
-set_option genInjectivity false in
 /-- A progressive process already in a loop chart. The centre lower bound is finite state data, normally obtained from
 radial scaling or the strict margin of the preceding safe inversion. -/
 structure LoopProcess where

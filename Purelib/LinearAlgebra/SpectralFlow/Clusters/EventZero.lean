@@ -101,7 +101,6 @@ theorem characteristic_zero_residual {n : Nat} {piece : RawPiece n} {value : Rat
   rw [characteristic_zero_of_determinant_zero piece value singular, Gaussian.Norm.Basic.normSq_zero]
   exact quarterRadius_nonneg (by decide) index
 
-set_option genInjectivity false in
 /-- Retained positive determinant-factor isolation branch for an event-time zero. -/
 structure EventZeroFactor {n : Nat} {piece : RawPiece n} (inventory : PieceDeterminantInventory piece) where
   /-- The original positive multiplicity preprocessing. -/
@@ -116,7 +115,6 @@ structure EventZeroFactor {n : Nat} {piece : RawPiece n} (inventory : PieceDeter
   /-- The factors and preprocessing are the actual retained isolation result. -/
   observed : inventory.isolation.result = .positive preprocessing factors nonempty pairwise
 
-set_option genInjectivity false in
 /-- Selected linear determinant factor and its real exact root at the event parameter. -/
 structure EventZeroRoot (factors : List FTA.Multiplicity.Basic.BoxFactor) (value : Rational) where
   /-- The original factor occurrence. -/
@@ -132,7 +130,6 @@ structure EventZeroRoot (factors : List FTA.Multiplicity.Basic.BoxFactor) (value
   /-- The event parameter is the real coordinate of that original root. -/
   atValue : root.point.re = value
 
-set_option genInjectivity false in
 /-- The original event-time spectrum and its selected zero root.
 
 The location retains the original residual-selection cache and factor/root

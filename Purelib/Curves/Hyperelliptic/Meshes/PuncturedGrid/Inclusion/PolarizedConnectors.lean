@@ -171,7 +171,6 @@ connector allowance. -/
 
 end PolarizedConnectorRequest
 
-set_option genInjectivity false in
 /-- A paid polarized connector request on the original resplit compiler.
 
 It retains both differential magnitude banks, the actual connector weight and two original regular-loop thresholds;

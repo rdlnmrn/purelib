@@ -24,7 +24,6 @@ and suffix, with the displayed region's positive integer winding.
 
 namespace Purelib.Polynomial.Winding.Box.Region.Selection
 
-set_option genInjectivity false in
 /-- Retain the prefix, first positive region and suffix of an ordered list.
 
 The decomposition refers to the same original region occurrences. The selected

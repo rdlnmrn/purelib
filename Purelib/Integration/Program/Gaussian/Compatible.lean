@@ -30,7 +30,6 @@ open Purelib.Integration.Program
 
 set_option backward.match.sparseCases false
 
-set_option genInjectivity false in
 /-- A retained model sequence with compatible constant refinements and separate comparison-allowance decay.
 
 Every later model remains linked to its original earlier cells; model allowance, comparison allowance and uniform sample

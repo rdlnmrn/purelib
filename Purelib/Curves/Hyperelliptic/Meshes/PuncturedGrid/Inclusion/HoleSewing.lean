@@ -161,7 +161,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 variable {domains : FaceDomainBank current.frames
   next.faces.regulars} {differential : Differential genus}
 
-set_option genInjectivity false in
 /-- The doubled original-cell walk retained on the actual sewn cut surface.
 
 Its source word preserves every cut occurrence, with the full contact bank and exact assembly profile. -/
@@ -210,7 +209,6 @@ theorem project (geometry : IncludedHoleSewing bank included branch domains diff
       current.edges.indexedEdges current.vertices (doubleWalk bank included branch) 0 :=
   geometry.word.project.trans (geometry.paired.sources_project 0)
 
-set_option genInjectivity false in
 /-- A paid comparison of a retained sewn hole word with its canonical chart word.
 
 The path, contact and source-to-chart requests share the actual word count and magnitude budget. -/

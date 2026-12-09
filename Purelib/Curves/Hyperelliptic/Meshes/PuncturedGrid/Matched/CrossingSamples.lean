@@ -845,7 +845,6 @@ variable {retained : CrossingBank request mesh}
     firstParent secondParent tolerance floor retained)
   (cache : Numerics domains stage)
 
-set_option genInjectivity false in
 /-- The complete retained horizontal and vertical crossing sample banks.
 
 Every matched pair carries both actual path samples; every certified separation keeps its original zero contribution. -/

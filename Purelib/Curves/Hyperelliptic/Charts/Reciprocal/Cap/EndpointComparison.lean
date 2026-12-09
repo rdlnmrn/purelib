@@ -125,7 +125,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   {coordinates : Overlap cap coordinate
     reciprocalOwner}
 
-set_option genInjectivity false in
 /-- Keep the point certificate and the retained source name abstract while caching their executable ownership
 comparison. -/
 structure PointOwnership (pointType : Type u) (pointName : pointType → Basic.Named)
@@ -136,7 +135,6 @@ structure PointOwnership (pointType : Type u) (pointName : pointType → Basic.N
 
 constructive_injectivity PointOwnership
 
-set_option genInjectivity false in
 /-- Containment and defining bound equalities retained by an endpoint comparison `Data`. -/
 structure DataLaws (comparison : TerminalComparison.Data terminal differential)
     (coordinates : Overlap cap coordinate reciprocalOwner) (parameter : Gaussian)
@@ -154,7 +152,6 @@ structure DataLaws (comparison : TerminalComparison.Data terminal differential)
   coefficientUpper_eq : coefficientUpper = Norm.Basic.normSq (coordinate ^
     (1 - HyperellipticReciprocal.originOrder curve)) * comparison.bounds.factor.bound
 
-set_option genInjectivity false in
 /-- Cache a point in the actual terminal neighborhood, its retained cap coordinate occurrence, and fixed multiplication
 budgets before any stage. -/
 structure Data (comparison : TerminalComparison.Data terminal differential)
@@ -285,7 +282,6 @@ theorem coefficient_le (data : Data comparison
 
 end Data
 
-set_option genInjectivity false in
 /-- Prepare both owners at an arbitrary contained endpoint from the actual terminal neighborhood. The local continuation
 is materialized once. -/
 structure PreparedPoint (comparison : TerminalComparison.Data terminal differential) (coordinate :

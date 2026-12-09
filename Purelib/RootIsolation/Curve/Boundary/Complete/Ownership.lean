@@ -80,7 +80,6 @@ variable {denominatorMargin : Fraction.Rational}
 variable {marginPositive : 0 < denominatorMargin}
 variable {atom : Geometry.Projective.Hermitian.Atom}
 
-set_option genInjectivity false in
 /-- An explicit owner meeting for one complete child at the global
 controlled width. -/
 structure ControlledCompleteRequestMeeting
@@ -168,7 +167,6 @@ theorem
 
 end ControlledCompleteRequestMeeting
 
-set_option genInjectivity false in
 /-- Total finite owner/outside classification of one non-pole sample from a
 complete retained child. -/
 inductive CompleteRequestSampleClassification
@@ -221,7 +219,6 @@ sample. -/
         (Box.Family.Search.findContainingBoxIndex_none
           boxes point found)
 
-set_option genInjectivity false in
 /-- All executable data attached to one member of the globally controlled
 complete boundary family. -/
 structure ClassifiedControlledBoundaryChild

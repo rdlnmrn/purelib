@@ -186,7 +186,6 @@ theorem centeredBox_refines (center : Basic.Canonical) {small large : Rational}
 
 end
 
-set_option genInjectivity false in
 /-- Cached center denominator value, Lipschitz slope, majorant and variation radius. -/
 structure DenominatorBounds where
   /-- The cached squared norm of the polynomial at the original center. -/
@@ -200,7 +199,6 @@ structure DenominatorBounds where
 
 open Purelib.Data.Gaussian in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- Defining equations and positivity law for the cached denominator bounds on an ambient box. -/
 structure DenominatorBoundLaws (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial)
     (center : Basic.Canonical) (ambient : Box) (bounds : DenominatorBounds) : Prop where
@@ -218,7 +216,6 @@ structure DenominatorBoundLaws (polynomial : Basic.CanonicalCoefficients.Coeffic
 open Purelib.Data.Gaussian in
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- A nonzero polynomial observation with retained denominator and numerator variation data on its unit box.
 
 The record caches the center value squared norm, denominator slope and majorant, and a radius tied to those exact

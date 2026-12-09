@@ -155,7 +155,6 @@ namespace Safe
 
 variable {segment} (safe : AxisSegment.Safe segment)
 
-set_option genInjectivity false in
 /-- Three original connection caches on one matched midpoint subdivision.
 
 The actual parent and first child begin at the supplied vector. The second

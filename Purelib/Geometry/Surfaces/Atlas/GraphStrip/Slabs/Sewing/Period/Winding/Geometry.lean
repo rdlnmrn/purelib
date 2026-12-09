@@ -28,7 +28,6 @@ variable {bankCount vertexCount : Nat}
   {identifications : layout.Identifications} {prepared : layout.Preparation identifications}
   {inside : Point Rational → Prop} {region : Region prepared inside}
 
-set_option genInjectivity false in
 /-- The original unframed boundary scans and their checked topological total.
 
 The total uses the same oriented components as the original exterior
@@ -42,7 +41,6 @@ structure BoundaryJets.TopologicalWinding {accepted : prepared.Accepted} (jets :
   euler : (jets.boundary.decomposition.components.map (jets.componentCharge scans)).foldl Int.add 0 =
     layout.triangulation.eulerCharacteristic
 
-set_option genInjectivity false in
 /-- The unframed winding and the same original occurrence and exterior caches it used. -/
 structure NativeWinding (region : Region prepared inside) where
   /-- The complete original directed jet bank. -/
@@ -139,7 +137,6 @@ abbrev MetricReading {metric : Field} {depth : Nat} {saved : MetricInspection re
   | .invalid .. => PUnit.{3}
   | .inconclusive .. => PUnit.{3}
 
-set_option genInjectivity false in
 /-- A bounded metric inspection, its outcome, and its paid reading when certified. -/
 structure ReadyMetricAttempt (region : Region prepared inside) (metric : Field) (depth : Nat)
     (request : Observation.Request) : Type 2 where
@@ -168,7 +165,6 @@ keeps the same ordered unresolved obligations.
 
 end NativeWinding
 
-set_option genInjectivity false in
 /-- A metric-free preparation retains the actual chart and boundary inspection outcomes.
 
 Successful preparation certifies the original native winding of the

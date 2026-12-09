@@ -32,7 +32,6 @@ abbrev RangeValid (source : Fraction.Rational → Fraction.Rational) (partition 
     interval.start ≤ point → point ≤ interval.finish →
       (range (SourcePoint.atStart source interval (partition.valid interval member))).Contains (source point)
 
-set_option genInjectivity false in
 /-- A source reply at a tag other than the requested original interval start. -/
 structure InvalidTag (partition : Unit.Normalized) where
   /-- The original interval occurrence whose start was requested. -/ entry : Entry partition

@@ -52,7 +52,6 @@ abbrev QuarterCell (data : Bounds.Data site parameter differential) (simple : di
     (accuracy : Fraction.Rational) :=
   Refinement.Cell (span := span) data simple leg.source accuracy
 
-set_option genInjectivity false in
 /-- Four cached actual differential cells on the same original geometric circuit's source lifts.
 
 The differential and geometric circuit remain indices. Each field retains the
@@ -157,7 +156,6 @@ theorem program_sample (cells : Cells data simple circuit accuracy) (index : Nat
 
 end Cells
 
-set_option genInjectivity false in
 /-- The actual original curved-circuit integral, retaining the original sampled cells and its constructed program cache.
 
 The same geometric circuit and original differential remain indices. The

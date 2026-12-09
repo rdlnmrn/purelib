@@ -48,7 +48,6 @@ open Purelib.Curves.Legendre.PicardFuchs
   Arithmetic.add (Arithmetic.add (Arithmetic.scale (4 * parameter * (1 - parameter)) secondZero)
     (Arithmetic.scale (4 * (1 - 2 * parameter)) firstZero)) (Arithmetic.scale (-1) valueZero)
 
-set_option genInjectivity false in
 /-- The three exact relation cells built from the retained ascending local coefficient tables. -/
 structure RelationCells (parameter start finish : Canonical)
     (valueZero valueOne firstZero firstOne secondZero : CoefficientPolynomial) where
@@ -70,7 +69,6 @@ structure RelationCells (parameter start finish : Canonical)
 
 constructive_injectivity RelationCells
 
-set_option genInjectivity false in
 /-- The six actual polynomial cells and three relation cells sharing one original selected source cache.
 
 The shared coordinate is retained once. Each differential pullback consumes

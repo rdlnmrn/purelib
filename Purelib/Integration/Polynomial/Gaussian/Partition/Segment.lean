@@ -30,7 +30,6 @@ open Purelib.Integration.Partition
 open Purelib.Integration.Polynomial.Gaussian
 
 open Purelib.Integration.Polynomial.Gaussian.Segment.Basic (PolynomialSegment)
-set_option genInjectivity false in
 /-- A retained unit partition with cached exact polynomial children, ordered path model and summed sample.
 
 Every cache remains linked to the original polynomial segment and retained partition by a defining equality; children

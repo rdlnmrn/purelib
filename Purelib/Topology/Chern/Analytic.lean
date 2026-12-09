@@ -1,6 +1,12 @@
 module
 
 public import Purelib.Topology.Chern.Analytic.LogarithmBridge
+public import Purelib.Topology.Chern.Analytic.PrincipalLogarithm.Antipodal
+public import Purelib.Topology.Chern.Analytic.PrincipalLogarithm.ArgumentEnclosure
+public import Purelib.Topology.Chern.Analytic.PrincipalLogarithm.Reflection
+public import Purelib.Topology.Chern.Analytic.PeriodicHolonomy
+public import Purelib.Topology.Chern.Analytic.PrincipalLogarithm.SlopeBounds
+public import Purelib.Topology.Chern.Analytic.PrincipalLogarithm.Imaginary
 public import Purelib.Topology.Chern.Analytic.BerryHolonomy
 
 /-!

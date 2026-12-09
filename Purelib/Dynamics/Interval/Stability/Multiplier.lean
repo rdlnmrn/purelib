@@ -358,7 +358,6 @@ private def exactNegOneReal :
     · change -(0 : Rational) = 0; decide
   exact (same ▸ CoherentNamed.conj_exact (-1)).symm
 
-set_option genInjectivity false in
 /-- Exact hyperbolicity classification of a real periodic-orbit multiplier `λ` against `±1`. -/
 inductive Hyperbolicity (lam : CoherentNamed) : Type 2 where
   /-- Strictly attracting: `-1 < λ < 1`. -/
@@ -393,7 +392,6 @@ def classifyHyperbolicity {lam : CoherentNamed} (lamOwner : Sidecar lam)
     | .inr (.inl gtNegOne) => .attracting gtNegOne ltOne
     | .inr (.inr ltNegOne) => .repellingNeg ltNegOne
 
-set_option genInjectivity false in
 /-- Complete multiplier certificate for a periodic base point `x_0` of period `n`. -/
 structure OrbitMultiplier (polynomial : CoefficientPolynomial) (n : Nat) (base : CoherentNamed) : Type 2 where
   /-- The exact multiplier channel `λ = (P^[n])'(x_0)`. -/

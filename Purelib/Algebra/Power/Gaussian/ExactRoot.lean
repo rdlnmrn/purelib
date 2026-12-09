@@ -41,7 +41,6 @@ namespace Purelib.Algebra.Power.Gaussian
 
 /-! ## Immediate promotion of displayed exact roots -/
 
-set_option genInjectivity false in
 /-- A Gaussian point carrying an exact positive-degree power identity.
 
 The input and degree index the retained point and its proof that raising it to that degree gives the input. -/

@@ -20,7 +20,6 @@ open Purelib.Data.List
 
 variable {α : Type}
 
-set_option genInjectivity false in
 /-- Distinct finite payloads and their masses, retaining exact expectation agreement with the original law. -/
 structure IndexedSupport (D : Distribution α) where
   /-- Size of the finite payload list. -/ size : Nat

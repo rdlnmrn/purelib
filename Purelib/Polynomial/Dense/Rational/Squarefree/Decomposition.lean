@@ -42,7 +42,6 @@ from finite coefficient candidates, never from evaluation over a carrier.
 
 namespace Purelib.Polynomial.Dense.Rational.Squarefree
 
-set_option genInjectivity false in
 /-- Complete positive-degree squarefree occurrence decomposition. -/
 structure Decomposition (p :
   BoundaryFactorization.CoefficientPolynomial)

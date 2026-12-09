@@ -72,23 +72,18 @@ theorem EventZeroScan.residualTable_channels {q : GaussianPolynomial} {ambient :
 
 /-- A retained event-coefficient witness is close to an original geometric sample.
 
-The two semantic allowances and the finite equivalence request are paid
-independently. The sample index refers to the original event parameter, not
-to the unrelated indices selected inside the operational comparison. -/
+The two actual semantic allowances control the comparison for this same indexed
+geometric sample and this same original arithmetic state. -/
 theorem eventCoefficient_state_sample_le {q : GaussianPolynomial} {ambient : Box}
     {track : WindingOneTrack q ambient} (root : CertifiedName track)
     (coefficient : GaussianPolynomial)
     (state : (eventCoefficient root coefficient).channel.name.process.State)
-    (sample : Nat) {leftTarget rightTarget accuracy : Data.Rat.Fraction.Rational}
-    (leftPositive : 0 < leftTarget) (rightPositive : 0 < rightTarget)
-    (accuracyPositive : 0 < accuracy)
-    (leftPaid : (eventCoefficient root coefficient).channel.coherent.allowance state < leftTarget)
-    (rightPaid : quarterRadius
-      (eventCoefficient root coefficient).source.errorScale sample < rightTarget) :
+    (sample : Nat) :
     Data.Gaussian.Norm.Basic.normSq
       (((eventCoefficient root coefficient).channel.name.process.witness state).val -
         coefficient.eval (root.geometric.sample sample)) ≤
-      32 * (leftTarget + rightTarget) + 4 * accuracy := by
+      32 * ((eventCoefficient root coefficient).channel.coherent.allowance state +
+        quarterRadius (eventCoefficient root coefficient).source.errorScale sample) := by
   let reading := eventCoefficient root coefficient
   let first := Purelib.Approximation.Gaussian.Equivalence.Observation.Reading.retain
     reading.channel state (reading.channel.name.process.witness state).val
@@ -98,39 +93,30 @@ theorem eventCoefficient_state_sample_le {q : GaussianPolynomial} {ambient : Box
   let last := Purelib.Approximation.Gaussian.Equivalence.Observation.Reading.retain
     source sample (reading.source.sample sample)
     (reading.source.toApproximation.sample_possible sample)
-  let comparison := reading.agreement.compare 0 0 accuracy accuracyPositive
-  have bound := first.distance_le last leftPositive rightPositive leftPaid rightPaid comparison
-  exact bound
+  exact first.distance_le_of_equivalent last reading.agreement
 
 /-- Each residual table occurrence is controlled against its same original event sample.
 
 Both bounds refer to the same ordered index in the original coefficient suffix
-and the retained table. The geometric sample and all three requested errors
-remain explicit; no comparison of distinct occurrences is substituted. -/
+and the retained table. Each entry keeps its own allowance and the radius at the specified geometric sample. -/
 theorem EventZeroScan.residualTable_sample_le {q : GaussianPolynomial} {ambient : Box}
     {track : WindingOneTrack q ambient} {root : CertifiedName track}
     {coefficients : List GaussianPolynomial} (scan : EventZeroScan root coefficients)
     (index : Nat) (sourceBound : index < scan.unresolvedCoefficients.reverse.tail.length)
-    (entryBound : index < scan.residualTable.entries.length) (sample : Nat)
-    {leftTarget rightTarget accuracy : Data.Rat.Fraction.Rational}
-    (leftPositive : 0 < leftTarget) (rightPositive : 0 < rightTarget)
-    (accuracyPositive : 0 < accuracy)
-    (leftPaid : scan.residualTable.entries[index].allowance < leftTarget)
-    (rightPaid : quarterRadius
-      (eventCoefficient root scan.unresolvedCoefficients.reverse.tail[index]).source.errorScale sample < rightTarget) :
+    (entryBound : index < scan.residualTable.entries.length) (sample : Nat) :
     Data.Gaussian.Norm.Basic.normSq
       (scan.residualTable.entries[index].value -
         scan.unresolvedCoefficients.reverse.tail[index].eval (root.geometric.sample sample)) ≤
-      32 * (leftTarget + rightTarget) + 4 * accuracy := by
+      32 * (scan.residualTable.entries[index].allowance + quarterRadius
+        (eventCoefficient root scan.unresolvedCoefficients.reverse.tail[index]).source.errorScale sample) := by
   have same := Purelib.Data.List.Map.getElem_map
     (fun coefficient =>
       let channel := Horner.polynomialEval coefficient root.value
       (⟨channel, channel.name.state⟩ : CoefficientState))
     scan.unresolvedCoefficients.reverse.tail index sourceBound entryBound
   change scan.residualTable.entries[index] = _ at same
-  rw [same] at leftPaid ⊢
-  exact eventCoefficient_state_sample_le root _ _ sample leftPositive rightPositive
-    accuracyPositive leftPaid rightPaid
+  rw [same]
+  exact eventCoefficient_state_sample_le root _ _ sample
 
 /-- Compute one geometric sample index paying every original coefficient scale.
 
@@ -247,15 +233,21 @@ theorem EventZeroScan.requestedResidual_sample_le {q : GaussianPolynomial} {ambi
       (CoefficientTable.requestTarget scan.residualTable.entries budget)
       (CoefficientTable.requestTarget_pos scan.residualTable.entries budgetPositive)).state)
     (eventSampleIndex root budget scan.unresolvedCoefficients.reverse.tail)
-    budgetPositive budgetPositive budgetPositive paid samplePaid
+
   change Data.Gaussian.Norm.Basic.normSq
     ((scan.residualTable.refine budget budgetPositive).entries[index].value -
       coefficient.eval (root.geometric.sample
         (eventSampleIndex root budget scan.unresolvedCoefficients.reverse.tail))) ≤ target
   rw [refined, original]
-  have grouped : 32 * (budget + budget) + 4 * budget = budget * 68 := by ring1
-  apply close.trans_eq
+  have bounded := Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
+    (Rat.Fraction.Order.Arithmetic.add_le_add_direct paid.le samplePaid.le)
+    (Rat.Fraction.Cast.Order.natCast_le_direct (m := 0) (n := 32) (by decide))
+  apply (close.trans bounded).trans
+  change 32 * (budget + budget) ≤ target
+  have grouped : 32 * (budget + budget) = budget * 64 := by ring1
   rw [grouped]
+  apply (Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
+    (Rat.Fraction.Cast.Order.natCast_le_direct (m := 64) (n := 68) (by decide)) budgetPositive.le).trans_eq
   exact Rat.Fraction.Field.div_mul_cancel_of_ne target 68
     (ne_of_gt (Rat.Fraction.Cast.Order.natCast_pos_direct (n := 68) (by decide)))
 
@@ -527,7 +519,6 @@ refinement and contraction. -/
       CoefficientTable.AllowancesLt rest target)
     exact inferInstance
 
-set_option genInjectivity false in
 /-- The retained child either pays its coefficient transport or keeps the failed allowance. -/
 inductive EventClusterPayment (table : CoefficientTable) {ambient : Box}
     (child : State.Raw.RawWindingState table.polynomial ambient) where
@@ -556,7 +547,6 @@ that the algebraic event has no root in the selected observed region. -/
   else
     exact .unresolved paid
 
-set_option genInjectivity false in
 /-- A fresh finite coefficient observation and its computed cluster payment.
 
 The observation refines the same original ordered channels. Its cluster is

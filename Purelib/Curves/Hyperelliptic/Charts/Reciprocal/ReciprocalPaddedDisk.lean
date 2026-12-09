@@ -77,7 +77,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
 /-- The fixed rational square of radius two used for the original cap polynomial majorants. -/
 @[expose] def box : Rational.Box := BoxTransport.centeredBox 0 2 (by decide)
 
-set_option genInjectivity false in
 /-- Majorant readback, positivity, size and movement-payment laws for a padded reciprocal disk. -/
 structure DataLaws (cap : ReciprocalInnerInverse.Data curve collar)
     (initialUpper lipschitz padding : Coordinate) : Prop where
@@ -98,7 +97,6 @@ structure DataLaws (cap : ReciprocalInnerInverse.Data curve collar)
   /-- The retained Lipschitz bound pays the squared padding movement within one over 256. -/
   paid : 4 * lipschitz * padding ^ 2 ≤ 1 / 256
 
-set_option genInjectivity false in
 /-- A cached positive padding of the original reciprocal disk for the retained cap polynomial.
 
 The initial-value ceiling, residual Lipschitz bound and exact padding payment are independent of later Newton stages. -/

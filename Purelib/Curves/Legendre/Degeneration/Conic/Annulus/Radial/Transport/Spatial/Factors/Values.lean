@@ -50,7 +50,6 @@ attribute [local irreducible]
   CoherentNamed.mul
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
-set_option genInjectivity false in
 /-- Whole-cache factory equations for original factor certificates, full product and coordinate channels. -/
 structure ValuesLaws (site : Fin 2) (parameter point : Canonical)
     (unit : SquareRootContinuationChain.Owner ((unitPolynomial site).eval point))
@@ -70,7 +69,6 @@ structure ValuesLaws (site : Fin 2) (parameter point : Canonical)
       (cubicSquare site parameter point unitRoot normalRoot value value_eq)
       unit unitRoot unitRoot_eq
 
-set_option genInjectivity false in
 /-- Original factor certificate caches, one actual full product and original forward coordinate channels.
 
 Both complete Owners remain indices. Whole certificate equalities retain

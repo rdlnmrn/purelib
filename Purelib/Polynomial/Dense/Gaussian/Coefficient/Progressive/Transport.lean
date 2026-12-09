@@ -60,7 +60,6 @@ open Purelib.Data.Gaussian
 
 /-! ## Uniform transport between arbitrary accurate channel readings -/
 
-set_option genInjectivity false in
 /-- A root owner guarded against every other reading of the same channels
 whose displayed allowances meet the common target. -/
 structure StableChannelReadings

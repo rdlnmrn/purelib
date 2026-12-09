@@ -69,7 +69,6 @@ open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus}
 
-set_option genInjectivity false in
 /-- Retained Newton preparation, face domain bank and synchronized zero-tail request for a non-empty period bank. -/
 structure RetainedSynchronizedTail {branches : Hyperelliptic.Branches.BranchIsolation.Data curve}
     {higher : 1 < curve.polynomial.natDegree} {base : FramedPuncturedGrid curve branches higher}

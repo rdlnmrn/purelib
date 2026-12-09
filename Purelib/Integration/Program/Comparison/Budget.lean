@@ -27,7 +27,6 @@ same displayed lifted cycle and exposed through one finite request table.
 namespace Purelib.Integration.Program.Comparison.Budget
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Four separate nonnegative error contributions for a retained integration-program comparison.
 
 Algebraic, quadrature, primitive and synchronization errors remain distinct before their common eightfold total is

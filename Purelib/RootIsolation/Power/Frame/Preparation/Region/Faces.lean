@@ -106,7 +106,6 @@ theorem quadrilateral_boundary (vertices : Vertices budget) (atLeastTwo : 2 ≤ 
 
 end Vertices
 
-set_option genInjectivity false in
 /-- A computed leaf's same cached corner circuit and complete materialized family of indexed lifted quadrilaterals.
 
 The original shared vertex bank, leaf and subdivision membership remain

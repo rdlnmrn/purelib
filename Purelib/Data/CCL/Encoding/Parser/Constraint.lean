@@ -28,7 +28,6 @@ namespace Purelib.Data.CCL.Encoding.Parser
 open Purelib.Data.CCL.Encoding in
 open Purelib.Data.ComplexContinuedFraction.Encoding in
 open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2 in
-set_option genInjectivity false in
 /-- Retain one completed block constraint and its matrix pullback from the current tail.
 
 The block kind, exponent and sector are preserved alongside the exact matrix. Holding the constraint requires both a

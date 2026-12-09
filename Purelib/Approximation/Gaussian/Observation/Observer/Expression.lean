@@ -22,7 +22,6 @@ open Purelib.Approximation
 open Purelib.Data
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- The numerical values visible to a first-order observer. -/
 inductive Value where
   /-- An exact canonical rational. -/ | rational (value : Fraction.Rational)
@@ -32,7 +31,6 @@ inductive Value where
   /-- A Gaussian rational coordinate pair. -/ | point (value : Gaussian.Basic.Canonical)
   /-- One observed rational ball, with no source identity. -/ | ball (value : Enclosure.Ball)
 
-set_option genInjectivity false in
 /-- The explicit unary numerical operations of the observer language. -/
 inductive Unary where
   /-- Read a ball's squared radius. -/ | radiusSq
@@ -45,7 +43,6 @@ inductive Unary where
   /-- Negate a rational reading. -/ | negate
   /-- Negate a Boolean numerical decision. -/ | notBit
 
-set_option genInjectivity false in
 /-- The explicit binary numerical operations of the observer language. -/
 inductive Binary where
   /-- Add rational readings. -/ | add
@@ -61,7 +58,6 @@ inductive Binary where
   /-- Prepend one supplied bit to the original word. -/ | consBit
   /-- Take a supplied finite count of bits from the original word. -/ | takeWord
 
-set_option genInjectivity false in
 /-- A concrete finite observer failure retaining its offending numerical data. -/
 inductive Error where
   /-- No register exists at this original finite coordinate. -/ | missingVariable (index : Nat)
@@ -127,7 +123,6 @@ operands, without replacing either numerical value.
 
 end Binary
 
-set_option genInjectivity false in
 /-- Finite numerical expressions with literal data and original register coordinates. -/
 inductive Expr where
   /-- Retain fixed finite numerical control data. -/ | literal (value : Value)
@@ -164,7 +159,6 @@ only two successful operands reach their selected numerical operation.
 
 end Expr
 
-set_option genInjectivity false in
 /-- The finite outcome of an observer, distinct from any decision about its source. -/
 inductive Outcome where
   /-- The observer returned this explicit numerical value. -/ | returned (value : Value)

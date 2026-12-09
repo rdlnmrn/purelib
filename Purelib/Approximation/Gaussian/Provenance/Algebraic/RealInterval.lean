@@ -100,7 +100,6 @@ def upperWeak {bounds : Rat.Interval.Bounds} {input sample : CoherentNamed} {own
   | .inr (.inr outside) =>
     False.elim (notAbove inside (outside.replaceSecond equivalent).2.val)
 
-set_option genInjectivity false in
 /-- One endpoint algebraic comparison and its readback weak interval bound. -/
 structure EndpointBound {left right : CoherentNamed} (leftOwner : Sidecar left) (rightOwner : Sidecar right)
     (leftReal : NamedEquivalent left.name left.conj.name) (rightReal : NamedEquivalent right.name right.conj.name)
@@ -117,7 +116,6 @@ structure EndpointBound {left right : CoherentNamed} (leftOwner : Sidecar left) 
 
 constructive_injectivity EndpointBound
 
-set_option genInjectivity false in
 /-- The original two endpoint comparisons and their readback weak bounds.
 
 Both comparisons use the same original algebraic owner and realness witness.

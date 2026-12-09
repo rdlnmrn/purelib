@@ -68,7 +68,6 @@ theorem finishOwner_refines : ∀ {left right leftInside rightInside source targ
 
 end Prepared
 
-set_option genInjectivity false in
 /-- A cached actual root reading at one exact requested parameter of the original path.
 
 The returned owner keeps its original refinement witness into the first

@@ -25,7 +25,6 @@ open Purelib.LinearAlgebra.Coordinates3 (Matrix3)
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 open Purelib.Polynomial.Multivariate (Sparse)
 
-set_option genInjectivity false in
 /-- The original polynomial correction with certified quantitative bounds on its exact box.
 
 A checker can obtain the bounds directly from the original step's secants
@@ -199,6 +198,11 @@ public def iterate (certificate : MapCertificate system box correction)
     let previous := certificate.iterate start depth
     ⟨step system correction previous.val, certificate.invariant previous.property⟩
 
+/-- Zero corrections keep the original point and its box certificate. -/
+public theorem iterate_zero (certificate : MapCertificate system box correction)
+    (seed : {point : Vector3 Rational // box.Contains (spatialCoordinate point)}) :
+    certificate.iterate seed 0 = seed := (rfl)
+
 /-- The next exact finite point is one original correction applied to the actual preceding point. -/
 public theorem iterate_next (certificate : MapCertificate system box correction)
     (start : {point : Vector3 Rational // box.Contains (spatialCoordinate point)}) (depth : Nat) :
@@ -219,6 +223,11 @@ public theorem iterate_add (certificate : MapCertificate system box correction)
 /-- The original rate bounds the diameter of all iterates after the displayed common depth. -/
 public def tailDiameter (certificate : MapCertificate system box correction) (depth : Nat) : Rational :=
   certificate.rate ^ depth * diameter box
+
+/-- Each finite tail diameter of the original box is nonnegative. -/
+public theorem tailDiameter_nonneg (certificate : MapCertificate system box correction) (depth : Nat) :
+    0 ≤ certificate.tailDiameter depth :=
+  mul_nonneg_direct (pow_nonneg_direct certificate.rate_nonneg _) (diameter_nonneg box)
 
 /-- Applying the same number of checked corrections shrinks the entire original box's diameter. -/
 public theorem iterate_close (certificate : MapCertificate system box correction)
@@ -414,6 +423,11 @@ public def iterate (certificate : Certificate saved)
     {point : Vector3 Rational // box.Contains (spatialCoordinate point)} :=
   certificate.toMap.iterate start depth
 
+/-- The secant certificate uses the identical point from its invariant map at each finite depth. -/
+public theorem iterate_toMap (certificate : Certificate saved)
+    (seed : {point : Vector3 Rational // box.Contains (spatialCoordinate point)}) (depth : Nat) :
+    certificate.toMap.iterate seed depth = certificate.iterate seed depth := (rfl)
+
 /-- The next exact finite point is one original correction applied to the preceding point. -/
 public theorem iterate_next (certificate : Certificate saved)
     (start : {point : Vector3 Rational // box.Contains (spatialCoordinate point)}) (depth : Nat) :
@@ -481,6 +495,10 @@ public theorem unique (certificate : Certificate saved) {first last : Vector3 Ra
 /-- Select a sufficient finite depth for the common position and original residual requests. -/
 public def requestDepth (certificate : Certificate saved) (tolerance : Rational) : Nat :=
   certificate.toMap.requestDepth tolerance
+
+/-- The secant and its associated map select the same depth for a common request. -/
+public theorem requestDepth_toMap (certificate : Certificate saved) (tolerance : Rational) :
+    certificate.toMap.requestDepth tolerance = certificate.requestDepth tolerance := (rfl)
 
 /-- A positive request bounds every tail diameter after the selected finite depth. -/
 public theorem tailDiameter_le_request (certificate : Certificate saved) {tolerance : Rational}

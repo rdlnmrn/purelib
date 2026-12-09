@@ -16,7 +16,6 @@ open Purelib.Geometry.Rational
 open Purelib.Data.Rat
 open Basic (LocalOwner)
 
-set_option genInjectivity false in
 /-- A retained local owner equal to one original mathematical owner.
 
 The equality identifies the complete box and clearance certificate, rather

@@ -89,7 +89,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Three paid comparison requests over one surface energy request.
 
 Retains positive ownership, exterior and face allowances, with the exterior request following ownership and the defect
@@ -140,7 +139,6 @@ variable {fixedSheets : (sheet : Fin 2) → Preflights domains sheet}
 
 open Purelib.Data in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Paired-sheet energy requests with a common numerical index.
 
 Keeps each sheet-specific paid request and a common index after both the surface request and all retained face requests.

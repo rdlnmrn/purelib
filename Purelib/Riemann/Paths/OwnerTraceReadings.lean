@@ -94,7 +94,6 @@ abbrev ownerName {parameter : Basic.Canonical} (owner : Owner parameter) :=
 open Purelib.Approximation.Gaussian in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- A retained approximation tail with a positive sample-norm lower bound and uniform quadratic residual bound.
 
 The exact apart state supplies the starting index, and the residual target is the retained lower bound squared divided
@@ -168,7 +167,6 @@ theorem acquire_lower_eq (left right : Owner parameter) :
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- A cached reading of the original owner approximation at a retained index beyond the certified tail start.
 
 The exact sample value, squared norm and squared quadratic residual are cached with equations, preserving the original
@@ -233,7 +231,6 @@ end OwnerTail
 
 open Purelib.Approximation.Gaussian in
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- Two original approximation tails and their retained operational comparison at the left norm-relative target.
 
 The comparison starts beyond both exact tail indices and keeps the two original sequences, apartness witnesses and

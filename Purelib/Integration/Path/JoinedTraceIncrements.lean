@@ -143,7 +143,6 @@ private theorem splitBlocks_spec {Item : Type} (blocks : List (List Item)) :
         _
     rw [List.take_left, List.drop_left, ih]
 
-set_option genInjectivity false in
 /-- Retained component and junction blocks indexed by the exact original traces and whole sample.
 
 The blocks equal the canonical ordered trace decomposition and flatten to the supplied sample's exact cached increments.

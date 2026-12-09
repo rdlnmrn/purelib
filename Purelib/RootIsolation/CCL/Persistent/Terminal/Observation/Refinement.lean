@@ -31,7 +31,6 @@ namespace Refinement
 
 variable {p : CoefficientPolynomial} {ambient : Box}
 
-set_option genInjectivity false in
 /-- A polynomial evaluation or an actual original track-refinement request at the retained current state. -/
 inductive Question (current : State p ambient) where
   /-- Evaluate this exact terminal candidate. -/ | evaluate (point : Canonical)
@@ -39,14 +38,12 @@ inductive Question (current : State p ambient) where
       (question : Track.Observation.Question current.numerical)
   deriving @[expose] DecidableEq
 
-set_option genInjectivity false in
 /-- The exact polynomial reading or actual cached winding-refinement receipt from the same original track. -/
 inductive Reply (track : WindingOneTrack p ambient) (current : State p ambient) where
   /-- Retain the original polynomial and point identity with its cached value. -/ | reading (cached : Reading p)
   /-- Retain the original track's actual state and complete refinement request. -/ | refined
       (cached : Track.Observation.Reply track current.numerical)
 
-set_option genInjectivity false in
 /-- An actual terminal reply violates its requested operation, candidate point or positive refinement request. -/
 inductive Invalidity (current : State p ambient) where
   /-- Evaluation received a track state instead of a polynomial reading. -/ | expectedReading

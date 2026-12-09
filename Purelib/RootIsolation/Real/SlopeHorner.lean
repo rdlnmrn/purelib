@@ -364,7 +364,6 @@ theorem centeredEnclosure_contains (p : CoordinatePolynomial) {I : Bounds} {x : 
   rw [hPmEq]
   exact ⟨hLo, hHi⟩
 
-set_option genInjectivity false in
 /-- Weak or strict monotonicity certificate on one rational interval via `slopeHorner`. -/
 structure MonotoneCert (p : CoordinatePolynomial) (I : Bounds) where
   /-- `true` for nondecreasing (`slope ≥ 0`), `false` for nonincreasing (`slope ≤ 0`). -/
@@ -407,7 +406,6 @@ theorem MonotoneCert.eval_mono {p : CoordinatePolynomial} {I : Bounds}
     have eR : p.eval x + 0 = p.eval x := by ring1
     rwa [eL, eR] at h
 
-set_option genInjectivity false in
 /-- Weak monotonicity certificate covering `[lo, hi]` by finite subdivision into monotone subintervals. -/
 inductive MonotoneTree (p : CoordinatePolynomial) (increasing : Bool) : Bounds → Type where
   /-- One leaf certified directly by `slopeHorner`. -/
@@ -465,7 +463,6 @@ def tryMonotoneTree (p : CoordinatePolynomial) (increasing : Bool) :
       | some lt, some rt => some (.split hm.1 hm.2 lt rt)
       | _, _ => none
 
-set_option genInjectivity false in
 /-- One real root candidate isolated on a rational subinterval via slope-Horner bisection. -/
 inductive RealRootItem (p : CoordinatePolynomial) : Type where
   /-- Exact rational root `value` with `p.eval value = 0`. -/

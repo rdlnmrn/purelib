@@ -24,7 +24,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Provenance.Algebraic (Sidecar)
 open Purelib.Approximation.Gaussian.Provenance.Rational.Basic (RationalSidecar)
 
-set_option genInjectivity false in
 /-- The original sidecars at every finite Horner coefficient step.
 
 Each retained scalar is the exact original coefficient; the product consumes
@@ -70,7 +69,6 @@ namespace Trace
 
 end Trace
 
-set_option genInjectivity false in
 /-- One original coefficient table, complete Horner sidecar trace and cached actual evaluation sidecar.
 
 The input sidecar and coefficient polynomial remain indices. The cached output

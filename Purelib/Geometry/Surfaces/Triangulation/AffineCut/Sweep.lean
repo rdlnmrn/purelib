@@ -287,7 +287,6 @@ public theorem checkChildren_get (run : Schedule.Whole checked points request) (
   unfold checkChildren
   rw [DependentVector.ofFn_get, DependentVector.ofFn_get]
 
-set_option genInjectivity false in
 /-- The actual coordinate attempts and plane checks of one requested subdivision. -/
 public structure Inspection (run : Schedule.Whole checked points request) (plane : Plane3 Rational) where
   /-- The complete bank of original-coordinate checks of the actual children. -/
@@ -319,7 +318,6 @@ namespace Inspection
 
 variable {run : Schedule.Whole checked points request} {plane : Plane3 Rational}
 
-set_option genInjectivity false in
 /-- Successful coordinate and weak-plane tests for every actual final triangle. -/
 public structure Accepted (inspection : Inspection run plane) where
   /-- The exact original inspection retained for later coordinate readbacks. -/
@@ -331,7 +329,6 @@ public structure Accepted (inspection : Inspection run plane) where
   /-- Each actual child is on one closed side of the plane. -/
   sides : ∀ child, OnSide plane (faceCorners run.triangulation.2.2 run.point child)
 
-set_option genInjectivity false in
 /-- A checked cut or the precise original index of its failed final test. -/
 public inductive Outcome (inspection : Inspection run plane) where
   /-- This actual child still straddles the current plane. -/

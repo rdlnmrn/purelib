@@ -51,7 +51,6 @@ theorem eventWeight_strictlyBelow_eq_zero
       rw [eventWeight, selected, zero_add,
         eventWeight_strictlyBelow_eq_zero threshold tailBounded]
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- Retain a positive-weight original occurrence whose value crosses the supplied cumulative mass level.
 

@@ -30,7 +30,6 @@ namespace Purelib.Integration.Polynomial.Rational.Path
 section PathModel
 
 open Purelib.Integration.Polynomial in
-set_option genInjectivity false in
 /-- Integral-preserving polynomial reversal certificates indexed by the exact ordered cell list.
 
 Each constructor retains the original head cell and a certificate for its own polynomial, followed by the dependent tail
@@ -94,7 +93,6 @@ theorem integralSample_reversed : ∀
 end Reversal.PathModel.ReversalCells
 
 open Purelib.Integration.Polynomial in
-set_option genInjectivity false in
 /-- A collection of cell reversal certificates indexed by the exact original path cells. -/
 structure Basic.PathModel.Reversal (path :
   Basic.PathModel) where

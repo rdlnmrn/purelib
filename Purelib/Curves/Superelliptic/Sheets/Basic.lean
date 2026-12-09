@@ -26,7 +26,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Gaussian.Equivalence
 
-set_option genInjectivity false in
 /-- One apart coherent sheet coordinate satisfying its original curve equation.
 
 The power comparison uses the retained named coordinate. The curve, exact

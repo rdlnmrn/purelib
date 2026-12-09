@@ -73,7 +73,6 @@ state. The transport proof is shared by both construction routes.
 
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.State
 
-set_option genInjectivity false in
 /-- Retained data for one already folded finite word. -/
 structure StatePayload (specification
   : IntegralMatrix → Prop)

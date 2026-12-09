@@ -44,7 +44,6 @@ namespace Purelib.Geometry.Polygons.Regular.Basic
 
 variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
 
-set_option genInjectivity false in
 /-- The finite data certifying that the source construction gives a regular `order`-gon. Its vertices are the executable
 points `A₀,A₂,...`; all other regularity properties are consequences of the generic construction lemmas. -/
 structure ConstructedRegularPolygon (K : Type*)

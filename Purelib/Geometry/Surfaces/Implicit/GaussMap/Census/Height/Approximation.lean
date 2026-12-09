@@ -27,7 +27,6 @@ variable {equation : Sparse Rational 3} {ray : Point Rational} {box : Box}
 
 namespace NamedPreimage
 
-set_option genInjectivity false in
 /-- Inclusion, residual and derivative readback laws for `HeightModel`. -/
 public structure HeightModelLaws (name : NamedPreimage system box) (point : Vector3 Rational)
     (residuals : Vector3 Rational) {first : DerivativeRanges equation box} (jet : PolynomialJet first)
@@ -45,7 +44,6 @@ public structure HeightModelLaws (name : NamedPreimage system box) (point : Vect
   /-- The form is the actual Hessian pulled back through the chosen normal direction. -/
   form_eq : form = Transversal.hessianForm ⟨ray.x, ray.y, 1⟩ ⟨0, 0, 1⟩ ⟨1, 0, 0⟩ ⟨0, 1, 0⟩ ambient
 
-set_option genInjectivity false in
 /-- A rational Hessian model at an actual sufficiently accurate observation of a named preimage.
 
 The point belongs to the original cell and pays its original normal residual
@@ -68,7 +66,6 @@ public structure HeightModel (name : NamedPreimage system box) (point : Vector3 
   /-- Inclusion, residual and derivative readback laws for the retained caches. -/
   laws : HeightModelLaws name point residuals jet pivot ambient form
 
-set_option genInjectivity false in
 /-- Inspect the actual residuals before using the rational observation as the center of a height model. -/
 public inductive HeightModelInspection (name : NamedPreimage system box) (point : Vector3 Rational) where
   /-- The actual sampled normal equation exceeds the original inward cutoff. -/

@@ -242,7 +242,6 @@ theorem coordinateGaps_length {edges : List ParameterEdge} {bank : Bank
       cases cells with
       | cons cell cells => exact congrArg Nat.succ (ih cells readings.2 readings.1.lastReading.coordinate)
 
-set_option genInjectivity false in
 /-- Cached original boundary coordinates and every actual root-coordinate connector.
 
 The exact endpoint readbacks and connector count refer to the retained endpoint evaluations, and each gap pays the
@@ -272,7 +271,6 @@ structure CoordinateConnections {edges : List ParameterEdge} {bank : Bank
 
 constructive_injectivity CoordinateConnections
 
-set_option genInjectivity false in
 /-- Boundary records are views of the same endpoint evaluations consumed by the path. -/
 structure BoundaryReadings {mesh : UniformReciprocalCover.Mesh data} {bank : Bank regular data mesh.edges}
   {owners : Owners bank}

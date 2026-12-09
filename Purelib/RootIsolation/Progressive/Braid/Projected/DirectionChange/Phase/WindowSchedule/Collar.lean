@@ -27,7 +27,6 @@ public abbrev PaidSplit (parent : Block events) (pair : Item → Fin (count * co
     pair (classes.groups.get (left gap)).representative ∈ split.left.indices ∧
       pair (classes.groups.get (right gap)).representative ∈ split.right.indices}
 
-set_option genInjectivity false in
 /-- A strictly located original collar keeps exactly its selected simultaneous class. -/
 public structure ClassCollar (parent : Block events) (pair : Item → Fin (count * count))
     (classes : Sorted source input) (center : Fin classes.groups.length) where
@@ -124,7 +123,6 @@ public def middle {before after : Fin (classes.groups.length - 1)}
 
 end ClassCollar
 
-set_option genInjectivity false in
 /-- A class remains unresolved at this original adjacent gap and the exact cached attempt is still available. -/
 public structure MissingCut (schedule : WindowSchedule parent pair crossing classes)
     (center : Fin classes.groups.length) where

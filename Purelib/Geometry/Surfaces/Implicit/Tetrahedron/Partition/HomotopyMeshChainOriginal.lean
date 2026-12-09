@@ -30,7 +30,6 @@ variable {initial terminal : box.Partition}
   (attempt : MeshCheck sample proper) (original : Prepared firstInput equation)
   {proposal : MeshProposal original.flat.source} (mesh : SectionMesh proposal)
 
-set_option genInjectivity false in
 /-- An original sampled endpoint failed to assemble, or retained its attempted original attachment. -/
 public inductive EndpointCheck (planeBudget : Nat) where
   /-- The actual common endpoint has no ready original closed mesh. -/
@@ -48,7 +47,6 @@ public def checkEndpoint (planeBudget : Nat) : EndpointCheck attempt original me
 
 end Endpoint
 
-set_option genInjectivity false in
 /-- Compare two original closed triangulations by preparing their common homotopy.
 
 The attempt retains both original oriented meshes, the actual common

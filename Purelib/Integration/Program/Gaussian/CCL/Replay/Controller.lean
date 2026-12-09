@@ -94,19 +94,19 @@ theorem loopStep_run (control : IntegrationReplay.Control) (kind : Mode.Basic.Re
 Both query execution routes use this decision after observing the residual
 ball, so the conditional second observation receives the same cursor and
 domain in each route. -/
-def residualDecision (control : IntegrationReplay.Control) (count : Nat) (upper : Fraction.Rational)
+def residualDecision (count : Nat) (upper : Fraction.Rational)
     (cursor : Cursor) (ball : Enclosure.Ball.Data.BallData) : Replay.Emission ⊕ (Cursor × Domain) :=
   if smallUpper ball < Padding.Residual.paddingTarget (count + 1) then
     .inl ⟨[true], .residual cursor (count + 1) (smallUpper ball)⟩
   else
     let lowerSq := Basic.Canonical.Norm.Comparison.normSqFromReduced ball.center / 2 - ball.radiusSq
-    .inr (Process.Recipe.Inverse.inverseCursor control cursor lowerSq count, inverseDomain count upper)
+    .inr (Process.Recipe.Inverse.inverseCursor cursor lowerSq count, inverseDomain count upper)
 
 /-- Execute the retained residual padding or inverse-loop construction. -/
 def residualAfter (control : IntegrationReplay.Control) (count : Nat) (upper : Fraction.Rational)
     (cursor : Cursor) (ball : Enclosure.Ball.Data.BallData) :
     IntegrationReplay.QueryComputation (Except Failure Replay.Emission) :=
-  match residualDecision control count upper cursor ball with
+  match residualDecision count upper cursor ball with
   | .inl emission => .pure (.ok emission)
   | .inr (inverse, domain) => loopStep control .loop count inverse domain
 
@@ -118,7 +118,7 @@ theorem residualAfter_run (control : IntegrationReplay.Control) (count : Nat) (u
         .pure (.ok ⟨[true], .residual cursor (count + 1) (smallUpper ball)⟩)
       else
         let lowerSq := Basic.Canonical.Norm.Comparison.normSqFromReduced ball.center / 2 - ball.radiusSq
-        loopStep control .loop count (Process.Recipe.Inverse.inverseCursor control cursor lowerSq count)
+        loopStep control .loop count (Process.Recipe.Inverse.inverseCursor cursor lowerSq count)
           (inverseDomain count upper)).run oracle := by
   unfold residualAfter residualDecision
   by_cases h : smallUpper ball < Padding.Residual.paddingTarget (count + 1)
@@ -181,7 +181,7 @@ def stepUsing {Question : Type*} {Reply : Type*} {State : Type*} {Error : Type*}
         | .error error => Protocol.pure (.error error)
         | .ok (.error error, next) => Protocol.pure (.ok (.error error, next))
         | .ok (.ok (nextCursor, ball), next) =>
-            match residualDecision control count upper nextCursor ball with
+            match residualDecision count upper nextCursor ball with
             | .inl emission => Protocol.pure (.ok (.ok emission, next))
             | .inr (inverse, domain) => loop .loop count inverse domain next
 

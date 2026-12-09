@@ -21,7 +21,6 @@ namespace Purelib.Algebra
 
 variable {K : Type*}
 
-set_option genInjectivity false in
 /-- An ordered triple with an explicit nonzero coordinate alternative.
 
 Only a zero operation is required; the record retains the three coordinates and a proof that at least one differs from

@@ -105,7 +105,6 @@ variable {boundary : Analysis.CurveBoundary p reference current denominatorMargi
 
 /-! ## Whole-event affine resolution before rational sample ownership -/
 
-set_option genInjectivity false in
 /-- Strong semantic alternative for a finite list of classified children.
 The retained branch identifies a profile whose every displayed rational
 factor zero lies in the dispatched box.  The outside branch excludes every
@@ -231,7 +230,6 @@ def resolveWindingAffineFamily
 
 /-! ## Explicit rational sample from the strong affine resolution -/
 
-set_option genInjectivity false in
 /-- Strengthening of the semantic affine resolution against a supplied outer
 box.  An inside result carries one bounded-search rational sample in the
 outer box; the outside result keeps whole-cylinder exclusion.  The inside

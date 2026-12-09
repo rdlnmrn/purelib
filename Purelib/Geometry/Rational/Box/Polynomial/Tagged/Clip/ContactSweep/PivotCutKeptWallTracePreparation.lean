@@ -22,7 +22,6 @@ variable {vertices faces : Nat} {original : Triangulation vertices faces}
 variable (current : Fan.State original) {entry exit : Fin current.owner.boundary.length}
 variable (trace : wall.WallTrace current.checked current.points.get entry exit)
 
-set_option genInjectivity false in
 /-- A prepared root move keeps the actual original chord, side word, motion and closed boundary evidence. -/
 public structure PreparedMotion where
   /-- The retained original triangulation after the edge insertions. -/
@@ -52,7 +51,6 @@ public theorem euler_eq : saved.target.owner.eulerCharacteristic = original.eule
 
 end PreparedMotion
 
-set_option genInjectivity false in
 /-- Preparation has an accepted motion or the precise failed stage of the same original attempt. -/
 public inductive MotionPreparation
   | ready (saved : PreparedMotion current trace)

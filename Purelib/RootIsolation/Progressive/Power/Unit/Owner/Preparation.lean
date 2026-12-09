@@ -28,7 +28,6 @@ section
 -- Keep dependent constructor checking at the retained canonical producer names.
 attribute [local irreducible] unitRobustOwner Power.Unit.Source.unitRobustSourceState
 
-set_option genInjectivity false in
 /-- An original robust local owner retaining its actual prepared source state.
 
 The parameter, degree and finite original occurrence index remain fixed. The

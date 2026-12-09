@@ -52,7 +52,6 @@ the signs of only the genuinely apart edges.
 
 namespace Purelib.RootIsolation.Curve.Event.Profile.Basic
 
-set_option genInjectivity false in
 /-- One nonzero-count Sturm leaf for a final box-condition profile factor. -/
 structure ProfileEventLeaf
     {p : CanonicalCoefficients.CoefficientPolynomial} {box : Box} {form :

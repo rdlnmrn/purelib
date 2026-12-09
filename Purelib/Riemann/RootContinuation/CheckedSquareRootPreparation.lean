@@ -68,7 +68,6 @@ abbrev Box := Purelib.Geometry.Rational.Box
 abbrev Owner := Purelib.Riemann.Topology.SquareRootContinuationChain.Owner
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A retained prepared owner with strict original containment and checked diameter, clearance and ambient bounds.
 
 The returned owner keeps the same segment-parameter radicand. Its certificates refer to its exact initial box and the
@@ -117,7 +116,6 @@ open Purelib.Approximation.Gaussian
 open Purelib.Data.Gaussian
 open Purelib.Polynomial.Dense.Gaussian
 
-set_option genInjectivity false in
 /-- The numerical data of one actually inspected initial Newton proposal. -/
 inductive ProposalStep where
   /-- A zero derivative retains its current center and stops immediately. -/
@@ -125,7 +123,6 @@ inductive ProposalStep where
   /-- A nonzero derivative retains the exact Newton center and its rounded successor. -/
   | updated (center derivative newton rounded : Gaussian)
 
-set_option genInjectivity false in
 /-- The retained initial proposal steps follow the original rounded Newton procedure exactly. -/
 inductive ProposalExecution (polynomial : GaussianPolynomial) (box : Box) (radius : Coordinate) :
     Nat → Gaussian → List ProposalStep → Gaussian → Prop where
@@ -146,7 +143,6 @@ inductive ProposalExecution (polynomial : GaussianPolynomial) (box : Box) (radiu
       ProposalExecution polynomial box radius (remaining + 1) center
         (.updated center derivative newton rounded :: steps) seed
 
-set_option genInjectivity false in
 /-- The cached initial Newton seed, its actual ordered steps and original proposal equation. -/
 structure ProposalTrace (polynomial : GaussianPolynomial) (box : Box) (radius : Coordinate)
     (remaining : Nat) (center : Gaussian) where
@@ -239,7 +235,6 @@ def searchValue :=
     (initialProposal segment parameter owner rootDiameter)
     (QuadraticLineClearance.Owner.quadraticAxisClearances _)
 
-set_option genInjectivity false in
 /-- The strengthened candidate retained before testing diameter, clearance and ambient containment. -/
 structure Candidate (accepted : Refinement owner.track.initial.raw (epsilon rootDiameter)) where
   /-- The actual strengthened root owner. -/
@@ -263,7 +258,6 @@ def Candidate.capture (accepted : Refinement owner.track.initial.raw (epsilon ro
       ExactQuadraticOwnerClearance.strengthenQuadraticOwner_initial_box]
     exact accepted.strict
 
-set_option genInjectivity false in
 /-- The first failed final guard, together with every earlier passed guard.
 
 These finite rejections concern the retained candidate and preserve the
@@ -305,7 +299,6 @@ def acceptedValue (accepted : Refinement owner.track.initial.raw (epsilon rootDi
   (Candidate.check segment parameter owner rootDiameter
     (Candidate.capture segment parameter owner rootDiameter accepted)).toOption
 
-set_option genInjectivity false in
 /-- A bounded search miss or the actual strengthened candidate's first rejected guard.
 
 Search failure retains evidence from that search's actual finite execution;
@@ -324,7 +317,6 @@ inductive FailureReason where
       (value : Candidate segment parameter owner rootDiameter accepted)
       (miss : GuardMiss segment parameter owner rootDiameter value)
 
-set_option genInjectivity false in
 /-- The actual attempted numerical steps and first stopped branch of the original bounded preparation.
 
 Every retained center, derivative and update belongs to the same original
@@ -343,7 +335,6 @@ structure Failure where
   /-- The actual first unavailable-search or rejected-candidate branch. -/
   reason : FailureReason segment parameter owner rootDiameter
 
-set_option genInjectivity false in
 /-- The original two-proposal/six-search attempt with its actual search history and typed final outcome. -/
 structure Report where
   /-- The retained original two-step initial proposal execution feeding this search. -/

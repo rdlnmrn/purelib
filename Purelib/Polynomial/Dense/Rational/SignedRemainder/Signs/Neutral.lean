@@ -29,7 +29,6 @@ open Purelib.Polynomial
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- A nonempty chain whose fixed-sign heads and disjoint signed triples all cancel between the two endpoints.
 
 Each constructor retains the exact head and tail indices. Stable heads
@@ -133,7 +132,6 @@ open Purelib.Polynomial
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- A neutral-chain certificate allowing either an empty or a nonempty polynomial list.
 
 The nonempty case retains the indexed certificate for that exact head and tail. -/

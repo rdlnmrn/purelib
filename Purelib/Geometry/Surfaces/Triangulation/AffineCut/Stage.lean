@@ -25,7 +25,6 @@ open Purelib.Topology.Surface.Triangulation.EdgeSplit.Interior (Schedule)
 variable {vertices faces : Nat} {original : Stokes.Triangulation vertices faces}
   {originalPoints : Fin vertices → Vector3 Rational}
 
-set_option genInjectivity false in
 /-- The current triangulation, gluing, incidence and vertex positions of a plane-cut stage. -/
 public structure StageMesh where
   /-- The current number of bounded vertex positions. -/
@@ -41,7 +40,6 @@ public structure StageMesh where
   /-- The exact position of each current vertex. -/
   point : Fin vertexCount → Vector3 Rational
 
-set_option genInjectivity false in
 /-- An actual closed-side refinement of its fixed original spatial triangulation. -/
 public structure Stage (original : Stokes.Triangulation vertices faces)
     (originalPoints : Fin vertices → Vector3 Rational) where
@@ -121,7 +119,6 @@ public theorem start_regular {gluing : Gluing original} (incidence : Incidence g
 public theorem euler_eq (stage : Stage original originalPoints) :
     stage.owner.eulerCharacteristic = original.eulerCharacteristic := stage.path.euler_eq
 
-set_option genInjectivity false in
 /-- One submitted plane cut with its exact original edge requests, endpoint, and complete inspection. -/
 public structure Step (stage : Stage original originalPoints) (plane : Plane3 Rational) where
   /-- The actual roots on the previous retained triangulation's paired edges. -/

@@ -203,7 +203,6 @@ end
 
 namespace Purelib.Riemann.Periods.PreparedGridPeriodPrograms
 
-set_option genInjectivity false in
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Curves.Hyperelliptic.Integration.Observation in
 open Purelib.Data in

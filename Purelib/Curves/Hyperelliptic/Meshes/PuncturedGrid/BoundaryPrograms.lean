@@ -71,7 +71,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {base : Meshes.FramedPuncturedGrid curve branches higher}
 
-set_option genInjectivity false in
 /-- The original complete cut-boundary program with its exact anchor, source occurrences and length.
 
 Positive orientation and source ownership are retained for the actual cached boundary word. -/

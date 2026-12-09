@@ -270,7 +270,6 @@ theorem reverseConnectionCoefficients_defect_le (count index : Nat) (positive : 
   rewrite [width, complement] at bound
   exact bound
 
-set_option genInjectivity false in
 /-- The actual selected coarse/fine counts and independently computed Euler endpoint with their whole factories.
 
 The coarse field binds the original interval selector. The fine count

@@ -34,7 +34,6 @@ variable {equation trim : Sparse Rational 3} {ambient : Box} {normal : Fin 3}
 variable {patch : Patch equation ambient normal} {first : DerivativeRanges equation ambient}
 variable {jet : PolynomialJet first} {grid : Quadrature} {depth : Nat}
 
-set_option genInjectivity false in
 /-- The actual trim range marks the whole cell kept, discarded, or still unresolved. -/
 public inductive Mask (range : Bounds) where
   /-- The original nonpositive side includes all of the cell. -/
@@ -104,7 +103,6 @@ private def localCurvature (jet : PolynomialJet first) (grid : Quadrature)
       exact enclosure.property point covered⟩
   | .possible _ => ⟨fallback.val, fun point covered => fallback.property point (inside.contains covered)⟩
 
-set_option genInjectivity false in
 /-- One original leaf with its physical height attempt and signed area range.
 
 The trim range is evaluated on the actual retained prism. The stored
@@ -255,7 +253,6 @@ private theorem inspectCells_value (patch : Patch equation ambient normal) (trim
     change weightedEvaluation AreaLeaf.value (_ ++ _) = lower.reading _ + upper.reading _
     rw [append, lowerIH, upperIH]
 
-set_option genInjectivity false in
 /-- A signed area reading retains the original cells, their actual masks, and the weighted enclosure. -/
 public structure AreaReading (patch : Patch equation ambient normal) (trim : Sparse Rational 3)
     (jet : PolynomialJet first) (grid : Quadrature) (depth : Nat) (mesh : Mesh patch.parameterBox) where

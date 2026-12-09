@@ -24,7 +24,6 @@ open Fraction.Order
 open Purelib.Geometry.Space (Box)
 open Purelib.Polynomial.Multivariate (Sparse)
 
-set_option genInjectivity false in
 /-- A fiber through the original box fixes all but one spatial coordinate. -/
 public structure Fiber (box : Box) where
   /-- The original varying coordinate. -/
@@ -64,7 +63,6 @@ public theorem point_inside {box : Box} (fiber : Fiber box) {parameter : Rationa
 
 end Fiber
 
-set_option genInjectivity false in
 /-- The retained range of exact differences per unit along the specified original axis. -/
 public structure AxisSecants (equation : Sparse Rational 3) (box : Box) (direction : Fin 3) where
   /-- The original signed interval for quotients, including coincident endpoints. -/

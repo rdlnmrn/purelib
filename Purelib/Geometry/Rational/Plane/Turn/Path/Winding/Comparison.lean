@@ -58,7 +58,6 @@ open Purelib.Algebra.Quadratic (Pair)
 open Purelib.Data (Sign)
 open Purelib.Data.Sign.Pair
 
-set_option genInjectivity false in
 /-- A retained comparison between one original forward polynomial edge and its actual geometric lifted traversal.
 
 The interval has the original source and target parameters. The scanner
@@ -81,7 +80,6 @@ structure Comparison (edge : PolynomialEdge) (parameter : Rational) where
 
 constructive_injectivity Comparison
 
-set_option genInjectivity false in
 /-- A reflected target traversal over one retained source comparison.
 
 The source owns its original finite cover and cuts. The target owns its
@@ -533,7 +531,6 @@ theorem turn_restrict_add {edge : PolynomialEdge} (whole : Comparison edge param
     Lifted.integerTurns_compose, crossings_restrict_add whole cut left right]
   rfl
 
-set_option genInjectivity false in
 /-- A requested subdivision retains the original whole comparison and its two actual restricted edge/scan caches.
 
 The nominal structure identifies its same supplied whole record, both

@@ -45,7 +45,6 @@ open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Nat
 
-set_option genInjectivity false in
 /-- One finite tail comparison below a displayed squared tolerance.
 
 The two retained approximation owners and starting indices determine this
@@ -64,7 +63,6 @@ public structure Comparison (left right : ApproximationData)
 
 constructive_injectivity Comparison
 
-set_option genInjectivity false in
 /-- Two approximation sidechannels have the same finite operational value when their displayed tails can be synchronized
 below every positive rational squared tolerance.
 

@@ -1,7 +1,6 @@
 module
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 public import Purelib.Polynomial.Dense.Gaussian.Approximation
-import Purelib.Approximation.Gaussian.Sequence.Equivalence
 public import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Approximation.Gaussian.Name.Coherent
@@ -241,7 +240,6 @@ open Purelib.Approximation.Rational
 
 open Purelib.Approximation in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- A coherent root name with its exact track identity and finite residual certificate.
 
 The positive degree and pointwise geometric evaluation bound certify the displayed samples without selecting a completed
@@ -507,20 +505,12 @@ bounds every permitted later sample; no sample is claimed to be an exact root.
     {track : WindingOneTrack polynomial ambient} (certificate : CertifiedName track) :
     Equivalence.NamedEquivalent certificate.evaluation.toNamed
       (CoherentNamed.Coherence.exact 0).name := by
-  have residual : ∀ index, Purelib.Data.Gaussian.Norm.Basic.normSq
-      (certificate.evaluation.sample index - 0) ≤
-        quarterRadius (residualScale polynomial ambient track) index := by
-    intro index
-    change Purelib.Data.Gaussian.Norm.Basic.normSq
-      (polynomial.eval (certificate.approximation.sample index) - 0) ≤ _
-    rewrite [Normalization.sub_zero, certificate.approximation_eq]
-    exact certificate.residual index
-  exact Equivalence.NamedEquivalent.trans
-    (Equivalence.Equivalent.toNamed
-      (Sequence.Equivalence.equivalent_constant certificate.evaluation 0
-        (residualScale polynomial ambient track) (residualScale_nonneg polynomial ambient track) residual))
-    (Equivalence.NamedEquivalent.symm
-      (Sequence.Name.Exact.exact_toConstantNamed 0))
+  apply Sequence.Name.Exact.equivalent_zero_of_residual_bound certificate.evaluation
+    (residualScale polynomial ambient track) (residualScale_nonneg polynomial ambient track)
+  intro index
+  change Purelib.Data.Gaussian.Norm.Basic.normSq (polynomial.eval (certificate.approximation.sample index)) ≤ _
+  rw [certificate.approximation_eq]
+  exact certificate.residual index
 
 end CertifiedName
 

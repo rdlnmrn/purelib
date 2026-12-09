@@ -31,7 +31,6 @@ open Purelib
 open Purelib.Data.Rat
 open Purelib.Polynomial
 
-set_option genInjectivity false in
 /-- Exact construction equalities for cached polynomial pair component enclosures. -/
 public structure ComponentsLaws (realPolynomial imagPolynomial : Dense.Rational.Basic.CoordinatePolynomial)
     (parameters : Interval.Bounds) (realRange imagRange : Interval.Bounds)
@@ -47,7 +46,6 @@ public structure ComponentsLaws (realPolynomial imagPolynomial : Dense.Rational.
   /-- The coordinate floor is the larger gap of the two retained intervals. -/
   coordinateFloor_eq : coordinateFloor = max (Interval.Gap.gap realRange) (Interval.Gap.gap imagRange)
 
-set_option genInjectivity false in
 /-- Cached component enclosures for a Gaussian polynomial evaluated at real
 parameters.  The scalar bounds are stored as data, so downstream root and
 quotient estimates do not rerun either coefficient fold.

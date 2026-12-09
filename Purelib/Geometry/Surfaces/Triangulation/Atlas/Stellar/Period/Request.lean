@@ -22,7 +22,6 @@ variable {rootVertices rootFaces vertices faces depth : Nat} {Ambient : Type u}
   {mesh : Mesh original charts vertices faces}
   {changes : ∀ edge : Fin mesh.owner.internalEdges.length, mesh.SeamChange edge}
 
-set_option genInjectivity false in
 /-- The original prepared geometry either pays the requested accuracy or identifies an outstanding row.
 
 Every obstruction retains the same original geometry and its checked data.

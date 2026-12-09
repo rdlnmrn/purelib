@@ -230,7 +230,6 @@ theorem regular_boundary_eq (radialDepth : Nat) :
 namespace FanRequest
 variable {evaluated} {fanTarget : Coordinate} {minimum : Nat}
 
-set_option genInjectivity false in
 /-- One bounded physical-coordinate radial fan using the exact original chart edge and request parameters.
 
 The retained paired polynomial sample supplies the actual area and its strict requested bound. -/
@@ -288,7 +287,6 @@ variable {evaluated} {requested : Coordinate} {minimum : Nat}
   DependentVector (fun edge : Fin (request.plans.get i).geometry.tail.length =>
     FanRequest.RegularFan planned.fan i edge)
 
-set_option genInjectivity false in
 /-- The cached total physical fan area on one original retained chart interval.
 
 Its exact sum and complete radial-boundary identity share the original dependent fan vector. -/
@@ -367,7 +365,6 @@ theorem regular_interval_boundary (planned : CommonChartFanBank.FanBankRequest e
       fans, regular_interval_boundary
       planned i fans⟩
 
-set_option genInjectivity false in
 /-- The complete physical fan bank on the original common interval cover.
 
 The cached area retains its actual interval sum, whole requested bound and exact full boundary readback. -/

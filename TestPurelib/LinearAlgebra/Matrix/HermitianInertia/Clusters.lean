@@ -178,7 +178,6 @@ private def quadraticDeterminantInventory := PieceDeterminantInventory.prepare q
 /-- The determinant inventory of the original linear matrix piece. -/
 private def linearDeterminantInventory := PieceDeterminantInventory.prepare firstPiece
 
-set_option genInjectivity false in
 /-- The actual positive isolation branch of the original linear matrix piece. -/
 private structure LinearDeterminantPositive where
   /-- Original multiplicity preprocessing. -/
@@ -277,7 +276,6 @@ private def quadraticDeterminantRoot :
     RootContinuation.CoherentRoot.CertifiedName quadraticDeterminantTrackWithRoot.1 :=
   quadraticDeterminantTrackWithRoot.2
 
-set_option genInjectivity false in
 /-- The actual positive branch of the quadratic determinant isolation. -/
 private structure QuadraticDeterminantPositive where
   /-- The retained preprocessing from the actual isolation. -/
@@ -310,7 +308,6 @@ private def quadraticDeterminantPositive : QuadraticDeterminantPositive := by
 private def quadraticDeterminantLocated :=
   quadraticDeterminantInventory.locateTrack quadraticDeterminantPositive.observed quadraticDeterminantRoot
 
-set_option genInjectivity false in
 /-- The actual nonzero coefficient-computed root-stream result for the determinant. -/
 private structure QuadraticDeterminantRootStream where
   /-- The original root-stream result with its dependent site indices. -/

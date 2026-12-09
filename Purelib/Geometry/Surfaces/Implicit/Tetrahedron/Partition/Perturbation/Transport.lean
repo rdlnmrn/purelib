@@ -155,7 +155,6 @@ private theorem vertex_contained (source : box.Partition) (leaf : Fin source.lea
     exact cell.tetrahedronCoordinate_contains index axis slot
   exact (source.leaf_refines (List.get_mem source.leaves leaf)).contains inside
 
-set_option genInjectivity false in
 /-- Parameter, corner-alignment and clearance laws for `Perturbed`. -/
 public structure PerturbedLaws (source : box.Partition) (equation : Sparse Rational 3) (tolerance : Rational)
     (original : AmbientVertices source) (parameter : Rational)
@@ -177,7 +176,6 @@ public structure PerturbedLaws (source : box.Partition) (equation : Sparse Ratio
   /-- The retained clearance is paid by every sampled original equation value. -/
   margin_le : ∀ index, vertexMargin ≤ Purelib.Data.Rat.Fraction.abs (samples.values.get index)
 
-set_option genInjectivity false in
 /-- The original corner bank and one actual transported partition with nonzero original equation readings. -/
 public structure Perturbed (source : box.Partition) (equation : Sparse Rational 3) (tolerance : Rational) where
   /-- The deduplicated original ambient corner bank in its original index order. -/

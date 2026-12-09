@@ -21,7 +21,6 @@ open Purelib.Data.List
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 
-set_option genInjectivity false in
 /-- The original source occurrences tile the displayed directed interval.
 
 The retained order is a permutation of all original indices. Positivity
@@ -43,7 +42,6 @@ namespace Tiling
 
 variable {count : Nat} {outer : Interval} {source : Fin count → Interval}
 
-set_option genInjectivity false in
 /-- A completed finite tiling check retains its exact result and any failed obligation. -/
 public inductive Outcome (outer : Interval) (source : Fin count → Interval) where
   /-- The supplied containing interval has no positive width. -/

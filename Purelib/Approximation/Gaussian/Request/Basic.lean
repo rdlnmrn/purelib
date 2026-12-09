@@ -37,7 +37,6 @@ so there is no unbounded search and no completed limit in the interface.
 
 namespace Purelib.Approximation.Gaussian.Request.Basic
 
-set_option genInjectivity false in
 /-- A finite-request rational enclosure oracle with a uniform centre bound.
 
 Each positive squared-error request returns a ball with strictly smaller squared radius; every returned centre satisfies

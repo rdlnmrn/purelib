@@ -45,7 +45,6 @@ namespace Combination
 @[expose] def index (start : Nat) {count : Nat} (offset : Fin count) : Fin (start + count) :=
   ⟨start + offset.val, Nat.add_lt_add_left offset.isLt start⟩
 
-set_option genInjectivity false in
 /-- Nonnegativity and defining equalities for a cached weighted-mode discrepancy `Column`. -/
 structure ColumnLaws (weight : Weight K) (root : K) (gain : Rational) (order : Nat)
     (coefficientWeight : Rational) (start count : Nat)
@@ -63,7 +62,6 @@ structure ColumnLaws (weight : Weight K) (root : K) (gain : Rational) (order : N
   /-- The total consumes the same retained coefficient table. -/
   total_eq : total = sumFin (fun offset => coefficients offset)
 
-set_option genInjectivity false in
 /-- Cached source-fixed product discrepancies for one weighted mode on a common window.
 
 The original root, order and coefficient weight remain indices. The mode's
@@ -200,7 +198,6 @@ abbrev Columns (selection : Word.Selection bank) (occurrences : Occurrences sele
     (bank.block (Selected.original selection column)).point gain (occurrences.orders column)
     (coefficientWeights column) start count)
 
-set_option genInjectivity false in
 /-- Nonnegativity and defining equalities for a selected combination's coefficient weight cache. -/
 structure WeightsLaws [DecidableEq K] {polynomial : DensePolynomial K} {bank : Bank polynomial}
     (selection : Word.Selection bank) (weight : Weight K) (gain : Rational)
@@ -218,7 +215,6 @@ structure WeightsLaws [DecidableEq K] {polynomial : DensePolynomial K} {bank : B
   /-- The bound uses the same fixed coefficient weights and gain. -/
   amplitude_eq : amplitude = sumFactor * gain * coefficientTotal
 
-set_option genInjectivity false in
 /-- Pre-observation coefficient weight cache and physical amplitude bound for a selected combination. -/
 structure Weights [DecidableEq K] {polynomial : DensePolynomial K} {bank : Bank polynomial}
     (selection : Word.Selection bank) (weight : Weight K) (gain : Rational)
@@ -268,7 +264,6 @@ theorem amplitude_eq (weights : Weights selection weight gain coefficients) :
 
 end Weights
 
-set_option genInjectivity false in
 /-- Positivity, ceiling-bound, and defining-equality laws for a synchronized inside-mode `Window`. -/
 structure WindowLaws [DecidableEq K] {polynomial : DensePolynomial K} {bank : Bank polynomial}
     (selection : Word.Selection bank) (occurrences : Occurrences selection.word)
@@ -294,7 +289,6 @@ structure WindowLaws [DecidableEq K] {polynomial : DensePolynomial K} {bank : Ba
   /-- The common start is the finite maximum of those same retained thresholds. -/
   start_eq : start = thresholds.maximum (fun _ retained => retained.index)
 
-set_option genInjectivity false in
 /-- Per-mode decay target and synchronized finite starting index across all selected inside modes. -/
 structure Window [DecidableEq K] {polynomial : DensePolynomial K} {bank : Bank polynomial}
     (selection : Word.Selection bank) (occurrences : Occurrences selection.word)
@@ -364,7 +358,6 @@ theorem start_eq (window : Window selection occurrences ceilings amplitude epsil
 
 end Window
 
-set_option genInjectivity false in
 /-- Defining equalities for common-window weighted-mode discrepancy tables and endpoint tolerance. -/
 structure ErrorsLaws (selection : Word.Selection bank) (occurrences : Occurrences selection.word)
     (weight : Weight K) (gain : Rational) (gainNonnegative : 0 ≤ gain)
@@ -383,7 +376,6 @@ structure ErrorsLaws (selection : Word.Selection bank) (occurrences : Occurrence
   /-- The endpoint tolerance uses the same retained sufficient error width. -/
   tolerance_eq : tolerance = errorWidth ^ 2
 
-set_option genInjectivity false in
 /-- Common-window weighted-mode discrepancy tables and endpoint multiplication-error tolerance. -/
 structure Errors [DecidableEq K] {polynomial : DensePolynomial K} {bank : Bank polynomial}
     (selection : Word.Selection bank) (occurrences : Occurrences selection.word)
@@ -441,7 +433,6 @@ end Errors
 
 end Combination
 
-set_option genInjectivity false in
 /-- A source-fixed synchronized window and paid error request for an actual selected formal combination.
 
 The selection, occurrence orders and original coefficient vector are retained

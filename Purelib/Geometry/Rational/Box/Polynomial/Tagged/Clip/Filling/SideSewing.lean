@@ -75,7 +75,6 @@ private theorem endpoints_eq_swap {first last : Occurrence} (same : Compatible f
   rw [← axis, upper]
   cases first.2.axis <;> cases first.2.upper <;> rfl
 
-set_option genInjectivity false in
 /-- A reciprocal pairing consumes two exact original face occurrences on the same physical tags. -/
 public structure Pair where
   /-- The first retained original face fragment. -/
@@ -103,7 +102,6 @@ public theorem cancel (pair : Pair) (depth : Nat) (coefficient : Axis → Canoni
 
 end Pair
 
-set_option genInjectivity false in
 /-- Each original fragment is retained exactly once, either in a reciprocal pair or on the exposed boundary. -/
 public structure Sewing (original : List Occurrence) where
   /-- Each selected matched cut appears as its two original oriented occurrences. -/
@@ -115,7 +113,6 @@ public structure Sewing (original : List Occurrence) where
   /-- No two remaining positive fragments form another compatible pair. -/
   unpaired : exposed.Pairwise (fun first last => ¬ Compatible first last)
 
-set_option genInjectivity false in
 /-- Retrieve an actual matching occurrence from an original tail while keeping every other item. -/
 private inductive Extraction (first : Occurrence) (tail : List Occurrence)
   | absent (none : ∀ other ∈ tail, ¬ Compatible first other)

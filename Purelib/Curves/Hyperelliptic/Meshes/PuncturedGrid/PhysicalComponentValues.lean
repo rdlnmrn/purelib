@@ -36,7 +36,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {faces : Meshes.PuncturedGridFaces.PuncturedFaces bank} {face : Meshes.PuncturedGridFaces.RegularFace bank} {side :
     Meshes.GridLiftedDualSteps.GridSide}
 
-set_option genInjectivity false in
 /-- An original physical boundary component: the exterior or a retained hole-list position.
 
 Hole components retain their bounded position in the original physical-hole

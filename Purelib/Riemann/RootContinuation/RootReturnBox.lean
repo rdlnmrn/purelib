@@ -148,7 +148,6 @@ direction and original root-name conventions. -/
 
 variable {parameter : Gaussian} (first last : Owner parameter)
 
-set_option genInjectivity false in
 /-- The exact candidate enclosure retained for a two-owner return check.
 
 The box equality ties the attempt to the prescribed padded enclosure of the original first and last owner boxes. -/
@@ -184,7 +183,6 @@ end Attempt
 
 open Purelib.Polynomial in
 open Purelib.RootIsolation.SquareRoot.Clearance in
-set_option genInjectivity false in
 /-- The exact finite obstruction encountered while checking the candidate return box.
 
 The ordered alternatives retain earlier nonzero axis tests, the first zero determinant or the observed non-unit winding
@@ -216,7 +214,6 @@ inductive Reason (box : Box) where
 
 constructive_injectivity Reason
 
-set_option genInjectivity false in
 /-- The unsuccessful return-box attempt with its original owners and stopping evidence.
 
 The report retains both failed strict-inclusion tests, the exact candidate box, its axis or winding obstruction, and the
@@ -247,7 +244,6 @@ theorem Inconclusive.queries_le_budget (report : Inconclusive first last) :
 
 open Purelib.Polynomial in
 open Purelib.RootIsolation.SquareRoot.Clearance in
-set_option genInjectivity false in
 /-- A root-return certificate from strict inclusion or one retained common enclosure.
 
 The common-box case keeps the actual winding observation, its value-four proof and the constructed owner with its exact
@@ -336,7 +332,6 @@ open Purelib.RootIsolation.SquareRoot.Clearance in
 @[expose, reducible] def OutcomeIdentity (first last : Owner parameter)
     (retained : Outcome first last) : Prop := retained = check first last
 
-set_option genInjectivity false in
 /-- A retained return-check observation with exact input-owner and outcome identities.
 
 Both original owners remain explicit, and the stored result is linked to the same finite checking procedure. -/

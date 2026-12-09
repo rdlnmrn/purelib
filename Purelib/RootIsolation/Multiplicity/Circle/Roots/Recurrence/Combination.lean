@@ -53,7 +53,6 @@ abbrev Schedule (retained : Recurrence argument rows) (orders : Orders retained)
   ModeCombination retained.owners.selection orders retained.parameters.finalWeight
     retained.parameters.finalGain ceilings coefficients epsilon count
 
-set_option genInjectivity false in
 /-- Positivity, ceiling-bound and defining constructor laws for `Request`. -/
 structure RequestLaws (retained : Recurrence argument rows) (coefficients : Coefficients retained)
     (epsilon : Rational) (count : Nat) (ceilings : Ceilings retained) (orders : Orders retained)
@@ -76,7 +75,6 @@ structure RequestLaws (retained : Recurrence argument rows) (coefficients : Coef
   /-- The stage request is computed once from the same original schedule. -/
   stages_eq : stages = StageRequest.prepare retained.parameters schedule.errors.tolerance schedule.tolerance_positive
 
-set_option genInjectivity false in
 /-- A source-fixed synchronized-combination request and its one original whole-context payment.
 
 No observation or final decay inequality is supplied. The original ledger's
@@ -251,7 +249,6 @@ theorem restore (request : Request retained coefficients epsilon count) :
 
 end Request
 
-set_option genInjectivity false in
 /-- The actual common model paying a retained original synchronized-combination request.
 
 Its original family association owns every exact or higher-factor observation

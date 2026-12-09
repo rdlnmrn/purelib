@@ -83,7 +83,6 @@ private theorem enclose_width_lt {equation : Sparse Rational 3} {box : Box} {mar
 
 end BoundaryPartition
 
-set_option genInjectivity false in
 /-- The actual polynomial range and its strict-sign decision on one boundary leaf. -/
 public structure BoundaryLeaf (equation : Sparse Rational 3) (box : Box) where
   /-- The cached range of the original polynomial on the specified leaf. -/
@@ -239,7 +238,6 @@ public theorem eval_ne_zero (inspection : BoundaryInspection equation partition)
   exact ((inspection.getFace direction upper).get retained).eval_ne_zero
     (ready direction upper retained) covered'
 
-set_option genInjectivity false in
 /-- The bounded result of testing the retained original face partitions. -/
 public inductive Outcome (inspection : BoundaryInspection equation partition) where
   /-- All original boundary leaves exclude zero. -/
@@ -268,7 +266,6 @@ public def verify (inspection : BoundaryInspection equation partition) : Outcome
       | .invalid index unclear => .inconclusive direction true index unclear
       | .valid upper => False.elim (unresolved ⟨lower, upper⟩)
 
-set_option genInjectivity false in
 /-- An original boundary leaf whose retained signed enclosure does not exclude zero. -/
 public structure Unresolved (inspection : BoundaryInspection equation partition) where
   /-- The spatial axis normal to the original boundary face. -/

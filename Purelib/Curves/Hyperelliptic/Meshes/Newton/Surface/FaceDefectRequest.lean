@@ -190,7 +190,6 @@ namespace FaceDefectRequest.VerticalRequests
 
 end FaceDefectRequest.VerticalRequests
 
-set_option genInjectivity false in
 /-- One original numerical request paying every internal seam and corner of a complete regular face.
 
 The retained stage covers the original exterior request and both actual seam banks independently of the eventual

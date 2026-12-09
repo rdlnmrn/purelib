@@ -62,7 +62,6 @@ private theorem cellMotionFactor_eq {child : Box} {index : Fin 6}
     _ = _ := congrArg (fun current => 1 / (current.clearance / (2 * crossing.attempt.slopeMagnitude)))
       crossing.original.symm
 
-set_option genInjectivity false in
 /-- The cached nonnegative factor paying both finite motions on an entire original partition.
 
 The factor dominates the forward unit rate and every original mixed

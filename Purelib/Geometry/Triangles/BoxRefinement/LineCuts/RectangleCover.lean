@@ -56,7 +56,6 @@ public theorem VerticesIn.contains {child original : CoordinateTriangle} (vertic
     FaceContains original (point query) :=
   LiesOnTriangle.trans inside vertices.1 vertices.2.1 vertices.2.2
 
-set_option genInjectivity false in
 /-- The exact geometric result of assigning one retained cut child to an original indexed triangle.
 
 Failure records that no displayed single source triangle contains the
@@ -108,7 +107,6 @@ public def sourceIndex (checked : ChildPlacement source child) (complete : check
 
 end ChildPlacement
 
-set_option genInjectivity false in
 /-- The exact target triangle and all of its retained cut children, with their actual source decisions. -/
 public structure TriangleScan (source : Fin count → CoordinateTriangle) (original : CoordinateTriangle) where
   /-- The two-dimensional cut work uses the exact original source supporting lines. -/
@@ -161,7 +159,6 @@ public def locate (scan : TriangleScan source original)
     ⟨selected.val, selected.property.contains (by
       if belongs : has index then exact belongs else exact (notExcluded belongs).elim)⟩
 
-set_option genInjectivity false in
 /-- The verification result for the actual cut work and its retained source assignments. -/
 public inductive Outcome (scan : TriangleScan source original) where
   /-- Every original cut child has an actual containing face. -/
@@ -192,7 +189,6 @@ public def verify (scan : TriangleScan source original) : Outcome scan :=
 end TriangleScan
 
 
-set_option genInjectivity false in
 /-- The exact target half and all of its retained cut children, with their actual source decisions. -/
 public structure HalfScan (source : Fin count → CoordinateTriangle) (target : Box) (upper : Bool) where
   /-- The two-dimensional cut work uses the exact original source supporting lines. -/
@@ -240,7 +236,6 @@ public def inspect (source : Fin count → CoordinateTriangle) (target : Box) : 
   let upper := HalfScan.inspect source target true
   fun | false => lower | true => upper
 
-set_option genInjectivity false in
 /-- Decide that every cut child of the two original target halves has a certified original source face. -/
 public inductive Outcome (scans : Scans source target) where
   /-- Both actual complete placement tables are retained. -/

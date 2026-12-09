@@ -75,7 +75,6 @@ theorem cell_raw_eq {edge : PolynomialEdge} {interval : Interval.Bounds}
   rewrite [crossing_eq resolution] at finite
   exact signs.index.trans finite
 
-set_option genInjectivity false in
 /-- A finite resolution of the original path, retaining each certified cell and interior cut.
 
 Event cells retain their original scanner certificates. Geometric cells retain

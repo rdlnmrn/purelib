@@ -26,7 +26,6 @@ variable {box : Box} {initial terminal : box.Partition} {equation : Sparse Ratio
   {source : SectionVolume equation initial} {target : SectionVolume equation terminal}
   {shared : CommonRefinement initial terminal}
 
-set_option genInjectivity false in
 /-- The same original common vertex readings, evaluated once at the displayed time. -/
 public structure AtTime (saved : Samples source target shared) (time : Rational) where
   /-- The retained original ambient sampled values. -/
@@ -155,7 +154,6 @@ public theorem keyWord_eq_of_same_signs (sample : AtTime saved time) {nextTime :
     (fun slot => next.negative lastNonzero (corners slot)) (fun slot => next.positive (corners slot))
     (saved.orientation_ne_zero proper cell)
 
-set_option genInjectivity false in
 /-- Preparation either retains every original cut or identifies the original zero sample which needs event geometry. -/
 public inductive InventoryCheck (sample : AtTime saved time) (proper : box.Proper)
   | ready (nonzero : ∀ vertex, sample.values.get vertex ≠ 0)

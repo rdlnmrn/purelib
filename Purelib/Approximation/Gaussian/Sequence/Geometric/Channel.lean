@@ -35,7 +35,6 @@ positive lower quadrance valid at every finite stage.
 
 namespace Purelib.Approximation.Gaussian.Sequence.Geometric
 
-set_option genInjectivity false in
 /-- A single finite-stage channel with an explicit geometric modulus and uniform rational centre bound. -/
 structure Channel (sample : Nat →
   Data.Gaussian.Basic.Canonical) where

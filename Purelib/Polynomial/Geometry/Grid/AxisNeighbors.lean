@@ -85,7 +85,6 @@ public theorem eq_of_upper {entries : List Alpha} (ordered : entries.Pairwise (f
   same_endpoint (ClearGrid.Interval.adjacent_pairwise entries ordered) firstMember
     secondMember (Or.inr same)
 
-set_option genInjectivity false in
 /-- An actual retained interval with one specified endpoint coordinate.
 
 The Boolean chooses the upper endpoint when true and the lower endpoint
@@ -111,7 +110,6 @@ entry. The selected interval and its exact endpoint reading are unchanged. -/
     AtEndpoint larger coordinate upper := ⟨endpoint.interval, included _ endpoint.member,
       endpoint.endpoint_eq⟩
 
-set_option genInjectivity false in
 /-- The adjacent intervals at a retained axis coordinate.
 
 The alternatives retain a first or last endpoint with its extremality proof,

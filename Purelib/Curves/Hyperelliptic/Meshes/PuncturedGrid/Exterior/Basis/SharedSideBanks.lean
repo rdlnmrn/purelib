@@ -142,7 +142,6 @@ def Readback {data : FragmentQueries.RowData occurrence stage} (readings :
     values trace cache row
     (trace.vertices.indexed vertex)
 
-set_option genInjectivity false in
 /-- Cache the transported numerical owner bank together with its exact origin and scalar readbacks. Weighted samples
 consume the retained values directly, without acquiring the primitives again. -/
 structure Data where
@@ -200,7 +199,6 @@ def Readback {data : FragmentQueries.RowData occurrence stage} (readings :
     values trace cache row
     (trace.vertices.indexed vertex)
 
-set_option genInjectivity false in
 /-- Cache the transported numerical owner bank together with its exact origin and scalar readbacks. Weighted samples
 consume the retained values directly, without acquiring the primitives again. -/
 structure Data where

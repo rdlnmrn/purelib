@@ -94,7 +94,6 @@ theorem chartDepth_eq (depth : Nat) (i : Fin original.plans.length) :
     (plan : ChartPlanAt original depth allowance i) : Nat :=
       plan.index
 
-set_option genInjectivity false in
 /-- A paid common chart request over the exact retained parent family.
 
 It retains each original parent cover, a count-paid joining budget and one stage sufficient for both original and chart
@@ -186,7 +185,6 @@ theorem evaluateEntries_shared (firstCap : Cap.Primitives.Sample cap differentia
   rw (config := {transparency := .default}) [CommonChartBank.ChartRequest.evaluate_samples]
   exact ⟨rfl, rfl⟩
 
-set_option genInjectivity false in
 /-- Cached source, chart, correction and centered area totals for a shared-cap parent chart evaluation. -/
 structure EvaluationTotals where
   /-- The cached total original source area. -/
@@ -200,7 +198,6 @@ structure EvaluationTotals where
   /-- The cached total original centered chart area. -/
   chartCenteredArea : Gaussian
 
-set_option genInjectivity false in
 /-- Shared-cap, total-readback and discrepancy-bound laws for a shared-cap parent chart evaluation. -/
 structure EvaluationLaws (firstCap : Cap.Primitives.Sample cap differential request.index collar.box)
     (otherCap : Cap.Primitives.Sample cap other request.index collar.box)
@@ -225,7 +222,6 @@ structure EvaluationLaws (firstCap : Cap.Primitives.Sample cap differential requ
   centered_bounded :
     Gaussian.Norm.Basic.normSq (totals.sourceCenteredArea - totals.chartCenteredArea) < requested
 
-set_option genInjectivity false in
 /-- The actual shared-cap parent evaluations with cached source, chart and correction areas and their paid bounds. -/
 structure Evaluation where
   /-- The single retained first-differential cap sample. -/

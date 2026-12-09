@@ -59,7 +59,6 @@ attribute [local irreducible]
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
   Fraction.mul Fraction.add Fraction.sub
 
-set_option genInjectivity false in
 /-- Actual endpoint Steps, shifted acquisition, trace and comparisons with their once-built geometric and root chains.
 
 The source preparation and its exact old allocation remain nominal inputs.

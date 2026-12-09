@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Riemann.RootContinuation.PowerTraversal
+public import Purelib.Approximation.Gaussian.Equivalence.Chain
 public import Purelib.Approximation.Gaussian.Provenance.Power
 import Purelib.Riemann.RootContinuation.CoherentRoot.Chamber.Power.Interior
 import Purelib.Polynomial.Power.Gaussian.Reference
@@ -113,6 +114,24 @@ public def paymentAt
     (index : Fin path.targets.val.length) :
     NeighborPayment (path.pointAt index.castSucc) (path.pointAt index.succ) requested targetStart sourceStart :=
   AnchoredSteps.paymentAt _ path.initialPoint.val path.targets.val path.steps.val index
+
+open Purelib.Approximation.Gaussian
+
+/-- Synchronize adjacent payments at the original anchored product readings of a saved move.
+
+Each payment comes from the saved path. The source and target of adjoining edges read the same
+point at their common occurrence, including when the path has just its initial occurrence.
+-/
+public def comparisonChain
+    (path : MovePointPath first last move roots label leftStart rightStart packet denominator apart anchor
+      requested initial rootTargetStart rootSourceStart targetStart sourceStart clocks) :
+    Equivalence.Comparison.Chain (fun i => Name.Sampling.approximation (path.pointAt i).2.2.2.2.val.name)
+      (fun _ => requested) (fun _ => targetStart) (fun _ => sourceStart) :=
+  ⟨Purelib.Data.Vector.DependentVector.ofFn fun i =>
+    let paid := path.paymentAt i
+    Eq.mp (congrArg₂ (fun (target source : CoherentNamed) =>
+      Equivalence.Comparison (Name.Sampling.approximation target.name) (Name.Sampling.approximation source.name)
+        targetStart sourceStart requested) paid.1.property paid.2.1.property) paid.2.2⟩
 
 /-- Each actual stored anchored product retains its exact power at the original forward chord clock.
 

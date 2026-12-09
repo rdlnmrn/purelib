@@ -106,7 +106,6 @@ attribute [local irreducible]
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
 
-set_option genInjectivity false in
 /-- Complete retained right Point/Entry transport, signed comparison and genuine finite-tail join.
 
 The two original leaf caches stay inputs. The sample and Entry are whole

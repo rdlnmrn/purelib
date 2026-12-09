@@ -46,7 +46,6 @@ private def realOfStep (polynomial : CoefficientPolynomial)
   let outReal := Horner.AlgebraicInput.RealSign.outputReal (Ascending.ofAscending polynomial) source sourceReal
   step.symm.trans (outReal.trans (CoherentNamed.conj_respects step))
 
-set_option genInjectivity false in
 /-- One admitted algebraic cycle channel together with its original sidecar. -/
 structure OwnedChannel where
   /-- The admitted coherent channel. -/
@@ -56,7 +55,6 @@ structure OwnedChannel where
 
 constructive_injectivity OwnedChannel
 
-set_option genInjectivity false in
 /-- Operational three-cycle step equivalences `P(first) ≃ second`, `P(second) ≃ third`, and
 `P(third) ≃ first`. -/
 structure ThreeCycleSteps (polynomial : CoefficientPolynomial)
@@ -70,7 +68,6 @@ structure ThreeCycleSteps (polynomial : CoefficientPolynomial)
 
 constructive_injectivity ThreeCycleSteps
 
-set_option genInjectivity false in
 /-- Minimal validated input for the constructive period-three theorem.
 
 Retains the original rational polynomial `P` and three original admitted
@@ -213,7 +210,6 @@ def realAt (input : Input) (index : Fin 3) :
 
 end Input
 
-set_option genInjectivity false in
 /-- Sorted convex-hull endpoints `[lower, upper]` of the three-cycle channels. -/
 structure ThreeCycleHull (input : Input) where
   /-- Index of the minimum sorted three-cycle channel. -/
@@ -233,7 +229,6 @@ structure ThreeCycleHull (input : Input) where
 
 constructive_injectivity ThreeCycleHull
 
-set_option genInjectivity false in
 /-- Weak containment witnesses placing both subintervals `a` and `b` inside `[hullLower, hullUpper]`. -/
 structure RegionHullBounds (hullLower hullUpper : CoherentNamed) (a b : OwnedInterval) where
   /-- Weak lower hull bound for `A`. -/
@@ -247,7 +242,6 @@ structure RegionHullBounds (hullLower hullUpper : CoherentNamed) (a b : OwnedInt
 
 constructive_injectivity RegionHullBounds
 
-set_option genInjectivity false in
 /-- Endpoint covering graph `A → B`, `B → A`, `B → B` for `polynomial` on intervals `a` and `b`. -/
 structure EndpointCoverGraph (polynomial : CoefficientPolynomial)
     (a b : OwnedInterval) where
@@ -260,7 +254,6 @@ structure EndpointCoverGraph (polynomial : CoefficientPolynomial)
 
 constructive_injectivity EndpointCoverGraph
 
-set_option genInjectivity false in
 /-- Oriented covering-graph regions `A` and `B` and three-cycle convex hull derived from a validated input.
 
 Retains the sorted convex-hull endpoints `hull.lower < hull.upper`, both owned
@@ -442,7 +435,6 @@ private theorem distinctOfStrict {first second : CoherentNamed}
     | inl forward => exact ((forward.replaceFirst same).2.val).false_of_self
     | inr reverse => exact ((reverse.replaceSecond same).2.val).false_of_self
 
-set_option genInjectivity false in
 /-- Typed outcome of checking raw period-three inputs before orbit construction.
 
 Every failure branch carries an explicit constructive witness of the violated

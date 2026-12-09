@@ -70,7 +70,6 @@ attribute [local irreducible] PreparedParent.preparation
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- One actual source-query bundle, one original direct Query and six retained signed root attachments.
 
 The source bundle has its complete original observer equation. The direct

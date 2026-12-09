@@ -27,7 +27,6 @@ open Purelib.Dynamics.Interval.EndpointCover
 
 variable {polynomial : Ascending.Rational.Basic.CoefficientPolynomial}
 
-set_option genInjectivity false in
 /-- Complete period-one fixed-point construction from a retained `B → B` self-cover. -/
 structure PeriodOne (polynomial : Ascending.Rational.Basic.CoefficientPolynomial)
     (b : OwnedInterval)

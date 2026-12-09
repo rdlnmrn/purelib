@@ -61,7 +61,6 @@ theorem counts_transport_across_piece_join {first next : RawPiece n}
     rw [← firstWinding.2, ← nextWinding.1, firstEnd, nextStart, join_characteristic entries]
   exact ⟨firstEq, nat_eq_of_four_mul_eq middle, nextEq⟩
 
-set_option genInjectivity false in
 /-- One full-domain cell mesh for each original piece, in original list order. -/
 inductive PieceMeshes : List (RawPiece n) → Type where
   /-- The empty piece list has no meshes. -/
@@ -130,7 +129,6 @@ theorem MeshPreparation.last_count_mem {piece : RawPiece n} {hermitian : Coeffic
   | single => exact List.Mem.head _
   | cons _ _ ih => exact List.Mem.tail _ ih
 
-set_option genInjectivity false in
 /-- Every original path piece retains its own mesh preparation and unresolved outcomes. -/
 inductive PathMeshAttempts : List (RawPiece n) → Type 1 where
   /-- No pieces remain. -/
@@ -167,7 +165,6 @@ theorem PathMeshAttempts.counts_length {pieces : List (RawPiece n)}
   | nil => rfl
   | cons _ _ _ _ ih => exact congrArg Nat.succ ih
 
-set_option genInjectivity false in
 /-- Endpoint-matching, matrix-equality, Hermitian and boundary-alignment laws at a path-piece join. -/
 structure PieceJoinAttemptLaws (first next : RawPiece n)
     (firstCell : ParameterCell first) (nextCell : ParameterCell next) : Prop where
@@ -184,7 +181,6 @@ structure PieceJoinAttemptLaws (first next : RawPiece n)
   /-- The next cell starts at its original piece's endpoint. -/
   nextStart : nextCell.lower = next.start
 
-set_option genInjectivity false in
 /-- The two original cell attempts and exact matrix equality at a path-piece join.
 
 Both original spectral owners remain in their own preparations. A correspondence

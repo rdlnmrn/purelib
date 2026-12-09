@@ -32,7 +32,6 @@ open Purelib
 
 /-! ## Finite Euclid prime data -/
 
-set_option genInjectivity false in
 /-- One prime retained together with its direct primality certificate.
 
 The certificate uses the original natural multiplication and unit with their

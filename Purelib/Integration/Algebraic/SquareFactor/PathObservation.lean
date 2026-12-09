@@ -74,7 +74,6 @@ variable {polynomial : GaussianPolynomial} {request :
 
 open Purelib.Integration.Algebraic.SquareFactor in
 open Purelib.Integration.Program.Gaussian.Cached in
-set_option genInjectivity false in
 /-- The exact cached integration source for one retained safe path and selected sheet.
 
 The defining equation binds the retained source program to the original layer construction, preserving the path data and
@@ -239,7 +238,6 @@ open Purelib.Integration.Program.Gaussian.Cached in
 open Purelib.Approximation.Gaussian in
 open Purelib.Integration.Algebraic.SquareFactor in
 open Purelib.Integration.Program.Gaussian.CCL.Replay in
-set_option genInjectivity false in
 /-- Separate retained policy observations of one original source with output equivalence and individual contracts. -/
 structure Comparison (source : Source data sheet) (left right : Policy) (query :
   ObservationRequest) (count : Nat) where

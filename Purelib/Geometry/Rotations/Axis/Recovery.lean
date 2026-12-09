@@ -1201,7 +1201,6 @@ inductive RotationAxisChart (rotation : Basic.Rotation K) (axis : Coordinates3.V
       (axisNonNull : axis.quadrance ≠ 0)
       (matrix_eq : rotation.matrix = Reflection.halfTurn axis axisNonNull)
 
-set_option genInjectivity false in
 /-- Cached canonical axis, chart, and geometric spread data for an arbitrary rotation. Downstream constructions can
 consume the selected axis and perpendicular direction without repeating the half-spread test, projector calculation, or
 perpendicular search. -/
@@ -1763,7 +1762,6 @@ theorem reflectionProduct_eq_rotation_of_halfSpread_eq_one [DecidableEq K]
       (rotation_eq_halfTurn_halfTurnAxis rotation halfTurnSpread
         twoNonzero).symm
 
-set_option genInjectivity false in
 /-- Cached executable witnesses and certificates for a two-reflection factorization of a rotation. -/
 structure ReflectionFactorization (rotation : Basic.Rotation K) where
   /-- The first retained reflection normal. -/ first : Coordinates3.Vector K

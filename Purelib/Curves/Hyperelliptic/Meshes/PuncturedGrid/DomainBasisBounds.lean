@@ -162,7 +162,6 @@ private theorem sum_constant (count : Nat) (value : Coordinate) : FiniteSum.Fin.
   | zero => change 0 = 0 * value; ring1
   | succ count ih => rw [FiniteSum.Fin.sumFin_succ, ih, Nat.cast_succ]; ring1
 
-set_option genInjectivity false in
 /-- Cached coefficient-independent derivative and overlap ceilings for one retained face-sheet domain.
 
 The original models and standard-differential rows determine both scales before spatial refinement or linear-combination
@@ -236,7 +235,6 @@ theorem taylorScale_nonnegative (preflight : EnergyPreflight
     (DomainBasisBounds.sum_nonnegative _ (fun row => (preflight.numerators.get
       row).total_nonnegative))
 
-set_option genInjectivity false in
 /-- The common index is selected before any requested inverse polynomial or primitive is built. All rows retain their
 individual exact error reports. -/
 structure Request (preflight : EnergyPreflight domain)

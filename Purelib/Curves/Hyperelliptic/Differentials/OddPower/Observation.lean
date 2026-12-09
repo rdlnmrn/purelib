@@ -347,7 +347,6 @@ theorem cached_candidate_close (differential : OddPowerDifferential radicand) (p
   cases paidStartCache
   exact candidate_close differential point sheet apart state observation rootCache accuracy comparison possible
 
-set_option genInjectivity false in
 /-- Retained coefficient process, states, comparison and observations for `Reading`. -/
 structure ReadingData (accuracy : AccuracyRequest) where
   /-- The retained original arithmetic coefficient name and process. -/
@@ -368,7 +367,6 @@ structure ReadingData (accuracy : AccuracyRequest) where
   /-- The cached paid-start observation retains its own actual arithmetic witness. -/
   paid : RootObservation
 
-set_option genInjectivity false in
 /-- Cache-readback and quantitative bound laws for `Reading`. -/
 structure ReadingLaws (differential : OddPowerDifferential radicand) (point : Canonical)
     (sheet : CoherentNamed) (apart : Named.Apart sheet.name) (state : sheet.name.process.State)
@@ -396,7 +394,6 @@ structure ReadingLaws (differential : OddPowerDifferential radicand) (point : Ca
     Norm.Basic.normSq (candidate - scalarReading differential point rootObservation) <
       errorBound differential point sheet apart rootObservation accuracy
 
-set_option genInjectivity false in
 /-- An actual original arithmetic observation with both selected process states and the paid scalar comparison.
 
 The retained coefficient is the original odd-power evaluator. Its two starts

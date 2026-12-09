@@ -26,7 +26,6 @@ distinct positive-degree basis factor and attach its exact occurrence count.
 
 namespace Purelib.Polynomial.Dense.Gaussian.Squarefree
 
-set_option genInjectivity false in
 /-- A nonzero normalized squarefree polynomial, which may be constant. -/
 structure Part where
   /-- The retained Gaussian-rational polynomial. -/ polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial

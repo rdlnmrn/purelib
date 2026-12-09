@@ -29,7 +29,6 @@ open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 universe u
 variable {Payload : Type u}
 
-set_option genInjectivity false in
 /-- A supplied original corner with its cached exact spatial position. -/
 public structure Corner (Payload : Type u) where
   /-- The original occurrence or geometry retained by the consumer. -/
@@ -37,7 +36,6 @@ public structure Corner (Payload : Type u) where
   /-- The actual cached physical point. -/
   position : Vector3 Rational
 
-set_option genInjectivity false in
 /-- One supplied original corner, located at its checked closed clock on a directed segment. -/
 public structure Knot (first last : Corner Payload) where
   /-- The exact original occurrence retained for this clock. -/
@@ -159,7 +157,6 @@ private def firstKnot (first last : Corner Payload) : Knot first last :=
 private def lastKnot (first last : Corner Payload) : Knot first last :=
   ⟨last, 1, by decide +kernel, by decide +kernel, segmentPoint_finish _ _⟩
 
-set_option genInjectivity false in
 /-- The exact ordered knots of one original directed polygon side.
 
 Every original bank point on the segment contributes its exact clock.
@@ -228,7 +225,6 @@ public def sides : List (Corner Payload) → List (Corner Payload × Corner Payl
   | [] => []
   | first :: rest => closeSides first first rest
 
-set_option genInjectivity false in
 /-- A contour retains the actual original side bank and all corresponding ordered edge refinements. -/
 public structure Contour (bank boundary : List (Corner Payload)) where
   /-- The original contour contains at least three corners. -/
@@ -239,7 +235,6 @@ public structure Contour (bank boundary : List (Corner Payload)) where
   refined : DependentVector fun side : Fin edges.val.length =>
     Edge bank (edges.val.get side).1 (edges.val.get side).2
 
-set_option genInjectivity false in
 /-- The exact outcome of refining a supplied contour against its shared corner bank. -/
 public inductive Outcome (bank boundary : List (Corner Payload)) where
   /-- The supplied boundary has fewer than three original corners. -/
@@ -273,7 +268,6 @@ public def center (_contour : Contour bank boundary) : Vector3 Rational :=
   let total := boundary.foldl (fun sum corner => sum.add corner.position) (⟨0, 0, 0⟩ : Vector3 Rational)
   total.scale (1 / (boundary.length : Rational))
 
-set_option genInjectivity false in
 /-- A fan triangle keeps the original directed side and its exact two elementary endpoint clocks. -/
 public structure Triangle (contour : Contour bank boundary) where
   /-- The actual original side in the retained contour. -/

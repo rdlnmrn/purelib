@@ -468,7 +468,6 @@ private theorem not_fixed_in_open_interval {r : Rational} (rPos : 0 < r) (x : Co
         exact mul_le_mul_direct hU h2 hNonneg2 (hNonneg1.trans hU) }
   exact (Strict.not_self (Coherence.exact 0)) ⟨(hStrictZero.replaceSecond (evRet1Eq.symm.trans hRet1Zero)).2.val⟩
 
-set_option genInjectivity false in
 /-- Certified supercritical period-2 orbit born from `P_r(x) = r * x * (1 - x)` for any `r > 3`. -/
 structure BornPeriodTwo (r : Rational) : Type 2 where
   /-- The period-2 base channel `x_1 ∈ (0, (r - 1) / r)`. -/

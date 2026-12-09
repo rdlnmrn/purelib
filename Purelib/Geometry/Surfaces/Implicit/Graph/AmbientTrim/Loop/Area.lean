@@ -108,7 +108,6 @@ public theorem areaEnclosure_contains (clip : ClipObservation original (ambientT
     dsimp only [remainder]; ring1] at sum
   exact sum
 
-set_option genInjectivity false in
 /-- An ordered readback of actual admitted contact rows from the original clip.
 
 The area and signed Green computations use these same original leaves.

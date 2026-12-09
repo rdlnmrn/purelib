@@ -24,7 +24,6 @@ open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 
 variable {count : Nat}
 
-set_option genInjectivity false in
 /-- An oriented edge paired with its original sequential position in the input list. -/
 private structure TaggedEdge (count : Nat) where
   /-- The original oriented edge. -/
@@ -654,7 +653,6 @@ private theorem pairwise_append {Alpha : Type} {R : Alpha → Alpha → Prop} :
         · exact (@pairwise_append Alpha R as right).mpr ⟨hAs, hR, fun x hx y hy =>
             hCross x (List.mem_cons_of_mem a hx) y hy⟩
 
-set_option genInjectivity false in
 /-- Tagged reverse search inside a single equal-key run. -/
 private inductive TaggedReverseSearch (edge : OrientedEdge count) (edges : List (TaggedEdge count)) where
   /-- No tagged edge in the list is opposite to `edge`. -/
@@ -693,7 +691,6 @@ private def findReverseTagged (edge : OrientedEdge count) :
                 · exact List.mem_cons_of_mem _ (subset other inRemaining))
               (.trans (.cons first.edge ordering) (.swap first.edge edge.reverse (remaining.map TaggedEdge.edge)))
 
-set_option genInjectivity false in
 /-- Cancellation certificate preserving position tags on both boundary and internal representatives. -/
 private structure TaggedCancellation (edges : List (TaggedEdge count)) where
   /-- Unpaired tagged boundary occurrences. -/

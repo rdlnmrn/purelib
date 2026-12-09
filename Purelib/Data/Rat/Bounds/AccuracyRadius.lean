@@ -5,6 +5,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Basic
+import Purelib.Tactic.Ring
 
 /-!
 # Explicit rational accuracy radii
@@ -110,5 +111,32 @@ public theorem two_mul_boundedAccuracyRadius_sq_lt {ceiling target : Fraction.Ra
     _ = target := by
       rw [Fraction.Field.mul_comm (2 : Fraction.Rational) (target / 2),
         Fraction.Field.div_mul_cancel_of_ne target 2 (by decide)]
+
+/-- Input radius for an absolute output tolerance and a squared Lipschitz factor, capped at one. -/
+@[expose] public def sensitivityRadius (factor tolerance : Fraction.Rational) : Fraction.Rational :=
+  min 1 (tolerance / (factor + 1))
+
+/-- A nonnegative squared sensitivity gives a positive input radius for every positive output tolerance. -/
+public theorem sensitivityRadius_pos {factor tolerance : Fraction.Rational} (nonnegative : 0 ≤ factor)
+    (positive : 0 < tolerance) : 0 < sensitivityRadius factor tolerance :=
+  Basic.lt_min (by decide) (Field.div_pos_direct positive
+    (Arithmetic.add_pos_of_nonneg_of_pos_direct nonnegative (by decide)))
+
+/-- The same radius pays the squared output tolerance without extracting a square root of the sensitivity. -/
+public theorem sensitivityRadius_paid {factor tolerance : Fraction.Rational} (nonnegative : 0 ≤ factor)
+    (positive : 0 < tolerance) : factor * sensitivityRadius factor tolerance ^ 2 ≤ tolerance ^ 2 := by
+  have pos : 0 < factor + 1 := Arithmetic.add_pos_of_nonneg_of_pos_direct nonnegative (by decide)
+  have bounded : factor ≤ (factor + 1) ^ 2 := by
+    apply Arithmetic.le_of_sub_nonneg_direct
+    exact (add_nonneg (add_nonneg (Arithmetic.sq_nonneg_direct factor) nonnegative)
+      (by decide : (0 : Fraction.Rational) ≤ 1)).trans_eq (by ring1)
+  have step := Arithmetic.pow_le_pow_direct (sensitivityRadius_pos nonnegative positive).le
+    (Basic.min_le_right 1 (tolerance / (factor + 1))) 2
+  calc
+    _ ≤ factor * (tolerance / (factor + 1)) ^ 2 := Arithmetic.mul_le_mul_of_nonneg_left_direct step nonnegative
+    _ ≤ (factor + 1) ^ 2 * (tolerance / (factor + 1)) ^ 2 :=
+      Arithmetic.mul_le_mul_of_nonneg_right_direct bounded (Arithmetic.sq_nonneg_direct _)
+    _ = ((tolerance / (factor + 1)) * (factor + 1)) ^ 2 := by ring1
+    _ = tolerance ^ 2 := congrArg (fun q => q ^ 2) (Fraction.Field.div_mul_cancel_of_ne _ _ pos.ne')
 
 end Purelib.Data.Rat.Bounds.AccuracyRadius

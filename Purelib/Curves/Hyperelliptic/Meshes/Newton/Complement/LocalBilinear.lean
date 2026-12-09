@@ -137,7 +137,6 @@ variable {sample :
         (Bilinear.Errors.traceAt firstSurface position).source 2⟩
     else 0)
 
-set_option genInjectivity false in
 /-- The cached local paired area of the original surviving excision region. -/
 structure LocalReading (cached :
   AllHoles.PairedRemaining.NewtonPreparation.FamilyAreaRequest.PairedComparison.SewnSample.Excision

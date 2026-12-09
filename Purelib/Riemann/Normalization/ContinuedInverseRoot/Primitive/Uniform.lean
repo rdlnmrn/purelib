@@ -37,7 +37,6 @@ open Purelib.Riemann.Normalization.InverseRootPolynomial (Model)
 
 variable {polynomial : Coefficients} {count : Nat}
 
-set_option genInjectivity false in
 /-- Defining clearance, ceiling and odd-reading scale equalities for one original continued neighborhood. -/
 structure UniformBoundsLaws (patch : ContinuedNeighborhood polynomial count)
     (clearance : RegionClearance polynomial patch.base.box)
@@ -59,7 +58,6 @@ structure UniformBoundsLaws (patch : ContinuedNeighborhood polynomial count)
     2 * (inverseScale + valueCeiling * ((8 + 2 * patch.base.model.bound) * patch.base.model.bound)) *
       inverseNormUpper ^ 2
 
-set_option genInjectivity false in
 /-- Cached point-independent odd-reading scales on one original continued neighborhood.
 
 The clearance comes from the same original seeded neighborhood. All scales
@@ -282,7 +280,6 @@ theorem scale_le (bounds : UniformBounds patch) {point : Canonical} {sample : Po
 
 end UniformBounds
 
-set_option genInjectivity false in
 /-- A fixed finite request paying an original numerator's odd-reading residual at every point of the continued box.
 
 The numerator's Horner ceiling is cached once. Its product with the uniform

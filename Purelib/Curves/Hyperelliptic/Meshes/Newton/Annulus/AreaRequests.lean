@@ -119,7 +119,6 @@ theorem build_lineCount (preparation : BranchCellBank.NewtonPreparation original
   rw [stateCount] at lineCount
   exact Nat.mul_le_mul_left 4 lineCount
 
-set_option genInjectivity false in
 /-- The numerical budget precedes the grid. The count certificate accepts
 checked alternative grids without equating them to the canonical search. -/
 structure AreaRequest (preparation : BranchCellBank.NewtonPreparation original)

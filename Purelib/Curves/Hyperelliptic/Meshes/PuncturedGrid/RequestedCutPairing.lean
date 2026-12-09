@@ -138,7 +138,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {lifted : LiftedPuncturedGrid base} {domains :
     FaceDomainBank lifted.frames base.faces.regulars}
 
-set_option genInjectivity false in
 /-- Retained cut refinements, sheet preflights, exterior/crossing/corner budgets, and bilinear sewing requests for
 `CutPairingRequest`. -/
 structure CutPairingRequests (lifted : LiftedPuncturedGrid base)
@@ -162,7 +161,6 @@ structure CutPairingRequests (lifted : LiftedPuncturedGrid base)
   /-- The paid sewing request on those exact retained preparations. -/
   sewing : BilinearPreparation.Request preparation ((target / 4) / 4) floor
 
-set_option genInjectivity false in
 /-- Target-positivity and common stage-domination laws for `CutPairingRequest`. -/
 structure CutPairingLaws {lifted : LiftedPuncturedGrid base}
     {domains : FaceDomainBank lifted.frames base.faces.regulars}
@@ -181,7 +179,6 @@ structure CutPairingLaws {lifted : LiftedPuncturedGrid base}
   /-- The sewing threshold is at most the retained common stage. -/
   sewing_le : requests.sewing.index ≤ index
 
-set_option genInjectivity false in
 /-- No scalar accuracy, sewing compatibility, or successful stage search is supplied by the caller. The request retains
 every prepared input. -/
 structure CutPairingRequest (lifted : LiftedPuncturedGrid base)
@@ -299,7 +296,6 @@ theorem sewing_le (request : CutPairingRequest lifted domains i j target floor) 
       (Data.Nat.Order.le_max_right _ _).trans (Data.Nat.Order.le_max_left _ _),
       (Data.Nat.Order.le_max_left _ _).trans (Data.Nat.Order.le_max_right _ _), sewingLe⟩⟩
 
-set_option genInjectivity false in
 /-- The sewn cut-surface samples, canonical cut-boundary word sample and integral pairing for `Readings`. -/
 structure SurfaceReadings {stage : Nat} {cache : Numerics domains stage}
     (left : TriangleReadings (cache.get i) lifted.mesh)
@@ -316,7 +312,6 @@ structure SurfaceReadings {stage : Nat} {cache : Numerics domains stage}
   /-- The original integral pairing of the canonical cut-boundary word. -/
   integral : Topology.Surface.Cut.IntegralPairing.CutBoundaryWord lifted.cutBoundaryWord
 
-set_option genInjectivity false in
 /-- The caller may supply a later shared bank without repeating its numerical preparation. All comparison samples retain
 that same bank. -/
 structure Readings (request : CutPairingRequest lifted domains i j target floor)
@@ -462,7 +457,6 @@ theorem physical_components (readings :
 
 end Readings
 
-set_option genInjectivity false in
 /-- Cached corrected values and the bound for this exact finite acquisition. -/
 structure CertifiedReadings (request : CutPairingRequest
   lifted domains i j target floor)

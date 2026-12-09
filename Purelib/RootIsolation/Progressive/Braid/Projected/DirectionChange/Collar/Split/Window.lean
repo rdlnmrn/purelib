@@ -18,7 +18,6 @@ open Purelib.Geometry.Rational (Box)
 variable {count : Nat} {boxes : Fin count → Box} {first last : Rational} {events : Events boxes first last}
   {left right : Fin (count * count)}
 
-set_option genInjectivity false in
 /-- A proposed rational cut lies both in the named gap and between the original windows. -/
 public structure WindowCut (lower upper leftEnd rightStart : Rational) where
   /-- The exact proposed point tested against the original events. -/
@@ -28,7 +27,6 @@ public structure WindowCut (lower upper leftEnd rightStart : Rational) where
   /-- Both original representative windows lie strictly on their prescribed side. -/
   windows : leftEnd < point ∧ point < rightStart
 
-set_option genInjectivity false in
 /-- A clipped named-gap query either pays a split, hits an original window or has an empty clip. -/
 public inductive WindowSplit (block : Block events) (left right : Fin (count * count))
     (lower upper leftEnd rightStart : Rational) where

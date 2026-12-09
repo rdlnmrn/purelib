@@ -47,7 +47,6 @@ models, not period-program evaluations.
 
 namespace Purelib.LinearAlgebra.Gaussian.ImaginaryPositive
 
-set_option genInjectivity false in
 /-- Exact finite matrix form of the two Riemann conclusions. -/
 structure RiemannMatrixWitness (size : Nat) where
   /-- The retained Gaussian matrix. -/ omega : QuadraticForm.ExactGaussianMatrix size

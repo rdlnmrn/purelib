@@ -104,7 +104,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {grid : NewtonGrid preparation target radius}
     {lifted : LiftedPuncturedGrid grid.punctured}
 
-set_option genInjectivity false in
 /-- A band region attached to the literal cached hole payload. -/
 structure AnnularEntry (grid : NewtonGrid preparation target radius) (lifted : LiftedPuncturedGrid
   grid.punctured) where
@@ -173,7 +172,6 @@ public theorem fromHoles_holes (lifted : LiftedPuncturedGrid grid.punctured) :
 
 end AnnularEntry
 
-set_option genInjectivity false in
 /-- The complement keeps the original lifted quadrilaterals and caches its triangle list. Its readbacks accept
 independently checked data as well as the automatic constructor below. -/
 structure AllHoleExcision (grid : NewtonGrid preparation target radius) (lifted :

@@ -390,7 +390,6 @@ theorem squareMate_none_iff (surface : triangles.Surface) (side : SquareSide tri
         rfl
       · cases impossible
 
-set_option genInjectivity false in
 /-- Reversed physical endpoints match the exact square charts' native projective weights. -/
 structure SquareSide.Reversed (surface : triangles.Surface) (first last : SquareSide triangles) : Prop where
   /-- The last side starts at the first side's actual terminal point. -/

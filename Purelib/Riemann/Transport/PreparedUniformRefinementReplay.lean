@@ -25,7 +25,6 @@ variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.Hyperelliptic
 
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- The exact diameter and depth of a uniform differential refinement request.
 
 The retained positive diameter equals the original common accuracy choice, and the depth equals the maximum required for

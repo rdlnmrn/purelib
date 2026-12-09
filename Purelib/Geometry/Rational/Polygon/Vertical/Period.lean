@@ -36,7 +36,6 @@ open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod
 
 variable {loops : List (List (Point Rational))} {region : Region loops} {metric : Field} {metricDepth : Nat}
 
-set_option genInjectivity false in
 /-- Retained square metric checks, physical admissions and vertex link winding checks for a polygon region. -/
 structure PeriodChecks (region : Region loops) (metric : Field) (metricDepth : Nat) where
   /-- The retained producer on the original square domains. -/
@@ -53,7 +52,6 @@ structure PeriodChecks (region : Region loops) (metric : Field) (metricDepth : N
   /-- Every original closed or exterior fan paid its geometry checks. -/
   windingPaid : winding.fans.Accepted
 
-set_option genInjectivity false in
 /-- The checked original polygon, its selected metric and its original exterior jet bank.
 
 The actual square metric inspections and exact vertex fan checks are kept
@@ -135,7 +133,6 @@ def admission (sources : PeriodSources region metric metricDepth)
 
 end PeriodSources
 
-set_option genInjectivity false in
 /-- The specification equalities retained by `PeriodTotals`. -/
 structure PeriodTotalsLaws (sources : PeriodSources region metric metricDepth) (grid clock : Quadrature)
     (area smooth connection corners : Rational) : Prop where
@@ -148,7 +145,6 @@ structure PeriodTotalsLaws (sources : PeriodSources region metric metricDepth) (
   /-- The signed corner readback uses the same retained original boundary rays. -/
   corners_eq : corners = sources.jets.corners metric grid clock
 
-set_option genInjectivity false in
 /-- The four cached signed scalar totals of an original polygon at one auxiliary and native grid pair. -/
 structure PeriodTotals (sources : PeriodSources region metric metricDepth) (grid clock : Quadrature) where
   /-- The signed curvature sum in the exact generated charts. -/
@@ -190,7 +186,6 @@ theorem corners_eq {sources : PeriodSources region metric metricDepth} {grid clo
 
 end PeriodTotals
 
-set_option genInjectivity false in
 /-- Cached per-slot smooth geodesic and corner turning tables for one boundary observation. -/
 structure PeriodSlots (sources : PeriodSources region metric metricDepth) (grid clock : Quadrature) where
   /-- Cached per-slot smooth geodesic contributions, computed once alongside `smooth` and `connection`. -/
@@ -210,7 +205,6 @@ structure PeriodSlots (sources : PeriodSources region metric metricDepth) (grid 
     corner[slot.val]'(Nat.lt_of_lt_of_eq slot.isLt corner_size.symm) =
       sources.jets.cornerAt metric grid clock slot
 
-set_option genInjectivity false in
 /-- The actual signed period readings of an original accepted polygon at the given two finite depths.
 
 The same auxiliary period normalizes all terms. The native chart meshes
@@ -476,7 +470,6 @@ theorem paid (observed : PeriodObservation sources periodDepth nativeDepth) (req
     4 request.targetSq (by decide +kernel) (observed.grid.four_le_fullTurnDenominator.trans_eq observed.period_eq.symm)
     request.positive (by ring1) green winding
 
-set_option genInjectivity false in
 /-- The two exact decisions on the same original observations and computed rational request radius. -/
 structure Payments (observed : PeriodObservation sources periodDepth nativeDepth)
     (request : Observation.Request) where
@@ -497,7 +490,6 @@ def checkRequest (observed : PeriodObservation sources periodDepth nativeDepth) 
 
 end PeriodObservation
 
-set_option genInjectivity false in
 /-- The original finite metric and fan checks required to read one checked polygon.
 
 An obstruction retains the original witness or complete unresolved
@@ -559,7 +551,6 @@ without reflecting the composed coefficient floors back to the original field.
     (PeriodSources.ofAccepted region metric metricDepth checked.1 checked.2.val checked.2.property
       admitted winding wound gaussian)
 
-set_option genInjectivity false in
 /-- Exact payment or the complete bounded attempt of the original checked polygon.
 
 Successful and unresolved comparisons retain the same signed observations,
@@ -613,7 +604,6 @@ inductive PeriodOutcome (region : Region loops) (metric : Field) (request : Obse
       .inconclusive sources observed payment.radius payment.radius_eq payment.green payment.winding
         (fun both => refutes both.2)
 
-set_option genInjectivity false in
 /-- The original rational loop description retains either its failed geometry check or its actual period attempt. -/
 inductive LoopsPeriodOutcome (loops : List (List (Point Rational))) (metric : Field) (request : Observation.Request)
     (metricDepth periodDepth nativeDepth : Nat) where

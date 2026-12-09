@@ -58,7 +58,6 @@ open Purelib.Topology.Surface.Sewing.PolygonSewing.PolygonStokes (BoundarySplit 
 open Purelib.Topology.Surface.Cut.Patch (CutPatch)
 open Purelib.Topology.Mesh.IndexedQuadrilaterals (IndexedQuadrilateral)
 
-set_option genInjectivity false in
 /-- A finite schedule of original triangle leaves and specified boundary-position joins.
 
 The schedule is data awaiting checked replay; each join retains both child trees and the exact requested occurrence
@@ -188,7 +187,6 @@ end SewingTree.SewingHistory
 
 namespace SewingTree
 
-set_option genInjectivity false in
 /-- A materialized cut patch with both its original surface labels and its separate cut-vertex bank. Primitive values on
 `cut` need not descend through the projection to the original surface. -/
 structure SewnPatch {vertexCount faceCount : Nat} (faces : Fin faceCount → Stokes.OrientedTriangle vertexCount) where
@@ -365,7 +363,6 @@ theorem boundary_area (patch : SewnPatch faces) (primitive : Fin vertexCount →
     Stokes.pairedEdgeOccurrences_area_zero]
   ring1
 
-set_option genInjectivity false in
 /-- Replay retains its materialized patch and identifies the exact supplied tree, including every requested boundary
 position. -/
 structure Replayed (faces : Fin faceCount → Stokes.OrientedTriangle vertexCount) (tree : SewingTree
@@ -375,7 +372,6 @@ structure Replayed (faces : Fin faceCount → Stokes.OrientedTriangle vertexCoun
 
 constructive_injectivity Replayed
 
-set_option genInjectivity false in
 /-- Invalidity concerns the requested seam, not every possible sewing of the two patches. Successful position scans are
 retained for orientation errors. -/
 inductive InvalidSeam (first second : SewnPatch faces) (firstPosition secondPosition : Nat) where
@@ -409,7 +405,6 @@ second position scan is performed. -/
               rw [firstAt.position_eq, secondAt.position_eq]⟩
           else .error (.orientation firstAt secondAt opposite)
 
-set_option genInjectivity false in
 /-- A failed node, with its path through the original tree and the cached successful children needed to justify its
 local seam failure. -/
 inductive InvalidReplay (faces : Fin faceCount → Stokes.OrientedTriangle vertexCount) : SewingTree faceCount

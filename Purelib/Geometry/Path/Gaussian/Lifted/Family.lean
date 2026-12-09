@@ -23,7 +23,6 @@ local polynomial integrand models.
 
 namespace Purelib.Geometry.Path.Gaussian.Lifted.Family
 
-set_option genInjectivity false in
 /-- The `2g` common sheet-aware cycle refinements corresponding to a symplectic homology basis. -/
 structure PairedCycleRefinements (sheets genus : Nat) where
   /-- The first indexed family of retained cycle refinements. -/ aCycle : Fin genus -> Refinement.LiftedCycleRefinement

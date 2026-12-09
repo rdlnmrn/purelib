@@ -467,7 +467,6 @@ theorem derivative_payment (degree : Data.Nat.Positive.RootDegree) (suppliedInve
 end Power
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Cached polynomial value and residual with a uniform small quadrance bound on a rational box.
 
 The pointwise residual equation retains the supplied positive degree. The

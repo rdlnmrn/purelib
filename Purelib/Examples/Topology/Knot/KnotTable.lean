@@ -58,7 +58,6 @@ public section
 
 /-! ## Multi-invariant profile record -/
 
-set_option genInjectivity false in
 /-- Geometric and topological complexity bounds computed from a braid closure `c`. -/
 structure KnotBounds where
   /-- Number of link components. -/
@@ -72,7 +71,6 @@ structure KnotBounds where
   /-- Murasugi–Tristram 4-ball (slice) genus lower bound `|σ| / 2`. -/
   sliceGenusBound : Nat
 
-set_option genInjectivity false in
 /-- Scalar numeric and slice-obstruction invariants computed from a braid closure `c`. -/
 structure KnotNumericInvariants where
   /-- Knot/link determinant `|Δ(-1)|`. -/
@@ -92,7 +90,6 @@ structure KnotNumericInvariants where
   /-- Whether `c` passes all three slice obstructions (`σ = 0`, `Arf = 0`, `det = □`). -/
   passesSlice : Bool
 
-set_option genInjectivity false in
 /-- Polynomial invariants computed from a braid closure `c`. -/
 structure KnotPolynomials where
   /-- Symmetrized Alexander polynomial `Δ_c(t)`. -/
@@ -104,7 +101,6 @@ structure KnotPolynomials where
   /-- Bivariate HOMFLY-PT polynomial `P_c(v, z)`. -/
   homfly : BivLaurentInt
 
-set_option genInjectivity false in
 /-- Unified constructive invariant profile computed from any braid closure `c`. -/
 structure KnotProfile where
   /-- Geometric and topological complexity bounds. -/

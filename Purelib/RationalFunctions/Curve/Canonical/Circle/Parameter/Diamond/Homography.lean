@@ -1,7 +1,7 @@
 module
 
 public import Purelib.RationalFunctions.Curve.Canonical.Circle.Parameter.Diamond
-public import Purelib.Geometry.Projective.Homography.Parameter
+public import Purelib.Geometry.Projective.Homography.Parameter.Chordal
 import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -68,6 +68,26 @@ theorem homography_displacement_bound (matrix : Matrix2 Rational) (floor first l
   have quarter := displacement_bound firstInside.1 firstInside.2 lastInside.1 lastInside.2
   have original := Homography.Parameter.displacement_square_le matrix first last floor positive firstFloor lastFloor
   exact (quarter.trans (Arithmetic.mul_le_mul_of_nonneg_left_direct original (by decide))).trans_eq (by ring1)
+
+/-- Two defined unit-quarter images give a displacement bound without a uniform denominator floor.
+
+The chart may cross a pole between the endpoints. Only the endpoint images
+enter the affine conversion from squared chordal quadrance.
+-/
+theorem homography_displacement_bound_of_defined (matrix : Matrix2 Rational) (first last : Rational)
+    (firstDefined : Homography.Parameter.denominator matrix first ≠ 0)
+    (lastDefined : Homography.Parameter.denominator matrix last ≠ 0)
+    (firstInside : 0 ≤ Homography.Parameter.value matrix first ∧ Homography.Parameter.value matrix first ≤ 1)
+    (lastInside : 0 ≤ Homography.Parameter.value matrix last ∧ Homography.Parameter.value matrix last ≤ 1) :
+    (value (Homography.Parameter.value matrix first) - value (Homography.Parameter.value matrix last)) ^ 2 ≤
+      64 * Chordal.Transport.transportCoefficient (matrix.map Purelib.Data.Gaussian.RationalEmbedding.realPoint) *
+        (first - last) ^ 2 := by
+  have square {z : Rational} (inside : 0 ≤ z ∧ z ≤ 1) : z ^ 2 ≤ 1 :=
+    (Arithmetic.pow_le_pow_direct inside.1 inside.2 2).trans_eq (by decide +kernel)
+  have image := Homography.Parameter.displacement_square_le_of_bounded_image matrix first last 1
+    firstDefined lastDefined (square firstInside) (square lastInside)
+  exact ((displacement_bound firstInside.1 firstInside.2 lastInside.1 lastInside.2).trans
+    (Arithmetic.mul_le_mul_of_nonneg_left_direct image (by decide))).trans_eq (by ring1)
 
 /-- The genuine composed first-order remainder has an explicit fourth-power budget.
 

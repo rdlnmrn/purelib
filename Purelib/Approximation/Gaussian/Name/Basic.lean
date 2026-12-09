@@ -31,7 +31,6 @@ namespace Purelib.Approximation.Gaussian.Name.Basic
 
 /-! ## Elementary arithmetic entry points -/
 
-set_option genInjectivity false in
 /-- A progressive process at one explicit finite state. -/
 structure Named where
   /-- The retained progressive enclosure process. -/ process : Approximation.Gaussian.Process

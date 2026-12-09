@@ -90,7 +90,6 @@ attribute [local irreducible]
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
   Fraction.mul Fraction.add Fraction.sub
 
-set_option genInjectivity false in
 /-- One original strip Budget, initial reference and actual shifted-subdivision comparison cache.
 
 The same materialized acquisition trace is an index. The whole factory

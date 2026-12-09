@@ -17,7 +17,6 @@ open Purelib.LinearAlgebra.Coordinates3
 
 variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
 
-set_option genInjectivity false in
 /-- A rotation is an executable matrix together with the two finite certificates defining membership in `SO(3)`. -/
 structure Rotation (K : Type*) [Algebra.Field.ExplicitField K] where
   /-- The displayed three-dimensional row-action matrix. -/ matrix : Matrix3 K

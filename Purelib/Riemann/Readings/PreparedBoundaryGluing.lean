@@ -53,7 +53,6 @@ open Purelib.Riemann.Curves.AlgebraicDifferentials
 open Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 open Purelib.Riemann.Topology.PreparedCycleModels (Owner PreparedBoundaryDoublePath)
 
-set_option genInjectivity false in
 /-- A certified dyadic path bank with its retained terminal root owner.
 
 The finishing owner is tied by an exact equality to the bank's own prepared path; the selected depth and positive
@@ -99,7 +98,6 @@ exact terminal owner. -/
 
 end FinishedDyadic
 
-set_option genInjectivity false in
 /-- Four retained boundary-cycle banks joined by their exact terminal owners.
 
 Three owner equalities link successive banks, and the final owner is identified with the terminal owner of the left

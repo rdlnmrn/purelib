@@ -47,7 +47,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
 
-set_option genInjectivity false in
 /-- The retained regular-face or branch-hole position of an original cell, with exact indexed readback. -/
 inductive Location (faces :
   PuncturedGridFaces.PuncturedFaces bank) (cell : ClearGrid.Cell curve.polynomial (Cuts.Ambient curve)) where

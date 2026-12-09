@@ -65,7 +65,6 @@ private theorem rayGates_eval (mapping : RationalMap) (base first last point : P
         positionDeterminant (displacement base first) (displacement base (mapping.eval point))⟩ :=
   (RationalMap.compose_eval _ _ _ defined (gateMap_defined _ _ _ _)).trans (gateMap_eval _ _ _ _)
 
-set_option genInjectivity false in
 /-- One finite right interval witnessing actual strict source triangle membership along an original affine ray.
 
 Both original chart denominators remain defined even at the anchor. At

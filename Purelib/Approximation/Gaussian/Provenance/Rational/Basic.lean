@@ -31,7 +31,6 @@ decisions while leaving the original numerical channel unchanged.
 
 namespace Purelib.Approximation.Gaussian.Provenance.Rational.Basic
 
-set_option genInjectivity false in
 /-- Numerical identity and exact rational data are stored separately. The sidecar does not replace the original
 numerical channel. -/
 structure RationalSidecar (channel :
@@ -54,7 +53,6 @@ def RationalSidecar.zero {channel :
   Coherent.CoherentNamed} (identity : Zero.ZeroIdentity channel) :
     RationalSidecar channel := ⟨0, identity⟩
 
-set_option genInjectivity false in
 /-- Optional provenance can be forgotten without changing the channel or its raw output. Unsupported operations need not
 fabricate symbolic information. -/
 structure WithRationalSidecar where

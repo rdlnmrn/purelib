@@ -252,7 +252,6 @@ Versioned selection data retain the original preceding point and state.
   let result := CenterProduct.Samples.ofEntries locations shared entries.val entries.property
   return ⟨result, CenterProduct.Samples.ofEntries_eq_prepare locations shared entries.val entries.property⟩
 
-set_option genInjectivity false in
 /-- Serialized original synthetic quotient and scalar remainder data. -/
 structure SyntheticData where
   /-- The exact original ordered quotient coordinates. -/ quotient : List GaussianData

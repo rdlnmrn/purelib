@@ -27,7 +27,6 @@ carry their separation and joint-coverage certificates through each step.
 
 namespace Purelib.RootIsolation.Exact.State
 
-set_option genInjectivity false in
 /-- Retain a finite clear-region and winding-track partition of one support.
 
 The original polynomial and ambient box index every region and track.

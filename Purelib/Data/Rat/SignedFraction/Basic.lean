@@ -25,7 +25,6 @@ open Purelib.Data.Int
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Retain an integer numerator and a strictly positive integer denominator.
 
 The record stores the exact finite coordinates together with denominator positivity. -/

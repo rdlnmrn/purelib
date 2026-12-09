@@ -55,7 +55,6 @@ variable {targets : CellEndpoints.Targets original stage}
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
 
-set_option genInjectivity false in
 /-- Existing centered data, its exact covered parent spine and the same original source-preparation product.
 
 This is only a dependent view of existing owners. The same original Targets
@@ -364,7 +363,6 @@ attribute [local irreducible]
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
   Fraction.mul Fraction.add Fraction.sub
 
-set_option genInjectivity false in
 /-- A complete existing physical Segment, its original Parents and its stored source preparation product.
 
 This structure retains the nominal segment, within witness, source Owner,

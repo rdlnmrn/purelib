@@ -144,7 +144,6 @@ def peelRadialOrder (path : Laurent.Path) (shift : Nat) (t₀ : Rational)
 
 /-! ## Certified higher-order crossing / tangency events and global index-jump theorem -/
 
-set_option genInjectivity false in
 /-- Interval ordering, unit-circle vanishing, positivity, and cofactor factorization laws for `HigherOrderContact`. -/
 structure HigherOrderContactLaws (path : Laurent.Path) (lo hi time : Rational) (point : Canonical)
     (multiplicity : Nat) (cofactor : CoefficientPolynomial) : Prop where
@@ -167,7 +166,6 @@ structure HigherOrderContactLaws (path : Laurent.Path) (lo hi time : Rational) (
   /-- The cofactor does not vanish at `point`. -/
   cofactor_ne_zero : cofactor.eval point ≠ 0
 
-set_option genInjectivity false in
 /-- Exact isolated unit-circle contact point, parameter, multiplicity, and polynomial factorization on `[lo, hi]`. -/
 structure HigherOrderContact (path : Laurent.Path) (lo hi : Rational) where
   /-- Exact contact parameter `time ∈ (lo, hi)`. -/
@@ -225,7 +223,6 @@ theorem cofactor_ne_zero {path : Laurent.Path} {lo hi : Rational} (c : HigherOrd
 
 end HigherOrderContact
 
-set_option genInjectivity false in
 /-- Peeled leading radial jet order, nonzero coefficient, and local crossing/tangency classification. -/
 structure RadialJetClassification where
   /-- Leading radial crossing order `k ≥ 1` (`k` odd = crossing, `k` even = tangency). -/
@@ -243,7 +240,6 @@ structure RadialJetClassification where
 
 constructive_injectivity RadialJetClassification
 
-set_option genInjectivity false in
 /-- Uniform annulus and radial endpoint clearances certifying the local winding jump on `[lo, hi]`. -/
 structure HigherOrderAnnulus (path : Laurent.Path) (lo hi : Rational)
     (behavior : HigherOrderBehavior) (multiplicity : Nat) where
@@ -283,7 +279,6 @@ structure HigherOrderAnnulus (path : Laurent.Path) (lo hi : Rational)
 
 constructive_injectivity HigherOrderAnnulus
 
-set_option genInjectivity false in
 /-- Certified isolated higher-order unit-circle crossing or tangency event on `[lo, hi]`.
 
 Retains the exact contact root and factorization, peeled radial jet classification
@@ -433,7 +428,6 @@ theorem index_jump {path : Laurent.Path} {lo hi : Rational} (ev : HigherOrderEve
 
 end HigherOrderEvent
 
-set_option genInjectivity false in
 /-- Complete finite partition of `[lo, hi]` into clear segments and isolated higher-order events. -/
 inductive IsolatedCrossingInventory (path : Laurent.Path) : Rational → Rational → Type 1 where
   /-- One uniformly clear subinterval `[lo, hi]` with zero index change. -/

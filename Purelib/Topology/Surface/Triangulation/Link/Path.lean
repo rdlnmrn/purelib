@@ -27,7 +27,6 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
   {gluing : Gluing owner} {certificate : Prop} [OccurrenceIncidence.Source gluing certificate]
   {checked : certificate}
 
-set_option genInjectivity false in
 /-- An ordered path retains actual original corner endpoints and the original cell of every successor step. -/
 inductive Path (checked : certificate) : Corner owner → Corner owner → Type
   /-- The empty path at the same original corner. -/
@@ -172,7 +171,6 @@ theorem crossings_append {first middle last : Corner owner} (left : Path checked
   | nil corner => rfl
   | cons crossing tail retained => exact congrArg (List.cons (crossing.cell, crossing.reversed)) (retained right)
 
-set_option genInjectivity false in
 /-- A cut retains the original prefix, selected crossing and suffix with their exact path reconstruction. -/
 structure Cut {first last : Corner owner} (path : Path checked first last) (corner : Corner owner) where
   /-- The same actual target corner of the selected retained original crossing. -/

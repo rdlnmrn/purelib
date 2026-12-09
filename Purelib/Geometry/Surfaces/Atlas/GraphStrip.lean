@@ -25,7 +25,6 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.RationalFunctions.Multivariate (RationalFunction)
 open Purelib.Polynomial.Multivariate (Sparse)
 
-set_option genInjectivity false in
 /-- A horizontal interval and two rational ordinates measured on its coordinate axis.
 
 The original ordinates retain their numerator and denominator expressions.

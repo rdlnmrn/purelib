@@ -49,7 +49,6 @@ open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
 open Purelib.Polynomial.Dense.Gaussian.Bounds
 
 open Purelib.Approximation in
-set_option genInjectivity false in
 /-- A checked index and name equivalence to a retained finite name bank.
 
 The original queried name is equivalent to the name at the retained bounded index. -/
@@ -69,7 +68,6 @@ abbrev OwnerSelection {parameter : Gaussian.Basic.Canonical}
 
 open Purelib.Approximation in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- A finite retained occurrence family with distinguishable names and total certified classification.
 
 The name map relates each query to a retained occurrence, and equivalence between retained names forces equal indices.

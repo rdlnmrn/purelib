@@ -161,7 +161,6 @@ variable
   (modelFloor scalarFloor : Nat) (target : Fraction.Rational) (positive : 0 < target)
   (sourceAccuracy : AccuracyRequest)
 
-set_option genInjectivity false in
 /-- The exact original paid parent and scalar banks, retaining both owners and their actual stage certificates.
 
 This structure retains the supplied scalar LayerBank, original

@@ -154,7 +154,6 @@ No independent root classification is supplied by the caller. -/
     last.left last.right first.coordinate last.coordinate first.roots sameLeft sameRight
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SeamContacts.Seam in
-set_option genInjectivity false in
 /-- Retain the common preparation and its scalar budget for reuse across
 later shared banks. Equal-chart hypotheses describe the selected pair. -/
 structure Request (first last : SeamReadings.Seam (axes := axes) (mesh :=

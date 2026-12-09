@@ -15,7 +15,6 @@ open Purelib.Data
     (∀ child ∈ children, parent.lower ≤ child.lower) ∧
     (∀ child ∈ children, child.upper ≤ parent.upper)
 
-set_option genInjectivity false in
 /-- A split check returns the original certified split or a proved failure at the original data. -/
 public inductive Check {α : Type} (parent : IntegrationCell α) (children : List (IntegrationCell α)) where
   /-- The original child list satisfies the split contract. -/

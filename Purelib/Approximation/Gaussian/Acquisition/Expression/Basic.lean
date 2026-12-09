@@ -22,7 +22,6 @@ namespace Purelib.Approximation.Gaussian.Acquisition.Expression.Basic
 
 open Purelib.Data.Gaussian.Basic (Canonical)
 
-set_option genInjectivity false in
 /-- The total or checked evaluation discipline of finite acquisition syntax. -/
 inductive Mode where
   /-- The original everywhere-defined arithmetic and displayed root language. -/
@@ -33,7 +32,6 @@ inductive Mode where
 
 constructive_injectivity Mode
 
-set_option genInjectivity false in
 /-- Finite arithmetic syntax retaining original atom indices, root sheets and total base regions.
 
 The default index is the original total grammar. The checked index retains total

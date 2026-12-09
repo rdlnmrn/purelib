@@ -96,7 +96,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation
     regular domains program}
 
-set_option genInjectivity false in
 /-- The original exterior anchor covers and recast covers for every basis differential.
 
 The anchor identity binds the common parent bank to the retained surface preparation. -/

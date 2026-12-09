@@ -36,7 +36,6 @@ variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   {coordinates : Occurrence.Coordinates (saved.occurrences.get source)} {sheet : Fin sheets}
   {requested : Nat} {endpoint : Subdivision.Endpoint}
 
-set_option genInjectivity false in
 /-- The signed inward increment of the original centered primitive at a named exterior-ray reading.
 
 Both sampling stages belong to the same signed rim Point and its actual

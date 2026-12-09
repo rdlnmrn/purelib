@@ -29,7 +29,7 @@ import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.PeriodMonodromy
 import Purelib.LinearAlgebra.Matrix.Integral.Word
 import Purelib.Riemann.Integration.LegendreModularMonodromy
-import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Projective
 import Init.Core
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -117,7 +117,6 @@ ordinary inputs to the established dual period-monodromy theorems.
 namespace Purelib.Curves.Legendre.SeparatedWords
 
 open Purelib.Riemann.Integration.LegendreModularMonodromy (Gaussian)
-open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic (fractionalLinear)
 
 /-- A finite braid word on the original three strands. -/
 abbrev Word := Braid.Word 3
@@ -126,7 +125,6 @@ abbrev CoherentNamed := Coherent.CoherentNamed
 /-- Operational equivalence between two retained Gaussian names. -/
 abbrev NamedEquivalent := Gaussian.Equivalence.NamedEquivalent
 
-set_option genInjectivity false in
 /-- Keep structure generation independent of the large evaluator indices, as in the existing automatic-transport
 payloads. -/
 structure ReportPayload.{u, v, w} (providerType : Type u) (foldedType :
@@ -157,7 +155,7 @@ def acquireWithProvider {tau : CoherentNamed} (provider : Basic.Provider tau)
       { matrix := matrix
         matrix_eq := Periods.matrixProduct_periodBraidMatrices word
         preparation := preparation
-        output := fractionalLinear matrix tau preparation
+        output := (Projective.chart matrix tau preparation).output
         output_eq := rfl } }
 
 /-- All local and combined preparations are generated from one unsigned candidate gap. No sign or per-word denominator

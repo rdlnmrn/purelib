@@ -527,7 +527,6 @@ theorem comparisonAllowance_le (scale : { value : Fraction.Rational // 0 ≤ val
 
 namespace EvenNegative
 
-set_option genInjectivity false in
 /-- One pair of whole original observations with their actual same-root coefficient comparison. -/
 private structure Pair (differential reference : OddPowerDifferential curve.polynomial)
     (parameter : Canonical) (inside : collar.box.Contains (Primitives.point curve parameter))

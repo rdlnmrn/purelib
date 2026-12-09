@@ -23,7 +23,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Circle.Deformation (Uniform)
 open Purelib.Polynomial.Laurent.Path (Parameter)
 
-set_option genInjectivity false in
 /-- One actual parameter's original circle result and its own recurrence boundary ledger. -/
 structure Evaluation {path : Path} (uniform : Uniform path) (parameter : Rational)
     (inside : Parameter parameter) where
@@ -86,7 +85,6 @@ theorem restore (evaluation : Evaluation uniform parameter inside) : evaluation 
 
 end Evaluation
 
-set_option genInjectivity false in
 /-- The original sufficient deformation schedule and the two actual endpoint recurrence ledgers. -/
 structure Comparison {path : Path} (uniform : Uniform path) where
   /-- The once-constructed original schedule and complete independent endpoint circle comparisons. -/
@@ -182,7 +180,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Polynomial.Laurent.Path (IntervalParameter)
 
-set_option genInjectivity false in
 /-- A common positive original-symbol margin across every rational parameter in an arbitrary closed interval
 `[left, right]` and every rational unit-circle point. -/
 structure UniformOn (path : Path) (left right : Rational) where

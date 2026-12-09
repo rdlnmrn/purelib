@@ -27,7 +27,6 @@ public theorem clipLines_iff (restricted : cone.Restrictions source)
       ∀ facet, 0 ≤ (restricted.get facet).chartLevel query :=
   PlaneRestriction.Bank.lines_iff restricted constants query
 
-set_option genInjectivity false in
 /-- The exact local clip of an original chart triangle by its actual target cone.
 
 An outward constant records the original obstructing facet. All other

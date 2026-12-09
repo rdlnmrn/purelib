@@ -127,7 +127,6 @@ variable {parameter increment : Canonical} {frame : Paths.Frame parameter} {basi
     {target : Paths.Frame (parameter + increment)} {count : Nat} {point : LiftedPoint 2} {root : Named}
     (geometry : ShiftedGeometry (target := target) (basis := basis) (count := count) point point root root)
 
-set_option genInjectivity false in
 /-- An actual first-parent view, original based chain and one complete global StageAttempt with its whole factory law.
 
 The original joined geometry remains the owner. The shape equality changes

@@ -84,7 +84,6 @@ abbrev BasisEquation (prepared : Prepared input) (word : List (Fin prepared.bank
 
 end Recurrence
 
-set_option genInjectivity false in
 /-- Specification equalities and leading-unit law for a complete source `Recurrence`. -/
 structure RecurrenceLaws (prepared : Prepared input) (coefficientInverse : Canonical)
     (leadingInverse : prepared.separation.Scalar) (companion : Companion prepared.mapped)
@@ -103,7 +102,6 @@ structure RecurrenceLaws (prepared : Prepared input) (coefficientInverse : Canon
   /-- The complete basis is the same original automatic full-bank producer. -/
   basis_eq : Recurrence.BasisEquation prepared fullWord fullWord_eq basis
 
-set_option genInjectivity false in
 /-- The actual source companion and complete characteristic basis of the same original prepared bank.
 
 The original Gaussian leading inverse and its mapped image are materialized

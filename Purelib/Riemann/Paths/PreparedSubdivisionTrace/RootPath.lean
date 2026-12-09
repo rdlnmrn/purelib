@@ -129,7 +129,6 @@ private def canonicalTail :=
   (takeSuffix ((canonicalMoving budget current inherited request cached ordered small remaining fits).path.dropLink)
     (by rfl)).val
 
-set_option genInjectivity false in
 /-- Three actual suffix caches of the SAME original trace at one original accepted request.
 
 The first follows source preparation, the second retains the moving Owner,
@@ -323,7 +322,6 @@ termination_by structural subdivision
 
 end Views
 
-set_option genInjectivity false in
 /-- An exact existing budget, fit certificate, materialized Trace and its retained ordered Views.
 
 Only original owners occur in this dependent view. The budget endpoints

@@ -124,7 +124,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
       lifted.cutPolygon.patch.cut.count → PrimitivePoint :=
   fun vertex => ⟨left.sewn.values vertex, right.sewn.values vertex⟩
 
-set_option genInjectivity false in
 /-- The actual selected regular-region area on a retained pair of sewn surfaces.
 
 It keeps the original cut balance, complete projected pairing and both sheet occurrence corrections with the cached
@@ -211,7 +210,6 @@ variable {domains : PuncturedGrid.Face.DomainBanks.FaceDomainBank lifted.frames
         PuncturedGrid.CanonicalEdgeValues.edgeValuation lifted.mesh rightValues edge⟩ :
           PrimitivePoint)))
 
-set_option genInjectivity false in
 /-- A paid paired-area request for the original regular region on both sheets.
 
 It retains both sheet sewing comparisons and the opposite-sheet source comparison at one thirty-second of the total

@@ -190,7 +190,6 @@ theorem queryDensity_uniform_le
     (Arithmetic.mul_nonneg_direct (bounds.atCell column row).numeratorUpper_nonnegative
       (bounds.atCell column row).inverseUpper_positive.le)
 
-set_option genInjectivity false in
 /-- A finite face-refinement request retains the irreducible contribution of the already chosen source primitive request
 explicitly. -/
 structure QueryTail (bounds : FragmentBounds patch differential)

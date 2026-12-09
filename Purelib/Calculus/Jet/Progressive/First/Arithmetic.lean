@@ -4,6 +4,7 @@ import Purelib.Approximation.Gaussian.Name.Apart
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 public import Purelib.Calculus.Jet.Progressive.First.Provenance
+public import Purelib.Approximation.Gaussian.Projective.Chart
 
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 
@@ -92,6 +93,10 @@ def mul (left right : Provenance.JetData) :
         left.value right.slope)
     program := Provenance.Program.mul left.program right.program }
 
+/-- Read the value of a reciprocal jet in homogeneous coordinates, even at a zero of the original jet. -/
+def reciprocalPair (jet : Provenance.JetData) : Gaussian.Projective.Basic.Pair :=
+  (Gaussian.Projective.Basic.Pair.ofAffine (Gaussian.Expression.leaf jet.value)).reciprocal
+
 /-- Build the reciprocal first jet using apartness of its actual value name.
 
 One inverse channel is retained and reused for the output value and the two inverse factors in the negated slope
@@ -99,9 +104,7 @@ product. The reciprocal derivation uses the same input evidence. -/
 def reciprocal (jet : Provenance.JetData)
     (apart : Gaussian.Name.Basic.Named.Apart
       jet.value.name) : Provenance.JetData :=
-  let inverse := CoherentNamed.div
-    (CoherentNamed.Coherence.exact 1)
-    jet.value apart
+  let inverse := (jet.reciprocalPair.affine apart).output
   { value := inverse
     slope := CoherentNamed.neg
       (CoherentNamed.mul jet.slope

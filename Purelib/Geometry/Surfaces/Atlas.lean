@@ -35,7 +35,6 @@ open Purelib.Geometry.Plane.Point (RationalMap)
 
 universe u
 
-set_option genInjectivity false in
 /-- Original forward and inverse coordinates identify their two stated regions.
 
 The regions may be closed pieces. Each inclusion and inverse law concerns
@@ -359,7 +358,6 @@ theorem step_bounds {count : Nat} (radius : Rational) (saved : VectorData Ration
     OfFn.Basic.mem_ofFn.mpr ⟨index, rfl⟩
   exact below.trans_le (Minimum.positiveMinimum_le_of_mem (List.Mem.tail radius member))
 
-set_option genInjectivity false in
 /-- Radius-bank, ray-step and physical-membership laws for a tangent-coverage query. -/
 structure TangentCoverageStepLaws {Ambient : Type u} {count : Nat}
     (position : Point Rational → Ambient) (region : Ambient → Prop)
@@ -377,7 +375,6 @@ structure TangentCoverageStepLaws {Ambient : Type u} {count : Nat}
   /-- The original chart's own physical region contains the retained query point. -/
   physical_mem : region (position (ray time))
 
-set_option genInjectivity false in
 /-- Coverage-cache provenance, region-membership and gate-sign laws for a tangent-coverage query. -/
 structure TangentCoverageSelectionLaws {Ambient : Type u} {count : Nat}
     (region : Ambient → Prop) (regions : Fin count → Ambient → Prop)
@@ -392,7 +389,6 @@ structure TangentCoverageSelectionLaws {Ambient : Type u} {count : Nat}
   /-- Both original signed gate first jets are nonnegative at the returned original occurrence. -/
   closed_gates : 0 ≤ slopes (selected point cached) 0 ∧ 0 ≤ slopes (selected point cached) 1
 
-set_option genInjectivity false in
 /-- A retained finite radius bank and common ray step keep the original physical coverage cache and both gate-jet signs.
 
 The selected occurrence belongs to the original physical region at that
@@ -1160,7 +1156,6 @@ abbrev Calibration (extension : Rational) {centers variations : Fin count → Ra
 abbrev AtRadius (radius : Rational) :=
   TangentCoverage position region regions ray base slopes errors radius Covered coverage selected
 
-set_option genInjectivity false in
 /-- Original margin, extension and complete coverage caches form one dependent supplied request record. -/
 structure Calibrated (extension : Rational) (centers variations : Fin count → Rational) where
   /-- The retained margin radius bank. -/

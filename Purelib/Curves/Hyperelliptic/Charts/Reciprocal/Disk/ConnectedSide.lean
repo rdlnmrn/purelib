@@ -92,7 +92,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
   {regular : RegularBounds.Data cap}
   {parents : List (Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)}
 
-set_option genInjectivity false in
 /-- A retained separated-side comparison and all actual junction accuracy requests.
 
 Quarter targets and a fixed parent-count budget pay for the connectors before choosing the shared sample and reading
@@ -148,7 +147,6 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConnectedSide.Connected
 
 variable {index : Nat} {box : Geometry.Rational.Box}
 
-set_option genInjectivity false in
 /-- Endpoint readback, block-construction and telescoping equations for a connected-side evaluation. -/
 structure EvaluationReadbackLaws (request : ConnectedRequest prepared totalTarget areaTarget minimum)
     {sample : Primitives.Sample cap differential index box} {depth readingIndex : Nat}
@@ -166,7 +164,6 @@ structure EvaluationReadbackLaws (request : ConnectedRequest prepared totalTarge
   /-- The complete connected total telescopes to the actual last value minus the first. -/
   total_eq : summary.total = lastValue - firstValue
 
-set_option genInjectivity false in
 /-- Connector, total, integral, area and reading-stage bounds for a connected-side evaluation. -/
 structure EvaluationBoundLaws (request : ConnectedRequest prepared totalTarget areaTarget minimum)
     {sample : Primitives.Sample cap differential index box} {depth readingIndex : Nat}
@@ -185,7 +182,6 @@ structure EvaluationBoundLaws (request : ConnectedRequest prepared totalTarget a
   junction_later : request.junctions.maximum ≤ readingIndex
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConnectedSide.ConnectedRequest in
-set_option genInjectivity false in
 /-- The original separated comparison joined by its actual cached endpoint connectors.
 
 The complete connected cap summary retains exact endpoint telescoping, total and area budgets, and operational
@@ -410,7 +406,6 @@ theorem Evaluation.trace_error {request : ConnectedRequest
       (Arithmetic.mul_lt_mul_of_pos_left_direct (by decide)
         (Arithmetic.add_lt_add_right_direct evaluated.area_close _)))
 
-set_option genInjectivity false in
 /-- One cached cap polynomial sample and its complete connected-side evaluation at the retained request stages. -/
 structure Acquisition (request : ConnectedRequest prepared
   totalTarget areaTarget minimum) (depth : Nat) where

@@ -29,6 +29,7 @@ import Purelib.Curves.Legendre.Monodromy
 import Purelib.Curves.Legendre.Paths
 public import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
+public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Projective
 import Purelib.Riemann.Periods.PeriodMatrix
 import Init.Data.Fin.Basic
 import Init.Prelude
@@ -106,6 +107,7 @@ not the constant unit.
 
 namespace Purelib.Curves.Legendre.PeriodMonodromy
 
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Projective (chart cleared)
 open Purelib.Riemann.Integration.LegendreGaussManin
 open Purelib.Riemann.Integration.LegendreModularMonodromy
 open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
@@ -132,7 +134,6 @@ abbrev DenominatorPreparation :=
 
 /-! ## One normalized fibre and its transported period columns -/
 
-set_option genInjectivity false in
 /-- Normalized period data needed by dual closed-loop transport. Unlike the legacy cancellation interface, this
 structure does not demand a uniform lower bound for every coarse A-period sampler. A tail-separated scaled inverse
 already contains exactly the apartness needed to define `tau`. -/
@@ -234,7 +235,6 @@ or ratio. -/
 
 end NormalizedData
 
-set_option genInjectivity false in
 /-- The normalized base fibre used by all standard closed-loop transports. -/
 structure Data {parameter : Gaussian}
     {frame : Paths.Frame parameter}
@@ -623,7 +623,6 @@ scale times the stepwise action of the reversed transposed generator matrices on
     (scaleVector_respects data.base.aPeriod
       (zero_rows_affine data.base.ratio))
 
-set_option genInjectivity false in
 /-- Small carrier whose generated recursor never unfolds the large period programs appearing in the public statement
 types. -/
 structure FractionFreeCertificatePayload
@@ -702,14 +701,12 @@ abbrev InfinityPreparation (tau : CoherentNamed) :=
 /-- Form the one-loop fractional-linear value using its original retained denominator preparation. -/
 @[expose] def oneTransform {tau : CoherentNamed}
     (preparation : OnePreparation tau) : CoherentNamed :=
-  fractionalLinear Monodromy.onePeriodMatrix tau
-    preparation
+  (chart Monodromy.onePeriodMatrix tau preparation).output
 
 /-- Form the infinity-loop fractional-linear value using its original retained denominator preparation. -/
 @[expose] def infinityTransform {tau : CoherentNamed}
     (preparation : InfinityPreparation tau) : CoherentNamed :=
-  fractionalLinear Monodromy.infinityPeriodMatrix tau
-    preparation
+  (chart Monodromy.infinityPeriodMatrix tau preparation).output
 
 /-- Convert a homogeneous transported period column and a fraction-free quotient equation into the directly useful
 statement that the productive quotient is the ratio of the two actual transported coordinates. -/
@@ -746,6 +743,24 @@ statement that the productive quotient is the ratio of the two actual transporte
         (NamedEquivalent.symm
           numeratorTransport)))
 
+/-- A fraction-free equation for the folded matrix identifies an output with the actual transported period ratio. -/
+def NormalizedData.transport_of_cleared {parameter : Gaussian} {frame : Paths.Frame parameter}
+    (data : NormalizedData frame) (path : Paths.Path frame frame) (output : CoherentNamed)
+    (cleared : NamedEquivalent (mul (fractionalDenominator (Dual.periodMatrix path.word) data.ratio) output).name
+      (fractionalNumerator (Dual.periodMatrix path.word) data.ratio).name) :
+    NamedEquivalent (mul (data.periods path 0) output).name (data.periods path 1).name :=
+  productiveRatio_ofHomogeneous (data.periods path) data.aPeriod _ _ output
+    (data.periods_normalized path 0) (data.periods_normalized path 1) cleared
+
+/-- Read the ratio of the transported periods of any closed word using only its final denominator certificate. -/
+def NormalizedData.periodChart_transport {parameter : Gaussian} {frame : Paths.Frame parameter}
+    (data : NormalizedData frame) (path : Paths.Path frame frame)
+    (prepared : DenominatorPreparation (fractionalDenominator (Dual.periodMatrix path.word) data.ratio)) :
+    NamedEquivalent
+      (mul (data.periods path 0) (chart (Dual.periodMatrix path.word) data.ratio prepared).output).name
+      (data.periods path 1).name :=
+  data.transport_of_cleared path _ (cleared _ _ (chart _ _ prepared))
+
 /-- Arbitrary finite-word productive dual period theorem. Given exactly the per-generator and combined denominator
 preparations for the reversed transposed generator list, the resulting stepwise value is operationally the ratio of the
 two actual period coordinates returned by endpoint continuation. -/
@@ -759,26 +774,8 @@ two actual period coordinates returned by endpoint continuation. -/
         (data.periods path 0)
         (Fold.Basic.foldAction data.ratio (Periods.periodBraidMatrices path.word)
           preparations)).name
-      (data.periods path 1).name := by
-  let matrix := Dual.periodMatrix path.word
-  let denominator := fractionalDenominator matrix data.ratio
-  let numerator := fractionalNumerator matrix data.ratio
-  let transform := Fold.Basic.foldAction data.ratio
-    (Periods.periodBraidMatrices path.word) preparations
-  have homogeneous := data.periods_normalized path
-  have denominatorTransport := homogeneous 0
-  change NamedEquivalent (data.periods path 0).name
-    (mul data.aPeriod
-      denominator).name at denominatorTransport
-  have numeratorTransport := homogeneous 1
-  change NamedEquivalent (data.periods path 1).name
-    (mul data.aPeriod
-      numerator).name at numeratorTransport
-  exact productiveRatio_ofHomogeneous (data.periods path) data.aPeriod
-    denominator numerator transform denominatorTransport numeratorTransport
-    (by
-      simpa only [matrix, denominator, numerator, transform] using
-        Periods.periodFold_denominator_mul path.word data.ratio preparations)
+      (data.periods path 1).name :=
+  data.transport_of_cleared path _ (Periods.periodFold_denominator_mul path.word data.ratio preparations)
 
 /-- Standard-loop data inherits the arbitrary finite-word productive theorem for every additional certified closed path
 on its base frame. -/
@@ -848,11 +845,7 @@ loop. -/
     (fractionalNumerator Monodromy.onePeriodMatrix
       data.base.ratio)
     (oneTransform preparation) denominatorTransport numeratorTransport
-    (by
-      simpa only [oneTransform] using
-        (denominator_mul_fractionalLinear
-          Monodromy.onePeriodMatrix data.base.ratio
-          preparation))
+    (cleared _ _ (chart _ _ preparation))
 
 /-- The prepared infinity-loop output is the ratio of the two period coordinates transported around the actual infinity
 loop. -/
@@ -883,13 +876,8 @@ loop. -/
     (fractionalNumerator
       Monodromy.infinityPeriodMatrix data.base.ratio)
     (infinityTransform preparation) denominatorTransport numeratorTransport
-    (by
-      simpa only [infinityTransform] using
-        (denominator_mul_fractionalLinear
-          Monodromy.infinityPeriodMatrix data.base.ratio
-          preparation))
+    (cleared _ _ (chart _ _ preparation))
 
-set_option genInjectivity false in
 /-- Small productive carrier, again separated from expanded process indices. The transport fields close the final
 algebraic step for the supplied data; clients need not reconstruct it from the homogeneous and quotient fields. -/
 structure ProductiveCertificatePayload
@@ -962,15 +950,14 @@ zero, one and infinity period columns. -/
   unfold ProductiveCertificate
   exact
     { fractionFree := certificate data
-      oneEquation := denominator_mul_fractionalLinear _ _ onePreparation
+      oneEquation := cleared _ _ (chart _ _ onePreparation)
       infinityEquation :=
-        denominator_mul_fractionalLinear _ _ infinityPreparation
+        cleared _ _ (chart _ _ infinityPreparation)
       zeroTransport := data.zero_productive_transport
       oneTransport := data.one_productive_transport onePreparation
       infinityTransport :=
         data.infinity_productive_transport infinityPreparation }
 
-set_option genInjectivity false in
 /-- Precisely indexed readiness for both nonconstant dual standard-loop denominators. -/
 structure StandardReadyPayload (oneType infinityType : Type 1) where
   /-- The retained productive preparation for the exact one-loop denominator. -/ one : oneType

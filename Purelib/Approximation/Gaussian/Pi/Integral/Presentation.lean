@@ -35,7 +35,6 @@ public theorem named_observations (state : Source.boundProcess.State) :
     ball.radiusSq = (named.name.process.ball state).radiusSq ∧
     midpoint = (named.name.process.witness state).val
 
-set_option genInjectivity false in
 /-- The result of comparing proposed observations with a retained pi history. -/
 public inductive ObservationCheck (state : Source.boundProcess.State)
     (ball : BallData) (midpoint : Basic.Canonical) where
@@ -99,7 +98,6 @@ public theorem check_refinement (state : Source.boundProcess.State) (target : Fr
   rw [← refine_eq]
   exact History.check_quote _
 
-set_option genInjectivity false in
 /-- The checked refinement of the original integral name from a raw history.
 
 Success retains the exact predecessor and returned histories, the original
@@ -148,7 +146,6 @@ history returned by `History.requestRaw` is used directly for all observations. 
       exact .accepted previous checked positive returned refined
         observations.1 observations.2.1 observations.2.2 accurate
 
-set_option genInjectivity false in
 /-- Refinement of the original integral name from a history with unchecked cuts.
 
 Success retains the checked predecessor and the actual returned state, together
@@ -287,7 +284,6 @@ public theorem same_iff_read_eq (left right : Display) : Same left right ↔ rea
 @[expose] public def quoteRaw (observation : Observation) : History.RawCode × History.RawCode :=
   (History.quoteRaw observation.lowerState, History.quoteRaw observation.upperState)
 
-set_option genInjectivity false in
 /-- A paired raw-history check retains its original observation or a located failure. -/
 public inductive RawCheck (lower upper : History.RawCode) where
   /-- Both histories and their endpoint ordering are accepted. -/

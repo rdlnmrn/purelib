@@ -112,7 +112,6 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentBank 
 variable {stage energyFloor radialDepth : Nat} {coefficients :
   GaussianVector genus}
 
-set_option genInjectivity false in
 /-- Prepared children and their summaries retain the exact selected numerical input. No source model, child integral or
 weighted summary is rebuilt. -/
 structure PreparedSelection (input : SelectedInput parent index)

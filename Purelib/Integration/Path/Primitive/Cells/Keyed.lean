@@ -27,7 +27,6 @@ open Purelib.Geometry.Path.Gaussian.Lifted.Basic
 open Purelib.Integration.Polynomial.Gaussian
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 
-set_option genInjectivity false in
 /-- Ordered local primitive comparisons with shared keys on the same original physical lifted path.
 
 A join shares the actual middle key and its retained reading. Keys need

@@ -33,7 +33,6 @@ public section
 
 namespace Purelib.RootIsolation.Sturm.Track.Interface
 
-set_option genInjectivity false in
 /-- A total finite refinement machine for one displayed nonzero Sturm event.
 The current interval and its nonzero doubled count are explicit finite data.
 

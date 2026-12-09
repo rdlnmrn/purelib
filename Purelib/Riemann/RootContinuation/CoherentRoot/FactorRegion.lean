@@ -326,7 +326,6 @@ theorem windingAt {factor cofactor : GaussianPolynomial} {ambient : Box}
 
 end FactorRegion
 
-set_option genInjectivity false in
 /-- The retained algebraic factorization, coprime Euclidean certificate and nonzero cofactor witness. -/
 structure FactorCofactor (source factor cofactor : GaussianPolynomial) where
   /-- The original coefficient source is the ordered factor/cofactor product. -/
@@ -338,7 +337,6 @@ structure FactorCofactor (source factor cofactor : GaussianPolynomial) where
 
 constructive_injectivity FactorCofactor
 
-set_option genInjectivity false in
 /-- The retained cofactor clearance, zero cofactor winding and winding-one source region at one factor state. -/
 structure FactorProtection {source factor cofactor : GaussianPolynomial} {ambient : Box}
     {track : WindingOneTrack factor ambient} (coprime : CoprimeCertificate factor cofactor)
@@ -361,7 +359,6 @@ structure FactorProtection {source factor cofactor : GaussianPolynomial} {ambien
 
 constructive_injectivity FactorProtection
 
-set_option genInjectivity false in
 /-- Request, stage-selection, cache-readback, and diagonal-bound laws for a factor-root region. -/
 structure FactorRegionLaws {factor : GaussianPolynomial} {ambient : Box}
     {track : WindingOneTrack factor ambient} (root : CertifiedName track)
@@ -382,7 +379,6 @@ structure FactorRegionLaws {factor : GaussianPolynomial} {ambient : Box}
   /-- The actual retained state meets the original request. -/
   diagonal_lt : current.box.diagonalSq < targetSq
 
-set_option genInjectivity false in
 /-- A protected original factor-root stage and its winding-one region for the original source polynomial.
 
 The source identity, cofactor and coprime result retain their original owners.
@@ -1046,7 +1042,6 @@ def equivalent {source factor cofactor : GaussianPolynomial} {sourceAmbient fact
   rewrite [sourceRoot.value_approximation, factorRoot.value_approximation]
   exact (certificate.compare input sourceRoot nested).toNamed
 
-set_option genInjectivity false in
 /-- A retained source-polynomial extraction and its original-channel comparison at the same factor region.
 
 The source root is indexed by the actual extracted track inside this exact

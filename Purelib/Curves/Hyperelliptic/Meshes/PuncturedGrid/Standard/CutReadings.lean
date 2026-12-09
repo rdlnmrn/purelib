@@ -191,7 +191,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     FaceDomainBank lifted.frames base.faces.regulars}
   {extraPoints : List Gaussian}
 
-set_option genInjectivity false in
 /-- Exact chart-change, charge, total and expected-value laws for `CutReading`. -/
 structure CutReadingLaws (handle physical faces : Gaussian) (increments : List Gaussian)
     (expected : Gaussian) (changes : List Gaussian) (correction : Gaussian)
@@ -209,7 +208,6 @@ structure CutReadingLaws (handle physical faces : Gaussian) (increments : List G
   /-- The complete corrected value equals the original expected reading. -/
   expected_eq : total = expected
 
-set_option genInjectivity false in
 /-- One corrected cut-coordinate reading. The full occurrence list and its finite Cauchy--Schwarz charge are retained
 for the subsequent seam budget. -/
 structure CutReading (handle physical faces : Gaussian) (increments : List Gaussian)

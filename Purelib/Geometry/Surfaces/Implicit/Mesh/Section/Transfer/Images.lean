@@ -23,7 +23,6 @@ variable {box : Box} {nextInput : SectionInput box} {equation : Sparse Rational 
   {vertices faces : Nat} {original : Stokes.Triangulation vertices faces}
   {originalPoints : Fin vertices → Vector3 Rational}
 
-set_option genInjectivity false in
 /-- The exact ordered target zero triangles indexed by the retained source stage.
 
 Each child retains a triangle in one actual right tetrahedron. The image

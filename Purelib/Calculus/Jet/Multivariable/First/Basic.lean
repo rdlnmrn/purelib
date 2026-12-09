@@ -21,7 +21,6 @@ These are finite tables, not function spaces or infinite formal series.
 namespace Purelib.Calculus.Jet.Multivariable.First.Basic
 
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- A Gaussian rational value and a finite list of partial coefficients.
 
 The list length supplies the displayed dimension. The record alone carries no claim that the coefficients differentiate

@@ -77,7 +77,6 @@ end SewingForest
 
 namespace SewingForest
 
-set_option genInjectivity false in
 /-- One checked merge of an original patch list preserving complete face coverage.
 
 The retained output has exactly one fewer patch and a permutation certificate for the original face occurrences. -/
@@ -94,7 +93,6 @@ end SewingForest
 
 namespace SewingForest
 
-set_option genInjectivity false in
 /-- A checked merge partner for the first patch, or evidence that no remaining patch has a seam with it.
 
 Success retains one selected merge of the supplied first patch and candidate list. Absence proves that each original
@@ -147,7 +145,6 @@ end SewingForest
 
 namespace SewingForest
 
-set_option genInjectivity false in
 /-- A checked merge of the original patch list, or its complete pairwise seam-maximality certificate.
 
 A found result retains the selected complete-list transition and coverage witness. An absent result proves pairwise
@@ -181,7 +178,6 @@ end SewingForest
 
 namespace SewingForest
 
-set_option genInjectivity false in
 /-- A retained seam-maximal patch list with the exact original face-occurrence coverage.
 
 The cached output list is indexed by its original input bank. Its coverage and maximality certificates concern those
@@ -218,7 +214,6 @@ face coverage. -/
 
 end SewingForest
 
-set_option genInjectivity false in
 /-- A complete triangle partition with a retained sewing tree per patch. The explicit permutation rules out missing or
 duplicated face occurrences.
 
@@ -251,7 +246,6 @@ elaboration resource override. -/
     coverage := normalized.coverage.symm.trans (.of_eq (initial_indices faces _))
     maximal := normalized.maximal }
 
-set_option genInjectivity false in
 /-- Materialized results of exactly the supplied list of trees.
 
 The cached patches are the checked results of the supplied original tree list. Their tree projection retains its exact
@@ -264,7 +258,6 @@ structure ReplayedTrees (faces : Fin faceCount → Stokes.OrientedTriangle verte
 
 constructive_injectivity ReplayedTrees
 
-set_option genInjectivity false in
 /-- Locate a failed tree while retaining the already checked prefix. The equation identifies its exact position in the
 supplied list.
 
@@ -299,7 +292,6 @@ prefix. -/
           | .ok remaining => .ok
               ⟨first.patch :: remaining.patches, congrArg₂ List.cons first.tree_eq remaining.source⟩
 
-set_option genInjectivity false in
 /-- Each rejection proves the failed condition of this supplied schedule. Coverage and maximality failures retain all
 replayed patches, so diagnostics do not need to replay a large sewing tree again.
 

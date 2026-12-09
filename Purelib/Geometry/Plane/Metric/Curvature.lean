@@ -59,7 +59,6 @@ Its columns retain the transported-vector index. The sign convention is
 
 end Curvature
 
-set_option genInjectivity false in
 /-- The retained actual curvature matrix and Gaussian curvature of the same original admitted metric connection.
 
 The complete connection differential remains an index of both cached values.

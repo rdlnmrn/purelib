@@ -133,7 +133,6 @@ variable {evaluated :
 open Purelib.Integration.Path.PairedIncrementArea (area)
 open Purelib.Integration.Path.ConjugateIncrementComparison (conjugateFirst)
 
-set_option genInjectivity false in
 /-- One complete descending physical run on its original source parent. -/
 structure ReverseGroupedSourceFragments (evaluated : ParentEvaluation plan sample otherSample fine)
     (data : FirstData occurrence index) (otherData : SecondData occurrence

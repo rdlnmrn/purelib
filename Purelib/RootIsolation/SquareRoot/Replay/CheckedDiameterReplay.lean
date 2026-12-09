@@ -214,7 +214,6 @@ theorem attempt_eq :
 end
 
 open Purelib.RootIsolation.SquareRoot.Replay.CheckedDiameterReplay in
-set_option genInjectivity false in
 /-- Candidate, width, clearance-floor and required-ambient laws for `Window`. -/
 structure WindowLaws (accepted : Refinement owner.track.initial.raw (epsilon diameter))
     (value : Owner (polynomial.eval (segment.pointAt parameter)))
@@ -232,7 +231,6 @@ structure WindowLaws (accepted : Refinement owner.track.initial.raw (epsilon dia
   requiredAmbient_eq : requiredAmbient = UniformSquareRootPreparation.rootAmbient segment
 
 open Purelib.RootIsolation.SquareRoot.Replay.CheckedDiameterReplay in
-set_option genInjectivity false in
 /-- Cache the proposed owner and the operands of all final preparation
 checks, so rejection reports do not repeat their calculation. -/
 structure Window (accepted : Refinement owner.track.initial.raw (epsilon diameter)) where
@@ -310,7 +308,6 @@ inductive Miss {accepted : Refinement owner.track.initial.raw (epsilon diameter)
 end
 
 open Purelib.RootIsolation.SquareRoot.Replay.CheckedDiameterReplay in
-set_option genInjectivity false in
 /-- A prepared result together with its exact association to the original diameter attempt. -/
 structure Accepted where
   /-- The actual accepted preparation result on the original segment and owner. -/ result :
@@ -328,7 +325,6 @@ variable (proposal : Gaussian)
     (Clearance.QuadraticLineClearance.Owner.quadraticAxisClearances _) proposal)
 
 open Purelib.RootIsolation.SquareRoot.Replay.CheckedDiameterReplay in
-set_option genInjectivity false in
 /-- Finite failure of the original checked diameter attempt.
 
 Retain either the exhausted search result or its accepted refinement, cached comparison window and first failing

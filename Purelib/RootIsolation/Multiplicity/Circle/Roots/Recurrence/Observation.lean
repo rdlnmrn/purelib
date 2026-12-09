@@ -49,7 +49,6 @@ abbrev Modes (retained : Recurrence argument rows) (epsilon : Rational) (count :
 
 end Request
 
-set_option genInjectivity false in
 /-- A sufficient common endpoint request computed before observing the original recurrence models.
 
 The original selected generalized modes determine their sufficient finite
@@ -123,7 +122,6 @@ abbrev Association (request : Request retained epsilon count) :=
 
 end Request
 
-set_option genInjectivity false in
 /-- The actual common model paying the same original finite-mode request.
 
 The original family association retains every Exact or Higher factor cache

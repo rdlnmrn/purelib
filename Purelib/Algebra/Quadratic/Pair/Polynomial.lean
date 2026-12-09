@@ -31,7 +31,6 @@ open Purelib.Algebra.Field (ExplicitField)
 /-- The finite descending Gaussian coefficient tables used by quadratic expressions. -/
 abbrev Coefficients := DensePolynomial Canonical
 
-set_option genInjectivity false in
 /-- A displayed quadratic polynomial pair divided by one retained polynomial.
 
 The original pair parameter is minus the indexed radicand, so its generator
@@ -398,7 +397,6 @@ theorem generator_square :
       DensePolynomial.eval_zero]
     ring1
 
-set_option genInjectivity false in
 /-- Input-retention and cleared-difference laws for `Comparison`. -/
 structure ComparisonLaws (left right leftSource rightSource : Expression radicand)
     (real imaginary : Coefficients) : Prop where
@@ -411,7 +409,6 @@ structure ComparisonLaws (left right leftSource rightSource : Expression radican
   /-- The imaginary difference belongs to these original inputs. -/
   imaginary_eq : imaginary = left.imaginaryDifference right
 
-set_option genInjectivity false in
 /-- The cached cleared coefficient differences of two original expressions.
 
 Both input expressions remain indexed. The differences are computed once and
@@ -454,7 +451,6 @@ theorem Comparison.imaginary_eq {left right : Expression radicand} (attempt : Co
 @[expose] def compare (left right : Expression radicand) : Comparison left right :=
   ⟨left, right, left.realDifference right, left.imaginaryDifference right, ⟨rfl, rfl, rfl, rfl⟩⟩
 
-set_option genInjectivity false in
 /-- Exact coefficient equality or the identified obstruction to its finite check.
 
 An obstruction states which cached polynomial difference is nonzero. It does
@@ -546,7 +542,6 @@ theorem mul_inverse (value : Expression radicand) : (value.mul value.inverse).Eq
       DensePolynomial.eval_constant, DensePolynomial.eval_zero]
     ring1
 
-set_option genInjectivity false in
 /-- Retained conjugate-inversion data for one original common-denominator expression. -/
 structure Inverse (original : Expression radicand) where
   /-- The actual source expression, retained as executable data. -/
@@ -603,7 +598,6 @@ theorem Inverse.defined {original : Expression radicand} (attempt : Inverse orig
   rewrite [← attempt.norm_eq]
   exact admitted.2
 
-set_option genInjectivity false in
 /-- A certified pointwise outcome of the retained conjugate-norm inversion route.
 
 A zero source denominator proves the source quotient is undefined. A zero

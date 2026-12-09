@@ -177,7 +177,6 @@ variable {retained : SpatialNeighborhood prepared polynomial sampled value start
     {reading : Canonical // reading = streams.first.val.sample tails.2.val.1 ∧
       payment.lower ≤ normSq reading ∧ tails.2.val.2.lowerSq = payment.lower}
 
-set_option genInjectivity false in
 /-- The same query's exact H_x, original Y/H names and paid full mixed coefficient sampler.
 
 Each group retains a distinct cache stage of the same construction. These

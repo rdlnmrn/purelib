@@ -73,7 +73,6 @@ instance {safe : data.Safe} {sheet : Fin 2} : DecidableEq (Question safe sheet) 
 abbrev Reply (safe : data.Safe) (sheet : Fin 2) :=
   Sum (InitialReply safe sheet) (RefinementReply safe sheet)
 
-set_option genInjectivity false in
 /-- A reply has the wrong source-construction stage or violates its original checking boundary. -/
 inductive Invalidity : Type 1 where
   /-- Initial construction received a successor reply. -/ | expectedInitial

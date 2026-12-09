@@ -24,7 +24,6 @@ variable {ambientCount cellCount : Nat} {tetrahedra : Fin cellCount → Fin 4 �
   {values : Fin ambientCount → Rational} {positions : Fin ambientCount → Vector3 Rational}
   (bank : DependentVector fun cell => SectionInventory (tetrahedra cell) values positions)
 
-set_option genInjectivity false in
 /-- Store the exact ordered face table of the original sectional bank.
 
 Each block keeps one original tetrahedron's cyclic edge-key triples.

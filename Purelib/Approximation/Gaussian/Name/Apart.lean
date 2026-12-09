@@ -28,7 +28,6 @@ only produces the progressive, potentially non-returning arithmetic word.
 namespace Purelib.Approximation.Gaussian.Name.Basic
 namespace Named
 
-set_option genInjectivity false in
 /-- Denominator apartness is an explicit input to constructive division. -/
 structure Apart (name : Gaussian.Name.Basic.Named) where
   /-- The uniform whole-ball apartness certificate for this exact retained name's process. -/ certificate :

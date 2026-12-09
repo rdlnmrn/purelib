@@ -3,9 +3,8 @@ module
 public import Purelib.Curves.Superelliptic.Charts.Infinity.Overlap.Inverse
 import Purelib.Curves.Superelliptic.Charts.Infinity.Overlap.Transition
 import Purelib.Data.Gaussian.Conjugate.Arithmetic
-import Purelib.Data.Gaussian.Power.Bounds
+import Purelib.Geometry.Rational.Box.Neighborhood.Reciprocal
 import Purelib.Riemann.Readings.PreparedObservationNeighborhoods
-import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction
 open Purelib.Geometry.Rational.Box.Square
@@ -111,10 +110,9 @@ theorem ordinary_inside (domain : Domain inverse) {value : Gaussian.Basic.Canoni
 
 /-- Compute a positive ordinary inverse domain from the retained root coordinate radius and reciprocal variation.
 
-The original ordinary observation supplies finite nonzero and ambient
-bounds. One minimum pays its positive observation radius and the same
-inverse root's radicand radius. No root isolation or inverse preparation
-is repeated while choosing this domain or producing its scalar certificates.
+The original observation supplies a positive quadrance floor. Chordal inversion uses that floor and the exact
+centre quadrance to pay the retained inverse root’s radicand radius. The construction reuses its root isolation
+and inverse preparation.
 -/
 def ofInverse (inverse : Inverse neighborhood) : Domain inverse := by
   let site := ObservationNeighborhood.ofPoint coordinatePolynomial 0 inverse.center (by
@@ -122,15 +120,9 @@ def ofInverse (inverse : Inverse neighborhood) : Domain inverse := by
     exact inverse.center_nonzero)
   have centerSame : site.center = inverse.center := rfl
   let lower := Gaussian.Norm.Basic.normSq inverse.center / 4
-  have lowerPositive : 0 < lower := Fraction.Order.Field.div_pos_direct
-    (Gaussian.Norm.Basic.normSq_pos inverse.center_nonzero) (by decide)
-  let slope := Gaussian.Power.Bounds.inverseSlope site.ambient.normSqBound lower 1
-  have slopeNonnegative : 0 ≤ slope :=
-    Gaussian.Power.Bounds.inverseSlope_nonnegative site.ambient.normSqBound_nonneg lowerPositive 1
-  let movementRadius := variationRadius (4 * inverse.coordinates.radius ^ 2) slope
-  have movementPositive : 0 < movementRadius := variationRadius_positive
-    (Order.Arithmetic.mul_pos_direct (by decide)
-      (Order.Arithmetic.pow_pos_direct inverse.coordinates.radius_positive 2)) slopeNonnegative
+  let movementRadius := Box.Neighborhood.reciprocalHalfWidth inverse.center inverse.coordinates.radius
+  have movementPositive := Box.Neighborhood.reciprocalHalfWidth_positive inverse.center_nonzero
+    inverse.coordinates.radius_positive
   let radius := min site.radius (min movementRadius neighborhood.ordinary.radius)
   have radiusPositive : 0 < radius := Fraction.Order.Basic.lt_min site.radius_positive
     (Fraction.Order.Basic.lt_min movementPositive neighborhood.ordinary.radius_positive)
@@ -140,35 +132,18 @@ def ofInverse (inverse : Inverse neighborhood) : Domain inverse := by
   have radiusOrdinary : radius ≤ neighborhood.ordinary.radius :=
     (Fraction.Order.Basic.min_le_right _ _).trans (Fraction.Order.Basic.min_le_right _ _)
   let region := Centered.BoxTransport.centeredBox inverse.center radius radiusPositive.le
-  have centerInside : region.Contains inverse.center := centeredBox_center _ radiusPositive.le
-  have refines : region.Refines site.ambient := site.box_refines radiusPositive.le radiusObservation
   have sampleLower {value : Gaussian.Basic.Canonical} (inside : region.Contains value) :
       lower ≤ Gaussian.Norm.Basic.normSq value := by
     have bound := site.denominator_lower radiusPositive.le radiusObservation inside
     rw [site.denominatorValue_eq, coordinatePolynomial_eval, coordinatePolynomial_eval, centerSame] at bound
     simpa only [lower, Gaussian.Norm.Basic.normSq_eq_canonical] using bound
-  have budget : slope * (8 * radius ^ 2) ≤ inverse.coordinates.radius ^ 2 := by
-    have paid := variation_error_le_quarter slopeNonnegative radiusPositive.le radiusMovement
-    have scalar : 4 * inverse.coordinates.radius ^ 2 / 4 = inverse.coordinates.radius ^ 2 := by
-      rw [Fraction.Field.div_eq_mul_inv_direct]
-      have cancel : (4 : Fraction.Rational) * (4 : Fraction.Rational)⁻¹ = 1 := by decide
-      calc
-        _ = inverse.coordinates.radius ^ 2 * (4 * (4 : Fraction.Rational)⁻¹) := by ring1
-        _ = _ := by rw [cancel, Fraction.Field.mul_one_direct]
-    exact paid.trans_eq scalar
   refine ⟨radius, radiusPositive, ?_⟩
   intro value inside
   refine ⟨sampleLower inside, ?_, ?_⟩
-  · have distance := Box.normSq_sub_le_diagonalSq inside centerInside
-    rw [Centered.BoxTransport.centeredBox_diagonalSq] at distance
-    have reciprocals := Gaussian.Power.Bounds.normSq_inv_sub_inv_le site.ambient.normSqBound_nonneg lowerPositive 1
-      (site.ambient.normSq_le_normSqBound (refines.contains inside))
-      (site.ambient.normSq_le_normSqBound (refines.contains centerInside))
-      (sampleLower inside) (sampleLower centerInside)
-    rw [pow_one, pow_one, inverse.center_reciprocal] at reciprocals
-    exact Box.Square.Centered.centeredBox_contains_of_normSq_sub_le inverse.coordinates.radius_positive.le
-      (reciprocals.trans ((Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
-        distance slopeNonnegative).trans budget))
+  · have reciprocals := Box.Neighborhood.inverse_distance_of_halfWidth inverse.center_nonzero radiusPositive.le
+        radiusMovement inside (sampleLower inside)
+    rw [inverse.center_reciprocal] at reciprocals
+    exact Box.Square.Centered.centeredBox_contains_of_normSq_sub_le inverse.coordinates.radius_positive.le reciprocals
   · exact (centeredBox_refines inverse.center radiusPositive.le
       neighborhood.ordinary.radius_positive.le radiusOrdinary).contains inside
 
@@ -476,10 +451,9 @@ theorem input_inside (domain : Domain inverse) (input : GeometricApproximation)
 
 /-- Compute a positive ordinary inverse domain from the retained root coordinate radius and reciprocal variation.
 
-The original ordinary observation supplies finite nonzero and ambient
-bounds. One minimum pays its positive observation radius and the same
-inverse root's radicand radius. One actual ordinary parent is bound before
-the incoming callback; root selection and region preparation are retained.
+The original observation supplies a positive quadrance floor. Chordal inversion uses that floor and the exact
+centre quadrance to pay the retained radicand radius. The incoming callback uses the original ordinary parent,
+root selection and region preparation.
 -/
 def ofInverse (inverse : Inverse region) : Domain inverse := by
   let site := ObservationNeighborhood.ofPoint coordinatePolynomial 0 inverse.center (by
@@ -489,13 +463,9 @@ def ofInverse (inverse : Inverse region) : Domain inverse := by
   let lower := Gaussian.Norm.Basic.normSq inverse.center / 4
   have lowerPositive : 0 < lower := Fraction.Order.Field.div_pos_direct
     (Gaussian.Norm.Basic.normSq_pos inverse.center_nonzero) (by decide)
-  let slope := Gaussian.Power.Bounds.inverseSlope site.ambient.normSqBound lower 1
-  have slopeNonnegative : 0 ≤ slope :=
-    Gaussian.Power.Bounds.inverseSlope_nonnegative site.ambient.normSqBound_nonneg lowerPositive 1
-  let movementRadius := variationRadius (4 * inverse.radicandRadius ^ 2) slope
-  have movementPositive : 0 < movementRadius := variationRadius_positive
-    (Order.Arithmetic.mul_pos_direct (by decide)
-      (Order.Arithmetic.pow_pos_direct inverse.radicandRadius_positive 2)) slopeNonnegative
+  let movementRadius := Box.Neighborhood.reciprocalHalfWidth inverse.center inverse.radicandRadius
+  have movementPositive := Box.Neighborhood.reciprocalHalfWidth_positive inverse.center_nonzero
+    inverse.radicandRadius_positive
   let radius := min site.radius (min movementRadius anchor.2.ordinary.val.radius)
   have radiusPositive : 0 < radius := Fraction.Order.Basic.lt_min site.radius_positive
     (Fraction.Order.Basic.lt_min movementPositive anchor.2.ordinary.val.radius_positive)
@@ -505,38 +475,21 @@ def ofInverse (inverse : Inverse region) : Domain inverse := by
   have radiusOrdinary : radius ≤ anchor.2.ordinary.val.radius :=
     (Fraction.Order.Basic.min_le_right _ _).trans (Fraction.Order.Basic.min_le_right _ _)
   let region := Centered.BoxTransport.centeredBox inverse.center radius radiusPositive.le
-  have centerInside : region.Contains inverse.center := centeredBox_center _ radiusPositive.le
-  have refines : region.Refines site.ambient := site.box_refines radiusPositive.le radiusObservation
   have sampleLower {value : Gaussian.Basic.Canonical} (inside : region.Contains value) :
       lower ≤ Gaussian.Norm.Basic.normSq value := by
     have bound := site.denominator_lower radiusPositive.le radiusObservation inside
     rw [site.denominatorValue_eq, coordinatePolynomial_eval, coordinatePolynomial_eval, centerSame] at bound
     simpa only [lower, Gaussian.Norm.Basic.normSq_eq_canonical] using bound
-  have budget : slope * (8 * radius ^ 2) ≤ inverse.radicandRadius ^ 2 := by
-    have paid := variation_error_le_quarter slopeNonnegative radiusPositive.le radiusMovement
-    have scalar : 4 * inverse.radicandRadius ^ 2 / 4 = inverse.radicandRadius ^ 2 := by
-      rw [Fraction.Field.div_eq_mul_inv_direct]
-      have cancel : (4 : Fraction.Rational) * (4 : Fraction.Rational)⁻¹ = 1 := by decide
-      calc
-        _ = inverse.radicandRadius ^ 2 * (4 * (4 : Fraction.Rational)⁻¹) := by ring1
-        _ = _ := by rw [cancel, Fraction.Field.mul_one_direct]
-    exact paid.trans_eq scalar
   have conditions : ∀ value : Gaussian.Basic.Canonical,
       (Centered.BoxTransport.centeredBox inverse.center radius radiusPositive.le).Contains value →
       Gaussian.Norm.Basic.normSq inverse.center / 4 ≤ Gaussian.Norm.Basic.normSq value ∧
         inverse.radicandBox.Contains value⁻¹ ∧ anchor.2.ordinary.val.box.Contains value := by
     intro value inside
     refine ⟨sampleLower inside, ?_, ?_⟩
-    · have distance := Box.normSq_sub_le_diagonalSq inside centerInside
-      rw [Centered.BoxTransport.centeredBox_diagonalSq] at distance
-      have reciprocals := Gaussian.Power.Bounds.normSq_inv_sub_inv_le site.ambient.normSqBound_nonneg lowerPositive 1
-        (site.ambient.normSq_le_normSqBound (refines.contains inside))
-        (site.ambient.normSq_le_normSqBound (refines.contains centerInside))
-        (sampleLower inside) (sampleLower centerInside)
-      rw [pow_one, pow_one, inverse.center_reciprocal] at reciprocals
-      exact inverse.radicand_contains
-        (reciprocals.trans ((Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
-          distance slopeNonnegative).trans budget))
+    · have reciprocals := Box.Neighborhood.inverse_distance_of_halfWidth inverse.center_nonzero radiusPositive.le
+          radiusMovement inside (sampleLower inside)
+      rw [inverse.center_reciprocal] at reciprocals
+      exact inverse.radicand_contains reciprocals
     · exact (centeredBox_refines inverse.center radiusPositive.le
         anchor.2.ordinary.val.radius_positive.le radiusOrdinary).contains inside
 
@@ -572,7 +525,8 @@ def ofInverse (inverse : Inverse region) : Domain inverse := by
     (polynomial := curve.polynomial) (degree := curve.rootDegree) (site := ordinarySite)
     (ambient := ordinaryParent.1) (track := ordinaryParent.2.1) (neighborhood := ordinaryParent.2.2)
     joined.overlap.2.2.val ordinaryOutput polynomialValues
-  have baseSame := (Infinity.progressiveBase_equivalent curve result.parameter joined.apart).transport rfl
+  have baseSame := (NamedEquivalent.refl
+    (Infinity.progressiveBase curve result.parameter joined.apart).name).transport rfl
     (congrArg (fun stream : GeometricApproximation => stream.toApproximation.toNamed) joined.baseSamples_eq).symm
   have valueSame := (Infinity.valueSamples_equivalent curve result.parameter joined.apart
     joined.output.geometric).transport rfl

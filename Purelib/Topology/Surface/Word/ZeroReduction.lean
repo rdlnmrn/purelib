@@ -159,7 +159,6 @@ theorem outside_pairing_zero (chord : ChordWord count)
 
 end ChordWord
 
-set_option genInjectivity false in
 /-- A retained finite cancellation tree. Rotation records only a cyclic change of start; each node removes one opposite
 pair after reducing its inside, then reduces the outside. There is no zero-matrix assumption in this certificate's
 constructors.

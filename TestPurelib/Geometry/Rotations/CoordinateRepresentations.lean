@@ -17,7 +17,6 @@ namespace TestPurelib.Geometry.Rotations.CoordinateRepresentations
 
 variable {K : Type*}
 
-set_option genInjectivity false in
 /-- The reference three-coordinate vector layout used by the carrier correspondence. -/
 private structure RetainedVector3 (K : Type*) where
   /-- The reference first vector coordinate. -/ x : K
@@ -26,7 +25,6 @@ private structure RetainedVector3 (K : Type*) where
 
 constructive_injectivity RetainedVector3
 
-set_option genInjectivity false in
 /-- The reference three homogeneous point coordinates before canonical vector transport. -/
 private structure RetainedHomogeneousPoint (K : Type*) where
   /-- The reference first homogeneous coordinate. -/ x : K
@@ -35,7 +33,6 @@ private structure RetainedHomogeneousPoint (K : Type*) where
 
 constructive_injectivity RetainedHomogeneousPoint
 
-set_option genInjectivity false in
 /-- The reference ordered triple of scalar coordinates. -/
 private structure RetainedScalarTriple (K : Type*) where
   /-- The reference first triple coordinate. -/ first : K
@@ -44,7 +41,6 @@ private structure RetainedScalarTriple (K : Type*) where
 
 constructive_injectivity RetainedScalarTriple
 
-set_option genInjectivity false in
 /-- The reference four-entry matrix layout in row order. -/
 private structure RetainedMat2 (K : Type*) where
   /-- The reference upper-left matrix coordinate. -/ a : K
@@ -54,7 +50,6 @@ private structure RetainedMat2 (K : Type*) where
 
 constructive_injectivity RetainedMat2
 
-set_option genInjectivity false in
 /-- The reference time/radial four-entry matrix layout. -/
 private structure RetainedMatrix2 (K : Type*) where
   /-- The reference time-time matrix coordinate. -/ tt : K
@@ -64,7 +59,6 @@ private structure RetainedMatrix2 (K : Type*) where
 
 constructive_injectivity RetainedMatrix2
 
-set_option genInjectivity false in
 /-- The reference ordered scalar pair used by the quadratic carrier. -/
 private structure RetainedScalarPair (K : Type*) where
   /-- The reference first pair coordinate. -/ first : K

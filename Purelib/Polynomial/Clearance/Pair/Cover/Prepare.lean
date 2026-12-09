@@ -26,7 +26,6 @@ open Purelib
 open Purelib.Data.Rat
 open Purelib.Polynomial
 
-set_option genInjectivity false in
 /-- A finite interval cover packaged with its exact quadrance and coordinate floor indices.
 
 The cover retains the original polynomial source and parameter interval; a zero floor does not certify a root or failed

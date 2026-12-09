@@ -157,7 +157,6 @@ theorem derivative_eval_compose (input : RationalFunction 2) (coordinates : Fin 
 private def secondChain (xx yx xy yy x y ax bx ay byValue axy bxy : Rational) : Rational :=
   xx * ax * ay + yx * bx * ay + (xy * ax * byValue + yy * bx * byValue) + (x * axy + y * bxy)
 
-set_option genInjectivity false in
 /-- Value, first partials, and ordered second partials of a bivariate scalar jet. -/
 private structure ScalarJet2 where
   /-- Function value. -/
@@ -175,7 +174,6 @@ private structure ScalarJet2 where
   /-- Second partial with respect to `(1, 1)`. -/
   dyy : Rational
 
-set_option genInjectivity false in
 /-- First and second directional variations of two coordinate functions. -/
 private structure CoordVariation2 where
   /-- Outer derivative of the first coordinate. -/

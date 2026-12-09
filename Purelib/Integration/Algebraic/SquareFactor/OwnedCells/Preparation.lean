@@ -33,7 +33,6 @@ variable {polynomial : SquareFactor.GaussianPolynomial} {request : SquareFactor.
 abbrev Mesh (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate) (positive : 0 < diameter) (minimum : Nat) :=
   PathContinuation.Observation.RetainedMesh safe sheet diameter positive minimum
 
-set_option genInjectivity false in
 /-- An original isolation/preparation request or a cell request on the actual retained prepared mesh. -/
 inductive Question (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
     (positive : 0 < diameter) (minimum : Nat) where
@@ -58,7 +57,6 @@ instance {safe : data.Safe} {sheet : Fin 2} {diameter : Coordinate} {positive : 
   | .prepare _, .cell _ _ => .isFalse (fun equal => by cases equal)
   | .cell _ _, .prepare _ => .isFalse (fun equal => by cases equal)
 
-set_option genInjectivity false in
 /-- The complete original preparation reply or an owned cell reply from its exact cached mesh. -/
 inductive Reply (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
     (positive : 0 < diameter) (minimum : Nat) where
@@ -67,7 +65,6 @@ inductive Reply (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
   /-- Retain the actual cached mesh with the cell reply at its original position. -/ | cell
       (mesh : Mesh safe sheet diameter positive minimum) (reply : Compilation.Reply (edges mesh.val.run))
 
-set_option genInjectivity false in
 /-- A reply has the wrong construction stage or violates an actual original preparation or cell request. -/
 inductive Invalidity : Type 1 where
   /-- Preparation received a cell reply instead of its original owner or mesh. -/ | expectedPreparation

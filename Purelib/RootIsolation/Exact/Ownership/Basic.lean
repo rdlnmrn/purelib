@@ -33,7 +33,6 @@ namespace Purelib.RootIsolation.Exact.Ownership.Basic
 
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 
-set_option genInjectivity false in
 /-- An original partition-track index containing the supplied track's ownership-radius refinement.
 
 The retained strict-interior certificate uses the partition's computed positive assignment radius and that exact track
@@ -145,7 +144,6 @@ public theorem OwnerSelection.refined_strict_source
   rewrite [selection.refined_eq]
   exact track.strict _ _ _
 
-set_option genInjectivity false in
 /-- An original partition assignment retaining an actual certified refinement.
 
 The retained winding-one state is strictly inside the supplied original raw

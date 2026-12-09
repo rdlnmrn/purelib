@@ -51,7 +51,6 @@ abbrev Orders (owners : Owners prepared inventory) := Occurrences owners.selecti
 
 end Modes
 
-set_option genInjectivity false in
 /-- Cached selected-mode preparation on the same original inventory, bank and actual boundary.
 
 Physical ceilings read one retained original bound per formal block. The

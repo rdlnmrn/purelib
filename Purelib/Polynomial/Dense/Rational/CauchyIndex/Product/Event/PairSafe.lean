@@ -35,7 +35,6 @@ open Purelib.Polynomial.Dense.Rational.CauchyIndex.Product
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Nonzero factor pairs and complex-product coordinate equalities at one endpoint of a pair-safe event. -/
 structure PairSafeEndpointLaws (A B C D E H : Dense) (point : Fraction.Rational) : Prop where
   /-- At least one coordinate of the first factor is nonzero at this endpoint. -/
@@ -47,7 +46,6 @@ structure PairSafeEndpointLaws (A B C D E H : Dense) (point : Fraction.Rational)
   /-- The product imaginary coordinate obeys complex multiplication at this endpoint. -/
   productImagEq : H.eval point = A.eval point * D.eval point + B.eval point * C.eval point
 
-set_option genInjectivity false in
 /-- Retain three finite Cauchy events with nonzero factor pairs at both endpoints.
 
 Each endpoint has a nonzero coordinate in each factor pair. Individual displayed

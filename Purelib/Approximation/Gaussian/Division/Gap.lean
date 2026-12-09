@@ -67,7 +67,6 @@ open Purelib.Approximation.Gaussian.Division.Prepared (Decision)
 open Purelib.Approximation.Gaussian.Equivalence.Zero (ZeroIdentity)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
-set_option genInjectivity false in
 /-- A positive rational zero-or-gap certificate for the candidates at one exact retained channel state. -/
 structure CandidateGap (channel : Coherent.CoherentNamed) (state :
   State channel) where

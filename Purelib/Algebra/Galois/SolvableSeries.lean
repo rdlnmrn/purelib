@@ -358,7 +358,6 @@ theorem fin_pigeonhole : {n : Nat} → (f : Fin (n + 1) → Fin n) →
 
 /-! ## Explicit finite groups, boolean subgroups, and prime-cyclic series -/
 
-set_option genInjectivity false in
 /-- An explicit finite group with multiplication and inverse tables on `Fin order`. -/
 structure FinGroup where
   /-- Cardinality of the group. -/
@@ -503,7 +502,6 @@ theorem leftMul_comm_same (a b : Fin G.order) :
 
 end FinGroup
 
-set_option genInjectivity false in
 /-- An explicit decidable subgroup of a finite group `G`. -/
 structure Subgroup (G : FinGroup) where
   /-- Boolean membership predicate on `Fin G.order`. -/
@@ -985,7 +983,6 @@ theorem derivedSeries_eq_bot_of_trivial {G : FinGroup} {d : Nat}
 
 /-! ### Prime-cyclic subnormal series refinement -/
 
-set_option genInjectivity false in
 /-- One prime-index normal cyclic step `K ◁ H` with prime index `p` and coset generator `gen`. -/
 structure PrimeStep (G : FinGroup) (K H : Subgroup G) where
   /-- Prime index `[H : K] = p`. -/
@@ -1067,7 +1064,6 @@ theorem PrimeStep.card_eq {K H : Subgroup G} (step : PrimeStep G K H) :
     rw [Int.natCast_mul]; exact hInt
   exact Int.ofNat.inj hCast
 
-set_option genInjectivity false in
 /-- A finite prime-cyclic subnormal chain `K = H_0 ◁ H_1 ◁ ... ◁ H_m = H`. -/
 inductive PrimeCyclicChain (G : FinGroup) : Subgroup G → Subgroup G → Type where
   /-- Empty chain when the two subgroups are equal pointwise. -/
@@ -1688,7 +1684,6 @@ theorem iterateHom_sumFin {K : Type*} [CommRing K] {d m : Nat} {A : FinAlgebra K
   map_mul := iterateHom_mul_elem σ k
   map_smul := iterateHom_smul_elem σ k
 
-set_option genInjectivity false in
 /-- An explicit prime-degree cyclic field extension `E / F` with generator `σ`. -/
 structure CyclicPrimeExt (F : Type*) [ExplicitField F] (p : Nat) where
   /-- Primality of the degree `p`. -/
@@ -1708,7 +1703,6 @@ constructive_injectivity CyclicPrimeExt
 
 /-! ## Automorphism groups, Dedekind independence, fixed subfields, and Artin's theorem -/
 
-set_option genInjectivity false in
 /-- Identity, multiplication, and faithfulness laws for an explicit automorphism group. -/
 structure AutoGroupLaws {K : Type*} [ExplicitField K] {N : Nat} (L : FinFieldExt K N)
     (G : FinGroup) (aut : Fin G.order → AlgHom L.toFinAlgebra L.toFinAlgebra) : Prop where
@@ -1719,7 +1713,6 @@ structure AutoGroupLaws {K : Type*} [ExplicitField K] {N : Nat} (L : FinFieldExt
   /-- Faithfulness: distinct group elements act differently on `L`. -/
   faithful : ∀ a b, (∀ x, (aut a).toFun x = (aut b).toFun x) → a = b
 
-set_option genInjectivity false in
 /-- Explicit finite group of `K`-algebra automorphisms of `L : FinFieldExt K N`. -/
 structure AutoGroup {K : Type*} [ExplicitField K] {N : Nat} (L : FinFieldExt K N)
     extends FinGroup where
@@ -2439,7 +2432,6 @@ theorem spanMatrix_apply {dF dE r : Nat} {F : FinFieldExt K dF} {E : FinFieldExt
 
 variable [DecidableEq K]
 
-set_option genInjectivity false in
 /-- An `F`-basis of `E` extracted greedily from the standard `K`-basis of `E`. -/
 structure RelativeBasis {dF dE : Nat} (F : FinFieldExt K dF) (E : FinFieldExt K dE)
     (emb : AlgEmbedding F.toFinAlgebra E.toFinAlgebra) where

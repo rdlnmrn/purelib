@@ -41,7 +41,6 @@ variable {nextVertices nextFaces : Nat} {nextOwner : Triangulation nextVertices 
   first.seamPoints firstPosition =
     (last.seamPoints lastPosition).drop offset.val ++ (last.seamPoints lastPosition).take offset.val
 
-set_option genInjectivity false in
 /-- Two verified cuts have the same directed physical seam, exterior and independent regional Euler counts.
 
 The retained last start is an actual cyclic index. The two complete
@@ -62,7 +61,6 @@ public structure PhysicalReplacement where
   exteriorEuler : last.exterior.accepted.triangulation.eulerCharacteristic =
     first.exterior.accepted.triangulation.eulerCharacteristic
 
-set_option genInjectivity false in
 /-- The actual original seam, complement or regional count disagrees, or the replacement is checked. -/
 public inductive PhysicalComparison
   /-- Every possible original last seam start has a geometric mismatch. -/

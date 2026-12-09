@@ -85,7 +85,6 @@ theorem perpendicularCandidates_quadrance_sum (axis :
       Coordinates3.Vector.dot
   ring1
 
-set_option genInjectivity false in
 /-- Cached executable data for the non-null perpendicular direction used in Definition 30. -/
 structure PerpendicularNonNullWitness (axis : Coordinates3.Vector
   K) where

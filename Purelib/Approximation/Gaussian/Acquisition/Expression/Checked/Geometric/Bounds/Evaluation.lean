@@ -35,7 +35,6 @@ private def Failure.specialize (failure : Failure leafBalls)
   | .prepared prepared => .inr (.clearance actual.value insufficient resolution prepared decided)
   | .excluded zero => .inl (.inverse actual.value resolution zero decided)
 
-set_option genInjectivity false in
 /-- A genuine used-geometry receipt retaining the complete original admission object. -/
 structure Input {expression : Expr arity} (leafBalls : Basic.Leaf arity → Ball)
     (admitted : Admitted environment expression) where
@@ -162,7 +161,6 @@ theorem Computed.deterministic {expression : Expr arity} {outcome : Outcome leaf
     (secondComputed : Computed outcome admitted geometry second) : first = second :=
   firstComputed.trans secondComputed.symm
 
-set_option genInjectivity false in
 /-- An actual numerical specialization retaining its complete original bound result and admission receipt.
 
 The existing geometric outcome holds its original arithmetic, exact-zero or
@@ -254,7 +252,6 @@ theorem Outcome.specialize_prepared {expression : Expr arity} (common : Common l
       .completed (common.realize admitted geometry).value :=
   specialize_prepared_readback common admitted geometry
 
-set_option genInjectivity false in
 /-- The original bound programme and admission whose genuine used-leaf geometry has not been supplied. -/
 structure Missing {expression : Expr arity} (outcome : Outcome leafBalls expression)
     (admitted : Admitted environment expression) where
@@ -279,7 +276,6 @@ def Missing.resume {expression : Expr arity} {outcome : Outcome leafBalls expres
     (geometry : Inputs leafBalls missing.original) : Specialization missing.bounds missing.original :=
   missing.bounds.specialize missing.original geometry
 
-set_option genInjectivity false in
 /-- An actual retained numerical specialization or the same original fillable used-geometry obligation. -/
 inductive Attempt {expression : Expr arity} (outcome : Outcome leafBalls expression)
     (admitted : Admitted environment expression) where

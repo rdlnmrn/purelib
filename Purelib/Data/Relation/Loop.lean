@@ -30,7 +30,6 @@ namespace Purelib.Data.Relation.Loop
 
 universe u v w x y
 
-set_option genInjectivity false in
 /-- A loop refinement that permutes the original finite labels.
 
 Explicit inverse maps certify the permutation, and each continuation family must be exactly the singleton forward image.

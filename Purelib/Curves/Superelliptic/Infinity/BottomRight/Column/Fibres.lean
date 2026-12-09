@@ -91,7 +91,6 @@ clock word and endpoint fibres are the same ones used by column preparation.
       nativeClock circuitClock time mix) //
       HEq (column word word.first) initial.val ∧ HEq (column word word.last) terminal.val}
 
-set_option genInjectivity false in
 /-- The original column type at its selected width and bottom-right row.
 
 The selected width certificate fixes the original signed source index.

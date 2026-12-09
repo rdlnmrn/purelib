@@ -84,7 +84,6 @@ private theorem axis_eval (polynomial : Sparse Rational 2) (x : Rational) :
 public def orderTable (lowerNum lowerDen upperNum upperDen : CoordinatePolynomial) : CoordinatePolynomial :=
   (upperNum * lowerDen - lowerNum * upperDen) * (upperDen * lowerDen)
 
-set_option genInjectivity false in
 /-- Restricted dense numerator and denominator tables for one ordinate rational function on the axis. -/
 public structure OrdinateTables (expression : RationalFunction 2) where
   /-- Original numerator on the axis. -/
@@ -96,7 +95,6 @@ public structure OrdinateTables (expression : RationalFunction 2) where
   /-- Exact original denominator restriction. -/
   denominator_eq : denominator = Rational.Dense.toDense (expression.denominator.horizontal 0)
 
-set_option genInjectivity false in
 /-- Restrict the same original ordinate numerator and denominator expressions to the original axis once.
 
 The four dense tables retain exact equations to the original sparse
@@ -255,7 +253,6 @@ private def slopes {strip : GraphStrip} (tables : Tables strip) : Slopes tables 
   let height := Lipschitz.denseEvalSqLipschitzBound tables.height strip.horizontal
   ⟨(fun | .lowerDomain => lower | .upperDomain => upper | .order => height), fun flag => by cases flag <;> rfl⟩
 
-set_option genInjectivity false in
 /-- A genuine failure at an actual rational point in the declared original horizontal domain. -/
 public inductive Violation (strip : GraphStrip)
   /-- The actual lower ordinate denominator vanishes at this point. -/
@@ -307,7 +304,6 @@ public def checkAt {strip : GraphStrip} (tables : Tables strip) (x : Rational)
   let values := read tables x
   (values, violationAt values inside)
 
-set_option genInjectivity false in
 /-- One original cell retains both actual endpoint readings and the allowance for variation from its left endpoint. -/
 public structure Cell {strip : GraphStrip} (tables : Tables strip) (moduli : Slopes tables) (interval : Bounds) where
   /-- All three original scalar readings at the left endpoint. -/
@@ -426,7 +422,6 @@ private theorem regular_on (cell : Cell tables moduli interval)
 
 end Cell
 
-set_option genInjectivity false in
 /-- The actual original dyadic traversal at one finite proposed depth.
 
 Every row owns its original domain, endpoint readings and numerical
@@ -560,7 +555,6 @@ public def squaredFloor (attempt : Attempt strip depth) (flag : Obligation)
 
 end Attempt
 
-set_option genInjectivity false in
 /-- A finite inspection ran out of certified margins at the supplied depth.
 
 The report retains every unpaid obligation with its original cell index.
@@ -578,7 +572,6 @@ public structure DepthExhausted {strip : GraphStrip} {depth : Nat} (attempt : At
   /-- Neither endpoint of any retained cell yielded a violation. -/
   endpoints : ∀ index, attempt.violation? index = none
 
-set_option genInjectivity false in
 /-- The bounded inspection yields a certified strip, a genuine rational violation, or unresolved finite obligations. -/
 public inductive Outcome {strip : GraphStrip} {depth : Nat} (attempt : Attempt strip depth)
   /-- Every actual original cell paid the three independent obligations. -/
@@ -629,7 +622,6 @@ public def check (strip : GraphStrip) (depth : Nat) : (attempt : Attempt strip d
   ⟨attempt, resolve attempt⟩
 
 
-set_option genInjectivity false in
 /-- Explicit original uniform margins from which the bounded checker can compute enough depth.
 
 A shared positive square floor covers the two original denominator

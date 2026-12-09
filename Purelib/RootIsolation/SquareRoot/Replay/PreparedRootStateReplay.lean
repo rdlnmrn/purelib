@@ -74,7 +74,6 @@ abbrev Gaussian := Gaussian.Basic.Canonical
 /-- The rational rectangular box used by the retained quadratic state. -/
 abbrev Box := Geometry.Rational.Box
 
-set_option genInjectivity false in
 /-- The complete finite executable payload of a quadratic winding-one state.
 
 Retain its exact box, boundary bound and all four ambient-line bounds; the remaining state fields are proofs. -/
@@ -258,7 +257,6 @@ theorem Axis.ofCeiling_bound (axis : Axis) (parameter :
       (axis.base coordinate) axis.direction)
     (axis.interval ambient) bound witness
 
-set_option genInjectivity false in
 /-- A retained failure to restore the requested quadratic line bound.
 
 Distinguish nonpositive requests, invalid witness data and an insufficient witness bound whose quadratic fallback also
@@ -282,7 +280,6 @@ inductive LineFailure (axis : Axis) (parameter :
 
 constructive_injectivity LineFailure
 
-set_option genInjectivity false in
 /-- The reconstructed original line-clearance certificate with exactly the requested bound.
 
 The original axis, parameter, ambient box, line coordinate and requested bound index the retained line certificate and
@@ -327,7 +324,6 @@ or certificate remain tied to the same original request. -/
         | _ => .error (.invalidWitness _ attempted)
   else .error (.nonpositive positive)
 
-set_option genInjectivity false in
 /-- A failed finite state reconstruction with its actual offending input or check.
 
 The alternatives retain improper geometry, failed ambient refinement, boundary or line failures, or the exact winding
@@ -359,7 +355,6 @@ inductive Failure (parameter : Gaussian) (ambient :
 
 constructive_injectivity Failure
 
-set_option genInjectivity false in
 /-- The reconstructed quadratic state whose entire finite payload equals the supplied data.
 
 The retained state has the original parameter and ambient box; its exact capture equality identifies the saved box and

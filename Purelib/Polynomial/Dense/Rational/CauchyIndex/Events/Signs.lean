@@ -33,7 +33,6 @@ open _root_.Purelib.Data renaming Sign -> FiniteSign
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Formal finite center signs for one actual Cauchy pair, together with the exact event index represented between the
 two displayed rational endpoints.
 

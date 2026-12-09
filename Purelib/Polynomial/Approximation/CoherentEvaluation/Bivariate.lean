@@ -33,7 +33,6 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 open Purelib.Polynomial.Dense.Bivariate
 open Basic (GaussianBivariate)
 
-set_option genInjectivity false in
 /-- The actual coefficient divisions, indexed by the original table and annihilator. -/
 inductive FibreReduction (annihilator : CoefficientPolynomial) : List CoefficientPolynomial → Type where
   /-- The empty table has no division. -/
@@ -53,7 +52,6 @@ def build (annihilator : CoefficientPolynomial) :
   | [] => .nil
   | head :: tail => .cons ⟨head.divMod annihilator, rfl⟩ (build annihilator tail)
 
-set_option genInjectivity false in
 /-- The coefficientwise scalar test on the retained division table.
 
 An inconclusive slot has positive remainder degree. Earlier scalar slots
@@ -137,7 +135,6 @@ private def step_agrees {parameter : CoherentNamed} (source : Sidecar parameter)
       scaledAgrees coefficientAgrees).trans
       (Name.Coherent.Exact.Arithmetic.exact_add (scalar * outer) coefficientScalar))
 
-set_option genInjectivity false in
 /-- An exact scalar reading for every original coefficient in the retained division table. -/
 inductive Scalar (annihilator : CoefficientPolynomial) :
     {coefficients : List CoefficientPolynomial} → FibreReduction annihilator coefficients → Type
@@ -194,7 +191,6 @@ def Scalar.agrees {parameter : CoherentNamed} (source : Sidecar parameter) (fami
     (evaluate_constant_agrees 0 parameter source.residual.source source.residual.equivalent)
   exact table.fold_agrees source outer 0 0 initial
 
-set_option genInjectivity false in
 /-- A retained scalar fibre sourced entirely from the original coefficient reductions. -/
 structure Specialization (annihilator : CoefficientPolynomial) (family : GaussianBivariate) where
   /-- All original coefficient divisions on the parameter annihilator. -/

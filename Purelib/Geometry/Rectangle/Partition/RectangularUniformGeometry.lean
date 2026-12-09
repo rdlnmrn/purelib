@@ -137,7 +137,6 @@ theorem uniform_width (steps : Nat) (lower upper : InverseRootPolynomial.Coordin
   rw [Algebra.NatCast.add, Nat.cast_one]
   ring1
 
-set_option genInjectivity false in
 /-- A concrete interval and its endpoint certificates, not merely a claim that the union of the intervals covers the
 query. -/
 structure Located {steps : Nat} (axis : RectangularInverseModels.Axis steps) (point : InverseRootPolynomial.Coordinate)
@@ -198,7 +197,6 @@ theorem uniform_anchor (box : InverseRootPolynomial.Box) (proper : box.Proper) (
   · exact Axis.uniform_first steps _ _ proper.1
   · exact Axis.uniform_first steps _ _ proper.2
 
-set_option genInjectivity false in
 /-- A retained pair of cell indices containing the point.
 
 The containment certificate refers to the exact box read from the supplied rectangular geometry. -/

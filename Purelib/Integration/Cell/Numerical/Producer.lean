@@ -18,7 +18,6 @@ namespace Purelib.Integration.NumericalFrontier
 open Purelib.Approximation
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- A finite-accuracy numerical source producer with its original result type.
 
 Every positive request computes an actual numerical frontier meeting that
@@ -50,7 +49,6 @@ remain available when a request revisits their rational tags. -/
     (previous : NumericalFrontier source) (cached : List (NumericalPoint source)) : List (NumericalPoint source) :=
   cached ++ previous.cells.map (fun cell => cell.item)
 
-set_option genInjectivity false in
 /-- A saved frontier either meets the request or is refined using one cache-aware producer result.
 
 The reused branch retains the exact saved frontier without running the

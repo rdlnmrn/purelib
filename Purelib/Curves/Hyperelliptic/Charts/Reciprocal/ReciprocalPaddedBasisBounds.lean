@@ -58,7 +58,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
     Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse.Data curve collar}
   {data : Data cap}
 
-set_option genInjectivity false in
 /-- Cache every uniform basis ceiling before choosing the polynomial stage. -/
 structure BasisBounds (bounds : ReciprocalPaddedInverse.UniformBounds data) where
   /-- The cached original uniform coefficient ceiling for each standard differential. -/ entries :

@@ -21,7 +21,6 @@ variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
   {first : DerivativeRanges equation (input.partition.leaves.get (divNat seed.cell))}
   {jet : PolynomialJet first} {quarter : QuarterPeriod.Quadrature} {extraDepth : Nat} {scale chord : Cell}
 
-set_option genInjectivity false in
 /-- The checked graph reference and its signed contribution at one retained original radial tag.
 
 The graph box and derivative cache use the same original equation. The
@@ -48,7 +47,6 @@ public structure GraphReference (sample : Sample seed jet quarter extraDepth sca
   /-- The original native term and graph term satisfy the retained allowance. -/
   paid : Fraction.abs (sample.term / quarter.fullTurnDenominator - value) ≤ allowance
 
-set_option genInjectivity false in
 /-- The graph attempt at one original sample retains the result of each performed test. -/
 public inductive GraphInspection (sample : Sample seed jet quarter extraDepth scale chord)
     (graphBox : Box) (normal : Fin 3) where

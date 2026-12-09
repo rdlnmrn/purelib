@@ -24,7 +24,6 @@ does not certify global coherence of its replies.
 namespace Purelib.Data.CCL.Transducer.Replay
 
 open Purelib.Data.CCL.Transducer in
-set_option genInjectivity false in
 /-- Retain an executable replay mode with its emitted prefix and exact pending bit queue. -/
 @[ext] structure Machine where
   /-- The exact current replay mode and retained recipe cursor. -/ mode : Mode

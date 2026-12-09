@@ -20,7 +20,6 @@ namespace Purelib.Integration.Polynomial.Gaussian.Partition
 open Purelib.Integration.Partition
 
 open Purelib.Integration.Polynomial.Gaussian.Segment.Basic (PolynomialSegment)
-set_option genInjectivity false in
 /-- Retained common refinements between two compilations of the exact same original source path.
 
 Each original source segment keeps both input partitions and their common-refinement witness; the ordered tails retain

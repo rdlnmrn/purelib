@@ -44,7 +44,6 @@ variable {arity : Nat} {environment : Fin arity → Annotated} {leafBalls : Basi
     (same : enclosing.ball = leafBalls (.atom index)) : Inputs leafBalls (Admitted.atom environment index sidecar) :=
   ⟨⟨⟨0, by change 0 < 1; exact Nat.zero_lt_succ 0⟩, rfl, enclosing⟩, same⟩
 
-set_option genInjectivity false in
 /-- An actual original checked realization consuming the same retained structural common programme. -/
 structure Realized {expression : Expr arity} (common : Common leafBalls expression) where
   /-- The complete original common programme remains available beside its numerical caches. -/

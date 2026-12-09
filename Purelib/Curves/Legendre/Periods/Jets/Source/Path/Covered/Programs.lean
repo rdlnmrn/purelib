@@ -590,7 +590,6 @@ attribute [local irreducible]
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- Factory and channel-flattening laws for a global block-source acquisition. -/
 structure BlockSourcesLaws {sheet : Fin 2}
     {start finish : Canonical} {source : Owner ((Fibre.frameCurve frame).polynomial.eval start)}
@@ -616,7 +615,6 @@ structure BlockSourcesLaws {sheet : Fin 2}
   /-- Every channel of the whole source path equals the flattened retained block-row lists. -/
   whole_cells_eq : ∀ channel : Fin 6, whole.cells channel = (rows.map (fun row => row.get channel)).flatten
 
-set_option genInjectivity false in
 /-- The complete same-owner global source acquisition with its retained factory equations and six row lists.
 
 The structure names the existing centered chain, global Targets, original
@@ -1438,7 +1436,6 @@ Selection owners; it adds no alternate primitive or request certificate.
       (Specification.Table.forms parameter channel).denominatorPairs,
     Search.Selection budget.scale current target))
 
-set_option genInjectivity false in
 /-- Retain all actual pair entries, their six computed stage maxima and the one global model floor.
 
 The maxima are calculated from the stored budget selections, never from

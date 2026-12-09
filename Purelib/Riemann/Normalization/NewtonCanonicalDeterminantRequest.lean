@@ -120,7 +120,6 @@ open Purelib.Curves.Hyperelliptic in
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Cached original canonical determinant rows with one certified common threshold.
 
 The actual boundary, differential pair and positive target index all rows; the threshold retains both numerical and

@@ -21,7 +21,6 @@ open Purelib.Data.Function.TerminalIteration
 
 attribute [local instance 1100] instBEqOfDecidableEq instLawfulBEq
 
-set_option genInjectivity false in
 private structure Exchange {r n : Nat} (p : Program r n) (m : Nat) where
   source : Dictionary p m
   enter : Fin n

@@ -21,7 +21,6 @@ namespace Purelib.Integration
 open Purelib.Data.Rat
 open Purelib.Integration.Partition
 
-set_option genInjectivity false in
 /-- A rational tag and its exact reading in the retained source interval.
 
 The reading is the original source applied to the retained point. Both
@@ -185,7 +184,6 @@ namespace IntegrationCell.Source
 
 end IntegrationCell.Source
 
-set_option genInjectivity false in
 /-- A source-admitted, tagged enclosure over an original normalized unit partition.
 
 The ordered cells read back to the partition's exact cached intervals. Each

@@ -43,7 +43,6 @@ open Purelib.Topology.Surface.Triangulation (Corner Slot)
 variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
   {prepared : Prepared input equation} {depth : Nat} {proposal : MeshProposal prepared.flat.source}
 
-set_option genInjectivity false in
 /-- One original Bernstein chart and its induced metric connection expressions. -/
 public structure BoundaryChart (prepared : Prepared input equation) (face : Fin prepared.flat.faceCount)
     (depth : Nat) where
@@ -65,7 +64,6 @@ public def BoundaryChart.ofLift (prepared : Prepared input equation) (face : Fin
 public abbrev BoundaryBank (prepared : Prepared input equation) (depth : Nat) :=
   DependentVector (fun face : Fin prepared.flat.faceCount => BoundaryChart prepared face depth)
 
-set_option genInjectivity false in
 /-- One original period grid with its shared Euclidean quarter reading. -/
 public structure BoundaryPeriod where
   /-- The actual retained determinant period grid. -/

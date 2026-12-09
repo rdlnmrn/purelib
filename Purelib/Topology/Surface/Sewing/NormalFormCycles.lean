@@ -89,7 +89,6 @@ variable {source target : Nat} {labels : Fin source → Fin target} {edges : Lis
   {routes : ChordCycleBank word}
   {raw : List (Handle.Basic.PivotIndices word.alphabet.count)}
 
-set_option genInjectivity false in
 /-- The specification equalities retained by `NormalFormCycles`. -/
 structure NormalFormCyclesLaws (normal : NormalForm pairing.paired raw)
     (bank : ChordCycleBank.Sample routes pairing primitive values)
@@ -107,7 +106,6 @@ structure NormalFormCyclesLaws (normal : NormalForm pairing.paired raw)
   /-- Each transported error uses the same original row weights and sample bank. -/
   errors_eq : ∀ row, errors row = Pairing.linear (weights row) bank.errors
 
-set_option genInjectivity false in
 /-- Actual closed cut-cycle chains for the original computed normal-form rows.
 
 The retained integer weights act on one fixed chord bank; separate jump, physical and local-error caches preserve the

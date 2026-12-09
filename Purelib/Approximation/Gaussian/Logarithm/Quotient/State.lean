@@ -48,7 +48,6 @@ namespace Purelib.Approximation.Gaussian.Logarithm.Quotient
 
 namespace State
 
-set_option genInjectivity false in
 /-- Retained state of the anchored-logarithm child. Once ready, its ordinary anchored chart and validity proof are
 retained and never recomputed. -/
 inductive LogSlot (client : Client) : Type 2
@@ -62,7 +61,6 @@ inductive LogSlot (client : Client) : Type 2
 
 constructive_injectivity LogSlot
 
-set_option genInjectivity false in
 /-- Retained state of denominator-only apartness acquisition. -/
 inductive DenominatorSlot (client : Client) : Type
   /-- Retain the pending denominator child state. -/ | searching (state :
@@ -77,7 +75,6 @@ constructive_injectivity DenominatorSlot
 
 end State
 
-set_option genInjectivity false in
 /-- Current finite dependency tree. `cursor = false` gives the logarithm child priority when both children are still
 pending; `true` gives the denominator priority. -/
 structure State (client : Client) : Type 2 where

@@ -71,7 +71,6 @@ abbrev State := PreparedRootStateReplay.State
 /-- The original quadratic owner, including its actual track and refinement function. -/
 abbrev Owner := SquareRootContinuationChain.Owner
 
-set_option genInjectivity false in
 /-- The original raw-state payload consisting of its exact box and boundary-clearance bound. -/
 structure Data where
   /-- The exact original state box. -/ box : Box
@@ -148,7 +147,6 @@ ambient interval.  The number is new; it is never labelled an original bound. -/
     parameter ambient (sideCoordinate box side)
     (sideWitness witnesses side)
 
-set_option genInjectivity false in
 /-- A retained failed raw-state reconstruction on the original checkpoint.
 
 Preserve geometry, boundary, line-check procedure and exact winding failures while distinguishing newly computed ambient
@@ -172,7 +170,6 @@ inductive Failure (parameter : Gaussian) (ambient :
 
 constructive_injectivity Failure
 
-set_option genInjectivity false in
 /-- A certified representative whose raw payload equals the supplied checkpoint.
 
 Its auxiliary ambient-line bounds are newly constructed; the guarantee preserves the original raw state rather than an

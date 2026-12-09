@@ -78,7 +78,6 @@ open Purelib.Topology.Surface.Sewing.SewnPrimitiveAccounting (trace_allowance_le
 variable {vertexCount faceCount : Nat} {faces : Fin faceCount → OrientedTriangle vertexCount}
   {patch : SewnPatch faces}
 
-set_option genInjectivity false in
 /-- Positivity, nonnegativity and exact allowance readback laws for `AreaRequest`. -/
 structure AreaRequestLaws (patch : SewnPatch faces) (magnitude target : Coordinate) (profile : Shape)
     (amplification weight error tolerance : Coordinate) : Prop where
@@ -97,7 +96,6 @@ structure AreaRequestLaws (patch : SewnPatch faces) (magnitude target : Coordina
   /-- The contact tolerance pays the retained local error under assembly amplification. -/
   tolerance_eq : tolerance = Weighted.allowance error amplification
 
-set_option genInjectivity false in
 /-- Cached contact tolerance paying the complete bilinear sewing area error.
 
 The retained assembly profile determines amplification; the magnitude bound, full face count and positive target

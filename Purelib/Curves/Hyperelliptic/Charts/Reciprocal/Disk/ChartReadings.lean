@@ -106,7 +106,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
 
 namespace Endpoint
 
-set_option genInjectivity false in
 /-- A cached rational coordinate reading and its endpoint value at one retained stage.
 
 The value uses the original endpoint coefficient and preserves the exact sampled coordinate rather than claiming an
@@ -176,7 +175,6 @@ through the corresponding multiplication or polynomial evaluation. -/
     exact CoherentEvaluation.evaluate_agrees sample.primitive.value overlap.coordinate.prepared.denominator
       (.ofNamed overlap.coordinate.prepared.denominator.name) (CoherentEvaluation.named_agrees _)
 
-set_option genInjectivity false in
 /-- Retain the chart and coordinate-square comparisons at one shared stage.
 
 The request stores each comparison and selects the maximum of its three
@@ -227,7 +225,6 @@ theorem floor_le (request : ChartRequest endpoint target
   rw [request.stage_eq]
   exact request.comparison.left_ge.trans (Data.Nat.Order.le_max_left _ _)
 
-set_option genInjectivity false in
 /-- Retain a chart evaluation on an existing endpoint reading.
 
 The computed chart value and both error certificates use that same cached

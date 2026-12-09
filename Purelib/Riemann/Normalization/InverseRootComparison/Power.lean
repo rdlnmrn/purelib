@@ -393,7 +393,6 @@ theorem refine_inverse_error (model : InverseRootPolynomial.Model source box deg
 
 end Model
 
-set_option genInjectivity false in
 /-- Defining equalities and positivity laws for `MismatchConstants`. -/
 structure MismatchConstantsLaws (degree : Nat.Positive.RootDegree) (inverse : Gaussian)
     (polynomial : Polynomial) (coefficient allowance : Coordinate) : Prop where
@@ -411,7 +410,6 @@ structure MismatchConstantsLaws (degree : Nat.Positive.RootDegree) (inverse : Ga
   /-- Strict positivity of the saved mismatch allowance. -/
   allowance_positive : 0 < allowance
 
-set_option genInjectivity false in
 /-- The actual inverse degree, mismatch polynomial, Taylor coefficient and paid positive allowance.
 
 These original finite values are retained in a nominal record.

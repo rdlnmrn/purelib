@@ -44,7 +44,6 @@ variable {inside : Point Rational → Prop} {region : Region prepared inside}
 variable {metric : Field} {grid clock reverseClock : Quadrature} {spatial : Nat}
 variable {samples : PeriodSamples region metric grid clock spatial}
 
-set_option genInjectivity false in
 /-- Independent observations of the opposite members of the original smooth seam pairs.
 
 The existing whole-clock observation supplies the exterior and every first
@@ -263,7 +262,6 @@ theorem paid (saved : IndependentSeams samples reverseClock) (request : Observat
 
 end IndependentSeams
 
-set_option genInjectivity false in
 /-- Exact payment or the actual inconclusive finite comparison of the two original smooth seam clocks. -/
 inductive IndependentSeamOutcome (samples : PeriodSamples region metric grid clock spatial)
     (reverseClock : Quadrature) (request : Observation.Request) where

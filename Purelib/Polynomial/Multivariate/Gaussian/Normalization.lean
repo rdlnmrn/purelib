@@ -36,7 +36,6 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Sequence.Equivalence (approximationEquivalentOfSamplesEq)
 open Purelib.Approximation.Gaussian.Coherent
 
-set_option genInjectivity false in
 /-- A cached polynomial normalization indexed by its original bindings and original coherent channel. -/
 structure Normalized {arity : Nat} (bindings : Fin arity → CoherentNamed) (original : CoherentNamed) where
   /-- The actual computed canonical finite coefficient data. -/

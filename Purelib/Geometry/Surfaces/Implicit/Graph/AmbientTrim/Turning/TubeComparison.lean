@@ -31,7 +31,6 @@ open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod
 variable {level : Sparse Rational 2} {source} {cell : ClipCell level source} {contactDepth : Nat}
 variable (piece : ContactPiece cell contactDepth)
 
-set_option genInjectivity false in
 /-- One actual successful original root attempt attached to its fixed original clock tag. -/
 public structure ContactFiberSample (time : Rational) (rootDepth : Nat) where
   /-- The exact original signed bracket at this clock. -/

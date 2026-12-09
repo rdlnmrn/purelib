@@ -33,7 +33,6 @@ open Purelib.Data.Rat
 open Purelib.Riemann.Periods
 
 
-set_option genInjectivity false in
 /-- A retained positive per-edge padding and its squared tolerance within an original total allowance.
 
 The edge count times padding is paid by the supplied allowance, and the tolerance equality links the noise bound to that

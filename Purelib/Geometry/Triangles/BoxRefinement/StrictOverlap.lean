@@ -357,7 +357,6 @@ def boxInteriorOffDiagonal (box : Box) (proper : box.Proper) {point a b c : Poin
       diagonalSide box value.point ≠ 0} :=
   avoidDiagonal box proper nonzero (boxInterior box member inside).val (boxInterior box member inside).property
 
-set_option genInjectivity false in
 /-- A strict point of the original triangle and one of the two original box halves. -/
 inductive BoxOverlap (box : Box) (point a b c : Point Rational) where
   /-- The point lies in the lower-right diagonal half. -/

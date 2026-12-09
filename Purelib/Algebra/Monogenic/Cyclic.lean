@@ -22,7 +22,6 @@ open Purelib.Algebra.FiniteSum.Fin
 
 variable {K : Type*} [CommRing K] {dimension : Nat}
 
-set_option genInjectivity false in
 /-- An original matrix whose retained powers generate the coordinate units from one retained column.
 
 The power table is cached as structural matrix data. Its specification ties

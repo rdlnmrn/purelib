@@ -130,7 +130,6 @@ private def nodePath {α : Type} {Step : α → α → Type} {Included : α → 
           have equal : offset + 1 + count = offset + (count + 1) := by omega0
           exact rest.2.property.trans (congrArg point equal)⟩
 
-set_option genInjectivity false in
 /-- One original square containing both vertices of a path step in the same box. -/
 structure CellStep {n : Nat} (quarter : Quadrant) (box : Box)
     (first last : Point Rational) where
@@ -303,7 +302,6 @@ private def clampedAxisPath {n : Nat} (positive : 0 < n) (quarter : Quadrant) (b
   rewrite [firstEq, lastEq] at result
   exact result
 
-set_option genInjectivity false in
 /-- An original circle-cell index and mixed points retained in the same box. -/
 structure MixedCell {n : Nat} (grid : BoundaryGrid n) (quarter : Quadrant) (box : Box) where
   /-- An index from the original grid. -/
@@ -329,7 +327,6 @@ structure MixedCell {n : Nat} (grid : BoundaryGrid n) (quarter : Quadrant) (box 
 
 constructive_injectivity MixedCell
 
-set_option genInjectivity false in
 /-- A retained adjacent step where an exact decidable predicate changes. -/
 private structure Transition {α : Type} (Step : α → α → Type) (predicate : α → Prop) where
   first : α

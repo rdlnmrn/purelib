@@ -262,7 +262,6 @@ variable
   (scalar : Layer initial trace.budget.fine.selection.stage) (factory : bank = OwnerMoves.entries trace.moves)
   (caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet trace.moves.spatialBlocks)
 
-set_option genInjectivity false in
 /-- One actual global acquisition retains its selected stage, original Source/Layer banks, samples and six comparisons.
 
 Selection and both global floors precede the one Source acquisition; all

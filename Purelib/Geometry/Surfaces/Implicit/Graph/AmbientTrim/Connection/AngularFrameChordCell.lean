@@ -21,7 +21,6 @@ open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod
 variable {level : Sparse Rational 2} {source} {cell : ClipCell level source} {contactDepth : Nat}
 variable {piece : ContactPiece cell contactDepth} {window : Bounds}
 
-set_option genInjectivity false in
 /-- The two original certified endpoint samples of a clock cell, with independent root depths. -/
 public structure ContactFrameCell (piece : ContactPiece cell contactDepth) (window : Bounds) where
   /-- The original starting root depth. -/
@@ -51,7 +50,6 @@ public def clearanceBudget : Rational :=
 @[expose] public def angular : Rational :=
   window.width * contactClockFramedAngular piece height grid original.first.midpointTag
 
-set_option genInjectivity false in
 /-- The same physical tube pays both actual root samples and the retained comparison. -/
 public structure Observation where
   /-- The actual tube can be used with both original endpoint resolutions. -/
@@ -75,7 +73,6 @@ public structure Observation where
   /-- The actual original angular and chord observations satisfy the retained fee. -/
   paid : Fraction.abs (chord - original.angular height grid) ≤ fee
 
-set_option genInjectivity false in
 /-- The bounded cell attempt keeps the original endpoint tubes and precise unresolved comparisons. -/
 public inductive Check
   | ready (actual : original.Observation height grid chordClock)

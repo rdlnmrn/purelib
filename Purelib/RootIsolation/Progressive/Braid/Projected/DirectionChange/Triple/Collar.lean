@@ -99,7 +99,6 @@ private theorem Crossing.sign_of_common_tie {localFirst localLast slope : Ration
     exact (was.2 now.le).elim
   · rfl
 
-set_option genInjectivity false in
 /-- The exact local triple on the actual original collar, retaining its original frame and readback. -/
 public structure FrameTriple.InCollar (frame : FrameTriple boxes first last events left middle right)
     (block : Block events) (orders : Orders boxes first last) where
@@ -252,7 +251,6 @@ public def Comparison.words? {located : frame.InCollar block orders} (comparison
 
 end FrameTriple.InCollar
 
-set_option genInjectivity false in
 /-- The rational representative ties three specified original sample streams and resolves on their paid collar. -/
 public structure FrameTriple.PhaseResolution (block : Block events) (orders : Orders boxes first last)
     (left middle right : Fin count) (samples : Fin count → Nat → Canonical) (outerTime : Nat → Rational)

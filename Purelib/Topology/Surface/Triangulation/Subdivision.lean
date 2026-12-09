@@ -11,7 +11,6 @@ namespace Purelib.Topology.Surface.Triangulation
 
 open Purelib.Topology.Polygon
 
-set_option genInjectivity false in
 /-- A finite chain of subdivisions from an original triangulation to its actual endpoint.
 
 Each step keeps its original face or edge occurrence. Edge splits use

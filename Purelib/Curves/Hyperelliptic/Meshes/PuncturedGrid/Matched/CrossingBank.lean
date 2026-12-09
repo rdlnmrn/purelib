@@ -92,7 +92,6 @@ inductive HorizontalObstruction (firstPosition nextPosition : Fin faces.regulars
     HorizontalObstruction firstPosition
     nextPosition
 
-set_option genInjectivity false in
 /-- The retained horizontal crossing or a specific proved coordinate obstruction for the original ordered face pair. -/
 inductive HorizontalOutcome (first : mesh.LocatedFace firstPosition firstSheet)
     (nextPosition : Fin faces.regulars.length) where
@@ -161,7 +160,6 @@ inductive VerticalObstruction (firstPosition nextPosition : Fin faces.regulars.l
     VerticalObstruction firstPosition
     nextPosition
 
-set_option genInjectivity false in
 /-- The retained vertical crossing or a specific proved coordinate obstruction for the original ordered face pair. -/
 inductive VerticalOutcome (first : mesh.LocatedFace firstPosition firstSheet)
     (nextPosition : Fin faces.regulars.length) where
@@ -213,7 +211,6 @@ theorem complete {first : mesh.LocatedFace firstPosition firstSheet}
 
 end CrossingBank.VerticalOutcome
 
-set_option genInjectivity false in
 /-- The complete finite crossing classification of all original ordered regular-face pairs on both sheets.
 
 Every successful crossing retains its actual located source owner; every failure retains the exact unequal physical

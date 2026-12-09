@@ -98,7 +98,6 @@ variable {genus count otherCount index : Nat} {curve : HyperellipticCurve genus}
   {sample : Primitives.Sample cap differential index box}
   {otherSample : Primitives.Sample cap other index otherBox}
 
-set_option genInjectivity false in
 /-- Paired differential chart readings on one retained cap coordinate.
 
 The original second owner remains separately cached with an operational transport budget; one shared reading stage pays
@@ -149,7 +148,6 @@ transport between them. -/
   exact ⟨firstEndpoint, otherEndpoint, originalOther, firstChart, otherChart, transport,
     max firstChart.stage (max otherChart.stage (max transport.leftIndex transport.rightIndex)), rfl⟩
 
-set_option genInjectivity false in
 /-- Paired readings at one later retained stage with exact shared coordinate identity and paid original-owner transport.
 -/
 structure Evaluation (request : PairedChartRequest

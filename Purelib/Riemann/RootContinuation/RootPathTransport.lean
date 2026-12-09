@@ -134,7 +134,6 @@ variable {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.Coe
   Box} {start finish : Purelib.Data.Gaussian.Basic.Canonical}
 
 open Purelib.Approximation.Gaussian in
-set_option genInjectivity false in
 /-- A retained trace with a selected target name for its actual finish.
 
 The finish-name function is applied to that exact trace, and the selection retains its original two-name family and
@@ -204,7 +203,6 @@ theorem joined_winding (row : TransportRow path first last index) :
 end TransportRow
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- The two retained framed root transports along one original clear path.
 
 The zero and one rows keep their respective original initial owners, actual path traces and target-frame selections. -/

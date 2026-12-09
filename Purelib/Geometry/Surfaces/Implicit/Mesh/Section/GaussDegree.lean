@@ -24,7 +24,6 @@ variable {box : Box} {equation : Sparse Rational 3} {input : SectionInput box}
 
 namespace Prepared
 
-set_option genInjectivity false in
 /-- The finite direction selection and, when it succeeds, the original leaf and height checks. -/
 public inductive GaussInspection (prepared : Prepared input equation)
     (mesh : SectionMesh (MeshProposal.ofSource prepared.flat.source)) (axis : Fin 3)
@@ -69,7 +68,6 @@ end Prepared
 
 variable {depth : Nat}
 
-set_option genInjectivity false in
 /-- The stage reached by the original geometry and exact degree attempt. -/
 public inductive GaussDegreeProgress (geometry : GeometryOutcome box equation depth)
     (axis : Fin 3) (target : RayBox) (spatialDepth : Nat) where
@@ -88,7 +86,6 @@ public inductive GaussDegreeProgress (geometry : GeometryOutcome box equation de
 
 constructive_injectivity GaussDegreeProgress
 
-set_option genInjectivity false in
 /-- The combined geometry preparation and Gauss-degree inspection outcome. -/
 public structure GaussDegreeOutcome (box : Box) (equation : Sparse Rational 3) (axis : Fin 3)
     (target : RayBox) (depth spatialDepth : Nat) where

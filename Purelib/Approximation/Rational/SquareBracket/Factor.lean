@@ -91,7 +91,6 @@ theorem one_add_factorGap_sq_le {factor : Fraction.Rational}
     _ ≤ 1 + (factor - 1) := Arithmetic.add_le_add_direct (Basic.le_refl _) threeGapLe
     _ = factor := by ring1
 
-set_option genInjectivity false in
 /-- A positive rational scale whose square brackets the target within a displayed factor.
 
 The retained radius carries strict lower and weak upper square comparisons

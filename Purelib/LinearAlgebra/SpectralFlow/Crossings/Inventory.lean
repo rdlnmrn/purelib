@@ -44,7 +44,6 @@ open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Dense.Derivative (derivative)
 
-set_option genInjectivity false in
 /-- One certified interior transverse zero crossing on `[lower, upper]` of an original piece. -/
 structure InteriorCrossing {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece) where
   /-- Left boundary of the isolating crossing cell. -/
@@ -107,7 +106,6 @@ theorem InteriorCrossing.factor_zero_of_det_zero {n : Nat} {piece : RawPiece n}
   · exact hq0
   · exact (ExplicitField.pow_ne_zero_of_ne_zero hq0 event.model.schur.multiplicity qPowZero).elim
 
-set_option genInjectivity false in
 /-- Complete contiguous partition of `[lower, upper]` into gap-clear cells and certified transverse crossing cells. -/
 inductive PieceSegment {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece) :
     (lower upper : Rational) → lower ≤ upper → Type where
@@ -299,7 +297,6 @@ theorem isRealPoly_linearRealFactor (c : Rational) : IsRealPoly (linearRealFacto
   rw [addNeg1, addNeg2]
   rfl
 
-set_option genInjectivity false in
 /-- Isolating interior cuts bracketing a singular piece join `leftPiece.stop = rightPiece.start`. -/
 structure JoinCuts {n : Nat} (leftPiece rightPiece : RawPiece n) where
   /-- Left isolating cut inside `leftPiece`. -/
@@ -317,7 +314,6 @@ structure JoinCuts {n : Nat} (leftPiece rightPiece : RawPiece n) where
 
 constructive_injectivity JoinCuts
 
-set_option genInjectivity false in
 /-- Shared principal-block decomposition `(k, d, bijection)` placing the vanishing block first at a join. -/
 structure JoinBlockSplit (n : Nat) where
   /-- Shared crossing multiplicity `k > 0`. -/
@@ -333,7 +329,6 @@ structure JoinBlockSplit (n : Nat) where
 
 constructive_injectivity JoinBlockSplit
 
-set_option genInjectivity false in
 /-- One-sided certified Schur reduction by `X - joinPoint` and constant-inertia clearances on `[lower, upper]`. -/
 structure JoinCrossingSide {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
     (split : JoinBlockSplit n) (joinPoint lower upper : Rational) (ordered : lower ≤ upper) where
@@ -408,7 +403,6 @@ theorem singular_at_join (inside : l ≤ atJoin ∧ atJoin ≤ u) : Laplace.scal
 
 end JoinCrossingSide
 
-set_option genInjectivity false in
 /-- One certified deduplicated transverse zero crossing at a piece join `t_join = leftPiece.stop = rightPiece.start`.
 
 Retains BOTH original incident pieces (`leftPiece`, `rightPiece`), a shared principal-block decomposition
@@ -920,7 +914,6 @@ theorem findClearCut_eq_some_of_nonzero (detPoly : Poly) (nonzero : detPoly.isZe
         exact add_le_add_direct (Basic.le_refl _) (mul_le_mul_of_nonneg_left_direct invLe2 diffPos.le)
       exact ⟨res, rfl, hLow, hHigh⟩
 
-set_option genInjectivity false in
 /-- Typed outcome of resolving a piece subinterval `[lower, upper]` into a certified `PieceSegment`. -/
 inductive SegmentOutcome {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
     (lower upper : Rational) (ordered : lower ≤ upper) where

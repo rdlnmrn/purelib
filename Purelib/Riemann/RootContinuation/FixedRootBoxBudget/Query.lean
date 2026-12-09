@@ -33,7 +33,6 @@ theorem degree_positive (parameter : Canonical) :
   rewrite [Power.Gaussian.rootPolynomial_degree]
   exact SquareRootDegree.degreeTwo.positive
 
-set_option genInjectivity false in
 /-- Exact factory identities tying every cached component of a fixed-box root query to its canonical builder. -/
 structure QueryLaws (parameter : Canonical) (nonzero : parameter ≠ 0)
     (movement : Canonical.normSq (source - parameter) ≤ budget.movement)
@@ -58,7 +57,6 @@ structure QueryLaws (parameter : Canonical) (nonzero : parameter ≠ 0)
   /-- The cached anchor is the anchor of the queried state box. -/
   value_eq : value = state.box.anchor
 
-set_option genInjectivity false in
 /-- One paid query retains the original target owner, certified name, scale, selection, state and anchor. -/
 structure Query (parameter : Canonical) (nonzero : parameter ≠ 0)
     (movement : Canonical.normSq (source - parameter) ≤ budget.movement)

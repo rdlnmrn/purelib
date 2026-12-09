@@ -115,7 +115,6 @@ theorem resultReal_im_zero {n : Nat} {piece : RawPiece n} {t : Rational}
   | constant _ _ => exact nomatch index
   | positive _ _ _ _ => exact index.realApproximation_im_zero hermitian readbacks sample
 
-set_option genInjectivity false in
 /-- The exact characteristic isolation together with coherent readbacks of its original boxes. -/
 structure RationalSpectrum {n : Nat} (piece : RawPiece n) (t : Rational) extends BoxSpectrum piece t where
   /-- Coherent readbacks indexed by the same original box result. -/

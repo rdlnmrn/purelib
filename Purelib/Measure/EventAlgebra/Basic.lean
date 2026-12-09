@@ -16,7 +16,6 @@ or enumeration of an ambient carrier is formed.
 
 namespace Purelib.Measure
 
-set_option genInjectivity false in
 /-- Boolean code operations retained on an event-code carrier. -/
 structure EventAlgebraOps (Code : Type) where
   /-- The retained code for the constantly false event. -/
@@ -30,7 +29,6 @@ structure EventAlgebraOps (Code : Type) where
   /-- Construct the intersection code in the same carrier. -/
   intersection : Code → Code → Code
 
-set_option genInjectivity false in
 /-- Pointwise Boolean evaluation certificates for the retained operations of an `EventAlgebra`. -/
 structure EventAlgebraLaws {Code α : Type} (evaluate : Code → α → Bool)
     (ops : EventAlgebraOps Code) : Prop where
@@ -47,7 +45,6 @@ structure EventAlgebraLaws {Code α : Type} (evaluate : Code → α → Bool)
   evaluate_intersection : ∀ left right item,
     evaluate (ops.intersection left right) item = (evaluate left item && evaluate right item)
 
-set_option genInjectivity false in
 /-- Retain a finite executable event-code algebra with its complete code list and Boolean evaluation laws.
 
 The displayed list covers every code and code equality is decidable. Empty, universal, complement, union and

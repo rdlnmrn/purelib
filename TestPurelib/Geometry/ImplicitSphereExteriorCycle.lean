@@ -48,7 +48,6 @@ private def bounded {n size : Nat} (labels : Fin n → Nat) : IO (Fin n → Fin 
   | .invalid i _ => throw (IO.userError s!"Original region label {labels i} is outside its bank.")
   | .valid fit => pure (fun i => ⟨labels i, fit i⟩)
 
-set_option genInjectivity false in
 /-- A verified original local triangulation together with its exact complete directed boundary check. -/
 private structure MatchedRegion {box : Purelib.Geometry.Space.Box} {source : SectionInput box}
     {prepared : Prepared source equation} {proposal : MeshProposal prepared.flat.source}
@@ -86,7 +85,6 @@ private def extract {box : Purelib.Geometry.Space.Box} {source : SectionInput bo
     | .missing i _ => throw (IO.userError s!"Original cycle position {i.val} is absent from the compact region.")
     | .matched matched => pure ⟨region, saved, matched⟩
 
-set_option genInjectivity false in
 /-- The exact original region and its automatically selected complement excise the same directed seam. -/
 private structure VerifiedSplit {box : Purelib.Geometry.Space.Box} {source : SectionInput box}
     {prepared : Prepared source equation} {proposal : MeshProposal prepared.flat.source} {mesh : SectionMesh proposal}

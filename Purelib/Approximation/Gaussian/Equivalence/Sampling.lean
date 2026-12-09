@@ -45,7 +45,8 @@ open Purelib.Approximation
 open Purelib.Approximation.Gaussian.Name
 open Purelib.Approximation.Gaussian.Sequence
 open Purelib.Approximation.Rational.Geometric
-open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_antitone quarterRadius_eq_mul_pow)
+open Purelib.Data.Rat.Geometric.QuarterRadius
+  (quarterRadius quarterRadius_add quarterRadius_antitone quarterRadius_eq_mul_pow)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Data.Nat
@@ -110,6 +111,24 @@ retaining the original refinement requests and index cache. -/
   (index : Nat) : Nat :=
   Process.Sampling.stateAt approximation.toProcess
     (show approximation.toProcess.State from (0 : Nat)) index
+
+/-- A lower bound on the emitted radius forces its raw index past the requested stage, up to a shift.
+
+Only the actual emitted state needs a radius floor. The strict sampling target
+also excludes equality at the shifted index.
+-/
+public theorem Sampling.index_lt_emitted_add (approximation : ApproximationData) (index shift : Nat)
+    (floor : quarterRadius (quarterRadius 1 shift) (Sampling.emittedSampleIndex approximation index) ≤
+      approximation.radiusSq (Sampling.emittedSampleIndex approximation index)) :
+    index < Sampling.emittedSampleIndex approximation index + shift := by
+  let emitted := Sampling.emittedSampleIndex approximation index
+  have accurate : approximation.radiusSq emitted < quarterRadius 1 index :=
+    Process.Sampling.stateAt_accurate approximation.toProcess (show approximation.toProcess.State from (0 : Nat)) index
+  apply Nat.lt_of_not_ge
+  intro ordered
+  have bound := quarterRadius_antitone (by decide +kernel : (0 : Fraction.Rational) ≤ 1) ordered
+  rw [Nat.add_comm emitted shift, quarterRadius_add] at bound
+  exact accurate.2 (bound.trans floor)
 
 /-- The original approximation index selected by canonical resampling does not decrease at the next sample.
 

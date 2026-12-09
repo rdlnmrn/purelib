@@ -134,7 +134,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     LiftedMesh vertices edges faces} {ambient :
     Geometry.Rational.Box}
 
-set_option genInjectivity false in
 /-- The local primitive comparison of one actual retained cut-cycle segment.
 
 The original face-domain cache, selected sheet, incoming owner and integration parents remain attached to this exact

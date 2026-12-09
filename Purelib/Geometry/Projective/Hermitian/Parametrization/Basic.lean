@@ -36,7 +36,6 @@ the cleared gcd/Sturm classifier can inspect parser-formula boundaries.
 
 namespace Purelib.Geometry.Projective.Hermitian
 
-set_option genInjectivity false in
 /-- A rational parametrization of a Hermitian zero boundary with uniform positive weight.
 
 The record retains the curve, a strictly positive lower bound for every homogeneous weight, projective validity at all

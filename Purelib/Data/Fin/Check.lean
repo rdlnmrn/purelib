@@ -17,7 +17,6 @@ successful test payload or proves rejection at every original index.
 
 namespace Purelib.Data.Fin
 
-set_option genInjectivity false in
 /-- The certified result of checking a predicate on a finite index type.
 
 A valid result carries a proof at every index. An invalid result retains a particular bounded index and a proof that the

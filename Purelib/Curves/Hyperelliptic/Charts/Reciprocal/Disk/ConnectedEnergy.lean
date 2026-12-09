@@ -123,7 +123,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
   {sample : Primitives.Sample cap differential index box} {plan :
     Plan charts sample}
 
-set_option genInjectivity false in
 /-- Allowance readback, positivity, budget payment and depth-maximum laws for `EnergyPreparation`. -/
 structure EnergyPreparationLaws (evaluated : Evaluation plan depth readingIndex) (energyTarget : Coordinate)
     (energyFloor : Nat) (allowance : Coordinate)
@@ -139,7 +138,6 @@ structure EnergyPreparationLaws (evaluated : Evaluation plan depth readingIndex)
   /-- The common depth threshold is the actual retained preparation maximum. -/
   minimum_eq : minimum = preparations.maximum evaluated.original.separated.parents evaluated.replacements
 
-set_option genInjectivity false in
 /-- A common coefficient cache and retained parent fan requests for the complete acquired exterior path.
 
 The original parent count pays the shared positive energy allowance before any common-depth fan is evaluated. -/
@@ -188,7 +186,6 @@ theorem minimum_eq {evaluated : Evaluation plan depth readingIndex} {energyTarge
 
 end EnergyPreparation
 
-set_option genInjectivity false in
 /-- The complete retained odd-energy evaluation at one common radial depth.
 
 Every original parent fan shares the cached parameters; the connected summary retains all actual potential and

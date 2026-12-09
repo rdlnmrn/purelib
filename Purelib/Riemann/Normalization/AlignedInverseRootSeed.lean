@@ -57,7 +57,6 @@ open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian Po
 
 open Purelib.Data.Gaussian.Basic.Canonical
 
-set_option genInjectivity false in
 /-- An inverse-root seed aligned with the original source owner's sheet throughout a refining root box.
 
 The seed retains its own root owner, refinement to the original source box, and a uniform one-two-hundred-fifty-sixth
@@ -74,7 +73,6 @@ constructive_injectivity AlignedSeed
 
 namespace AlignedSeed
 
-set_option genInjectivity false in
 /-- A retained root owner refining the original source box at the requested squared-diagonal bound.
 
 The exact source parameter and rational target index the retained owner.

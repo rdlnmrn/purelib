@@ -16,7 +16,6 @@ open Purelib.Geometry.Rational.Plane.Turn (Direction)
 variable {box : Box} {partition : Partition box} {original : PortOccurrence partition}
   {labels : Index partition → Fin 4 → Bool}
 
-set_option genInjectivity false in
 /-- Every original tetrahedron retains its exact disposition around the signed edge. -/
 public structure Star (support : EdgeSupport original labels) (faces : CheckedFaces partition)
     (chart : Transverse support.edge) where
@@ -103,7 +102,6 @@ public instance {star : Star support faces chart} (order : List star.Entry) (cel
     Purelib.Data.List.Membership.decideEq cell (order.map Sigma.fst)
   infer_instance
 
-set_option genInjectivity false in
 /-- A single checked cyclic order around the exact original signed edge. -/
 public structure Cycle (star : Star support faces chart) where
   /-- The exact indexed sector occurrences sorted at the fixed positive-real ray. -/
@@ -117,7 +115,6 @@ public structure Cycle (star : Star support faces chart) where
   /-- Every successive pair reads a shared original facet, including the closing pair. -/
   joins : ∀ row, Joins (entries.get row) (entries.get (successor row))
 
-set_option genInjectivity false in
 /-- The checked cycle or the first exact retained ownership or orientation obstruction. -/
 public inductive Inspection (star : Star support faces chart) where
   /-- No incident sector was produced in the exact original proposal. -/

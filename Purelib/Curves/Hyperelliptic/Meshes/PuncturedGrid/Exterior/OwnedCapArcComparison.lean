@@ -130,7 +130,6 @@ variable {evaluated :
 open Purelib.Integration.Path.PairedIncrementArea (area)
 open Purelib.Integration.Path.ConjugateIncrementComparison (conjugateFirst)
 
-set_option genInjectivity false in
 /-- A complete forward source chain of original owned fragments retaining one source entry and its actual
 parameter-width bound. -/
 structure GroupedSourceFragments (evaluated : ParentEvaluation plan sample otherSample fine)

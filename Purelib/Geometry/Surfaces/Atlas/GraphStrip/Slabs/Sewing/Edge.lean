@@ -113,7 +113,6 @@ theorem edgeLine_point (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 
     (congrArg (fun point : Point Rational => (⟨point.x, point.y⟩ : Canonical))
       (layout.edgeMap_eval corner time lower upper))
 
-set_option genInjectivity false in
 /-- The original quotient edge and its retained first and second derivatives. -/
 structure EdgeJet where
   /-- The actual curve read by both derivatives. -/

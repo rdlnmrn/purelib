@@ -65,7 +65,6 @@ namespace CutWordEntry
 variable {source target count : Nat} {labels : Fin source → Fin target}
   {generators : Data.Vector (Stokes.OrientedEdge source) count}
 
-set_option genInjectivity false in
 /-- A literal split around one signed occurrence of the retained cut word.
 
 The selected entry keeps its original cut edge, and the split equation identifies its exact location and signed letter.
@@ -142,7 +141,6 @@ section CutBoundaryWord
 
 variable {source target : Nat} {labels : Fin source → Fin target} {edges : List (Stokes.OrientedEdge source)}
 
-set_option genInjectivity false in
 /-- The positive and subsequent negative occurrence of one paired generator.
 
 Both selections retain their original cut entries and the cyclic interval between them. -/

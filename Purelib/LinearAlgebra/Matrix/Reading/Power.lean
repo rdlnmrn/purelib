@@ -63,7 +63,6 @@ theorem trajectory_step (matrix : SquareMatrix K dimension) (initial : Vec K dim
   rewrite [same]
   exact Rectangular.apply_mul _ _ _
 
-set_option genInjectivity false in
 /-- A single rational propagation table reusing the original matrix-action source-weight cache.
 
 Its first coordinate bounds the total weight of the original formal power

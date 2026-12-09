@@ -197,7 +197,6 @@ public theorem sharedGreenValue_abs_le (steps : Nat) :
   (sharedGreenValue_abs_le_measured cycle read steps).trans
     (Arithmetic.add_le_add_direct le_rfl (sharedGreenMeasuredCharge_le cycle read steps))
 
-set_option genInjectivity false in
 /-- The original measured Green and shared seam budgets have separate checked outcomes. -/
 public inductive SharedGreenOutcome (steps : Nat) (greenBudget connectorBudget : Rational)
   /-- A retained interior side still has no checked original shared-wall owner. -/

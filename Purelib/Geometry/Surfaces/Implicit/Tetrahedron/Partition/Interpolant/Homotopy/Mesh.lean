@@ -19,7 +19,6 @@ variable {box : Box} {initial terminal : box.Partition} {equation : Sparse Ratio
   {source : SectionVolume equation initial} {target : SectionVolume equation terminal}
   {shared : CommonRefinement initial terminal} {saved : Samples source target shared} {time : Rational}
 
-set_option genInjectivity false in
 /-- Assemble the original sampled cut or retain the first original zero vertex.
 
 The flattened source keeps each original common tetrahedron and its

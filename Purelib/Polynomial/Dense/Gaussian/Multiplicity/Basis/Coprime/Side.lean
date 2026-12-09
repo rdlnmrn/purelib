@@ -37,7 +37,6 @@ no finite sites, and the identically-zero numerator has its own constructor.
 
 namespace Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side
 
-set_option genInjectivity false in
 /-- Positive-degree side of a reduced rational function, together with its
 complete finite multiplicity preprocessing and coprimality to the opposite
 reduced cofactor. -/

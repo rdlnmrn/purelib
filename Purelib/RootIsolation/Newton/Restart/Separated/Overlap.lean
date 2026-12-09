@@ -37,7 +37,6 @@ open Basic (SeparatedRestartInput)
 variable {p : CoefficientPolynomial} {original ambient : Box}
   {separation : Dense.Gaussian.Derivative.Separation.Basic.Certificate p ambient}
 
-set_option genInjectivity false in
 /-- A restart together with the original winding refinement witnessing the same root. -/
 public structure Overlap (track : Track.Basic.WindingOneTrack p original)
     (separation : Dense.Gaussian.Derivative.Separation.Basic.Certificate p ambient) (radius : Rational) where

@@ -72,7 +72,6 @@ theorem reindexCompatible_allowance {parents first second : List Polynomial.Gaus
 
 end
 
-set_option genInjectivity false in
 /-- Cached root and polynomial budgets indexed by the original prepared parent list.
 
 Each budget depends on its parent geometry independently of the requested differential family and accuracy. -/
@@ -126,7 +125,6 @@ end BudgetBank
 
 open Purelib.Curves in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- A finite-family refinement with cached root budgets and the exact synchronized children.
 
 The result retains the original accuracy selection, its child-block identity and a movement bound for every actual
@@ -221,7 +219,6 @@ end
 
 open Purelib.Curves in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- A checked finite-family selection with geometric shrinking for its actual children.
 
 The movement certificate uses the same selected meshes and requested target. -/

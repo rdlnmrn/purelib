@@ -149,7 +149,6 @@ open Purelib.Integration.Polynomial.Gaussian.Cell in
       Basic.zero_im] <;> ring1
 
 set_option linter.unusedVariables false in
-set_option genInjectivity false in
 open Purelib.Curves.Hyperelliptic.Branches in
 /-- An endpoint-indexed chain of prepared edges and stationary sheet switches.
 
@@ -969,7 +968,6 @@ open Purelib.Curves.Hyperelliptic.Integration in
   subst finish
   exact certificates
 
-set_option genInjectivity false in
 open Purelib.Integration.Polynomial.Gaussian.Path in
 /-- A prepared switched chain with proper parent edges and differential allowance bounds.
 
@@ -1442,7 +1440,6 @@ theorem cachedRefinementSuccessor_get {genus : Nat}
   rw [cachedRefinementSuccessor, previous_eq]
   rfl
 
-set_option genInjectivity false in
 /-- A finite indexed cache of lazy refinement states with exact stage equalities.
 
 Each extension retains the prior cache and a state thunk certified against the original initial state and target
@@ -2509,7 +2506,6 @@ namespace SourceCache
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus}
   {source : Differentials.Basic.Differential genus}
 
-set_option genInjectivity false in
 /-- One cached source refinement stage with its exact index and state equality.
 
 The retained thunk is certified against the same original initial thunk, so successor entries can reuse its computed
@@ -2546,7 +2542,6 @@ sequence. -/
     rw [entry.state_eq]
     rfl
 
-set_option genInjectivity false in
 /-- A finite prefix of certified source-stage entries in exact index order.
 
 Appending an entry retains the entire earlier prefix and proves that the new entry's index equals its position. -/
@@ -2628,7 +2623,6 @@ end Prefix
 
 end SourceCache
 
-set_option genInjectivity false in
 /-- A retained initial state thunk and its finite certified source-stage prefix.
 
 Bounded reads reuse the stored state thunks; requests beyond the prefix retain the original source-refinement
@@ -2817,7 +2811,6 @@ theorem scheduleBase_singleton {genus : Nat}
 
 end DirectSwitchedState
 
-set_option genInjectivity false in
 /-- A closed initial switched state for source-only refinement.
 
 The retained closing equality links the original lifted endpoints and yields closed certified models at every source
@@ -2867,7 +2860,6 @@ open Purelib.Curves.Hyperelliptic.Integration in
 
 end SourceSwitchedClosedSchedule
 
-set_option genInjectivity false in
 /-- A closed switched state with an ordered list of target differentials.
 
 All requested differentials share the same retained geometric stage sequence; each integral certificate remains indexed
@@ -3879,7 +3871,6 @@ theorem cycleState_sourceInitialSample_normSq_le {genus : Nat}
   | .bridge data => bridgeSourceAggregateBound source data
   | .finiteCut data => boundarySourceAggregateBound source data
 
-set_option genInjectivity false in
 /-- The two scalar preflight bounds for a prepared source cycle.
 
 The aggregate allowance and initial squared-norm bounds are kept separate so schedule scales can be computed without
@@ -3906,7 +3897,6 @@ namespace CycleSourcePreflightBounds
 
 end CycleSourcePreflightBounds
 
-set_option genInjectivity false in
 /-- A retained scalar summary of the cycle's preflight bounds and derived schedule constants.
 
 The record stores aggregate and initial-sample bounds together with the derived schedule base, error scale and uniform
@@ -4462,7 +4452,6 @@ theorem preparedCycleDirectionalIntegralLower_le_compactSourceModel_zero
   exact compactSourceDirectionalIntegralLower_le_model curve source data
     direction 0 exponentZero
 
-set_option genInjectivity false in
 /-- A finite cache of compact source stages tied to the exact prepared cycle.
 
 The retained initial thunk is certified against the compact cycle state, and each cached refinement retains that same

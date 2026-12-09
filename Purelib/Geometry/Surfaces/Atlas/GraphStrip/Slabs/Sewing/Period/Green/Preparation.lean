@@ -38,7 +38,6 @@ variable {bankCount vertexCount : Nat}
   {inside : Point Rational → Prop} {region : Region prepared inside} {metric : Field}
   {sources : PeriodSources layout metric} {grid clock : QuarterPeriod.Quadrature}
 
-set_option genInjectivity false in
 /-- One generated cell's preparation and its Green bounds for the exact original source tables. -/
 public structure PeriodSources.CellGreen (sources : PeriodSources layout metric)
     (bank : Fin bankCount) (cell : (layout.banks bank).Cell) where

@@ -97,7 +97,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 
 open Purelib.Integration.Path.ConjugateIncrementComparison (conjugateFirst)
 
-set_option genInjectivity false in
 /-- One complete physical source run, retaining the original primitive owner
 and the parameter mesh that certifies its increments. -/
 structure ResampledSourceRun (plan : PairedSourceReferences.PairedSourcePlan

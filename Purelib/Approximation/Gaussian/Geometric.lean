@@ -65,7 +65,6 @@ value.
 
 namespace Purelib.Approximation.Gaussian.Geometric
 
-set_option genInjectivity false in
 /-- A finite sample stream with an explicit geometric error scale. -/
 structure GeometricApproximation where
   /-- The displayed Gaussian sample at each finite index. -/ sample : Nat -> Canonical

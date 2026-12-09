@@ -33,7 +33,6 @@ open Purelib.Data.Rat
 open Purelib.Algebra.FiniteSum
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
-set_option genInjectivity false in
 /-- Nonnegativity and defining equalities for cached companion power and source bounds. -/
 structure BoundsLaws {polynomial : DensePolynomial Canonical} (radiusSq : Fraction.Rational)
     (powers : Data.Vector Fraction.Rational polynomial.natDegree) (powerTotal powerBound : Fraction.Rational)
@@ -51,7 +50,6 @@ structure BoundsLaws {polynomial : DensePolynomial Canonical} (radiusSq : Fracti
   /-- The normalization reading belongs to the original polynomial's leading inverse. -/
   leadingInverse_eq : leadingInverse = Norm.Basic.normSq polynomial.leadingCoeff⁻¹
 
-set_option genInjectivity false in
 /-- Original companion data with one squared-radius request and its actual cached power and source bounds. -/
 structure Bounds {polynomial : DensePolynomial Canonical} (companion : Dense.Companion polynomial)
     (radiusSq : Fraction.Rational) where

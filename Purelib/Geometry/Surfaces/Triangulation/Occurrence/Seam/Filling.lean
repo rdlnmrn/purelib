@@ -40,7 +40,6 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
   {maps : DependentVector (fun index => Pair.ParameterMap Rational (inputs index).form.determinant parameter)}
   {factorPositive : ∀ index, 0 < (maps.get index).factor}
 
-set_option genInjectivity false in
 /-- A supplied finite filling of its exact original occurrence word.
 
 A star retains its original closed link and independent scans; all other

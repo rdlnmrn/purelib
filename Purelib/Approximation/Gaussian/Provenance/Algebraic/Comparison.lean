@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Approximation.Gaussian.Provenance.Algebraic
-public import Purelib.Approximation.Gaussian.Name.Coherent.Difference
+public import Purelib.Approximation.Gaussian.Equivalence.NamedComparison
 import Purelib.Approximation.Gaussian.Division.Obstruction.Zero
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
@@ -26,52 +26,15 @@ public section
 namespace Purelib.Approximation.Gaussian.Provenance.Algebraic
 
 open Purelib.Approximation.Gaussian.Name.Coherent
-open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
+open Purelib.Approximation.Gaussian.Equivalence (NamedComparison NamedEquivalent)
 open Purelib.Polynomial.Approximation
 open Purelib.Riemann.RootContinuation
 open CoherentRoot (CertifiedName CommonSource WindingOneState)
-
-set_option genInjectivity false in
-/-- Equality of two original channels or their retained quantitative apart difference presentation. -/
-inductive Comparison (first second : CoherentNamed) : Type 1 where
-  /-- Both original channels have a computed operational agreement certificate. -/
-  | equal (equivalent : NamedEquivalent first.name second.name)
-  /-- The actual original difference has a computed whole-ball-apart presentation. -/
-  | distinct (prepared : Division.Prepared (Difference.difference first second))
-      (different : ¬ Nonempty (NamedEquivalent first.name second.name))
-
-constructive_injectivity Comparison
-
-namespace Comparison
-
-/-- Read the checked original-channel comparison from one retained exact difference decision. -/
-@[expose] def ofDecision (first second : CoherentNamed)
-    (decision : Division.Prepared.Decision (Difference.difference first second)) : Comparison first second :=
-  match decision with
-  | .excluded zero => .equal (Difference.equivalent_of_difference_zero first second zero).symm
-  | .prepared prepared => .distinct prepared (fun ⟨equivalent⟩ =>
-      Division.Obstruction.Zero.ZeroIdentity.incompatible_prepared
-        (Difference.difference_zero_of_equivalent first second equivalent.symm) prepared)
-
-/-- Read the stored comparison agreement using independently proved operational agreement.
-
-The equality branch returns its literal retained certificate. The distinct
-branch contradicts the supplied agreement using its own rejection proof;
-no selected site or numerical decision is assumed.
--/
-def equivalent {first second : CoherentNamed} (comparison : Comparison first second)
-    (known : NamedEquivalent first.name second.name) : NamedEquivalent first.name second.name :=
-  match comparison with
-  | .equal actual => actual
-  | .distinct _ different => False.elim (different ⟨known⟩)
-
-end Comparison
 
 namespace Sidecar
 
 namespace Compared
 
-set_option genInjectivity false in
 /-- The exact original complete difference comparison as a nominal structure.
 
 Both complete computations and their defining equalities are retained. This
@@ -92,7 +55,7 @@ structure Materialized {first second : CoherentNamed} (left : Sidecar first) (ri
   /-- The complete difference decision is projected from its same actual retained classification. -/
   decision_resolved : decision = resolved.decision
   /-- The original checked equality or distinctness read from the complete difference decision. -/
-  comparison : Comparison first second
+  comparison : NamedComparison first second
 
 namespace Materialized
 
@@ -258,7 +221,6 @@ theorem rootInputs_right_view_absent {first second : CoherentNamed} (left : Side
         · rename_i view viewFound
           exact nomatch absent.symm.trans viewFound
 
-set_option genInjectivity false in
 /-- One original-root result with both same complete parents and its actual checked-initial procedure request. -/
 structure Intrinsic {first second : CoherentNamed} (originalLeft : Sidecar first) (originalRight : Sidecar second)
     (firstStart secondStart : Nat) : Type 1 where
@@ -285,7 +247,7 @@ no root producer, refiner or difference annihilator is invoked here.
 @[expose] def result {first second : CoherentNamed} {originalLeft : Sidecar first} {originalRight : Sidecar second}
     {firstStart secondStart : Nat} (intrinsic : Intrinsic originalLeft originalRight firstStart secondStart)
     (bound : Option (Difference.Request first second) := none) :
-    Division.Prepared.Decision (Difference.difference first second) × Comparison first second :=
+    Division.Prepared.Decision (Difference.difference first second) × NamedComparison first second :=
   let left := intrinsic.left.view
   let right := intrinsic.right.view
   match intrinsic.prepared.comparison with
@@ -337,10 +299,9 @@ end Compared
   let difference := right.sub left
   let resolved := difference.resolve
   let decision := resolved.decision
-  let comparison := Comparison.ofDecision first second decision
+  let comparison := NamedComparison.ofDecision first second decision
   ⟨difference, rfl, resolved, rfl, decision, rfl, comparison⟩
 
-set_option genInjectivity false in
 /-- Input-retention, branch-computation and deferred-materialization laws for `Compared`. -/
 structure ComparedLaws {first second : CoherentNamed} (originalLeft : Sidecar first)
     (originalRight : Sidecar second) (firstStart secondStart : Nat)
@@ -349,7 +310,7 @@ structure ComparedLaws {first second : CoherentNamed} (originalLeft : Sidecar fi
       Compared.Materialized originalLeft originalRight)
     (inspectBound : Bool) (bound : Option (Difference.Request first second))
     (decision : Division.Prepared.Decision (Difference.difference first second))
-    (comparison : Comparison first second)
+    (comparison : NamedComparison first second)
     (materialization : Thunk (Compared.Materialized originalLeft originalRight)) : Prop where
   /-- The stored complete left record is the original indexed input. -/
   left_eq : left = originalLeft
@@ -369,7 +330,6 @@ structure ComparedLaws {first second : CoherentNamed} (originalLeft : Sidecar fi
   /-- Forcing the retained thunk gives the complete original result on those same exact indexed inputs. -/
   materialization_eq : materialization.get = compareMaterialized originalLeft originalRight
 
-set_option genInjectivity false in
 /-- Both original algebraic inputs and their intrinsic root comparison or complete fallback cache.
 
 The stored input records retain actual runtime owner caches at the original
@@ -393,7 +353,7 @@ structure Compared {first second : CoherentNamed} (originalLeft : Sidecar first)
   /-- The exact zero-or-preparation decision consumed by requests at the unchanged original difference. -/
   decision : Division.Prepared.Decision (Difference.difference first second)
   /-- The checked outcome between both unchanged original input channels. -/
-  comparison : Comparison first second
+  comparison : NamedComparison first second
   /-- The single memoized explicit full-difference computation on these same original inputs. -/
   materialization : Thunk (Compared.Materialized originalLeft originalRight)
   /-- Input-retention, branch-computation and deferred-materialization laws. -/
@@ -525,7 +485,6 @@ arithmetic used by the complete algebraic construction.
 @[expose] def differenceSource {first second : CoherentNamed} (left : Sidecar first) (right : Sidecar second) :=
   right.residual.source.add ((Geometric.GeometricApproximation.exact (-1)).mul left.residual.source)
 
-set_option genInjectivity false in
 /-- The actual signed difference prefixes, final program and original-channel comparison.
 
 The negative-unit prefix and final ordered sum are computed once from both
@@ -574,7 +533,6 @@ def differenceSource_equivalent {first second : CoherentNamed} (left : Sidecar f
   rewrite [program.source_eq] at equivalent
   exact equivalent
 
-set_option genInjectivity false in
 /-- Typed separation or current inconclusivity on the same retained original difference observation. -/
 inductive InitialOutcome {first second : CoherentNamed}
     (source : Geometric.GeometricApproximation)
@@ -593,7 +551,6 @@ inductive InitialOutcome {first second : CoherentNamed}
 
 constructive_injectivity InitialOutcome
 
-set_option genInjectivity false in
 /-- Input-retention and difference-program laws for `InitialComparison`. -/
 structure InitialComparisonLaws {first second : CoherentNamed}
     (originalLeft : Sidecar first) (originalRight : Sidecar second)
@@ -610,7 +567,6 @@ structure InitialComparisonLaws {first second : CoherentNamed}
   /-- The stored original-channel comparison is the computed comparison of those same input programs. -/
   equivalent_eq : equivalent = source_eq.symm ▸ left.differenceSource_equivalent right
 
-set_option genInjectivity false in
 /-- Both original algebraic inputs and one computed geometric difference observation with its typed finite outcome. -/
 structure InitialComparison {first second : CoherentNamed}
     (originalLeft : Sidecar first) (originalRight : Sidecar second) where

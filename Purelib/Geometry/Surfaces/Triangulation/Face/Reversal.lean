@@ -64,7 +64,6 @@ namespace Face
 variable {vertexCount faceCount targetFaceCount : Nat}
 variable {owner : Stokes.Triangulation vertexCount faceCount} {index : Fin faceCount} {data : FaceData}
 
-set_option genInjectivity false in
 /-- An admitted reflected reversal retaining its original face and exact target topology-face relation.
 
 The target uses the derived reflected chart and reversed coordinate bank.

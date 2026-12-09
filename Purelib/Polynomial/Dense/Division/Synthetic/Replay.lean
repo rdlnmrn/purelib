@@ -46,7 +46,6 @@ private theorem divide_reassemble (root : K) (quotient : List K) (remainder : K)
   | cons leading remaining =>
     exact syntheticAux_reassemble root (leading :: remaining) remainder
 
-set_option genInjectivity false in
 /-- Supplied data for one original descending synthetic division. -/
 public structure Witness (K : Type*) where
   /-- The supplied complete quotient coefficient table. -/ quotient : DensePolynomial K
@@ -54,7 +53,6 @@ public structure Witness (K : Type*) where
 
 constructive_injectivity Witness
 
-set_option genInjectivity false in
 /-- A specific failed condition of the supplied original synthetic data.
 
 The failure retains its original source, root and supplied witness. Empty

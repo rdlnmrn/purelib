@@ -43,7 +43,6 @@ open Purelib.Riemann.Periods.CenteredBilinearPath (Sample)
 variable {columns rows : Nat} {geometry : Geometry columns rows} {cuts : GridCuts geometry} {box : Box}
   {mesh : ObservationMesh cuts box}
 
-set_option genInjectivity false in
 /-- Four cached centered bilinear samples on the exact original perimeter traces.
 
 Each sample retains its own original side's ordered primitive reading word, keeping the centered area and endpoint chord

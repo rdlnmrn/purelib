@@ -286,7 +286,6 @@ def readbacks_equivalent {n : Nat} {firstPiece secondPiece : RawPiece n}
 
 end FactorRoot
 
-set_option genInjectivity false in
 /-- A source channel located at the actual returned factor and root indices.
 
 The comparison uses the same supplied readback spine at the returned factor
@@ -579,7 +578,6 @@ variable {n : Nat} (piece : RawPiece n) (t : Rational)
       ((atParameter piece.entries ⟨t, 0⟩).eval (source.sample index)) ≤
         quarterRadius scale index)
 
-set_option genInjectivity false in
 /-- A residual source located in the actual returned factor and degree indices.
 
 The original preparation and selection are retained with their defining

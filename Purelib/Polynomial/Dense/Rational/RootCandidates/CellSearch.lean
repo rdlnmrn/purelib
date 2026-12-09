@@ -18,7 +18,6 @@ open Purelib.Data.List
 open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
 open Purelib.Polynomial.Dense.Basic.DensePolynomial (eval_eq_zero_of_isZero)
 
-set_option genInjectivity false in
 /-- An exact rational root in a closed cell, or a proof that every rational point in the cell is regular. -/
 inductive CellSearch (p : CoordinatePolynomial) (cell : Interval.Bounds) where
   /-- The returned rational parameter belongs to the original cell and evaluates to zero. -/

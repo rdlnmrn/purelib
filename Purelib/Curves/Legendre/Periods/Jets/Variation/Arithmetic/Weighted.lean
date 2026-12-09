@@ -51,7 +51,6 @@ abbrev NodeObservations
 variable {jets : (node : Fin count) →
   Sampling.SampledJet parameter increment (points node) (sources node) (targets node) unit}
 
-set_option genInjectivity false in
 /-- Factory equalities for the materialized value and first-derivative certificate banks and their weighted sums. -/
 structure BankLaws (observations : NodeObservations jets) (weights : Data.Vector Canonical count)
     (valueEntries firstEntries : Data.Vector (Data.Vector (Certificate increment) count) 2)
@@ -67,7 +66,6 @@ structure BankLaws (observations : NodeObservations jets) (weights : Data.Vector
   /-- Every first sum retains the complete construction on its identical cached first entries. -/
   first_eq : ∀ coordinate, first coordinate = Certificate.weightedSum weights (firstEntries coordinate)
 
-set_option genInjectivity false in
 /-- Materialized weighted value and first-derivative Taylor banks on the identical original node observations.
 
 The original points, observations and Gaussian weights remain indices.

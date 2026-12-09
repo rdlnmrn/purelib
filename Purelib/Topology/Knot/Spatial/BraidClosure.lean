@@ -52,8 +52,6 @@ open Purelib.Topology.Knot.Torus.Linking
 
 public section
 
-set_option genInjectivity false
-
 /-! ## Strand trajectories through a braid word -/
 
 /-- Lane position of `strand` after passing through the first `steps` generators of `word`. -/

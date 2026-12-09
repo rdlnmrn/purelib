@@ -20,6 +20,7 @@ public import Purelib.Geometry.Projective.Line.Matrix
 public import Purelib.Geometry.Projective.SectorBlock.Basic
 public import Purelib.Geometry.Projective.SectorBlock.Safe.Basic
 import Purelib.Geometry.Projective.SectorBlock.Safe.Contraction
+public import Purelib.Geometry.Rational.Sector.Eight.Inversion
 import Purelib.Geometry.Rational.Sector.Eight.Safe
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -78,7 +79,6 @@ arithmetic layer.
 
 namespace Purelib.Geometry.Projective.SectorBlock.Safe
 
-set_option genInjectivity false in
 /-- A redundant compatible tail is either affine or the formal projective terminal. The latter is the finite semantics
 of an indefinitely padded exact residual. -/
 inductive Tail (sector : Sector) where
@@ -112,33 +112,8 @@ value, not an equality test on a completed name. -/
     exact .omega
   else
     let tail := (Canonical.gamma * residual)⁻¹
-    have productNonzero : Canonical.gamma * residual ≠ 0 :=
-      Gaussian.Field.mul_ne_zero_direct (by decide) residualZero
-    have cancellation : Canonical.gamma * tail * residual = 1 := by
-      calc
-        Canonical.gamma * tail * residual = (Canonical.gamma * residual) *
-          (Canonical.gamma * residual)⁻¹ := by
-          apply Gaussian.Basic.ext <;>
-            simp only [-eq_self, -iff_self, tail, Gaussian.Basic.mul_re,
-              Gaussian.Basic.mul_im] <;> ring1
-        _ = 1 :=
-          Canonical.mul_inv_cancel _ productNonzero
     exact .affine tail value
-      { equation := by
-          have decomposition : value = sector.rep + residual := by
-            apply Gaussian.Basic.ext <;>
-              simp only [-eq_self, -iff_self, residual, Gaussian.Basic.sub_re,
-                Gaussian.Basic.sub_im, Gaussian.Basic.add_re,
-                Gaussian.Basic.add_im] <;> ring1
-          calc
-            Canonical.gamma * tail * value =
-                Canonical.gamma * tail * (sector.rep + residual) := by rw [decomposition]
-            _ = Canonical.gamma * tail * sector.rep + Canonical.gamma * tail *
-              residual := by
-              apply Gaussian.Basic.ext <;>
-                simp only [-eq_self, -iff_self, Gaussian.Basic.add_re, Gaussian.Basic.add_im,
-                  Gaussian.Basic.mul_re, Gaussian.Basic.mul_im] <;> ring1
-            _ = Canonical.gamma * tail * sector.rep + 1 := by rw [cancellation]
+      { equation := Inversion.inverseResidual_equation sector value residualZero
         normLower := normLower
         safe := safe }
 

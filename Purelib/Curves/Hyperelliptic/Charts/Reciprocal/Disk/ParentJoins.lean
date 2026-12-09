@@ -143,7 +143,6 @@ def Preparation.join (first : Preparation regular cover) (last : Preparation reg
     (SourceJoin.rootEquivalent
       (first := first.boundary.last.point.root) (last := last.boundary.first.point.root) source)
 
-set_option genInjectivity false in
 /-- Comparison preparations indexed by the exact retained list of exterior parent covers. -/
 inductive SideBank (regular : RegularBounds.Data cap) :
     {parents : List (CenteredEdge curve differential)} →
@@ -222,7 +221,6 @@ public def root_tail {parents : List (CenteredEdge curve differential)} {parent 
   match roots with
   | .cons _ _ tail => tail
 
-set_option genInjectivity false in
 /-- Operational coordinate joins between the actual consecutive cap-parent endpoint owners. -/
 inductive Links : {parents : List (CenteredEdge curve differential)} → {covers :
   ParentCovers parents} →
@@ -252,7 +250,6 @@ inductive Links : {parents : List (CenteredEdge curve differential)} → {covers
 
 constructive_injectivity Links
 
-set_option genInjectivity false in
 /-- Operational primitive-name equivalences at every junction of the exact retained cap-parent bank. -/
 inductive PrimitiveLinks {index : Nat} {box : Rational.Box}
     (sample : Primitives.Sample cap differential index box) :
@@ -331,7 +328,6 @@ end SideBank
 
 namespace Path
 
-set_option genInjectivity false in
 /-- A complete retained exterior path may cross ambient corners. Its covers, properness and internal root joins all
 refer to the same parent list. -/
 structure Preparation (regular : RegularBounds.Data cap) (parents : List (CenteredEdge

@@ -27,7 +27,6 @@ attribute [local instance 1100] instBEqOfDecidableEq instLawfulBEq
 
 variable {m n r s : Nat}
 
-set_option genInjectivity false in
 /-- Nonnegative column coefficients of a unit-right-hand-side polytope, with slack labels and bounded directions. -/
 structure Polytope (r s : Nat) where
   /-- The constraint coefficients with all original and slack labels in their common order. -/

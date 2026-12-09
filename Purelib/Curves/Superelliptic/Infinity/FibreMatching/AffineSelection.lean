@@ -20,8 +20,6 @@ import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 import Purelib.Approximation.Gaussian.Name.Coherent.Division.Power
 import Purelib.Curves.Superelliptic.Charts.Infinity.Map
 import Purelib.Approximation.Gaussian.Name.Coherent.Power
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
-import Purelib.Approximation.Gaussian.Arithmetic.Mul
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.RootIsolation.Residual
@@ -185,8 +183,8 @@ def prepareParameterDivision (curve : Curve sheets) (point : Canonical) (input :
   let parameterApart := input.preparedApart apart
   let preparation : ParameterDivision.PreparedParameter input apart := ⟨⟨parameter, parameterApart⟩, rfl⟩
   let reciprocal := input.reciprocal apart
-  let scale := reciprocal.power curve.infinityRootPower
-  let baseSamples := reciprocal.power curve.infinityBasePower
+  let scale := reciprocal.samplePower curve.infinityRootPower
+  let baseSamples := progressiveBaseSamples curve input apart
   let scalePower := scale.power sheets
   let reciprocalEquivalent := input.reciprocal_equivalent_of_value apart parameter parameterApart
     (input.preparedEquivalent apart) reciprocal (input.reciprocal_sample apart)
@@ -195,26 +193,12 @@ def prepareParameterDivision (curve : Curve sheets) (point : Canonical) (input :
     (CoherentNamed.ofApproximation reciprocal.toApproximation) reciprocalEquivalent.symm
     curve.infinityRootPower).trans
       (reciprocal.power_equivalent_namedPower_of_samples curve.infinityRootPower scale
-        (reciprocal.power_sample curve.infinityRootPower)).symm
+        (fun _ => rfl)).symm
   let base := baseOfParameter curve parameter parameterApart
-  let samplesEquivalent := (CoherentNamed.divPower.by_reciprocal_power (CoherentNamed.Coherence.exact 1)
-    parameter parameterApart curve.infinityBasePower).trans
-      ((Name.Coherent.Arithmetic.Product.Congruence.coherentMul_respects
-        (Name.Coherent.Power.namedPower (CoherentNamed.div (CoherentNamed.Coherence.exact 1)
-          parameter parameterApart) curve.infinityBasePower)
-        (CoherentNamed.ofApproximation baseSamples.toApproximation)
-        (CoherentNamed.Coherence.exact 1) (CoherentNamed.Coherence.exact 1)
-        ((Name.Coherent.Power.namedPower_respects
-          (CoherentNamed.div (CoherentNamed.Coherence.exact 1) parameter parameterApart)
-          (CoherentNamed.ofApproximation reciprocal.toApproximation) reciprocalEquivalent.symm
-          curve.infinityBasePower).trans
-            (reciprocal.power_equivalent_namedPower_of_samples curve.infinityBasePower baseSamples
-              (reciprocal.power_sample curve.infinityBasePower)).symm)
-        (NamedEquivalent.refl _)).trans
-          (Mul.coherentMul_one_right
-            (CoherentNamed.ofApproximation baseSamples.toApproximation)))
-  exact ⟨preparation, ⟨reciprocal, rfl⟩, ⟨scale, rfl⟩, ⟨baseSamples, rfl⟩,
-    ⟨scalePower, rfl⟩, scaleEquivalent, ⟨base, rfl⟩, pointBase, samplesEquivalent⟩
+  let samplesEquivalent := baseOfParameter_equivalent_of_reciprocal curve parameter parameterApart
+    reciprocal baseSamples reciprocalEquivalent (fun _ => rfl)
+  exact ⟨preparation, ⟨reciprocal, rfl⟩, ⟨scale, reciprocal.samplePower_eq_power _⟩, ⟨baseSamples, rfl⟩,
+    ⟨scalePower, rfl⟩, scaleEquivalent, ⟨base, rfl⟩, samplesEquivalent.trans pointBase, samplesEquivalent⟩
 
 namespace AffineSelection
 
@@ -412,7 +396,8 @@ def prepareAffineSelectionValues (curve : Curve sheets) (point : Canonical) (inp
       division.base.property).trans same
   let samples := division.scale.val.mul unit
   have samples_eq : samples = valueSamples curve input apart unit :=
-    congrArg (fun scale : GeometricApproximation => scale.mul unit) division.scale.property
+    congrArg (fun scale : GeometricApproximation => scale.mul unit)
+      (division.scale.property.trans ((input.reciprocal apart).samplePower_eq_power _).symm)
   let valueEquivalent := valueSamples_equivalent_of_scale curve parameter parameterApart unit division.scale.val
     samples division.scaleEquivalent (division.scale.val.mul_sample unit)
   let powered := samples.power sheets

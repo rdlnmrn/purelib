@@ -186,7 +186,6 @@ theorem
         samples positive later)) (show (0 : Rational) ≤ 2 by decide))
   exact estimate.trans_eq (by ring1)
 
-set_option genInjectivity false in
 /-- A paid request for the complete signed crossing correction.
 
 It retains the two differential indices, parent sheets, crossing bank and a positive per-entry allowance fitting the

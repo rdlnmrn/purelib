@@ -1,5 +1,6 @@
 module
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
+public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Projective
 public import Purelib.Topology.Knot.Braid.ThreeStrand.Word
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 import Purelib.Approximation.Gaussian.Equivalence
@@ -55,8 +56,8 @@ state. The transport proof is shared by both construction routes.
 
 namespace Purelib.Curves.Legendre.Acquisition.Automatic.Basic
 open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
-  (fractionalDenominator fractionalLinear fractionalNumerator
-  denominator_mul_fractionalLinear)
+  (fractionalDenominator fractionalLinear fractionalNumerator)
+open Purelib.Approximation.Gaussian.FractionalAction.Integral
 
 /-- A cached braid-word period matrix and its exact fractional-denominator search state.
 
@@ -80,7 +81,7 @@ def Ready (tau : Coherent.CoherentNamed) (word :
   ThreeStrand.Word) :=
   Output.ReadyPayload (fun matrix => matrix = Dual.periodMatrix word)
     (fun matrix => Prepared.DenominatorPreparation (fractionalDenominator matrix tau))
-    (fun matrix preparation => fractionalLinear matrix tau preparation)
+    (fun matrix preparation => (Projective.chart matrix tau preparation).output)
 
 /-- Finish a successful denominator search using its cached matrix and retained preparation. -/
 def ready (tau : Coherent.CoherentNamed) (word :
@@ -90,7 +91,7 @@ def ready (tau : Coherent.CoherentNamed) (word :
   { matrix := state.matrix
     matrix_eq := state.matrix_eq
     preparation := preparation
-    output := fractionalLinear state.matrix tau preparation
+    output := (Projective.chart state.matrix tau preparation).output
     output_eq := rfl }
 
 /-- A successful prepared braid-word output or the exact resumable search state. -/
@@ -184,6 +185,14 @@ def resume {tau : Coherent.CoherentNamed} {word :
 
 namespace Ready
 
+/-- The cached single-source readout agrees with dividing the two prepared integral rows. -/
+def equivalent_fractionalLinear {tau : Coherent.CoherentNamed} {word : ThreeStrand.Word}
+    (result : Curves.Legendre.Acquisition.Automatic.Basic.Ready tau word) :
+    Gaussian.Equivalence.NamedEquivalent result.output.name
+      (fractionalLinear result.matrix tau result.preparation).name := by
+  rw [result.output_eq]
+  exact Projective.equivalent _ _ _ result.preparation
+
 /-- Reindex the retained preparation without recomputing the matrix. -/
 def periodPreparation {tau : Coherent.CoherentNamed}
   {word : ThreeStrand.Word}
@@ -212,7 +221,7 @@ def output_equation {tau : Coherent.CoherentNamed}
   have numeratorEq := congrArg (fun matrix => fractionalNumerator matrix tau)
     result.matrix_eq
   rw [result.output_eq, ← denominatorEq, ← numeratorEq]
-  exact denominator_mul_fractionalLinear _ _ result.preparation
+  exact Projective.cleared _ _ (Projective.chart _ _ result.preparation)
 end Ready
 end Purelib.Curves.Legendre.Acquisition.Automatic.Basic
 

@@ -176,7 +176,6 @@ theorem mul_transition (roots : Tag → K) (word : List Tag)
 
 end Shift
 
-set_option genInjectivity false in
 /-- An actual original mode-shift matrix and its retained scalar-one inverse.
 
 The original word and its retained cache fix the roots, occurrence orders

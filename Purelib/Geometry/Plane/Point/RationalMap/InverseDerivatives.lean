@@ -27,7 +27,6 @@ open Purelib.RationalFunctions.Multivariate (RationalFunction)
 open Purelib.LinearAlgebra.Coordinates2 (Matrix)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
-set_option genInjectivity false in
 /-- Actual inverse-Jacobian partial tables retain their same original map expression bank. -/
 structure InverseDerivatives {map : RationalMap} (expressions : Expressions map) where
   /-- Both genuine coordinate partials of the original inverse expression matrix. -/
@@ -58,7 +57,6 @@ theorem defined (inverse : InverseDerivatives expressions) (point : Point Ration
     RationalFunction.defined_derivative _ _ _ original.2.2.1,
     RationalFunction.defined_derivative _ _ _ original.2.2.2⟩
 
-set_option genInjectivity false in
 /-- Retained numeric inverse partials use the same original admitted map differential as their index. -/
 structure Values (inverse : InverseDerivatives expressions) {point : Point Rational}
     {admitted : expressions.Admitted point} (data : Differential expressions point admitted) where

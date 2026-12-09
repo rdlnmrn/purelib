@@ -32,7 +32,6 @@ namespace Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Preparation.Manual
 universe u
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Pointwise nonzero evidence and matching reciprocal transport, or a missing requirement.
 
 The supplied transport is indexed by the exact reciprocal certificates computed with the retained nonzero witnesses.
@@ -106,7 +105,6 @@ end
 
 open Purelib.Data in
 open Purelib.Calculus.Jet.Quadratic.Basic in
-set_option genInjectivity false in
 /-- Disk evidence and matching exponential transport, or a missing requirement.
 
 The supplied transport concerns the exact composed finite exponential certificates at each stage. Missing transport

@@ -553,7 +553,6 @@ def allNonNullProportionRepresentatives
   presentation.allProportionRepresentatives.filterMap
     presentation.certifyNonNull
 
-set_option genInjectivity false in
 /-- A scalar bundled with the executable nonzeroness certificate needed for projective rescaling. -/
 structure DisplayedNonzeroScalar where
   /-- The retained field scalar. -/ value : K
@@ -596,7 +595,6 @@ def nonzeroScalarWitnesses : List
   (DisplayedNonzeroScalar (K := K)) :=
   presentation.carrier.filterMap presentation.certifyNonzeroScalar
 
-set_option genInjectivity false in
 /-- Cached normalization of a non-null displayed proportion to the unique first-nonzero-coordinate chart used by
 `projectiveRepresentatives`. -/
 structure Canonicalization (source :

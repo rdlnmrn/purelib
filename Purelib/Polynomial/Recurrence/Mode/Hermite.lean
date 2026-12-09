@@ -338,7 +338,6 @@ theorem columnChange_units (blocks : List (Block K))
 
 end Hermite
 
-set_option genInjectivity false in
 /-- A retained original confluent mode matrix and its actual scalar-one inverse.
 
 The same original blocks, root-difference table and ordered word index the

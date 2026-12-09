@@ -69,7 +69,6 @@ open Purelib.Topology.Surface.Cut.WordArea
 
 variable {vertexCount faceCount : Nat} {faces : Fin faceCount → Stokes.OrientedTriangle vertexCount}
 
-set_option genInjectivity false in
 /-- One sewn surface with its retained face errors and complete boundary-area reading.
 
 The cached conjugate/value points use the actual sewn values, and the boundary area keeps every original cut-edge

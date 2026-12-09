@@ -157,7 +157,7 @@ private theorem controllerUsing_run_pair
             rfl
       | ok pair =>
           obtain ⟨nextCursor, ball⟩ := pair
-          cases decision : Replay.Controller.residualDecision control count upper nextCursor ball with
+          cases decision : Replay.Controller.residualDecision count upper nextCursor ball with
           | inl emission =>
               refine ⟨.ok emission, next, ?_, ?_⟩
               · simp only [Replay.Controller.stepUsing, Protocol.bind_run_value, returned, decision, Protocol.pure,

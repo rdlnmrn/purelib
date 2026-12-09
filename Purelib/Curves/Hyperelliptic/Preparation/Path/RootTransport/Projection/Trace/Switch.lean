@@ -28,7 +28,6 @@ variable {next : Rational} {nextFibre : RootFibre data next} {nextInside : inter
   {nextStep : RootFamilyStep budget firstStep.target nextFibre nextInside}
   {nextChart : Projection.Selection (fun index : Fin count => middleFibre.track (firstStep.target.atIndex index).val)}
 
-set_option genInjectivity false in
 /-- The exact phase transport between two original consecutive paid cells. -/
 public structure Switch (firstCell : RootFamilyStep.ProjectionCell firstStep firstChart)
     (nextCell : RootFamilyStep.ProjectionCell nextStep nextChart)

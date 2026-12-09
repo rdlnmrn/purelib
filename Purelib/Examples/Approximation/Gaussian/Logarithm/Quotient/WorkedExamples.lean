@@ -78,7 +78,7 @@ def sourceInput :
 
 /-- The retained logarithm chart at three halves with unit bounds and zero correction.
 
-Certifies the original exact source's separation and pairwise bounds directly, preserving its named correction. -/
+Certifies the original exact source's separation and reduced-disk bound directly, preserving its named correction. -/
 def sourceChart :
   Logarithm.Chart sourceInput.name :=
   Logarithm.Chart.ofBounds
@@ -90,13 +90,9 @@ def sourceChart :
       subst source
       decide)
     (by
-      intro numeratorSource denominatorSource numeratorPossible
-        denominatorPossible
-      change numeratorSource = threeHalves at numeratorPossible
-      change denominatorSource =
-        threeHalves at denominatorPossible
-      subst numeratorSource
-      subst denominatorSource
+      intro source possible
+      change source = threeHalves at possible
+      subst source
       decide)
     (Basic.Named.exact 0)
 

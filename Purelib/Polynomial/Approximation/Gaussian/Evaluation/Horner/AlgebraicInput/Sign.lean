@@ -75,7 +75,6 @@ def nonrealEvidence {channel : CoherentNamed} {sidecar : Sidecar channel}
   rewrite [selected] at evidence
   exact evidence
 
-set_option genInjectivity false in
 /-- The actual evaluation is nonreal, or its same real channel has a cached weak sign.
 
 The nonreal branch retains the original prepared imaginary difference and
@@ -124,7 +123,6 @@ def classify {input : CoherentNamed} {source : Sidecar input} {polynomial : Coef
                 (Horner.polynomialEval polynomial input) real) prepared
       exact .nonreal prepared selected notReal
 
-set_option genInjectivity false in
 /-- The original Horner trace, actual imaginary inspection and cached sign classification. -/
 structure Result {input : CoherentNamed} (source : Sidecar input) (polynomial : CoefficientPolynomial) where
   /-- The original input sidecar and actual finite Horner sidecar trace. -/

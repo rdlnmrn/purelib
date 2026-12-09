@@ -36,7 +36,6 @@ makes the existing finite Cauchy-event scanner succeed on every leaf.
 
 namespace Purelib.Polynomial.Dense.Rational.CauchyIndex.EventPartition.Cut
 
-set_option genInjectivity false in
 /-- Proof-bearing safe split of one parameter cell. -/
 structure SafeSplit (numerator denominator :
   CoordinatePolynomial) (cell : Interval.Proper.Cell) where

@@ -95,7 +95,6 @@ public instance (projected : Projected seams resolved) (first last : Fin project
   unfold EndpointNamesAgree
   infer_instance
 
-set_option genInjectivity false in
 /-- An exact comparison of the source vertex names and projected target endpoint names. -/
 public inductive EndpointOutcome (projected : Projected seams resolved) where
   /-- The indicated actual occurrences disagree on whether they name the same vertex. -/
@@ -114,7 +113,6 @@ private def checkEndpointRow {Entry : Type} (agrees : Entry → Prop) [Decidable
       | .invalid index failed => .invalid index.succ failed
     else .invalid 0 accepted
 
-set_option genInjectivity false in
 /-- The structural scan checks the original row and column names directly. -/
 private inductive EndpointScan {Entry : Type} (agrees : Entry → Entry → Prop) (rows columns : List Entry) where
   | conflicting (first : Fin rows.length) (last : Fin columns.length)

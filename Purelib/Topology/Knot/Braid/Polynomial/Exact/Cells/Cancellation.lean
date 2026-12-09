@@ -37,7 +37,6 @@ namespace Purelib.Topology.Knot.Braid.Polynomial.Exact.Cells.Cancellation
 
 /-! ### Backtracking cells and geometric rewrite chains -/
 
-set_option genInjectivity false in
 /-- The polynomial loop for a generator followed by its inverse is an exact coefficient backtrack. The second
 five-vertex row is literally the reverse of the first, including the same collision-free crossing polynomial.
 

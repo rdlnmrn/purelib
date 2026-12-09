@@ -836,7 +836,6 @@ theorem runViolationBox_uniform
   violationBox_uniform window.1 sample
     ((runViolationBox_refines run window member).contains inside)
 
-set_option genInjectivity false in
 /-- A finite bad-window run with one proper rational box preserving every threshold violation.
 
 The record retains the exact source and windows, identifies the source with the box anchor, and certifies the

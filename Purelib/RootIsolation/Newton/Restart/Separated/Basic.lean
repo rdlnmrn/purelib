@@ -54,7 +54,6 @@ open Purelib.Polynomial
 
 /-! ## Direct restarts from an explicit derivative separation -/
 
-set_option genInjectivity false in
 /-- Retain the finite data certifying a separated Newton restart.
 
 The original source box and supplied derivative separation certify its

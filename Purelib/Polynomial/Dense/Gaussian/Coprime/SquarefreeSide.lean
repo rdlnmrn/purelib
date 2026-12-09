@@ -28,7 +28,6 @@ namespace Purelib.Polynomial.Dense.Gaussian.Coprime.SquarefreeSide
 
 /-! ## Total squarefree specialization -/
 
-set_option genInjectivity false in
 /-- One orientation of a nonzero squarefree reduced cofactor against its
 coprime opposite cofactor. -/
 structure SquarefreeSideInput

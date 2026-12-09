@@ -27,7 +27,6 @@ scaled inverse from `Purelib.LinearAlgebra`.
 namespace Purelib.LinearAlgebra.PolynomialMatrix
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
 
-set_option genInjectivity false in
 /-- A retained polynomial scalar and square inverse matrix of the supplied dimension.
 
 This is executable data; the two-sided scaled identities are certified separately after evaluation or coefficient

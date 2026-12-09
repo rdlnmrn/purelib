@@ -38,7 +38,6 @@ public def doubleArea (saved : FaceCorners source face depth) (chart : Graph.Pat
   Determinant.positionDeterminant (Vector.displacement (saved.parameter chart 0) (saved.parameter chart 1))
     (Vector.displacement (saved.parameter chart 0) (saved.parameter chart 2))
 
-set_option genInjectivity false in
 /-- A projection into one supplied chart keeps its actual corner obstruction or directed triangle. -/
 public inductive TriangleOutcome (saved : FaceCorners source face depth)
     (chart : Graph.Patch equation ambient normal) where
@@ -101,7 +100,6 @@ public def CornersBank.inspectCoverage
     (fun row => (right.get row).project chart)
   ⟨scans, scans.verify⟩
 
-set_option genInjectivity false in
 /-- A chart-consistent original projection preserves either its exact failed corner or the whole coverage attempt. -/
 public inductive CornersBank.Alignment
     (left : CornersBank source sourceFaces sourceDepth) (right : CornersBank target targetFaces targetDepth)

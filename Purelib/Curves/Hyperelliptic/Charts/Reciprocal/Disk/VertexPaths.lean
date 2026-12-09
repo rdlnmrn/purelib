@@ -118,7 +118,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   {comparison : Data regular cell}
   {sample : Sample comparison capSample} {stage : Nat}
 
-set_option genInjectivity false in
 /-- A segment between two cached cap-chart readings at a common stage.
 
 The ordered parameters, actual endpoint readings and both source and chart increments are retained together with their
@@ -175,7 +174,6 @@ theorem from_append {first middle last : Gaussian} {before after : List
 
 end Segment
 
-set_option genInjectivity false in
 /-- Count, chain, increment-readback, dyadic-source, chart-total and width laws for a vertex path. -/
 structure PathLaws (depth : Nat) {first last : Coordinate}
     (before : Reading regular model sample first target floor stage)
@@ -199,7 +197,6 @@ structure PathLaws (depth : Nat) {first last : Coordinate}
   width_eq : ∀ segment ∈ segments, ((2 ^ depth : Nat) : Coordinate) *
     (segment.lastParameter - segment.firstParameter) = last - first
 
-set_option genInjectivity false in
 /-- A complete dyadic polygon built from cached cap-chart endpoint readings.
 
 The segment chain retains both increment paths and their summaries, their exact dyadic source readback, the telescoping
@@ -365,7 +362,6 @@ count. -/
 
 end Path
 
-set_option genInjectivity false in
 /-- An actual midpoint reading with its original prepared owner. -/
 structure OwnedReading (prepared : Prepared regular model parameter target floor)
     (sample : Sample comparison capSample) (stage : Nat) where
@@ -437,7 +433,6 @@ namespace ChartMesh
 variable {minimum depth : Nat} {mesh : Mesh regular model
   depth target floor}
 
-set_option genInjectivity false in
 /-- Cached endpoint and midpoint readings with their complete dyadic polygon.
 
 The endpoint owners match the prepared mesh, and the retained polygon is built from these exact readings without a

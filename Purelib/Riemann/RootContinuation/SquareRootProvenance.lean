@@ -224,7 +224,6 @@ theorem separationGap_positive (parameter : Basic.Canonical) : 0 < separationGap
 
 open Purelib.Approximation.Gaussian in
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- An authenticated original channel sample with a strict square-residual bound.
 
 The retained index and exact value equality identify the executable sample used to satisfy the parameter's residual

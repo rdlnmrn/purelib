@@ -81,7 +81,6 @@ theorem regular_endpoints (fragment : PrimitiveFragmentCell axes parent partitio
   rewrite [location.cell_eq]
   exact ⟨fragment.first_inside, fragment.last_inside⟩
 
-set_option genInjectivity false in
 /-- Exact bank-lookup, entry-acquisition, domain and segment-split laws for `RegularComparison`. -/
 structure RegularComparisonLaws (domains : FaceDomainBank frames faces.regulars)
     (request : LocalRequest parent count target) (fragment : PrimitiveFragmentCell axes parent partition interval)
@@ -103,7 +102,6 @@ structure RegularComparisonLaws (domains : FaceDomainBank frames faces.regulars)
     (domain.covers (fragment.regular_endpoints location).1)
     (domain.covers (fragment.regular_endpoints location).2)
 
-set_option genInjectivity false in
 /-- An actual old point sample, shared face-cache lookup, signed entry acquisition, domain and analytic split.
 
 The same PrimitiveFragmentCell and RegularLocation retain the original

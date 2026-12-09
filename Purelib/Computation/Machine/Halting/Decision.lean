@@ -18,7 +18,6 @@ namespace Purelib.Computation.Machine.Halting
 /-- Encode the original finite program and its exact input as one ordered machine value. -/
 @[expose] def input (program : Program) (value : Value) : Value := .pair (Value.encode program) value
 
-set_option genInjectivity false in
 /-- A sound halting decision either excludes every finite halt or retains an actual finite halting witness. -/
 inductive Decision (initial : Configuration) where
   /-- No original finite simulation reaches an outermost halt. -/ | noHalt (absent : ¬ Halts initial)
@@ -33,7 +32,6 @@ namespace Decision
 
 end Decision
 
-set_option genInjectivity false in
 /-- A represented total decider retains actual finite program code and its sound terminating result for every input. -/
 structure Decider where
   /-- The exact finite instruction list implementing the classifier. -/ program : Program

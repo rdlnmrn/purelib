@@ -29,7 +29,6 @@ open scoped Purelib.Data.Nat
 
 attribute [local instance high] Purelib.Algebra.Group.Negation.subNegZeroMonoid
 
-set_option genInjectivity false in
 /-- A symmetric plane form with its original matrix and cached determinant.
 
 The off-diagonal equality certifies symmetry. Degenerate forms are allowed;

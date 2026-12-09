@@ -2,6 +2,7 @@ module
 
 import Purelib.Geometry.Rational.Box.Square.Reciprocal
 import Purelib.Geometry.Rational.Affine.ReciprocalRadial
+import Purelib.Geometry.Rational.Box.Neighborhood.Reciprocal
 import Purelib.Topology.Surface.Boundary.BoundaryCaps
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Polygon.Stokes
@@ -86,6 +87,11 @@ private def axisSelection := atSmall 1 ⟨(3 / 4, 1 / 3), by decide⟩
 /-- An input outside the small reciprocal region still selects its actual finite square-cap half. -/
 private def finiteSelection := Square.locateReciprocal 1 (by decide) (⟨2, 0⟩ : Canonical)
   labels apex word rfl fan rfl coordinates source_read
+
+/-- At centre six a target radius of one sixth pays the corner of a square of half-width two. -/
+example : Gaussian.Norm.Basic.normSq ((⟨4, 2⟩ : Canonical)⁻¹ - (6 : Canonical)⁻¹) ≤ (1 / 6 : Rational) ^ 2 :=
+  Neighborhood.inverse_distance_of_halfWidth (radius := 2) (by decide +kernel) (by decide)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 /-- The actual radial operator reads the inverse of the midpoint of its original source side. -/
 private theorem true_side_midpoint :

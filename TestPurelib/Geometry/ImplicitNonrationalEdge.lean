@@ -41,7 +41,6 @@ private def equation : Sparse Rational 3 :=
   let z : Sparse Rational 3 := Sparse.atom 2
   ((x.sub y).add (Sparse.constant (1 / 2))).add ((Sparse.constant (1 / 100)).mul (z.mul z))
 
-set_option genInjectivity false in
 /-- The actual admitted original mixed cell with the two chosen edge labels. -/
 private structure EdgeWitness where
   /-- The vertex values are the table of the original inspection. -/

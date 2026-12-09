@@ -56,7 +56,6 @@ open Purelib.Polynomial.Ascending.Rational
 
 namespace CellPrograms
 
-set_option genInjectivity false in
 /-- Retained executable preparations, radial matrices, denominator floor and projected curve for `CellGeometry`. -/
 structure CellGeometryData (source : RationalCurve) (cell : Interval) where
   /-- The same stored physical cell preparation without reconstructing its derivative bank. -/
@@ -72,7 +71,6 @@ structure CellGeometryData (source : RationalCurve) (cell : Interval) where
   /-- The stored preparation of the projected curve on the same bounded cell. -/
   projected : Prepared projectedCurve cell.lower cell.upper
 
-set_option genInjectivity false in
 /-- Defining radial-matrix, floor and projection provenance equations for `CellGeometryData`. -/
 structure CellGeometryLaws (source : RationalCurve) (first last : Canonical) (cell : Interval)
     (data : CellGeometryData source cell) : Prop where
@@ -85,7 +83,6 @@ structure CellGeometryLaws (source : RationalCurve) (first last : Canonical) (ce
   /-- The projected curve retains the same source and stored radial matrix. -/
   projectedCurve_eq : data.projectedCurve = project source data.matrix
 
-set_option genInjectivity false in
 /-- Retained parameter-independent radial geometry, matrices, denominator floor and projected preparation of one cell.
 
 These geometric caches depend only on the source curve, segment endpoints and
@@ -138,7 +135,6 @@ abbrev projected : Prepared geometry.projectedCurve cell.lower cell.upper := geo
 
 end CellGeometry
 
-set_option genInjectivity false in
 /-- Retained original preparations, projection caches, programme and output head of one bounded radial cell.
 
 The nominal structure keeps the retained radial cell geometry together with

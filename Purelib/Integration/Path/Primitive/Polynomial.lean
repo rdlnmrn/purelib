@@ -100,7 +100,6 @@ theorem ofSampleComparison_program (startSource finishSource : GeometricApproxim
   unfold ofSampleComparison
   rfl
 
-set_option genInjectivity false in
 /-- Lifted-path following, endpoint, local-bound and geometric-budget laws for `PolynomialModels`. -/
 structure PolynomialModelsLaws {sheets : Nat} (start finish : LiftedPoint sheets)
     (startSource finishSource : GeometricApproximation)
@@ -133,7 +132,6 @@ structure PolynomialModelsLaws {sheets : Nat} (start finish : LiftedPoint sheets
         (((program.model index).cells.length : Fraction.Rational) * (2 * localBound index))) +
       8 * endpointBound index ≤ quarterRadius scale index
 
-set_option genInjectivity false in
 /-- Polynomial primitive models attached to one original integration program and its original lifted endpoints.
 
 The retained endpoint streams are quantitatively compared with the same

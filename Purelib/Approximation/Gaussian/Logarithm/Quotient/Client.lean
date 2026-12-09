@@ -34,7 +34,6 @@ the removable value at zero nor claims a global logarithm branch.
 
 namespace Purelib.Approximation.Gaussian.Logarithm.Quotient
 
-set_option genInjectivity false in
 /-- Static data for the expression `log(1 + z) / z`. The source anchor fixes the intended local logarithm branch; its
 eventual overlap with `1 + z` is supplied as typed evidence. -/
 structure Client where

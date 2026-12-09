@@ -110,7 +110,6 @@ variable {i j : Fin genus} {firstParent secondParent : Fin 2} {tolerance : Ratio
 
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
 
-set_option genInjectivity false in
 /-- Tolerance positivity, target payment, and common-stage bounds for a corner request. -/
 structure CornerRequestLaws (fixed : (sheet : Fin 2) → Preflights domains sheet) (i j : Fin genus)
     (target : Rational)
@@ -131,7 +130,6 @@ structure CornerRequestLaws (fixed : (sheet : Fin 2) → Preflights domains shee
   /-- The corner-grid threshold is at most the retained common stage. -/
   grids_le : grids.index ≤ index
 
-set_option genInjectivity false in
 /-- All corner replacement requests share these retained magnitude references, scalar grids, and one certified
 numerical-stage threshold. -/
 structure CornerRequest (fixed : (sheet : Fin 2) → Preflights domains sheet) (i j : Fin genus) (target :

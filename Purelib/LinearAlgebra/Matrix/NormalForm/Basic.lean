@@ -21,7 +21,6 @@ open Inverse.Scaled.Basic
 
 variable {K : Type*} [CommRing K] {rows columns : Nat}
 
-set_option genInjectivity false in
 /-- Dimension bounds, unit-scalar inverse identities and diagonal-block reduction laws for a normal form. -/
 structure NormalFormLaws (matrix : Rectangular K rows columns) (rank : Nat)
     (source : SquareMatrix K columns) (sourceInverse : ScaledInverse source)
@@ -41,7 +40,6 @@ structure NormalFormLaws (matrix : Rectangular K rows columns) (rank : Nat)
   reduced_apply : ∀ row column, reduced row column =
     if row.val = column.val ∧ row.val < rank then 1 else 0
 
-set_option genInjectivity false in
 /-- An original rectangle with certified invertible coordinates and a diagonal reduction.
 
 The initial identity block is bounded by both original dimensions. Its size

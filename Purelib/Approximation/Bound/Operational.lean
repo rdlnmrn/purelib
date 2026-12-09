@@ -97,7 +97,6 @@ theorem anchoredAt_scalePositive (process : BoundProcess)
 
 end BoundProcess
 
-set_option genInjectivity false in
 /-- Finite joint request program witnessing operational equality of two rational enclosure processes. -/
 structure OperationalEquivalence (left right : BoundProcess) where
   /-- The retained joint scheduler state type. -/ State : Type

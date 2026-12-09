@@ -20,7 +20,6 @@ open Purelib.Data
 open Purelib.Data.CCL
 open Purelib.Geometry
 
-set_option genInjectivity false in
 /-- Retain the actual sequence of proper geometric extensions for one original prefix and finite bit request.
 
 Each step owns its original earlier enclosure, child formulas, rational

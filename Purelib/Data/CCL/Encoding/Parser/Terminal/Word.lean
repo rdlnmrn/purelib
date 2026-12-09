@@ -45,6 +45,36 @@ theorem sectorTwo_noStep (state : State) (input tail : Basic.Canonical)
     exact Basic.sub_self _
   exact advance.2 residualZero
 
+/-- Every affine word representing a terminal input is a prefix of its stopped precursor. -/
+theorem affine_prefix_of_noStep {stem affine : List Bool} {input : Basic.Canonical}
+    (stemRepresents : Semantics.Prefix.Represented stem input) (stopped : ∀ bit, ¬ Semantics.Prefix.CanStep
+      (State.parse stem) input bit) (represented : Semantics.Prefix.Represented affine input) :
+    affine.IsPrefix stem := by
+  by_cases order : affine.length ≤ stem.length
+  · exact Semantics.Prefix.represented_prefix_of_length_le order represented stemRepresents
+  · have opposite : stem.length ≤ affine.length := Nat.le_of_lt (Nat.lt_of_not_ge order)
+    rcases Semantics.Prefix.represented_prefix_of_length_le opposite stemRepresents represented with
+      ⟨suffix, identity⟩
+    cases suffix with
+    | nil =>
+        have same : stem = affine := (Append.append_nil stem).symm.trans identity
+        exact ⟨[], (Append.append_nil _).trans same.symm⟩
+    | cons next remaining =>
+        have child : Semantics.Prefix.Represented (stem ++ [next]) input :=
+          Semantics.Prefix.represented_of_prefix
+            ⟨remaining, (Append.append_assoc stem [next] remaining).trans identity⟩ represented
+        rcases child with ⟨tail, retained⟩
+        have possible : Semantics.Prefix.CanStep (State.parse stem) input next :=
+          ⟨tail, (State.parse_append_singleton stem next) ▸ retained⟩
+        exact (stopped next possible).elim
+
+/-- An affine terminal precursor bounds the length of every represented word at the same rational point. -/
+theorem affine_length_le_of_noStep {stem affine : List Bool} {input : Basic.Canonical}
+    (stemRepresents : Semantics.Prefix.Represented stem input) (stopped : ∀ bit, ¬ Semantics.Prefix.CanStep
+      (State.parse stem) input bit) (represented : Semantics.Prefix.Represented affine input) :
+    affine.length ≤ stem.length :=
+  (affine_prefix_of_noStep stemRepresents stopped represented).length_le
+
 namespace Word
 
 /-- A complete canonical word ends with the exact sector representative of its affine precursor.
@@ -78,24 +108,7 @@ theorem affine_length_lt {word affine : List Bool} {input : Basic.Canonical}
     (terminal : Represents word input) (represented : Semantics.Prefix.Represented affine input) :
     affine.length < word.length := by
   rcases noStep terminal with ⟨stem, bit, wordEq, stemRepresents, stopped⟩
-  have lengthBound : affine.length ≤ stem.length := by
-    by_cases order : affine.length ≤ stem.length
-    · exact order
-    · have opposite : stem.length ≤ affine.length := Nat.le_of_lt (Nat.lt_of_not_ge order)
-      rcases Semantics.Prefix.represented_prefix_of_length_le opposite stemRepresents represented with
-        ⟨suffix, identity⟩
-      cases suffix with
-      | nil =>
-          have same : stem = affine := (Append.append_nil stem).symm.trans identity
-          exact same.symm ▸ Nat.le_refl stem.length
-      | cons next remaining =>
-          have child : Semantics.Prefix.Represented (stem ++ [next]) input :=
-            Semantics.Prefix.represented_of_prefix
-              ⟨remaining, (Append.append_assoc stem [next] remaining).trans identity⟩ represented
-          rcases child with ⟨tail, retained⟩
-          have possible : Semantics.Prefix.CanStep (State.parse stem) input next :=
-            ⟨tail, (State.parse_append_singleton stem next) ▸ retained⟩
-          exact (stopped next possible).elim
+  have lengthBound := affine_length_le_of_noStep stemRepresents stopped represented
   rewrite [wordEq, Append.length_append]
   change affine.length < stem.length + 1
   exact Nat.lt_succ_of_le lengthBound
@@ -104,15 +117,8 @@ theorem affine_length_lt {word affine : List Bool} {input : Basic.Canonical}
 theorem affine_prefix {word affine : List Bool} {input : Basic.Canonical}
     (terminal : Represents word input) (represented : Semantics.Prefix.Represented affine input) :
     affine.IsPrefix word := by
-  rcases noStep terminal with ⟨stem, bit, wordEq, stemRepresents, _⟩
-  have bound := affine_length_lt terminal represented
-  rewrite [wordEq, Append.length_append] at bound
-  have length : affine.length ≤ stem.length := Nat.le_of_lt_succ bound
-  rcases Semantics.Prefix.represented_prefix_of_length_le length represented stemRepresents with
-    ⟨suffix, identity⟩
-  refine ⟨suffix ++ [bit], ?_⟩
-  exact (Append.append_assoc affine suffix [bit]).symm.trans
-    ((congrArg (fun earlier => earlier ++ [bit]) identity).trans wordEq.symm)
+  obtain ⟨stem, bit, rfl, atStem, stopped⟩ := noStep terminal
+  exact List.prefix_append_of_prefix (affine_prefix_of_noStep atStem stopped represented)
 
 /-- Complete canonical terminal words for the same rational input are literally equal.
 
@@ -126,31 +132,11 @@ theorem unique {left right : List Bool} {input : Basic.Canonical}
     leftWord, leftPhase, leftRetained, leftTerminal⟩
   rcases rightRepresents with ⟨rightStem, rightKind, rightExponent, rightFirst, rightSecond, rightThird, rightTail,
     rightWord, rightPhase, rightRetained, rightTerminal⟩
-  have leftCertificate : Represents left input :=
-    ⟨leftStem, leftKind, leftExponent, leftFirst, leftSecond, leftThird, leftTail,
-      leftWord, leftPhase, leftRetained, leftTerminal⟩
-  have rightCertificate : Represents right input :=
-    ⟨rightStem, rightKind, rightExponent, rightFirst, rightSecond, rightThird, rightTail,
-      rightWord, rightPhase, rightRetained, rightTerminal⟩
-  have leftBound := affine_length_lt rightCertificate ⟨leftTail, leftRetained⟩
-  have rightBound := affine_length_lt leftCertificate ⟨rightTail, rightRetained⟩
-  rewrite [rightWord, Append.length_append] at leftBound
-  rewrite [leftWord, Append.length_append] at rightBound
-  have leftLe : leftStem.length ≤ rightStem.length := Nat.le_of_lt_succ leftBound
-  have rightLe : rightStem.length ≤ leftStem.length := Nat.le_of_lt_succ rightBound
-  have lengthEq := Nat.le_antisymm leftLe rightLe
-  rcases Semantics.Prefix.represented_prefix_of_length_le leftLe ⟨leftTail, leftRetained⟩
-    ⟨rightTail, rightRetained⟩ with ⟨suffix, appended⟩
-  have lengthSuffix := congrArg List.length appended
-  rewrite [Append.length_append, ← lengthEq] at lengthSuffix
-  have zero : suffix.length = 0 := Nat.add_left_cancel
-    (lengthSuffix.trans (Nat.add_zero leftStem.length).symm)
-  have suffixEq : suffix = [] := by
-    cases suffix with
-    | nil => rfl
-    | cons bit rest => exact Nat.noConfusion zero
-  rewrite [suffixEq, Append.append_nil] at appended
-  cases appended
+  have leftStopped := sectorTwo_noStep _ _ _ _ _ _ _ _ leftPhase leftRetained (State.parse_det_ne _) leftTerminal
+  have rightStopped := sectorTwo_noStep _ _ _ _ _ _ _ _ rightPhase rightRetained (State.parse_det_ne _) rightTerminal
+  have initialWord := affine_prefix_of_noStep ⟨_, rightRetained⟩ rightStopped ⟨_, leftRetained⟩
+  have reverseBound := affine_length_le_of_noStep ⟨_, leftRetained⟩ leftStopped ⟨_, rightRetained⟩
+  cases initialWord.eq_of_length_le reverseBound
   have phaseEq := leftPhase.symm.trans rightPhase
   rcases Syntax.Phase.sector.inj phaseEq with ⟨kindEq, exponentEq, bitsEq⟩
   cases kindEq

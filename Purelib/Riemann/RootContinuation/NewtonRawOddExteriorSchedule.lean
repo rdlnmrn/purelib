@@ -57,7 +57,6 @@ variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.Hyperelliptic
 variable {sewingFloor : Nat} (sewingData : SewingSchedule gridData sewingFloor)
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- Odd exterior joining request synchronized with the sewing schedule.
 
 Retains the actual joining request on the raw-energy grid and a common index equal to the maximum of sewing and joining

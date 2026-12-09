@@ -25,7 +25,6 @@ open Purelib.NumberTheory.SquareClass.Rational
 open Purelib.Geometry.Rotations.Ternary.Basic.TernaryForm
 open Purelib.Data.List
 
-set_option genInjectivity false in
 /-- A retained prime, original Clifford norm witness and original Lorentz rotation.
 
 The exact norm is the positive rational square-class target of that prime.

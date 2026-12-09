@@ -37,7 +37,6 @@ open Purelib.Integration.Polynomial.Gaussian.Partition.Continuous.Observation.In
   computationUsing_original → SegmentIndependent.computationUsing_original
 open Purelib.Integration.Polynomial.Gaussian.Segment.Basic
 
-set_option genInjectivity false in
 /-- A positional correspondence between two original ordered source paths. -/
 inductive Alignment : Source.PolynomialPath → Source.PolynomialPath → Type where
   /-- The two empty paths correspond. -/ | nil : Alignment [] []

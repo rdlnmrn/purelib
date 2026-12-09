@@ -55,7 +55,6 @@ abbrev CachedPoint {source : Fraction.Rational → BoundProcess} {modulus : Rati
     (prepared : Preparation modulus) (cached : List (NumericalPoint source)) (entry : Entry prepared) :=
   {point : NumericalPoint source // point = (prepared.cachedStart cached entry).val}
 
-set_option genInjectivity false in
 /-- A numerical point reply retaining its original interval occurrence and actual selected process state. -/
 structure CachedReply {source : Fraction.Rational → BoundProcess} {modulus : Rational.Uniform.Numerical source}
     (prepared : Preparation modulus) (cached : List (NumericalPoint source)) where
@@ -65,7 +64,6 @@ structure CachedReply {source : Fraction.Rational → BoundProcess} {modulus : R
 
 constructive_injectivity CachedReply
 
-set_option genInjectivity false in
 /-- A numerical reply for an occurrence other than the one actually requested. -/
 structure InvalidEntry {source : Fraction.Rational → BoundProcess} {modulus : Rational.Uniform.Numerical source}
     (prepared : Preparation modulus) where

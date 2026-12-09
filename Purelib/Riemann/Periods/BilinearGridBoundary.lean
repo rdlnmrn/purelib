@@ -32,7 +32,6 @@ open Purelib.Integration.Polynomial.Rectangle.Boundary.Corners (sum_gaps)
 open Purelib.Integration.Polynomial.Rectangle.Boundary.Assembly (SideGrid localBoundary exteriorSides horizontalSeam
   verticalSeam seamSum localBoundary_eq)
 
-set_option genInjectivity false in
 /-- Paired primitive readings at the four corners of one model rectangle. -/
 structure CornerValues where
   /-- The paired reading at the lower-left corner. -/ lowerLeft : PrimitivePoint

@@ -32,7 +32,6 @@ variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
 public abbrev TargetCone (right : Prepared input equation) (center : Vector3 Rational) :=
   (face : Fin right.flat.faceCount) × Cone center (rightFaceCorners right face)
 
-set_option genInjectivity false in
 /-- The finite bank of cones from the common rational center to the original target faces.
 
 The list contains an actual normalized cone for each original face.
@@ -104,7 +103,6 @@ public def locate (saved : TargetCones right center) (point : Vector3 Rational) 
 @[expose] public def barycenter (points : Fin 3 → Vector3 Rational) : Vector3 Rational :=
   trianglePosition points (fun _ => 1 / 3)
 
-set_option genInjectivity false in
 /-- The reason a source triangle needs the exact normalized facet plane of its selected cone. -/
 public structure Crossing (saved : TargetCones right center) (points : Fin 3 → Vector3 Rational) where
   /-- The original target cone containing the source barycenter. -/
@@ -136,7 +134,6 @@ end Crossing
 public def cell (right : Prepared input equation) (face : Fin right.flat.faceCount) : Index input.partition :=
   (right.flat.locate face).1
 
-set_option genInjectivity false in
 /-- The original target owner and its checked centered image of all three source corners. -/
 public structure Placed (saved : TargetCones right center) (points : Fin 3 → Vector3 Rational) where
   /-- The original target face selected by the source barycenter. -/
@@ -148,7 +145,6 @@ public structure Placed (saved : TargetCones right center) (points : Fin 3 → V
   /-- The actual positive original ray projection for each source corner. -/
   projected : RadialTriangle original (fun corner => spatialCoordinate (points corner))
 
-set_option genInjectivity false in
 /-- The actual placement or the geometric reason for a rejected centered source triangle. -/
 public inductive Inspection (saved : TargetCones right center) (points : Fin 3 → Vector3 Rational) where
   /-- Every original target cone rejects the exact source barycenter. -/

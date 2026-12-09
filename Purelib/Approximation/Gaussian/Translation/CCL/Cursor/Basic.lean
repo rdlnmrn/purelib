@@ -60,7 +60,6 @@ cross-representation comparison.
 
 namespace Purelib.Approximation.Gaussian.Translation.CCL.Cursor.Basic
 
-set_option genInjectivity false in
 /-- One finite raw prefix together with one finite quantitative observation of the same progressive CCL name. -/
 structure CursorObservation (name :
   Named) where

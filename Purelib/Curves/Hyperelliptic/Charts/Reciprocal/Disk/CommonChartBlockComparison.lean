@@ -140,7 +140,6 @@ variable {genus count otherCount depth floor index : Nat} {curve : Hyperelliptic
 /-- The original interval chart's retained increment comparison data. -/
 @[expose] def IncrementData (i : Fin common.intervals.length) := (evaluated.entries.get i).evaluated.chart.Increments
 
-set_option genInjectivity false in
 /-- Area, total-discrepancy and magnitude laws for `BlockComparison`. -/
 structure BlockComparisonLaws (i : Fin common.intervals.length)
     (increments : (IncrementData evaluated) i)
@@ -164,7 +163,6 @@ structure BlockComparisonLaws (i : Fin common.intervals.length)
   /-- Both components of the actual chart total satisfy that same common magnitude bound. -/
   chart_bounded : PrimitivePoint.Bounded chart.totalValue magnitude
 
-set_option genInjectivity false in
 /-- A paired source/chart interval comparison with cached summaries, discrepancy and magnitude bounds.
 
 The actual paths retain their original increments and area values; both component totals satisfy the same retained error
@@ -367,7 +365,6 @@ open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 @[expose] def ChartBlocks := List.ofFn
   (ChartBlock evaluated)
 
-set_option genInjectivity false in
 /-- Maximum-readback and cumulative area-discrepancy laws for `BlockBank`. -/
 structure BlockBankLaws (entries : BlockComparisons evaluated)
     (source : PairedIncrementArea.Summary evaluated.sourceBlocks.flatten)
@@ -387,7 +384,6 @@ structure BlockBankLaws (entries : BlockComparisons evaluated)
   /-- The full actual source/chart area discrepancy is bounded by the cached whole-path error. -/
   bounded : normSq (source.areaValue - chart.areaValue) ≤ error
 
-set_option genInjectivity false in
 /-- The complete retained source/chart block comparison and its full cumulative area bound.
 
 Both flattened path summaries and the actual maxima of local errors and magnitudes determine the cached whole-path

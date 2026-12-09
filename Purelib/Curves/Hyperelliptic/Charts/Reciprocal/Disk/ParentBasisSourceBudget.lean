@@ -142,7 +142,6 @@ variable {edges : List ParameterEdge} {bank :
   Owners bank}
   {requests : ChartRequests target floor owners}
 
-set_option genInjectivity false in
 /-- Cell-allowance and joining-weight laws for `ParentBasisSourceBudget`. -/
 structure ParentBasisSourceWeightLaws (requests : ChartRequests target floor owners)
     (parentAllowance cellAllowance coefficient weight : Coordinate) : Prop where
@@ -157,7 +156,6 @@ structure ParentBasisSourceWeightLaws (requests : ChartRequests target floor own
   /-- The joining weight uses the fourth-power parent count and retained basis magnitude coefficient. -/
   weight_eq : weight = 640 * (edges.length : Coordinate)^4 * (80 + 32 * coefficient)
 
-set_option genInjectivity false in
 /-- Source-ceiling and joining-polygon payment laws for `ParentBasisSourceBudget`. -/
 structure ParentBasisSourceCeilingLaws (covers : BasisSourceCovers parent)
     (requests : ChartRequests target floor owners)
@@ -173,7 +171,6 @@ structure ParentBasisSourceCeilingLaws (covers : BasisSourceCovers parent)
   joining_paid : 640 * (edges.length : Coordinate)^4 * prepared.sourceTarget *
     (80 * prepared.sourceTarget + 32 * basisMaximum requests) ≤ (2 * parentAllowance)^2
 
-set_option genInjectivity false in
 /-- Allocate one parent allowance to internal cell errors and the complete joining polygon before source polynomials and
 vertex readings are acquired. -/
 structure ParentBasisSourceBudget (covers : BasisSourceCovers parent) (requests : ChartRequests target floor owners)

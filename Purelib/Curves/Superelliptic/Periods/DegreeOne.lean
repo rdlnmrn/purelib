@@ -55,7 +55,6 @@ namespace Charts.Infinity.LinearCharts
 
 variable {curve : Curve sheets DegreeShape} [Curve.Bounds curve] {degree : curve.polynomial.natDegree = 1}
 
-set_option genInjectivity false in
 /-- The original atlas topology and the existing finite period owners in the empty differential dimension.
 
 The topology is the exact incidence and vertex-link data of the supplied

@@ -81,7 +81,7 @@ def equivalent_fold {tau : Coherent.CoherentNamed} {word
     (result : Automatic.Basic.Ready tau word) (preparations : Periods.PeriodFoldPreparations word tau) :
     Gaussian.Equivalence.NamedEquivalent result.output.name
       (Fold.Basic.foldAction tau (Periods.periodBraidMatrices word) preparations).name := by
-  rw [result.output_eq]
+  apply (Automatic.Basic.Ready.equivalent_fractionalLinear result).trans
   exact NamedEquivalent.trans
     (Comparison.fractionalLinear_of_matrix_eq
       result.matrix_eq tau result.preparation

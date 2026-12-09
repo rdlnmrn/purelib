@@ -196,7 +196,6 @@ theorem companion2_eigenpair (z lam : Canonical) (hRoot : lam * lam = z) :
       rw [← hRoot]
       ring1
 
-set_option genInjectivity false in
 /-- Complex eigenvalue witness for `companion2 z`: `λ` satisfies `λ * λ = z` and `λ ≠ 0`. -/
 structure Companion2Witness (z lam : Canonical) : Type where
   /-- Exact characteristic root equation `λ² = z`. -/
@@ -206,7 +205,6 @@ structure Companion2Witness (z lam : Canonical) : Type where
 
 constructive_injectivity Companion2Witness
 
-set_option genInjectivity false in
 /-- Complex separation witness: two Gaussian eigenvalues have squared distance `≥ 4`. -/
 structure ComplexSeparated (a b : Canonical) : Type where
   /-- Distinctness certificate `4 ≤ normSq (a - b)`. -/

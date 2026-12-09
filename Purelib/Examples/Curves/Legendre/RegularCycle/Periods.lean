@@ -255,7 +255,6 @@ def attachment (programs : Programs sources) (requests : UniformRequests bounds 
 
 end Programs
 
-set_option genInjectivity false in
 /-- Static chart cache, odd-power bounds, geometric cost and corner vertex caches shared by every stage. -/
 structure ScheduleBase (sheet : Fin 2) where
   /-- The original continued chart's cached derivative and relation budgets. -/
@@ -273,7 +272,6 @@ structure ScheduleBase (sheet : Fin 2) where
 
 constructive_injectivity ScheduleBase
 
-set_option genInjectivity false in
 /-- A source-selected six-channel schedule on the original nonempty regular cycle.
 
 Each stage retains the six uniform requests before selecting the common

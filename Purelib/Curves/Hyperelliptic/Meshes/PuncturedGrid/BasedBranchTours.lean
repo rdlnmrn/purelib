@@ -143,7 +143,6 @@ theorem baseMember (bank : Branches.FramedBranchCellBank curve branches higher) 
   (Ambient curve).anchor :=
   ⟨bank.frame.xLower, bank.frame.yLower⟩
 
-set_option genInjectivity false in
 /-- The branch index remains in the type, tying the loop to its own cached cell and winding-one certificate. -/
 structure BasedBranchLoop (bank : Branches.FramedBranchCellBank curve branches higher) (index :
   BranchIsolation.Data.Index branches) where
@@ -184,7 +183,6 @@ namespace LiftedPuncturedGrid
 
 variable {base : Meshes.FramedPuncturedGrid curve branches higher}
 
-set_option genInjectivity false in
 /-- A cached branch-indexed bank of original based loops on one retained lifted punctured grid. -/
 structure BasedBranchBank (lifted : Meshes.LiftedPuncturedGrid base) where
   /-- The cached based loop for every original branch index. -/ rows : DependentVector (fun index :
@@ -245,7 +243,6 @@ theorem liftedLoop_indexed (bank :
     (bank.liftedLoop index sheet).indexed =
       lifted.edges.indexedEdges lifted.vertices (bank.rows.get index).reference.walk sheet := rfl
 
-set_option genInjectivity false in
 /-- The second branch is traversed on the actual arriving sheet. Store both indexed legs and their single root-closed
 concatenation. -/
 structure Pair (bank : BasedBranchBank
@@ -318,7 +315,6 @@ theorem indexed (pair :
 end
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank in
-set_option genInjectivity false in
 /-- A cached period preparation for the exact retained root-closed branch pair. -/
 structure Prepared (pair :
   Pair bank first last
@@ -353,7 +349,6 @@ variable {pair :
   last sheet} {source : Differential genus}
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank in
-set_option genInjectivity false in
 /-- Attach shared mesh geometry to the already prepared integration spine. The frame owner is the actual initial owner
 of this very period walk. -/
 structure Faces (prepared :

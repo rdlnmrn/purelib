@@ -487,7 +487,6 @@ theorem norm_proj_diff_eq {n : Nat} (P₀ P₁ : SquareMatrix Canonical n)
 
 /-! ## 2. Exact half-line Hermitian spectral projections `P_{< μ}` -/
 
-set_option genInjectivity false in
 /-- Exact orthogonal spectral projection `P_{< μ}` onto the negative eigenspace of `A - μ I`,
 with an explicit certified spectral gap `gap > 0`. -/
 structure HalfLineProjection {n : Nat} (A : SquareMatrix Canonical n) (hA : IsHermitian A)
@@ -1510,7 +1509,6 @@ using two decidable Loewner checks (`negInertia = 0`). -/
 
 /-! ## 3. Cluster spectral projections `P_Σ = P_{< μ_+} - P_{< μ_-}` -/
 
-set_option genInjectivity false in
 /-- Exact spectral projection onto a separated eigenvalue cluster `Σ ⊂ (lower, upper)`
 built as the difference `P_{< upper} - P_{< lower}` of two half-line projections. -/
 structure ClusterProjection {n : Nat} (A : SquareMatrix Canonical n) (hA : IsHermitian A)

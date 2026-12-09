@@ -21,7 +21,6 @@ open Purelib.LinearAlgebra.PolynomialMatrix
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.LinearAlgebra renaming Matrix → SquareMatrix
 
-set_option genInjectivity false in
 /-- A polynomial matrix piece retains its original bounds and coefficient tables. -/
 structure RawPiece (n : Nat) where
   /-- The initial rational parameter. -/
@@ -60,7 +59,6 @@ theorem RawPiece.eval_hermitian {n : Nat} (piece : RawPiece n)
   rw [realConj] at equal
   exact equal
 
-set_option genInjectivity false in
 /-- A finite check retains either a precise failed condition or the valid original piece. -/
 inductive PieceCheck {n : Nat} (piece : RawPiece n) where
   /-- The displayed bounds are not strictly increasing. -/

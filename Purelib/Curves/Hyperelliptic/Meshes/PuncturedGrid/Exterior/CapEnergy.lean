@@ -109,7 +109,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {depth : Nat} {parameters : RadialTriangles.Parameters depth}
   {index : Nat} {box : Rational.Box}
 
-set_option genInjectivity false in
 /-- The intrinsic regular-chart equality is retained explicitly. In odd
 degree the primitive is a polynomial in t, so evaluating it at w would not
 be the cap primitive and is not offered by this constructor. -/
@@ -195,7 +194,6 @@ theorem coefficient_readback {refinement : CapRefinement.Refinement geometry
 
 end RegularPolynomialSample
 
-set_option genInjectivity false in
 /-- One original cap triangle together with its retained fine sample. -/
 structure RegularFaceSample (geometry :
   CapAttachment.ReciprocalGeometry attached)
@@ -277,7 +275,6 @@ theorem sum_lower {sample : Cap.Primitives.Sample cap differential index box} {r
 end RegularFaceSample
 
 open Purelib.Geometry.Rectangle.Partition in
-set_option genInjectivity false in
 /-- Regular-chart, readback, and lower-bound laws for the complete regular cap energy sample. -/
 structure RegularEnergyLaws (geometry : CapAttachment.ReciprocalGeometry attached)
     (parameters : RadialTriangles.Parameters depth)
@@ -301,7 +298,6 @@ structure RegularEnergyLaws (geometry : CapAttachment.ReciprocalGeometry attache
   /-- The total boundary energy is bounded below by the negative cached error. -/
   lower : -error ≤ area.im / 4
 
-set_option genInjectivity false in
 /-- The complete regular cap, with all coarse fan triangles and every fine
 face count paid in the cached sum. The error is an established finite bound,
 not a claim that a requested tolerance has already been reached. -/

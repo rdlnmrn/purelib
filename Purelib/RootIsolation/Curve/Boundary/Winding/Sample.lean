@@ -80,7 +80,6 @@ variable {atom : Geometry.Projective.Hermitian.Atom}
 variable {boundary : Analysis.CurveBoundary p reference current denominatorMargin
   marginPositive atom}
 
-set_option genInjectivity false in
 /-- Safe finite comparison of one complete child with the actual winding
 states.  The owner branch concerns its displayed rational sample only. -/
 inductive ChildComparison
@@ -138,7 +137,6 @@ def compareChild
         rw [family.boxAt_eq index]
         exact contained)
 
-set_option genInjectivity false in
 /-- One classified child together with its safe winding-state comparison. -/
 structure ComparedChild
     (squarefree : SquarefreeCertificate p)
@@ -173,7 +171,6 @@ def SampleOutsideAllStates
       (classified.entry.parent.parent.chart.parameterization.curve.point
         classified.sample.parameter)
 
-set_option genInjectivity false in
 /-- Result of a complete finite scan of the child samples.  The first branch
 retains a displayed sample owned by one state; the second proves that every
 displayed sample in the list is outside every state. -/
@@ -244,7 +241,6 @@ def resolveWindingRequestFamily
 
 /-! ## Boundary-family owner/descendant resolution -/
 
-set_option genInjectivity false in
 /-- Complete finite result after selecting the first initially owned child
 and following that very child to the one common strict descendant.  `retained`
 keeps the original owner index; `initiallyOutside` records that no initial

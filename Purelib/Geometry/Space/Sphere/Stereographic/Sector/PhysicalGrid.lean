@@ -51,7 +51,6 @@ open Purelib.Algebra.FiniteSum.Fin (sumFin)
 @[expose] def sample {n : Nat} (quarter : Quadrant) (index : Grid.Index n) : Point Rational :=
   Quadrant.rotate quarter (corner index)
 
-set_option genInjectivity false in
 /-- One independently evaluated square occurrence and its exact sector decision. -/
 structure Cell (quarter : Quadrant) (n : Nat) where
   /-- The original grid index. -/
@@ -82,7 +81,6 @@ constructive_injectivity Cell
 @[expose] def Cell.contribution {n : Nat} {quarter : Quadrant} (cell : Cell quarter n) : Rational :=
   if cell.included then cell.signedDensity else 0
 
-set_option genInjectivity false in
 /-- An original dyadic grid reading and its separate retained boundary payments.
 
 The ordered sample list consumes the same original grid cache as the circle
@@ -825,7 +823,6 @@ theorem Reading.adjacent_bound {quarter : Quadrant} {depth : Nat}
   have bound := first.adjacent_area_bound last
   exact ⟨(Arithmetic.neg_le_neg_direct paid).trans bound.1, bound.2.trans paid⟩
 
-set_option genInjectivity false in
 /-- Two independently evaluated original readings at a paid positive rational scale.
 
 The chronological depth, both complete reading caches, exact reciprocal

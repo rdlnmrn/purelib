@@ -35,7 +35,6 @@ def pieceInteriorDegree (piece : Piece) (y : Rational)
     (nz : (piece.poly - DensePolynomial.constant y).isZero = false) : Int :=
   (fullAlgebraicInventory (piece.poly - DensePolynomial.constant y) nz piece.cell).interiorTotal
 
-set_option genInjectivity false in
 /-- Reading pair tracking inward negative inertias and accumulated crossing sum along a piecewise chain. -/
 private structure DegreeReading (a b : Int) where
   enter : Int
@@ -383,7 +382,6 @@ theorem PiecewisePoly.exists_root_of_opposite_endpoints (f : PiecewisePoly) (y :
 
 /-! ## 2. Algebraic planar ray-crossing winding for piecewise-polynomial curves -/
 
-set_option genInjectivity false in
 /-- A planar rational polynomial curve segment `t ↦ (xPoly(t), yPoly(t))` on `[start, stop]`. -/
 structure PlanarPiece where
   /-- Left parameter endpoint. -/

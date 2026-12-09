@@ -98,7 +98,6 @@ theorem sameCell (first last : Cell data edge) : first = last := by
   cases models
   rfl
 
-set_option genInjectivity false in
 /-- The original reciprocal area cell with its cached cap increment path and summary.
 
 The retained cap sample reuses the original cell primitive exactly; source paths and their summaries keep their original

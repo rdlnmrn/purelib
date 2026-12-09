@@ -109,7 +109,6 @@ section
 -- Retain the exact budget types while generating heterogeneous equality helpers.
 attribute [local irreducible] FirstOwnerBudget SecondOwnerBudget
 
-set_option genInjectivity false in
 /-- Both original point-owner error budgets on one retained exterior occurrence.
 
 The paired request keeps the original and recast domains distinct while allowing a common later reading stage. -/

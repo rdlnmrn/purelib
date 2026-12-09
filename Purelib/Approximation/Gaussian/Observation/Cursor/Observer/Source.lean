@@ -29,7 +29,6 @@ open Purelib.Approximation.Gaussian.Observation.Observer
 open Purelib.Data.CCL.Transducer
 open Purelib.Computation.Query
 
-set_option genInjectivity false in
 /-- An actual cached cursor recording is indexed by the same mixed observer path and saved trace. -/
 structure Context {initial : Machine.Snapshot} (origin : Cursor.Source.State initial) (state : Observer.State) where
   /-- The actual original cursor history, cached replies and ordered occurrences. -/ recording :
@@ -231,7 +230,6 @@ def admission {initial : Machine.Snapshot} (origin : Cursor.Source.State initial
   let execution := execute origin control registers fuel
   ⟨execution, execution.admitted initialCursor⟩
 
-set_option genInjectivity false in
 /-- Retain one actual mixed observer execution and its valid whole-history finite rational continuation. -/
 structure RationalExecution {initial : Machine.Snapshot} (origin : Cursor.Source.State initial)
     (control : List Frame) (registers : List Value) (fuel : Nat) where

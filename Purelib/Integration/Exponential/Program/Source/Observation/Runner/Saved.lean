@@ -24,7 +24,6 @@ open Purelib.Integration.Program.Gaussian
 open Purelib.Integration.SourceFrontier
 open Purelib.Integration.SourceFrontier.Continuous
 
-set_option genInjectivity false in
 /-- Retained stage anchor, source frontier, containment law and point bank for one side of a saved comparison. -/
 structure SavedSide (policy : Geometry.Policy) (schedule : PositiveStride) (extraDepth : Nat)
     (index : Nat) (request : AccuracyRequest) (stage : Cached.Basic.CachedModel)
@@ -40,7 +39,6 @@ structure SavedSide (policy : Geometry.Policy) (schedule : PositiveStride) (extr
   /-- Actual saved point observations at the source owner. -/
   bank : List (SourcePoint source)
 
-set_option genInjectivity false in
 /-- The original stage owners, current source frontiers and their actual common observations. -/
 structure Saved {policy rightPolicy : Geometry.Policy} {schedule rightSchedule : PositiveStride}
     {extraDepth rightExtra : Nat} (retained : Program.Retained policy schedule extraDepth)

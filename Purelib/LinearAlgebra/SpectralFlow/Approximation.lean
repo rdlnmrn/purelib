@@ -1,5 +1,12 @@
 module
 
+public import Purelib.Data.CCL.Name.RealBracket
+import Purelib.Approximation.Gaussian.Sequence.Iteration
+import Purelib.Data.CCL.Progressive.Cursor.Image
+import Purelib.Data.CCL.Transducer.Mode.Semantics
+public import Purelib.LinearAlgebra.SpectralFlow.Branches.OrdinalBracket
+public import Purelib.LinearAlgebra.Matrix.Hermitian.SignIteration.Channel
+public import Purelib.LinearAlgebra.SpectralFlow.Branches.Projection
 public import Purelib.LinearAlgebra.SpectralFlow.Deformation
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia.Stability
 public import Purelib.Approximation.Gaussian.Name.Coherent
@@ -9,6 +16,7 @@ import Purelib.Polynomial.Dense.Gaussian.Extensionality
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
+import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -33,6 +41,130 @@ gap clearance fails at the requested precision budget.
 -/
 
 public section
+
+namespace Purelib.LinearAlgebra.SpectralFlow.Branches
+
+/-- The projection channel samples exactly the spectral-flow projection of the displayed sign iterate. -/
+theorem projectionSource_sample_eq_projectionApprox {n : Nat}
+    (it : Matrix.Hermitian.SignIteration.CertifiedIterate n) (i j : Fin n) (k : Nat) :
+    (it.projectionSource i j).sample k = projectionApprox (it.iterateFrom k).matrix i j :=
+  it.projectionSource_sample i j k
+
+end Purelib.LinearAlgebra.SpectralFlow.Branches
+
+namespace Purelib.LinearAlgebra.SpectralFlow.Branches.OrdinalBracket
+
+open Purelib.Data
+open Purelib.Approximation.Gaussian.Sequence (Iteration)
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.LinearAlgebra renaming Matrix → SquareMatrix
+open Purelib.LinearAlgebra.Matrix.Hermitian
+
+/-- Read the successive inertia cuts as a real CCL channel with its persistent finite-stage cursor. -/
+@[expose] def realBracket {n : Nat} {A : SquareMatrix Canonical n} {hA : IsHermitian A} {k : Fin n}
+    (b : OrdinalBracket A hA k) : CCL.Name.RealBracket :=
+  CCL.Name.RealBracket.ofHalving (fun i => (b.stage i).interval)
+    (fun i => (b.stage i).bisect_bounds.1) (fun i => (b.stage i).bisect_bounds.2.le)
+
+/-- Retain both inertia cuts and their ordinal witnesses while advancing to the next requested depth. -/
+@[expose] def iteration {n : Nat} {A : SquareMatrix Canonical n} {hA : IsHermitian A} {k : Fin n}
+    (b : OrdinalBracket A hA k) :
+    Iteration b.realBracket.source.toApproximation (OrdinalBracket A hA k) where
+  stage := b.stage
+  advance := stage
+  advance_stage := b.stage_add
+  observe state := Gaussian.RationalEmbedding.realPoint state.interval.lower
+  observe_stage _ := rfl
+
+/-- Start the persistent eigenvalue cursor at the saved inertia bracket. -/
+def cursor {n : Nat} {A : SquareMatrix Canonical n} {hA : IsHermitian A} {k : Fin n}
+    (b : OrdinalBracket A hA k) (saved : Iteration.Reading b.stage) :
+    CCL.Progressive.Cursor.Request.State b.iteration.process saved :=
+  CCL.Progressive.Cursor.Request.State.initial b.iteration.process saved
+
+open Purelib.Data.Rat
+open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Data.Rat.Fraction.Order.Arithmetic
+open Purelib.LinearAlgebra.Gaussian
+open Purelib.Data.CCL.Progressive.Cursor
+open Purelib.Data.CCL.Transducer.Mode.Semantics
+open Purelib.Data.CCL.Progressive.Cursor.Image
+open Purelib.Geometry.Projective.Line (Proj)
+
+/-- Every tail admitted by a saved eigenvalue cursor realizes a later rational cut for the same ordinal.
+The original inertia bracket contains that reading, even when a cut lands on a repeated eigenvalue. -/
+theorem represents {n : Nat} {A : SquareMatrix Canonical n} {hA : IsHermitian A} {k : Fin n}
+    (b : OrdinalBracket A hA k) (s : Iteration.Reading b.stage)
+    (reading : Request.State b.iteration.process s) {tail : Canonical}
+    (possible : SemanticMode.possible reading.machine.mode tail) :
+    ∃ j : Nat, s.depth ≤ j ∧ s.current.value.interval.Contains (b.stage j).interval.lower ∧
+      (Machine.image reading.machine tail).Equivalent (Proj.affine (Gaussian.RationalEmbedding.realPoint
+        (b.stage j).interval.lower)) := by
+  obtain ⟨_, ⟨j, later, rfl⟩, same⟩ := reading.exact.exact possible
+  exact ⟨j, later, s.current.eq.symm ▸ b.realBracket.sample_inside later, same⟩
+
+private theorem reading_diff_le {a b : Interval.Bounds} {x y δ slack : Rational}
+    (overlap : a.lower - δ < b.upper) (xIn : a.Contains x) (yIn : b.Contains y)
+    (widths : a.width + b.width ≤ slack) : x - y ≤ δ + slack := by
+  have cross := sub_le_iff_le_add_direct.mp overlap.le
+  apply (sub_le_sub_direct xIn.2 yIn.1).trans
+  calc a.upper - b.lower = (a.lower - b.upper) + (a.width + b.width) := by
+         change _ = (a.lower - b.upper) + ((a.upper - a.lower) + (b.upper - b.lower))
+         ring1
+       _ ≤ δ + slack := add_le_add_direct (sub_le_iff_le_add_direct.mpr (by
+         rwa [Fraction.Field.add_comm] at cross)) widths
+
+/-- Weyl's bound holds for every possible pair of channel readings after paying any positive slack.
+
+Each matrix starts at its own retained refinement floor. The finite width
+requests spend half the slack per side and permit independent later readings. -/
+theorem weyl_readings {n : Nat} {A B : SquareMatrix Canonical n} {hA : IsHermitian A} {hB : IsHermitian B}
+    {k : Fin n} (a : OrdinalBracket A hA k) (b : OrdinalBracket B hB k) {δ : Rational}
+    (nonnegative : 0 ≤ δ) (perturbation : Norm.matrix (SquareMatrix.Arithmetic.add B (SquareMatrix.Arithmetic.neg A))
+      ≤ δ ^ 2) (leftStart rightStart : Nat) (epsilon : Rational) (positive : 0 < epsilon) :
+    let i := a.realBracket.widthStage 1 leftStart (epsilon / 2)
+    let j := b.realBracket.widthStage 1 rightStart (epsilon / 2)
+    ∀ {x y}, a.realBracket.channel.name.process.Possible i x → b.realBracket.channel.name.process.Possible j y →
+      x.re - y.re ≤ δ + epsilon ∧ y.re - x.re ≤ δ + epsilon := by
+  intro i j x y hx hy
+  have half := Fraction.Order.Field.div_pos_direct positive (by decide : (0 : Rational) < 2)
+  have left := a.realBracket.widthStage_accurate 1 half (Nat.le_refl i)
+  have right := b.realBracket.widthStage_accurate 1 half (Nat.le_refl j)
+  rw [Fraction.Field.one_mul] at left right
+  have paid := add_le_add_direct left right
+  have swapped := add_le_add_direct right left
+  rw [Fraction.half_add_half] at paid swapped
+  have crossed := (a.stage i).weyl (b.stage j) nonnegative perturbation
+  have xIn := (a.realBracket.contains i hx).2
+  have yIn := (b.realBracket.contains j hy).2
+  exact ⟨reading_diff_le crossed.1 xIn yIn paid, reading_diff_le crossed.2 yIn xIn swapped⟩
+
+/-- Dimension-free Weyl separation for the two projective images of admitted cursor tails.
+
+The two saved inertia brackets may have different depths. Their actual widths
+pay the slack, and the witnesses are the original later cuts that the two prefixes represent. -/
+theorem weyl_tails {n : Nat} {A B : SquareMatrix Canonical n} {hA : IsHermitian A} {hB : IsHermitian B}
+    {k : Fin n} (a : OrdinalBracket A hA k) (b : OrdinalBracket B hB k) {δ : Rational}
+    (nonnegative : 0 ≤ δ) (perturbation : Norm.matrix (SquareMatrix.Arithmetic.add B (SquareMatrix.Arithmetic.neg A))
+      ≤ δ ^ 2) {s : Iteration.Reading a.stage}
+    {t : Iteration.Reading b.stage}
+    (left : Request.State a.iteration.process s) (right : Request.State b.iteration.process t)
+    {x y : Canonical} (hx : SemanticMode.possible left.machine.mode x)
+    (hy : SemanticMode.possible right.machine.mode y) :
+    ∃ i j : Nat, s.depth ≤ i ∧ t.depth ≤ j ∧
+      let u := (a.stage i).interval.lower
+      let v := (b.stage j).interval.lower
+      let slack := s.current.value.interval.width + t.current.value.interval.width
+      (Machine.image left.machine x).Equivalent (Proj.affine (Gaussian.RationalEmbedding.realPoint u)) ∧
+      (Machine.image right.machine y).Equivalent (Proj.affine (Gaussian.RationalEmbedding.realPoint v)) ∧
+      u - v ≤ δ + slack ∧ v - u ≤ δ + slack := by
+  obtain ⟨i, hi, inside, leftImage⟩ := a.represents s left hx
+  obtain ⟨j, hj, within, rightImage⟩ := b.represents t right hy
+  have cross := s.current.value.weyl t.current.value nonnegative perturbation
+  exact ⟨i, j, hi, hj, leftImage, rightImage, reading_diff_le cross.1 inside within le_rfl,
+    reading_diff_le cross.2 within inside (Fraction.Field.add_comm _ _).le⟩
+
+end Purelib.LinearAlgebra.SpectralFlow.Branches.OrdinalBracket
 
 namespace Purelib.LinearAlgebra.SpectralFlow.Approximation
 
@@ -66,85 +198,6 @@ open Purelib.LinearAlgebra.SpectralFlow.Deformation
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Refinement (refined refined_error)
 
-/-! ## Certified Gaussian-rational entry channels and CCL bridge -/
-
-set_option genInjectivity false in
-/-- A certified progressive matrix-entry channel over `[a, b]`.
-
-Given any rational parameter `t` and positive squared-radius request `target > 0`,
-returns a Gaussian-rational observation `observe t target hPos` together with a
-certified squared-error allowance `0 ≤ radSq t target hPos ≤ target`. -/
-structure MatrixEntryChannel where
-  /-- Rational Gaussian observation at parameter `t` and accuracy target `target > 0`. -/
-  observe : Rational → (target : Rational) → (0 < target) → Canonical
-  /-- Certified squared-radius enclosure allowance at `(t, target)`. -/
-  radSq : Rational → (target : Rational) → (0 < target) → Rational
-  /-- Every returned squared-radius allowance is nonnegative. -/
-  radSq_nonneg : ∀ t target hPos, 0 ≤ radSq t target hPos
-  /-- Every returned squared-radius allowance meets the requested target. -/
-  radSq_le : ∀ t target hPos, radSq t target hPos ≤ target
-
-namespace MatrixEntryChannel
-
-/-- Direct CCL bridge: construct a `MatrixEntryChannel` from any family of productive
-coherent CCL names `Rational → CoherentNamed` (such as `Trigonometric.Name.sine`,
-`Trigonometric.Name.cosine`, or `Exponential` names). -/
-@[expose] def ofCoherentNamed (family : Rational → CoherentNamed) : MatrixEntryChannel where
-  observe t target hPos :=
-    let r := refined (family t).name target hPos
-    (r.process.ball r.state).center
-  radSq t target hPos :=
-    let r := refined (family t).name target hPos
-    (r.process.ball r.state).radiusSq
-  radSq_nonneg t target hPos :=
-    let r := refined (family t).name target hPos
-    (r.process.ball r.state).radiusSq_nonneg
-  radSq_le t target hPos :=
-    (refined_error (family t).name target hPos).le
-
-/-- Exact zero-radius channel from an explicit rational Gaussian function `Rational → Canonical`. -/
-@[expose] def ofExact (f : Rational → Canonical) : MatrixEntryChannel where
-  observe t _ _ := f t
-  radSq _ _ _ := 0
-  radSq_nonneg _ _ _ := le_refl 0
-  radSq_le _ _ hPos := hPos.le
-
-/-- Scale a `MatrixEntryChannel` by an exact rational factor `c` (preserving `radSq ≤ target`
-by requesting scaled internal accuracy `target / (c^2 + 1)`). -/
-@[expose] def scaleReal (c : Rational) (ch : MatrixEntryChannel) : MatrixEntryChannel where
-  observe t target hPos :=
-    let hDenPos : 0 < c ^ 2 + 1 := add_pos_of_nonneg_of_pos_direct (sq_nonneg_direct c) (by decide)
-    let hSubPos : 0 < target / (c ^ 2 + 1) := div_pos_direct hPos hDenPos
-    (⟨c, 0⟩ : Canonical) * ch.observe t (target / (c ^ 2 + 1)) hSubPos
-  radSq t target hPos :=
-    let hDenPos : 0 < c ^ 2 + 1 := add_pos_of_nonneg_of_pos_direct (sq_nonneg_direct c) (by decide)
-    let hSubPos : 0 < target / (c ^ 2 + 1) := div_pos_direct hPos hDenPos
-    c ^ 2 * ch.radSq t (target / (c ^ 2 + 1)) hSubPos
-  radSq_nonneg t target hPos := by
-    dsimp only
-    exact mul_nonneg_direct (sq_nonneg_direct c) (ch.radSq_nonneg t _ _)
-  radSq_le t target hPos := by
-    dsimp only
-    have hDenPos : 0 < c ^ 2 + 1 := add_pos_of_nonneg_of_pos_direct (sq_nonneg_direct c) (by decide)
-    have hSubPos : 0 < target / (c ^ 2 + 1) := div_pos_direct hPos hDenPos
-    have hLe := ch.radSq_le t (target / (c ^ 2 + 1)) hSubPos
-    have hCLe : c ^ 2 ≤ c ^ 2 + 1 := by
-      have h := add_le_add_direct (Basic.le_refl (c ^ 2)) (by decide : (0 : Rational) ≤ 1)
-      calc c ^ 2 = c ^ 2 + 0 := by ring1
-        _ ≤ c ^ 2 + 1 := h
-    have hStep1 : c ^ 2 * ch.radSq t (target / (c ^ 2 + 1)) hSubPos ≤ c ^ 2 * (target / (c ^ 2 + 1)) :=
-      mul_le_mul_of_nonneg_left_direct hLe (sq_nonneg_direct c)
-    have hStep2 : c ^ 2 * (target / (c ^ 2 + 1)) ≤ (c ^ 2 + 1) * (target / (c ^ 2 + 1)) :=
-      mul_le_mul_of_nonneg_right_direct hCLe hSubPos.le
-    have hCancel : (c ^ 2 + 1) * (target / (c ^ 2 + 1)) = target := by
-      rw [mul_comm, Rat.Fraction.Field.div_mul_cancel_of_ne _ _ hDenPos.ne']
-    exact (hStep1.trans hStep2).trans_eq hCancel
-
-end MatrixEntryChannel
-
-/-! ## Progressively supplied Hermitian matrix paths -/
-
-set_option genInjectivity false in
 /-- A finite `n × n` Hermitian matrix family on `[tStart, tStop]` supplied by certified
 progressive rational-enclosure / CCL entry channels with an explicit uniform continuity modulus. -/
 structure HermitianChannelPath (n : Nat) where
@@ -154,8 +207,8 @@ structure HermitianChannelPath (n : Nat) where
   tStop : Rational
   /-- Strict parameter ordering `a < b`. -/
   tOrdered : tStart < tStop
-  /-- Certified progressive entry channels `H_{r, c}(t)`. -/
-  entries : Fin n → Fin n → MatrixEntryChannel
+  /-- The original coherent entry at each matrix position and rational parameter. -/
+  entries : Fin n → Fin n → Rational → CoherentNamed
   /-- Certified uniform squared Lipschitz modulus `L^2 ≥ 0` on `[tStart, tStop]`:
   compatible readings satisfy `normSq (M(t₁)_{r,c} - M(t₂)_{r,c}) ≤ lipschitzSq * (t₁ - t₂)^2`. -/
   lipschitzSq : Rational
@@ -164,13 +217,24 @@ structure HermitianChannelPath (n : Nat) where
 
 namespace HermitianChannelPath
 
+/-- Read the actual enclosure of the entry at its requested accuracy. -/
+@[expose] def entryBall {n : Nat} (path : HermitianChannelPath n) (row col : Fin n)
+    (t target : Rational) (positive : 0 < target) : Purelib.Approximation.Gaussian.Enclosure.Ball :=
+  let output := refined (path.entries row col t).name target positive
+  output.process.ball output.state
+
+/-- The squared radius of the retained entry ball is strictly below the requested accuracy. -/
+theorem entryBall_accurate {n : Nat} (path : HermitianChannelPath n) (row col : Fin n)
+    (t target : Rational) (positive : 0 < target) : (path.entryBall row col t target positive).radiusSq < target :=
+  refined_error (path.entries row col t).name target positive
+
 /-- Exact Hermitian symmetrization of the observed channel matrix at `(t, target)`:
 `(obs(r, c) + conj (obs(c, r))) / 2`. -/
 @[expose] def symmetrizedObserve {n : Nat} (path : HermitianChannelPath n)
     (t target : Rational) (hPos : 0 < target) : SquareMatrix Canonical n :=
   matrixOfFn fun r c =>
-    ((path.entries r c).observe t target hPos +
-      conj ((path.entries c r).observe t target hPos)) / (⟨2, 0⟩ : Canonical)
+    ((path.entryBall r c t target hPos).center +
+      conj ((path.entryBall c r t target hPos).center)) / (⟨2, 0⟩ : Canonical)
 
 /-- Helper: conjugation commutes with division by `2` in `Canonical`. -/
 private theorem conj_div_two (z : Canonical) :
@@ -201,9 +265,7 @@ theorem symmetrizedObserve_hermitian {n : Nat} (path : HermitianChannelPath n)
 @[expose] def CompatibleAt {n : Nat} (path : HermitianChannelPath n)
     (t target : Rational) (hPos : 0 < target) (M : SquareMatrix Canonical n) : Prop :=
   IsHermitian M ∧
-  ∀ r c : Fin n,
-    normSq (M r c - (path.entries r c).observe t target hPos) ≤
-      (path.entries r c).radSq t target hPos
+  ∀ r c : Fin n, (path.entryBall r c t target hPos).Contains (M r c)
 
 /-- Parallelogram average inequality: `normSq ((u + v) / 2) ≤ (normSq u + normSq v) / 2`. -/
 private theorem normSq_avg_le (u v : Canonical) :
@@ -259,63 +321,63 @@ theorem norm_sub_symmetrizedObserve_le {n : Nat} (path : HermitianChannelPath n)
     have hHerm : M r c = conj (M c r) := hCompat.1 r c
     have h2Ne : (⟨2, 0⟩ : Canonical) ≠ 0 := by decide
     have hSplit : path.symmetrizedObserve t target hPos r c - M r c =
-        (((path.entries r c).observe t target hPos - M r c) +
-          conj ((path.entries c r).observe t target hPos - M c r)) / (⟨2, 0⟩ : Canonical) := by
+        (((path.entryBall r c t target hPos).center - M r c) +
+          conj ((path.entryBall c r t target hPos).center - M c r)) / (⟨2, 0⟩ : Canonical) := by
       unfold symmetrizedObserve
       rw [matrixOfFn_apply]
-      have hMul : ((((path.entries r c).observe t target hPos +
-            conj ((path.entries c r).observe t target hPos)) / (⟨2, 0⟩ : Canonical)) - M r c) *
+      have hMul : ((((path.entryBall r c t target hPos).center +
+            conj ((path.entryBall c r t target hPos).center)) / (⟨2, 0⟩ : Canonical)) - M r c) *
             (⟨2, 0⟩ : Canonical) =
-          ((path.entries r c).observe t target hPos - M r c) +
-            conj ((path.entries c r).observe t target hPos - M c r) := by
+          ((path.entryBall r c t target hPos).center - M r c) +
+            conj ((path.entryBall c r t target hPos).center - M c r) := by
         calc
-          ((((path.entries r c).observe t target hPos +
-                conj ((path.entries c r).observe t target hPos)) / (⟨2, 0⟩ : Canonical)) - M r c) *
+          ((((path.entryBall r c t target hPos).center +
+                conj ((path.entryBall c r t target hPos).center)) / (⟨2, 0⟩ : Canonical)) - M r c) *
                 (⟨2, 0⟩ : Canonical) =
-              (((path.entries r c).observe t target hPos +
-                conj ((path.entries c r).observe t target hPos)) / (⟨2, 0⟩ : Canonical)) *
+              (((path.entryBall r c t target hPos).center +
+                conj ((path.entryBall c r t target hPos).center)) / (⟨2, 0⟩ : Canonical)) *
                 (⟨2, 0⟩ : Canonical) - M r c * (⟨2, 0⟩ : Canonical) := by ring1
-          _ = ((path.entries r c).observe t target hPos +
-                conj ((path.entries c r).observe t target hPos)) - M r c * (⟨2, 0⟩ : Canonical) := by
+          _ = ((path.entryBall r c t target hPos).center +
+                conj ((path.entryBall c r t target hPos).center)) - M r c * (⟨2, 0⟩ : Canonical) := by
                 rw [ExplicitField.div_mul_cancel _ h2Ne]
-          _ = ((path.entries r c).observe t target hPos - M r c) +
-                (conj ((path.entries c r).observe t target hPos) - conj (M c r)) := by
+          _ = ((path.entryBall r c t target hPos).center - M r c) +
+                (conj ((path.entryBall c r t target hPos).center) - conj (M c r)) := by
                 have h2 : (⟨2, 0⟩ : Canonical) = 1 + 1 := by decide
                 rw [h2, mul_add, mul_one]
                 have hEq : M r c + M r c = M r c + conj (M c r) := by rw [← hHerm]
                 calc
-                  (path.entries r c).observe t target hPos +
-                      conj ((path.entries c r).observe t target hPos) - (M r c + M r c) =
-                    (path.entries r c).observe t target hPos +
-                      conj ((path.entries c r).observe t target hPos) - (M r c + conj (M c r)) := by
+                  (path.entryBall r c t target hPos).center +
+                      conj ((path.entryBall c r t target hPos).center) - (M r c + M r c) =
+                    (path.entryBall r c t target hPos).center +
+                      conj ((path.entryBall c r t target hPos).center) - (M r c + conj (M c r)) := by
                         rw [hEq]
                   _ = _ := by ring1
-          _ = ((path.entries r c).observe t target hPos - M r c) +
-                conj ((path.entries c r).observe t target hPos - M c r) := by
-                exact congrArg (((path.entries r c).observe t target hPos - M r c) + ·)
+          _ = ((path.entryBall r c t target hPos).center - M r c) +
+                conj ((path.entryBall c r t target hPos).center - M c r) := by
+                exact congrArg (((path.entryBall r c t target hPos).center - M r c) + ·)
                   (Gaussian.Basic.Canonical.conj_sub _ _).symm
       have hDiv := congrArg (fun x => x / (⟨2, 0⟩ : Canonical)) hMul
       rw [ExplicitField.mul_div_cancel_right _ _ h2Ne] at hDiv
       exact hDiv
     rw [hSplit]
-    have hAvg := normSq_avg_le ((path.entries r c).observe t target hPos - M r c)
-      (conj ((path.entries c r).observe t target hPos - M c r))
-    have hN1 : normSq ((path.entries r c).observe t target hPos - M r c) ≤ target := by
+    have hAvg := normSq_avg_le ((path.entryBall r c t target hPos).center - M r c)
+      (conj ((path.entryBall c r t target hPos).center - M c r))
+    have hN1 : normSq ((path.entryBall r c t target hPos).center - M r c) ≤ target := by
       rw [Gaussian.Norm.Bounds.normSq_sub_symm]
-      exact (hCompat.2 r c).trans ((path.entries r c).radSq_le t target hPos)
-    have hN2 : normSq (conj ((path.entries c r).observe t target hPos - M c r)) ≤ target := by
-      have hConjNorm : normSq (conj ((path.entries c r).observe t target hPos - M c r)) =
-          normSq ((path.entries c r).observe t target hPos - M c r) := by
+      exact (hCompat.2 r c).trans (path.entryBall_accurate r c t target hPos).le
+    have hN2 : normSq (conj ((path.entryBall c r t target hPos).center - M c r)) ≤ target := by
+      have hConjNorm : normSq (conj ((path.entryBall c r t target hPos).center - M c r)) =
+          normSq ((path.entryBall c r t target hPos).center - M c r) := by
         simp only [normSq, Gaussian.Basic.conj]; ring1
       rw [hConjNorm, Gaussian.Norm.Bounds.normSq_sub_symm]
-      exact (hCompat.2 c r).trans ((path.entries c r).radSq_le t target hPos)
-    have hSum : normSq ((path.entries r c).observe t target hPos - M r c) +
-        normSq (conj ((path.entries c r).observe t target hPos - M c r)) ≤ 2 * target := by
+      exact (hCompat.2 c r).trans (path.entryBall_accurate c r t target hPos).le
+    have hSum : normSq ((path.entryBall r c t target hPos).center - M r c) +
+        normSq (conj ((path.entryBall c r t target hPos).center - M c r)) ≤ 2 * target := by
       calc
         _ ≤ target + target := add_le_add_direct hN1 hN2
         _ = 2 * target := by ring1
-    have hDivLe : (normSq ((path.entries r c).observe t target hPos - M r c) +
-        normSq (conj ((path.entries c r).observe t target hPos - M c r))) / 2 ≤ target := by
+    have hDivLe : (normSq ((path.entryBall r c t target hPos).center - M r c) +
+        normSq (conj ((path.entryBall c r t target hPos).center - M c r))) / 2 ≤ target := by
       apply (div_le_iff_pos (by decide : (0 : Rational) < 2)).mpr
       calc
         _ ≤ 2 * target := hSum
@@ -553,7 +615,6 @@ private theorem gridNode_lt_succ {tStart tStop : Rational} (hOrd : tStart < tSto
       exact mul_lt_mul_of_pos_right_direct hJLt (inv_pos_direct hKPos)
     exact add_lt_add_left_direct (mul_lt_mul_of_pos_right_direct hFracLt hDtPos) tStart
 
-set_option genInjectivity false in
 /-- Helper record retaining one interpolated suffix chain and its endpoint witnesses. -/
 private structure InterpolatedSuffix {n : Nat} (path : HermitianChannelPath n)
     (target : Rational) (hPos : 0 < target) (subdivisions j : Nat) where
@@ -621,7 +682,6 @@ private def buildInterpolateTail {n : Nat} (path : HermitianChannelPath n)
         stop_eq := rest.stop_eq
         stop_eval := rest.stop_eval }
 
-set_option genInjectivity false in
 /-- Complete interpolated piecewise-linear Hermitian polynomial path on `[tStart, tStop]`
 sampled from a `HermitianChannelPath` at accuracy `target > 0`. -/
 structure InterpolatedPath {n : Nat} (path : HermitianChannelPath n)
@@ -686,7 +746,6 @@ directly through `Deformation.prepareDeformation`. -/
 
 /-! ## Certified channel spectral flow, well-definedness, and executable preparation -/
 
-set_option genInjectivity false in
 /-- Certified Hermitian diagonalization and `EndpointClear` gap certificate at one parameter `t`
 of a progressively supplied `HermitianChannelPath`. -/
 structure PreparedChannelEndpoint {n : Nat} (path : HermitianChannelPath n)
@@ -698,7 +757,6 @@ structure PreparedChannelEndpoint {n : Nat} (path : HermitianChannelPath n)
   /-- Endpoint gap certificate at `t`. -/
   clear : EndpointClear diag
 
-set_option genInjectivity false in
 /-- Complete certified preparation of a progressively supplied Hermitian channel path.
 
 Retains the derived accuracy `target > 0`, both endpoint Hermitian diagonalizations
@@ -861,7 +919,6 @@ end PreparedChannelPath
 
 /-! ## Executable bounded preparation with typed unresolved diagnostics -/
 
-set_option genInjectivity false in
 /-- Explicit finite execution budget for progressive Hermitian channel spectral flow. -/
 structure ChannelPathRequest where
   /-- Initial squared entrywise accuracy target `target₀ > 0`. -/
@@ -875,7 +932,6 @@ structure ChannelPathRequest where
 
 constructive_injectivity ChannelPathRequest
 
-set_option genInjectivity false in
 /-- Typed unresolved diagnostics when bounded progressive preparation cannot certify endpoint gaps. -/
 inductive ChannelPathUnresolvedReason {n : Nat} (path : HermitianChannelPath n) (req : ChannelPathRequest) where
   /-- Observed symmetrized matrix at `tStart` was exactly singular at the final refinement stage. -/
@@ -894,7 +950,6 @@ inductive ChannelPathUnresolvedReason {n : Nat} (path : HermitianChannelPath n) 
       (startRadius endRadius : Rational)
       (notSmall : ¬ ((n : Rational) ^ 2 * target < min startRadius endRadius))
 
-set_option genInjectivity false in
 /-- Typed outcome of bounded progressive Hermitian channel spectral flow preparation. -/
 inductive ChannelPathOutcome {n : Nat} (path : HermitianChannelPath n) (req : ChannelPathRequest) where
   /-- Certified endpoint gaps, interpolating polynomial Hermitian path, and invariant spectral flow. -/

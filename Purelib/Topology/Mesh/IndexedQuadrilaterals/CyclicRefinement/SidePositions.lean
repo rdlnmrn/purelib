@@ -13,7 +13,6 @@ open Purelib.Data.Fin.Cyclic
 open Successor (cyclicSuccessor successor_predecessor)
 open Predecessor (cyclicPredecessor)
 
-set_option genInjectivity false in
 /-- A directed side in an original annular row, retaining the original pair that owns it.
 
 Contact positions keep the first row or fan of their pair even when

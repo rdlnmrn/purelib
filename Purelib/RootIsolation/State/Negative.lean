@@ -25,7 +25,6 @@ public section
 
 namespace Purelib.RootIsolation.State.Negative
 
-set_option genInjectivity false in
 /-- A clear negative-raw-winding region in one fixed finite ambient box.
 
 The original polynomial and ambient box index the retained proper subbox, its positive boundary clearance and the strict

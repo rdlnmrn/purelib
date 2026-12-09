@@ -25,7 +25,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 variable {equation : Sparse Rational 3} {outer : Box} {request : NeighborhoodScale equation outer}
   {partition : outer.Partition} {sections : SectionVolume equation partition}
 
-set_option genInjectivity false in
 /-- A common positive spatial buffer paid by all of the actual retained chart boxes.
 
 The original leaf and tetrahedron select the same cached coverage
@@ -42,7 +41,6 @@ public structure PartitionBuffer (covered : PartitionCover request sections) whe
 
 namespace PartitionBuffer
 
-set_option genInjectivity false in
 /-- Measure the actual stored chart coverage and retain an exact unbuffered original row if one occurs. -/
 public inductive Outcome (covered : PartitionCover request sections) where
   /-- The complete original bank pays one positive common buffer. -/
@@ -51,7 +49,6 @@ public inductive Outcome (covered : PartitionCover request sections) where
   | touches (leaf : Fin partition.leaves.length) (index : Fin 6)
       (zero : ((covered.get leaf).get index).refinementClearance = 0)
 
-set_option genInjectivity false in
 /-- Cache one exact clearance reading with both original indices. -/
 private structure Reading (covered : PartitionCover request sections) where
   /-- The original leaf of the graph coverage bank. -/

@@ -20,7 +20,6 @@ public section
 
 universe u v
 
-set_option genInjectivity false in
 /-- A finite stored spine whose entries retain their index-dependent types.
 
 Each constructor keeps the original family and dimension. The head has the

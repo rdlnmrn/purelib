@@ -12,7 +12,6 @@ namespace Purelib.GameTheory.Bimatrix
 
 open Purelib.Data.List
 
-set_option genInjectivity false in
 /-- A displayed finite, simple, undirected graph of degree at most two. -/
 structure ParityGraph (V : Type) where
   /-- A finite covering vertex list (not required to be duplicate-free). -/ vertices : List V

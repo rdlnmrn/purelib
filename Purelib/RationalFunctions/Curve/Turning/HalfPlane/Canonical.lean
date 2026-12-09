@@ -73,7 +73,6 @@ open Purelib.Polynomial.Ascending.Rational
 open Purelib.Polynomial.Ascending.Rational.Basic renaming CoefficientPolynomial → ScalarPolynomial
 open Purelib.Data.Rat.Geometric
 
-set_option genInjectivity false in
 /-- Retained executable vertex map, radial chord curves, whole preparations and chord programs for a word. -/
 structure RadialWordVerticesData (count : Nat) (Vertex : Type) where
   /-- The physical point map on abstract path vertices. -/
@@ -89,7 +88,6 @@ structure RadialWordVerticesData (count : Nat) (Vertex : Type) where
   /-- The retained vector of whole-chord refinement programs. -/
   chordPrograms : VectorData RefinementProgram count
 
-set_option genInjectivity false in
 /-- Defining endpoint, line-segment and chord-program readback laws for `RadialWordVerticesData`. -/
 structure RadialWordVerticesLaws {count : Nat} {Vertex : Type} (segments : Fin count → SegmentOccurrence)
     (data : RadialWordVerticesData count Vertex) : Prop where
@@ -103,7 +101,6 @@ structure RadialWordVerticesLaws {count : Nat} {Vertex : Type} (segments : Fin c
   /-- Exact readback identifying each chord program with the occurrence's target-side program. -/
   chordPrograms_eq : ∀ index, data.chordPrograms index = (segments index).programs.programs 1
 
-set_option genInjectivity false in
 /-- Retained vertex map, chord curves, whole preparations, scans and chord programs for a physical word. -/
 structure RadialWordVertices {count : Nat} {Vertex : Type} (segments : Fin count → SegmentOccurrence) where
   /-- The retained executable vertex map, radial chord curves, preparations and chord programs. -/
@@ -168,7 +165,6 @@ theorem chordProgramsOriginal {count : Nat} {Vertex : Type} {segments : Fin coun
 
 end RadialWordVertices
 
-set_option genInjectivity false in
 /-- Retained radial axis partitions, cell-program banks, physical cell preparations and programs for a word. -/
 structure RadialCellBank {count : Nat} {Vertex : Type} (point : Vertex → Canonical)
     (starts finishes : Fin count → Vertex) (radialCurves : VectorData RationalCurve count) where
@@ -194,7 +190,6 @@ structure RadialCellBank {count : Nat} {Vertex : Type} (point : Vertex → Canon
   radialProgramsOriginal : ∀ index cell, (radialPrograms.get index) cell =
     Line.Radial.CellPrograms.program (radialBanks.get index) cell
 
-set_option genInjectivity false in
 /-- Retained independent chord scans, homography matrices, affine restrictions, floors and projected preparations. -/
 structure RadialProjectionBank {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
     (vertices : RadialWordVertices (Vertex := Vertex) segments)
@@ -234,7 +229,6 @@ structure RadialProjectionBank {count : Nat} {Vertex : Type} {segments : Fin cou
         (Line.Radial.cellAt (bank.radialPartitions.get index) cell).lower
         (Line.Radial.cellAt (bank.radialPartitions.get index) cell).upper
 
-set_option genInjectivity false in
 /-- Retained word index list, flattened radial cell inventory and complete output folds for a physical word. -/
 structure WordFoldOutputs {count : Nat} {Vertex : Type} (segments : Fin count → SegmentOccurrence)
     (vertices : RadialWordVertices (Vertex := Vertex) segments)
@@ -261,7 +255,6 @@ structure WordFoldOutputs {count : Nat} {Vertex : Type} (segments : Fin count �
   radialOutputOriginal : radialOutput = RefinementProgram.outputSum
     (radialOccurrences.map (fun occurrence => (bank.radialPrograms.get occurrence.1) occurrence.2))
 
-set_option genInjectivity false in
 /-- Retained executable chord/radial head banks, row lists and whole geometric folds for a physical word. -/
 structure WordFoldHeadsData {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
     (vertices : RadialWordVertices (Vertex := Vertex) segments)
@@ -278,7 +271,6 @@ structure WordFoldHeadsData {count : Nat} {Vertex : Type} {segments : Fin count 
   /-- The retained whole geometric fold of the radial cell word. -/
   radialGeometric : GeometricApproximation
 
-set_option genInjectivity false in
 /-- Defining head, row-list and geometric-fold readback laws for `WordFoldHeadsData`. -/
 structure WordFoldHeadsLaws {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
     (vertices : RadialWordVertices (Vertex := Vertex) segments)
@@ -297,7 +289,6 @@ structure WordFoldHeadsLaws {count : Nat} {Vertex : Type} {segments : Fin count 
   radialGeometric_eq : data.radialGeometric = RefinementProgram.geometricSum
     (folds.radialOccurrences.map (fun occurrence => (bank.radialPrograms.get occurrence.1) occurrence.2))
 
-set_option genInjectivity false in
 /-- Retained chord/radial head banks, row lists and whole geometric folds for a physical word. -/
 structure WordFoldHeads {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
     (vertices : RadialWordVertices (Vertex := Vertex) segments)
@@ -388,7 +379,6 @@ theorem radialGeometricOriginal {count : Nat} {Vertex : Type} {segments : Fin co
 
 end WordFoldHeads
 
-set_option genInjectivity false in
 /-- Retained unit-parameter canonical diamond source, period program and quarter output heads. -/
 structure CanonicalPeriodSource where
   /-- The retained unit-parameter canonical diamond source. -/
@@ -402,7 +392,6 @@ structure CanonicalPeriodSource where
   /-- Exact quarter-head readbacks on the canonical source. -/
   quarterHeadsOriginal : ∀ index, quarterHeads index = (canonical.programs index).output
 
-set_option genInjectivity false in
 /-- Nonzero endpoint evidence and normalized-pair readback laws for `CanonicalPathEndpoints`. -/
 structure CanonicalPathEndpointLaws {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
     (vertices : RadialWordVertices (Vertex := Vertex) segments) (firstVertex lastVertex : Vertex)
@@ -418,7 +407,6 @@ structure CanonicalPathEndpointLaws {count : Nat} {Vertex : Type} {segments : Fi
   lastOriginal : lastPhase.value = Turn.Direction.normalizedPair
     ⟨(vertices.point lastVertex).re, (vertices.point lastVertex).im⟩
 
-set_option genInjectivity false in
 /-- Retained path-endpoint incidence, normalized directions, prefixes and nonzero evidence for a word. -/
 structure CanonicalPathEndpoints {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
     (vertices : RadialWordVertices (Vertex := Vertex) segments)
@@ -483,7 +471,6 @@ theorem lastOriginal {count : Nat} {Vertex : Type} {segments : Fin count → Seg
 
 end CanonicalPathEndpoints
 
-set_option genInjectivity false in
 /-- Retained executable raw endpoint/period geometric folds and assembled endpoint fold pairs. -/
 structure CanonicalPrefixGeometricData where
   /-- The retained raw output and geometric fold for the initial endpoint prefix. -/
@@ -497,7 +484,6 @@ structure CanonicalPrefixGeometricData where
   /-- The assembled terminal endpoint fold pair. -/
   lastFold : CoherentNamed × GeometricApproximation
 
-set_option genInjectivity false in
 /-- Defining raw geometric-sum and assembled-fold readback laws for `CanonicalPrefixGeometricData`. -/
 structure CanonicalPrefixGeometricLaws {canonical : Source 1} {firstPhase lastPhase : Turn.Direction 1}
     (initial : Source.Endpoint.Prefix canonical firstPhase)
@@ -517,7 +503,6 @@ structure CanonicalPrefixGeometricLaws {canonical : Source 1} {firstPhase lastPh
   lastFold_eq : data.lastFold =
     Source.Endpoint.ofFolds terminal.quadrant terminal.time data.lastRaw data.periodFold
 
-set_option genInjectivity false in
 /-- Retained raw endpoint/period geometric folds and assembled endpoint fold pairs. -/
 structure CanonicalPrefixGeometric {canonical : Source 1} {firstPhase lastPhase : Turn.Direction 1}
     (initial : Source.Endpoint.Prefix canonical firstPhase)
@@ -610,7 +595,6 @@ theorem lastFoldOriginal {canonical : Source 1} {firstPhase lastPhase : Turn.Dir
 
 end CanonicalPrefixGeometric
 
-set_option genInjectivity false in
 /-- Retained endpoint prefix head outputs and raw/period output-sum readbacks. -/
 structure CanonicalPrefixOutputs {canonical : Source 1} {firstPhase lastPhase : Turn.Direction 1}
     {initial : Source.Endpoint.Prefix canonical firstPhase}
@@ -633,7 +617,6 @@ structure CanonicalPrefixOutputs {canonical : Source 1} {firstPhase lastPhase : 
   /-- Exact output-sum readback for the canonical period word. -/
   periodOutputOriginal : geometric.periodFold.1 = RefinementProgram.outputSum canonical.word
 
-set_option genInjectivity false in
 /-- Bundled canonical period source, path endpoints, prefix geometric folds and prefix outputs. -/
 structure CanonicalEndpointContext {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
     (vertices : RadialWordVertices (Vertex := Vertex) segments)
@@ -702,7 +685,6 @@ theorem canonicalChordOutputOriginal :
   intro index _
   exact (vertices.chordProgramsOriginal index).symm
 
-set_option genInjectivity false in
 /-- Retained completed source, radial and canonical stage comparisons with radial/canonical constructor provenance. -/
 structure PhysicalWordComparisons {count : Nat} {Vertex : Type} (segments : Fin count → SegmentOccurrence)
     (sources : ∀ index, SegmentOccurrenceSourceBundle
@@ -1309,7 +1291,6 @@ theorem last_nonzero (whole : Path.Winding.Comparison root.edge parameter)
   have pointZero : lastPoint = 0 := Data.Gaussian.Basic.ext real imaginary
   exact (terminal_point actual whole intervalOriginal lastPoint lastPointOriginal).symm.trans pointZero
 
-set_option genInjectivity false in
 /-- Retained radial partitions, cell-program banks, matrices, restrictions and floors for a chord bank. -/
 structure ChordsRadialTables where
   /-- The retained radial axis partitions for each chord leaf. -/
@@ -1333,7 +1314,6 @@ structure ChordsRadialTables where
   /-- Exact floor-table readbacks on the retained `CellPrograms` banks. -/
   minimumOriginal : ∀ index, minimum.get index = CellPrograms.minima (radial.get index)
 
-set_option genInjectivity false in
 /-- Retained physical preparations, projected preparations and programs for a chord bank's radial tables. -/
 structure ChordsRadialPrograms (tables : ChordsRadialTables actual) where
   /-- The retained physical cell preparations for each radial partition cell. -/
@@ -1355,7 +1335,6 @@ structure ChordsRadialPrograms (tables : ChordsRadialTables actual) where
   /-- Exact program-row readbacks on the retained `CellPrograms` banks. -/
   programsOriginal : ∀ index, programs.get index = CellPrograms.programs (tables.radial.get index)
 
-set_option genInjectivity false in
 /-- Bundled radial tables and cell programs for a chord bank. -/
 structure ChordsRadialBank where
   /-- The retained radial partitions, cell-program banks, matrices, restrictions and floors. -/
@@ -1409,7 +1388,6 @@ theorem saved_path (firstPoint lastPoint : Canonical)
   Eq.ndrec (motive := fun items => PathBoundary.PathEndpoints actual.first actual.last items firstPoint lastPoint)
     (canonical_path actual firstPoint lastPoint firstPointOriginal lastPointOriginal) wordOriginal.symm
 
-set_option genInjectivity false in
 /-- Retained whole-root winding comparison, cover provenance and leaf denominator domain for a chord bank. -/
 structure ChordsWholeContext (_actual : Chords bank parameter) where
   /-- The retained independent whole-root winding comparison. -/
@@ -1423,7 +1401,6 @@ structure ChordsWholeContext (_actual : Chords bank parameter) where
   domain : ∀ index : Fin leaves.length, ∀ time,
     (leaves[index.val]'index.isLt).1.Contains time → rootCurve.denominatorAt time ≠ 0
 
-set_option genInjectivity false in
 /-- Retained physical endpoints, cut-table readbacks and endpoint denominator evidence for a chord bank. -/
 structure ChordsEndpointsContext (whole : Path.Winding.Comparison root.edge parameter) where
   /-- The retained initial physical cut point. -/
@@ -1439,7 +1416,6 @@ structure ChordsEndpointsContext (whole : Path.Winding.Comparison root.edge para
   /-- Nonzero denominator evidence at the whole comparison's upper endpoint. -/
   lastDefined : rootCurve.denominatorAt whole.interval.upper ≠ 0
 
-set_option genInjectivity false in
 /-- Retained executable word, canonical source, period program, cell inventory, geometric fold and endpoint prefixes. -/
 structure ChordsPrefixWordData (wholeCtx : ChordsWholeContext actual) (radialBank : ChordsRadialBank actual) where
   /-- The retained ordered leaf-position word. -/
@@ -1458,7 +1434,6 @@ structure ChordsPrefixWordData (wholeCtx : ChordsWholeContext actual) (radialBan
   /-- The retained terminal endpoint prefix on the canonical source. -/
   terminal : Endpoint.Prefix canonical wholeCtx.whole.traversal.terminal.direction
 
-set_option genInjectivity false in
 /-- Defining position-word, period, cell-inventory and geometric-fold laws for `ChordsPrefixWordData`. -/
 structure ChordsPrefixWordLaws (wholeCtx : ChordsWholeContext actual) (radialBank : ChordsRadialBank actual)
     (data : ChordsPrefixWordData actual wholeCtx radialBank) : Type where
@@ -1473,7 +1448,6 @@ structure ChordsPrefixWordLaws (wholeCtx : ChordsWholeContext actual) (radialBan
   geometric_eq : data.geometric = RefinementProgram.geometricSum
     (data.occurrences.map (fun occurrence => (radialBank.programs.programs.get occurrence.1) occurrence.2))
 
-set_option genInjectivity false in
 /-- Retained word index list, canonical source, flattened cell inventory, geometric fold and endpoint prefixes. -/
 structure ChordsPrefixWord (wholeCtx : ChordsWholeContext actual) (radialBank : ChordsRadialBank actual) where
   /-- The retained executable word, canonical source, period, occurrences, geometric fold and endpoint prefixes. -/
@@ -1545,7 +1519,6 @@ abbrev terminal {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadia
 
 end ChordsPrefixWord
 
-set_option genInjectivity false in
 /-- Retained executable raw endpoint/period geometric folds and assembled endpoint fold pairs. -/
 structure ChordsPrefixFoldsData where
   /-- The retained raw output and geometric fold for the initial endpoint prefix. -/
@@ -1559,7 +1532,6 @@ structure ChordsPrefixFoldsData where
   /-- The assembled terminal endpoint fold pair. -/
   lastFold : CoherentNamed × GeometricApproximation
 
-set_option genInjectivity false in
 /-- Defining raw geometric-sum and assembled-fold readback laws for `ChordsPrefixFoldsData`. -/
 structure ChordsPrefixFoldsLaws (wholeCtx : ChordsWholeContext actual) (radialBank : ChordsRadialBank actual)
     (wordCtx : ChordsPrefixWord actual wholeCtx radialBank) (data : ChordsPrefixFoldsData) : Type where
@@ -1580,7 +1552,6 @@ structure ChordsPrefixFoldsLaws (wholeCtx : ChordsWholeContext actual) (radialBa
   lastFold_eq : data.lastFold =
     Endpoint.ofFolds wordCtx.terminal.quadrant wordCtx.terminal.time data.lastRaw data.periodFold
 
-set_option genInjectivity false in
 /-- Retained raw endpoint/period geometric folds and assembled endpoint fold pairs for a prefix comparison. -/
 structure ChordsPrefixFolds (wholeCtx : ChordsWholeContext actual) (radialBank : ChordsRadialBank actual)
     (wordCtx : ChordsPrefixWord actual wholeCtx radialBank) where
@@ -1666,7 +1637,6 @@ theorem lastFoldOriginal {wholeCtx : ChordsWholeContext actual} {radialBank : Ch
 
 end ChordsPrefixFolds
 
-set_option genInjectivity false in
 /-- Retained executable cell heads, canonical quarter heads and endpoint prefix head outputs. -/
 structure ChordsPrefixHeadsData (radialBank : ChordsRadialBank actual) where
   /-- The retained output head for every radial cell occurrence. -/
@@ -1679,7 +1649,6 @@ structure ChordsPrefixHeadsData (radialBank : ChordsRadialBank actual) where
   /-- The retained output head of the terminal endpoint prefix program. -/
   terminalOutput : CoherentNamed
 
-set_option genInjectivity false in
 /-- Defining cell-head, quarter-head and prefix-head readback laws for `ChordsPrefixHeadsData`. -/
 structure ChordsPrefixHeadsLaws (wholeCtx : ChordsWholeContext actual) (radialBank : ChordsRadialBank actual)
     (wordCtx : ChordsPrefixWord actual wholeCtx radialBank)
@@ -1694,7 +1663,6 @@ structure ChordsPrefixHeadsLaws (wholeCtx : ChordsWholeContext actual) (radialBa
   /-- Exact terminal prefix-head readback. -/
   terminalOutput_eq : data.terminalOutput = wordCtx.terminal.program.output
 
-set_option genInjectivity false in
 /-- Retained cell heads, canonical quarter heads and endpoint prefix head outputs for a prefix comparison. -/
 structure ChordsPrefixHeads (wholeCtx : ChordsWholeContext actual) (radialBank : ChordsRadialBank actual)
     (wordCtx : ChordsPrefixWord actual wholeCtx radialBank) where
@@ -1762,7 +1730,6 @@ theorem terminalOutputOriginal {wholeCtx : ChordsWholeContext actual} {radialBan
 
 end ChordsPrefixHeads
 
-set_option genInjectivity false in
 /-- Retained radial output fold and raw/period output-sum readbacks for a prefix comparison. -/
 structure ChordsPrefixOutputs (wholeCtx : ChordsWholeContext actual) (radialBank : ChordsRadialBank actual)
     (wordCtx : ChordsPrefixWord actual wholeCtx radialBank)
@@ -1783,7 +1750,6 @@ structure ChordsPrefixOutputs (wholeCtx : ChordsWholeContext actual) (radialBank
   /-- Exact output-sum readback for the canonical period word. -/
   periodOutputOriginal : folds.periodFold.1 = RefinementProgram.outputSum wordCtx.canonical.word
 
-set_option genInjectivity false in
 /-- Bundled prefix-comparison word, folds, heads, outputs and completed controller provenance. -/
 structure ChordsPrefixContext (wholeCtx : ChordsWholeContext actual)
     (endpoints : ChordsEndpointsContext actual wholeCtx.whole) (radialBank : ChordsRadialBank actual) where
@@ -2326,7 +2292,6 @@ theorem reading_ofObservations_original
             periodView periodOutput periodGeometric initial terminal initialCompared terminalCompared periodCompared)
           (actual.canonical_count_ofComparison coverScan coverInterval coverOriginal whole domain) := by rfl
 
-set_option genInjectivity false in
 /-- A positive symmetric range for the original slope and its observed common integrand.
 
 The physical span and selected polynomial tables determine the slope

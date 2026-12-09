@@ -183,7 +183,6 @@ theorem magnitude_nonnegative (leftFixed : FaceMagnitudeBank domains leftDiffere
 
 end PairedStemRequest
 
-set_option genInjectivity false in
 /-- A paid paired-area comparison of a based hole excursion with its actual arriving-sheet lap.
 
 The retained stem placement supplies polygon cancellation and both differential increment requests, with their

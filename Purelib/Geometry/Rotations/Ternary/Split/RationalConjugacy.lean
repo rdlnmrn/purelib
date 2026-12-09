@@ -66,7 +66,6 @@ section MinkowskiClifford
 
 section ParabolicConjugacy
 
-set_option genInjectivity false in
 /-- Cached finite transporter data, including its exact determinant and intertwining equation. -/
 structure
   TransportMatrixData
@@ -281,7 +280,6 @@ theorem
         (MinkowskiClifford.toMatrix oneNonzero right.toEvenClifford) :=
       Purelib.LinearAlgebra.Coordinates2.Matrix.scale_identity_mul _ _
 
-set_option genInjectivity false in
 /-- Fully cached constructive conjugacy data for two rational parabolic rotations. The witness retains the executable
 split matrix, its determinant certificate, its Clifford lift, and the resulting special-orthogonal conjugator. -/
 structure

@@ -167,7 +167,6 @@ certified. -/
 
 end
 
-set_option genInjectivity false in
 open Purelib.Integration.Path in
 /-- A retained primitive-reading list and summary with its exact original-list identity.
 
@@ -219,7 +218,6 @@ structure Evidence (pairs : Pairs) (error bound : Fraction.Rational) where
   /-- The original first readings satisfy the retained magnitude bound. -/ first_bounded : FirstBounds pairs bound
   /-- The original second readings satisfy the retained magnitude bound. -/ second_bounded : SecondBounds pairs bound
 
-set_option genInjectivity false in
 open Purelib.Integration.Path in
 /-- Retained first and second projected reading lists and their cached increment-area summaries. -/
 structure CachedSummaries where
@@ -232,7 +230,6 @@ structure CachedSummaries where
   /-- The cached summary indexed by the retained second list. -/
   secondSummary : PairedIncrementArea.Summary second
 
-set_option genInjectivity false in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
@@ -253,7 +250,6 @@ structure CachedLaws (canonical : Pairs) (error bound : Fraction.Rational)
   /-- The exact cached residual satisfies the cached squared-norm bound. -/
   bounded : Data.Gaussian.Norm.Basic.normSq residual ≤ areaBound
 
-set_option genInjectivity false in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in

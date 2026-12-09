@@ -23,7 +23,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 
 variable {arity : Nat} {environment : Fin arity → Annotated}
 
-set_option genInjectivity false in
 /-- Finite intrinsic original leaf admissions for all bases of one checked expression.
 
 Root entries retain their original polynomial, isolation, multiplicity and

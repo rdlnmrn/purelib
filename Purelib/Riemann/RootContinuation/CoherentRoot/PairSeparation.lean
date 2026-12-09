@@ -33,7 +33,6 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq normSq_neg)
 open Purelib.Data.Gaussian.Field (sub_eq_neg_sub)
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- One root's retained squared-diagonal request, paid refiner stage and actual cache read. -/
 structure SeparationSide
     {polynomial : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack polynomial ambient}
@@ -61,7 +60,6 @@ structure SeparationSide
 
 constructive_injectivity SeparationSide
 
-set_option genInjectivity false in
 /-- Two original root requests, their retained cache reads and a positive gap between their actual boxes.
 
 Each selected index is paid by its own approximation's refiner from its own

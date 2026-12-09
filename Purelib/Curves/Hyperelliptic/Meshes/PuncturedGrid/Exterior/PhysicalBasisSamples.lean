@@ -136,7 +136,6 @@ open Purelib.Integration.Path.ConjugateIncrementComparison (conjugateFirst)
   Data.Vector.DependentVector (fun i : Fin prepared.occurrences.length =>
     Sample (fun vertex => ConjugateIncrementComparison.conjugateFirst (values i vertex)))
 
-set_option genInjectivity false in
 /-- The retained finite edge counts, physical occurrence values, and conjugate centered samples. -/
 structure PhysicalBasisSampleBank (basis : AllSurfacePreparation regular domains differential) where
   /-- The actual finite edge counts of the retained physical samples. -/
@@ -146,7 +145,6 @@ structure PhysicalBasisSampleBank (basis : AllSurfacePreparation regular domains
   /-- The cached conjugate centered samples on the exact original values. -/
   samples : PhysicalOccurrenceSamples values
 
-set_option genInjectivity false in
 /-- Cap-depth payment, per-occurrence accuracy, and corrected-area readback laws for a physical basis arc sample. -/
 structure PhysicalBasisArcSampleLaws (polynomials : RegularBasisPolynomials cap index box)
     (first second : Fin genus) (target : Rational) (minimum floor depth : Nat)
@@ -169,7 +167,6 @@ structure PhysicalBasisArcSampleLaws (polynomials : RegularBasisPolynomials cap 
     FiniteSum.Fin.sumFin (fun i => PhysicalArcAggregation.physicalArcValue (basis.occurrences[i.val]'i.isLt)
       (polynomials.get first) (polynomials.get second) (sampleBank.samples.get i).centeredArea)
 
-set_option genInjectivity false in
 /-- A basis pair retains the actual physical samples and synchronized source owners. Its orientation- and
 chord-corrected area is computed once. -/
 structure PhysicalBasisArcSample (polynomials : RegularBasisPolynomials cap index box)

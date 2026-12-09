@@ -1,5 +1,7 @@
 module
 
+import Purelib.Approximation.Gaussian.Division.Prepared.FromEvidence
+
 public import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 public import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Exponential.Progressive.Range.Coherent
@@ -31,6 +33,7 @@ import Purelib.Approximation.Gaussian.Name.Arithmetic.Power
 import Purelib.Approximation.Gaussian.Name.Arithmetic.Power.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Name.DyadicReduction
+import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Dyadic
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
@@ -5344,73 +5347,14 @@ def prepared_poly_exp_algebraic (P Q : List Int) (m : Nat)
   have hmarginPos : 0 < margin :=
     Field.div_pos_direct (lwMarginSq_pos P Q) (by decide +kernel)
   have hprepGeom : Division.Prepared (CoherentNamed.ofApproximation evalGeom.toApproximation) :=
-    prepared_of_geometric_eventually_apart evalGeom margin hmarginPos (by
+    Division.Prepared.ofEventualSampleBound evalGeom.toApproximation margin hmarginPos (by
       -- Show that for large `stage`, `16 * margin = lwMarginSq P Q / 4 ≤ normSq (eval P ((truncatedExp w_s (s +
       -- 1))^(2^k)))`!
       obtain ⟨δ_root, hδrootPos, hLW⟩ := lw_root_or_exp_lower P Q m hP hQlen hm1 hQlead hQ0
       -- `z_s := ((2^k : Nat) : Canonical) * w_s` where `w_s := Exp.inputSample uName s`!
       -- Show `z_s` is operationally close to `Exp.inputSample α.name s`!
       let scale2k : Canonical := ((2 ^ k : Nat) : Canonical)
-      have hscaleAgrees : NamedEquivalent (Named.mul (Named.exact scale2k) uName) α.name := by
-        -- Use `CoherentEvaluation.mul_agrees` + `exact_agrees` + `named_agrees`!
-        let gα := GeometricApproximation.ofNamed α.name
-        let gInv := GeometricApproximation.exact (DyadicReduction.inverseDyadic α.name)
-        let g2k := GeometricApproximation.exact scale2k
-        let uCoherent : CoherentNamed :=
-          CoherentNamed.mul (CoherentNamed.Coherence.exact (DyadicReduction.inverseDyadic α.name)) α
-        have huAg : NamedEquivalent uName (gInv.mul gα).toApproximation.toNamed :=
-          CoherentEvaluation.mul_agrees (CoherentNamed.Coherence.exact (DyadicReduction.inverseDyadic α.name)) α
-            gInv gα (CoherentEvaluation.exact_agrees _) (CoherentEvaluation.named_agrees α)
-        have h2uAg : NamedEquivalent (Named.mul (Named.exact scale2k) uName)
-            (g2k.mul (gInv.mul gα)).toApproximation.toNamed :=
-          CoherentEvaluation.mul_agrees (CoherentNamed.Coherence.exact scale2k) uCoherent
-            g2k (gInv.mul gα) (CoherentEvaluation.exact_agrees scale2k) huAg
-        have hsamplesEq : ∀ n : Nat, (g2k.mul (gInv.mul gα)).sample n = gα.sample n := by
-          intro n
-          change scale2k * (DyadicReduction.inverseDyadic α.name * gα.sample n) = gα.sample n
-          have hprod1 : scale2k * DyadicReduction.inverseDyadic α.name = 1 := by
-            have h2kEq : scale2k = ⟨DyadicReduction.dyadicDenominator α.name, 0⟩ := by
-              unfold scale2k DyadicReduction.dyadicDenominator
-              have hnatC : ∀ t : Nat, ((t : Nat) : Canonical) = ⟨(t : Rational), 0⟩ := by
-                intro t; induction t with
-                | zero => rfl
-                | succ t iht =>
-                    rw [Nat.cast_succ, Nat.cast_succ, iht]
-                    apply Basic.Canonical.ext
-                    · rw [Basic.add_re, Basic.one_re]
-                    · rw [Basic.add_im, Basic.one_im]; ring0
-              rw [hnatC (2 ^ k)]
-              congr 1
-              have h2pow : ∀ t : Nat, ((2 ^ t : Nat) : Rational) = (2 : Rational) ^ t := by
-                intro t; induction t with
-                | zero => rw [pow_zero]; rfl
-                | succ t iht => rw [Nat.pow_succ, NatCast.mul, pow_succ, iht]; rfl
-              exact h2pow k
-            rw [h2kEq]
-            unfold DyadicReduction.inverseDyadic
-            apply Basic.Canonical.ext
-            · change DyadicReduction.dyadicDenominator α.name * (1 / DyadicReduction.dyadicDenominator α.name) -
-              0 * 0 = 1
-              rw [Fraction.Field.div_eq_mul_inv_direct]
-              have hre : DyadicReduction.dyadicDenominator α.name * (1 *
-                (DyadicReduction.dyadicDenominator α.name)⁻¹) - 0 * 0 =
-                  DyadicReduction.dyadicDenominator α.name * (DyadicReduction.dyadicDenominator α.name)⁻¹ :=
-                (show ∀ a : Rational, a * (1 * a⁻¹) - 0 * 0 = a * a⁻¹ from fun _ => by ring0) _
-              rw [hre, Fraction.Field.mul_inv_cancel _ (pos_ne_zero (DyadicReduction.dyadicDenominator_pos α.name))]
-            · change DyadicReduction.dyadicDenominator α.name * 0 +
-              0 * (1 / DyadicReduction.dyadicDenominator α.name) = 0
-              exact (show ∀ a b : Rational, a * 0 + 0 * b = 0 from fun _ _ => by ring0) _ _
-          have hre : scale2k * (DyadicReduction.inverseDyadic α.name * gα.sample n) =
-              (scale2k * DyadicReduction.inverseDyadic α.name) * gα.sample n :=
-            (show ∀ a b c : Canonical, a * (b * c) = (a * b) * c from fun _ _ _ => by ring0) _ _ _
-          rw [hre, hprod1]
-          exact (show ∀ c : Canonical, 1 * c = c from fun _ => by ring0) _
-        exact h2uAg.trans
-          ((Sequence.Name.Equivalence.approximationEquivalent_toNamed
-            (Sequence.Equivalence.approximationEquivalentOfSamplesEq
-              (g2k.mul (gInv.mul gα)).toApproximation gα.toApproximation hsamplesEq)).trans
-            (CoherentEvaluation.named_agrees α).symm)
-      -- Therefore `Horner.polynomialEval (toDenseGaussian Q) (scale2k * uName) ~ 0`!
+      have hscaleAgrees := Name.Coherent.Arithmetic.Dyadic.restoreScaledInput α
       let scale2kU : CoherentNamed :=
         CoherentNamed.mul (CoherentNamed.Coherence.exact scale2k)
           (CoherentNamed.mul (CoherentNamed.Coherence.exact (DyadicReduction.inverseDyadic α.name)) α)
@@ -5743,7 +5687,7 @@ def prepared_poly_exp_algebraic (P Q : List Int) (m : Nat)
       | inl h => exact h
       | inr hle =>
           cases rat_lt_or_eq_of_le hle with
-          | inr heq => rw [heq]
+          | inr heq => exact heq.ge
           | inl hlt =>
               exfalso
               have hsub := normSq_add_sub_sq_local (evalGeom.sample t) (-(evalGeom.sample t - evalGeom.sample s_anchor))

@@ -209,7 +209,6 @@ theorem steps_turn (positive : 0 < parameter) (phase : Direction parameter) :
 
 end Arc
 
-set_option genInjectivity false in
 /-- A directed arc retains its selected finite steps and their actual independently compared original coordinate path.
 
 Realization owns positive segment comparisons for a supplied entry list.

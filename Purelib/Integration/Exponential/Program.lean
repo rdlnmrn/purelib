@@ -110,7 +110,6 @@ private theorem selectedProgram_stage (policy : Policy)
   congrArg (fun selected : Selection index => selected.snapshot extraDepth)
     (Cache.SelectionCache.read_eq policy schedule index entries)
 
-set_option genInjectivity false in
 /-- The original exponential program's selection and model caches with their shared source owner.
 
 The model cache is indexed by the selected program built from the very same
@@ -156,7 +155,6 @@ theorem stage_eq {policy : Policy} {schedule : PositiveStride} {extraDepth : Nat
     retained.program.stage index = (retained.selection index).snapshot extraDepth :=
   Prefix.Cache.lookup_eq retained.models index
 
-set_option genInjectivity false in
 /-- One selected stage retains its original selection and cached model together. -/
 structure SelectedStage {policy : Policy} {schedule : PositiveStride} {extraDepth : Nat}
     (retained : Retained policy schedule extraDepth) (index : Nat) where

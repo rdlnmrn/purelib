@@ -29,7 +29,6 @@ variable {leftColumns leftRows rightColumns rightRows count : Nat}
   {leftGeometry : Geometry leftColumns leftRows} {rightGeometry : Geometry rightColumns rightRows}
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Retained endpoint owners and coordinate agreement for one side of a `PairedEndpointReadingsGeometry`. -/
 structure EndpointReadingsSide {columns rows length : Nat} {geometry : Geometry columns rows}
     (projected : Fin length → OwnedVertex geometry) (points : Data.Vector Gaussian length) where
@@ -42,7 +41,6 @@ structure EndpointReadingsSide {columns rows length : Nat} {geometry : Geometry 
 
 open Purelib.Integration in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Shared polygon coordinates with both original endpoint owners retained.
 
 Each owner vector is exactly the corresponding projection of the paired endpoint polygon, and both project to the same

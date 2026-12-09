@@ -203,7 +203,6 @@ count. -/
     firstTraces.pieces lastTraces.pieces
     (HorizontalPieces.build _ _ equal matching.2.2) endpoints traces part part floor
 
-set_option genInjectivity false in
 /-- A complete paid horizontal contact on the actual lifted corner owner.
 
 Its endpoint preparation, perimeter traces and request retain the original neighboring faces and shared global

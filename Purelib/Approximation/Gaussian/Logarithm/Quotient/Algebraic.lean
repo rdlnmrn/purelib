@@ -25,7 +25,6 @@ open Purelib.Approximation.Gaussian.Provenance
 @[expose] def CachedPreparation (client : Client) (sidecar : Provenance.Algebraic.Sidecar client.denominator) :=
   { prepared : Division.Prepared client.denominator // sidecar.decide = .prepared prepared }
 
-set_option genInjectivity false in
 /-- The original scheduler state, sidecar and optional completed denominator decision. -/
 structure Cursor (client : Client) (sidecar : Provenance.Algebraic.Sidecar client.denominator) where
   /-- The complete original dependency-tree state. -/
@@ -61,7 +60,6 @@ theorem Cursor.resume_preparation {client : Client} {sidecar : Provenance.Algebr
     (atState : request.state = cursor.current) (evidence : request.Evidence) :
     (cursor.resume request atState evidence).preparation = cursor.preparation := rfl
 
-set_option genInjectivity false in
 /-- One original scheduler action or one retained algebraic denominator decision. -/
 inductive Progress {client : Client} {sidecar : Provenance.Algebraic.Sidecar client.denominator} :
     Cursor client sidecar → Cursor client sidecar → Type 2 where
@@ -80,7 +78,6 @@ inductive Progress {client : Client} {sidecar : Provenance.Algebraic.Sidecar cli
 
 constructive_injectivity Progress
 
-set_option genInjectivity false in
 /-- One scheduler outcome retaining its exact original state and any completed preparation. -/
 inductive Result {client : Client} {sidecar : Provenance.Algebraic.Sidecar client.denominator}
     (cursor : Cursor client sidecar) : Type 2 where

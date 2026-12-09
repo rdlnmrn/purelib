@@ -126,7 +126,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     Ordered bank
     sheet} {paired : Paired ordered}
 
-set_option genInjectivity false in
 /-- Two corrected differential surface requests sharing one exact numerical stage.
 
 Each retained family keeps its own requested execution stage, with a cached maximum paying both. -/
@@ -195,7 +194,6 @@ private theorem le_maximum {values : List Rational} {value : Rational} (member :
     (max (prepared.periodData.bProgram first index).integral.centerBound
       (prepared.periodData.bProgram second index).integral.centerBound)
 
-set_option genInjectivity false in
 /-- A complete finite determinant request on two original corrected differential surface families.
 
 The retained row bounds and common magnitude pay every handle contribution and the complete finite-sum error. -/

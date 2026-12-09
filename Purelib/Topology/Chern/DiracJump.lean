@@ -49,7 +49,6 @@ theorem plaquetteCocycle_add_rev (u1 u2 u3 u4 : Canonical)
       rayCocycle (u1 * u2 * u3 * u4) (conj (u1 * u2 * u3 * u4)) :=
   plaquetteCocycle_add_reverse_conj h1 h2 h3 h4
 
-set_option genInjectivity false in
 /-- Four nonzero horizontal edge links of one square face (bottom or top) of a 3-box. -/
 structure FaceLinks where
   /-- Front `x`-directed edge `(0,0) → (1,0)`. -/
@@ -71,7 +70,6 @@ structure FaceLinks where
 
 constructive_injectivity FaceLinks
 
-set_option genInjectivity false in
 /-- Four nonzero vertical edge links oriented from bottom (`z = 0`) to top (`z = 1`) of a 3-box. -/
 structure VerticalLinks where
   /-- Vertical edge `(0,0,0) → (0,0,1)`. -/
@@ -93,7 +91,6 @@ structure VerticalLinks where
 
 constructive_injectivity VerticalLinks
 
-set_option genInjectivity false in
 /-- Complete edge link data of an oriented 6-face 3-box (cube) with 12 nonzero edges:
 4 bottom edges `(bx0, by1, bx1, by0)`, 4 top edges `(tx0, ty1, tx1, ty0)`, and
 4 vertical edges `(z00, z10, z11, z01)` oriented from bottom (`z=0`) to top (`z=1`). -/

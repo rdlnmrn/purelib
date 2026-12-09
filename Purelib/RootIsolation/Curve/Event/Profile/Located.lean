@@ -57,7 +57,6 @@ the signs of only the genuinely apart edges.
 
 namespace Purelib.RootIsolation.Curve.Event.Profile.Located
 
-set_option genInjectivity false in
 /-- A displayed rational root of an original squarefree factor, assigned by
 finite scans to one exact condition profile and one nonzero profile event. -/
 structure LocatedProfileEvent

@@ -1,5 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
+import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Sampling
@@ -52,6 +54,16 @@ equal. -/
           (Named.exact value))
         (Constant.constantApproximation value)
         (by intro index; rfl)))
+
+/-- A geometric bound on each original sample's quadrance identifies its name with exact zero. -/
+@[expose] def equivalent_zero_of_residual_bound (source : ApproximationData)
+    (scale : Data.Rat.Fraction.Rational) (nonnegative : 0 ≤ scale)
+    (bound : ∀ index, Data.Gaussian.Norm.Basic.normSq (source.sample index) ≤
+      Data.Rat.Geometric.QuarterRadius.quarterRadius scale index) :
+    NamedEquivalent source.toNamed (Named.exact 0) :=
+  ((Equivalent.of_geometric_residual source 0 scale nonnegative fun index => by
+    rw [Data.Gaussian.Basic.sub_zero]
+    exact bound index).toNamed).trans (exact_toConstantNamed 0).symm
 
 end
 

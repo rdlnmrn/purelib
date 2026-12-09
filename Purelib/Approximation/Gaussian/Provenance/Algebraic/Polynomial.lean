@@ -68,7 +68,6 @@ private def remainderReading {input : CoherentNamed} (root : Sidecar input)
   else
     horner root _ (Sidecar.ofRational (RationalSidecar.exact 0)) polynomial.coeffs
 
-set_option genInjectivity false in
 /-- A completed exact evaluation of the original coefficient polynomial at the original algebraic channel.
 
 The retained division uses the original annihilator. The remainder sidecar,
@@ -135,7 +134,6 @@ def classify {input : CoherentNamed} {root : Sidecar input} {polynomial : Coeffi
 
 end PolynomialReading
 
-set_option genInjectivity false in
 /-- Two consecutive geometric observation states on the actual reduced coefficient evaluation.
 
 The presentation computes each remainder sample directly from the original
@@ -171,7 +169,6 @@ abbrev Refined {input : CoherentNamed} {root : Sidecar input} {polynomial : Coef
     next = Preparation.inspectAt observed.presentation.val (Horner.polynomialEval polynomial input)
       observed.agrees observed.initial.state.advance}
 
-set_option genInjectivity false in
 /-- A direct scaled-ball certificate retains the complete observation whose actual result it uses. -/
 structure Apart {source : GeometricApproximation} {channel : CoherentNamed}
     {agrees : NamedEquivalent channel.name source.toApproximation.toNamed} {state : Preparation.State source}
@@ -188,7 +185,6 @@ structure Apart {source : GeometricApproximation} {channel : CoherentNamed}
 
 end PolynomialObservation
 
-set_option genInjectivity false in
 /-- A complete exact test, optionally preceded by direct apartness observations on the original remainder.
 
 The constant branch and inconclusive geometric branches use the same

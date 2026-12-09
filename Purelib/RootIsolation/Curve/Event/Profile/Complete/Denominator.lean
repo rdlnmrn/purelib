@@ -90,7 +90,6 @@ variable {analysis : SourcePersistentProfileRequestFamilyProfileAnalysisAlias fa
 
 /-! ## Explicit denominator relation of every final profile -/
 
-set_option genInjectivity false in
 /-- The first retained profile relation is the homogeneous curve-denominator
 quadrance.  Keeping its membership proof makes the pole/apart split available
 without searching an unbounded carrier. -/
@@ -240,7 +239,6 @@ theorem
         _ = value := by ring1
     exact (Fraction.Order.Basic.min_le_right _ _).trans (lowerLtSquare.le.trans squareLeValue)
 
-set_option genInjectivity false in
 /-- Exact finite pole/apart classification of the denominator relation on a
 retained child.  The apart branch carries a uniform rational denominator
 lower bound; the pole branch carries only its explicit factorization and

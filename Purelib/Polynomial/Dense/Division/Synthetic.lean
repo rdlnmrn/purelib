@@ -162,7 +162,6 @@ public theorem reassemble_syntheticAux (root leading : K) (remaining : List K) :
       change leading :: ((leading * root + coefficient - leading * root) :: remaining) = _
       exact congrArg (List.cons leading) (congrArg (fun value => value :: remaining) (by ring0))
 
-set_option genInjectivity false in
 /-- A retained synthetic quotient and Horner remainder for the original polynomial and root.
 
 The exact coefficient count and pointwise linear-factor reconstruction hold

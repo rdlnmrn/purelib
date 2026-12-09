@@ -34,7 +34,6 @@ variable {initialDepth floor current start : Nat} {requested tolerance : Rationa
   {ceiling : {value : Rational // value = InverseRootPolynomial.Power.threshold degree ∧ 0 < value}}
   {coefficients : GaussianVector curve.differentialDimension} {rows : curve.RowPolynomials coefficients}
 
-set_option genInjectivity false in
 /-- The mapped vertices, oriented incidence and original primitive readings on exactly the paid fine mesh.
 
 The structural corner vector preserves every original assembled face and its

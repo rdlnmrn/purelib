@@ -32,7 +32,6 @@ open Purelib.Data Purelib.Data.ComplexContinuedFraction Purelib.Data.Gaussian
 public section
 namespace Purelib.Data.ComplexContinuedFraction.Hurwitz
 
-set_option genInjectivity false in
 /-- Retain a finite Hurwitz digit list with length, digit-size and exact reconstruction evidence.
 
 The list is nonempty, its length is bounded by the source denominator norm's binary logarithm plus one, and every digit

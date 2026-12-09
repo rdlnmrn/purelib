@@ -18,7 +18,6 @@ open Purelib.Topology.Surface.Sewing
 variable {originalVertices originalFaces vertices faces : Nat}
   {owner : Triangulation originalVertices originalFaces}
 
-set_option genInjectivity false in
 /-- A proposed compact renumbering and triangulation of the selected original faces. -/
 public structure RegionProposal (owner : Triangulation originalVertices originalFaces) (vertices faces : Nat) where
   /-- Each compact vertex reads an actual original vertex. -/
@@ -64,7 +63,6 @@ public instance (index : Fin vertices) : Decidable (proposal.Used index) := by
     existsDecidable 3 _
   exact existsDecidable faces _
 
-set_option genInjectivity false in
 /-- An actual original face region retains its compact original vertex and face names.
 
 Every selected original face is represented once, every compact vertex
@@ -88,7 +86,6 @@ public structure Accepted where
   /-- The derived owner consumes the same displayed triangle bank. -/
   incidence_eq : triangulation = EdgeCancellation.triangulateFaces proposal.triangles
 
-set_option genInjectivity false in
 /-- A region check returns the first failed original indexing condition or the exact derived region. -/
 public inductive Outcome where
   /-- An original vertex label occurs more than once in the proposal. -/

@@ -104,7 +104,6 @@ theorem movement_lt_contour (increment : Canonical)
       (Paths.polynomial (parameter + increment)).eval point) < source.owner.track.initial.clearance.bound :=
   (movement_lt source increment admitted).trans_le (Order.Basic.min_le_left _ _)
 
-set_option genInjectivity false in
 /-- An actual full-cubic target owner and cached certificate continuing the original point at the same spatial input.
 
 The increment is paid by the original source-owner clearances. The target
@@ -156,7 +155,6 @@ attribute [local irreducible]
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- Both exact original observations and their internally derived candidate/sum clearance at one actual accuracy. -/
 structure Readings (accuracy : AccuracyRequest) where
   /-- The original source full-root residual observation at the requested accuracy. -/

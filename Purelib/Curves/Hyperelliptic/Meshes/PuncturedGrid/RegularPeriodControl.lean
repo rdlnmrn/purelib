@@ -107,7 +107,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {regular : Charts.Reciprocal.Disk.RegularBounds.Data cap} {domains :
     FaceDomainBank lifted.frames base.faces.regulars}
 
-set_option genInjectivity false in
 /-- A shared regular exterior boundary acquisition with small numerical periods on every original component.
 
 The same retained surface and cap bank supplies the energy correction and all period transports, which remain small at

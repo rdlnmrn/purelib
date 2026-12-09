@@ -15,7 +15,6 @@ open Purelib.Data.Rat.Fraction
 
 variable {m n : Nat}
 
-set_option genInjectivity false in
 /-- An attained least entry of the original rational payoff matrix. -/
 structure PayoffMinimum (A : Fin m → Fin n → Rational) where
   /-- A row containing the minimum entry. -/

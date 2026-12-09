@@ -26,7 +26,6 @@ public section
 
 namespace Purelib.Data.Nat.SquareRoot
 
-set_option genInjectivity false in
 /-- The floor of a natural square root together with its two defining inequalities.
 
 The retained root has square at most value, while the square of its successor is

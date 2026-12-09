@@ -121,7 +121,6 @@ private theorem coefficientsAt_mass {count : Nat} {first last :
   cases equal
   rfl
 
-set_option genInjectivity false in
 /-- The original normal-form period coefficients collected into a shared row budget profile.
 
 Every row keeps the mass of its actual retained period coefficients after exact weight-vector transport. -/
@@ -158,7 +157,6 @@ theorem mass_le_total (profile : Profile periods) (row : Fin
 
 end Profile
 
-set_option genInjectivity false in
 /-- The common-stage normal-form rows evaluated from one retained component vector.
 
 Exact component and weighted-row readbacks preserve the original streams without evaluating them again. -/

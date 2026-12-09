@@ -27,7 +27,6 @@ namespace Purelib.Topology.Mesh.IndexedQuadrilaterals
 open Purelib.Topology.Polygon.Stokes (EdgeReordering OrientedEdge OrientedTriangle PrimitivePoint edgeArea_reverse
   edgeListArea pairedEdgeOccurrences triangleBoundaryArea triangleBoundaryArea_eq_wedgeArea triangleWedgeArea)
 
-set_option genInjectivity false in
 /-- Four ordered bounded vertices defining a quadrilateral subdivision.
 
 The two triangles share the diagonal from the first vertex to the third; distinctness of the vertices is not required.

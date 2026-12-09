@@ -74,7 +74,6 @@ variable {curve : Curve sheets} {sheet : Fin sheets} {point : Gaussian.Basic.Can
       (GeometricApproximation.exactPossibleApart point nonzero) (point ^ curve.infinityBasePower)⁻¹
       (Infinity.affine_parameter_nonzero curve sheet point inside nonzero) prepared.ordinarySheet := prepared.2.2
 
-set_option genInjectivity false in
 /-- Retained source and late-evaluated base streams before ordinary sheet selection. -/
 structure PreparedStreams (readBase : Unit → GeometricApproximation) (source : GeometricApproximation) : Type 1 where
   /-- The actual source stream retained before the ordinary owner selection. -/
@@ -213,16 +212,13 @@ def prepareCoordinates (coordinates : Track.Neighborhood.Coordinates neighborhoo
     Infinity.affine_parameter_nonzero_of_unit curve point nonzero (coordinates.parameter_nonzero inside)
   let source := Infinity.valueSamples curve input apart output.geometric
   let sourceName := CoherentNamed.ofApproximation source.toApproximation
-  let originalValue := Infinity.valueOfParameter curve (input.prepared apart) (input.preparedApart apart) output.value
   let originalBase := Infinity.progressiveBase curve input apart
-  have sourcePositive := (Name.Coherent.Power.positivePower_respects sourceName originalValue
-    (Infinity.valueSamples_equivalent curve input apart output.geometric).symm (sheets - 1)).trans
-      ((Infinity.equation_of_unit_samples curve input apart output.geometric
-        (fun index => output.sample_power_residual index)).trans
-          ((Horner.horner_respects originalBase (CoherentNamed.Coherence.exact center)
-            (CoherentNamed.Coherence.exact 0) (CoherentNamed.Coherence.exact 0)
-            (Infinity.progressiveBase_exact curve point nonzero apart) (NamedEquivalent.refl _)
-            curve.polynomial.coeffs).trans (Horner.polynomialEval_exact curve.polynomial center)))
+  have sourcePositive := (Infinity.equation_of_scaled_samples curve input apart output.geometric
+    (fun index => output.sample_power_residual index)).trans
+    ((Horner.horner_respects originalBase (CoherentNamed.Coherence.exact center)
+      (CoherentNamed.Coherence.exact 0) (CoherentNamed.Coherence.exact 0)
+      (Infinity.progressiveBase_exact curve point apart) (NamedEquivalent.refl _)
+      curve.polynomial.coeffs).trans (Horner.polynomialEval_exact curve.polynomial center))
   have convention := Name.Coherent.Power.positivePower_equivalent_namedPower sourceName (sheets - 1)
   rw [Nat.sub_add_cancel (Nat.le_trans (show (1 : Nat) ≤ 2 by decide) curve.sheetsAtLeastTwo)] at convention
   have sourcePower := convention.symm.trans sourcePositive
@@ -246,7 +242,7 @@ def value_equivalent (prepared : PreparedCoordinates curve coordinates point ins
         prepared.1.value).name prepared.2.overlap.2.2.val.value.name := by
   let input := GeometricApproximation.exact point
   let apart := GeometricApproximation.exactPossibleApart point nonzero
-  have baseSame := (Infinity.progressiveBase_equivalent curve input apart).transport rfl
+  have baseSame := (NamedEquivalent.refl (Infinity.progressiveBase curve input apart).name).transport rfl
     (congrArg (fun actual : GeometricApproximation => actual.toApproximation.toNamed)
       prepared.2.base.property).symm
   have valueSame := (Infinity.valueSamples_equivalent curve input apart prepared.1.geometric).transport rfl
@@ -283,17 +279,12 @@ def prepare (curve : Curve sheets) (sheet : Fin sheets) (point : Gaussian.Basic.
     Infinity.affine_parameter_nonzero curve sheet point inside nonzero
   let source := Infinity.progressiveValueSamples curve sheet input (fun _ => inside) coordinate apart
   let sourceName := CoherentNamed.ofApproximation source.toApproximation
-  let originalValue := Infinity.progressiveValue curve sheet input (fun _ => inside) coordinate apart
   let originalBase := Infinity.progressiveBase curve input apart
-  have sourcePositive := (Name.Coherent.Power.positivePower_respects sourceName originalValue
-    (Infinity.progressiveValue_equivalent curve sheet input (fun _ => inside) coordinate apart).symm
-    (sheets - 1)).trans
-      ((Infinity.progressiveEquation curve sheet input (fun _ => inside) coordinate apart).trans
-        ((Horner.horner_respects originalBase (CoherentNamed.Coherence.exact center)
-          (CoherentNamed.Coherence.exact 0) (CoherentNamed.Coherence.exact 0)
-          (Infinity.progressiveBase_exact curve point nonzero apart) (NamedEquivalent.refl _)
-          curve.polynomial.coeffs).trans
-            (Horner.polynomialEval_exact curve.polynomial center)))
+  have sourcePositive := (Infinity.progressiveEquation curve sheet input (fun _ => inside) coordinate apart).trans
+    ((Horner.horner_respects originalBase (CoherentNamed.Coherence.exact center)
+      (CoherentNamed.Coherence.exact 0) (CoherentNamed.Coherence.exact 0)
+      (Infinity.progressiveBase_exact curve point apart) (NamedEquivalent.refl _)
+      curve.polynomial.coeffs).trans (Horner.polynomialEval_exact curve.polynomial center))
   have convention := Name.Coherent.Power.positivePower_equivalent_namedPower sourceName (sheets - 1)
   rw [Nat.sub_add_cancel (Nat.le_trans (show (1 : Nat) ≤ 2 by decide) curve.sheetsAtLeastTwo)] at convention
   have sourcePower := convention.symm.trans sourcePositive

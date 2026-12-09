@@ -100,7 +100,6 @@ variable (segment : Geometry.ClearPath.ClearSegment polynomial ambient start fin
 variable (source : Owner (polynomial.eval (segment.pointAt
   current.parameter))) (request : StepRequest)
 
-set_option genInjectivity false in
 /-- Segment-wide readiness inputs shared by every owner at this diameter.
 Their source equations preserve the original checker while avoiding repeated
 finite radicand scans at each dyadic request and moving candidate. -/
@@ -124,7 +123,6 @@ constructive_injectivity Inputs
   predicted := UniformSquareRootPreparation.predictedClearance segment rootDiameter
   predicted_eq := rfl
 
-set_option genInjectivity false in
 /-- Box, ambient, diameter, predicted-movement and clearance laws for `Readiness`. -/
 structure ReadinessLaws (candidate : Owner (polynomial.eval (segment.pointAt current.parameter)))
     (box requiredAmbient : Box) (diameter predicted clearance : Coordinate) : Prop where
@@ -139,7 +137,6 @@ structure ReadinessLaws (candidate : Owner (polynomial.eval (segment.pointAt cur
   /-- The retained clearance equals the original selected owner's clearance. -/
   clearance_eq : clearance = candidate.track.initial.clearance.bound
 
-set_option genInjectivity false in
 /-- Cache the inputs of the finite readiness test, not merely its outcome. -/
 structure Readiness (candidate : Owner (polynomial.eval (segment.pointAt current.parameter))) where
   /-- The selected original owner's retained box. -/
@@ -246,7 +243,6 @@ theorem ready_iff {candidate : Owner (polynomial.eval (segment.pointAt
 
 end Readiness
 
-set_option genInjectivity false in
 /-- The one exact movement/clearance comparison that stopped replay. -/
 structure Comparison (stage : Hint) where
   /-- The retained movement reading used by the actual carrying comparison. -/ movement :
@@ -260,7 +256,6 @@ structure Comparison (stage : Hint) where
 
 constructive_injectivity Comparison
 
-set_option genInjectivity false in
 /-- The first failed obligation for this recorded choice.  This does not
 claim that another choice, or the total preparation constructor, fails. -/
 inductive Inconclusive (hint : Hint) where
@@ -279,7 +274,6 @@ inductive Inconclusive (hint : Hint) where
 
 constructive_injectivity Inconclusive
 
-set_option genInjectivity false in
 /-- Retain the successful comparison too: constructing the integration edge
 must not repeat the polynomial variation calculation merely to recover it. -/
 structure Accepted where

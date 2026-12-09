@@ -380,7 +380,6 @@ theorem area_error_geometric (source : SourcePrimitive data index) (right :
   exact Arithmetic.mul_le_mul_of_nonneg_right_direct coefficient
     (Arithmetic.pow_nonneg_direct (Arithmetic.sub_nonneg_direct right.cell.ordered.le) 4)
 
-set_option genInjectivity false in
 /-- Defining area-readback equalities and certified geometric discrepancy bound for an `AreaSample`. -/
 structure AreaSampleLaws (source : SourcePrimitive data index) (right : CellPrimitive data index edge)
     (depth : Nat) (sourceArea reciprocalArea endpointCorrection : Gaussian) (error : Coordinate) : Prop where
@@ -400,7 +399,6 @@ structure AreaSampleLaws (source : SourcePrimitive data index) (right : CellPrim
   /-- The two retained finite primitive areas satisfy the cached discrepancy bound. -/
   close : Basic.normSq (sourceArea - reciprocalArea) ≤ error
 
-set_option genInjectivity false in
 /-- Executable area readbacks account for every fine vertex and retain the endpoint correction. Consumers need not
 recompute either area to inspect its certified comparison. -/
 structure AreaSample (source : SourcePrimitive data index) (right : CellPrimitive data index edge)

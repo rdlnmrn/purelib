@@ -119,7 +119,6 @@ theorem omegaRadiusSq_lt_automaticRadius_sq {genus : Nat}
   exact data.omegaRadiusSq_lt_target (Quadratic.Bounds.squaredRefinementTarget radius)
     (Quadratic.Bounds.squaredRefinementTarget_positive positive) row column
 
-set_option genInjectivity false in
 /-- Positivity, radius, budget and center-margin laws for `RequestCertificate`. -/
 structure RequestCertificateLaws {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
@@ -149,7 +148,6 @@ structure RequestCertificateLaws {genus : Nat}
   center_margin : epsilon + Budget.totalBudget budget <
     imaginaryQuadraticForm vector (centerMatrix data refinementTarget refinementPositive)
 
-set_option genInjectivity false in
 /-- A finite rational certificate sufficient to answer one pointwise positivity request. `weighted_lower` is only an
 entrywise scalar inequality; the universal matrix-box conclusion is derived below by finite summation. -/
 structure RequestCertificate {genus : Nat}
@@ -335,7 +333,6 @@ theorem compatible_positive {genus :
 
 end RequestCertificate
 
-set_option genInjectivity false in
 /-- Minimal finite robustness input for one positivity request. All entrywise budgets and weighted perturbation bounds
 are computed from the displayed rational vector and radius matrix. -/
 structure RadiusCertificate {genus : Nat}
@@ -393,7 +390,6 @@ namespace RadiusCertificate
 
 end RadiusCertificate
 
-set_option genInjectivity false in
 /-- Minimal positivity input for one finite request. The caller selects a positive rational linear radius whose square
 is below the public target and proves one strict rational centre margin. Sampling, entry radii, budgets, and
 perturbation inequalities are then computed canonically. -/
@@ -545,7 +541,6 @@ theorem epsilon_add_budget_lt_center
 
 end MarginCertificate
 
-set_option genInjectivity false in
 /-- Pointwise positivity supplied entirely through finite rational robustness checks at each request. -/
 structure Certificate {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}

@@ -66,7 +66,6 @@ end Basic.PathModel
 
 namespace Basic.PathModel
 
-set_option genInjectivity false in
 /-- An ordered constant-cell comparison against one retained reference coefficient.
 
 Every cell retains its own coefficient, exact difference from the reference and certified error bound, with indices
@@ -161,7 +160,6 @@ end Basic.PathModel.ConstantComparison
 
 namespace Basic.PathModel
 
-set_option genInjectivity false in
 /-- A constant parent and ordered child path with exact coefficient comparisons and displacement agreement.
 
 The original parent, child cells and error list remain linked through their polynomial and displacement equations. -/

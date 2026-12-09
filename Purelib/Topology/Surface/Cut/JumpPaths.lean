@@ -57,7 +57,6 @@ namespace BoundarySplit
 
 variable {count : Nat} {boundary : List (Stokes.OrientedEdge count)}
 
-set_option genInjectivity false in
 /-- A selected boundary occurrence whose edge is the requested original edge.
 
 The retained split fixes the actual selected occurrence and its surrounding prefix and suffix. Its edge equality
@@ -210,7 +209,6 @@ theorem supported_mono {count : Nat} {first last path : List (Stokes.OrientedEdg
 
 end
 
-set_option genInjectivity false in
 /-- The original cut word and its surface projection are separate cached lists, with an exact endpoint path in the cut
 bank.
 
@@ -260,7 +258,6 @@ theorem boundary_zero (path : CutPath.Projected labels start finish) (same : lab
 end Projected
 end CutPath
 
-set_option genInjectivity false in
 open Purelib.Topology.Surface.Cut.JumpPaths in
 /-- Actual prefix paths for both endpoint jumps of one paired cut. Their word equations preserve the selected traversal,
 rather than merely recording the existence of some path between the same vertices.

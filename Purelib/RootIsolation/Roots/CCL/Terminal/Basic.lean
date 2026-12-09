@@ -38,7 +38,6 @@ open Purelib.Polynomial
 
 namespace Terminal.Basic
 
-set_option genInjectivity false in
 /-- Complete finite CCL data for an exact nonzero Gaussian-rational root.
 
 The stored point, displayed fraction, completed block encoding and cached raw
@@ -61,7 +60,6 @@ constructive_injectivity NonzeroTerminal
 end Terminal.Basic
 
 open Purelib.RootIsolation in
-set_option genInjectivity false in
 /-- A finite terminal retains either the exact zero root or a completed nonzero encoding.
 
 The zero constructor stores the polynomial equation at zero. The nonzero

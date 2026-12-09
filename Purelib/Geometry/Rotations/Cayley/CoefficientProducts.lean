@@ -47,7 +47,6 @@ open Purelib.LinearAlgebra.Coordinates3
 
 variable {K : Type*} [ExplicitField K]
 
-set_option genInjectivity false in
 /-- Homogeneous coefficients for `(αv+βu+γ(v×u))/(ε+δ(v·u))`. -/
 @[ext]
 structure CoefficientProductParameters (K : Type*) where
@@ -1079,7 +1078,6 @@ end CoefficientProductParameters
 
 /-! ### The exact normalized family printed in Conjecture 52 -/
 
-set_option genInjectivity false in
 /-- The four coefficients in the paper's normalized expression `(αv + βu + γ(v × u)) / (1 + δ(v · u))`. -/
 @[ext]
 structure NormalizedCoefficientProductParameters (K : Type*) where

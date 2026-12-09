@@ -165,7 +165,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     higher}
   {frames : RootFrames bank.grid}
 
-set_option genInjectivity false in
 /-- Corner-sheet transport and boundary-closing equations around a regular face. -/
 structure LiftedFaceTransport (edges : RootEdgeBank frames)
     (face : RegularFace bank) (sheet lowerRight upperRight upperLeft : Fin 2) : Prop where
@@ -179,7 +178,6 @@ structure LiftedFaceTransport (edges : RootEdgeBank frames)
   closed : (edges.edge (face.cell.leftSide face.member)).forward.target upperLeft = sheet
 
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- Vertex-bank index equations for the four corners of a lifted regular face quadrilateral. -/
 structure LiftedFaceCorners (vertices : VertexBank bank.grid)
     (face : RegularFace bank) (sheet lowerRight upperRight upperLeft : Fin 2)
@@ -199,7 +197,6 @@ structure LiftedFaceCorners (vertices : VertexBank bank.grid)
     vertices.index (Components.Basic.point face.cell.box.xLower face.cell.box.yUpper)
       (face.cell.topSide face.member).vertices.2 upperLeft
 
-set_option genInjectivity false in
 /-- A lifted regular face retaining exact sheet transport and its indexed quadrilateral.
 
 The four corners use the original vertex bank. Three transported corner sheets and the closing equation retain the

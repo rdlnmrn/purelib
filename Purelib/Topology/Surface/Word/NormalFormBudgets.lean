@@ -44,7 +44,6 @@ open Purelib.Riemann.Periods.WeightedPeriods (Coordinate)
 
 variable {count rows : Nat} {weights : Data.Vector (Data.Vector Int count) rows}
 
-set_option genInjectivity false in
 /-- Coupled component and area tolerances for retained weighted normal-form rows.
 
 A positive row target reserves a factor of 32, and the area cap respects both its independent target and the weighted

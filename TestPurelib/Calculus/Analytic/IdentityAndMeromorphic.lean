@@ -1,9 +1,11 @@
 module
 
 import Purelib.Calculus.Analytic.ComplexVal
+import Purelib.Calculus.Analytic.ComplexVal.Division
 import Purelib.Calculus.Analytic.Element
 import Purelib.Calculus.Analytic.Identity
 import Purelib.Calculus.Analytic.Meromorphic
+import Purelib.Calculus.Analytic.Meromorphic.Projective
 import Purelib.Calculus.Analytic.Recenter
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -27,6 +29,44 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
+
+/-- At the centre of an order-zero element every requested prefix recovers the regular value. -/
+example (M : MeromorphicElement) (order : M.poleOrder = 0) (bits : Nat) (ρ : Rational) (nonneg : 0 ≤ ρ)
+    (within : ρ < M.radius) (bound : NormLe (ComplexVal.sub (ofGaussian M.center) (ofGaussian M.center)) ρ) :
+    let z := ofGaussian M.center
+    let pole := ComplexVal.pow (ComplexVal.sub z z) M.poleOrder
+    let lower : NormGe pole 1 := by dsimp only [pole]; rw [order]; exact normGe_one
+    let prepared := prepareDivision pole (by decide : (0 : Rational) < 1) lower
+    Eqv (M.evalPrepared z prepared bits ρ nonneg within bound) (M.regular.eval z ρ nonneg within bound) := by
+  dsimp only
+  apply (M.evalPrepared_eqv_iff _ _ bits ρ nonneg within bound _).mpr
+  rw [order]
+  exact mul_one _
+
+/-- A simple pole with residue one gives valid projective infinity at all sufficiently fine readings. -/
+theorem unitPole_at_infinity (start : Nat) :
+    let M := MeromorphicElement.simplePole 0 2 (by decide) one 1 normLe_one
+    ∃ floor, start ≤ floor ∧ ∀ i, floor ≤ i →
+      let point := M.centerReading (sampleTolerance i) (sampleTolerance_pos i)
+      Purelib.Geometry.Projective.Line.Gaussian.Proj.HasNonzeroCoordinate point ∧
+        point.Equivalent Purelib.Geometry.Projective.Line.Proj.omega := by
+  intro M
+  have lower : NormGe (M.regular.coeff 0) 1 := by
+    rw [MeromorphicElement.simplePole_regular, const_coeff_zero]
+    exact normGe_one
+  have pole : M.poleOrder ≠ 0 := by rw [MeromorphicElement.simplePole_poleOrder]; decide
+  let floor := M.projectivePoleFloor pole (by decide : (0 : Rational) < 1) lower start
+  exact ⟨floor.val, floor.property⟩
+
+/-- A zero residue over a simple pole factor gives the invalid pair [0:0] at every centre index. -/
+theorem zeroResidue_center (i : Nat) :
+    let M := MeromorphicElement.simplePole 0 2 (by decide) zero 0 normLe_zero
+    M.centerReading (sampleTolerance i) (sampleTolerance_pos i) = ⟨0, 0⟩ := by
+  intro M
+  unfold MeromorphicElement.centerReading
+  rw [MeromorphicElement.projectiveCenter_readAt, MeromorphicElement.simplePole_regular,
+    MeromorphicElement.simplePole_poleOrder, const_coeff_zero, pow_one]
+  rfl
 
 /-- Recentering an element at its own center with ANY padded distance bound `δ = 1 / 2` preserves
 all Taylor coefficients. -/

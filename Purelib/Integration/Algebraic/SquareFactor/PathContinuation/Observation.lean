@@ -47,7 +47,6 @@ abbrev RetainedMesh (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
     (positive : 0 < diameter) (minimum : Nat) :=
   {mesh : Mesh safe sheet diameter positive minimum // mesh = selectMesh safe sheet diameter positive minimum}
 
-set_option genInjectivity false in
 /-- Isolate the original initial sheet or prepare the supplied exact retained owner on that same path. -/
 inductive Question (safe : data.Safe) (sheet : Fin 2) where
   /-- Compute the original independent starting sheet owner. -/ | isolate
@@ -63,7 +62,6 @@ instance {safe : data.Safe} {sheet : Fin 2} : DecidableEq (Question safe sheet) 
   | .isolate, .prepare _ => .isFalse (fun equal => by cases equal)
   | .prepare _, .isolate => .isFalse (fun equal => by cases equal)
 
-set_option genInjectivity false in
 /-- An actual starting owner or prepared mesh, with identity to its original canonical construction. -/
 inductive Reply (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
     (positive : 0 < diameter) (minimum : Nat) : Type 1 where
@@ -72,7 +70,6 @@ inductive Reply (safe : data.Safe) (sheet : Fin 2) (diameter : Coordinate)
       (cached : Mesh safe sheet diameter positive minimum)
       (cachedEq : cached = selectMesh safe sheet diameter positive minimum)
 
-set_option genInjectivity false in
 /-- A supplied reply has the wrong original root/preparation operation tag. -/
 inductive Invalidity : Type 1 where
   /-- Initial isolation received a prepared mesh instead of its root owner. -/ | expectedOwner

@@ -79,7 +79,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 open Purelib.Curves.Hyperelliptic.Meshes.Newton in
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs in
 open Purelib.Riemann.RootContinuation.NewtonBoundaryDepthRefinement in
-set_option genInjectivity false in
 /-- Retained exterior requests paying the ordered resplit determinant correction.
 
 The canonical exterior equation ties the boundary components to the original lifted mesh. The terminal budget, source

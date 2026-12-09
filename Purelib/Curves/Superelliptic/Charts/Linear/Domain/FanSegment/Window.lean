@@ -33,7 +33,6 @@ variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} [Curve.Bounds curve] {degree : curve.polynomial.natDegree = 1}
   {saved : LinearCharts curve degree} {first last : Canonical}
 
-set_option genInjectivity false in
 /-- The three actual neighboring interval programs and both exact junction outcomes. -/
 structure Window (saved : LinearCharts curve degree) (prepared : Prepared saved first last) where
   /-- The preceding original interval. -/ before : Cell prepared

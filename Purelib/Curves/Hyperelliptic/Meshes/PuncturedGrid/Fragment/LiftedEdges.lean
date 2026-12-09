@@ -172,7 +172,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     RootEdgeBank frames}
   {start finish : Gaussian}
 
-set_option genInjectivity false in
 /-- The actual oriented lifted grid side containing an original regular-edge occurrence.
 
 The retained face index, sheet and endpoint coordinates identify its original mesh route and preserve reachability of
@@ -402,7 +401,6 @@ theorem castFace_reached {first last : RegularFace base.bank.toBranchCellBank}
   cases equal
   exact reached
 
-set_option genInjectivity false in
 /-- Both actual program query owners are reached from the lifted start vertex of the complete containing grid edge.
 Internal fragment endpoints retain their own coordinates and are not promoted to grid vertices.
 

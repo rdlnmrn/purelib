@@ -48,7 +48,6 @@ persistent sample provider remains.
 
 namespace Purelib.RootIsolation.CCL.Persistent.Dispatch.Basic
 
-set_option genInjectivity false in
 /-- Positive denominator separation restricted to the fully prepared state.
 This is the quantitative input needed to bound affine line parameters in the
 subsequent boundary-owner calculation. -/
@@ -70,7 +69,6 @@ structure DenominatorCertificate
 
 constructive_injectivity DenominatorCertificate
 
-set_option genInjectivity false in
 /-- Total result of terminal preparation followed by structural strict-sign
 and exact equality-owner inspection. -/
 inductive Outcome

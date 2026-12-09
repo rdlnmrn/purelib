@@ -41,7 +41,6 @@ variable (factor : Fin factors.length)
   ⟨target, Box.refines_refl target, proper,
     spectrumFactorClearance spectrum preprocessing factors nonempty pairwise observed clearance factor⟩
 
-set_option genInjectivity false in
 /-- One source-cleared factor attempt with its original index and cached data.
 
 The linear branch retains the actual scan count. The higher branch retains

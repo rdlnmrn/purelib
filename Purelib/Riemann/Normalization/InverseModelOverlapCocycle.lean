@@ -214,7 +214,6 @@ open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian Po
 
 open Purelib.Data.Gaussian.Basic.Canonical
 
-set_option genInjectivity false in
 /-- An original inverse-root model with residual bound at most one two-hundred-fifty-sixth.
 
 The exact polynomial and box index the same model, retaining its cached value,

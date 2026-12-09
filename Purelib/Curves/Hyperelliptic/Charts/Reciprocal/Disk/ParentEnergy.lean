@@ -71,7 +71,6 @@ variable {genus count index depth readingIndex floor minimum : Nat} {curve : Bas
   {target energyTarget joinTarget : Normalization.InverseRootPolynomial.Coordinate} {energyFloor energyDepth joinFloor :
     Nat}
 
-set_option genInjectivity false in
 /-- Accuracy searches and bounds retained before any fan generation. -/
 structure EnergyPreparation {edges : List Branches.ClearSheetContinuation.Subdivision.ParameterEdge} {bank :
   ParentBank.Bank regular data edges} {owners :

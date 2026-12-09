@@ -136,7 +136,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   Entry.next CoherentRoot.StateCache.first DensePolynomial.eval
   Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- The retained coefficient Selections, common Source Request and six actual primitive caches before Point acquisition.
 
 This structure retains the original request bank's numerical preparation
@@ -332,7 +331,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   Entry.next CoherentRoot.StateCache.first DensePolynomial.eval
   Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- The complete original scalar acquisition and its six typed outcomes on the same retained Point.
 
 This structure retains the original root request and six-channel outcome
@@ -373,7 +371,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   Entry.next CoherentRoot.StateCache.first DensePolynomial.eval
   Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- Factory equalities for the retained selections, common source request, base model and six primitives. -/
 structure CoefficientRequestsLaws (cached : PrimitiveTarget bounds original count)
     (pointReading : Reading leg.actual span.lower scalarInside)
@@ -403,7 +400,6 @@ structure CoefficientRequestsLaws (cached : PrimitiveTarget bounds original coun
   /-- The retained primitives equal the original six-channel primitive factory on the common request. -/
   primitives_eq : primitives = DependentVector.ofFn (fun channel => requested.primitive channel)
 
-set_option genInjectivity false in
 /-- Six paid original coefficient requests retain one common stage, scalar sample, primitive bank and root triple.
 
 This structure stores the actual finite selection bank, common Source
@@ -708,7 +704,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   Entry.next CoherentRoot.StateCache.first DensePolynomial.eval
   Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- The original bounded row retains its whole Piece, linked Point and complete six-coefficient acquisition. -/
 structure Rows.EntryAt (retained : Anchored bounds original count)
     (preparedSource : CurveSource bounds retained.target) (cache : Source.Cache retained.target.patch)
@@ -1278,7 +1273,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   Entry.next CoherentRoot.StateCache.first DensePolynomial.eval
   Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- The complete retained preparation, scalar stage and actual ordered six-Layer acquisition on one original parent.
 
 This structure stores completed original selections, source request,

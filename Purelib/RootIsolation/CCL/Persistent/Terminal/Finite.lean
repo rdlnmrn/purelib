@@ -38,7 +38,6 @@ coefficient-computed winding-one refinement that excludes that point.
 
 namespace Purelib.RootIsolation.CCL.Persistent.Terminal.Finite
 
-set_option genInjectivity false in
 /-- Bounded outcome after resolving both possible terminals of a two-bit
 sector phase. -/
 inductive PairResolution
@@ -77,7 +76,6 @@ winding-track refinements. -/
               intro inside
               exact leftOutside (rightRefines.contains inside)) rightOutside
 
-set_option genInjectivity false in
 /-- Bounded outcome after resolving an arbitrary displayed finite boundary
 list. -/
 inductive PointsResolution

@@ -56,7 +56,6 @@ open Purelib.Data.Rat.Rounding
   (coefficientUpper * inversePower * root.inverseUpper * initial.bound +
     factorNorm * primitive.numeratorUpper * inversePower * residual.bound) / (2 * clearance.bound)
 
-set_option genInjectivity false in
 /-- Defining equations for the exponent factor, cleared derivative coefficient, and coefficient box ceiling. -/
 structure PrimitiveResidualCoefficientLaws {polynomial numerator : Polynomial} {box : Box}
     (index : Nat) (factor : Gaussian) (factorNorm : Coordinate)
@@ -72,7 +71,6 @@ structure PrimitiveResidualCoefficientLaws {polynomial numerator : Polynomial} {
   /-- The ceiling is computed on the original coefficient and box. -/
   coefficientUpper_eq : coefficientUpper = Bounds.Box.denseEvalNormBound coefficient box
 
-set_option genInjectivity false in
 /-- Defining equations for the inverse-model norm power and mismatch decay scale. -/
 structure PrimitiveResidualScaleLaws {polynomial numerator : Polynomial} {box : Box}
     {clearance : RegionClearance polynomial box} {initial : Model polynomial box}
@@ -84,7 +82,6 @@ structure PrimitiveResidualScaleLaws {polynomial numerator : Polynomial} {box : 
   /-- The scale consumes the same retained powers, factors and coefficient ceilings. -/
   scale_eq : scale = decayScale root residual primitive coefficientUpper inversePower factorNorm
 
-set_option genInjectivity false in
 /-- Retain the cleared odd-primitive coefficient and its actual finite Newton mismatch budget.
 
 The three indexed source caches retain the same initial model, polynomial,

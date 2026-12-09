@@ -98,7 +98,6 @@ public theorem tag_jacobian (scale chord : Cell) (expressions : Point.RationalMa
 variable {seed : FaceLift prepared index weights}
   {first : DerivativeRanges equation (input.partition.leaves.get (divNat seed.cell))}
 
-set_option genInjectivity false in
 /-- The original finite crossing and curvature caches at one retained square tag. -/
 public structure Sample (seed : FaceLift prepared index weights)
     {first : DerivativeRanges equation (input.partition.leaves.get (divNat seed.cell))}
@@ -205,7 +204,6 @@ private theorem midpoint_inside (depth : Nat) (cell : Cell)
 
 end CurvatureObservation
 
-set_option genInjectivity false in
 /-- A finite signed curvature observation of one original prepared face.
 
 The same original face's derivative banks serve all retained spatial tags.

@@ -25,7 +25,6 @@ which certifies the cancelling signed-step event.
 
 namespace Purelib.Polynomial.Dense.Rational.Sign.Interval.Resolved
 
-set_option genInjectivity false in
 /-- A successful executable sign classification retained with its witness. -/
 structure ResolvedSign (p :
   Dense.Rational.Basic.CoordinatePolynomial) (interval : Data.Rat.Interval.Bounds) where

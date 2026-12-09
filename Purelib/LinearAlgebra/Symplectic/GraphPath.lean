@@ -154,7 +154,6 @@ private def edgePiece {n : Nat} (A B H K : SquareMatrix Canonical n) (h : IsHerm
     rw [zero_add, add_comm] at extra
     exact (gap.property.2 t inside w).trans extra
 
-set_option genInjectivity false in
 /-- A matched polynomial frame path with a uniform positive action gap for its horizontal block. -/
 structure GraphPath (n : Nat) where
   /-- First polynomial piece. -/ first : LagrangianPiece n

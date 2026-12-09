@@ -35,7 +35,6 @@ variable {arity : Nat} {environment : Fin arity → Annotated} {expression : Exp
   | .admitted admission => Gaussian.Normalized.PairCheck normalized.polynomial index admission.parameter
   | _ => PUnit
 
-set_option genInjectivity false in
 /-- An original root occurrence with its complete admission and conditional cached pair inspection. -/
 structure RootInspection (normalized : Normalized environment expression)
     (index : Fin normalized.bindings.length)
@@ -91,7 +90,6 @@ constructive_injectivity RootInspection
   | .nonpositive _ _ _ _, _ => none
   | .square _ _ _ _ _ _, _ => none
 
-set_option genInjectivity false in
 /-- The exact original annotation class and every root inspection at a bounded binding position. -/
 inductive GeneratorInspection (normalized : Normalized environment expression)
     (index : Fin normalized.bindings.length) where
@@ -177,7 +175,6 @@ theorem inspectPrefix_indices (normalized : Normalized environment expression)
       | some evidence => some evidence
       | none => evidenceFrom remaining
 
-set_option genInjectivity false in
 /-- A complete finite generator inspection with all outcomes and its cached admitted source evidence. -/
 structure GeneratorCheck (normalized : Normalized environment expression) where
   /-- The entire original cached normalization. -/

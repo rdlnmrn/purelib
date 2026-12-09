@@ -82,7 +82,6 @@ public theorem mem_indices_iff (located : LocatedClass classes center) {pair : F
 
 end LocatedClass
 
-set_option genInjectivity false in
 /-- The signed geometry of one paid class at its original, possibly smaller, collar. -/
 public inductive ClassAction (located : LocatedClass classes center)
     (orders : Orders hinge.commonBox first last) where
@@ -137,7 +136,6 @@ public def inspectClass (original : CollarResult names collar orders) (center : 
   | .inr blocked => .inl blocked
   | .inl located => .inr ⟨located, compareClass located orders⟩
 
-set_option genInjectivity false in
 /-- Refine an original collar only when its word comparison needs the actual adjacent class schedule. -/
 public inductive RefinedCollar (original : CollarResult names collar orders) where
   /-- Use the already retained original word or simultaneous class outcome. -/
@@ -166,7 +164,6 @@ public def RefinedCollar.words? {original : CollarResult names collar orders}
   | .separated bank => appendWords (List.ofFn fun index =>
     (bank.get index).elim (fun _ => none) (fun selected => selected.2.words?))
 
-set_option genInjectivity false in
 /-- Refine the original hinge collars, retaining every original phase, chart, and attempted split. -/
 public structure RefinedNormalization (original : Normalization hinge orders events) where
   /-- The original collar sequence with the results of reading each original schedule. -/

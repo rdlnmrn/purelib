@@ -39,7 +39,6 @@ representative or naming a completed root.
 
 namespace Purelib.RootIsolation.FTA.Squarefree
 
-set_option genInjectivity false in
 /-- Two first requests on distinct tracks, retaining the finite positive
 box-separation certificate and the resulting distinct encoded samples. -/
 structure CCL.Pair.PairRequest

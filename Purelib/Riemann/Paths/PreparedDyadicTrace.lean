@@ -93,7 +93,6 @@ open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
 open Purelib.Data.Gaussian in
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- Trace budgets indexed by the exact ordered clear-path segments.
 
 Each nonempty entry retains the head segment's endpoint budget and the recursively indexed tail budgets. -/
@@ -166,7 +165,6 @@ open Purelib.Data.Gaussian in
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial in
 open Purelib.Riemann.Paths in
-set_option genInjectivity false in
 /-- An owner path tracing the exact prepared path with matching raw winding.
 
 Its terminal owner is the prepared path's actual finishing owner, and the winding identity refers to the original clear
@@ -217,7 +215,6 @@ theorem headRequestsFit (depth : Nat) (diameter : Fraction.Rational) (positive :
   exact PreparedDyadicTrace.PreparedTraceBudget.dyadicRequests_fit_of_movementDepth
     budget (by decide) depth diameter positive (headBound.trans enough) headSmall
 
-set_option genInjectivity false in
 /-- The first traced segment of an existing dyadic preparation.
 
 The record keeps the exact original head geometry and accepted request
@@ -326,7 +323,6 @@ open Purelib.Data.Rat in
 open Purelib.Polynomial in
 open Purelib.Polynomial.Dense.Gaussian in
 open Purelib.Riemann.Paths in
-set_option genInjectivity false in
 /-- A retained finished dyadic bank with an owner trace for its exact cached preparation.
 
 The bank carries its original dyadic preparation and finishing owner. Its trace reads that same cached certificate, with

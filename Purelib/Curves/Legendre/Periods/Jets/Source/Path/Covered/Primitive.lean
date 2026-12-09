@@ -1269,7 +1269,6 @@ section
 
 attribute [local irreducible] Data.Rat.Fraction.add Data.Rat.Fraction.mul Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- One retained source product and six canonical corner banks paid at a common grid stage.
 
 The original comparison spine fixes every parent cache and face-domain

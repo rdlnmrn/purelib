@@ -40,7 +40,6 @@ variable {leftColumns leftRows rightColumns rightRows : Nat}
 
 open Purelib.Data in
 open Purelib.Geometry.Rational in
-set_option genInjectivity false in
 /-- A cached finite parameter and point trace on the original doubly owned segment piece.
 
 Every parameter lies in the unit interval, its first and last entries retain the original endpoints, and every point

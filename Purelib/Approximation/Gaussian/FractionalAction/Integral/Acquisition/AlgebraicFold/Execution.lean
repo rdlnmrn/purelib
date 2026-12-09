@@ -41,7 +41,6 @@ section
 attribute [local irreducible] PendingHead PendingObservation Progressed HeadPreparation RetainedHead
   headAction PreparedAction RowActionIdentity actionOutput actionEvidence State.Cursor
 
-set_option genInjectivity false in
 /-- The original fold cursor or a finite suspended head decision within its retained suffix.
 
 Each suffix frame owns its original source and either its computed head or

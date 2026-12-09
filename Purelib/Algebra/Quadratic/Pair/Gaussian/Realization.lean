@@ -25,7 +25,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 open Purelib.Approximation.Gaussian.Division
 
-set_option genInjectivity false in
 /-- Exact coefficient-map homomorphism, injectivity and negative-parameter nonsquareness laws for a quadratic pair
 realization. -/
 structure RealizationLaws (K : Type) [ExplicitField K] (parameter : K) (coefficient : K → Canonical) : Prop where
@@ -44,7 +43,6 @@ structure RealizationLaws (K : Type) [ExplicitField K] (parameter : K) (coeffici
   /-- Every scalar square differs from the negative original parameter. -/
   nonsquare : ∀ candidate : K, candidate * candidate ≠ -parameter
 
-set_option genInjectivity false in
 /-- An admitted operational realization of the original pair ring over an explicit scalar field. -/
 structure Realization (K : Type) [ExplicitField K] where
   /-- The actual original pair square parameter. -/
@@ -122,7 +120,6 @@ theorem mapped_norm_ne_zero (realization : Realization K) {value : Pair K realiz
   intro zero
   exact realization.norm_ne_zero nonzero (realization.injective (zero.trans realization.zero_eq.symm))
 
-set_option genInjectivity false in
 /-- A cached pair interpretation retaining the entire original realization, coordinates and numerical channel. -/
 structure Denotation (realization : Realization K) (original : Pair K realization.parameter) where
   /-- The entire original realization as executable data. -/
@@ -169,7 +166,6 @@ constructive_injectivity Denotation
       exact denote_zero realization.coefficient realization.zero_eq realization.generator)
   else .prepared (retained.observe zero).prepare
 
-set_option genInjectivity false in
 /-- Caching equalities linking the retained source, explicit inverse, interpretation, preparation and output. -/
 structure InverseLaws {realization : Realization K} {original : Pair K realization.parameter}
     (retained : Denotation realization original) (source : Denotation realization original)
@@ -188,7 +184,6 @@ structure InverseLaws {realization : Realization K} {original : Pair K realizati
   /-- The reciprocal uses the exact cached prepared denominator. -/
   output_eq : output = prepared.quotient (Coherence.exact 1)
 
-set_option genInjectivity false in
 /-- Cached inverse coordinates and actual numerical division at an original retained nonzero pair channel. -/
 structure Inverse {realization : Realization K} {original : Pair K realization.parameter}
     (retained : Denotation realization original) where

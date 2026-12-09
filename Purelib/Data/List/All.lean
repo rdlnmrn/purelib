@@ -79,7 +79,6 @@ namespace Purelib.Data.List.All
 
 universe u
 
-set_option genInjectivity false in
 /-- An exact finite predicate check retains universal acceptance or an actual rejected occurrence. -/
 inductive Check {Alpha : Type u} (predicate : Alpha → Prop) (values : List Alpha) where
   /-- Every original occurrence satisfies the supplied predicate. -/ | accepted

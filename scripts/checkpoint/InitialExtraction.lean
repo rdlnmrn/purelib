@@ -190,7 +190,6 @@ abbrev RawMatrix := List (List (List GaussianData))
 @[expose] def matrixData {n : Nat} (value : Basic.Matrix Gaussian n) : RawMatrix :=
   List.ofFn fun row => List.ofFn fun column => polynomialData (value row column)
 
-set_option genInjectivity false in
 /-- The serialized scalar and polynomial matrix of a scaled inverse.
 
 The scalar polynomial and inverse matrix retain their original ordered
@@ -251,7 +250,6 @@ constructive_injectivity RawInverse
         failure)
       throw (IO.userError s!"invalid polynomial inverse {stage}; failed equation operands retained")
 
-set_option genInjectivity false in
 /-- The numbers of generated and reused completed polynomial checkpoints.
 
 The counters retain separate generated and reused outcomes. Constructor
@@ -264,7 +262,6 @@ deriving Json.ToJson, Json.FromJson
 
 constructive_injectivity Counts
 
-set_option genInjectivity false in
 /-- Saved-only policy and interruption boundary for the original polynomial stages.
 
 The two generated/reused counts are threaded by their own execution state;
@@ -382,7 +379,6 @@ variable [MonadStateOf PolynomialInverseCheckpoint.Counts m]
 
 open IntegrationCheckpoint
 
-set_option genInjectivity false in
 /-- Serialized original safe-cut coordinates and reciprocal bounds.
 
 The four retained rational encodings remain separate coordinate and geometry

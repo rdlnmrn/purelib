@@ -24,7 +24,6 @@ small while preserving the exact weak/strict boundary convention.
 
 namespace Purelib.Geometry.Projective.Hermitian.Formula
 
-set_option genInjectivity false in
 /-- Finite Boolean formulas over rational Hermitian sign atoms. -/
 inductive BoundaryFormula where
   /-- A formula true at every Gaussian rational. -/ | truth

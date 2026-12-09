@@ -16,7 +16,6 @@ open Interval.Bisection (Bracket)
 open Purelib.Geometry.Plane.Point (environment)
 open Purelib.RationalFunctions.Multivariate (RationalFunction)
 
-set_option genInjectivity false in
 /-- The placement and strict sign checks for one proposed bracket.
 
 Failure retains the separate result of each check. It disproves the proposed
@@ -29,7 +28,6 @@ public inductive BracketCheck (extent proposed : Bounds) (lowerValue upperValue 
       (upperSign : Decidable (0 < upperValue))
       (invalid : ¬ (proposed.Refines extent ∧ lowerValue < 0 ∧ 0 < upperValue))
 
-set_option genInjectivity false in
 /-- An exact inspection retains both endpoint evaluations of the original graphs and the checks they determine.
 
 The attempted interval is a single finite proposal. The values are evaluations

@@ -32,9 +32,9 @@ theorem rootNormCeiling_positive (parameter : Canonical) : 0 < rootNormCeiling p
   have reordered := positive.trans_eq (Fraction.Field.add_comm (Norm.Basic.normSq parameter) 1)
   exact Order.Arithmetic.mul_pos_direct (by decide +kernel) reordered
 
-/-- The actual parameter quadrance pays one quarter of the computed ceiling's square. -/
-theorem rootNormCeiling_parameter (parameter : Canonical) :
-    Norm.Basic.normSq parameter ≤ rootNormCeiling parameter ^ 2 / 4 := by
+/-- A Gaussian quadrance is bounded by the square of one plus that same quadrance. -/
+theorem normSq_le_one_add_normSq_sq (parameter : Canonical) :
+    Norm.Basic.normSq parameter ≤ (1 + Norm.Basic.normSq parameter) ^ 2 := by
   let value := Norm.Basic.normSq parameter
   have nonnegative : 0 ≤ (1 + value) ^ 2 - value := by
     have sum := Order.Arithmetic.add_le_add_direct
@@ -43,7 +43,13 @@ theorem rootNormCeiling_parameter (parameter : Canonical) :
           (Order.Arithmetic.add_le_add_direct (by decide +kernel) (Norm.Basic.normSq_nonneg parameter)))
       (Order.Arithmetic.sq_nonneg_direct value)
     exact (show (0 : Fraction.Rational) = 0 + 0 by ring1).trans_le (sum.trans_eq (by ring1))
-  have bound : value ≤ (1 + value) ^ 2 := Order.Arithmetic.le_of_sub_nonneg_direct nonnegative
+  exact Order.Arithmetic.le_of_sub_nonneg_direct nonnegative
+
+/-- The actual parameter quadrance pays one quarter of the computed ceiling's square. -/
+theorem rootNormCeiling_parameter (parameter : Canonical) :
+    Norm.Basic.normSq parameter ≤ rootNormCeiling parameter ^ 2 / 4 := by
+  let value := Norm.Basic.normSq parameter
+  have bound := normSq_le_one_add_normSq_sq parameter
   have scalar : rootNormCeiling parameter ^ 2 / 4 = (1 + value) ^ 2 := by
     apply Fraction.Field.mul_right_cancel_of_ne (by decide +kernel : (4 : Fraction.Rational) ≠ 0)
     calc

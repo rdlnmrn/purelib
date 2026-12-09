@@ -62,7 +62,6 @@ theorem reduced_equal (original : Expression radicand) (first : FirstReduction o
     rewrite [DensePolynomial.eval_mul, second.pIdentity point, first.qIdentity point, second.qIdentity point]
     ring1
 
-set_option genInjectivity false in
 /-- Cached common-factor cancellation retaining the original quotient domain and both Euclidean witnesses. -/
 structure Cancellation (original : Expression radicand) where
   /-- The actual original expression retained as executable data. -/

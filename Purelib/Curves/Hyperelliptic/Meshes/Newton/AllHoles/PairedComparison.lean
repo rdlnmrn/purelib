@@ -132,7 +132,6 @@ variable {request :
 
 namespace PairedComparison.NewtonPreparation.FamilyAreaRequest
 
-set_option genInjectivity false in
 /-- An original prepared annulus and its common sewing request for two standard differentials.
 
 The request uses the same retained face domains and the original outer preparation. -/
@@ -183,7 +182,6 @@ theorem index_le : ∀ (entries : List
 
 end PairedComparison.NewtonPreparation.FamilyAreaRequest.PairedAnnulus
 
-set_option genInjectivity false in
 /-- A paired request for every original prepared hole, with a shared cached stage.
 
 The ordered source readback identifies the exact original preparation list; the stage is the maximum of the retained
@@ -250,7 +248,6 @@ theorem later (comparison :
 
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 
-set_option genInjectivity false in
 /-- The paired increment-area summary for one actual annular source word.
 
 Both components use the supplied triangle reading banks on the original retained source edges. -/
@@ -305,7 +302,6 @@ theorem area_bound (term :
 
 end Term
 
-set_option genInjectivity false in
 /-- The complete cached paired area sum over the original retained annuli.
 
 Each term keeps its source owner and exact area readback; the aggregate is the sum of that same ordered area list. -/

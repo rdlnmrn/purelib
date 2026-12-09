@@ -84,7 +84,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 open Purelib.Curves in
 open Purelib.Data in
 open Purelib.RootIsolation in
-set_option genInjectivity false in
 /-- Retain scalar budgets and shared-face fragments for the original corrected A and B periods.
 
 The scalar floor precedes both original polynomial requests. Sheet assignments, index bounds and complete split counts
@@ -211,7 +210,6 @@ end
 
 open Purelib.Curves in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Retain both period sums on one supplied numerical bank and shared point mesh.
 
 Each sum retains its actual sheet entries and a strict quarter-target bound; both refer to the same original face-domain

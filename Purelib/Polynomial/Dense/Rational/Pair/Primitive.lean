@@ -38,7 +38,6 @@ theorem eval_quotientDerivativeNumerator (top bottom : CoordinatePolynomial) (x 
       (derivative top).eval x * bottom.eval x - top.eval x * (derivative bottom).eval x := by
   rw [quotientDerivativeNumerator, eval_sub, eval_mul, eval_mul]
 
-set_option genInjectivity false in
 /-- A formal rational primitive retains its original numerator, nonzero denominator, and cleared identity. -/
 structure FormalPrimitive (numerator denominator : CoordinatePolynomial) where
   /-- The original numerator chosen for the primitive. -/
@@ -205,7 +204,6 @@ private def primitiveOfConstantDenominator (p q : CoordinatePolynomial)
     _ = (unit * unit⁻¹) * p.eval x := by ring1
     _ = _ := by rw [mul_inv_cancel unit unitNonzero]; ring1
 
-set_option genInjectivity false in
 /-- A nonzero-denominator rational quotient either has a formal primitive or rules out every candidate. -/
 inductive PrimitiveOutcome (numerator denominator : CoordinatePolynomial) where
   /-- The constructed primitive of the original quotient. -/
@@ -257,7 +255,6 @@ def HermiteNormalForm.resolve :
     | .integrated primitive => .integrated (FormalPrimitive.fromResidual step primitive)
     | .obstructed proof => .obstructed fun candidate => proof (FormalPrimitive.toResidual nonzero step candidate)
 
-set_option genInjectivity false in
 /-- An exact primitive decision on the original rational quotient, with its finite calculation retained. -/
 inductive PrimitiveDecision (numerator denominator : CoordinatePolynomial) where
   /-- The displayed quotient has zero denominator. -/

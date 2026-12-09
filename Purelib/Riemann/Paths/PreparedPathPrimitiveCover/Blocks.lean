@@ -50,7 +50,6 @@ or payment is reconstructed by the projection.
 
 end Blocks
 
-set_option genInjectivity false in
 /-- An ordered finite chain of original covered blocks with exact terminal-owner handoffs and varying boxes.
 
 The original clear path, its local ambient, complete preparation, primitive

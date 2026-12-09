@@ -211,7 +211,6 @@ theorem refineClearAnalyses_resolves
               (residual.refinePast_refines track current.numerical)
             exact inductionHypothesis next tailMember
 
-set_option genInjectivity false in
 /-- Output of eliminating a boundary whose complete bounded chart family is
 globally clear. -/
 structure Resolution

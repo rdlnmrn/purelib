@@ -38,7 +38,6 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Approximation.Rational
 
-set_option genInjectivity false in
 /-- A finite shadow description retains the original program, input and exact cached initial machine configuration. -/
 structure Code where
   /-- The original finite instruction-list program. -/ program : Machine.Program
@@ -245,7 +244,6 @@ theorem reachedIndex_ge (code : Code) (bound : Nat) : bound ≤ code.reachedInde
   have reverse := quarterRadius_antitone (by decide : (0 : Fraction.Rational) ≤ 1) order
   exact (not_lt_of_ge reverse) accurate
 
-set_option genInjectivity false in
 /-- Apartness retains an actual finite trajectory bound and its same reached source state as the base owner. -/
 structure ReachedApart (code : Code) where
   /-- The supplied finite canonical refinement trajectory bound. -/ bound : Nat

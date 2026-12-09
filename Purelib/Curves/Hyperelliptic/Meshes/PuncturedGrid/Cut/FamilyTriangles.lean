@@ -165,7 +165,6 @@ variable {family : PeriodFamilies.PrimitiveFamily programs domains differential}
 
 namespace Requested
 
-set_option genInjectivity false in
 /-- One materialized triangle bank and cached sewn sample shared by the entire requested period family. -/
 structure Sewn (requested : PeriodFamilies.PrimitiveFamily.Requested budget
   minimumStages) (patch : SewingTree.SewnPatch lifted.mesh.triangulation.faces) where

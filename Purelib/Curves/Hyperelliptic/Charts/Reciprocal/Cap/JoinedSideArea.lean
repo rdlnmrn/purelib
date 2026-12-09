@@ -102,7 +102,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   {owner : Riemann.Topology.SquareRootContinuationChain.Owner
     ((HyperellipticReciprocal.polynomial curve).eval first)}
 
-set_option genInjectivity false in
 /-- A complete cap-side area request with retained fine polygons and paid junction connectors.
 
 The original polynomial requests and finite parent-count budget pay separate total and area targets at a common
@@ -150,7 +149,6 @@ variable {data : Data cap path owner differential}
 theorem floor_le (request : AreaRequest data totalTarget areaTarget
   floor) : floor ≤ request.index := request.separated.floor_le
 
-set_option genInjectivity false in
 /-- Cached separated evaluation, junctions, stage, connections, summaries and blocks for `Evaluation`. -/
 structure EvaluationData (request : AreaRequest data totalTarget areaTarget floor)
     (capSample : Primitives.Sample cap differential capIndex box) where
@@ -169,7 +167,6 @@ structure EvaluationData (request : AreaRequest data totalTarget areaTarget floo
   /-- The original retained direct-refinement blocks. -/
   blocks : DirectBlockRefinement data.cache.parents
 
-set_option genInjectivity false in
 /-- Junction-stage, connection-block and connected-area decomposition laws for `Evaluation`. -/
 structure EvaluationConnectionLaws (request : AreaRequest data totalTarget areaTarget floor)
     (capSample : Primitives.Sample cap differential capIndex box)
@@ -194,7 +191,6 @@ structure EvaluationConnectionLaws (request : AreaRequest data totalTarget areaT
       gaussianSum (payload.connections.map (fun block => pathArea (block.1 :: block.2))) +
         pathArea (payload.connections.map (fun block => block.1 + gaussianSum block.2))
 
-set_option genInjectivity false in
 /-- Integration readback and paid connected-path discrepancy laws for `Evaluation`. -/
 structure EvaluationComparisonLaws (request : AreaRequest data totalTarget areaTarget floor)
     (capSample : Primitives.Sample cap differential capIndex box)
@@ -211,7 +207,6 @@ structure EvaluationComparisonLaws (request : AreaRequest data totalTarget areaT
   /-- The actual connected-chart and integration areas satisfy the requested target. -/
   area_close : Basic.normSq (payload.chart.area - payload.right.area) < areaTarget
 
-set_option genInjectivity false in
 /-- Cached original fine polygons with their actual connectors and complete paid path summary. -/
 structure Evaluation (request : AreaRequest data totalTarget areaTarget floor)
     (capSample : Primitives.Sample cap differential capIndex box) where

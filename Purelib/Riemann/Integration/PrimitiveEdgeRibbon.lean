@@ -56,7 +56,6 @@ variable
   (bounds : PrimitiveOverlapBounds clearance numerator) {left : Model polynomial leftBox}
   {right : Model polynomial rightBox}
 
-set_option genInjectivity false in
 open Purelib.Geometry.Rational in
 open Purelib.Integration.Path in
 open Purelib.Integration.Path.Dyadic in
@@ -177,7 +176,6 @@ end PrimitiveEdgeRibbon
 
 namespace PrimitiveEdgeRibbon
 
-set_option genInjectivity false in
 /-- Defining equations, sign bounds, and target payment laws for a primitive ribbon tolerance allocation. -/
 structure PrimitiveRibbonAccuracyLaws {polynomial numerator : Polynomial} {leftBox : Geometry.Rational.Box}
     {clearance : RegionClearance polynomial leftBox} (bounds : PrimitiveOverlapBounds clearance numerator)
@@ -197,7 +195,6 @@ structure PrimitiveRibbonAccuracyLaws {polynomial numerator : Polynomial} {leftB
   /-- The denominator times tolerance is paid by the original target. -/
   paid : denominator * tolerance ≤ target
 
-set_option genInjectivity false in
 /-- A positive tolerance paying the original edge-ribbon target.
 
 The retained slope, denominator and edge request keep the original primitive bounds and endpoints, with explicit

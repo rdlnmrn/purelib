@@ -32,7 +32,6 @@ open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 variable {equation : Sparse Rational 3} {sourceBox targetBox : Box} {source target : Fin 3}
   {triangles : List CoordinateTriangle}
 
-set_option genInjectivity false in
 /-- The ambient bracket lifts at the original shared vertices of a displayed triangle partition.
 
 Both chart projections use this same cache and the same oriented

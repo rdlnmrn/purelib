@@ -72,7 +72,6 @@ private theorem interval_movement {left right time : Coordinate}
       (Arithmetic.pow_le_pow_direct (Arithmetic.sub_nonneg_direct between.1) difference 2)
       path.scale_nonnegative)
 
-set_option genInjectivity false in
 /-- One actual owner advance with its original source, cached endpoint and whole-subinterval movement certificate. -/
 structure Step (left right : Coordinate) (leftInside : Inside left) (rightInside : Inside right)
     (source : Owner (path.point left)) (target : Owner (path.point right)) where
@@ -141,7 +140,6 @@ def build (left right : Coordinate) (leftInside : Inside left) (rightInside : In
 
 end Step
 
-set_option genInjectivity false in
 /-- A finite dyadic preparation whose two halves share their exact retained middle owner. -/
 inductive Prepared : (left right : Coordinate) → (leftInside : Inside left) → (rightInside : Inside right) →
     Owner (path.point left) → Owner (path.point right) → Type
@@ -274,7 +272,6 @@ theorem atDepth_succ (depth : Nat) {left right leftInside rightInside source tar
 
 end Prepared
 
-set_option genInjectivity false in
 /-- A complete actual finite preparation with its computed depth and both original cached endpoint owners. -/
 structure Result where
   /-- The computed sufficient dyadic preparation depth. -/ depth : Nat
@@ -291,7 +288,6 @@ structure Result where
 
 constructive_injectivity Result
 
-set_option genInjectivity false in
 /-- The original dyadic request with its sufficient depth and cached endpoint owners.
 
 The original width and strict first-box payment certify every split.

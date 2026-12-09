@@ -108,7 +108,6 @@ theorem total_eq_row_add_physical (chord : Chord.CutBoundaryWord word index) (pa
     <;> rw [ite_eq_right (show false ≠ true by intro impossible; cases impossible)]
     <;> omega
 
-set_option genInjectivity false in
 /-- Fixed occurrence-preserving path and physical counts, independent of all primitive readings. Refinement requests
 reuse this geometry. -/
 structure Route (chord : Chord.CutBoundaryWord word index) where
@@ -143,7 +142,6 @@ theorem supported {chord : Chord.CutBoundaryWord word index} (route : Route chor
 
 end Route
 
-set_option genInjectivity false in
 /-- Cached projected cut path, comparison steps, physical coefficients and evaluated primitive terms. -/
 structure SampleData (chord : Chord.CutBoundaryWord word index)
     (primitive : Fin source → Stokes.PrimitivePoint) (values : Fin word.alphabet.count → Stokes.PrimitivePoint) where
@@ -162,7 +160,6 @@ structure SampleData (chord : Chord.CutBoundaryWord word index)
   /-- Cached primitive difference between the chord's original final and initial endpoints. -/
   jump : Stokes.PrimitivePoint
 
-set_option genInjectivity false in
 /-- Semantic specification equations certifying all seven cached fields of a chord-jump sample. -/
 structure SampleLaws (chord : Chord.CutBoundaryWord word index) (pairing : IntegralPairing word)
     (primitive : Fin source → Stokes.PrimitivePoint) (values : Fin word.alphabet.count → Stokes.PrimitivePoint)
@@ -184,7 +181,6 @@ structure SampleLaws (chord : Chord.CutBoundaryWord word index) (pairing : Integ
   jump_eq : data.jump =
     (PrimitivePoint.sub (primitive chord.pair.second.finish)) (primitive chord.pair.first.start)
 
-set_option genInjectivity false in
 /-- The path, local comparison steps, physical counts, and all evaluated contributions are cached. Generated data can
 fill the same semantic fields; no equality with an expensive canonical constructor is required. -/
 structure Sample (chord : Chord.CutBoundaryWord word index) (pairing : IntegralPairing word)

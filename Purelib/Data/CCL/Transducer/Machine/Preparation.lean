@@ -22,7 +22,6 @@ namespace Purelib.Data.CCL.Transducer.Machine.Step
 open Purelib.Approximation.Gaussian
 open Purelib.Data.CCL.Transducer
 
-set_option genInjectivity false in
 /-- One actual original bit result with its cached next observation and paid original source calls. -/
 structure Prepared (source : Process) (machine : Machine) where
   /-- The original returned bit and next machine, computed once. -/ result : Bool × Machine
@@ -89,12 +88,12 @@ theorem prepare_sourceCalls_of_pending {source : Process} (machine : Machine)
       | nil => exact (nonempty rfl).elim
       | cons bit rest => rfl
 
-/-- A prepared bit transition pays zero, three or seven actual supplied-source interface calls. -/
+/-- A prepared bit transition pays zero, three or six actual supplied-source interface calls. -/
 theorem prepare_sourceCalls {source : Process} (machine : Machine)
     (route : Process.Route source machine.mode.process) (observation : Mode.Observation machine.mode) :
     (prepare machine route observation).sourceCalls = 0 ∨
       (prepare machine route observation).sourceCalls = 3 ∨
-        (prepare machine route observation).sourceCalls = 7 := by
+        (prepare machine route observation).sourceCalls = 6 := by
   unfold prepare
   split
   · exact Or.inl rfl
@@ -108,14 +107,14 @@ once. The continuation retains the complete original bit preparation, including
 the unchanged next machine, route, observation and source payment.
 -/
 def withPreparation {m : Type → Type} [Monad m] {source : Process} {α : Type}
-    (stateHandler : Process.Route.StateHandler m source) (handler : Process.Route.Handler m source)
+    (handler : Process.Route.Handler m source)
     (machine : Machine) (route : Process.Route source machine.mode.process)
     (observation : Mode.Observation machine.mode)
     (use : (prepared : Prepared source machine) → prepared = prepare machine route observation → m α) : m α :=
   match pendingEq : pendingResult machine with
   | some _ => use (prepare machine route observation) rfl
   | none =>
-      Emission.Step.withPreparation stateHandler handler machine.mode route fun emission same =>
+      Emission.Step.withPreparation handler machine.mode route fun emission same =>
         let prepared := fromEmission machine pendingEq emission
           ((congrArg Emission.Prepared.emission same).trans (Emission.Step.prepare_emission_eq machine.mode route))
         use prepared (by

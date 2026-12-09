@@ -294,7 +294,6 @@ private def conclude (polynomial : CoefficientPolynomial)
     GeometricApproximation.ApartTail.ofReading_lowerSq program payment.2.2.stage reading readingEq
       payment.1.val payment.1.property.2 readingLower (payment.paid sheet)⟩⟩
 
-set_option genInjectivity false in
 /-- The same saved node vector, its list view, its H reading vector and its original selector conclusion. -/
 structure Observations (polynomial : CoefficientPolynomial)
     (queries : Coordinates.Evaluations budget mesh coordinates target evaluation)
@@ -327,7 +326,6 @@ private def observe (polynomial : CoefficientPolynomial)
 
 end Sampling
 
-set_option genInjectivity false in
 /-- The original face family's common paid observation and physical-sheet selection for a supplied numerator.
 
 The factory identifies the supplied coefficient value with the face's

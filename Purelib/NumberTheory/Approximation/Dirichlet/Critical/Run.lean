@@ -51,7 +51,6 @@ infinite orbit, limit, or almost-everywhere assertion is introduced.
 
 namespace Purelib.NumberTheory.Approximation.Dirichlet.Critical.Run
 
-set_option genInjectivity false in
 /-- A finite list of existing `BadWindow` records indexed by one definitionally
 shared source, together with exact length and strict scale-growth data. -/
 structure SameSourceBadWindowRun

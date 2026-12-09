@@ -45,7 +45,6 @@ variable {K : Type*} [ExplicitField K] (oneNonzero : (1 : K) ≠ 0)
     (certificate : Witness.NonzeroSquare (prescribedAxisSquareValue oneNonzero axis amount)) : K :=
   Parameters.anchorScale ((Form.lorentz oneNonzero).quadrance axis) amount certificate
 
-set_option genInjectivity false in
 /-- A Lorentz rotation with a retained nonzero scale identifying its computed anchor with the prescribed axis.
 
 The original form-indexed rotation, anchor-domain certificate and requested half spread are retained together. -/

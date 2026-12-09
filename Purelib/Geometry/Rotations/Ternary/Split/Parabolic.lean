@@ -117,7 +117,6 @@ namespace Purelib.Geometry.Rotations.Ternary.Split.Parabolic.MinkowskiClifford
 variable {K : Type*} [ExplicitField K]
 section
 
-set_option genInjectivity false in
 /-- Cached finite invariants of one nonzero null-axis parabolic.
 
 The original null axis determines the retained rotation and fixed-axis,
@@ -297,7 +296,6 @@ namespace Purelib.Geometry.Rotations.Ternary.Split.Parabolic.MinkowskiClifford
 variable {K : Type*} [ExplicitField K]
 section
 
-set_option genInjectivity false in
 /-- Additive one-parameter subgroup laws for a fixed-axis parabolic rotation family. -/
 structure NullAxisParabolicGroupLaws (oneNonzero : (1 : K) ≠ 0) (axis : Coordinates3.Vector K)
     (axisNull : (TernaryForm.minkowski oneNonzero).IsNull axis)
@@ -314,7 +312,6 @@ structure NullAxisParabolicGroupLaws (oneNonzero : (1 : K) ≠ 0) (axis : Coordi
   rotation_neg : ∀ parameter : K,
     rotation (-parameter) = SpecialOrthogonal.inverse (rotation parameter)
 
-set_option genInjectivity false in
 /-- Geometric action, unipotence, zero-handedness and injectivity laws for a null-axis parabolic family. -/
 structure NullAxisParabolicProperties (oneNonzero : (1 : K) ≠ 0) (axis : Coordinates3.Vector K)
     (rotation : K → (TernaryForm.minkowski oneNonzero).SpecialOrthogonal) : Prop where
@@ -333,7 +330,6 @@ structure NullAxisParabolicProperties (oneNonzero : (1 : K) ≠ 0) (axis : Coord
   /-- The retained parameter-to-rotation map is injective. -/
   injective : Function.Injective rotation
 
-set_option genInjectivity false in
 /-- An explicit additive one-parameter subgroup on a fixed nonzero null axis.
 
 The original fixed axis supplies every retained rotation. The zero, addition,
@@ -1188,7 +1184,6 @@ open Purelib.Geometry.Rotations.Orientation
 open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector -> Vector3
 
-set_option genInjectivity false in
 /-- Retain a nonidentity unipotent rational Minkowski rotation with a fixed null axis.
 
 The certificate keeps the original rotation, a nonzero null axis and a perpendicular

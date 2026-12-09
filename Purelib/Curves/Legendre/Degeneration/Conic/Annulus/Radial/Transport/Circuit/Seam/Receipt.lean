@@ -83,7 +83,6 @@ attribute [local irreducible]
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
-set_option genInjectivity false in
 /-- Cache-identity certificates for the six retained full-cubic handoff components of `Receipt`. -/
 structure ReceiptCaches
     (owner : Owner ((Paths.polynomial parameter).eval
@@ -116,7 +115,6 @@ structure ReceiptCaches
         (leftQuarter := leftQuarter) (rightQuarter := rightQuarter)
         atFinish atSource directions finishOwner)).symm joined.symm
 
-set_option genInjectivity false in
 /-- A full-cubic handoff retains the same six actual caches on arbitrary paid endpoint inputs.
 
 The supplied preceding relation is the producer's local endpoint theorem.

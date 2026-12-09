@@ -27,7 +27,6 @@ input or root is selected.
 
 section ProjectiveEvaluation
 
-set_option genInjectivity false in
 /-- Finite operational pole data: the denominator process is operationally zero while the numerator process is uniformly
 apart.
 

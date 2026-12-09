@@ -185,7 +185,6 @@ A failed forward stops the comparison and retains the outer protocol trace. -/
     fun returned => returned.map fun execution =>
       ⟨execution.value, execution.trace.flatMap fun exchange => exchange.reply.trace⟩
 
-set_option genInjectivity false in
 /-- The actual cached or forwarded reply and its original forwarding execution. -/
 structure RecordedReply (leftSource rightSource : Fraction.Rational → Fraction.Rational)
     (Question Reply Error : Type) where

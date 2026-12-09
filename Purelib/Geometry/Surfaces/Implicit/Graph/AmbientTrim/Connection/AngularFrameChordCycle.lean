@@ -76,7 +76,6 @@ public theorem framedChordReading_sub_original_le (ready : FrameChordReady actua
   exact (abs_add_le_direct _ _).trans (Arithmetic.add_le_add_direct (framedChordReading_sub_le actual ready)
     (scheduleFramedAngular_sub_le schedules grid))
 
-set_option genInjectivity false in
 /-- A whole-loop finite outcome preserves every original attempt, including every unresolved cell. -/
 public inductive FrameChordOutcome (schedules : ClockSchedules cycle clocks clockDepth rootDepth
     terminalDepth terminalRoot) (grid chordClock : Quadrature)

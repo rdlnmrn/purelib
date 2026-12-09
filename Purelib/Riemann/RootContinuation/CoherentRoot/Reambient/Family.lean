@@ -21,7 +21,6 @@ open Purelib.Geometry.Rational
 open Purelib.RootIsolation
 open Purelib.Approximation.Gaussian.Equivalence
 
-set_option genInjectivity false in
 /-- The actual outcome of fitting and assigning one source root.
 
 A successful result retains the original preparation, the fitted state and
@@ -78,7 +77,6 @@ constructive_injectivity FamilyAttempt
     (index : Fin source.tracks.length) → FamilyAttempt input (sourceCache.get index) output cache positive :=
   fun index => attemptFamilyOwner input (sourceCache.get index) output cache positive
 
-set_option genInjectivity false in
 /-- Computed assignment outcomes along the exact original root-cache spine.
 
 Each head is computed for the retained head root, while the tail retains the
@@ -136,7 +134,6 @@ theorem get_prepare {polynomial : GaussianPolynomial} {ambient target : Box}
 
 end AttemptCache
 
-set_option genInjectivity false in
 /-- A target assignment constructed from a retained strict source refinement.
 
 The intermediate root keeps the original refiner and the fitted root keeps

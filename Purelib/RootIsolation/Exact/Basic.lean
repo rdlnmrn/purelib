@@ -35,7 +35,6 @@ namespace Purelib.RootIsolation.Exact.Basic
 
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 
-set_option genInjectivity false in
 /-- An exact finite isolation retaining its original tracks and zero-winding remainder partition.
 
 The displayed support and ordered track/remainder lists retain their coverage,

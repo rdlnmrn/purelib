@@ -35,7 +35,6 @@ abbrev Entry (argument : PositiveArgument inventory) (index : Fin input.contexts
 
 end Family
 
-set_option genInjectivity false in
 /-- Stored bounds for every same original positive inventory context and argument.
 
 The original dependent product retains each actual entry once. Its defining

@@ -101,7 +101,6 @@ private theorem occurrence_word
   cases equal
   exact wordEqual
 
-set_option genInjectivity false in
 /-- An area request tied to the original compiler's retained regular occurrence.
 
 The original region, both cut words and their paid sewing request retain that occurrence's actual face and current
@@ -140,7 +139,6 @@ def build (occurrence :
   let words := CutBalance.BoundaryWords.build occurrence.location.face current
   ⟨region, words, AreaRequest.build words fixed error positive floor⟩
 
-set_option genInjectivity false in
 /-- The cached numerical receipt for one original regular-region request.
 
 It retains the actual cut balance, complete pairing, both sheet readbacks and the original occurrence polygon. -/

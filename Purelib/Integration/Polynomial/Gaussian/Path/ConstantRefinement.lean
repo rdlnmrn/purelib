@@ -34,7 +34,6 @@ section
 
 namespace Purelib.Integration.Polynomial.Gaussian.Path.Basic.PathModel
 
-set_option genInjectivity false in
 /-- An ordered refinement pairing each constant parent with its retained certified child block.
 
 The constructor indices retain the exact original parent list and flattened child order. -/

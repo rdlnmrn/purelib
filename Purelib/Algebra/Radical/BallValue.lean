@@ -55,7 +55,6 @@ open Purelib.Data.Rat.Fraction.Order.Arithmetic
 open Purelib.Data.Rat.Fraction.Order.Field (div_le_iff_pos le_div_iff_pos inv_pos_direct)
 open Purelib.Algebra.Radical.Elimination (RingEval)
 
-set_option genInjectivity false in
 /-- Constructive complex ball value represented by an arbitrary-precision Gaussian-rational
 approximator with explicit squared-norm Cauchy modulus `normSq (approx e1 - approx e2) ≤ 2 (e1 + e2)`. -/
 structure BallValue where

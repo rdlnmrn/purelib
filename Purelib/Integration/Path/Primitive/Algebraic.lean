@@ -35,7 +35,6 @@ open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedCell LiftedP
 open Purelib.Riemann.RootContinuation
 open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 
-set_option genInjectivity false in
 /-- A cached exact differential check on two original quadratic expressions.
 
 The original differential and primitive remain indexed and retained. The
@@ -66,7 +65,6 @@ constructive_injectivity Attempt
   let comparison := differential.compare derivative
   ⟨differential, rfl, primitive, rfl, derivative, rfl, comparison⟩
 
-set_option genInjectivity false in
 /-- An established exact primitive with its original cached derivative calculation.
 
 The certificate is the finite coefficient equality, with no numerical
@@ -79,7 +77,6 @@ structure Exact {radicand : Coefficients} (differential primitive : Expression r
 
 constructive_injectivity Exact
 
-set_option genInjectivity false in
 /-- A certified primitive identity or the identified coefficient obstruction to its finite check.
 
 Failure concerns the proposed coefficient identity alone. It implies neither
@@ -114,7 +111,6 @@ theorem Exact.derivative_eq {radicand : Coefficients} {differential primitive : 
 @[expose] def RootReading : Type 1 :=
   (channel : CoherentNamed) × SquareRootSidecar.Sidecar channel
 
-set_option genInjectivity false in
 /-- An original chart-owned lifted endpoint and its retained algebraic primitive value.
 
 The chart and lifted point remain original nominal owners. The cached root is
@@ -171,7 +167,6 @@ abbrev EndpointBank (Chart : Type) (sheets count : Nat)
 /-- The final bank key of one original oriented endpoint occurrence. -/
 @[expose] def edgeFinish {count : Nat} (edge : OrientedEdge count) : Fin count := edge.finish
 
-set_option genInjectivity false in
 /-- A retained algebraic endpoint boundary on an exact original finite path.
 
 Every integer coefficient belongs to the original oriented edge occurrences

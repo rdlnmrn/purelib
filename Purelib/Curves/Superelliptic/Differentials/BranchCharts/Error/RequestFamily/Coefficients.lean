@@ -30,7 +30,6 @@ variable {sheets count : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {coefficients : Fin count → GaussianVector curve.differentialDimension}
   {original : Branches.Neighborhoods curve} {index : Fin curve.polynomial.natDegree}
 
-set_option genInjectivity false in
 /-- One physical refinement and one observation floor pay the entire coefficient family.
 
 The saved spatial and temporal bounds use the same budget. Its bound

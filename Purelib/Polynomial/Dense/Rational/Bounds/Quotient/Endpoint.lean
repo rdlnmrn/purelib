@@ -17,7 +17,6 @@ open Fraction.Order
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
 
-set_option genInjectivity false in
 /-- A positive right-hand interval for the original numerator and denominator quotient.
 
 The denominator certificate includes the anchor at zero. Strict

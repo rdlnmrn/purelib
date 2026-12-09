@@ -125,7 +125,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 variable {numerator : Polynomial} {pairs : Nat}
 
-set_option genInjectivity false in
 /-- Cached numerical primitives and four-corner readings for one actual retained face-sheet domain.
 
 The original differential remains the source index. The supplied numerator
@@ -194,7 +193,6 @@ theorem castDomain_corners {face : RegularFace bank} {models : FaceModels frames
 
 end DomainPrimitives
 
-set_option genInjectivity false in
 /-- Lazy numerical primitive caches for both sheets of the same retained face-domain bank. -/
 structure FacePrimitives {face : RegularFace bank} (domains : FaceDomains frames face)
   (differential : Differential genus) (index : Nat)

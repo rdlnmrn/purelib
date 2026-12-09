@@ -21,7 +21,6 @@ open Purelib.Geometry.Space.Tetrahedron.CommonFace (PortCheck PortMatch checkPor
 
 variable {box : Box} {partition : Partition box}
 
-set_option genInjectivity false in
 /-- An original directed affine arc starts or ends at a retained port.
 
 Both points lie on the same actual sampled section and the same affine
@@ -84,7 +83,6 @@ public instance (sector : Sector support faces chart cell) (arc : Arc partition 
   unfold Fits
   infer_instance
 
-set_option genInjectivity false in
 /-- A seated arc retains both the actual original anchor and its geometric sector placement. -/
 public structure Seated (sector : Sector support faces chart cell) (arc : Arc partition values) where
   /-- The original arc comes from this exact original tetrahedron. -/
@@ -187,7 +185,6 @@ public theorem Seated.direction_eq_of_cross_zero {sector : Sector support faces 
     (Direction.scale_nonzero _ (margin_pos after) before.ray before.nonzero) scaled
   exact first.symm.trans (same.symm.trans last)
 
-set_option genInjectivity false in
 /-- The exact location or obstruction for one original arc occurrence in one verified sector. -/
 public inductive ArcCheck (sector : Sector support faces chart cell) (arc : Arc partition values) where
   /-- The arc belongs to a different original cell. -/
@@ -229,7 +226,6 @@ public def inspectArc (sector : Sector support faces chart cell) (arc : Arc part
       else exact .outside ray rfl placed
   else exact .otherCell own
 
-set_option genInjectivity false in
 /-- A sector reads each submitted original arc once and retains the result at its exact input index. -/
 public structure ArcBank (sector : Sector support faces chart cell) (arcs : List (Arc partition values)) where
   /-- One placement inspection for every original submitted occurrence. -/
@@ -294,7 +290,6 @@ public instance (bank : ArcBank sector arcs) (ordered : List bank.Entry) (first 
   unfold Strict
   infer_instance
 
-set_option genInjectivity false in
 /-- The strictly ordered original arcs of one actual sector. -/
 public structure Ordered (bank : ArcBank sector arcs) where
   /-- Exact original occurrence indices paired with their checked placements. -/
@@ -304,7 +299,6 @@ public structure Ordered (bank : ArcBank sector arcs) where
   /-- Every pair has strict signed angular order within its actual sector. -/
   strict : ∀ first last, bank.Strict entries first last
 
-set_option genInjectivity false in
 /-- The order check returns its exact original receipts, including any unresolved angular tie. -/
 public inductive Inspection (bank : ArcBank sector arcs) where
   /-- The ordered proposal omits this actual seated occurrence. -/

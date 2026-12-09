@@ -179,7 +179,6 @@ end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms.Prep
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodCoordinates
 
-set_option genInjectivity false in
 /-- The original closed word's retained retraction, boundary coordinates and integral span. -/
 structure ClosedCoordinates (word : List (Stokes.OrientedEdge lifted.vertices.count))
     (integral : Cut.IntegralPairing.CutBoundaryWord lifted.cutBoundaryWord) where
@@ -241,7 +240,6 @@ end
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodCoordinates
 
-set_option genInjectivity false in
 /-- The exact cut coordinates of one original A and corrected B program word. -/
 structure CutRow (prepared : PeriodPrograms.Prepared paired) (integral :
   Cut.IntegralPairing.CutBoundaryWord lifted.cutBoundaryWord) (index : Fin genus) where
@@ -280,7 +278,6 @@ variable {integral : Cut.IntegralPairing.CutBoundaryWord lifted.cutBoundaryWord}
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodCoordinates.CutRow
 
-set_option genInjectivity false in
 /-- The original A/B spans expressed on one retained chord bank with their physical corrections. -/
 structure OnChords (row : CutRow prepared integral index)
   (chords : Sewing.ChordCycleBank lifted.cutBoundaryWord) where
@@ -363,7 +360,6 @@ end
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodCoordinates
 
-set_option genInjectivity false in
 /-- The three actual integer intersection blocks of the retained original program rows. -/
 structure IntersectionBlocks
     {integral : Cut.IntegralPairing.CutBoundaryWord lifted.cutBoundaryWord}
@@ -409,7 +405,6 @@ end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodCoordinates.I
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodCoordinates
 
-set_option genInjectivity false in
 /-- The already prepared A/B family is retained as the index of this cache.
 All rows use one integral pairing and normal form, including its proved
 handle count. No table of standard intersection signs is accepted. -/
@@ -485,7 +480,6 @@ theorem bb_diagonal (cut : CutBank prepared) (index : Fin
     SpanningCoordinates.intersection_diagonal
     (cut.rows.get index).b.span
 
-set_option genInjectivity false in
 /-- The same chord bank serves every A/B row. It is acquired after the
 cut-coordinate bank and retains those existing coordinate and face caches. -/
 structure OnChords (cut : CutBank prepared) where

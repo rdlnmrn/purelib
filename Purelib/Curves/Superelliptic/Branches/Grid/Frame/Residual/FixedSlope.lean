@@ -16,7 +16,6 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve} {higher : 1 < curve.polynomial.natDegree}
 
-set_option genInjectivity false in
 /-- The original neighborhood cap, its fixed model support and one chosen half-width physical cap.
 
 The actual source is stored outside the physical and model operations. The

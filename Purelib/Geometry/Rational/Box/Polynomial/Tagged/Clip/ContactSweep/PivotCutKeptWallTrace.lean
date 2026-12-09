@@ -56,7 +56,6 @@ public theorem wallLevel_line (first last : Canonical) (time : Rational) :
       first.im - cut.wallBase.im + time * ((last.im - cut.wallBase.im) - (first.im - cut.wallBase.im))
     ring1
 
-set_option genInjectivity false in
 /-- One exact strict intersection retains its literal original edge and affine clock. -/
 public structure WallHit (slot : Slot owner) where
   /-- The strict parameter on the actual directed source edge. -/
@@ -141,7 +140,6 @@ public def hitStart (hit : wall.OrientedHit (owner := owner) points) : Fin faces
 public def hitFinish (hit : wall.OrientedHit (owner := owner) points) : Fin faces :=
   (checked.corner (.interior hit.1.1 (!hit.2))).face
 
-set_option genInjectivity false in
 /-- Traverse the actual original ordered edge sequence, or retain the exact failed incident face. -/
 public inductive WallWalk (geometry : cut.KeptWall) (incidence : Incidence gluing)
     (read : Fin vertices → Canonical) :
@@ -233,7 +231,6 @@ public def spans (first last : Canonical) : Prop :=
   first = cut.wallBase ∧ wall.contourHit = some last ∧ wall.wallLevel cut.joint = 0 ∧
     wall.wallClock first < wall.wallClock last ∧ wall.wallClock first < wall.wallClock cut.joint
 
-set_option genInjectivity false in
 /-- The original wall attachment retains both old boundary hits and the new actual trim representative. -/
 public structure WallSpan (entry exit : Fin owner.boundary.length) where
   /-- The exact old transverse side hit. -/
@@ -306,7 +303,6 @@ end WallSpan
 
 namespace WallTrace
 
-set_option genInjectivity false in
 /-- Non-incidence clearance of vertices and non-endpoint boundary occurrences along the retained wall span. -/
 public structure Clearance {entry exit : Fin owner.boundary.length}
     (span : wall.WallSpan points entry exit) : Prop where
@@ -315,7 +311,6 @@ public structure Clearance {entry exit : Fin owner.boundary.length}
   /-- The other original boundary occurrences have no hits on either wall span. -/
   boundariesClear : ∀ index, span.boundaryClear index
 
-set_option genInjectivity false in
 /-- Retained paired-edge crossings, wall selection and sorted physical-order cache for one wall span. -/
 public structure Hits {entry exit : Fin owner.boundary.length}
     (span : wall.WallSpan points entry exit) where
@@ -338,7 +333,6 @@ public structure Hits {entry exit : Fin owner.boundary.length}
 
 end WallTrace
 
-set_option genInjectivity false in
 /-- A checked traversal of one actual kept wall through any number of original paired edges.
 
 The old and new wall endpoints can differ inside the terminal face. The
@@ -457,7 +451,6 @@ public theorem request_read (hit : wall.PairedHit (owner := owner) points) (memb
 
 end WallTrace
 
-set_option genInjectivity false in
 /-- The bounded original wall checker retains either its completed traversal or a geometric/incidence obstruction.
 
 Unresolved vertices, extra boundary hits, terminal crossings and tied pair

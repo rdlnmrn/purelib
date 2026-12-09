@@ -124,7 +124,6 @@ variable {magnitudes : Vector.DependentVector (fun basis : Fin genus =>
 
 end RegularJoiningEntries
 
-set_option genInjectivity false in
 /-- All ordered basis-pair joining requests on the same retained preparation vector.
 
 Separate cached model and reading maxima retain the supplied floor and certify readiness of every original pair. -/

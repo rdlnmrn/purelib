@@ -110,7 +110,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Integration.Path.NoisyPathArea (LengthErrorBudget)
 
-set_option genInjectivity false in
 /-- The coarse side count includes every retained piece and intervening junction. Its coefficients do not depend on the
 later primitive samples. -/
 structure PhysicalOwnerBudget (plan : PairedSourcePlan occurrence other target minimum)
@@ -170,7 +169,6 @@ numerical acquisition. -/
     budget.area.tolerance_positive, budget.area.paid.trans_eq same⟩
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalOwnerRequest.PhysicalOwnerBudget in
-set_option genInjectivity false in
 /-- Each finite trace depth gets owner requests using the already selected query cap. Unit length allowances also cover
 stationary owner junctions. -/
 structure Owners (budget : PhysicalOwnerBudget
@@ -202,7 +200,6 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalOwnerReq
   ⟨piece, junction, owners, junctionOwners,
     max budget.queries.faceIndex (max owners.index junctionOwners.index), rfl⟩
 
-set_option genInjectivity false in
 /-- Cache the refined plan before evaluating sources. Its certificates retain both the original cap and the original
 query-index ownership. -/
 structure Prepared (budget : PhysicalOwnerBudget

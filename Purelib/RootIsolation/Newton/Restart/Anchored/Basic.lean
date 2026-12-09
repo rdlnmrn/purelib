@@ -55,7 +55,6 @@ anchor of `source`.
 
 namespace Purelib.RootIsolation.Newton.Restart.Anchored.Basic
 
-set_option genInjectivity false in
 /-- Strict radius positivity and four box-margin inequalities for `AnchoredInput`. -/
 structure AnchoredInputMargins
     {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
@@ -72,7 +71,6 @@ structure AnchoredInputMargins
   /-- Three retained radii fit strictly between the sample and the top boundary. -/
   topMargin : point.im + 3 * radius < current.box.yUpper
 
-set_option genInjectivity false in
 /-- Coefficient-computed residual, derivative-threshold, displacement and Taylor budgets for `AnchoredInput`. -/
 structure AnchoredInputBudgets
     {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
@@ -93,7 +91,6 @@ structure AnchoredInputBudgets
     denseTaylorRemainderBound p current.box * radius ^ 2) ≤
       derivativeMargin squarefree current.box
 
-set_option genInjectivity false in
 /-- Direct finite input for building a seed at a displayed rational point.
 The four margin inequalities leave three radii for the selected Newton band;
 the remaining hypotheses are coefficient-computed scalar budgets. -/

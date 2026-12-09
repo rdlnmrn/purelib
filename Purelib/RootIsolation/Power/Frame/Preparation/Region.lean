@@ -48,7 +48,6 @@ open Purelib.Polynomial.Approximation.Gaussian
 variable {polynomial : Geometry.ClearPath.GaussianPolynomial} {baseAmbient : Box}
   {degree : Nat.Positive.RootDegree}
 
-set_option genInjectivity false in
 /-- A cleared original grid cell with one retained numerical preparation cache for every actual contained point.
 
 The original cell and its complete closed-region certificate remain

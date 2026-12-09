@@ -363,7 +363,6 @@ theorem readback (injective : Function.Injective generators)
       · rw [ite_eq_right same, ite_eq_right (fun equal => same (injective equal).symm)]
 
 open Purelib.Topology.Surface.Sewing.PhysicalCycleCoordinates in
-set_option genInjectivity false in
 /-- Cached integer multiples of the original displayed boundary cycles. The readback certificate relates these rows to
 the supplied generator vector. -/
 structure Data (boundary : PolygonStokes.BoundaryCycleDecomposition occurrences)

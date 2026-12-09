@@ -1,5 +1,7 @@
 module
 
+public import Purelib.RootIsolation.Roots.CCL.Terminal.RealBracket
+
 public import Purelib.Dynamics.Interval.AlgebraicCoeff.IVT
 public import Purelib.Dynamics.Interval.EndpointCover
 import Purelib.RootIsolation.Real.TotalBank
@@ -69,7 +71,6 @@ def QuadCovers.restrictTarget {spec : QuadSpec} {F : QuadPoly} {source target : 
   | .inl ⟨hLo, hHi⟩ => .inl ⟨weakTrans hLo inner.lowerInside, weakTrans inner.upperInside hHi⟩
   | .inr ⟨hLo, hHi⟩ => .inr ⟨weakTrans hLo inner.lowerInside, weakTrans inner.upperInside hHi⟩
 
-set_option genInjectivity false in
 /-- A filtered preimage site inside `source` hitting either `low` (`label = false`)
 or `high` (`label = true`). -/
 private structure QuadHitSite (spec : QuadSpec) (F : QuadPoly) (source : OwnedInterval)
@@ -193,6 +194,17 @@ def gaussNormPoly_vanishes_of_hit (spec : QuadSpec) (F : QuadPoly) {r t : Cohere
       (CoherentEvaluation.exact_agrees 0).symm)
   exact hNorm.trans ((coherentMul_respects _ _ conjTerm conjTerm hMR (NamedEquivalent.refl _)).trans hZeroMul)
 
+/-- Read a quadratic-field preimage bracket against the Gaussian norm of the original target annihilator.
+
+At a singleton the preimage equation certifies the terminal point directly, including for a constant polynomial. -/
+def QuadPreimageResult.readBracket {spec : QuadSpec} {F : QuadPoly} {u v t : CoherentNamed}
+    (output : Data.CCL.Name.RealBracket.Realization (QuadPreimageResult spec F u v t) QuadPreimageResult.root)
+    (owner : Sidecar t) (k : Nat) :
+    RootIsolation.Roots.CCL.Terminal.BracketReading (QuadPoly.gaussNormPoly spec.d owner.polynomial F)
+      output.bracket k :=
+  RootIsolation.Roots.CCL.Terminal.readRealization output
+    (gaussNormPoly_vanishes_of_hit spec F owner output.result.imageEq) k
+
 /-- Exclude an operationally real `r ∈ [source.left, source.right]` with `F(r) ≃ t` from being
 strictly separated from every site of `bank`. -/
 private theorem refuteSeparatedQuadRoot (spec : QuadSpec) (F : QuadPoly) (source : OwnedInterval)
@@ -288,7 +300,6 @@ private theorem refuteEmptyQuadHits (spec : QuadSpec) (F : QuadPoly) (source : O
     | .inl eqHi => exact sepIfInside (.inl ltLo) (.inr eqHi)
     | .inr (.inl ltHi) => exact sepIfInside (.inl ltLo) (.inl ltHi)
 
-set_option genInjectivity false in
 /-- Certified single-step backward pullback of `inner ⊆ target` across `source` under `F ∈ ℚ(√d)[X]`. -/
 structure QuadPullbackStep (spec : QuadSpec) (F : QuadPoly) (source target : OwnedInterval)
     (inner : IntervalWithin target.left target.right) : Type 2 where

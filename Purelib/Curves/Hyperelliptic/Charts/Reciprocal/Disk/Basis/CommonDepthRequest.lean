@@ -106,7 +106,6 @@ variable {minimum : Nat} {common :
 
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow)
 
-set_option genInjectivity false in
 /-- A preselected common chart depth paying every further finite pullback refinement.
 
 The original cover count and primitive slope determine a cached scale; a finite geometric search selects a depth above

@@ -2,6 +2,10 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Sequence
+public import Purelib.Approximation.Gaussian.Geometric
+public import Purelib.Approximation.Gaussian.Sequence.Name.Exact
+import Purelib.Approximation.Gaussian.Equivalence.Sampling
+import Purelib.Data.Rat.Geometric.QuarterRadius
 public import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -177,6 +181,42 @@ theorem squareApproximationFactor_pos (source : ApproximationData) :
     (squareApproximation source).sample index =
       source.sample index * source.sample index :=
   rfl
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
+
+/-- Square a geometric sampler with scale four times its center bound times its original scale.
+
+The samples and their center bound come from synchronized multiplication. Refinement uses
+the displayed square scale even when the original radius schedule starts at a later stage.
+-/
+@[expose] def squareOfRadiusBound (source : ApproximationData) (scale : Fraction.Rational)
+    (nonnegative : 0 ≤ scale) (bound : ∀ index, source.radiusSq index ≤ quarterRadius scale index) :
+    ApproximationData :=
+  let geometric : Gaussian.Geometric.GeometricApproximation :=
+    ⟨source.sample, scale, nonnegative, fun {i _} order => (source.later_close order).trans (bound i),
+      source.centerBound, source.centerBound_nonneg, source.sample_bounded⟩
+  let product := geometric.mul geometric
+  have scale_eq : product.errorScale = 4 * source.centerBound * scale := by
+    change 2 * (scale * source.centerBound + source.centerBound * scale) = _
+    ring1
+  { product with
+    errorScale := 4 * source.centerBound * scale
+    errorScale_nonneg := scale_eq ▸ product.errorScale_nonneg
+    later_close := fun order => scale_eq ▸ product.later_close order
+  }.toApproximation
+
+/-- A pointwise square equal to a constant identifies the product of the original names.
+
+The supplied square sampler and its comparison schedule are reused directly.
+-/
+@[expose] def namedSquare_equivalent_exact (source product : ApproximationData)
+    (value : Data.Gaussian.Basic.Canonical)
+    (samples : ∀ index, product.sample index = source.sample index * source.sample index)
+    (equivalent : Equivalent product (Constant.constantApproximation value)) :
+    NamedEquivalent (Gaussian.Name.Basic.Named.mul source.toNamed source.toNamed)
+      (Gaussian.Name.Basic.Named.exact value) :=
+  (Bridge.mulToNamed_equivalent_pointwise source source product samples).trans
+    (equivalent.toNamed.trans (Name.Exact.exact_toConstantNamed value).symm)
 
 /-- Pointwise finite squaring respects operational equivalence of its source approximations. -/
 @[expose] def squareApproximation_respects {left right : ApproximationData}

@@ -52,7 +52,6 @@ variable {curve : RationalCurve} {start stop : Rational}
 
 namespace CoverSources
 
-set_option genInjectivity false in
 /-- Exact cover-leaf, restriction and output-head provenance equations for retained cover sources. -/
 structure Laws (prepared : Prepared curve start stop) (interval : Interval.Bounds)
     (cover : Path.Cover prepared.edge interval) (leaves : List (Path.Cover.Leaf prepared.edge))
@@ -76,7 +75,6 @@ structure Laws (prepared : Prepared curve start stop) (interval : Interval.Bound
 
 end CoverSources
 
-set_option genInjectivity false in
 /-- Original preparations and affine sources retain one actual cover's ordered physical leaves.
 
 The structure stores restricted preparations, the whole source, leaf sources,

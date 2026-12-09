@@ -18,7 +18,6 @@ namespace Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
-set_option genInjectivity false in
 /-- A complete replacement decision retaining the original progress check.
 
 An incomplete initial flip remains incomplete. Otherwise the replacement is

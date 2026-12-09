@@ -70,7 +70,6 @@ open Purelib.Integration.Energy.Polygon (energyPrimitivePoint)
 variable {vertexCount faceCount : Nat} {faces : Fin faceCount → Stokes.OrientedTriangle vertexCount}
   {patch : SewingTree.SewnPatch faces} {localValues : Fin faceCount → PrimitiveSewing.PrimitiveValues 3}
 
-set_option genInjectivity false in
 /-- Anchored primitive and conjugate energy values for one existing sewn sample.
 
 All values retain the original cut-vertex bank and subtract its actual anchor reading; the original sewing and area

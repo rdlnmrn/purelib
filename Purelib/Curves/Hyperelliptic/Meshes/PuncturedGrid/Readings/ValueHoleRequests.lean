@@ -189,7 +189,6 @@ theorem value_canonical_hole_accurate (hole : BranchHole owner.base.bank.toBranc
     (physical_word_value request.left.sources physical _)
   exact (congrArg normSq equal).trans_lt (request.accurate leftReadings rightReadings later)
 
-set_option genInjectivity false in
 /-- The mixed single-lap area request. -/
 structure ValueHoleAreaRequest {leftDifferential rightDifferential : Differentials.Basic.Differential
   genus}
@@ -433,7 +432,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus}
     BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank owner.lifted}
   {domains : Domains owner}
 
-set_option genInjectivity false in
 /-- One mixed hole request per actual retained branch. -/
 structure ValueHoleRowRequest {leftDifferential rightDifferential : Differentials.Basic.Differential
   genus}
@@ -518,7 +516,6 @@ theorem accurate (row : ValueHoleRowRequest (owner := owner) leftFixed rightFixe
 
 end ValueHoleRowRequest
 
-set_option genInjectivity false in
 /-- One mixed request per retained branch, cached before sampling. -/
 structure ValueHoleRequestBank {leftDifferential rightDifferential : Differentials.Basic.Differential
   genus}
@@ -631,7 +628,6 @@ variable {sheet : Fin 2} {ordered :
   BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank.Ordered bank sheet} {paired :
   OrderedBranchPairs.Ordered.Paired ordered}
 
-set_option genInjectivity false in
 /-- The value-generic physical-hole aggregate. -/
 structure ValueHoleAggregateRequest (prepared : Paired.PeriodPrograms.Prepared
   paired)

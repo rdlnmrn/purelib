@@ -99,7 +99,6 @@ namespace ProtectedObservations
 
 open Purelib.Data in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A grid partition of one original protected observation box with retained regular-face indices.
 
 Each cut box keeps the original grid and observation-site owner and refines the exact regular cell at its cached bounded
@@ -255,7 +254,6 @@ open Purelib.Riemann.Topology in
 end GridPartition
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Dependent partitions for all original observation sites with their retained flattened occurrence list.
 
 Each occurrence contains its original site and bounded local cut-box index; the stored equality specifies the exact

@@ -25,7 +25,6 @@ variable {secondTrack : WindingOneTrack secondPolynomial secondAmbient}
 variable {operation : Operation} {first : CertifiedName firstTrack} {second : CertifiedName secondTrack}
 variable {firstStart secondStart : Nat}
 
-set_option genInjectivity false in
 /-- The original arithmetic cache with a computed arithmetic cache on two actual retained restarts.
 
 Both restarts preserve their original input root witnesses. The result polynomial

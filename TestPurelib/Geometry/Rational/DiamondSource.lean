@@ -2134,7 +2134,6 @@ open Purelib.Geometry.Rational.Plane.Turn (Direction Lifted)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 
-set_option genInjectivity false in
 /-- A completed signed observation retains the original period, requested preparation and head/fold caches. -/
 private structure Observed {parameter : Rational} (source : Diamond.Source parameter)
     (turn : Lifted parameter) (request : CertifiedProgram.Request) where
@@ -2386,7 +2385,6 @@ private abbrev Node {request : CertifiedProgram.Request}
   Sector.Observation positive sector fiveSource shared.comparison shared.outputs
     shared.period shared.denominator
 
-set_option genInjectivity false in
 /-- The actual original cut retains all three completed observations and its genuinely derived reading addition. -/
 private structure Split (request : CertifiedProgram.Request) where
   /-- The shared completed source observation for the whole positive corner. -/
@@ -2447,7 +2445,6 @@ private def rayChart : Sector.Isometry (Sector.ofCorner corner)
     (Sector.ofCorner scaledCorner) :=
   Sector.Isometry.ofScaled rfl 2 3 (by decide) (by decide) (by decide) (by decide)
 
-set_option genInjectivity false in
 /-- A distinct target bank retains its own complete request, paid period and scaled-sector observation. -/
 private structure Scaled (target : Diamond.Source 5) (first last : CertifiedProgram.Request) where
   /-- The retained split observation on the unscaled corner. -/

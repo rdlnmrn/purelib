@@ -51,7 +51,6 @@ theorem midpoint_inside (within : ∀ time, span.Contains time → FixedRootBoxP
     FixedRootBoxPath.Inside (Interval.Bisection.midpoint span) :=
   within _ ⟨Interval.Bisection.lower_le_midpoint span, Interval.Bisection.midpoint_le_upper span⟩
 
-set_option genInjectivity false in
 /-- Actual ordered midpoint children of one scalar cell on the identical original prepared parallel quarter.
 
 The parent and its original whole-span containment remain indices. The left

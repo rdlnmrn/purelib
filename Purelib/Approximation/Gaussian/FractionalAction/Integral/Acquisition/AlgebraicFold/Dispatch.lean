@@ -386,7 +386,6 @@ section
 attribute [local irreducible] unresolvedExpansion HeadPreparation RetainedHead headAction
   PreparedAction RowActionIdentity actionOutput actionEvidence
 
-set_option genInjectivity false in
 /-- The exact unresolved leaf and original suffix frames of a finite attempt.
 
 An unresolved result records the original cursor, its unpaid expansion when
@@ -539,7 +538,6 @@ any zero or unresolved reason is wrapped through those same original frames. -/
           | _ => exact .inr (.inr (.active cursor blocked.property))
       | .deciding .. => exact False.elim (Empty.elim blocked.down)
 
-set_option genInjectivity false in
 /-- The outcome of a bounded acquisition, retaining its actual stopped work.
 
 Success carries the original finished cursor. Exhaustion and unresolved stages

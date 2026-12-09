@@ -13,7 +13,6 @@ namespace Purelib.Topology.Surface.Triangulation
 
 open Purelib.Topology.Polygon.Stokes (Triangulation)
 
-set_option genInjectivity false in
 /-- A finite sequence of certified changes from the original triangulation to its actual target.
 
 Subdivision steps retain the existing occurrence paths, in either direction.

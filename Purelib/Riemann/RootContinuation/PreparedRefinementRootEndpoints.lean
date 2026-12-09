@@ -82,7 +82,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}
 
 open Purelib.Riemann.Branches in
-set_option genInjectivity false in
 /-- The original prepared edge's fixed root-box budget with its exact polynomial variation allowance.
 
 The budget retains the cached prepared owner, and its movement equation identifies the original segment and exact left
@@ -131,7 +130,6 @@ theorem pointMovement {parent : PreparedEdge curve differential} (budget : Paren
 
 end ParentBudget
 
-set_option genInjectivity false in
 /-- A retained original prepared-edge root query represented by its exact point owner and source-box refinement.
 
 The owner is indexed by the polynomial at the specified point. Its name equals the original edge query at the retained

@@ -123,7 +123,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {fixed : RootContinuation.NewtonBandDifferentials.DifferentialProfile profile differential.exponent}
   {target tolerance : Fraction.Rational}
 
-set_option genInjectivity false in
 /-- Both the original face reference and its boundary-controlled sample are
 cached. Geometry is attached to the original occurrence, not a new segment. -/
 structure NewtonReference (compared : Cut.PrimitiveBanks.LiftedMesh.SegmentComparison

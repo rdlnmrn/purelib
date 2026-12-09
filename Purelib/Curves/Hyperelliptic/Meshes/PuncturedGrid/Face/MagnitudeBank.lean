@@ -106,7 +106,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {frames : RootFrames bank.grid} {differential :
     Differential genus}
 
-set_option genInjectivity false in
 /-- The original corner-reference magnitude bounds on both sheets of one retained face.
 
 Both reference banks use the original face domains and differential. Their
@@ -242,7 +241,6 @@ theorem bounded {faces : List (RegularFace bank)} {domains : FaceDomainBank fram
 
 end FaceMagnitudeEntries
 
-set_option genInjectivity false in
 /-- The complete original face-reference bank with cached common stage and magnitude ceiling.
 
 The geometry and unit-target references are fixed before any later shared numerical primitive bank. -/

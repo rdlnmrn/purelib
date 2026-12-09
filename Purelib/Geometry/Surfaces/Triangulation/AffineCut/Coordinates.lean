@@ -145,7 +145,6 @@ private theorem inverseWeights_fit (corners : Fin 3 → Vector3 Rational)
 public abbrev AffineCoordinates (corners : Fin 3 → Vector3 Rational) (point : Vector3 Rational) :=
   { weights : { family : Fin 3 → Rational // sumFin family = 1 } // trianglePosition corners weights.val = point }
 
-set_option genInjectivity false in
 /-- Exact signed coordinate inspection in an original nonsingular spatial triangle. -/
 public inductive CoordinateInspection (parent : Fin 3 → Vector3 Rational) (point : Vector3 Rational) where
   /-- The point has no normalized affine representation in the original face plane. -/
@@ -204,7 +203,6 @@ public def get {parent : Fin 3 → Vector3 Rational} {point : Vector3 Rational}
 
 end CoordinateInspection
 
-set_option genInjectivity false in
 /-- Check the actual child corners against the original spatial triangle containing them. -/
 public inductive ChildCoordinates (parent corners : Fin 3 → Vector3 Rational) where
   /-- The original parent has zero cross product, so its two-coordinate chart is singular. -/

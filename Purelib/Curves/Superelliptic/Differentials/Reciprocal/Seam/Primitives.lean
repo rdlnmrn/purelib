@@ -72,7 +72,6 @@ private theorem offset_add_eq {offset firstValue lastValue : Canonical} (h : off
     offset + lastValue = firstValue :=
   (congrArg (fun value : Canonical => value + lastValue) h).trans (_root_.sub_add_cancel firstValue lastValue)
 
-set_option genInjectivity false in
 /-- Purely scalar reciprocal-disk radius, full-row variation bound and cross-program request data. -/
 structure SeamPaymentScalars (firstBound lastBound : Fraction.Rational)
     (variation : Fraction.Rational → Fraction.Rational)

@@ -21,6 +21,7 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentJoi
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentPlans
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentRestoration
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentSamples
+public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPreparedConcatenation.Scale
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPreparedRestoration
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceLocations
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
@@ -289,34 +290,33 @@ private theorem boundsFromHead (branch : HyperellipticReciprocal.originOrder cur
     ∀ pair ∈ restoredPairs anchors
       sources bank plans inputs readings prepared samples comparisons previous,
       BlockBounds (basis := basis)
-        (allowance := allowance) (coefficients := coefficients) pair
-  | _, .nil, _, _, _, _, _, _, _, _, _, _, _, _, _, member => False.elim (List.not_mem_nil member)
-  | _, .cons _ _ _ .nil, _, _, _, _, _, _, _, _, _, _, _, head, pair, member => by
-      rcases List.Membership.mem_cons.mp member with same | empty
-      · exact same ▸ head
-      · exact False.elim (List.not_mem_nil empty)
-  | _, .cons _ _ _ (.cons _ _ _ _), _, bank, plans, inputs, readings, prepared, samples, comparisons, joins, later, _,
-    head, pair, member =>
-    by
+        (allowance := allowance) (coefficients := coefficients) pair := by
+  intro parents anchors
+  induction anchors with
+  | nil =>
+      intro sources bank plans inputs readings prepared samples comparisons joins later previous head pair member
+      exact False.elim (List.not_mem_nil member)
+  | cons _ _ _ tail ih =>
+      intro sources bank plans inputs readings prepared samples comparisons joins later previous head pair member
       rcases List.Membership.mem_cons.mp member with same | member
       · exact same ▸ head
-      · have nextArea := PreparedComparison.restored_after_area_bound samples.1 comparisons.2.1 joins.1.request branch
-          ((Nat.Order.le_max_left ..).trans later) ((Nat.Order.le_max_left ..).trans later)
-        have nextTotals := PreparedComparison.restored_after_total_bounds samples.1 comparisons.2.1 joins.1.request
-          branch
-          ((Nat.Order.le_max_left ..).trans later) ((Nat.Order.le_max_left ..).trans later)
-        have nextError : Gaussian.Norm.Basic.normSq ((PreparedComparison.restoredIntegral comparisons.2.1
-          samples.1.endpoints.last.2).total -
-            (Acquisition.Sample.restoredChart samples.2.1 samples.1.endpoints.last.2).total) ≤ (4 * allowance) ^ 2 *
-              coefficientNormSq coefficients := by
-          rw [PreparedComparison.restored_total_difference comparisons.2.1]
-          exact comparisons.2.1.total_bounded
-        exact
-          boundsFromHead
-          branch _ _ bank.2 plans.2 inputs.2 readings.2 prepared.2 samples.2 comparisons.2 joins.2
-          ((Nat.Order.le_max_right ..).trans later) samples.1.endpoints.last.2
-          (bounds_of_summaries _ _
-            nextArea nextError nextTotals) pair member
+      · cases tail with
+        | nil => exact False.elim (List.not_mem_nil member)
+        | cons _ _ _ _ =>
+            have nextArea := PreparedComparison.restored_after_area_bound samples.1 comparisons.2.1 joins.1.request
+              branch ((Nat.Order.le_max_left ..).trans later) ((Nat.Order.le_max_left ..).trans later)
+            have nextTotals := PreparedComparison.restored_after_total_bounds samples.1 comparisons.2.1 joins.1.request
+              branch
+              ((Nat.Order.le_max_left ..).trans later) ((Nat.Order.le_max_left ..).trans later)
+            have nextError : Gaussian.Norm.Basic.normSq ((PreparedComparison.restoredIntegral comparisons.2.1
+              samples.1.endpoints.last.2).total -
+                (Acquisition.Sample.restoredChart samples.2.1 samples.1.endpoints.last.2).total) ≤
+                (4 * allowance) ^ 2 * coefficientNormSq coefficients := by
+              rw [PreparedComparison.restored_total_difference comparisons.2.1]
+              exact comparisons.2.1.total_bounded
+            exact ih sources.tail bank.2 plans.2 inputs.2 readings.2 prepared.2 samples.2 comparisons.2 joins.2
+              ((Nat.Order.le_max_right ..).trans later) samples.1.endpoints.last.2
+              (bounds_of_summaries _ _ nextArea nextError nextTotals) pair member
 
 /-- The original first prepared/chart block meets its bounds at its own direct starting endpoint. -/
 private theorem firstBounds (branch : HyperellipticReciprocal.originOrder curve = 1) : {parents : List
@@ -333,13 +333,16 @@ private theorem firstBounds (branch : HyperellipticReciprocal.originOrder curve 
     (comparisons : PreparedComparisons anchors sources bank plans inputs readings prepared samples) →
     HeadBounds anchors sources
       bank plans inputs readings prepared samples comparisons
-      (Samples.firstValues anchors sources bank plans inputs readings prepared samples).1
-  | _, .nil, _, _, _, _, _, _, _, _ => trivial
-  | _, .cons _ _ _ _, _, _, _, _, _, _, samples, comparisons => by
+      (Samples.firstValues anchors sources bank plans inputs readings prepared samples).1 := by
+  intro parents anchors
+  cases anchors with
+  | nil => intro sources bank plans inputs readings prepared samples comparisons; trivial
+  | cons _ _ _ _ =>
+      intro sources bank plans inputs readings prepared samples comparisons
       apply bounds_of_summaries
         (PreparedComparison.restoredIntegral comparisons.1 samples.1.endpoints.first.2)
         (Acquisition.Sample.restoredChart samples.1 samples.1.endpoints.first.2)
-          (PreparedComparison.restored_first_area_bound comparisons.1)
+        (PreparedComparison.restored_first_area_bound comparisons.1)
       · rw [PreparedComparison.restored_total_difference comparisons.1]
         exact comparisons.1.total_bounded
       · exact PreparedComparison.restored_first_total_bounds comparisons.1 branch
@@ -359,13 +362,14 @@ theorem restoredPairs_right : {parents : List (CenteredEdge curve differential)}
     (previous : Gaussian) →
     (restoredPairs anchors sources
       bank plans inputs readings prepared samples comparisons previous).map Prod.snd =
-      Samples.restoredPaths anchors sources bank plans inputs readings prepared samples previous
-  | _, .nil, _, _, _, _, _, _, _, _, _ => rfl
-  | _, .cons _ _ _ tail, sources, bank, plans, inputs, readings, prepared, samples, comparisons, previous =>
-      congrArg (List.cons (Acquisition.Sample.restoredPath samples.1 previous))
-
-          (restoredPairs_right
-          tail sources.tail bank.2 plans.2 inputs.2 readings.2 prepared.2 samples.2 comparisons.2
+      Samples.restoredPaths anchors sources bank plans inputs readings prepared samples previous := by
+  intro parents anchors
+  induction anchors with
+  | nil => intro sources bank plans inputs readings prepared samples comparisons previous; rfl
+  | cons _ _ _ tail ih =>
+      intro sources bank plans inputs readings prepared samples comparisons previous
+      exact congrArg (List.cons (Acquisition.Sample.restoredPath samples.1 previous))
+        (ih sources.tail bank.2 plans.2 inputs.2 readings.2 prepared.2 samples.2 comparisons.2
           samples.1.endpoints.last.2)
 
 /-- There is exactly one retained prepared/chart block pair per original parent. -/
@@ -382,21 +386,20 @@ theorem restoredPairs_length : {parents : List (CenteredEdge curve differential)
     (comparisons : PreparedComparisons anchors sources bank plans inputs readings prepared samples) →
     (previous : Gaussian) →
     (restoredPairs anchors sources
-      bank plans inputs readings prepared samples comparisons previous).length = parents.length
-  | _, .nil, _, _, _, _, _, _, _, _, _ => rfl
-  | _, .cons _ _ _ tail, sources, bank, plans, inputs, readings, prepared, samples, comparisons, _ =>
-      congrArg Nat.succ
-
-          (restoredPairs_length
-          tail sources.tail bank.2 plans.2 inputs.2 readings.2 prepared.2 samples.2 comparisons.2
+      bank plans inputs readings prepared samples comparisons previous).length = parents.length := by
+  intro parents anchors
+  induction anchors with
+  | nil => intro sources bank plans inputs readings prepared samples comparisons previous; rfl
+  | cons _ _ _ tail ih =>
+      intro sources bank plans inputs readings prepared samples comparisons previous
+      exact congrArg Nat.succ
+        (ih sources.tail bank.2 plans.2 inputs.2 readings.2 prepared.2 samples.2 comparisons.2
           samples.1.endpoints.last.2)
 
-/-- Both internal errors and the complete polygon of parent totals are paid. The count is the original parent count, not
-a refinement-dependent mesh size. -/
-@[expose] def concatenationScale (count : Nat) : Coordinate :=
-  2 * ((count : Coordinate) ^ 2 * (82 * (4 * allowance) ^ 2) +
-    16 * (count : Coordinate) ^ 4 * (4 * allowance) ^ 2 * PreparedComparison.restoredTotalBound
-      (basis := basis) (allowance := allowance))
+/-- Nonnegativity of `64` in rational coordinates, factored outside the dependent telescope. -/
+private theorem zero_le_sixtyFour : (0 : Coordinate) ≤ 64 :=
+  (Arithmetic.mul_nonneg_direct (by decide : (0 : Coordinate) ≤ 8) (by decide : (0 : Coordinate) ≤ 8)).trans_eq
+    (by ring1)
 
 /-- The retained initial value has a ceiling fixed before source acquisition. -/
 theorem firstValue_bound (branch : HyperellipticReciprocal.originOrder curve = 1) : {parents : List
@@ -413,8 +416,11 @@ theorem firstValue_bound (branch : HyperellipticReciprocal.originOrder curve = 1
     (comparisons : PreparedComparisons anchors sources bank plans inputs readings prepared samples) →
     Gaussian.Norm.Basic.normSq (Samples.firstValues anchors sources bank plans inputs readings prepared
       samples).1 ≤
-      (2 + 8 * basis.coefficient) * coefficientNormSq coefficients
-  | _, .nil, _, _, _, _, _, _, _, _ => by
+      (2 + 8 * basis.coefficient) * coefficientNormSq coefficients := by
+  intro parents anchors
+  cases anchors with
+  | nil =>
+      intro sources bank plans inputs readings prepared samples comparisons
       change Gaussian.Norm.Basic.normSq (0 : Gaussian) ≤ _
       rw [Gaussian.Norm.Basic.normSq_zero]
       exact Arithmetic.mul_nonneg_direct
@@ -424,8 +430,9 @@ theorem firstValue_bound (branch : HyperellipticReciprocal.originOrder curve = 1
         (FiniteSum.Fin.sumFin_zero.symm.trans_le
           (Order.Positivity.sumFin_mono (fun _ : Fin genus => (0 : Coordinate)) _ (fun row =>
             normSq_nonneg (coefficients row))))
-  | _, .cons _ _ _ _, _, _, _, _, _, _, samples, _ =>
-      PreparedComparison.first_direct_bound samples.1 branch
+  | cons _ _ _ _ =>
+      intro sources bank plans inputs readings prepared samples comparisons
+      exact PreparedComparison.first_direct_bound samples.1 branch
 
 /-- The sum of actual block-total discrepancies equals the difference of the two concatenated totals. -/
 private theorem paired_total_sum (pairs : List (List Gaussian × List
@@ -440,13 +447,6 @@ private theorem paired_total_sum (pairs : List (List Gaussian × List
       simp only [-eq_self, -iff_self, List.map_cons, List.flatten_cons, IncrementArea.sum_append,
         gaussianSum, ih]
       ring1
-
-/-- The extra starting-value ribbon is controlled by the initial direct endpoint, independently of the number of
-acquired chart intervals. -/
-@[expose] def traceComparisonScale (count : Nat) : Coordinate :=
-  2 * (concatenationScale (basis
-    := basis) (allowance := allowance) count +
-    4 * (2 + 8 * basis.coefficient) * (count : Coordinate) ^ 2 * (4 * allowance) ^ 2)
 
 variable {parents : List (CenteredEdge curve differential)}
   {anchors : ParentCovers parents} {sources :
@@ -494,7 +494,7 @@ theorem restored_concatenation_bound
     exact Arithmetic.mul_nonneg_direct (by decide : (0 : Coordinate) ≤ 2)
       (add_nonneg (add_nonneg (Arithmetic.sq_nonneg_direct _) (by
           decide : (0 : Coordinate) ≤ 12))
-        (Arithmetic.mul_nonneg_direct (by decide +kernel : (0 : Coordinate) ≤ 64)
+        (Arithmetic.mul_nonneg_direct zero_le_sixtyFour
           basis.coefficient_nonnegative))
   have estimate := IncrementAreaComparison.blocks_area_difference_bound
     (restoredPairs anchors sources

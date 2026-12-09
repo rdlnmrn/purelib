@@ -66,10 +66,10 @@ public def equivalent_overlap
   let parameterApart := GeometricApproximation.exactPossibleApart point nonzero
   have parameterRead : NamedEquivalent (input.prepared parameterApart).name (Coherence.exact point).name :=
     (input.preparedEquivalent parameterApart).symm.trans (exact_equivalent point).symm
-  have baseRead := (progressiveBase_equivalent curve input parameterApart).transport rfl
+  have baseRead := (NamedEquivalent.refl (progressiveBase curve input parameterApart).name).transport rfl
     (congrArg (fun stream : GeometricApproximation => stream.toApproximation.toNamed) prepared.2.base.property).symm
   have points : NamedEquivalent affineBase.name baseName.name :=
-    (progressiveBase_exact curve point nonzero parameterApart).symm.trans (baseRead.trans
+    (progressiveBase_exact curve point parameterApart).symm.trans (baseRead.trans
       (approximationEquivalent_toNamed (prepared.2.base.val.tail_equivalent prepared.2.floor)))
   have scaled := valueOfParameter_exact_of_equivalent curve point nonzero (input.prepared parameterApart)
     (input.preparedApart parameterApart) parameterRead prepared.1.value unit (unitFloor.equivalent prepared.1)

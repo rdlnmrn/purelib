@@ -263,7 +263,6 @@ def primitiveDifference_translate (start finish correction : CoherentNamed) :
       (Equivalence.NamedEquivalent.trans cancel
         (Arithmetic.Add.coherentAdd_zero_right (CoherentNamed.add negativeStart finish))))
 
-set_option genInjectivity false in
 /-- A retained integration program with a coherent equivalence to its exact original endpoint difference.
 
 The certificate links the program output to the two supplied coherent primitive owners. -/
@@ -395,7 +394,6 @@ theorem translate_program {start finish : CoherentNamed} (edge : PrimitiveEdge s
 
 end PrimitiveEdge
 
-set_option genInjectivity false in
 /-- An ordered chain of retained primitive edges indexed by its exact start and finish owners.
 
 Each cons joins the original head edge to an endpoint-compatible retained tail; the empty path keeps its original
@@ -1350,7 +1348,6 @@ with the retained named sum's left-zero identity. -/
     (Arithmetic.Add.coherentAdd_zero_left
       (sumNamed fun index => (programs index).output))
 
-set_option genInjectivity false in
 /-- A retained primitive path whose exact endpoint names are coherently equivalent.
 
 The closure certificate keeps both original start and finish owners rather than identifying their retained processes. -/

@@ -80,7 +80,6 @@ end Arithmetic
 
 variable {firstPolynomial secondPolynomial : CoefficientPolynomial} {firstChannel secondChannel : CoherentNamed}
 
-set_option genInjectivity false in
 /-- One retained original residual certificate together with its identity and computed companion matrix. -/
 structure Arithmetic.Operand (polynomial : CoefficientPolynomial) (channel : CoherentNamed)
     (original : Residual polynomial channel) where
@@ -93,7 +92,6 @@ structure Arithmetic.Operand (polynomial : CoefficientPolynomial) (channel : Coh
 
 constructive_injectivity Arithmetic.Operand
 
-set_option genInjectivity false in
 /-- Two original residual certificates with their retained arithmetic elimination, sample program and computed bound.
 
 The actual input records and their identities remain stored. The companions

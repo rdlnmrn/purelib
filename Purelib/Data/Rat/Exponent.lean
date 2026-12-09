@@ -30,7 +30,6 @@ CCL arithmetic and never complete an input, logarithm, or root stream.
 namespace Purelib.Data.Rat.Exponent
 
 open Purelib.Data.Nat in
-set_option genInjectivity false in
 /-- Retain an integer exponent numerator and its original positive natural denominator.
 
 The denominator remains the original positive RootDegree owner. No normalization or evaluation is performed, so the

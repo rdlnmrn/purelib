@@ -52,7 +52,6 @@ variable (rightReadings : PointReadings rightData.anchors rightData.offsets righ
 variable (leftFirst : Fin leftSize) (rightFirst : Fin rightSize)
 variable (leftStart : leftPoints leftFirst = start) (rightStart : rightPoints rightFirst = start)
 
-set_option genInjectivity false in
 /-- One exact original attempt and gap-reading factory, with success derived on those same cached values. -/
 structure CachedGap where
   /-- The whole actual attempt and its original retained inputs. -/

@@ -30,7 +30,6 @@ variable {rootVertices rootFaces vertices faces depth : Nat} {Ambient : Type u}
   {mesh : Mesh original charts vertices faces}
   {prepared : mesh.FacePeriodPreparation depth} {ready : ∀ face, prepared.ReadyAt face}
 
-set_option genInjectivity false in
 /-- The original finite observations and their grouped original directed boundary contributions.
 
 The stored observations retain the shared period and native subdivision.

@@ -207,7 +207,6 @@ def scaled_square {source : CoherentNamed} {parameter : Gaussian}
 end
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames in
-set_option genInjectivity false in
 /-- A division-ready reciprocal root presentation of the original scaled root channel.
 
 Its square identity uses the retained prepared denominator and exact target parameter. -/
@@ -298,7 +297,6 @@ def certificate (root : ScaledRoot source factor radicand point) :
     CertifiedSquareRoot.Certificate (radicand.eval point) :=
   ⟨root.prepared.denominator, root.prepared.apart, root.square⟩
 
-set_option genInjectivity false in
 /-- Exact reciprocal coefficients and the original guarded affine pullback at one retained scaled root.
 
 The input root, scalar factor readback and both coefficient tables are cached.
@@ -587,14 +585,16 @@ inverse-root pair at the same original prepared root. Quotient cancellation
 then transports that program to the original affine differential.
 -/
 def coefficient_transport {genus : Nat} (differential : Differential genus) (source : Gaussian)
-    (nonzero : source ≠ 0) {parameter : Gaussian} {radicand : HyperellipticReciprocal.GaussianPolynomial}
+    {parameter : Gaussian} {radicand : HyperellipticReciprocal.GaussianPolynomial}
     {original : CertifiedSquareRoot.Certificate parameter}
     {root : ScaledRoot original (factor genus source) radicand source⁻¹}
     (cache : ScaledRoot.Coefficients root differential) :
     NamedEquivalent (coefficient cache).name
       (mul (exact (-(source ^ 2)))
-        (Value.differentialValue differential source original.value original.apart)).name :=
-  cache.quotient_equivalent.trans
+        (Value.differentialValue differential source original.value original.apart)).name := by
+  have nonzero : source ≠ 0 := fun zero => cache.pointNonzero
+    ((congrArg (fun z : Gaussian => z⁻¹) zero).trans (by decide : (0 : Gaussian)⁻¹ = 0))
+  exact cache.quotient_equivalent.trans
     ((quotient_scaled original.value original.apart (factor genus source) _ _ root.prepared
       (numerator_identity differential source nonzero)).trans
       ((constant_mul_quotient (-(source ^ 2)) (source ^ differential.exponent) original.value original.apart).symm.trans
@@ -616,7 +616,7 @@ def boundary_coefficient_transport {genus : Nat} (curve : HyperellipticCurve gen
         (Value.differentialValue differential source
           (owner.certificate owner.parameterNonzero).value
           (owner.certificate owner.parameterNonzero).apart)).name :=
-  coefficient_transport differential source (PreparedExteriorReciprocal.boundary_nonzero boundary) cache
+  coefficient_transport differential source cache
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames in
 /-- Reuse the cached point-query root of an actual integration edge. The point equality is the existing prepared-edge
@@ -643,7 +643,7 @@ def prepared_coefficient_transport {genus : Nat} {curve : HyperellipticCurve gen
     (cache : ScaledRoot.Coefficients (ofPreparedEdge prepared fraction inside nonzero) differential) :
     NamedEquivalent (coefficient cache).name
       (mul (exact (-(prepared.point fraction ^ 2))) (prepared.coefficient fraction inside)).name :=
-  coefficient_transport differential (prepared.point fraction) nonzero cache
+  coefficient_transport differential (prepared.point fraction) cache
 
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
 

@@ -14,7 +14,7 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentPlans
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPreparedConcatenation
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceRestorationPairs
+import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceRestorationPairs.Pairs
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceRestorationTrace
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.WeightedResampling
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
@@ -351,7 +351,6 @@ theorem source_lower (sample : Connection.CommonBasisRequest.Sampled
     ((Arithmetic.sub_le_sub_right_direct trace.trace_lower
       (target * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients)).trans comparison)
 
-set_option genInjectivity false in
 /-- Cache the selected stage and both trace values for later surface transport. -/
 structure ScheduledSourceComparison (sample :
   Connection.CommonBasisRequest.Sampled fans coefficients radialDepth)

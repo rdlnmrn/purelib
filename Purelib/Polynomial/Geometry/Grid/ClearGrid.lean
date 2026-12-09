@@ -38,7 +38,6 @@ universe u
 
 namespace ClearGrid
 
-set_option genInjectivity false in
 /-- A vertical line with an ambient coordinate bound and retained polynomial clearance.
 
 The original polynomial and ambient box index the line certificate. Its stored coordinate and clearance are reused by
@@ -64,7 +63,6 @@ end ClearGrid.VerticalLine.mk
 
 namespace ClearGrid
 
-set_option genInjectivity false in
 /-- A horizontal line with an ambient coordinate bound and retained polynomial clearance.
 
 The original polynomial and ambient box index the line certificate. Its stored coordinate and clearance are reused by
@@ -91,7 +89,6 @@ end ClearGrid.HorizontalLine.mk
 
 namespace ClearGrid
 
-set_option genInjectivity false in
 /-- Two retained endpoint payloads in strict order under a rational key.
 
 The interval preserves the original payloads rather than only their numerical coordinates. -/
@@ -221,7 +218,6 @@ public theorem adjacent_nodup (entries : List Alpha)
 
 end ClearGrid.Interval
 
-set_option genInjectivity false in
 /-- Retained sorted axes.  Lookup is into finite data; no line certificate
 is recomputed when constructing a grid edge or face.
 
@@ -291,7 +287,6 @@ end ClearGrid
 
 namespace ClearGrid
 
-set_option genInjectivity false in
 /-- One proper face of the grid, with its four cached line certificates.
 
 The horizontal and vertical intervals retain the actual two pairs of line payloads. Their strict key ordering defines a

@@ -66,7 +66,6 @@ namespace Ready
 
 end Ready
 
-set_option genInjectivity false in
 /-- Ready expression package. It retains both child certificates, which is what makes schedule-independence provable
 without recomputing either child. -/
 structure Ready (client : Client) (output :
@@ -92,7 +91,6 @@ structure Ready (client : Client) (output :
 
 constructive_injectivity Ready
 
-set_option genInjectivity false in
 /-- A ready quotient using an equivalent prepared presentation of its original denominator.
 
 The original logarithm state, anchor and readiness certificate are retained.

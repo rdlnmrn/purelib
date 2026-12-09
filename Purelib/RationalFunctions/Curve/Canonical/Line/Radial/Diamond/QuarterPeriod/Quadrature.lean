@@ -23,7 +23,6 @@ open Purelib.Integration.Partition renaming Interval → Cell
 /-- The original segment parameter interval from one axis to the next. -/
 @[expose] def span : Interval.Bounds := ⟨0, 1, by decide +kernel⟩
 
-set_option genInjectivity false in
 /-- A retained dyadic segment grid shared by evaluations at different parameters.
 
 The ordered cells retain their actual left tags and weights. The depth

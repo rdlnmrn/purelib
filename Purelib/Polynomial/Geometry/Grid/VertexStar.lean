@@ -105,7 +105,6 @@ theorem corner_of_contains {cell : Cell polynomial ambient} (member : cell ∈ g
     · exact Or.inl (le_antisymm inside.2.2.1 before)
     · exact Or.inr (le_antisymm after inside.2.2.2)
 
-set_option genInjectivity false in
 /-- The explicit finite collection of cells incident to a retained grid vertex.
 
 The two certified axis neighborhoods and their Cartesian product are retained with an exact list identity. -/

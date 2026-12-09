@@ -99,7 +99,6 @@ attribute [local irreducible] Realization.DetourSpine
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
-set_option genInjectivity false in
 /-- The four exact original quarter face carriers on the same retained signed circuit and certified mesh grid.
 
 Each field remains indexed by its original paid quarter, numerical heads
@@ -614,7 +613,6 @@ attribute [local irreducible] Realization.DetourSpine
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
-set_option genInjectivity false in
 /-- One original refined branch bank, its retained lifted mesh and all four actual signed-quarter face assignments.
 
 The original numerical/reference producer and signed spine remain indices.

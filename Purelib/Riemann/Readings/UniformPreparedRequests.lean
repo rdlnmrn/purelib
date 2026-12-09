@@ -83,7 +83,6 @@ private abbrev Coordinate := Fraction.Rational
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 open Purelib.Riemann.Normalization in
 /-- An original parent's uniform patch and cached neighborhood with an exact one-eighth-target primitive request.
@@ -428,7 +427,6 @@ end
 
 end LocalRequest
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- A dependent ordered bank of original per-parent primitive requests.
 
@@ -1221,7 +1219,6 @@ open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Polynomial.Gaussian.Path in
-set_option genInjectivity false in
 /-- Readback equalities for the cached blocks, increments, sum and integral of `SumCaches`. -/
 structure SumCachesLaws {parents : List (CenteredEdge curve differential)} {count : Nat}
     {localTarget : Fraction.Rational} (requests : RequestedParents count localTarget parents)
@@ -1241,7 +1238,6 @@ open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Polynomial.Gaussian.Path in
-set_option genInjectivity false in
 /-- Cached derived child blocks, primitive increments, finite sum and integral readback
 of a retained `RequestedParents` bank. -/
 structure SumCaches {parents : List (CenteredEdge curve differential)} {count : Nat}
@@ -1299,7 +1295,6 @@ open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Polynomial.Gaussian.Path in
-set_option genInjectivity false in
 /-- Cached original per-parent requests, child blocks, increments and paid aggregate integral readbacks.
 
 The local target retains its exact count-dependent budget equation, and every output cache reads from the same retained

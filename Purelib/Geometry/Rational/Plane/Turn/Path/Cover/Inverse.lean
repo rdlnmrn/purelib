@@ -30,7 +30,6 @@ open Purelib.Polynomial.Dense.Rational.Bounds
 open Purelib.Polynomial.Dense.Rational.Sign.Interval.Basic renaming Certificate → StrictSign
 open Purelib.Polynomial.Dense.Rational.Sign.Interval
 
-set_option genInjectivity false in
 /-- The original observation, tolerance, state vector and half-plane at one actual source cut.
 
 This nominal structure introduces no second history or path record.

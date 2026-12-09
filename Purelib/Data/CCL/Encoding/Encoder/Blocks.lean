@@ -37,7 +37,6 @@ namespace Purelib.Data.CCL.Encoding.Encoder.Blocks
 open Purelib.Data in
 open Purelib.Data.CCL.Encoding in
 open Purelib.Geometry.Projective in
-set_option genInjectivity false in
 /-- Retain a finite block list, its realized projective point and exact source reconstruction.
 
 The projective realization belongs to the same stored blocks and point. Reconstruction relates that point to the affine
@@ -62,7 +61,6 @@ public section
 namespace Purelib.Data.CCL.Encoding.Encoder.Blocks
 
 open Purelib.Data.CCL.Encoding in
-set_option genInjectivity false in
 /-- Retain the initial block and exact normalized annulus selected for a source fraction. -/
 structure InitialBlockStep where
   /-- The exact initial block selected by the normalization branch. -/ block :

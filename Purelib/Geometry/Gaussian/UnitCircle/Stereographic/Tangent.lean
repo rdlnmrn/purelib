@@ -72,13 +72,6 @@ theorem denominator_ne_zero (time : Fraction.Rational) : denominator time ≠ 0 
   change (1 : Fraction.Rational) = 0 at real
   exact (by decide +kernel : (1 : Fraction.Rational) ≠ 0) real
 
-/-- The denominator's conjugate is also nonzero at every rational parameter. -/
-private theorem conjugate_ne_zero (time : Fraction.Rational) : Basic.conj (denominator time) ≠ 0 := by
-  intro zero
-  have real := congrArg (fun value : Canonical => value.re) zero
-  change (1 : Fraction.Rational) = 0 at real
-  exact (by decide +kernel : (1 : Fraction.Rational) ≠ 0) real
-
 /-- The original real chart denominator is the product of this same fractional-linear pair. -/
 private theorem denominator_product (time : Fraction.Rational) :
     Basic.conj (denominator time) * denominator time = unitCircleDenominator time := by
@@ -99,9 +92,9 @@ private theorem numerator_square (time : Fraction.Rational) :
     ring1
 
 /-- The original circle point retains its exact fractional-linear numerator after clearing the same denominator. -/
-private theorem point_mul_denominator (time : Fraction.Rational) :
+theorem point_mul_denominator (time : Fraction.Rational) :
     unitQuarterPoint time * denominator time = Basic.conj (denominator time) := by
-  apply ExplicitField.eq_of_mul_eq_mul_right (conjugate_ne_zero time)
+  apply ExplicitField.eq_of_mul_eq_mul_right (Basic.Canonical.conj_ne_zero (denominator_ne_zero time))
   calc
     (unitQuarterPoint time * denominator time) * Basic.conj (denominator time) =
         unitQuarterPoint time * (Basic.conj (denominator time) * denominator time) := by ring1
@@ -141,7 +134,7 @@ theorem logarithmicVelocity_mul_denominator (time : Fraction.Rational) :
     logarithmicVelocity time * unitCircleDenominator time = (⟨0, 2⟩ : Canonical) := by
   have nonzero : unitCircleDenominator time ≠ 0 := by
     rewrite [← denominator_product]
-    exact Field.mul_ne_zero_direct (conjugate_ne_zero time) (denominator_ne_zero time)
+    exact Field.mul_ne_zero_direct (Basic.Canonical.conj_ne_zero (denominator_ne_zero time)) (denominator_ne_zero time)
   exact ExplicitField.div_mul_cancel _ nonzero
 
 /-- The original logarithmic velocity is purely imaginary at every rational chart parameter. -/
@@ -167,7 +160,7 @@ theorem logarithmicVelocity_eq_projection (time : Fraction.Rational) :
       Constants.imaginaryUnit * (1 + Components.Projection.realPart (unitQuarterPoint time)) := by
   have nonzero : unitCircleDenominator time ≠ 0 := by
     rewrite [← denominator_product]
-    exact Field.mul_ne_zero_direct (conjugate_ne_zero time) (denominator_ne_zero time)
+    exact Field.mul_ne_zero_direct (Basic.Canonical.conj_ne_zero (denominator_ne_zero time)) (denominator_ne_zero time)
   have pointCleared := congrArg (fun value : Canonical => value.re) (unitQuarterPoint_mul_denominator time)
   change (unitQuarterPoint time).re * (time ^ 2 + 1) - (unitQuarterPoint time).im * 0 =
     1 - time ^ 2 at pointCleared
@@ -257,7 +250,7 @@ theorem velocity_eq_point_mul (time : Fraction.Rational) :
     velocity time = unitQuarterPoint time * logarithmicVelocity time := by
   have realNonzero : unitCircleDenominator time ≠ 0 := by
     rewrite [← denominator_product]
-    exact Field.mul_ne_zero_direct (conjugate_ne_zero time) (denominator_ne_zero time)
+    exact Field.mul_ne_zero_direct (Basic.Canonical.conj_ne_zero (denominator_ne_zero time)) (denominator_ne_zero time)
   have logarithmicCleared : logarithmicVelocity time * unitCircleDenominator time = (⟨0, 2⟩ : Canonical) :=
     ExplicitField.div_mul_cancel _ realNonzero
   apply ExplicitField.eq_of_mul_eq_mul_right (Power.pow_ne_zero_direct _ (denominator_ne_zero time) 2)

@@ -83,7 +83,6 @@ namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary.Continuati
 
 variable {cycle : lifted.Cycle base} {start : Nat} {requested : Fraction.Rational}
 
-set_option genInjectivity false in
 /-- A complete dyadic parameter chord family with the original shared sampling and exact cached endpoint paths.
 
 Each chord retains both original endpoint caches. Adjacent chords share

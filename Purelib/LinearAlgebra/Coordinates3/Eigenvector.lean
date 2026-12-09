@@ -22,7 +22,6 @@ open Purelib.LinearAlgebra.Coordinates3
 
 variable {K : Type*} [ExplicitField K]
 
-set_option genInjectivity false in
 /-- A retained nonzero row eigenvector of the original displayed matrix at the indexed scalar eigenvalue. -/
 structure RowEigenvector (matrix : Matrix3 K) (eigenvalue : K) where
   /-- The original row vector. -/ value : Vector K

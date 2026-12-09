@@ -25,7 +25,6 @@ namespace Purelib.LinearAlgebra.Coordinates3
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- A displayed row vector `(t,r,s)` in three-dimensional space.
 
 The three retained scalar coordinates keep their original order and carrier.

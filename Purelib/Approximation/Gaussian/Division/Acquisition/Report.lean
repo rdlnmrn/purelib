@@ -72,7 +72,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
 namespace Report
 
-set_option genInjectivity false in
 /-- The certified result of denominator acquisition at its exact retained state.
 
 The alternatives distinguish a cached quotient, global operational zero, branch-scoped zero and inconclusive threshold

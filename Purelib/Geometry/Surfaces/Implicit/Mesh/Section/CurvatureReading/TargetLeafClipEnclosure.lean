@@ -120,7 +120,6 @@ private theorem base_refines_hullList (base : Box) (parts : List Box) :
   | nil => exact Box.refines_refl base
   | cons part tail known => exact known.trans (Box.Hull.right_refines part (Box.Hull.hullList base tail))
 
-set_option genInjectivity false in
 /-- Exact readback, coverage and tightness laws for `TagEnclosure`. -/
 public structure TagEnclosureLaws (bank : AtlasClipping rows target depth) (axis : Fin 3)
     (j : Fin (cells (depth + 1) target).length) (leaf : Fin input.partition.leaves.length)
@@ -148,7 +147,6 @@ public structure TagEnclosureLaws (bank : AtlasClipping rows target depth) (axis
       let tag := tagAt rows (row, 0)
       candidate.Contains ⟨tag.x, tag.y⟩) → box.Refines candidate
 
-set_option genInjectivity false in
 /-- The smallest coordinatewise box enclosing both target tags and all nonzero source tags.
 
 Each source row retains its original bounded index. An occurrence
@@ -264,7 +262,6 @@ public theorem upperTag_inside (saved : TagEnclosure bank axis j leaf) :
     saved.box.Contains ⟨tag.x, tag.y⟩ :=
   saved.upper_eq ▸ saved.upper_inside
 
-set_option genInjectivity false in
 /-- The outcome either certifies the complete hull or identifies an offending original tag. -/
 public inductive Inspection (saved : TagEnclosure bank axis j leaf) where
   /-- Every enclosed tag lies within the closed projective square. -/

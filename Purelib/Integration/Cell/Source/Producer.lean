@@ -20,7 +20,6 @@ namespace Purelib.Integration.SourceFrontier
 open Purelib.Approximation
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- A finite-accuracy source-frontier producer with its original result type.
 
 Every positive request computes an actual retained result and a source-linked
@@ -49,7 +48,6 @@ available when no earlier supplied observation has the same rational tag. -/
     (previous : SourceFrontier source) (cached : List (SourcePoint source)) : List (SourcePoint source) :=
   cached ++ previous.cells.map (fun cell => cell.item)
 
-set_option genInjectivity false in
 /-- A saved frontier either already meets the request or is refined using one fresh producer result.
 
 The reused branch retains the exact saved frontier without running the

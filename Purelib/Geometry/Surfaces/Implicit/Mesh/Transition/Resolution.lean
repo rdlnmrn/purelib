@@ -43,7 +43,6 @@ private theorem quarter_lt_self {margin : Rational} (positive : 0 < margin) :
     (by decide +kernel : (0 : Rational) < 2) (by decide +kernel : (2 : Rational) ≤ 4)).trans_lt
     (Field.half_lt_self positive)
 
-set_option genInjectivity false in
 /-- The actual two finite transitions and comparison starting at an arbitrary original source face point.
 
 The first sample also locates in its own mesh with the original exact

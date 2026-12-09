@@ -1014,7 +1014,6 @@ private theorem list_perm_of_nodup_mem {α : Type*} [DecidableEq α] :
           | tail _ hy' => exact hy'
       exact (List.Perm.cons x (list_perm_of_nodup_mem xs (a ++ b) hN1' hN2' hMem')).trans hMove
 
-set_option genInjectivity false in
 /-- Closure laws for a `p`-integral subring of a finite algebraic extension `L / ℚ`. -/
 structure IntegralSubring {N : Nat} (L : FinFieldExt Rational N) where
   /-- Predicate picking out the `p`-integral subring of `L`. -/
@@ -1030,7 +1029,6 @@ structure IntegralSubring {N : Nat} (L : FinFieldExt Rational N) where
   /-- Multiplication preserves `p`-integrality. -/
   mul_int : ∀ {x y}, IsInt x → IsInt y → IsInt (x * y)
 
-set_option genInjectivity false in
 /-- Ring-homomorphism and proof-irrelevance laws for a reduction map on `subring`. -/
 structure ReductionHomLaws {F : Type*} [ExplicitField F] [DecidableEq F]
     {N D : Nat} {L : FinFieldExt Rational N} {E : FinFieldExt F D}
@@ -1051,7 +1049,6 @@ structure ReductionHomLaws {F : Type*} [ExplicitField F] [DecidableEq F]
   /-- Reduction is proof-irrelevant in the integrality witness. -/
   red_irrel : ∀ {x} (h1 h2 : subring.IsInt x), red x h1 = red x h2
 
-set_option genInjectivity false in
 /-- Integral reduction of a Galois splitting field `(L, G)` with roots `roots : Fin n → L`
 modulo a prime `p` into a finite characteristic-`p` field `E : FinFieldExt F D`
 over a prime field `F` (`(p : F) = 0`, `∀ c : F, c^p = c`). -/

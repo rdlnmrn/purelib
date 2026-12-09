@@ -24,7 +24,6 @@ without constructing a stream, an intersection, or a completed value.
 
 namespace Purelib.Approximation
 
-set_option genInjectivity false in
 /-- One finitely satisfiable observation with a displayed pairwise spread. -/
 structure Observation (α : Type) (distance : α → α → Fraction.Rational) where
   /-- The finite observation's predicate of admitted candidates. -/ Possible : α → Prop
@@ -112,7 +111,6 @@ theorem map
 
 end Refines
 
-set_option genInjectivity false in
 /-- A chronological finite refinement history, indexed by its latest observation. There is no constructor for an
 infinite history. -/
 inductive History {α : Type} {distance : α → α → Fraction.Rational}

@@ -35,7 +35,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 
 variable {box : Box}
 
-set_option genInjectivity false in
 /-- The original finite geometric proposal for checking the input box. -/
 public structure SectionInput (box : Box) where
   /-- The checked subdivision of the original box. -/
@@ -62,7 +61,6 @@ public def atDepth (box : Box) (depth : Nat) : SectionInput box :=
   let schedule := Box.Partition.roundSchedule depth
   ofPartition (Box.Partition.bisect schedule box) (BoundaryPartition.bisect box schedule)
 
-set_option genInjectivity false in
 /-- Section inspection at the original ambient cache, with an optional finite simplex refinement. -/
 public structure SectionInspection {partition : box.Partition} {ambient : AmbientVertices partition}
     {equation : Sparse Rational 3} (samples : AmbientVertices.Samples ambient equation) where
@@ -134,7 +132,6 @@ public theorem resolved_of_original (inspection : SectionInspection samples)
 
 end SectionInspection
 
-set_option genInjectivity false in
 /-- Retained checked sign ranges on the exact original boundary subdivision. -/
 public structure PreparedBoundary (input : SectionInput box) (equation : Sparse Rational 3) where
   /-- The retained sign ranges on the exact original boundary subdivision. -/
@@ -142,7 +139,6 @@ public structure PreparedBoundary (input : SectionInput box) (equation : Sparse 
   /-- The sign ranges exclude zero across the whole original boundary. -/
   ready : inspection.Ready
 
-set_option genInjectivity false in
 /-- Retained resolved section inspection and positive clearance over the ambient vertex samples. -/
 public structure PreparedSections {partition : box.Partition} {ambient : AmbientVertices partition}
     {equation : Sparse Rational 3} (samples : AmbientVertices.Samples ambient equation) where
@@ -153,7 +149,6 @@ public structure PreparedSections {partition : box.Partition} {ambient : Ambient
   /-- The computed positive clearance of the original resolved section bank. -/
   clearance : inspection.sections.Clearance
 
-set_option genInjectivity false in
 /-- Retained checked pairwise tetrahedron intersection outcomes for one section proposal. -/
 public structure PreparedPairs (input : SectionInput box) where
   /-- The outcome at every original pair of tetrahedra. -/
@@ -163,7 +158,6 @@ public structure PreparedPairs (input : SectionInput box) where
   /-- Every original pair has a checked intersection. -/
   ready : inspection.Ready
 
-set_option genInjectivity false in
 /-- Retained local linear section inventories and their flattened global face bank. -/
 public structure PreparedInventories {partition : box.Partition} {ambient : AmbientVertices partition}
     {equation : Sparse Rational 3} (proper : box.Proper)
@@ -176,7 +170,6 @@ public structure PreparedInventories {partition : box.Partition} {ambient : Ambi
   /-- The original section triangles in global order, with their complete cyclic edge keys. -/
   flat : SectionInventory.Flattened bank
 
-set_option genInjectivity false in
 /-- Retained checked geometry and oriented sections of the original input. -/
 public structure Prepared (input : SectionInput box) (equation : Sparse Rational 3) where
   /-- The three original box axes have positive width. -/
@@ -258,7 +251,6 @@ public abbrev Prepared.flat {input : SectionInput box} {equation : Sparse Ration
     (prepared : Prepared input equation) : SectionInventory.Flattened prepared.inventories :=
   prepared.inventoryCheck.flat
 
-set_option genInjectivity false in
 /-- A bounded section preparation keeps the exact condition that determined its outcome. -/
 public inductive Outcome (input : SectionInput box) (equation : Sparse Rational 3) where
   /-- An original box coordinate has zero width. -/
@@ -441,7 +433,6 @@ public theorem perturbationTolerance_le_width (box : Box) (depth : Nat) (axis : 
   exact (perturbationTolerance_le_shortest box depth).trans
     (Arithmetic.mul_le_mul_of_nonneg_left_direct shortest_le (Arithmetic.pow_nonneg_direct (by decide +kernel) _))
 
-set_option genInjectivity false in
 /-- The original boundary and transported section attempt at one regular subdivision depth. -/
 public inductive GeometryOutcome (box : Box) (equation : Sparse Rational 3) (depth : Nat) where
   /-- An original box coordinate is degenerate. -/
@@ -693,7 +684,6 @@ public def triangulate (prepared : Prepared input equation) :
     MeshProposal.Preparation (MeshProposal.ofSource prepared.flat.source) :=
   MeshProposal.prepareSource prepared.flat.source
 
-set_option genInjectivity false in
 /-- The original fiber and exact global face occurrence of its linear section point. -/
 public structure LocatedFace (prepared : Prepared input equation) (point : Fin 3 → Rational) where
   /-- The original input point and its admitted local crossing in the same section bank. -/
@@ -734,7 +724,6 @@ public def locateNearFace (prepared : Prepared input equation) (point : Fin 3 �
   prepared.locateFiberFace
     (prepared.sections.locateNear prepared.sectionsReady prepared.proper prepared.clearance point inside small)
 
-set_option genInjectivity false in
 /-- The checked face projection of a finite observation, or its exact unmet condition. -/
 public inductive FaceObservation (prepared : Prepared input equation) (point : Fin 3 → Rational) where
   /-- An actual coordinate of the observation falls outside the original box. -/

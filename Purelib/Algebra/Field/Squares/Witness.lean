@@ -32,7 +32,6 @@ namespace Purelib.Algebra.Field.Squares.Witness
 
 variable {K : Type*} [ExplicitField K]
 
-set_option genInjectivity false in
 /-- A scalar with a retained nonzero square root.
 
 The record stores the root, its nonzero certificate, and the equation identifying its square with the indexed scalar. -/

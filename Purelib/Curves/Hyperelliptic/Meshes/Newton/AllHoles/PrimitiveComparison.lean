@@ -176,7 +176,6 @@ namespace NewtonGrid
 variable {grid : NewtonGrid preparation target
   radius} {lifted : LiftedPuncturedGrid grid.punctured}
 
-set_option genInjectivity false in
 /-- Geometry is shared by every differential, including the original cover and the cached list of oriented source
 occurrences. -/
 structure AnnularEntry.Prepared (grid : BranchCellBank.NewtonGrid preparation target radius)
@@ -193,7 +192,6 @@ constructive_injectivity AnnularEntry.Prepared
   AnnularEntry.Prepared grid lifted :=
   ⟨entry, OuterPreparation.build entry.region⟩
 
-set_option genInjectivity false in
 /-- The complete ordered source-preparation bank on the original all-hole excision. -/
 structure AllHoleExcision.OuterPreparations (excision : Excision.AllHoleExcision grid lifted) where
   /-- The cached source preparations in the original excision-entry order. -/ entries : List
@@ -218,7 +216,6 @@ end NewtonGrid
 
 namespace NewtonPreparation
 
-set_option genInjectivity false in
 /-- Both occurrence and hole caps depend only on the fixed original bank. The per-hole allowance is cached before any
 requested geometry is acquired. -/
 structure FamilyAreaRequest (preparation : BranchCellBank.NewtonPreparation original) (target radius :
@@ -282,7 +279,6 @@ theorem entries_count (request :
   rw [request.count_eq]
   exact count.le.trans request.single.holes_count
 
-set_option genInjectivity false in
 /-- One actual prepared annular source with its differential-specific sewing request on the shared domains. -/
 structure ComparedAnnulus (request :
   FamilyAreaRequest preparation target
@@ -343,7 +339,6 @@ theorem index_le : ∀ (entries : List
 
 end ComparedAnnulus
 
-set_option genInjectivity false in
 /-- The original prepared entries and all numerical reference stages are cached; adding another differential does not
 reprepare their owner paths. -/
 structure Comparison (prepared :
@@ -417,7 +412,6 @@ theorem later (comparison :
     (ComparedAnnulus.index_le
     comparison.entries entry member).trans (comparison.index_eq ▸ late)
 
-set_option genInjectivity false in
 /-- A summary of the full cumulative source polygon, not merely its final increment. Its semantic equations also admit
 externally generated samples. -/
 structure Term {stage : Nat} {shared : FacePrimitiveBank (PeriodMatrix.standardDifferential differential)
@@ -466,7 +460,6 @@ theorem total_bound (term :
 
 end Term
 
-set_option genInjectivity false in
 /-- Exact readback and Gaussian-sum laws for a `Sample`. -/
 structure SampleLaws (comparison : Comparison prepared differential domains) {stage : Nat}
     {shared : FacePrimitiveBank (PeriodMatrix.standardDifferential differential) stage domains}
@@ -483,7 +476,6 @@ structure SampleLaws (comparison : Comparison prepared differential domains) {st
   /-- The total cache is exactly the Gaussian sum of the retained total list. -/
   total_eq : total = gaussianSum totals
 
-set_option genInjectivity false in
 /-- The complete actual source polygon summaries and their separate cached area and total sums.
 
 The retained term ordering agrees with the original comparison entries, and every sum is linked to those exact
@@ -715,7 +707,6 @@ end Sample
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples (CachedSample)
 open Purelib.Riemann.Topology.NewtonSewnExcision.AllHoleExcision (SewnAnnulus)
 
-set_option genInjectivity false in
 /-- Each annulus consumes its already retained source term and request. The selected triangles and all cut contributions
 are cached with the sample. -/
 structure AnnularTerm {stage : Nat}
@@ -774,7 +765,6 @@ variable {comparison :
   Comparison
   prepared differential domains}
 
-set_option genInjectivity false in
 /-- All physical holes occur in the original order. The same selected triangle caches form the actual excision; they are
 not selected again. -/
 structure SewnSample {stage : Nat}

@@ -50,7 +50,6 @@ open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 open Purelib.Riemann.RootContinuation
 open Purelib.RootIsolation
 
-set_option genInjectivity false in
 /-- A finite construction retaining its actual scalar or root inputs and original numerical operations. -/
 inductive Origin : CoherentNamed → Type 1 where
   /-- Retain the original scalar reading and its operational comparison. -/
@@ -81,7 +80,6 @@ inductive Origin : CoherentNamed → Type 1 where
 
 constructive_injectivity Origin
 
-set_option genInjectivity false in
 /-- Actual numerical certificates and arithmetic caches indexed by their original finite construction.
 
 Arithmetic nodes consume both retained child residual records. Transport keeps
@@ -188,7 +186,6 @@ inductive Cached : {channel : CoherentNamed} → Origin channel →
 
 constructive_injectivity Cached
 
-set_option genInjectivity false in
 /-- One original algebraic construction with its actual retained polynomial, residual program and cache witnesses. -/
 structure Sidecar (channel : CoherentNamed) where
   /-- The original finite construction and its retained input owners. -/
@@ -1100,7 +1097,6 @@ theorem pow_zero_scalar {channel : CoherentNamed} (sidecar : Sidecar channel) :
     Geometric.Preparation.Observation sidecar.residual.source channel sidecar.residual.equivalent :=
   Geometric.Preparation.inspectInitial sidecar.residual.source channel sidecar.residual.equivalent
 
-set_option genInjectivity false in
 /-- The actual retained scalar, original numerical observation or completed coefficient decision construction.
 
 Coefficient outcomes retain the same original residual, ordered decomposition,
@@ -1259,7 +1255,6 @@ theorem decideInitial_inconclusive {channel : CoherentNamed} (sidecar : Sidecar 
       | prepared actualSeparated actualResult actualResultEq => cases outcome
       | inconclusive actualFailed => cases outcome; rfl
 
-set_option genInjectivity false in
 /-- A computed reciprocal of the original algebraic construction or its exact zero obstruction.
 
 Success retains the actual denominator presentation and inverse cache.

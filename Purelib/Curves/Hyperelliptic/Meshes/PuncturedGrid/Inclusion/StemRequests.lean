@@ -163,7 +163,6 @@ theorem magnitude_nonnegative (fixed : FaceMagnitudeBank domains differential) (
     (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le _)) 2)
     (Arithmetic.mul_nonneg_direct (by decide) fixed.nonnegative)
 
-set_option genInjectivity false in
 /-- The four retained area and increment subrequests on a paired resplit stem. -/
 structure IncludedStemSubrequests (fixed : FaceMagnitudeBank domains differential)
     (branch : BranchIsolation.Data.Index branches) (sheet : Fin 2) (target incrementTarget : Rational)
@@ -177,7 +176,6 @@ structure IncludedStemSubrequests (fixed : FaceMagnitudeBank domains differentia
   /-- The increment-cancellation request on the same paired stem and original differential. -/
   increment : IncrementRequest paired domains differential sheet incrementTarget
 
-set_option genInjectivity false in
 /-- Positivity, magnitude, allowance and stage-maximum laws for `IncludedStemRequest`. -/
 structure IncludedStemRequestLaws (fixed : FaceMagnitudeBank domains differential)
     (branch : BranchIsolation.Data.Index branches) (sheet : Fin 2) (target : Rational)
@@ -195,7 +193,6 @@ structure IncludedStemRequestLaws (fixed : FaceMagnitudeBank domains differentia
   index_eq : index = max subrequests.opposite.index
     (max subrequests.outward.index (max subrequests.other.index subrequests.increment.index))
 
-set_option genInjectivity false in
 /-- A paid comparison between a resplit based branch excursion and its retained hole boundary.
 
 One paired stem placement carries the opposite-sheet area, both source/chart comparisons and increment cancellation, all
@@ -338,7 +335,6 @@ theorem OppositeStage (request : IncludedStemRequest bank included fixed branch 
     (first : FirstPart request sample opposite) (second : SecondPart request sample opposite)
     (bound : Rational) : Prop := bound = 2 * (first.areaBound + 2 * (opposite.areaBound + second.areaBound))
 
-set_option genInjectivity false in
 /-- Owner-identity, residual, bound and target-payment laws for `AreaRealization`. -/
 structure AreaRealizationLaws (request : IncludedStemRequest bank included fixed branch sheet target)
     (sample : AreaSample (current := current) (domains := domains) (differential := differential))
@@ -362,7 +358,6 @@ structure AreaRealizationLaws (request : IncludedStemRequest bank included fixed
   /-- The complete retained area bound is paid by one quarter of the target. -/
   budget : areaBound ≤ target / 4
 
-set_option genInjectivity false in
 /-- The realized stem-area comparison retaining its exact request and reading parent.
 
 Both source/chart realizations reuse the opposite-sheet source observations; the cached chart residual and bound are

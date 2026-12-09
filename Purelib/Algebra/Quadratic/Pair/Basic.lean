@@ -29,7 +29,6 @@ public section
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Two coordinates for a formal quadratic extension with a retained scalar parameter.
 
 The first coordinate multiplies the unit and the second multiplies a generator whose square is minus the parameter; the

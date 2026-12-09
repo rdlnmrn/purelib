@@ -176,7 +176,6 @@ def PeriodSampleComparison (program : Program.Gaussian.Basic.RefinementProgram)
   Comparison
     (Sampling.approximation program.output.name) program.approximation namedFloor modelFloor error
 
-set_option genInjectivity false in
 /-- The four actual named/model comparisons for a standard A/B determinant.
 
 Both differential rows share the retained handle-area budget while preserving separate named and model floors. -/

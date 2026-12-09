@@ -61,7 +61,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
     Riemann.Branches.UniformPrimitiveSheetCompatibility.PreparedPatch parent}
   {data : UniformReciprocalModels.Data patch count}
 
-set_option genInjectivity false in
 /-- One retained common cover and its complete original parent request.
 
 The request depends on that exact cover and the original anchor and basis-source owners. -/

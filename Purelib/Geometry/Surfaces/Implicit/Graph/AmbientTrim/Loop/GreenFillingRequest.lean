@@ -49,7 +49,6 @@ public def GreenArcCheck.ready? {index : Fin cycle.word.length} :
 public abbrev GreenArcAttempts :=
   DependentVector (fun index : Fin cycle.word.length => GreenArcCheck saved index)
 
-set_option genInjectivity false in
 /-- A whole finite request retains the actual original failure or the exact measured and sewn Green comparison.
 
 The budget applies to the observed finite original mask and boundary

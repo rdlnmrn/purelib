@@ -71,7 +71,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data in
 open Purelib.Riemann.RootContinuation in
-set_option genInjectivity false in
 /-- Shared whole and piece geometry for odd surface comparisons.
 
 Retains the canonical exterior basis preparations, shared cuts and sheet preflights, with whole-surface and partitioned

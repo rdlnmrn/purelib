@@ -216,7 +216,6 @@ def finish (proper : parent.left.parameter < parent.request.endpoint.parameter)
         cases found.symm.trans equal
 
 open Purelib.RootIsolation.SquareRoot.Replay in
-set_option genInjectivity false in
 set_option genSizeOf false in
 /-- An unfinished direct-mesh replay retaining the exact unresolved traversal position.
 

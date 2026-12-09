@@ -164,7 +164,6 @@ public abbrev ReadingBound (firstReading : CurvatureReading first firstSpatial f
     (lastReading : CurvatureReading last lastSpatial lastExtra quarter) :=
   {fee : Rational // Fraction.abs (lastReading.value - firstReading.value) ≤ fee}
 
-set_option genInjectivity false in
 /-- The checked curvature outcome on an already matched covering stage.
 
 A nonconserving original face or unmatched child retains the actual

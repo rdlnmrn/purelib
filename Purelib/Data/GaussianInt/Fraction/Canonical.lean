@@ -164,7 +164,6 @@ theorem canonicalAssociate_isCanonical
         · rewrite [realZero]
           exact Int.Order.le_refl 0
 
-set_option genInjectivity false in
 /-- Retain a reduced Gaussian fraction whose denominator lies in the canonical half-open
 first quadrant.
 

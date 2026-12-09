@@ -23,7 +23,6 @@ open Purelib.Approximation.Gaussian
 open Purelib.Data
 open Purelib.Computation.Query
 
-set_option genInjectivity false in
 /-- The numerical conditions independent of a proposed common rational reading. -/
 structure Valid (trace : Basic.Trace Question Enclosure.Ball) : Type where
   /-- Every actual reply pays its original positive request. -/ accurate :
@@ -31,7 +30,6 @@ structure Valid (trace : Basic.Trace Question Enclosure.Ball) : Type where
   /-- Repeated exact questions have identical complete numerical replies. -/ consistent :
     ∀ left ∈ trace, ∀ right ∈ trace, left.query = right.query → left.reply = right.reply
 
-set_option genInjectivity false in
 /-- Invalid numerical transcript evidence identifies the original violated condition and occurrences. -/
 inductive Invalid (trace : Basic.Trace Question Enclosure.Ball) where
   /-- This actual reply fails its own strict squared-error request. -/ | inaccurate
@@ -105,7 +103,6 @@ def validate (trace : Basic.Trace Question Enclosure.Ball) : Except (Invalid tra
       | .error invalid => .error invalid
       | .ok consistent => .ok ⟨accurate, consistent.down⟩
 
-set_option genInjectivity false in
 /-- A finite failed rational candidate attempt retains the valid transcript and every unresolved ball constraint.
 
 Exactly one supplied candidate is checked at every occurrence. The cached
@@ -149,7 +146,6 @@ theorem rejected_unresolved {trace : Basic.Trace Question Enclosure.Ball} {candi
 
 end Attempt
 
-set_option genInjectivity false in
 /-- Exact imported-transcript checking separates continuation, numerical invalidity and a failed candidate attempt. -/
 inductive Check (trace : Basic.Trace Question Enclosure.Ball) (candidate : Gaussian.Basic.Canonical) where
   /-- The same supplied candidate yields a valid finite rational continuation. -/ | admitted
@@ -199,7 +195,6 @@ theorem of_admitted {trace : Basic.Trace Question Enclosure.Ball} (admitted : Ad
 
 end Check
 
-set_option genInjectivity false in
 /-- A saved continuation description fails a retained centre-bound or transcript condition. -/
 inductive CodeInvalid (code : Continuation.Code) where
   /-- The saved uniform squared centre bound is negative. -/ | negativeBound (failed : ¬ 0 ≤ code.centerBound)
@@ -224,7 +219,6 @@ theorem refutes {code : Continuation.Code} (invalid : CodeInvalid code) : ¬ Con
 
 end CodeInvalid
 
-set_option genInjectivity false in
 /-- Checking saved finite continuation code preserves its original numerical data and cached bound. -/
 inductive CodeCheck (code : Continuation.Code) where
   /-- This exact saved code is valid for every historical and future request. -/ | valid

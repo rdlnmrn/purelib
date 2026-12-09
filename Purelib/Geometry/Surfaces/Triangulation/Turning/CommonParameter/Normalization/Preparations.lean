@@ -436,7 +436,6 @@ theorem previous_original (occurrence : Corner owner) :
     (coordinates : StripCoordinates common segments matrices) : Type _ :=
   DependentVector (StripAt common segments coordinates)
 
-set_option genInjectivity false in
 /-- Retained corner normalization basis, inverse, matrix, coordinate, Horner and corner-preparation banks. -/
 structure CornerPreparations where
   /-- The original certified two-ray basis bank. -/
@@ -454,7 +453,6 @@ structure CornerPreparations where
   /-- The complete original corner preparations at their retained polynomial and Horner indices. -/
   corners : Corners common segments coordinates horizontal vertical
 
-set_option genInjectivity false in
 /-- Retained scalar-strip factor, matrix, equal-ray coordinate and leaf-preparation banks. -/
 structure StripPreparations where
   /-- The original positive inverse-length factors from the same source samples. -/
@@ -466,7 +464,6 @@ structure StripPreparations where
   /-- The complete original scalar-strip leaves and their canonical vertices without reconstruction. -/
   strips : Strips common segments stripCoordinates
 
-set_option genInjectivity false in
 /-- A retained normalization chain is the nominal record of its original stage banks.
 
 No new certificate record replaces any stage. Each exact field type retains

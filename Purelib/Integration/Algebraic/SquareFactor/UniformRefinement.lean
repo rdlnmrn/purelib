@@ -111,7 +111,6 @@ theorem sufficient_le_maximumAdditionalDepth (diameter : Coordinate) (minimumDep
       · cases equal; exact Data.Nat.Order.le_max_left _ _
       · exact (ih cell member).trans (Data.Nat.Order.le_max_right _ _)
 
-set_option genInjectivity false in
 /-- An ordered bank of compiled child blocks at one common diameter and depth, indexed by the exact parent cells.
 
 Each retained block keeps its original parent identity and cached mesh cells. -/
@@ -266,7 +265,6 @@ theorem comparison_bounds {parents : List (Cell safe)} (expansion : Expansion di
 end Expansion
 
 open Purelib.Integration.Algebraic.SquareFactor.PathContinuation in
-set_option genInjectivity false in
 /-- An ordered bank of original child meshes sharing one diameter and depth and indexed by their exact parents. -/
 inductive MeshBank (diameter : Coordinate) (depth : Nat) : List (Cell safe) → Type
   /-- The empty original parent list has an empty retained bank. -/ | nil :
@@ -403,7 +401,6 @@ theorem tryMeshes_eq_sequential (diameter : Coordinate) (positive : 0 < diameter
         (UniformRefinement.buildMeshes diameter positive depth parents
           (fun cell member => enough cell (List.mem_cons_of_mem _ member)))
 
-set_option genInjectivity false in
 /-- A retained common-depth mesh bank between the requested minimum and the derived sufficient maximum. -/
 structure SelectedMeshes (parents : List (Cell safe)) (diameter : Coordinate) (minimumDepth
   : Nat) where
@@ -453,7 +450,6 @@ Accepted attempts retain their exact meshes; the final sufficient depth construc
       have bound := minimum_le_maximumAdditionalDepth diameter minimumDepth parents
       omega)
 
-set_option genInjectivity false in
 /-- Compiled child blocks sharing one selected depth with the original minimum and maximum bounds. -/
 structure Synchronized (parents : List (Cell safe)) (diameter : Coordinate) (minimumDepth :
   Nat) where
@@ -513,7 +509,6 @@ end Synchronized
 
 open Purelib.Approximation.Rational in
 open Purelib.Integration.Polynomial.Gaussian.Path in
-set_option genInjectivity false in
 /-- A target-indexed refinement retaining the resolution, synchronized expansion, cached cells, model and explicit
 allowance.
 

@@ -48,7 +48,6 @@ open Purelib.Riemann.Integration.PreparedEdgeRecasting (recastCenteredEdge)
 
 open Purelib.Riemann in
 open Purelib.Curves in
-set_option genInjectivity false in
 /-- Retain two differential samples on one original Newton-boundary parent and checked root mesh.
 
 The original boundary certificate and paired refinement use the same retained Newton request and its model-error

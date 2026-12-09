@@ -129,7 +129,6 @@ variable {genus count otherCount : Nat} {curve : HyperellipticCurve genus}
   (regular : RegularBounds.Data cap) (common :
     CommonCover cover otherCover)
 
-set_option genInjectivity false in
 /-- A positive local tolerance paying the actual source-path restoration rate.
 
 The tolerance also retains the padded-root ceiling, unit ceiling and original interval allowance. -/
@@ -191,7 +190,6 @@ constructive_injectivity RestorationBudget
     ((Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct allocated nonnegative).trans
       (Weighted.mul_allowance_le halfPositive.le nonnegative)).trans_lt halfLess⟩
 
-set_option genInjectivity false in
 /-- One actual common-cover interval's chart geometry, source preparation and paid restoration request. -/
 structure ChartPlan (depth : Nat) (allowance : Coordinate) (floor : Nat) (i : Fin
   common.intervals.length) where
@@ -264,7 +262,6 @@ theorem planWeight_slope_le {depth : Nat} {allowance : Coordinate} {floor : Nat}
       ChartJunctionAt regular common plans i) : Nat :=
       junction.index
 
-set_option genInjectivity false in
 /-- Allowance, comparison-ownership and stage-maximum laws for a common-cover chart request. -/
 structure ChartRequestLaws (depth : Nat) (target : Coordinate) (floor : Nat)
     (preparation : ChartPreparation regular common)
@@ -291,7 +288,6 @@ structure ChartRequestLaws (depth : Nat) (target : Coordinate) (floor : Nat)
   /-- The model stage is exactly the maximum of the caller floor and all retained interval weights. -/
   index_eq : stage = max floor (plans.maximum (planWeight regular common))
 
-set_option genInjectivity false in
 /-- The complete original common-cover chart request bank with paid interval and join allowances.
 
 The retained preparation, interval plans and actual adjacent junctions determine model and reading maxima before
@@ -411,7 +407,6 @@ common stages. -/
 
 end ChartRequest
 
-set_option genInjectivity false in
 /-- The original paired source and cap samples with both complete primitive-cell banks at one common model stage. -/
 structure SampleBank (index : Nat) where
   /-- The first original source primitive at the retained common model stage. -/ source :
@@ -443,7 +438,6 @@ stage. -/
 variable {regular common} {depth floor index : Nat} {target allowance :
   Coordinate}
 
-set_option genInjectivity false in
 /-- The actual paired interval samples and source comparison consuming the shared retained sample bank. -/
 structure ChartEntry (samples : SampleBank (cap := cap)
   (cover := cover) (otherCover := otherCover) index)
@@ -524,7 +518,6 @@ theorem acquireEntries_later (samples : SampleBank (cap :=
         (((Data.Nat.Order.le_max_right _ _).trans_eq request.index_eq.symm).trans later)))
     (max request.readingFloor externalFloor)).readingLater
 
-set_option genInjectivity false in
 /-- Cached uncentered, correction and locally centered finite area sums for `Evaluation`. -/
 structure EvaluationAreas where
   /-- The cached sum of the actual original interval source areas. -/
@@ -538,7 +531,6 @@ structure EvaluationAreas where
   /-- The cached sum of actual locally centered chart areas. -/
   chartCenteredArea : Gaussian
 
-set_option genInjectivity false in
 /-- Stage-readiness and uncentered finite-sum readback laws for `Evaluation`. -/
 structure EvaluationAreaLaws (index : Nat)
     (samples : SampleBank (cap := cap) (cover := cover) (otherCover := otherCover) index)
@@ -556,7 +548,6 @@ structure EvaluationAreaLaws (index : Nat)
   /-- The correction cache equals the complete finite sum of original retained corrections. -/
   correction_eq : areas.correction = sumFin (fun i => (entries.get i).evaluated.correction)
 
-set_option genInjectivity false in
 /-- Paid uncentered and centered discrepancy laws and centered sum readbacks for `Evaluation`. -/
 structure EvaluationBoundLaws (index : Nat)
     (samples : SampleBank (cap := cap) (cover := cover) (otherCover := otherCover) index)
@@ -574,7 +565,6 @@ structure EvaluationBoundLaws (index : Nat)
   /-- The actual centered source and chart sums satisfy the original complete target. -/
   centered_bounded : normSq (areas.sourceCenteredArea - areas.chartCenteredArea) < target
 
-set_option genInjectivity false in
 /-- The complete paired common-chart evaluation with cached finite area sums and paid discrepancies.
 
 The same original source and cap samples feed every retained interval; both centered and uncentered sums retain their

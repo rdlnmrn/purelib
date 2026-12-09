@@ -80,7 +80,6 @@ private theorem coefficient_entry_le {count : Nat} (coefficients : Energy.Gaussi
 open Purelib.Algebra in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- The cached count-weighted sum of the original Gaussian entries' squared norms.
 
 Its defining equation retains the exact finite count and indexed values, providing a uniform scalar bound for arbitrary
@@ -134,7 +133,6 @@ end WeightedNormBudget
 open Purelib.Data in
 open Purelib.Data.Gaussian in
 open Purelib.Topology.Polygon in
-set_option genInjectivity false in
 /-- Original vertex primitive values and face coefficients over one retained triangulation.
 
 Both matrices preserve the same finite basis index and the original geometric vertex and face indices; weighted
@@ -207,7 +205,6 @@ end
 
 open Purelib.Data.Rat in
 open Purelib.Integration.Energy in
-set_option genInjectivity false in
 /-- Separate weighted bounds for both affine edges and both errors on one original face.
 
 The exact retained face vertices determine four count-weighted norm budgets and their certified first, second and mixed
@@ -311,7 +308,6 @@ end TriangleBudget
 open Purelib.Algebra in
 open Purelib.Data in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- An indexed bank of original triangle budgets and their cached finite total.
 
 Each entry is owned by the same retained triangulation face and affine basis; the total equation refers to those exact

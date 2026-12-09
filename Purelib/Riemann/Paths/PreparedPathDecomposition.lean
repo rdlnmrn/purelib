@@ -82,7 +82,6 @@ def ofMovingVertices {polynomial : GaussianPolynomial} {ambient : Box} {start fi
 
 end TracedSegment
 
-set_option genInjectivity false in
 open Purelib.Polynomial in
 /-- An original traced prepared segment retaining its exact primitive bounds and mesh-edge equation.
 
@@ -150,7 +149,6 @@ def PrimitiveCover.uncastOwnerForBuild {polynomial : GaussianPolynomial} {ambien
 
 end
 
-set_option genInjectivity false in
 open Purelib.Polynomial in
 open Purelib.Riemann.Paths in
 /-- An ordered decomposition of the exact original prepared path into retained covered traced segments.

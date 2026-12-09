@@ -47,11 +47,9 @@ private def terminalChart : Chart (Named.exact terminalPoint) :=
       rw [terminalPoint_eq]
       decide)
     (by
-      intro numerator denominator numeratorPossible denominatorPossible
+      intro numerator numeratorPossible
       change numerator = terminalPoint at numeratorPossible
-      change denominator = terminalPoint at denominatorPossible
       subst numerator
-      subst denominator
       rw [terminalPoint_eq]
       decide)
     (Named.exact 0)

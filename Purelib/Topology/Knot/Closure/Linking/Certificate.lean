@@ -31,7 +31,6 @@ namespace Purelib.Topology.Knot.Closure.Linking.Certificate
 
 open Purelib.Topology.Knot.Braid
 
-set_option genInjectivity false in
 /-- Exact signed-crossing definition of an oriented pairwise linking number. The factor two is retained explicitly,
 avoiding integer division. -/
 structure PairCertificate {closure : Closure} {componentCount :

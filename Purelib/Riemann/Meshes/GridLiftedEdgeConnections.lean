@@ -158,7 +158,6 @@ def dualPath (cell : RegularEdgeCell base start finish)
 open Purelib.Riemann in
 open Purelib.Topology in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A retained regular cell and lifted dual connection along an actual grid edge.
 
 The source lift uses the requested sheet; the destination lift uses the cached forward target. The stored walk joins the

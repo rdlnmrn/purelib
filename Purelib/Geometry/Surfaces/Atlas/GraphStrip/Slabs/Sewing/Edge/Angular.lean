@@ -34,7 +34,6 @@ variable {bankCount vertexCount : Nat}
   velocity.re * (metric.determinant.derivative 0).eval (environment point) +
     velocity.im * (metric.determinant.derivative 1).eval (environment point)
 
-set_option genInjectivity false in
 /-- Bound both actual angular inputs of a directed sewn edge independently of the period quadrature. -/
 public structure AngularBounds (jet : EdgeJet layout corner) (metric : Field) where
   /-- The certified magnitude of the actual determinant speed. -/

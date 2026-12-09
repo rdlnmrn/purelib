@@ -62,7 +62,6 @@ These certificates are aligned cell-by-cell with the sheet-aware lifted path.
 
 namespace Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period.Basis
 
-set_option genInjectivity false in
 /-- A persistent period program whose every finite integrand observation is uniformly certified to be the requested
 algebraic differential on the chosen sheet. -/
 structure CertifiedPeriodProgram {genus : Nat}
@@ -146,7 +145,6 @@ same displayed lifted cycle and exposed through one finite request table.
 
 namespace Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period.Jets
 
-set_option genInjectivity false in
 /-- A persistent finite integral program uniformly realizing one displayed odd-power algebraic differential on one
 displayed lifted cycle. -/
 structure CertifiedPeriodProgram {genus : Nat}

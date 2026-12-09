@@ -38,7 +38,6 @@ variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {saved : LinearCharts curve degree} {first last : Canonical}
   {prepared : Prepared saved first last}
 
-set_option genInjectivity false in
 /-- The same two original intervals in increasing order, including their external and shared endpoints. -/
 structure TwoCells (prepared : Prepared saved first last) (lower upper : Rational) where
   /-- The actual first retained interval. -/ left : Cell prepared
@@ -144,7 +143,6 @@ theorem lastPoint (cells : TwoCells prepared 0 1) : cells.right.lastPoint = last
 
 end TwoCells
 
-set_option genInjectivity false in
 /-- The actual two child programs and their computed nonzero transverse junction. -/
 structure Subdivision (saved : LinearCharts curve degree) (prepared : Prepared saved first last) where
   /-- The same original ordered cells. -/ cells : TwoCells prepared 0 1

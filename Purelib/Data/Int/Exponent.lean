@@ -20,7 +20,6 @@ namespace Purelib.Data.Int
 
 /-! ## Signed powers and finite Laurent term lists -/
 
-set_option genInjectivity false in
 /-- A finite signed exponent syntax with a unique representation of zero.
 
 The nonnegative constructor stores its natural exponent directly. The negative

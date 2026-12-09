@@ -5,7 +5,6 @@ import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm.Reference
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm.Admission
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchor.Unit
 import Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
-import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Cell.Refinement
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Examples.RationalFunctions.CircleQuarterTurning
@@ -157,8 +156,7 @@ def original_nonzero_reference_returns : Equivalence.NamedEquivalent returnRefer
 /-- The actual original unit seed has zero output by its reduced Horner samples and unchanged zero correction. -/
 def original_seed_zero : Equivalence.NamedEquivalent Chart.Anchor.Unit.exactOneAnchor.output.name
     (CoherentNamed.Coherence.exact 0).name :=
-  (Arithmetic.Add.coherentAdd_zero_right _).trans
-    (Chart.Primitive.localOutput_zero 1 Chart.Anchor.Unit.exactOneAnchor.chart (by decide))
+  Chart.Primitive.unitOutput_zero
 
 /-- Retain the original exact-centered small region used to compare the actual nonzero return reference. -/
 private def returnCell : Cell := ⟨0, 1 / 16, by decide, by decide⟩
@@ -250,6 +248,20 @@ theorem original_period_samples_positive (depth : Nat) :
 def original_period_positive : Process.Imaginary.Positive.Basic.PositiveEnclosure
     (Riemann.Periods.PeriodMatrix.geometricNamed sourceGeometric) :=
   Circle.Logarithm.Period.positiveEnclosure Chart.Anchor.Unit.exactOneAnchor source.2.programs rfl sourceGeometric rfl
+
+/-- One request at an arbitrary retained stage certifies height four on the whole ball after any further restaging. -/
+example (current extra : Nat) :
+    let saved := Circle.Logarithm.Period.requestSourcePrefix Chart.Anchor.Unit.exactOneAnchor
+      source.2.programs rfl sourceGeometric rfl current
+    let later := saved.stage + extra
+    current ≤ later ∧ ∀ z : Canonical,
+      ((Riemann.Periods.PeriodMatrix.geometricNamed sourceGeometric).name.process.ball later).Contains z →
+      (4 : Rational) ≤ z.im := by
+  dsimp only
+  let saved := Circle.Logarithm.Period.requestSourcePrefix Chart.Anchor.Unit.exactOneAnchor
+    source.2.programs rfl sourceGeometric rfl current
+  have ordered := Nat.le_add_right saved.stage extra
+  exact ⟨saved.advances.trans ordered, fun _ inside => (saved.positiveAt _ ordered).inside_lower inside⟩
 
 /-- The actual anchored twelve-program source increment is operationally nonzero. -/
 theorem original_period_nonzero : ¬ Equivalence.Zero.IsZero source.2.integralSum :=

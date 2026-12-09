@@ -94,7 +94,6 @@ theorem coefficient_reverse (index : Fin cellCount) {first last : Fin faceCount}
       · rewrite [ite_eq_right same, ite_eq_right same]
         ring1
 
-set_option genInjectivity false in
 /-- A finite retrace homotopy retains its exact ordered original endpoint-indexed boundary words. -/
 inductive Homotopy : {first last : Fin faceCount} →
     FaceWord tag face first last → FaceWord tag face first last → Type where
@@ -278,7 +277,6 @@ theorem coefficient_toFaceWord (index : Fin owner.internalEdges.length) {first l
         (if cell = index then if reversed then -1 else 1 else 0) + tail.coefficient index
       exact congrArg (fun value : Int => (if cell = index then if reversed then -1 else 1 else 0) + value) retained
 
-set_option genInjectivity false in
 /-- An actual manifold word relation carried by its shared endpoint-indexed face words. -/
 structure Homotopy {first last : Fin faceCount} (left right : Word common first last) where
   /-- The shared relation retains the same original words and retrace constructors. -/

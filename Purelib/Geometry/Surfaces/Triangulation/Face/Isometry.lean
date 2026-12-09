@@ -63,7 +63,6 @@ namespace Face
 variable {vertexCount faceCount targetFaceCount : Nat}
 variable {owner : Stokes.Triangulation vertexCount faceCount} {index : Fin faceCount} {source : FaceData}
 
-set_option genInjectivity false in
 /-- An isometric realization comparison indexed by its actual original source face and supplied original target inputs.
 
 The topology equation preserves the same ordered face occurrences. The
@@ -172,7 +171,6 @@ theorem rightVector {original : Face owner index source}
 
 end Isometry
 
-set_option genInjectivity false in
 /-- Exact retained endpoint, edge and independent comparison data for one original mapped face corner.
 
 The original face, corner position, invertible matrix and target parameter

@@ -190,7 +190,7 @@ def prepareFibreMatching (curve : Curve sheets) (prepared : RootProducts curve)
     let input := roots.parameter index
     let apart := roots.apart index
     let pointBase := base_equivalent payment point outside requested roots index
-    prepareParameterDivision curve point input apart pointBase)
+    prepareParameterDivision curve point input apart ((preparedBase_equivalent curve input apart).symm.trans pointBase))
   let pointValue := NamedEquivalent.transport
     rfl
     (congrArg (fun value : Canonical => (CoherentNamed.Coherence.exact value).name) radicand_eq.symm)

@@ -421,7 +421,6 @@ variable {newSheet : Fin 2}
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.PolarizedExterior
 
-set_option genInjectivity false in
 /-- A paid comparison between the original physical and terminal polarized exterior corrections.
 
 It retains both magnitude banks, their common factor weight and separate regular-loop requests at the same allocated

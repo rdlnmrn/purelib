@@ -58,7 +58,6 @@ theorem map_digitMatrix (t : Data.GaussianInt) :
     -eq_self, -iff_self]
   rfl
 
-set_option genInjectivity false in
 open Purelib in
 open Purelib.Data in
 open Purelib.Geometry.Projective in

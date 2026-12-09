@@ -42,7 +42,6 @@ abbrev OneDenotation (sample : ContinuedNeighborhood.Point patch point) :=
 abbrev ScalarDenotation (sample : ContinuedNeighborhood.Point patch point) :=
   PrimitiveDenotation sample 1 Polynomials.picardFuchsPrimitivePolynomial
 
-set_option genInjectivity false in
 /-- The three paid primitive endpoint requests on one original Legendre continued point.
 
 All three requests consume the same retained scalar bound cache. Their
@@ -124,7 +123,6 @@ abbrev ScalarValue (request : Request cache current target) {sample : ContinuedN
     (original : ScalarDenotation sample) :=
   PrimitiveValue reading 1 Polynomials.picardFuchsPrimitivePolynomial original request.models.scalarPrimitive.value
 
-set_option genInjectivity false in
 /-- The original source model's three primitive endpoint observations at one externally shared actual root witness.
 
 The original request, point, root state and three denotations remain retained.

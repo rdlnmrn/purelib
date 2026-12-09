@@ -26,7 +26,6 @@ namespace Purelib.LinearAlgebra.Alternating
 
 variable {n : Nat}
 
-set_option genInjectivity false in
 /-- A certified integral reduction to a disjoint signed handle matrix.
 
 The record retains the actual reduction, coordinate disjointness and the exact entries of its computed output. -/

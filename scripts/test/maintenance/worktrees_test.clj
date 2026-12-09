@@ -6,11 +6,13 @@
 
 (def ^:dynamic *parent* nil)
 (defn repository! [name]
-  (let [root (.resolve (b/path *parent*) name)]
-    (Files/createDirectories root (make-array java.nio.file.attribute.FileAttribute 0))
+  (let [root (.resolve (b/path *parent*) name)
+        _ (Files/createDirectories root (make-array java.nio.file.attribute.FileAttribute 0))
+        root (.toRealPath root b/no-links)]
     (doseq [args [["init" "--quiet" "-b" "master"] ["config" "user.name" "Clojure fixture"]
                  ["config" "user.email" "worktree@example.invalid"] ["config" "commit.gpgsign" "false"]
-                 ["config" "core.hooksPath" "/dev/null"]]]
+                 ["config" "core.hooksPath" "/dev/null"] ["config" "maintenance.auto" "false"]
+                 ["config" "gc.auto" "0"] ["config" "core.fsmonitor" "false"]]]
       (worktrees/git! root args))
     (spit (str (.resolve root ".gitignore")) "/.worktrees/\n/.lake/\n*.cache\n")
     (spit (str (.resolve root "source.txt")) "original\n")

@@ -41,7 +41,6 @@ public theorem faceRegion_refines {upper : Bool} {height : Bounds}
     rewrite [Box.endpoint_upper] at upperBound
     exact ⟨lower.1, upperBound.2⟩
 
-set_option genInjectivity false in
 /-- The computed signed slope and both original graph and trim face observations.
 
 The candidate intervals enclose the normal coordinate independently on
@@ -88,7 +87,6 @@ public def Tests.trimFace (tests : Tests patch trim axis heights) (upper : Bool)
   | false => tests.lowerTrim
   | true => tests.upperTrim
 
-set_option genInjectivity false in
 /-- A whole graph cell crosses the trim from one certified face sign to the other.
 
 The strict slope selects the trim direction at every original slice.
@@ -105,7 +103,6 @@ public structure Crossing (tests : Tests patch trim axis heights) where
   /-- The trim sign of each original side agrees with the strict common direction. -/
   signs (upper : Bool) : PatchTests.FaceSign direction upper (tests.trimFace upper).range
 
-set_option genInjectivity false in
 /-- The outcome of checking the selected slope and both original face brackets and signs. -/
 public inductive Outcome (tests : Tests patch trim axis heights) where
   /-- Both entire sides bracket the original trim in the retained slope direction. -/

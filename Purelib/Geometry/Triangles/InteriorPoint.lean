@@ -29,7 +29,6 @@ open Point.Determinant (positionDeterminant)
 
 attribute [local instance high] Purelib.Algebra.Group.Negation.subNegZeroMonoid
 
-set_option genInjectivity false in
 /-- One retained strictly positive rational barycentric coordinate. -/
 structure PositiveWeight where
   /-- The rational barycentric coordinate. -/
@@ -39,7 +38,6 @@ structure PositiveWeight where
 
 constructive_injectivity PositiveWeight
 
-set_option genInjectivity false in
 /-- An original triangle's rational point with retained positive barycentric coordinates.
 
 The normalization and point equation bind the cached point to all three

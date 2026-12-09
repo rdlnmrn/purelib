@@ -132,7 +132,6 @@ theorem inputAdvanceFormula_unique
   · exact (inputAdvanceFormula_canStep_iff state input tail
       determinantNonzero represented right).1 rightHolds
 
-set_option genInjectivity false in
 /-- Formula-facing result of the total local semantic decision. -/
 inductive Decision (state : State) (input before :
   Data.Gaussian.Basic.Canonical) where

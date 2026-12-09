@@ -54,7 +54,6 @@ theorem errorBound_le_factor_of_tolerance_le {parameter : Canonical}
 
 namespace Reading
 
-set_option genInjectivity false in
 /-- The old complete reading, a genuinely new request on its evaluator, and their actual observation comparison.
 
 The new accuracy applies to both independently selected arithmetic states.

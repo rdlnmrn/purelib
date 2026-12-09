@@ -23,7 +23,6 @@ open Purelib.Integration.Path
 
 open Purelib.Data.List
 
-set_option genInjectivity false in
 /-- A nonempty ordered vertex trace represented by its original first vertex and tail list.
 
 The retained head supplies the initial occurrence even for an empty tail. Every

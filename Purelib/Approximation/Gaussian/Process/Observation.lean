@@ -50,7 +50,6 @@ theorem refine_observation (process : Gaussian.Process) (state : process.State)
       (process.observation state) :=
   ⟨fun possible => process.refine_persists state target positive possible⟩
 
-set_option genInjectivity false in
 /-- A retained observation caches the exact ball, possible witness and generic observation of one original state.
 
 Both source readbacks are executed once. The generic observation consumes those

@@ -22,7 +22,6 @@ open Purelib.Data.Rat.Fraction.Order
 universe u
 variable {Item : Type u} {source : Item → GeometricApproximation}
 
-set_option genInjectivity false in
 /-- Two original classes have rational bounds separated at every later sample stage.
 
 The bounds come from the original signed comparison and the actual named equality

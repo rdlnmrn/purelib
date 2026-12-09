@@ -238,7 +238,6 @@ def possibleApart : Process.Apart.Possible.PossibleApart channel.val.name.proces
 
 end Stream
 
-set_option genInjectivity false in
 /-- A signed root stream retains its query rule, root approximation, original name and division preparation. -/
 structure Stream (side : original.track.initial.box.OutsideSide 0) where
   /-- The retained sample-query rule and its factory equality. -/

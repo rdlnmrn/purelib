@@ -126,7 +126,6 @@ variable {localValues : Fin lifted.mesh.triangles.length →
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Integration in
 open Purelib.Topology.Surface in
-set_option genInjectivity false in
 /-- An original annular excision entry together with its retained selection from a sewn primitive sample.
 
 The selection mask is defined by the exact original source face of each retained sewn triangle. -/
@@ -167,7 +166,6 @@ open Purelib.Data.Gaussian in
 open Purelib.Integration in
 open Purelib.Polynomial in
 open Purelib.Topology.Surface in
-set_option genInjectivity false in
 /-- A sewn all-hole excision retaining each original annular source, the remaining sample and the annular area cache.
 
 The annulus list maps exactly to the original excision entries, and the remainder uses the complement of their original

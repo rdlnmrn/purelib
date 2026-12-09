@@ -297,7 +297,6 @@ theorem eval_determinant_pow_factor {n k d : Nat} (bijection : Bijection (k + d)
 
 /-! ## 3. Uniform finite-order local crossing model (`HigherOrderModel`) -/
 
-set_option genInjectivity false in
 /-- Certified local principal-block crossing model of uniform finite order `m ≥ 1` on `[lower, upper]`.
 
 Generalizes `TransverseModel` (`m = 1`) to exact Schur factorizations `N = q^m * R` with `R` gap-clear.
@@ -529,7 +528,6 @@ end HigherOrderModel
 
 /-! ## 4. Iterated Schur peeling for mixed-order simultaneous crossings -/
 
-set_option genInjectivity false in
 /-- One Schur-peeling layer isolating a clear complementary block with positive scalar `δ` on `[lower, upper]`
 and dividing the Schur numerator `N = δ A - B M B*` by `q^order` (`order ≥ 1`). -/
 structure PeelStep {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
@@ -552,7 +550,6 @@ structure PeelStep {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermit
 
 constructive_injectivity PeelStep
 
-set_option genInjectivity false in
 /-- Recursive iterated Schur-peeling certificate for a mixed-order simultaneous crossing on `[lower, upper]`.
 
 Handles arbitrary blocks such as `diag(t, t², t³)` at `t = 0`: each `.peel` step isolates a clear
@@ -1058,7 +1055,6 @@ def searchPeeledModel :
               else
                 none) (orderedNonemptyMasks n)
 
-set_option genInjectivity false in
 /-- One certified isolated finite-order interior crossing or tangency on `[lower, upper]`. -/
 structure IsolatedCrossing {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece) where
   /-- Left boundary of the isolating crossing cell. -/
@@ -1086,7 +1082,6 @@ structure IsolatedCrossing {n : Nat} (piece : RawPiece n) (hermitian : Coefficie
 
 constructive_injectivity IsolatedCrossing
 
-set_option genInjectivity false in
 /-- Complete contiguous partition of `[lower, upper]` into gap-clear cells and isolated finite-order crossing cells. -/
 inductive IsolatedSegment {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece) :
     (lower upper : Rational) → lower ≤ upper → Type where
@@ -1223,7 +1218,6 @@ theorem stop_zero_eq_zero {n : Nat} {piece : RawPiece n} {hermitian : Coefficien
 
 end IsolatedSegment
 
-set_option genInjectivity false in
 /-- Typed outcome of resolving a piece subinterval into an `IsolatedSegment`. -/
 inductive IsolatedSegmentOutcome {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
     (lower upper : Rational) (ordered : lower ≤ upper) where
@@ -1451,7 +1445,6 @@ open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.LinearAlgebra.Matrix.Determinant
 open Purelib.LinearAlgebra.SpectralFlow.Crossings
 
-set_option genInjectivity false in
 /-- Complete isolated finite-order crossing inventory for a checked chain starting at `startPoint`. -/
 inductive IsolatedPathInventoryFrom {n : Nat} :
     {piece : RawPiece n} → {tail : List (RawPiece n)} → Chain (piece :: tail) →
@@ -1583,7 +1576,6 @@ theorem signedFlow_eq_inertia_diff {n : Nat} :
 
 end IsolatedPathInventoryFrom
 
-set_option genInjectivity false in
 /-- Complete typed outcome of `prepareIsolated` allowing arbitrary finite-order isolated crossings and tangencies. -/
 inductive IsolatedFlowOutcome {n : Nat} (pieces : List (RawPiece n)) (request : FlowRequest) where
   /-- The raw path failed piece ordering, Hermitian symmetry or join validation. -/
@@ -1629,7 +1621,6 @@ inductive IsolatedFlowOutcome {n : Nat} (pieces : List (RawPiece n)) (request : 
 
 constructive_injectivity IsolatedFlowOutcome
 
-set_option genInjectivity false in
 /-- Helper outcome for resolving a chain tail in `prepareIsolated`. -/
 private inductive IsolatedTailOutcome {n : Nat} {piece : RawPiece n} {tail : List (RawPiece n)}
     (chain : Chain (piece :: tail)) (startPoint : Rational)
@@ -1747,7 +1738,6 @@ def prepareIsolated {n : Nat} (pieces : List (RawPiece n)) (request : FlowReques
                   | .inconclusive unres reason => .inconclusive chain rfl unres reason
                   | .certified inv => .success chain rfl startEp startClear hStart endEp endClear hEnd inv
 
-set_option genInjectivity false in
 /-- Certified clear-join head resolution step for `IsolatedChainResolutionPlan.clearJoin`. -/
 structure IsolatedClearJoinStep {n : Nat} (request : FlowRequest) (piece : RawPiece n)
     (hermitian : CoefficientHermitian piece) (startPoint : Rational) (startLt : startPoint < piece.stop) where
@@ -1766,7 +1756,6 @@ structure IsolatedClearJoinStep {n : Nat} (request : FlowRequest) (piece : RawPi
 
 constructive_injectivity IsolatedClearJoinStep
 
-set_option genInjectivity false in
 /-- Certified singular-join resolution and isolated head segment step for
 `IsolatedChainResolutionPlan.singularJoin`. -/
 structure IsolatedSingularJoinStep {n : Nat} (request : FlowRequest) {piece next : RawPiece n}
@@ -1785,7 +1774,6 @@ structure IsolatedSingularJoinStep {n : Nat} (request : FlowRequest) {piece next
 
 constructive_injectivity IsolatedSingularJoinStep
 
-set_option genInjectivity false in
 /-- Complete inductive resolution plan certifying that `prepareIsolatedTail` returns `.certified` on a chain. -/
 inductive IsolatedChainResolutionPlan {n : Nat} (request : FlowRequest) :
     {piece : RawPiece n} → {tail : List (RawPiece n)} → (chain : Chain (piece :: tail)) →

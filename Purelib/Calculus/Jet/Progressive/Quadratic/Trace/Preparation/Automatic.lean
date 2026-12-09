@@ -3,6 +3,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 public import Purelib.Calculus.Jet.Preparation.Diagnostic
+public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.CCL.Cursor
 public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Automatic.Exponential
 public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Automatic.Reciprocal
 public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Automatic.ReducedLog
@@ -32,7 +33,6 @@ universe u
 
 /-! ## Automatically transported semantic traces -/
 
-set_option genInjectivity false in
 open Purelib.Data in
 /-- Uniform positive quadrance evidence, or a missing-bound state, for a reciprocal trace.
 
@@ -58,25 +58,56 @@ inductive AutomaticReciprocalEvidence
 
 constructive_injectivity AutomaticReciprocalEvidence
 
-open Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Automatic in
-open Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Preparation in
-open Purelib.Calculus.Jet.Preparation.Diagnostic in
-open Purelib.Data in
-/-- Build an automatically transported reciprocal or report the missing apartness evidence.
+/-- Prepare the original trace's reciprocal from its base and output at one common index.
 
-The supplied branch passes the retained positive lower bounds to the reciprocal constructor. The missing branches
-distinguish base apartness from output apartness. -/
-def automaticReciprocal {increment : Nat →
-  Canonical} (trace : Trace increment) :
-    AutomaticReciprocalEvidence trace → Decision (Trace increment)
-  | .supplied baseLower outputLower basePositive outputPositive
-      baseApart outputApart =>
-    .accepted
-      (Automatic.Reciprocal.reciprocalAutomatic
-        trace baseLower outputLower basePositive outputPositive baseApart
-          outputApart)
+The two homogeneous readings determine the tail floors. Checking the finite earlier samples preserves
+the trace's original index schedule. Both the trace and the indexed calculation consume this evidence. -/
+def AutomaticReciprocalEvidence.atIndex {increment : Nat → Canonical} {trace : Trace increment} (index : Nat) :
+    AutomaticReciprocalEvidence trace :=
+  match trace.checkReciprocalBase index with
+  | .separated base =>
+    match trace.checkReciprocalOutput index with
+    | .separated output => .supplied base.lower output.lower base.positive output.positive
+        (fun i => base.bounded i (Nat.zero_le i)) (fun i => output.bounded i (Nat.zero_le i))
+    | .pole .. | .unresolved .. => .missingOutputApartness
+  | .pole .. | .unresolved .. => .missingBaseApartness
+
+open Purelib.Data
+open Purelib.Calculus.Jet.Preparation.Diagnostic
+
+/-- Apply the two paid floors to an affine construction or return the diagnostic for the unpaid channel. -/
+def AutomaticReciprocalEvidence.prepare {increment : Nat → Canonical} {trace : Trace increment} {α : Type u}
+    (evidence : AutomaticReciprocalEvidence trace)
+    (build : (base output : Rat.Fraction.Rational) → 0 < base → 0 < output →
+      (∀ i, base ≤ Gaussian.Norm.Basic.normSq (trace.certificate i).base) →
+      (∀ i, output ≤ Gaussian.Norm.Basic.normSq (trace.certificate i).output) → α) : Decision α :=
+  match evidence with
+  | .supplied base output hb ho baseApart outputApart => .accepted (build base output hb ho baseApart outputApart)
   | .missingBaseApartness => .rejected .denominatorApartness
   | .missingOutputApartness => .rejected .outputApartness
+
+/-- Build the affine reciprocal trace from the original denominator's paid floors. -/
+def automaticReciprocal {increment : Nat → Canonical} (trace : Trace increment)
+    (evidence : AutomaticReciprocalEvidence trace) : Decision (Trace increment) :=
+  evidence.prepare (Trace.Automatic.Reciprocal.reciprocalAutomatic trace)
+
+/-- An accepted affine reciprocal retains the entire reciprocal certificate at every original index. -/
+theorem automaticReciprocal_certificate {increment : Nat → Canonical} {trace result : Trace increment}
+    (evidence : AutomaticReciprocalEvidence trace) (accepted : automaticReciprocal trace evidence = .accepted result)
+    (index : Nat) : ∃ baseNonzero outputNonzero,
+      result.certificate index = (trace.certificate index).reciprocal baseNonzero outputNonzero := by
+  cases evidence with
+  | supplied base output hb ho baseApart outputApart =>
+    cases accepted
+    exact ⟨_, _, Trace.Automatic.Reciprocal.reciprocalAutomatic_certificate trace base output hb ho
+      baseApart outputApart index⟩
+  | missingBaseApartness => cases accepted
+  | missingOutputApartness => cases accepted
+
+/-- Divide two synchronized traces, inspecting apartness only on the denominator. -/
+def automaticDiv {increment : Nat → Canonical} (numerator denominator : Trace increment)
+    (evidence : AutomaticReciprocalEvidence denominator) : Decision (Trace increment) :=
+  evidence.prepare (Trace.Automatic.Reciprocal.divAutomatic numerator denominator)
 
 section
 open Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Preparation

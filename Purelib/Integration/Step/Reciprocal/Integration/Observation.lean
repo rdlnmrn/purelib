@@ -35,7 +35,6 @@ abbrev Query (request : AccuracyRequest) :=
 abbrev Reply (request : AccuracyRequest) :=
   Sum (SourcePoint (truncated (tailCount request.tolerance))) (SourcePoint value)
 
-set_option genInjectivity false in
 /-- An invalid reciprocal reply at an original request and its selected source partition.
 
 The partition is retained as a parameter so constructor metadata need not

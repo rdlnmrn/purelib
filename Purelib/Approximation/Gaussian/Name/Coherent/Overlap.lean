@@ -41,7 +41,6 @@ namespace Purelib.Approximation.Gaussian.Name.Coherent.Overlap
 
 /-! ## Finite overlap and safe chart transport -/
 
-set_option genInjectivity false in
 /-- One displayed rational point admitted by both current finite enclosures. This witnesses actual overlap; it is not an
 assertion about completed chart domains. -/
 structure OverlapWitness (left right :

@@ -104,7 +104,6 @@ open Purelib.Riemann.Paths.PreparedPathTrace (TracedPath TracedSegment)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 
-set_option genInjectivity false in
 open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Geometry.Rational in
@@ -182,7 +181,6 @@ end PrimitiveTraceBudget
 
 namespace PreparedPath
 
-set_option genInjectivity false in
 open Purelib.Data.Gaussian in
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial in
@@ -263,7 +261,6 @@ end PrimitiveCover
 
 end PreparedPath
 
-set_option genInjectivity false in
 open Purelib.Data.Gaussian in
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial in

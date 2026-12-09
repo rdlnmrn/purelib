@@ -30,7 +30,6 @@ namespace Purelib.Integration.Program.Gaussian.Constant
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Polynomial.Gaussian.Path in
-set_option genInjectivity false in
 /-- A retained path-model sequence with exact constant refinements, geometric allowance decay and bounded samples.
 
 Each original stage refinement keeps both original cell lists while the same error scale and center bound apply

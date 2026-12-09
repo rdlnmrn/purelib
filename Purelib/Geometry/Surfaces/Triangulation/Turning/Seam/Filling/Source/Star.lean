@@ -34,7 +34,6 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
   {realization : Realization surface inputs} {parameter : Rational}
   {common : CommonParameter realization.bank parameter} {bank : Bank common}
 
-set_option genInjectivity false in
 /-- The same positive face-period and negative original-corner sources retain their entire realization parents. -/
 structure StarSources {first last : Corner owner}
     {path : Incidence.Path surface.incidence first last}

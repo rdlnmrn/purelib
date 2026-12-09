@@ -380,7 +380,6 @@ theorem adjoint_block2 {n : Nat} (A B C D : SquareMatrix Canonical n) :
       | hL cL => unfold block2; rw [block_lr, block_rl, Rectangular.ofFn_apply, Rectangular.ofFn_apply, adjoint_apply]
       | hR cR => unfold block2; rw [block_rr, block_rr, adjoint_apply]
 
-set_option genInjectivity false in
 /-- Exact `n × n`-block symplectic matrix `[[A, B], [C, D]]` certifying `S^* J_n S = J_n`. -/
 structure SymplecticBlock (n : Nat) where
   /-- Upper-left `n × n` block. -/
@@ -1095,7 +1094,6 @@ theorem leftKernelTrivial_plusImag_of_actionGap {n : Nat} {X Y : SquareMatrix Ca
 
 /-! ## Lagrangian frames and the exact rational unitary Souriau map -/
 
-set_option genInjectivity false in
 /-- Exact finite Lagrangian frame `(X, Y)` over `ℚ(i)` with certified isotropy `X^* Y = Y^* X`
 and nondegeneracy `LeftKernelTrivial (X + i Y)`. -/
 structure LagrangianFrame (n : Nat) where
@@ -1635,7 +1633,6 @@ theorem eval_addPolyMatrix {n : Nat} (A B : PolyMatrix n) (z : Canonical) :
   rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, DensePolynomial.eval_add,
     SquareMatrix.add_apply, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
 
-set_option genInjectivity false in
 /-- One certified polynomial piece `t ∈ [start, stop] ↦ (X(t), Y(t))` of a Lagrangian path. -/
 structure LagrangianPiece (n : Nat) where
   /-- Left parameter endpoint. -/
@@ -2142,7 +2139,6 @@ theorem upperShear_blocks {n : Nat} (F : LagrangianFrame n) (C : SquareMatrix Ca
 
 end LagrangianFrame
 
-set_option genInjectivity false in
 /-- Nonempty continuous piecewise-polynomial Lagrangian path indexed by its nonempty piece list. -/
 inductive LagrangianPath {n : Nat} : List (LagrangianPiece n) → Type where
   /-- Single certified polynomial Lagrangian piece. -/
@@ -2261,7 +2257,6 @@ theorem applySymplectic_lastPiece {n : Nat} (S : SymplecticBlock n) :
   | _, .single _ => rfl
   | _, .cons _ _ _ _ _ rest => rest.applySymplectic_lastPiece S
 
-set_option genInjectivity false in
 /-- Synchronization witness certifying two `LagrangianPath`s share the same parameter mesh. -/
 inductive SameMesh {m n : Nat} : {ps1 : List (LagrangianPiece m)} → {ps2 : List (LagrangianPiece n)} →
     LagrangianPath ps1 → LagrangianPath ps2 → Type where

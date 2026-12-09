@@ -46,7 +46,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 open Purelib.Curves in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A retained grid face with zero winding and whole-box polynomial clearance.
 
 The actual cell and membership proof belong to the original branch-cell bank's grid. -/
@@ -63,7 +62,6 @@ constructive_injectivity RegularFace
 
 open Purelib.Curves in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A retained branch cell with its original label and certified winding-one state.
 
 The cell belongs to the common grid, equals the bank's selected cell for that label, and has the same box as the
@@ -190,7 +188,6 @@ end
 end FaceSplit
 
 open Purelib.Curves in
-set_option genInjectivity false in
 /-- The exact grid classification with materialized regular-face and branch-hole lists.
 
 Readback equations bind both caches to the same classification spine over the retained grid's complete cell list. -/

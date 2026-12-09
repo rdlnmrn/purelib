@@ -99,7 +99,6 @@ namespace CornersBank
 
 variable {size depth : Nat} {faces : Fin size → Fin prepared.flat.faceCount}
 
-set_option genInjectivity false in
 /-- Check that every original retained face of this bank is in the same supplied chart box. -/
 public inductive ChartOutcome (bank : CornersBank prepared faces depth) (ambient : Box) where
   /-- Every original sampled corner of every original face is inside the chart box. -/

@@ -119,7 +119,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {family : PrimitiveFamily programs domains differential}
     {targets : Data.Vector Fraction.Rational count} {floor : Nat}
 
-set_option genInjectivity false in
 /-- One shared numerical reading bank for the original standard periods and retained cut-program family.
 
 The family requests and sewn surface keep the standard bank's actual numerical data and triangle vector, with both

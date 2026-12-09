@@ -27,7 +27,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 variable {model : Sparse Rational 2} {source} {cell : ClipCell model source} {depth : Nat}
 variable (observed : AtDepth cell depth)
 
-set_option genInjectivity false in
 /-- A radial anchor retains the actual source and target splits and the two common support points. -/
 public structure ChordAnchor where
   /-- The inner endpoint of the supported radial deformation. -/
@@ -73,7 +72,6 @@ private def diagonalData (steps : Nat) (x y : ChordAnchor) : ChordAnchor :=
 public def diagonalAnchor (steps : Nat) : ChordAnchor :=
   observed.diagonalData steps (observed.sideAnchor .x steps) (observed.sideAnchor .y steps)
 
-set_option genInjectivity false in
 /-- The checked three-anchor profile on the actual original leaf and requested bisection depth. -/
 public structure ChordProfile (steps : Nat) where
   /-- Cache the two properly supported splits on the actual horizontal crossed face. -/
@@ -89,7 +87,6 @@ public structure ChordProfile (steps : Nat) where
   /-- The diagonal sample uses the exact original chord and nonlinear root bracket. -/
   diagonal_eq : diagonal.val = observed.diagonalAnchor steps
 
-set_option genInjectivity false in
 /-- Finite preparation returns its checked original anchors or the actual failed comparisons. -/
 public inductive ChordProfileCheck (steps : Nat)
   | ready (profile : ChordProfile observed steps)

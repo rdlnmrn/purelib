@@ -5,7 +5,7 @@ public import Purelib.Approximation.Gaussian.Geometric
 public import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Name.RealInterval
 public import Purelib.Data.Gaussian.RationalEmbedding
-import Purelib.Data.Rat.Interval.Bounds
+public import Purelib.Data.CCL.Name.RealBracket
 public import Purelib.Approximation.Gaussian.Name.Coherent.Conjugation
 
 /-!
@@ -36,25 +36,18 @@ theorem sample_inside {f : Fraction.Rational → Fraction.Rational} (bracket : B
   have inside := bracket.iterate_lower_inside (Nat.zero_le index)
   exact inside
 
-/-- Embed the retained bracket's finite lower-endpoint samples in a geometric Gaussian stream.
+/-- Retain each original sign-bisection interval as a stage of a contracting real bracket. -/
+@[expose] def realBracket {f : Fraction.Rational → Fraction.Rational} (bracket : Bracket f) :
+    Data.CCL.Name.RealBracket where
+  initial := bracket.interval
+  interval k := (bracket.iterate k).interval
+  startsInside := ⟨le_rfl, le_rfl⟩
+  nested k := bracket.iterate_later_refines (Nat.le_succ k)
+  contracts k := (Bracket.iterate_width_sq k bracket).le
 
-The squared original interval width is the movement scale, and its endpoint
-square bound is the uniform sample bound.
--/
-def source {f : Fraction.Rational → Fraction.Rational} (bracket : Bracket f) : GeometricApproximation where
-  sample index := RationalEmbedding.realPoint (sample bracket index)
-  errorScale := bracket.interval.width ^ 2
-  errorScale_nonneg := Fraction.Order.Arithmetic.sq_nonneg_direct _
-  later_close := by
-    intro earlier later order
-    rw [RationalEmbedding.realPoint_sub, RationalEmbedding.normSq_realPoint]
-    exact bracket.iterate_lower_distance_sq order
-  centerBound := bracket.interval.squareBound
-  centerBound_nonneg := bracket.interval.squareBound_nonneg
-  sample_bounded := by
-    intro index
-    rw [RationalEmbedding.normSq_realPoint]
-    exact bracket.interval.sq_le_squareBound (sample_inside bracket index)
+/-- Embed the retained lower endpoints using the original bracket's squared width as the movement scale. -/
+@[expose] def source {f : Fraction.Rational → Fraction.Rational} (bracket : Bracket f) : GeometricApproximation :=
+  (realBracket bracket).source
 
 /-- The geometric sample is exactly the real embedding of the original bracket's lower endpoint. -/
 theorem source_sample {f : Fraction.Rational → Fraction.Rational} (bracket : Bracket f) (index : Nat) :
@@ -97,17 +90,7 @@ real-axis embedding and is therefore fixed by conjugation.
 -/
 def real {f : Fraction.Rational → Fraction.Rational} (bracket : Bracket f) :
     NamedEquivalent (channel bracket).name (channel bracket).conj.name := by
-  have original : NamedEquivalent (channel bracket).name (source bracket).toApproximation.toNamed := by
-    rw [channel_name]
-    exact NamedEquivalent.refl _
-  have conjugated := conj_geometricWith (source bracket) (source bracket) original (by
-    intro index
-    rw [source_sample]
-    apply Basic.ext
-    · rfl
-    · change (0 : Fraction.Rational) = -0
-      rw [neg_zero])
-  exact original.trans conjugated.symm
+  exact (realBracket bracket).isReal
 
 end Purelib.Approximation.Gaussian.Geometric.SignBracket
 

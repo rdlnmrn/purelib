@@ -15,7 +15,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 
 variable {vertexCount facetCount : Nat}
 
-set_option genInjectivity false in
 /-- Facet validity, separation, coverage, closure and spatial realization laws for a prepared polytope boundary. -/
 public structure PreparedLaws (body : Description vertexCount facetCount)
     {gluing : Gluing body.triangulation} {orders : VectorData (LinkOrder body.triangulation) vertexCount}
@@ -36,7 +35,6 @@ public structure PreparedLaws (body : Description vertexCount facetCount)
   /-- The original endpoint quadrances determine the stored edge metric matches. -/
   realization_eq : realization = Realization.ofSpatial surface body.positions charts
 
-set_option genInjectivity false in
 /-- A checked polytope boundary with its actual triangle incidence and spatial Gram charts.
 
 The retained realization uses the original facet fan, global rational
@@ -95,7 +93,6 @@ public theorem realization_eq (saved : Prepared body) :
 
 end Prepared
 
-set_option genInjectivity false in
 /-- The exact outcome of checking the original facet geometry and generated closed triangle bank. -/
 public inductive Preparation (body : Description vertexCount facetCount) where
   /-- The original input produces no facet triangles. -/
@@ -226,7 +223,6 @@ public theorem Description.FacetCoverage.union_iff_triangle {body : Description 
     let facet := (body.entries[face.val]'face.isLt).1
     exact ⟨facet, (coverage facet point).mpr ⟨face, rfl, image⟩⟩
 
-set_option genInjectivity false in
 /-- A closed oriented polyhedral surface with independently specified exact physical facets.
 
 The certificate uses the original oriented facet fans, global positions
@@ -245,7 +241,6 @@ public structure PreparedFacets (body : Description vertexCount facetCount)
   /-- The actual closed intrinsic manifold and metric assembled from those same original triangles. -/
   mesh : TriangulatedBoundary body
 
-set_option genInjectivity false in
 /-- The bounded inspection of original planar facets and their closed metric triangulation. -/
 public inductive FacetPreparation (body : Description vertexCount facetCount)
     (regions : Fin facetCount → Vector3 Rational → Prop) where

@@ -153,7 +153,6 @@ theorem unitPath_point (budgets : Budgets anchor)
     (prepared : FixedRootBoxPath.Preparation.Result path) : Prop :=
   prepared = FixedRootBoxPath.Preparation.Result.build path
 
-set_option genInjectivity false in
 /-- Complete original path data and preparation caches for both factors on one unchanged physical spatial segment.
 
 The nominal structure retains both original PathData values and whole factory

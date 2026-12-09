@@ -48,7 +48,6 @@ open Purelib.Polynomial.Dense.Gaussian.Roots
 open Purelib.Polynomial.Elimination.Axis
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
 
-set_option genInjectivity false in
 /-- An original isolated root, coefficient-computed admission or computed result selection with its actual cache.
 
 The isolated constructor retains its original track and squarefree input.
@@ -169,7 +168,6 @@ def numericalResidual : (owner : Owner) →
 
 end Owner
 
-set_option genInjectivity false in
 /-- Original polynomial-root ownership and a checked link to one original numerical channel.
 
 The mathematical owner retains its exact source, branch, multiplicity and
@@ -405,7 +403,6 @@ def stateFromView {m : Type → Type} {channel : CoherentNamed} (sidecar : Sidec
   | none => none
   | some reading => some ⟨reading.value, sidecar.equivalent.trans reading.equivalent⟩
 
-set_option genInjectivity false in
 /-- View-projection, budget, candidate-bank and inspection-result laws for `ExactInspection`. -/
 structure ExactInspectionLaws {channel : CoherentNamed} (sidecar : Sidecar channel) (start : Nat)
     (view : CertifiedName.View channel)
@@ -422,7 +419,6 @@ structure ExactInspectionLaws {channel : CoherentNamed} (sidecar : Sidecar chann
   /-- The retained result is the actual candidate inspection of the retained candidate bank. -/
   result_eq : result = view.inspectCandidates start candidates
 
-set_option genInjectivity false in
 /-- The original selected root view, one actual coordinate certificate/bank and its complete candidate inspection.
 
 This nominal structure stores original owners rather than a second root
@@ -589,7 +585,6 @@ end Sidecar
 
 open Purelib.RootIsolation.State.WindingOne
 
-set_option genInjectivity false in
 /-- A squarefree proposed-box admission with its same checked state, original track and intrinsic sidecar.
 
 The polynomial-only input and retained axis certificate do not assert any
@@ -616,7 +611,6 @@ structure CheckedBox {polynomial : CoefficientPolynomial} {degreeBound : Nat}
 
 constructive_injectivity CheckedBox
 
-set_option genInjectivity false in
 /-- A finite squarefree-box admission constructs an intrinsic root, rejects exact submitted data, or retains open work.
 
 Only the polynomial's existing squarefree higher-degree input is assumed.

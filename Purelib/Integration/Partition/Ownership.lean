@@ -22,7 +22,6 @@ open Purelib.Data.Rat
 open Purelib.Integration.Partition
 
 public section
-set_option genInjectivity false in
 /-- A retained interval-list occurrence owning a rational point in its half-open range.
 
 The exact parent interval is certified at the retained index, with the point at or above its start and strictly below
@@ -107,7 +106,6 @@ theorem pointOwnerBetween_index_mono (start finish first second : Fraction.Ratio
           (Fraction.Order.Arithmetic.le_of_not_gt_direct firstBefore) firstUpper
           (Fraction.Order.Arithmetic.le_of_not_gt_direct secondNotBefore) secondUpper ordered)
 
-set_option genInjectivity false in
 /-- A retained interval-list occurrence containing both endpoints of the exact child interval.
 
 The certificate binds the parent to its actual list index and preserves the original child and enclosing endpoint

@@ -35,7 +35,6 @@ open Purelib.Geometry.Rational.Plane.Turn (Lifted)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.List
 
-set_option genInjectivity false in
 /-- A corner view retains the original metric corner and its three original coordinate indices.
 
 This nominal view retains the original Corner owner with its three original
@@ -103,7 +102,6 @@ variable {form : Gram Rational}
 @[expose] def Disjoint (first last : Sector form) : Prop :=
   ∀ vector, ¬ (first.Contains vector ∧ last.Contains vector)
 
-set_option genInjectivity false in
 /-- An actual cut tree retains one original corner and every positively oriented internal ray below it.
 
 Unlike the triangle dissection refinement, this certificate preserves the
@@ -202,7 +200,6 @@ variable {form : Gram Rational} {a b c : Point Rational}
   else if position.val = 1 then Sector.ofCorner original.second
   else Sector.ofCorner original.third
 
-set_option genInjectivity false in
 /-- A finite geometric refinement retains its original triangle dissection and every actual internal-ray cut.
 
 The original partition is the only unit step. A cut replaces one displayed

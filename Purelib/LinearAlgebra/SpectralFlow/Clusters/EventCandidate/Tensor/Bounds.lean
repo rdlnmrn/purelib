@@ -274,7 +274,6 @@ theorem normSq_bivariate_le (table : Dense.Bivariate.Basic.DenseBivariate Canoni
   exact normSq_separatedValue_le firstRadius secondRadius firstNonnegative secondNonnegative parameter spectral
     firstInside secondInside (bivariateTerms table.coeffs)
 
-set_option genInjectivity false in
 /-- Cached inverse-row Horner folds and common ceiling for the bivariate pencil at its tensor unit row. -/
 structure BivariateInverseBounds {q r : GaussianPolynomial} (first : Companion q) (second : Companion r)
     (table : Dense.Bivariate.Basic.DenseBivariate Canonical)
@@ -289,7 +288,6 @@ structure BivariateInverseBounds {q r : GaussianPolynomial} (first : Companion q
   /-- The common inverse bound is the finite sum of the cached entries and a unit floor. -/
   ceiling_eq : ceiling = 1 + Fin.sumFin (fun col => (entries col).value)
 
-set_option genInjectivity false in
 /-- Cached separated-error row factors and common ceiling for the bivariate pencil. -/
 structure BivariateErrorBounds {q r : GaussianPolynomial} {first : Companion q} {second : Companion r}
     {firstRadius secondRadius : Rational} (table : Dense.Bivariate.Basic.DenseBivariate Canonical)
@@ -303,7 +301,6 @@ structure BivariateErrorBounds {q r : GaussianPolynomial} {first : Companion q} 
   /-- The common error bound is the finite sum of the cached factors and a unit floor. -/
   ceiling_eq : ceiling = 1 + Fin.sumFin (fun row => factors row)
 
-set_option genInjectivity false in
 /-- Cached bounds for the actual bivariate pencil and its two companion disks.
 
 The output radius, row factors and inverse-row Horner folds are retained with

@@ -19,7 +19,6 @@ namespace Purelib.Geometry.Plane.Metric.Curvature
 
 open Purelib.Data.Rat.Fraction (Rational)
 
-set_option genInjectivity false in
 /-- The original numeric metric-to-curvature chain at the same admitted point and supplied expression bank.
 
 Each field is an existing correctness-bearing object. The retained-bank

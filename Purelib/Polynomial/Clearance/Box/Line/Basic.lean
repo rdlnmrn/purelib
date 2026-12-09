@@ -38,7 +38,6 @@ box-boundary certificate.
 
 namespace Purelib.Polynomial.Clearance.Box.Line.Basic
 
-set_option genInjectivity false in
 /-- A positive polynomial quadrance bound on a displayed vertical line segment.
 
 The fixed coordinate is retained explicitly; the other coordinate ranges over the ambient box's imaginary interval. -/
@@ -55,7 +54,6 @@ structure VerticalLineClearance
 
 constructive_injectivity VerticalLineClearance
 
-set_option genInjectivity false in
 /-- A positive polynomial quadrance bound on a displayed horizontal line segment.
 
 The fixed coordinate is retained explicitly; the other coordinate ranges over the ambient box's real interval. -/

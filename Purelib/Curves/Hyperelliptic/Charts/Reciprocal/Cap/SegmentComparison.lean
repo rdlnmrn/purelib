@@ -113,7 +113,6 @@ private def ofValue (value : Polynomial) (box : Box) :
     increment_bound := fun firstInside lastInside =>
       Taylor.normSq_dense_taylor_remainder_le_denseTaylorRemainderBound value lastInside firstInside }
 
-set_option genInjectivity false in
 /-- The retained whole segment in the common reciprocal and cap domain.
 
 Both endpoint memberships, the exact displacement and the original comparison scale are cached for all later primitive
@@ -206,7 +205,6 @@ theorem comparison_le (segment : Segment bounds) {index :
       quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow, segment.scale_eq]
     ring1)
 
-set_option genInjectivity false in
 /-- A retained finite comparison stage above the original floor with its certified geometric error below the requested
 target. -/
 structure Request (segment : Segment bounds) (target :

@@ -89,7 +89,6 @@ private def decidePivotPorts : Decidable (parent.PivotPorts low high) := by
   dsimp only
   infer_instance
 
-set_option genInjectivity false in
 /-- A checked pivot subdivision retains the actual two original turn children of the admitted sweep. -/
 public structure PivotCut where
   /-- The child boxes are the two original exact coordinate cuts of the same parent. -/
@@ -97,7 +96,6 @@ public structure PivotCut where
   /-- The genuine oriented child endpoints preserve the original outer keys and their common wall. -/
   ports : parent.PivotPorts low high
 
-set_option genInjectivity false in
 /-- The attempted pivot subdivision retains the original child owners and the failed relation. -/
 public inductive PivotCutCheck
   | ready (cut : parent.PivotCut low high)

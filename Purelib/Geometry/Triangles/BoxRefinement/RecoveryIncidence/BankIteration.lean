@@ -53,7 +53,6 @@ inductive RecoveryBankScan.Selected {faces : List CoordinateTriangle} {first las
       (later : Selected index visit ready hit matched tail) :
       Selected index visit ready hit matched (.rejected prior reason tail)
 
-set_option genInjectivity false in
 /-- The selected entry and the proof that it belongs to this exact scan. -/
 structure RecoveryBankScan.Selection {faces : List CoordinateTriangle} {first last : Canonical}
     {seams : List (CyclicIndexedSeam faces)}
@@ -128,7 +127,6 @@ theorem RecoveryBankScan.Selection.pair_faces {faces : List CoordinateTriangle} 
   (RecoveryBankMatch.pair_flippedFaces selection.index _ selection.hit.2 selection.matched).symm ▸
     selection.visit.refine selection.ready previous
 
-set_option genInjectivity false in
 /-- A finite bank-aware recovery trace on its actual refinement and bank.
 
 Each scan is the actual ordered scan. Clear steps retain the original complete
@@ -178,7 +176,6 @@ inductive RecoveryBankIteration
         (selection.refine previous) flipped.bank) :
       RecoveryBankIteration retained first last (fuel + 1) faces previous bank
 
-set_option genInjectivity false in
 /-- The reason a bank-aware recovery run stopped at its current faces and bank.
 
 Fuel and exhausted scans are inconclusive. Only the recovered constructor
@@ -199,7 +196,6 @@ inductive RecoveryBankIteration.Stop
   /-- Both target orientations occur in the actual flipped faces. -/
   | recovered (forward : (first, last) ∈ faceEdges faces) (reverse : (last, first) ∈ faceEdges faces)
 
-set_option genInjectivity false in
 /-- The terminal faces, refinement, bank and stopping reason of a retained run. -/
 structure RecoveryBankIteration.Terminal
     {lines : List (Canonical × Canonical)} {triangle : CoordinateTriangle}

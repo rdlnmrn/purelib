@@ -33,7 +33,6 @@ open Triangles.Surface.SquareBoundaryJets (angleWord)
 variable {loops : List (List (Point Rational))} {region : Region loops} {metric : Field} {metricDepth : Nat}
 variable {sources : PeriodSources region metric metricDepth}
 
-set_option genInjectivity false in
 /-- The original two successful residual payments at native stages selected from a positive request. -/
 structure RequestedPeriodReading (sources : PeriodSources region metric metricDepth)
     (request : Observation.Request) where
@@ -92,7 +91,6 @@ private theorem raw_paid (grid : Quadrature) (native framed euler radius : Ratio
 
 namespace PeriodSources
 
-set_option genInjectivity false in
 /-- The original polygon accuracy cuts off both independently retained grids.
 
 The same retained source preparation determines the minimum auxiliary
@@ -200,7 +198,6 @@ rates select finite depths on the same analytic sources.
       | some paid => paid
       | none => readFromRates sources request
 
-set_option genInjectivity false in
 /-- The original rational loop description, selected metric and request give a finite checking outcome.
 
 Geometry and metric failures keep their original checked data. Once those

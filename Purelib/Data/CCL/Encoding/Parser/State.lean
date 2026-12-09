@@ -38,7 +38,6 @@ open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Retain a parser phase, exact accumulated decoder matrix and ordered completed-block constraints.
 
 The phase records unfinished syntax. Completing a block right-multiplies the matrix and pulls the retained history back
@@ -331,6 +330,13 @@ public theorem foldl_true_unary (kind : Parser.Syntax.BlockKind) (count start : 
       have counters : start + 1 + count = start + (count + 1) := by omega0
       exact congrArg
         (fun value => State.mk (kind.unaryPhase value) matrix history) counters
+
+/-- An unfinished initial-low word retains its exact unary count, identity decoder and empty history. -/
+public theorem parse_lowUnary (count : Nat) :
+    parse (false :: List.replicate count true) = ⟨.lowUnary count, Matrix2.identityMatrix, []⟩ := by
+  change (List.replicate count true).foldl step ⟨.lowUnary 0, _, []⟩ = _
+  exact (foldl_true_unary .initialLow count 0 _ []).trans
+    (congrArg (fun n => State.mk (.lowUnary n) _ []) (Nat.zero_add count))
 
 end State
 end Purelib.Data.CCL.Encoding.Parser

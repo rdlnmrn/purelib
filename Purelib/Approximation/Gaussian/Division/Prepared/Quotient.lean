@@ -91,7 +91,6 @@ def quotients_respect {first second firstNumerator secondNumerator : Coherent.Co
 
 end Quotient
 
-set_option genInjectivity false in
 /-- A cached ordinary quotient retaining its prepared denominator presentation.
 
 The output equality ties the cached channel to division of the original numerator by that exact preparation. -/

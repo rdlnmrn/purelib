@@ -13,7 +13,6 @@ public section
 
 namespace Purelib.Computation.Machine
 
-set_option genInjectivity false in
 mutual
   /-- A finite machine value is a natural, an ordered pair or the literal code of a finite program. -/
   inductive Value where

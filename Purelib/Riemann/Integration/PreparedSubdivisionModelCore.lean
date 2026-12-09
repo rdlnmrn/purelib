@@ -322,7 +322,6 @@ Each step retains its original request, cache and proofs; the terminal construct
           ordered small sheet ::
         preparedEdges curve differential sheet remaining
 
-set_option genInjectivity false in
 open Purelib.Approximation.Gaussian in
 /-- Two retained Gaussian names with an operational equivalence certificate.
 
@@ -335,7 +334,6 @@ structure BoundaryWitness where
 
 constructive_injectivity BoundaryWitness
 
-set_option genInjectivity false in
 open Purelib.Approximation.Gaussian in
 /-- A coherent coefficient family certified equivalent to zero at every bounded parameter.
 
@@ -424,7 +422,6 @@ open Purelib.Polynomial
 
 end
 
-set_option genInjectivity false in
 open Purelib.Polynomial in
 open Purelib.Riemann.Branches in
 /-- Cell models with uniform certificates along the original subdivision lifted to its selected sheet.
@@ -472,7 +469,6 @@ subdivision's center family. -/
       PreparedConstantModels.PreparedEdge.CenterState head ×
         CenterStates curve differential sheet remaining
 
-set_option genInjectivity false in
 open Purelib.Riemann.Integration in
 /-- A prepared edge together with its exact retained center state.
 
@@ -495,7 +491,6 @@ namespace CenteredEdge
     (centered : CenteredEdge curve differential) : CellModel :=
   centered.edge.centeredModel centered.center
 
-set_option genInjectivity false in
 /-- Replacement cached coefficient and denominator values certified at the original center state.
 
 The denominator remains possible at that exact state, and the coefficient value is the original numerator divided by the
@@ -714,7 +709,6 @@ theorem model_displacement {genus : Nat}
 
 end CenteredEdge
 
-set_option genInjectivity false in
 /-- A dependent list of recache certificates for the original ordered centered edges.
 
 Each constructor retains the exact head certificate and the remaining original edge list, so recaching cannot reorder or
@@ -902,7 +896,6 @@ theorem literalRealLower_le_canonical_of_canonicalAllowance {genus : Nat}
     rw [recache.aggregateAllowance_eq]
     exact allowanceLe)
 
-set_option genInjectivity false in
 /-- A positive real lower bound retained with an actual recache and its paid movement bound.
 
 The original aggregate allowance is bounded by the square of a nonnegative movement; the stated positive lower bound
@@ -1250,7 +1243,6 @@ required. -/
 
 end
 
-set_option genInjectivity false in
 open Purelib.Riemann.Branches in
 /-- A bounded parent-edge fraction realizing the exact current subdivision parameter.
 
@@ -1419,7 +1411,6 @@ affine parameter equation. -/
 
 end ParentPosition
 
-set_option genInjectivity false in
 /-- A parent query and child base query with the same coordinate and equivalent retained root names.
 
 The relation preserves both centered edges, the actual parent fraction and its bounds, and the child center already
@@ -1550,7 +1541,6 @@ direct-query, owner and base-query equivalences identify the original root names
           (Equivalence.NamedEquivalent.trans directToOwner
             ownerToChild) }
 
-set_option genInjectivity false in
 /-- An ordered block of child edges, each related to the same retained parent by root equivalence.
 
 Each nonempty block stores the comparison for its displayed head and the
@@ -1638,7 +1628,6 @@ replacing any child model. -/
 
 end RootChildBlock
 
-set_option genInjectivity false in
 open Purelib.Integration.Polynomial.Gaussian.Path in
 /-- An ordered block refinement retaining each parent's root comparisons and total displacement equation.
 

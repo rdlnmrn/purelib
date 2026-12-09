@@ -211,7 +211,6 @@ theorem coefficient_self (index : Fin count) (reversed : Bool) :
 
 end SignedGenerator
 
-set_option genInjectivity false in
 /-- Two distinct original generators with the segments between their interlaced endpoints.
 
 The four ordered segments retain the original occurrences in the cyclic word
@@ -534,7 +533,6 @@ theorem after_pairing (cut : Surgery.InterlacedWord count) (row column : Fin cou
 
 end InterlacedWord
 
-set_option genInjectivity false in
 /-- Cached exact halving of an original signed-word signature.
 
 The retained integer matrix has twice each entry equal to the original

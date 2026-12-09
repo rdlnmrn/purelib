@@ -23,7 +23,6 @@ open Purelib.Geometry.Plane.Point (RationalMap)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.PolynomialBoundary.Tagged (Mesh)
 
-set_option genInjectivity false in
 /-- The two exact tagged observations selected at a depth that pays both original requests.
 
 The native observation uses the original graph-chart pullback. The

@@ -103,7 +103,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Hole excisions, outer preparations, differential comparison, and exterior source cuts for a boundary preparation. -/
 structure BoundaryComparison (preparation : NewtonPreparation original)
     (first second : Fin genus) (target radius : Rational)
@@ -121,7 +120,6 @@ structure BoundaryComparison (preparation : NewtonPreparation original)
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- A requested Newton boundary retaining its original fine grid, domains, excision and paid cut construction.
 
 The selected exterior cut points remain exact, and the perimeter traces and fine-side requests consume the same retained

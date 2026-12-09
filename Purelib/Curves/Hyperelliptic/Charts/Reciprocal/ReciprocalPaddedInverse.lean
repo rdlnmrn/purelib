@@ -132,7 +132,6 @@ end
 
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 
-set_option genInjectivity false in
 /-- Cached positive radicand and inverse-polynomial ceilings on the original padded disk.
 
 The bounds derive from the retained initial polynomial ceiling and preserve their exact scalar formulas. -/

@@ -277,7 +277,6 @@ public theorem raw_eq_insideCount {source opposite : CoefficientPolynomial} {cle
 end Argument
 end Factor
 
-set_option genInjectivity false in
 /-- Stored sufficient argument payloads for the same original positive inventory.
 
 Each row keeps its actual higher center-product approximation, including the

@@ -70,7 +70,6 @@ private def quarterScans (parameter : Rational) (positive : 0 < parameter) :
           (segment_edge_real _ _ _) (segment_edge_imaginary _ _ _) (Prepared.edge_start _) (Prepared.edge_stop _)
           (by decide +kernel)) .nil)))
 
-set_option genInjectivity false in
 /-- The original corner observations in the positive Gram face's own normalized units.
 
 The original corner turns, four canonical heads, observed period and paid

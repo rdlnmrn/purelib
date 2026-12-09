@@ -67,7 +67,6 @@ open Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Basic 
 
 namespace Report
 
-set_option genInjectivity false in
 /-- An exact ordered word inspection retaining the original rational source, requested word and complete execution. -/
 structure RationalResult (tau : CoherentNamed) (word : SeparatedWords.Word) where
   /-- The actual original source sidecar used by this finite inspection. -/
@@ -82,7 +81,6 @@ structure RationalResult (tau : CoherentNamed) (word : SeparatedWords.Word) wher
 
 constructive_injectivity RationalResult
 
-set_option genInjectivity false in
 /-- A productive retained word report or an inconclusive near-boundary certificate. -/
 inductive OutcomePayload.{u} (readyType : Type u) (nearType : Type) (exactType : Type u) : Type u
   /-- Retain the productive word report with its original cached denominator preparations. -/ | ready (result :

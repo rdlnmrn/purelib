@@ -29,7 +29,6 @@ variable {grid : Quadrature}
 public abbrev SlopeAt {time : Rational} (node : AngularNode direction request solve time) :=
   {value : Point Rational // value = node.sample.connectionSlope}
 
-set_option genInjectivity false in
 /-- One certified connection chord together with its matched starting and ending node slope caches. -/
 public structure ConnectionStep {startTime finishTime : Rational}
     (node : AngularNode direction request solve startTime)
@@ -45,7 +44,6 @@ public structure ConnectionStep {startTime finishTime : Rational}
   /-- The chord ends at the retained ending slope cache. -/
   target_eq : chord.target = target.val
 
-set_option genInjectivity false in
 /-- The exact first-axis slope chords on the original finite clock path.
 
 Successive chords share a single slope cache at their actual common

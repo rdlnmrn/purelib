@@ -33,7 +33,6 @@ of all samples, and it does not assert that the samples have a limit.
 
 namespace Purelib.Approximation.Gaussian.Sequence
 
-set_option genInjectivity false in
 /-- Entirely finite data sufficient to answer arbitrarily accurate rational sample requests, without adjoining a
 completed value. -/
 structure ApproximationData where

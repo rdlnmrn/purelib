@@ -20,7 +20,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 variable {model : Sparse Rational 2} {source} {cell : ClipCell model source} {depth : Nat}
 variable (piece : ContactPiece cell depth)
 
-set_option genInjectivity false in
 /-- An original clock-cell tube stores its exact anchor bisection and the paid original parameter box. -/
 public structure Tube (window : Bounds) (rootDepth : Nat) where
   /-- The same original clipping polynomial, at the original left clock tag. -/
@@ -35,7 +34,6 @@ public structure Tube (window : Bounds) (rootDepth : Nat) where
   pivot_eq : pivot = tubePivot piece window anchor within (rootBracketWidth piece rootDepth)
     (rootBracketWidth_nonneg piece rootDepth)
 
-set_option genInjectivity false in
 /-- A finite original tube check preserves either the actual tube or the two unsuccessful pivot-face observations. -/
 public inductive TubeCheck (window : Bounds) (rootDepth : Nat)
   | ready (tube : Tube piece window rootDepth)

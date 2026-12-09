@@ -50,7 +50,6 @@ abbrev Coordinate := Fraction.Rational
 variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}
 
-set_option genInjectivity false in
 open Purelib.Riemann.Readings in
 /-- Cached movement and preparation-error scale for the original centered parent.
 
@@ -85,7 +84,6 @@ theorem scale_nonnegative (profile : Profile parent) : 0 ≤ profile.scale := by
 
 end Profile
 
-set_option genInjectivity false in
 open Purelib.Approximation.Rational in
 /-- A positive root diameter and sufficient dyadic depth paying the original model-error target.
 
@@ -134,7 +132,6 @@ floor. The spatial and root terms each consume at most half the original target.
           _ = (target / 2) * 2 := by ring1
           _ = target := Fraction.Field.div_mul_cancel_of_ne _ _ (by decide) }
 
-set_option genInjectivity false in
 open Purelib.Approximation.Rational in
 /-- A direct-refinement request retaining the original parent profile, positive root diameter and exact child block.
 

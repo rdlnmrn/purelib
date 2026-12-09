@@ -85,7 +85,6 @@ open Purelib.Approximation.Rational in
 open Purelib.Geometry.Path.Gaussian in
 open Purelib.Integration.Path.Lifted in
 open Purelib.Integration.Polynomial.Gaussian.Path in
-set_option genInjectivity false in
 /-- Retained stagewise reversal models and allowance bounds for an original lifted-cycle period program.
 
 Each reversal is indexed by the exact original stage model and keeps its original geometric error scale. -/

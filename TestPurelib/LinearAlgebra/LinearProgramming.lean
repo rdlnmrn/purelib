@@ -2,6 +2,8 @@ module
 
 import Purelib.LinearAlgebra.LinearProgramming.Lexicographic
 meta import Purelib.LinearAlgebra.LinearProgramming.Lexicographic
+import Purelib.LinearAlgebra.LinearProgramming.Duality
+meta import Purelib.LinearAlgebra.LinearProgramming.Duality
 import Purelib.LinearAlgebra.LinearProgramming.Stiemke
 meta import Purelib.LinearAlgebra.LinearProgramming.Stiemke
 import Purelib.LinearAlgebra.LinearProgramming.Simplex

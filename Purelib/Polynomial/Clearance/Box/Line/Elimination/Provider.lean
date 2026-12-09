@@ -32,7 +32,6 @@ unsuccessful search delegates to the original total track.
 
 namespace Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider
 
-set_option genInjectivity false in
 /-- Line-clearance constructors indexed by one axis-elimination certificate.
 
 A nonzero eliminant value produces clearance along the corresponding vertical or horizontal line in any supplied ambient

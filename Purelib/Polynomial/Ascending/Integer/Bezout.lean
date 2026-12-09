@@ -25,7 +25,6 @@ public section
 
 namespace Purelib.Polynomial.Ascending.Integer.Bezout
 
-set_option genInjectivity false in
 /-- A kernel-checkable finite Bezout identity
 `left*cubic + right*(X^p-X) = 1 + p*correction`. -/
 structure BezoutCertificate (modulus : Nat) (polynomial : List Int)

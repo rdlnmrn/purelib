@@ -123,7 +123,6 @@ section
 
 attribute [local irreducible] Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- An original parallel cubic lift with its actual known-normalized-root seed and intrinsic source admission. -/
 structure Anchor (source : Lift (sourcePoint site parameter original) unit) where
   /-- The retained original parameter is regular at the labelled collision. -/ regular : parameter ≠ criticalValue site
@@ -303,7 +302,6 @@ section
 
 attribute [local irreducible] Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- One actual normalized-root move on the fixed source point with the unchanged original cofactor and cubic channels.
 
 The full source lift and anchor remain indices. The target root owner is the

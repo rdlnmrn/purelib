@@ -214,7 +214,6 @@ def sourceOfSides (view : ChartArea input) (retained : view.Source) (cell : Fin 
     ⟨result, result.area_eq.trans (retained.bank.get cell).area_eq.symm,
       result.sides_eq.trans imageOriginal.symm⟩⟩
 
-set_option genInjectivity false in
 /-- The exact original source-of-sides result for one retained cell. -/
 structure SideResult (view : ChartArea input) (retained : view.Source)
     (curves : VectorData (VectorData RationalCurve 4) count)

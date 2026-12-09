@@ -54,7 +54,6 @@ theorem area_translate (values : Fin (count + 1) → PrimitivePoint) (origin : P
   rw [edges, sumFin_add, Path.BoundaryRibbon.sum_increasing (fun vertex => edgeArea origin (values
     vertex))]
 
-set_option genInjectivity false in
 /-- Centered-point, area, endpoint and decomposition equalities for `Sample`. -/
 structure SampleLaws (values : Fin (count + 1) → PrimitivePoint)
     (centered : Data.Vector PrimitivePoint (count + 1))
@@ -70,7 +69,6 @@ structure SampleLaws (values : Fin (count + 1) → PrimitivePoint)
   /-- The cached original area equals centered area plus endpoint contribution. -/
   decomposition : originalArea = centeredArea + endpoint
 
-set_option genInjectivity false in
 /-- Cached centered path points, centered area, endpoint term and original area.
 
 Every readback uses the same finite primitive path, and the exact decomposition retains the endpoint contribution. -/

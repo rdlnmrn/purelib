@@ -166,7 +166,6 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedO
       outer).sideOccurrence.side).centeredArea)
     (max 1 1) (max owners.piece.budget.tolerance owners.junction.budget.tolerance)
 
-set_option genInjectivity false in
 /-- Both the local Newton triangle identity and the source-oriented run identity
 consume these very weighted samples. All four endpoint chords remain cached. -/
 structure PhysicalSample where

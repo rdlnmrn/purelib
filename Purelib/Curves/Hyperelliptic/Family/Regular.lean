@@ -23,7 +23,6 @@ open Purelib.Polynomial.Dense.Bivariate.Basic (GaussianBivariate)
 open Purelib.Polynomial.Dense.Bivariate.Resultant (derivativeResultant)
 open Purelib.Polynomial.Dense.Bivariate.Specialization (atInner)
 
-set_option genInjectivity false in
 /-- Intrinsic finite data for a regular one-parameter hyperelliptic family.
 
 No root frames, clearances, subdivisions, braid words, period jets or

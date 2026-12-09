@@ -13,11 +13,13 @@ public import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.Ene
 public import Purelib.Integration.Polynomial.Gaussian.Pullback.SubdividedWedge
 import Purelib.Curves.Superelliptic.Periods.HigherDegree.RimEdgeCoeff
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.RimRequirements
-public import Purelib.Curves.Superelliptic.Periods.HigherDegree.RimSchedule
+public import Purelib.Approximation.Rational.Geometric.Search
+public import Purelib.Topology.Surface.Boundary.BoundaryCaps.Disk
+public import Purelib.Curves.Superelliptic.Infinity.BoundaryPoint.Radial.Parameter
+public import Purelib.Curves.Superelliptic.Infinity.DiskPrimitives
 import Purelib.Algebra.NatCast
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Rat.Geometric.QuarterRadius
-import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.Energy.Increment
 import Purelib.Curves.Superelliptic.Infinity.VertexPayments.Clock.Word.Readback
 import Purelib.Data.Fin.Cyclic.Successor

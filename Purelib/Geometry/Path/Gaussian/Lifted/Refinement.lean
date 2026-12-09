@@ -28,7 +28,6 @@ local polynomial integrand models.
 
 namespace Purelib.Geometry.Path.Gaussian.Lifted.Refinement
 
-set_option genInjectivity false in
 /-- Persistent finite refinements of one fixed sheet-aware cycle. Every call returns a finite closed lifted path; later
 calls need not reuse the same subdivision. -/
 structure LiftedCycleRefinement (sheets : Nat) where

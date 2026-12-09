@@ -88,7 +88,6 @@ open Purelib.Topology.Surface.Word
 open Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts.ComponentCoordinates.ReciprocalPreparation
   (closedEnergyReserve closedEnergyReserve_positive)
 
-set_option genInjectivity false in
 /-- Retained action bounds, scalar floor, scaled inverse, normalized matrix `Ω = A⁻¹ B`, and synchronized quotient. -/
 public structure PeriodNormalization {g : Nat} (aMatrix bMatrix : NamedMatrix g) where
   /-- The retained uniform action bound on A. -/
@@ -106,7 +105,6 @@ public structure PeriodNormalization {g : Nat} (aMatrix bMatrix : NamedMatrix g)
   /-- The synchronized tail quotient giving strict positivity of `Im(Ω)`. -/
   synchronized : TailSynchronizedPreparation aMatrix bMatrix scalarFloor
 
-set_option genInjectivity false in
 /-- Flat nominal package of named period matrices, raw energy tail, A-inverse, normalized matrix, and positivity. -/
 public structure HigherDegreeEnergyPackage
     {vertexCount faceCount g : Nat}

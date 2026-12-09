@@ -179,7 +179,6 @@ private def prepareParameterRow
     ParameterRow index row degree budget lower :=
   prepareParameterRowData saved.payment row.1.val row.1.property.2 row.2.1 degree budget lower upper
 
-set_option genInjectivity false in
 /-- The original native-position infinity vector and one shared q preparation per original position.
 
 The common positive degree and q budget are retained values before the

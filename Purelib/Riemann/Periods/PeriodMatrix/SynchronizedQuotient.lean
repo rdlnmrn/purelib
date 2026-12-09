@@ -5,8 +5,6 @@ public import Purelib.Riemann.Integration.RawEnergyTail
 public import Purelib.Riemann.Periods.PeriodMatrix.ScalarReciprocal
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Geometric.Quotient
-import Purelib.Approximation.Matrix.PivotedScaledInverse
-import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.LinearAlgebra.Gaussian.QuadraticForm
 import Purelib.LinearAlgebra.Matrix.Basic
@@ -28,16 +26,14 @@ open Purelib.LinearAlgebra.Gaussian.Energy
   (divideGaussianMatrix divideGaussianMatrix_apply gaussianVectorOfRational)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (RationalVector imaginaryQuadraticForm)
 open Purelib.LinearAlgebra.Matrix (matrixOfFn matrixOfFn_apply matrix_ext)
-open Purelib.Approximation.Matrix.PivotedScaledInverse (completeApproximation_sample)
 open Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse (completeScaledInverse)
 open Purelib.LinearAlgebra.Matrix.Multiplication (mul)
 open Purelib.Riemann.Integration (RawEnergyTail)
 open Purelib.Riemann.Integration.ScalarTailLower (ScalarTailLowerCertificate)
 open Purelib.Riemann.Readings.NamedMatrixActionBound (UniformActionBound)
 open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
-open ScaledInverseCertificate (geometricProductEntry_sample geometricProductMatrix geometricProductMatrix_apply)
+open ScaledInverseCertificate (geometricProductMatrix sample_geometricProductMatrix)
 
-set_option genInjectivity false in
 /-- Factor and entry readback equalities for `TailSynchronizedPreparation`. -/
 public structure TailSynchronizedPreparationLaws {size : Nat} (a b : NamedMatrix size)
     (floor : ScalarTailLowerCertificate a) (inverse : ScaledInverseApproximation size)
@@ -57,26 +53,55 @@ public structure TailSynchronizedPreparationLaws {size : Nat} (a b : NamedMatrix
       (tailScalarSampleLower floor denominator
         (denominator_eq.trans (congrArg (fun owner => owner.scalar.drop floor.threshold) inverse_eq)))
 
-set_option genInjectivity false in
-/-- The cached factors and entries of one late normalized quotient.
-
-Each factor retains its relation to the original named A and B matrices.
-The denominator and its threshold are shared by every quotient entry.
--/
-public structure TailSynchronizedPreparation {size : Nat} (a b : NamedMatrix size)
-    (floor : ScalarTailLowerCertificate a) where
+/-- The original finite homogeneous period normalization programs, available before scalar separation. -/
+public structure SynchronizedFactors {size : Nat} (a b : NamedMatrix size) where
   /-- The retained canonical scaled inverse of the original A-matrix. -/
   inverse : ScaledInverseApproximation size
+  /-- The inverse is the canonical preparation of the original A-matrix. -/
+  inverse_eq : inverse = canonicalScaledInverse a
   /-- The retained synchronized presentation of the original B-matrix. -/
   right : GeometricMatrix size
+  /-- The right input reads the original named B-matrix. -/
+  right_eq : right = geometricMatrixOfNamed b
   /-- The retained synchronized numerator matrix with the original adjugate factors. -/
   numerator : GeometricMatrix size
+  /-- The numerator is the product of the retained inverse matrix and right input. -/
+  numerator_eq : numerator = geometricProductMatrix inverse.inverse right
+
+namespace SynchronizedFactors
+
+/-- Prepare one canonical inverse and multiply its retained inverse matrix by the original right source. -/
+public def prepare {size : Nat} (a b : NamedMatrix size) : SynchronizedFactors a b :=
+  let inverse := canonicalScaledInverse a
+  let right := geometricMatrixOfNamed b
+  ⟨inverse, rfl, right, rfl, geometricProductMatrix inverse.inverse right, rfl⟩
+
+/-- Both homogeneous coordinates read the same complete scaled inverse and unshifted B sample. -/
+public theorem sample {size : Nat} {a b : NamedMatrix size} (saved : SynchronizedFactors a b) (stage : Nat) :
+    let inverse := completeScaledInverse (sampledMatrix a stage)
+    saved.inverse.scalar.sample stage = inverse.scalar ∧
+      sampleMatrix saved.numerator stage = mul inverse.inverse (sampledMatrix b stage) := by
+  have readings := canonicalScaledInverse_sample a stage
+  rw [saved.numerator_eq, sample_geometricProductMatrix, saved.right_eq,
+    sample_geometricMatrixOfNamed, saved.inverse_eq]
+  exact ⟨readings.1, congrArg (fun matrix => mul matrix (sampledMatrix b stage)) readings.2⟩
+
+end SynchronizedFactors
+
+/-- The homogeneous period factors with the affine quotient on the certified scalar tail. -/
+public structure TailSynchronizedPreparation {size : Nat} (a b : NamedMatrix size)
+    (floor : ScalarTailLowerCertificate a) extends SynchronizedFactors a b where
   /-- The one time-shifted canonical inverse scalar used for every entry. -/
   denominator : GeometricApproximation
+  /-- The denominator uses the retained inverse scalar and the certified shift. -/
+  denominator_eq : denominator = inverse.scalar.drop floor.threshold
   /-- The retained matrix of synchronized quotients. -/
   values : GeometricMatrix size
-  /-- The factor and entry readback equalities tying all caches to the original A/B matrices. -/
-  laws : TailSynchronizedPreparationLaws a b floor inverse right numerator denominator values
+  /-- Each displayed entry uses the same original numerator and shared denominator. -/
+  values_apply : ∀ row column, values row column =
+    quotientApproximation ((numerator row column).drop floor.threshold) denominator
+      (tailScalarSampleLower floor denominator
+        (denominator_eq.trans (congrArg (fun owner => owner.scalar.drop floor.threshold) inverse_eq)))
 
 /-- Prepare the synchronized normalization from the original A/B matrices and scalar floor.
 
@@ -86,50 +111,22 @@ canonical scalar supplies every denominator.
 -/
 public def prepareTailSynchronizedQuotient {size : Nat} (a b : NamedMatrix size)
     (floor : ScalarTailLowerCertificate a) : TailSynchronizedPreparation a b floor :=
-  let inverse := canonicalScaledInverse a
-  let right := geometricMatrixOfNamed b
-  let numerator := geometricProductMatrix inverse.inverse right
-  let denominator := inverse.scalar.drop floor.threshold
-  let paid := tailScalarSampleLower floor denominator rfl
+  let factors := SynchronizedFactors.prepare a b
+  let denominator := factors.inverse.scalar.drop floor.threshold
+  let paid := tailScalarSampleLower floor denominator
+    (congrArg (fun owner => owner.scalar.drop floor.threshold) factors.inverse_eq)
   let values := matrixOfFn fun row column =>
-    quotientApproximation ((numerator row column).drop floor.threshold) denominator paid
-  ⟨inverse, right, numerator, denominator, values, ⟨rfl, rfl, rfl, rfl, matrixOfFn_apply _⟩⟩
+    quotientApproximation ((factors.numerator row column).drop floor.threshold) denominator paid
+  ⟨factors, denominator, rfl, values, matrixOfFn_apply _⟩
 
 namespace TailSynchronizedPreparation
 
-/-- The inverse is the canonical preparation of the original A-matrix. -/
-public theorem inverse_eq {size : Nat} {a b : NamedMatrix size}
-    {floor : ScalarTailLowerCertificate a} (saved : TailSynchronizedPreparation a b floor) :
-    saved.inverse = canonicalScaledInverse a :=
-  saved.laws.inverse_eq
-
-/-- The right input reads the original named B-matrix. -/
-public theorem right_eq {size : Nat} {a b : NamedMatrix size}
-    {floor : ScalarTailLowerCertificate a} (saved : TailSynchronizedPreparation a b floor) :
-    saved.right = geometricMatrixOfNamed b :=
-  saved.laws.right_eq
-
-/-- The numerator is the product of the retained inverse matrix and right input. -/
-public theorem numerator_eq {size : Nat} {a b : NamedMatrix size}
-    {floor : ScalarTailLowerCertificate a} (saved : TailSynchronizedPreparation a b floor) :
-    saved.numerator = geometricProductMatrix saved.inverse.inverse saved.right :=
-  saved.laws.numerator_eq
-
-/-- The denominator uses the retained inverse scalar and the certified shift. -/
-public theorem denominator_eq {size : Nat} {a b : NamedMatrix size}
-    {floor : ScalarTailLowerCertificate a} (saved : TailSynchronizedPreparation a b floor) :
-    saved.denominator = saved.inverse.scalar.drop floor.threshold :=
-  saved.laws.denominator_eq
-
-/-- Each displayed entry uses the same original numerator and shared denominator. -/
-public theorem values_apply {size : Nat} {a b : NamedMatrix size}
-    {floor : ScalarTailLowerCertificate a} (saved : TailSynchronizedPreparation a b floor) :
-    ∀ row column, saved.values row column =
-      quotientApproximation ((saved.numerator row column).drop floor.threshold) saved.denominator
-        (tailScalarSampleLower floor saved.denominator
-          (saved.denominator_eq.trans
-            (congrArg (fun owner => owner.scalar.drop floor.threshold) saved.inverse_eq))) :=
-  saved.laws.values_apply
+/-- Read all factor and quotient equations from the saved homogeneous factors and their affine preparation. -/
+public theorem laws {size : Nat} {a b : NamedMatrix size} {floor : ScalarTailLowerCertificate a}
+    (saved : TailSynchronizedPreparation a b floor) :
+    TailSynchronizedPreparationLaws a b floor saved.inverse saved.right saved.numerator
+      saved.denominator saved.values :=
+  ⟨saved.inverse_eq, saved.right_eq, saved.numerator_eq, saved.denominator_eq, saved.values_apply⟩
 
 /-- A late quotient sample is the actual finite normalized matrix on the same original index.
 
@@ -144,21 +141,14 @@ public theorem sample_eq {size : Nat} {a b : NamedMatrix size}
       divideGaussianMatrix (mul inverse.inverse (sampledMatrix b stage)) inverse.scalar := by
   let stage := floor.threshold + index
   let inverse := completeScaledInverse (sampledMatrix a stage)
-  have inverseSamples := completeApproximation_sample (geometricMatrixOfNamed a) stage
-  rw [sample_geometricMatrixOfNamed] at inverseSamples
-  have scalarRead : saved.inverse.scalar.sample stage = inverse.scalar :=
-    (congrArg (fun owner => owner.scalar.sample stage) saved.inverse_eq).trans inverseSamples.1
-  have inverseRead : sampleMatrix saved.inverse.inverse stage = inverse.inverse :=
-    (congrArg (fun owner => sampleMatrix owner.inverse stage) saved.inverse_eq).trans inverseSamples.2
+  have readings := saved.toSynchronizedFactors.sample stage
   apply matrix_ext
   intro row column
   rw [sampleMatrix_apply, saved.values_apply, quotientApproximation_sample, GeometricApproximation.drop_sample]
   have denominatorRead : saved.denominator.sample index = saved.inverse.scalar.sample stage :=
     (congrArg (fun source => source.sample index) saved.denominator_eq).trans
       (GeometricApproximation.drop_sample _ _ _)
-  rw [denominatorRead, saved.numerator_eq, geometricProductMatrix_apply, geometricProductEntry_sample,
-    saved.right_eq, sample_geometricMatrixOfNamed, divideGaussianMatrix_apply]
-  rw [scalarRead, inverseRead]
+  rw [denominatorRead, readings.1, divideGaussianMatrix_apply, ← readings.2, sampleMatrix_apply]
 
 /-- The retained raw energy floor bounds every synchronized quotient sample paid by the original stage floor.
 
@@ -173,11 +163,7 @@ public theorem energy_lower {size : Nat} {a b : NamedMatrix size}
     raw.lower * coefficientNormSq (gaussianVectorOfRational vector) / aBound.scale ≤
       imaginaryQuadraticForm vector (sampleMatrix saved.values index) := by
   let stage := floor.threshold + index
-  have separated : (canonicalScaledInverse a).scalar.sample stage ≠ 0 := by
-    intro zero
-    have positive := floor.positive.trans_le (floor.sample_lower stage (Nat.le_add_right floor.threshold index))
-    rw [zero, Purelib.Data.Gaussian.Norm.Basic.normSq_zero] at positive
-    exact (lt_irrefl _ positive).elim
+  have separated := floor.sample_nonzero stage (Nat.le_add_right floor.threshold index)
   rw [saved.sample_eq]
   exact raw.normalized_sample_lower_of_scalar aBound vector stage paid separated
 

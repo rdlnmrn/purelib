@@ -33,7 +33,6 @@ variable {rootVertices rootFaces dimension vertices faces : Nat}
   {original : Stokes.Triangulation rootVertices rootFaces}
   {charts : Charts rootFaces Ambient Observation} {coordinate : Ambient → Fin dimension → Rational}
 
-set_option genInjectivity false in
 /-- A finite first-order program for the coordinates of the supplied curved chart.
 
 The value is anchored to the original physical map. The two partials pay the

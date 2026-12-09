@@ -206,7 +206,6 @@ private theorem tangleReaches_spec {k j : Nat} (intEdge : Fin j → Fin j)
               rw [ih v]
         rw [hShift s u, hs]
 
-set_option genInjectivity false in
 /-- Finite decidable certificate asserting that two local smoothing involutions `S₁, S₂`
 on a `(k + j)`-slot tangle have identical boundary pairings and `K₁` vs `K₂` internal orbits. -/
 structure LocalTangleCert (k j K₁ K₂ : Nat) (intEdge : Fin j → Fin j)

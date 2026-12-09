@@ -141,7 +141,6 @@ variable {base : Meshes.FramedPuncturedGrid curve branches higher} {lifted : Mes
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleLiftedSides.FramedPuncturedGrid.HoleAdjacentFace
 
-set_option genInjectivity false in
 /-- The actual adjacent regular-face lift at a requested inward-hole start sheet.
 
 It retains the original face occurrence and equality with the cached reversed hole edge. -/

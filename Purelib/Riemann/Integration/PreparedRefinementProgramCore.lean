@@ -124,7 +124,6 @@ open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Polynomial.Gaussian.Path in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- Compatible aligned subdivisions of one retained segment and root owner.
 
 The schedule stores stagewise constant-cell refinements, geometric allowance and comparison payments, and a uniform
@@ -282,7 +281,6 @@ end Schedule
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Riemann.Integration in
-set_option genInjectivity false in
 /-- A direct refinement state and an ordered family of target differentials.
 
 All differential models share the original geometric stage sequence and lifted endpoints while retaining their own
@@ -382,7 +380,6 @@ end DifferentialDirectPathSchedule
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Riemann.Integration in
-set_option genInjectivity false in
 /-- A direct differential refinement state with its exact closing equality.
 
 The original lifted endpoints, parent models and closure witness determine the closed certified model at every stage. -/
@@ -477,7 +474,6 @@ end DirectClosedSchedule
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Riemann.Integration in
-set_option genInjectivity false in
 /-- A closed direct refinement state shared by an ordered differential family.
 
 The original closure witness is transported through the same geometric refinement sequence; each requested differential
@@ -603,7 +599,6 @@ end
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Riemann.Topology in
-set_option genInjectivity false in
 /-- A retained prepared cycle and source differential for all standard-differential readings.
 
 The same prepared bridge or finite-cut geometry underlies every standard differential's switched refinement schedule. -/
@@ -702,7 +697,6 @@ end StandardSwitchedClosedSchedule
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Riemann.Integration in
-set_option genInjectivity false in
 /-- A closed direct state retaining one source differential for all standard readings.
 
 The exact initial parent state and closing equality are shared across the explicit finite family of standard
@@ -757,7 +751,6 @@ open Purelib.Riemann.Periods in
 end StandardDirectClosedSchedule
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- The retained A and B closed direct schedule families indexed by genus.
 
 Each original cycle index keeps its own source state and closure witness; standard differentials supply the rows of the

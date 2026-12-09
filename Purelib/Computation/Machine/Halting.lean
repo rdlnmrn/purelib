@@ -23,7 +23,6 @@ namespace Purelib.Computation.Machine.Halting
 @[expose] def NoHaltThrough (initial : Configuration) (bound : Nat) : Prop :=
   ∀ stage, stage ≤ bound → (Simulation.run initial stage).output = none
 
-set_option genInjectivity false in
 /-- A retained first halt binds its exact stage and value to the same original bounded simulation. -/
 structure First (initial : Configuration) (bound : Nat) where
   /-- The actual first successful halting stage. -/ stage : Nat
@@ -63,7 +62,6 @@ theorem value_unique {initial : Configuration} {leftBound rightBound : Nat}
 
 end First
 
-set_option genInjectivity false in
 /-- A bounded inspection either retains its actual first halt or the exact last state and complete bounded absence. -/
 inductive Result (initial : Configuration) (bound : Nat) where
   /-- The same original bounded simulation has its retained first halt. -/ | found (first : First initial bound)

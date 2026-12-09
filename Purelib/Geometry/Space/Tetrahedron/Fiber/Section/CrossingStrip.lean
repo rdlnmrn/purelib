@@ -57,7 +57,6 @@ private theorem ordinate_between (trace : Trace) {span : Bounds} {first : Ration
 
 variable {left right : Trace} {extent : Bounds}
 
-set_option genInjectivity false in
 /-- One finite piece of the original overlap, indexed by both exact arcs and their retained bracket depth.
 
 The four ports are ordered along their own graph, at the original
@@ -136,7 +135,6 @@ public def before (strip : Strip crossing depth) : Bounds :=
 public def after (strip : Strip crossing depth) : Bounds :=
   ⟨strip.bracket.interval.upper, extent.upper, strip.within.2⟩
 
-set_option genInjectivity false in
 /-- Identify the retained cut piece for an original horizontal parameter. -/
 public inductive Piece (strip : Strip crossing depth) (parameter : Rational) where
   /-- The parameter is on the original left-arc side before the contact band. -/

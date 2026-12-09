@@ -30,7 +30,6 @@ open Purelib.Data.Rat.Fraction.Order
 universe u
 variable {Item : Type u} {source : Item → GeometricApproximation}
 
-set_option genInjectivity false in
 /-- A class retains its original representative and the named equality of each occurrence. -/
 public structure Group (source : Item → GeometricApproximation) where
   /-- A literal original occurrence selected as representative. -/
@@ -79,7 +78,6 @@ public theorem distinct {a b : Group source}
 
 end Group
 
-set_option genInjectivity false in
 /-- All strictly ordered representatives share a positive late-stage gap. -/
 public structure Separation (source : Item → GeometricApproximation) (groups : List (Group source)) where
   /-- The stage paying every strict gap in the retained list. -/
@@ -132,7 +130,6 @@ private theorem ordered {groups : List (Group source)} (separation : Separation 
 
 end Separation
 
-set_option genInjectivity false in
 /-- A sorted output retains the complete original occurrences and strict class order. -/
 public structure Sorted (source : Item → GeometricApproximation) (input : List Item) where
   /-- The strictly ordered simultaneous classes. -/

@@ -29,7 +29,6 @@ namespace Purelib.Riemann.Periods.PolynomialPeriodInput
 open _root_.Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients renaming CoefficientPolynomial ->
   GaussianPolynomial
 
-set_option genInjectivity false in
 /-- The A- or B-cycle side of a standard period selection. -/
 inductive Side where
   /-- Select the A-cycle family. -/ | a
@@ -40,7 +39,6 @@ constructive_injectivity Side
 
 derive_exposed_repr Side
 
-set_option genInjectivity false in
 /-- Raw finite indices and an A/B side selecting one standard period. -/
 structure Selection where
   /-- The requested A- or B-cycle family. -/ side : Side
@@ -52,7 +50,6 @@ constructive_injectivity Selection
 
 derive_exposed_repr Selection
 
-set_option genInjectivity false in
 /-- Checked evidence that both raw selection indices fit the retained computed genus. -/
 structure Bounds (selection : Selection) (genus : Nat) : Type where
   /-- The differential index is below the computed genus. -/ differential_lt : selection.differential < genus
@@ -68,7 +65,6 @@ open Purelib.Riemann in
   | .a => .a ⟨selection.differential, bounds.differential_lt⟩ ⟨selection.cycle, bounds.cycle_lt⟩
   | .b => .b ⟨selection.differential, bounds.differential_lt⟩ ⟨selection.cycle, bounds.cycle_lt⟩
 
-set_option genInjectivity false in
 /-- A certificate identifying the first out-of-range selection index.
 
 The cycle-failure case retains successful differential validation, preserving the checker's branch order. -/
@@ -103,7 +99,6 @@ theorem IndexFailure.excludes_bounds {selection : Selection} {genus : Nat}
 open Purelib.Riemann in
 open Purelib.Curves in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- The computed regular curve and checked period selection with one shared preparation thunk.
 
 The source polynomial is nonzero, both indices fit the computed genus, and the cached replay entry equals the canonical
@@ -150,7 +145,6 @@ end PreparedEntry
 
 open Purelib.Curves in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A certified finite polynomial or selection obstruction to a standard period entry.
 
 The cases retain zero or degree evidence, the actual square-factor reduction when relevant, or the computed regular

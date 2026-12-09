@@ -45,7 +45,6 @@ public theorem endpoint_phase_eq {polynomial : CoefficientPolynomial} (paths : S
   unfold Phase.Basic.endpointQuarterPhase
   rw [paths.endpoint_real_eq parameter endpoint, paths.endpoint_imaginary_eq parameter endpoint]
 
-set_option genInjectivity false in
 /-- A retained independent winding computation on a cleared whole-circle boundary.
 
 Both phase formulas are produced by the original sufficient finite resolution

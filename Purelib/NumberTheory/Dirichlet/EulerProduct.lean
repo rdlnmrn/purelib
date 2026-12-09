@@ -7,6 +7,7 @@ public import Purelib.Data.Rat.Fraction.Order.Basic
 public import Purelib.NumberTheory.Dirichlet.Character
 public import Purelib.NumberTheory.Dirichlet.Zeta
 import Purelib.Algebra.Box
+import Purelib.Calculus.Analytic.ComplexVal.OperationalEquivalence
 import Purelib.Algebra.Group.Negation
 import Purelib.Calculus.Analytic.Majorant
 import Purelib.Data.Gaussian.Norm.Basic
@@ -31,7 +32,7 @@ import Purelib.Tactic.Ring
 
 Parallel Tier 2 sibling lifting the Tier 0 Box-Arithmetic Sieve of Eratosthenes
 (`EulerBox.coeff_mobiusBox_caret_zetaTrunc`) directly to the full half-plane `Re(s) > 1`
-(zero `CCL`, zero `Approximation.*`, zero quotients, zero axioms):
+using native complex exponentiation:
 
 - `eulerProdList`, `eulerProdAntiVal`: exact complex finite Euler product
   `∏_{p ≤ P} (1 - χ(p) · p^{-s})`.
@@ -92,13 +93,6 @@ private theorem dite_eq_right {p : Prop} [Decidable p] {α : Sort u}
   cases ‹Decidable p› with
   | isTrue hp => exact (h hp).elim
   | isFalse _ => rfl
-
-private theorem add_sub_cancel_left_eqv (a b : ComplexVal) :
-    Eqv (ComplexVal.sub (ComplexVal.add a b) a) b := by
-  apply eqv_trans (sub_eqv_add_neg _ _)
-  apply eqv_trans (add_comm _ _)
-  apply eqv_trans (eqv_symm (add_assoc (ComplexVal.neg a) a b))
-  exact eqv_trans (add_congr (eqv_trans (add_comm _ _) (add_neg_eqv_zero a)) (eqv_refl b)) (zero_add b)
 
 /-- Exact complex finite Euler product `∏_{p ∈ ps} (1 - χ(p) · p^{-s})` over a list of primes. -/
 public def eulerProdList {q : Nat} (χ : DirichletChar q Canonical) (ps : List Nat) (s : Canonical) :
@@ -357,24 +351,8 @@ private theorem sievedPartial_step_sub {q : Nat} (χ : DirichletChar q Canonical
             rw [hEqN]; exact natPow_mul hp1 (Nat.succ_pos M) (ofGaussian s)
           rw [hChiMul]
           apply eqv_trans (mul_congr (mul_congr (eqv_refl _) (ofGaussian_mul _ _)) hPowMul)
-          set a := ofGaussian ⟨sieveInd qs (M + 1), 0⟩
-          set b := ofGaussian (χ.val p)
-          set c := ofGaussian (χ.val (M + 1))
-          set d := natPow p hp1 (ofGaussian s)
-          set e := natPow (M + 1) (Nat.succ_pos M) (ofGaussian s)
-          have hL1 : Eqv (ComplexVal.mul a (ComplexVal.mul b c)) (ComplexVal.mul b (ComplexVal.mul a c)) :=
-            eqv_trans (eqv_symm (mul_assoc a b c))
-              (eqv_trans (mul_congr (mul_comm a b) (eqv_refl c)) (mul_assoc b a c))
-          apply eqv_trans (mul_congr hL1 (eqv_refl _))
-          apply eqv_trans (mul_assoc b (ComplexVal.mul a c) (ComplexVal.mul d e))
-          apply eqv_trans (mul_congr (eqv_refl b) (eqv_trans (eqv_symm (mul_assoc (ComplexVal.mul a c) d e))
-            (eqv_trans (mul_congr (mul_comm (ComplexVal.mul a c) d) (eqv_refl e))
-              (mul_assoc d (ComplexVal.mul a c) e))))
-          exact eqv_symm (mul_assoc b d (ComplexVal.mul (ComplexVal.mul a c) e))
-        exact eqv_trans
-          (sub_congr (add_congr hFirstEq hLastQ)
-            (eqv_trans (add_congr (eqv_refl _) hLastP0) (add_zero _)))
-          (add_sub_cancel_left_eqv _ _)
+          ccl_equiv
+        ccl_equiv [hFirstEq, hLastQ, hLastP0]
       unfold sievedPartial at ih ⊢
       rw [hMulSucc, ComplexVal.prefixSum_succ]
       apply eqv_trans (sub_congr (prefixSum_append fQ (p * M) p) (prefixSum_append fP (p * M) p))
@@ -382,15 +360,7 @@ private theorem sievedPartial_step_sub {q : Nat} (χ : DirichletChar q Canonical
           Eqv (ComplexVal.sub (ComplexVal.add a b) (ComplexVal.add c d))
             (ComplexVal.add (ComplexVal.sub a c) (ComplexVal.sub b d)) := by
         intro a b c d
-        apply eqv_trans (sub_eqv_add_neg _ _)
-        apply eqv_trans (add_congr (eqv_refl _) (neg_add c d))
-        apply eqv_trans (add_assoc a b (ComplexVal.add (ComplexVal.neg c) (ComplexVal.neg d)))
-        apply eqv_trans (add_congr (eqv_refl a)
-          (eqv_trans (eqv_symm (add_assoc b (ComplexVal.neg c) (ComplexVal.neg d)))
-          (eqv_trans (add_congr (add_comm b (ComplexVal.neg c)) (eqv_refl _))
-            (add_assoc (ComplexVal.neg c) b (ComplexVal.neg d)))))
-        apply eqv_trans (eqv_symm (add_assoc a (ComplexVal.neg c) (ComplexVal.add b (ComplexVal.neg d))))
-        exact add_congr (eqv_symm (sub_eqv_add_neg a c)) (eqv_symm (sub_eqv_add_neg b d))
+        ccl_equiv
       apply eqv_trans (hAddSub _ _ _ _)
       exact eqv_trans (add_congr ih hBlockDiff) (eqv_symm (left_distrib cP _ _))
 
@@ -454,29 +424,15 @@ private theorem eulerFactor_mul_sievedSeries {q : Nat} (χ : DirichletChar q Can
         (sievedPartial χ (p :: qs) (p * M) s))
       (ComplexVal.neg (ComplexVal.mul cP
         (ComplexVal.sub (sievedPartial χ qs (p * M) s) (sievedPartial χ qs M s)))) := by
-    have hRightDistSub : ∀ a b x : ComplexVal,
-        Eqv (ComplexVal.mul (ComplexVal.sub a b) x) (ComplexVal.sub (ComplexVal.mul a x) (ComplexVal.mul b x)) :=
-      fun a b x => eqv_trans (mul_congr (sub_eqv_add_neg a b) (eqv_refl x))
-        (eqv_trans (right_distrib a (ComplexVal.neg b) x)
-          (eqv_trans (add_congr (eqv_refl _) (neg_mul b x)) (eqv_symm (sub_eqv_add_neg _ _))))
-    have hStep := sievedPartial_step_sub χ s hp hqs hNotMem M
-    set SpM := sievedPartial χ qs (p * M) s
-    set SM := sievedPartial χ qs M s
-    set TpM := sievedPartial χ (p :: qs) (p * M) s
-    apply eqv_trans (sub_congr (eqv_trans (hRightDistSub ComplexVal.one cP SpM) (sub_congr (one_mul SpM) (eqv_refl _)))
-      (eqv_refl TpM))
-    have hSwap : Eqv (ComplexVal.sub (ComplexVal.sub SpM (ComplexVal.mul cP SpM)) TpM)
-        (ComplexVal.sub (ComplexVal.sub SpM TpM) (ComplexVal.mul cP SpM)) := by
-      apply eqv_trans (sub_eqv_add_neg _ _)
-      apply eqv_trans (add_congr (sub_eqv_add_neg _ _) (eqv_refl _))
-      apply eqv_trans (add_assoc SpM (ComplexVal.neg (ComplexVal.mul cP SpM)) (ComplexVal.neg TpM))
-      apply eqv_trans (add_congr (eqv_refl SpM) (add_comm _ _))
-      apply eqv_trans (eqv_symm (add_assoc SpM (ComplexVal.neg TpM) (ComplexVal.neg (ComplexVal.mul cP SpM))))
-      exact eqv_trans (add_congr (eqv_symm (sub_eqv_add_neg SpM TpM)) (eqv_refl _)) (eqv_symm (sub_eqv_add_neg _ _))
-    apply eqv_trans hSwap
-    apply eqv_trans (sub_congr hStep (eqv_refl _))
-    exact eqv_trans (eqv_symm (neg_sub (ComplexVal.mul cP SpM) (ComplexVal.mul cP SM)))
-      (neg_congr (eqv_symm (ComplexVal.left_distrib_sub cP SpM SM)))
+    let original := sievedPartial χ qs (p * M) s
+    let filtered := sievedPartial χ (p :: qs) (p * M) s
+    have step : Eqv (ComplexVal.sub original filtered) (ComplexVal.mul cP (sievedPartial χ qs M s)) :=
+      sievedPartial_step_sub χ s hp hqs hNotMem M
+    apply eqv_trans (y := ComplexVal.sub (ComplexVal.sub original filtered) (ComplexVal.mul cP original))
+    · dsimp only [original, filtered]
+      ccl_equiv
+    · dsimp only [original, filtered] at step ⊢
+      ccl_equiv [step]
   have hTerm1 : NormLe (ComplexVal.sub
       (ComplexVal.mul (ComplexVal.sub ComplexVal.one cP) (sievedSeries χ qs s hRe))
       (ComplexVal.mul (ComplexVal.sub ComplexVal.one cP) (sievedPartial χ qs (p * M) s)))
@@ -699,12 +655,9 @@ private theorem eulerProdList_normLe {q : Nat} (χ : DirichletChar q Canonical)
       rw [List.length_cons, pow_succ, _root_.mul_comm ((2 : Rational) ^ qs.length) 2]
       exact normLe_of_eqv (eqv_symm (eulerProdList_cons χ s hp1 qs)) hM
 
-/-- **Constructive non-vanishing of `dirichletL` on the full half-plane `Re(s) > 1`**:
-for every Dirichlet character `χ` and every `s` with `1 < s.re`, there exists an explicit positive
-rational witness `δ > 0` such that `NormGe (dirichletL χ s hRe) δ`. -/
-public theorem dirichletL_nonvanishing_re_gt_one {q : Nat} (χ : DirichletChar q Canonical)
-    (s : Canonical) (hRe : 1 < s.re) :
-    ∃ δ : Rational, 0 < δ ∧ NormGe (dirichletL χ s hRe) δ := by
+/-- The computed Euler-product lower bound of the L-value and its sharp modulus certificate. -/
+public def dirichletLNormFloor {q : Nat} (χ : DirichletChar q Canonical) (s : Canonical) (hRe : 1 < s.re) :
+    {δ : Rational // 0 < δ ∧ NormGe (dirichletL χ s hRe) δ} := by
   let K := ratCeilNat (2 * ((condBase s.re : Nat) : Rational) / (1 / 2))
   let P := (condBase s.re) ^ K
   have hErrHalf : NormLe
@@ -718,14 +671,7 @@ public theorem dirichletL_nonvanishing_re_gt_one {q : Nat} (χ : DirichletChar q
     have hNegEq : Eqv (ComplexVal.sub (ComplexVal.sub ComplexVal.one
           (ComplexVal.mul (eulerProdAntiVal χ P s) (dirichletL χ s hRe))) ComplexVal.one)
         (ComplexVal.neg (ComplexVal.mul (eulerProdAntiVal χ P s) (dirichletL χ s hRe))) := by
-      set X := ComplexVal.mul (eulerProdAntiVal χ P s) (dirichletL χ s hRe)
-      apply eqv_trans (sub_eqv_add_neg _ _)
-      apply eqv_trans (add_congr (sub_eqv_add_neg ComplexVal.one X) (eqv_refl _))
-      apply eqv_trans (add_assoc ComplexVal.one (ComplexVal.neg X) (ComplexVal.neg ComplexVal.one))
-      apply eqv_trans (add_congr (eqv_refl ComplexVal.one)
-        (add_comm (ComplexVal.neg X) (ComplexVal.neg ComplexVal.one)))
-      apply eqv_trans (eqv_symm (add_assoc ComplexVal.one (ComplexVal.neg ComplexVal.one) (ComplexVal.neg X)))
-      exact eqv_trans (add_congr (add_neg_eqv_zero ComplexVal.one) (eqv_refl _)) (zero_add _)
+      ccl_equiv
     have hNegGe := normGe_of_eqv hNegEq hNeg
     have hPosGe : NormGe (ComplexVal.mul (eulerProdAntiVal χ P s) (dirichletL χ s hRe)) (1 - 1 / 2) :=
       normGe_of_neg hNegGe
@@ -739,6 +685,13 @@ public theorem dirichletL_nonvanishing_re_gt_one {q : Nat} (χ : DirichletChar q
   have hGe := normGe_of_mul_normGe_normLe (by decide +kernel : (0 : Rational) ≤ 1 / 2) hUPos
     (normGe_of_eqv (mul_comm _ _) hProdGe) hUNorm
   exact ⟨(1 / 2) / U, Field.div_pos_direct (by decide +kernel) hUPos, hGe⟩
+
+/-- Every Dirichlet L-value in the half-plane `Re(s) > 1` has a positive rational lower modulus bound. -/
+public theorem dirichletL_nonvanishing_re_gt_one {q : Nat} (χ : DirichletChar q Canonical)
+    (s : Canonical) (hRe : 1 < s.re) :
+    ∃ δ : Rational, 0 < δ ∧ NormGe (dirichletL χ s hRe) δ :=
+  let floor := dirichletLNormFloor χ s hRe
+  ⟨floor.val, floor.property⟩
 
 /-- **Constructive non-vanishing of the Riemann zeta function on the full half-plane `Re(s) > 1`**:
 for every `s` with `1 < s.re`, there exists an explicit positive rational `δ > 0` such that

@@ -119,7 +119,6 @@ end Sample
 open Purelib.Data.Rat in
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- Cached numerator and rate bounds for an exponent over the original Newton-band profile.
 
 The numerator is the original box norm bound raised to that exponent; the rate retains the exact quotient by the
@@ -259,7 +258,6 @@ open Purelib.Data.Rat in
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial.Dense.Gaussian in
 open Purelib.RootIsolation in
-set_option genInjectivity false in
 /-- A retained Newton-band request with a positive size and exact payment of the original differential target.
 
 The sample retains the original profile, and the payment bounds its actual extracted radius by the same stored rate. -/

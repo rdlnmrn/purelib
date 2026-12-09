@@ -24,7 +24,6 @@ namespace Purelib.RootIsolation.FTA.Positive.Basic
 open Purelib.Polynomial
 open Purelib.RootIsolation
 
-set_option genInjectivity false in
 /-- A positive-degree box result retains an exact linear root or a higher-degree box family.
 
 The linear constructor stores the displayed polynomial's exact Gaussian-rational

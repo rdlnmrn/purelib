@@ -51,7 +51,6 @@ public abbrev CornerReadings (saved : Realization surface inputs) :=
 /-- The exact half-turn channel defining the original vertex contributions. -/
 @[expose] public def halfUnit : CoherentNamed := CoherentNamed.Coherence.exact (1 / 2)
 
-set_option genInjectivity false in
 /-- The original face-period preparation, every vertex contribution and their total, with exact Euler comparison.
 
 Each source is assembled from the same original normalized corner

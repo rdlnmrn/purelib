@@ -134,7 +134,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- The exact original source, signed source link and stored move at one bounded original chart edge.
 
 Its geometry, product observation and both payments are the same bounded
@@ -1046,7 +1045,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- Factory equalities for the retained source attachment, budget, root trace, geometries and owner moves. -/
 structure OwnerTraceLaws (leg : Leg site parameter quarter) (coarse : Leg.TraceBudget leg)
     (originalSource : Source leg.source leg.sourcePrepared) (limit : Option AccuracyRequest)
@@ -1075,7 +1073,6 @@ structure OwnerTraceLaws (leg : Leg site parameter quarter) (coarse : Leg.TraceB
     budget.time_paid (budget.data_paid sampled) source.attached.owner
     (budget.initialAgreement sampled source)
 
-set_option genInjectivity false in
 /-- The original finite spatial OwnerPath construction with every actual source, numerical and geometric cache retained.
 
 One common owner-preparation budget is selected before materializing any fine

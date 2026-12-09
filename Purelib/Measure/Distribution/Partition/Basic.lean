@@ -24,7 +24,6 @@ partitions carry direct coverage and disjointness certificates.
 
 namespace Purelib.Measure
 
-set_option genInjectivity false in
 /-- Retain a finite event list disjoint on and covering the exact original distribution occurrences.
 
 Disjointness and coverage are certified on the retained atom list, including its zero-weight occurrences; the event list

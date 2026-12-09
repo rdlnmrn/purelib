@@ -100,7 +100,6 @@ section
 attribute [local irreducible] HeadPreparation tailInput emptyReadyCursor identityCursor readyCursor
   headCursor tailCursor combinedCursor TailFinished TailUnfinished State.Cursor FoldPreparations LeafState
 
-set_option genInjectivity false in
 /-- The branch selected by one fold tick, indexed by its complete original cursor.
 
 An unfinished suffix retains its head, exact child and selected child branch.
@@ -190,7 +189,6 @@ section
 attribute [local irreducible] fractionalDenominator fractionalLinear Word.matrixProduct
   Acquisition.Step.step combinedNext
 
-set_option genInjectivity false in
 /-- One combined-search observation and its resulting original cursor.
 
 The search, its actual step result and the resulting cursor are retained with

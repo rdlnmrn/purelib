@@ -149,8 +149,9 @@ public def namedRadialBase_equivalent {factor : Rational}
         entry.roots.degree.property)
       (congrArg (fun value : Canonical => (CoherentNamed.Coherence.exact value).name) sourceRead)
       preparedEquation
-  exact inversePower_eq original (parameter.val.preparedApart apart) curve.infinityBasePower query
-    queryNonzero finalEquation
+  exact (preparedBase_equivalent curve parameter.val apart).symm.trans
+    (inversePower_eq original (parameter.val.preparedApart apart) curve.infinityBasePower query
+      queryNonzero finalEquation)
 
 end BoundaryGrid.ComponentPoint
 end Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts.ComponentCoordinates.ReciprocalPreparation

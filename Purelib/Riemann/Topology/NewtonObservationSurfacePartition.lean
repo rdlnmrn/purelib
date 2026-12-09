@@ -104,7 +104,6 @@ private theorem y_outside {box small : Box} {points : List Basic.Canonical}
 end
 
 open Purelib.Geometry.Rational in
-set_option genInjectivity false in
 /-- A certified containment or interior separation of an original piece and observation box.
 
 Both alternatives retain the exact input boxes and their geometric relation; classification does not replace either
@@ -158,7 +157,6 @@ end
 
 open Purelib.Data in
 open Purelib.Geometry.Rectangle.Partition in
-set_option genInjectivity false in
 /-- An original regular-face partition with cached placement against every observation site.
 
 The cuts use the exact protected-box corners, and the dependent placement bank keeps every original bounded piece and

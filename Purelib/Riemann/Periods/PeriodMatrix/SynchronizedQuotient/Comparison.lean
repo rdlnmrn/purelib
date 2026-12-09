@@ -1,13 +1,10 @@
 module
 
 public import Purelib.Riemann.Periods.PeriodMatrix.SynchronizedQuotient.Numerator
-import Purelib.Algebra.Field.ExplicitField
-import Purelib.Approximation.Gaussian.Equivalence
+import Purelib.Riemann.Periods.PeriodMatrix.ScalarReciprocal
 import Purelib.Approximation.Gaussian.Geometric
-import Purelib.Approximation.Gaussian.Geometric.Quotient
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
-import Purelib.Data.Gaussian.Field
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Riemann.Periods.PeriodMatrix
 
@@ -15,16 +12,12 @@ import Purelib.Riemann.Periods.PeriodMatrix
 
 namespace Purelib.Riemann.Periods.PeriodMatrix.TailSynchronizedPreparation
 
-open Purelib.Algebra.Field (ExplicitField)
 open Purelib.Approximation.Gaussian.Equivalence
-open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Approximation.Gaussian.Geometric.Quotient (quotientApproximation_sample)
 open Purelib.LinearAlgebra.Matrix (matrixOfFn matrixOfFn_apply)
 open Purelib.Riemann.Integration.ScalarTailLower (ScalarTailLowerCertificate)
 open ScaledInverseCertificate
-  (coherentMul_equivalent_geometricMul geometricNamedMatrix geometricNamedMatrix_apply
-    geometricNamed_equivalent_of_samples)
+  (geometricNamedMatrix geometricNamedMatrix_apply)
 
 variable {size : Nat} {a b : NamedMatrix size} {floor : ScalarTailLowerCertificate a}
 
@@ -52,28 +45,14 @@ public def prepareNamedComparison (saved : TailSynchronizedPreparation a b floor
   refine ⟨⟨named, namedRead⟩, ?_⟩
   intro row column
   let source := saved.numerator row column
-  let shifted := source.drop floor.threshold
-  let product := GeometricApproximation.mul shifted reciprocal.2.1.val
   have namedToSource : NamedEquivalent (numerator.1.val row column).name (geometricNamed source).name := by
     have bound := numerator.2 row column
     rw [geometricNamedMatrix_apply] at bound
     exact bound
-  let numeratorComparison := NamedEquivalent.trans namedToSource (geometricNamed_drop_equivalent source floor.threshold)
-  let comparison := coherentMul_equivalent_geometricMul (numerator.1.val row column) reciprocal.1.val
-    shifted reciprocal.2.1.val numeratorComparison reciprocal.2.2
-  have samples (index : Nat) : product.sample index = (saved.values row column).sample index := by
-    change (GeometricApproximation.mul shifted reciprocal.2.1.val).sample index = _
-    rw [GeometricApproximation.mul_sample, reciprocal.2.1.property, quotientApproximation_sample, saved.values_apply,
-      quotientApproximation_sample]
-    change shifted.sample index * (1 / saved.denominator.sample index) =
-      shifted.sample index / saved.denominator.sample index
-    rw [ExplicitField.div_eq_mul_inv, ExplicitField.div_eq_mul_inv, _root_.one_mul]
-  rw [geometricNamedMatrix_apply]
-  change NamedEquivalent ((fromFactors numerator.1.val reciprocal.1.val) row column).name
-    (geometricNamed (saved.values row column)).name
-  dsimp only [fromFactors]
+  rw [geometricNamedMatrix_apply, saved.values_apply]
+  dsimp only [named, fromFactors]
   rw [matrixOfFn_apply]
-  exact NamedEquivalent.trans comparison
-    (geometricNamed_equivalent_of_samples product (saved.values row column) samples)
+  exact compareTailScalarQuotient _ _ source floor.threshold saved.denominator reciprocal.2.1.val _
+    namedToSource reciprocal.2.2 (by intro index; rw [reciprocal.2.1.property]; rfl)
 
 end Purelib.Riemann.Periods.PeriodMatrix.TailSynchronizedPreparation

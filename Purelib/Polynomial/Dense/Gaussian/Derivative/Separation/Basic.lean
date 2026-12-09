@@ -29,7 +29,6 @@ namespace Purelib.Polynomial.Dense.Gaussian.Derivative.Separation.Basic
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Positive residual and derivative-quadrance thresholds certify separation on a rational box.
 
 The original polynomial and ambient box index both retained positive thresholds.

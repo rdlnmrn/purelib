@@ -22,7 +22,6 @@ namespace Purelib.Approximation.Rational.Uniform
 
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- Effective uniform variation between finite rational point-enclosure processes.
 
 For nearby ordered points, each displayed point interval overlaps the other

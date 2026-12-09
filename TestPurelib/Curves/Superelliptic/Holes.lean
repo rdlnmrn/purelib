@@ -71,7 +71,6 @@ private def quartic_double_hole_boundaries
   let neighbors := quartic_double_framed_grid.holeNeighbors prepared.faces
   ⟨neighbors, Exteriors.HoleBoundaries.ofNeighbors realized.sewn.1 neighbors⟩
 
-set_option genInjectivity false in
 /-- The original cubic hole-word, continuation and path owners form one exact retained construction type. -/
 public structure QuinticHoleLift
     (prepared : BranchGrid.LiftedMeshes quintic_framed_grid.bank ⟨3, by decide⟩)
@@ -95,7 +94,6 @@ private def quintic_hole_lift
   let continuations := boundary.continueAll realized.identified
   ⟨original.1, boundary, continuations, Lift.ofContinuations continuations⟩
 
-set_option genInjectivity false in
 /-- The original double-cover hole-word, continuation and path owners retain the same exact dependent type. -/
 public structure QuarticDoubleHoleLift
     (prepared : BranchGrid.LiftedMeshes quartic_double_framed_grid.bank ⟨2, by decide⟩)

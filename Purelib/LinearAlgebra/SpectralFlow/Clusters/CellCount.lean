@@ -22,7 +22,6 @@ open Purelib.Polynomial
 open Dense.Gaussian.Squarefree.Decomposition
 open Clearance.Box.Boundary.Basic (BoundaryClearance)
 
-set_option genInjectivity false in
 /-- The original boundary and its retained left endpoint spectrum. -/
 structure BoundaryPreparation {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
     (cell : ParameterCell piece) (boundary : Rational) extends BoundaryWitness piece hermitian cell boundary where
@@ -43,7 +42,6 @@ variable (spectrum : BoxSpectrum piece t) (target : Box) (proper : target.Proper
 variable (clearance : BoundaryClearance (atParameter piece.entries ⟨t, 0⟩) target)
 variable {epsilon : Rational} (positive : 0 < epsilon) (budget : Nat)
 
-set_option genInjectivity false in
 /-- A finite slice attempt retains its original spectrum, scans and factor row.
 
 The actual isolation cannot be zero. The constant and positive branches retain
@@ -158,7 +156,6 @@ theorem sliceCounts_eq_on_cell
     rightWitness rightClear rightPaid firstInside secondInside
   exact nat_eq_of_four_mul_eq (firstWinding.symm.trans (along.trans secondWinding))
 
-set_option genInjectivity false in
 /-- A cell attempt retains unpaid boundaries or both original slice attempts.
 
 The paid constructor certifies only the contour boundaries. Each retained
@@ -231,7 +228,6 @@ inductive CellCountOutcome where
       exact .paid leftClear leftAnchor leftPaid leftObserved rightClear rightAnchor rightPaid rightObserved
         firstAttempt rfl secondSpectrum rfl secondAttempt rfl
 
-set_option genInjectivity false in
 /-- A cell count retains both original computed boundary preparations and their outcome. -/
 structure CellCountPreparation where
   /-- The left boundary scan computed from the original piece. -/

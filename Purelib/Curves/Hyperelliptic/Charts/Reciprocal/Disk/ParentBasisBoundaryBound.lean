@@ -129,7 +129,6 @@ variable {edges : List ParameterEdge} {bank :
   {energyTarget joinTarget : Coordinate} {energyFloor energyDepth :
     Nat}
 
-set_option genInjectivity false in
 /-- The coefficient-independent aggregate boundary budget on the retained parent cells.
 
 It caches the actual cell budgets, their maximum and the squared-count bound used by the complete signed boundary

@@ -36,7 +36,6 @@ open Purelib.Integration.Exponential
 open Purelib.Integration.Partition
 open Purelib.Integration.Polynomial
 
-set_option genInjectivity false in
 /-- A retained partition geometry and depth whose amplified allowance is below the original stage target.
 
 The selected depth is at least the original stage, and the cached geometry retains its exact partition and amplification

@@ -62,7 +62,6 @@ open Purelib.Data.List.Membership (mem_append)
 
 /-! ## Structural owner inspection -/
 
-set_option genInjectivity false in
 /-- A non-universal boundary that still requires polynomial/curve handling.
 Universal zero forms are converted directly into equality-owned atom
 stability and therefore never appear here. -/
@@ -96,7 +95,6 @@ inductive RemainingBoundary
 
 constructive_injectivity RemainingBoundary
 
-set_option genInjectivity false in
 /-- Formula inspection that immediately applies exact equality ownership to
 every universal atom it encounters. -/
 inductive OwnerInspection

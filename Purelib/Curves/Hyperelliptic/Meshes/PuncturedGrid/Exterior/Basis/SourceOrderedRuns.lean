@@ -102,7 +102,6 @@ variable {retained inputs outer data coefficients}
 
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 
-set_option genInjectivity false in
 /-- A finite run bank indexed by source position, not by equality of parent payloads. Its list already has the exact
 original parent order. -/
 structure ParentOrderedRuns (retained : CommonBasisPreparation prepared) (inputs : retained.Inputs index)

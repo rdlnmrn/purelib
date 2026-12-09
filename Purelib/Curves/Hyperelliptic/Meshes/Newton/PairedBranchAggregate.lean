@@ -89,7 +89,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {domains : Face.DomainBanks.FaceDomainBank current.frames grid.faces.regulars}
     {leftDifferential rightDifferential : Differentials.Basic.Differential genus}
 
-set_option genInjectivity false in
 /-- The dependent bank of requests for the original paired branch annuli.
 
 Each entry keeps its branch sheet, both original magnitude banks, the common local target and the supplied stage floor.
@@ -151,7 +150,6 @@ theorem floor_le (requests : PairedBranchRequests bank sheet leftFixed
   | nil => exact Nat.le_refl _
   | cons head tail => exact head.floor_le.trans (Nat.Order.le_max_left _ _)
 
-set_option genInjectivity false in
 /-- The paired branch receipts at one shared stage and on the supplied two sewn surfaces.
 
 The dependent bank preserves each original annulus, actual cut correction and cached original paired polygon. -/

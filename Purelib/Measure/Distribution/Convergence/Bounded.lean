@@ -40,7 +40,6 @@ namespace Purelib.Measure
 namespace Distribution
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Retain an exceedance budget and a uniform separation ceiling on the exact original distribution atoms.
 
 The ceiling is at least the same retained positive threshold. It bounds every original occurrence, while the inner

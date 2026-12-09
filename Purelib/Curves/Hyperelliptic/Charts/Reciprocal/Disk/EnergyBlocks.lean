@@ -89,7 +89,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
   {index : Nat} {box : Rational.Box} {sample : Cap.Primitives.Sample cap
     differential index box}
 
-set_option genInjectivity false in
 /-- One cached radial endpoint reading with its sample evaluation and finite radial area. -/
 structure RadialEndpoint (sample : Cap.Primitives.Sample cap differential index box) (depth : Nat) where
   /-- The original retained root-coordinate reading. -/
@@ -103,7 +102,6 @@ structure RadialEndpoint (sample : Cap.Primitives.Sample cap differential index 
   /-- The radial value equals its exact original finite radial-area computation. -/
   radial_eq : radial = RootContinuation.RootRadialGeometry.radialArea sample.primitive.value.eval depth root
 
-set_option genInjectivity false in
 /-- Total, energy lower-bound and residual laws for one cached odd-cap energy block. -/
 structure EnergyBlockLaws (target energyTarget : Normalization.InverseRootPolynomial.Coordinate)
     {depth : Nat} (first last : RadialEndpoint sample depth)
@@ -120,7 +118,6 @@ structure EnergyBlockLaws (target energyTarget : Normalization.InverseRootPolyno
   /-- The retained residual squared norm is at most the original comparison target. -/
   bounded : Gaussian.Norm.Basic.normSq error ≤ target
 
-set_option genInjectivity false in
 /-- A cached odd-cap chart energy with its original path, radial endpoints and paid error.
 
 Keep the actual sample, depth, endpoint evaluations, finite path summary and imaginary-energy lower bound. -/

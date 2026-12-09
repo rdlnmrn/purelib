@@ -24,7 +24,6 @@ open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 variable {strip : GraphStrip} {cuts : List Rational} {depth : Nat}
 variable {checked : Prepared strip cuts depth} {metric : Field}
 
-set_option genInjectivity false in
 /-- The three finite subdivision depths for a caller's original sample attempt. -/
 public structure PeriodEulerDepths where
   /-- The shared auxiliary turning-period depth. -/
@@ -43,7 +42,6 @@ public def maskedPhysicalCurvature {grid : QuarterPeriod.Quadrature}
 
 end PeriodEulerSources
 
-set_option genInjectivity false in
 /-- The three exact cached discrepancies of one bounded graph-strip sample attempt. -/
 public structure PeriodEulerResiduals {grid : QuarterPeriod.Quadrature}
     {sources : PeriodEulerSources checked metric grid} (signed : PeriodEulerSamples sources)
@@ -63,7 +61,6 @@ public structure PeriodEulerResiduals {grid : QuarterPeriod.Quadrature}
   /-- The exact squared discrepancy uses the same independently masked physical cache. -/
   physicalSq_eq : physicalSq = (signed.curvature.total - physical.total) ^ 2
 
-set_option genInjectivity false in
 /-- The retained metric admission, physical enclosure, period grid and derived sources for a sample attempt. -/
 public structure PeriodEulerSampleSetup (checked : Prepared strip cuts depth) (metric : Field) where
   /-- The exact admission of the original caller-selected metric. -/
@@ -75,7 +72,6 @@ public structure PeriodEulerSampleSetup (checked : Prepared strip cuts depth) (m
   /-- The original metric's chart, curvature and boundary sources. -/
   sources : PeriodEulerSources checked metric grid
 
-set_option genInjectivity false in
 /-- Depth and mesh agreement laws for `PeriodEulerSampleAttempt`. -/
 public structure PeriodEulerSampleLaws (depths : PeriodEulerDepths) {grid : QuarterPeriod.Quadrature}
     {sources : PeriodEulerSources checked metric grid} (signed : PeriodEulerSamples sources)
@@ -89,7 +85,6 @@ public structure PeriodEulerSampleLaws (depths : PeriodEulerDepths) {grid : Quar
   /-- The original boundary readings use the actual retained clock cells. -/
   clock_eq : signed.clock = clock.cells
 
-set_option genInjectivity false in
 /-- Actual original metric observations and exact residuals at the supplied finite depths.
 
 The original chart mesh and the separately tagged physical rectangle share
@@ -194,7 +189,6 @@ public theorem paid (attempt : PeriodEulerSampleAttempt checked metric depths) (
 
 end PeriodEulerSampleAttempt
 
-set_option genInjectivity false in
 /-- Exact payment or an inconclusive finite sample attempt at the original depths.
 
 Both cases return the original observations. An inconclusive attempt

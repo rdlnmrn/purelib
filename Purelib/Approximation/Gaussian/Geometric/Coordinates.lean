@@ -1,6 +1,9 @@
 module
 
 public import Purelib.Approximation.Gaussian.Geometric
+public import Purelib.Data.Rat.Interval.Basic
+import Purelib.Data.Gaussian.NormSq.Bounds
+import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Coordinates
@@ -113,5 +116,30 @@ def imaginaryPart (source : GeometricApproximation) : GeometricApproximation whe
 /-- The imaginary-coordinate program reads that same original coordinate at its unchanged index. -/
 theorem imaginaryPart_sample (source : GeometricApproximation) (index : Nat) :
     source.imaginaryPart.sample index = (⟨(source.sample index).im, 0⟩ : Canonical) := by rfl
+
+open Fraction.Order
+
+/-- A rational interval enclosing the real samples and every displacement of at most one from them. -/
+@[expose] def paddedRealInterval (src : GeometricApproximation) : Interval.Bounds :=
+  let radius := src.centerBound + 2
+  ⟨-radius, radius, Arithmetic.neg_le_self_of_nonnegative (add_nonneg src.centerBound_nonneg (by decide))⟩
+
+/-- The sample and a nearby rational value both lie in the same padded real interval. -/
+theorem paddedRealInterval_contains (src : GeometricApproximation) (i : Nat) {q : Fraction.Rational}
+    (near : ((src.sample i).re - q) ^ 2 ≤ (1 : Fraction.Rational) ^ 2) :
+    src.paddedRealInterval.Contains (src.sample i).re ∧ src.paddedRealInterval.Contains q := by
+  let x := (src.sample i).re
+  have sampled := Gaussian.NormSq.coordinate_bounds_of_normSq_le (src.sample i) (src.sample_bounded i)
+  have contains (y : Fraction.Rational) (lower : -1 ≤ x - y) (upper : x - y ≤ 1) :
+      src.paddedRealInterval.Contains y := by
+    change -(src.centerBound + 2) ≤ y ∧ y ≤ src.centerBound + 2
+    constructor
+    · exact (by ring1 : -(src.centerBound + 2) = -(src.centerBound + 1) - 1).trans_le
+        ((Arithmetic.sub_le_sub_direct sampled.1 upper).trans_eq (by ring1))
+    · exact (by ring1 : y = x - (x - y)).trans_le ((Arithmetic.sub_le_sub_direct sampled.2.1 lower).trans_eq (by ring1))
+  have zero : x - x = 0 := sub_self _
+  have distance := Bounds.Square.signed_bounds_of_sq_le_sq (by decide : (0 : Fraction.Rational) ≤ 1) near
+  exact ⟨contains x ((by decide : -(1 : Fraction.Rational) ≤ 0).trans_eq zero.symm)
+    (zero.trans_le (by decide : (0 : Fraction.Rational) ≤ 1)), contains q distance.1 distance.2⟩
 
 end Purelib.Approximation.Gaussian.Geometric.GeometricApproximation

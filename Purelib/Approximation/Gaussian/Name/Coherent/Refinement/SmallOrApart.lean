@@ -56,7 +56,6 @@ refinement, not a falsely labelled canonical `Progress` transition.
 
 namespace Purelib.Approximation.Gaussian.Name.Coherent.Refinement.SmallOrApart
 
-set_option genInjectivity false in
 /-- Both outcomes share the exact cached inspection; only the successful branch carries candidate apartness. There is no
 unresolved outcome. -/
 structure Report (denominator :

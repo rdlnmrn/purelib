@@ -17,7 +17,6 @@ open Purelib.Data.Rat
 open Fraction (Rational)
 open Fraction.Order
 
-set_option genInjectivity false in
 /-- The original finite cap, vertical cover and corner schedules pay one endpoint request.
 
 The selected extra area margin is retained. The cap schedule makes the

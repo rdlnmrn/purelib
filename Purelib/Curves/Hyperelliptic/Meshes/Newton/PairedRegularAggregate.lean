@@ -89,7 +89,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {domains : Face.DomainBanks.FaceDomainBank current.frames grid.faces.regulars}
     {leftDifferential rightDifferential : Differentials.Basic.Differential genus}
 
-set_option genInjectivity false in
 /-- A dependent request bank for the exact original regular-occurrence list and both retained differential magnitude
 banks. -/
 inductive PairedRegularRequests (leftFixed : Face.MagnitudeBank.FaceMagnitudeBank
@@ -150,7 +149,6 @@ theorem floor_le (requests : PairedRegularRequests leftFixed
   | nil => exact Nat.le_refl _
   | cons head tail => exact head.request.floor_le.trans (Nat.Order.le_max_left _ _)
 
-set_option genInjectivity false in
 /-- The actual original paired region samples on the supplied shared reading banks and sewn surfaces. -/
 inductive Samples {stage : Nat} {leftBank : Face.PrimitiveData.FacePrimitiveBank
   leftDifferential stage domains} {rightBank : Face.PrimitiveData.FacePrimitiveBank

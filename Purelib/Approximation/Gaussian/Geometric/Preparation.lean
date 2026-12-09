@@ -75,7 +75,6 @@ theorem fromBall_lowerSq (source : GeometricApproximation) (channel : CoherentNa
   cases readback
   rfl
 
-set_option genInjectivity false in
 /-- A successful actual cached-ball preparation or the failed sufficient test on this same finite observation. -/
 inductive Outcome (source : GeometricApproximation) (channel : CoherentNamed)
     (equivalent : NamedEquivalent channel.name source.toApproximation.toNamed)
@@ -88,7 +87,6 @@ inductive Outcome (source : GeometricApproximation) (channel : CoherentNamed)
 
 constructive_injectivity Outcome
 
-set_option genInjectivity false in
 /-- One supplied original geometric state, its cached actual ball and its typed preparation outcome. -/
 structure Observation (source : GeometricApproximation) (channel : CoherentNamed)
     (equivalent : NamedEquivalent channel.name source.toApproximation.toNamed)
@@ -159,7 +157,6 @@ theorem inspectInitial_radius (source : GeometricApproximation) (channel : Coher
     (inspectInitial source channel equivalent).ball.radiusSq =
       quarterRadius source.errorScale 0 := rfl
 
-set_option genInjectivity false in
 /-- Lower-bound, search-alignment, readback, separation and preparation laws for `Paid`. -/
 structure PaidLaws (source : GeometricApproximation) (channel : CoherentNamed)
     (equivalent : NamedEquivalent channel.name source.toApproximation.toNamed)
@@ -188,7 +185,6 @@ structure PaidLaws (source : GeometricApproximation) (channel : CoherentNamed)
   /-- Preparation consumes exactly the retained original state, cached ball and bridge. -/
   prepared_eq : prepared = fromBall source channel equivalent state ball readback separated
 
-set_option genInjectivity false in
 /-- A paid original geometric observation and its retained denominator preparation.
 
 The positive lower bound applies to all actual source samples. The retained

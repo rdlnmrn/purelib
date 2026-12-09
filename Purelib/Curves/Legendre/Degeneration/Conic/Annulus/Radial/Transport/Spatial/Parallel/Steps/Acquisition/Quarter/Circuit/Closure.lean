@@ -60,7 +60,6 @@ attribute [local irreducible]
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
-set_option genInjectivity false in
 /-- Factory equalities for the retained four-quarter trace, return comparison, owner join and closed realization. -/
 structure CacheLaws (traced : Trace.Result.Cache execution)
     (compared : NamedEquivalent (ownerName execution.returnOwner) (ownerName sourceOwner))
@@ -75,7 +74,6 @@ structure CacheLaws (traced : Trace.Result.Cache execution)
   /-- The closed realization is exactly path.close on this SAME retained path and join. -/
   closed_eq : closed = traced.path.close join
 
-set_option genInjectivity false in
 /-- Retain the SAME actual four-quarter trace, derived return witness, original OwnerJoin and literal path closure.
 
 The trace cache comes from the actual retained quarter realizations.

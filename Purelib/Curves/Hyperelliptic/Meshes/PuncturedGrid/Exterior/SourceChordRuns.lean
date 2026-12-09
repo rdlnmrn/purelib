@@ -98,7 +98,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     (chord : StoredSourceChord comparison vertical) :
       List PrimitivePoint := chord.2.increments
 
-set_option genInjectivity false in
 /-- A nonempty consecutive run of original stored source chords with one retained parent position. -/
 structure SourceChordRun (comparison : prepared.ClosedBoundaryComparison other requested minimum) (vertical : Bool)
   where
@@ -269,7 +268,6 @@ private theorem parent_present (runs : List
 
 end SourceChordRun
 
-set_option genInjectivity false in
 /-- Cached maximal consecutive source-chord runs with exact original-list readback and distinct adjacent parent
 positions. -/
 structure SourceChordGrouping (comparison : prepared.ClosedBoundaryComparison other requested minimum) (vertical : Bool)

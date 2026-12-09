@@ -64,7 +64,6 @@ open Purelib.Riemann.Normalization.NewtonOrderedDeterminantRequest (OrderedDeter
 
 variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus}
 
-set_option genInjectivity false in
 /-- Retained Newton preparation, face domain bank and ordered-determinant request for a non-empty period bank. -/
 structure RetainedOrderedRequest {branches : Hyperelliptic.Branches.BranchIsolation.Data curve}
     {higher : 1 < curve.polynomial.natDegree} {base : FramedPuncturedGrid curve branches higher}

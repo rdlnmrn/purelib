@@ -1,5 +1,6 @@
 module
 
+import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Coordinates
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootOwners
 import Purelib.Examples.Curves.Legendre.Prepared.RealMinusOne
 import Purelib.Riemann.Periods.PeriodCurves
@@ -27,6 +28,46 @@ private def differential : Differential 1 := ⟨⟨0, by decide⟩⟩
 
 /-- The inverse coordinate is obtained from the original affine coordinate. -/
 private theorem affine_inverse : affine⁻¹ = inverse := by decide +kernel
+
+open Purelib.Geometry.Projective
+
+/-- A complex rescaling of the finite source sixteen, strictly outside the original outer square. -/
+private def exterior : Line.GaussianLine := ⟨⟨0, 32⟩, ⟨0, 2⟩⟩
+
+/-- The scaled source satisfies the odd curve’s actual coefficient radius. -/
+private theorem oddExterior : ReciprocalExteriorCollar.Exterior RealMinusOne.curve exterior := by
+  unfold ReciprocalExteriorCollar.Exterior
+  decide +kernel
+
+/-- A non-unit rescaling of the point at infinity. -/
+private def pole : Line.GaussianLine := ⟨⟨0, 2⟩, 0⟩
+
+/-- The even curve admits the rescaled pole at its own coefficient radius. -/
+private theorem evenPole : ReciprocalExteriorCollar.Exterior PeriodCurves.quarticCurve pole := by
+  unfold ReciprocalExteriorCollar.Exterior
+  decide +kernel
+
+/-- Either original odd-degree winding sheet can be handed through the same rescaled reading.
+The reciprocal overlap uses the exact regular channel cached at the homogeneous quotient. -/
+example {collar : ReciprocalExteriorCollar.Data RealMinusOne.curve}
+    (cap : ReciprocalInnerInverse.Data RealMinusOne.curve collar) (sheet : Fin 2) :
+    let reading := Disk.Owners.ExteriorReading.build (x := exterior) RealMinusOne.curve (Or.inl (by decide)) oddExterior
+    let original : Owner (RealMinusOne.curve.polynomial.eval 16) := Owner.independent (by decide +kernel) sheet
+    let regular := reading.atCap cap
+    let owned := Disk.Coordinates.SourcePoint.ofReading cap reading
+      (by decide : exterior.Equivalent (Line.Proj.affine 16)) original regular
+    owned.coordinates.regular = (by decide +kernel : exterior.q / exterior.p = (16 : Canonical)⁻¹) ▸ regular :=
+  rfl
+
+/-- A rescaled point at infinity reads the regular even-degree cap at the origin. -/
+example {collar : ReciprocalExteriorCollar.Data PeriodCurves.quarticCurve}
+    (cap : ReciprocalInnerInverse.Data PeriodCurves.quarticCurve collar) :
+    let reading := Disk.Owners.ExteriorReading.build (x := pole) PeriodCurves.quarticCurve (Or.inl (by decide)) evenPole
+    (reading.atCap cap).channel.samples.parameter = cap.polynomial.eval 0 := by
+  dsimp only
+  let reading := Disk.Owners.ExteriorReading.build (x := pole) PeriodCurves.quarticCurve (Or.inl (by decide)) evenPole
+  exact (reading.atCap cap).channel.samples.parameter_eq.trans (congrArg cap.polynomial.eval
+    (by decide +kernel : pole.q / pole.p = 0))
 
 /-- Both original winding sheets are retained at the odd-degree curve's nonzero affine radicand. -/
 private def oddOwner (sheet : Fin 2) : Owner (RealMinusOne.curve.polynomial.eval affine) :=
@@ -72,11 +113,11 @@ private def evenOwned (sheet : Fin 2) :=
 
 /-- The actual odd-degree construction derives the Jacobian law on either original sheet. -/
 private def odd_transport (sheet : Fin 2) :=
-  ReciprocalRootOwners.coefficient_transport differential affine (by decide +kernel) (oddOwned sheet)
+  ReciprocalRootOwners.coefficient_transport differential affine (oddOwned sheet)
 
 /-- The actual even-degree construction derives the Jacobian law on either original sheet. -/
 private def even_transport (sheet : Fin 2) :=
-  ReciprocalRootOwners.coefficient_transport differential affine (by decide +kernel) (evenOwned sheet)
+  ReciprocalRootOwners.coefficient_transport differential affine (evenOwned sheet)
 
 /-- The odd-degree guarded pullback reads the exact coefficient minus eight thirds for either original sheet. -/
 private theorem odd_coefficient_readback (sheet : Fin 2) :

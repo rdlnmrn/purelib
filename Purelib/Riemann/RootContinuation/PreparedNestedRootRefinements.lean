@@ -73,7 +73,6 @@ The resulting block is indexed by the original coarse parent and preserves the o
   | _, _, .cons _ head tail, .cons relation remaining =>
       (head.through relation).append (refineBlock tail remaining)
 
-set_option genInjectivity false in
 /-- A retained refinement split at an original parent-list boundary.
 
 The record keeps the ordered left and right child lists, their concatenation equation and both exact parent refinements.

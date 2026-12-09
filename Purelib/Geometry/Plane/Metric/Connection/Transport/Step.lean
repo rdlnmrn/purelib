@@ -401,7 +401,6 @@ theorem angularExpression_eval (scale : RationalFunction 2) {map : RationalMap}
 /-- The actual retained normalizer map keeps its exact original source index. -/
 abbrev NormalizerMap (source : RationalMap) := {value : RationalMap // value = source}
 
-set_option genInjectivity false in
 /-- Original normalizer, rotation and product curves with their same retained quotient differential caches.
 
 This cache boundary refines the horizontal restriction and individual curve

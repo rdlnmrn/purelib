@@ -64,7 +64,6 @@ namespace ClearPath
 
 namespace ClearSegment
 
-set_option genInjectivity false in
 /-- The retained geometric discipline of an original polynomial-clear segment.
 
 The default axis discipline keeps the original coordinate-line invariants.
@@ -81,7 +80,6 @@ constructive_injectivity Mode
 
 end ClearSegment
 
-set_option genInjectivity false in
 /-- A polynomial-clear rational segment with its original axis or retained affine-region discipline.
 
 The default axis index retains the original coordinate-line contract. The
@@ -858,7 +856,6 @@ theorem finish_eval_ne_zero {polynomial :
 
 end ClearPath.ClearSegment
 
-set_option genInjectivity false in
 /-- A finite concatenation of certified axis segments. -/
 inductive ClearPath (polynomial : ClearPath.GaussianPolynomial)
   (ambient : Box) :

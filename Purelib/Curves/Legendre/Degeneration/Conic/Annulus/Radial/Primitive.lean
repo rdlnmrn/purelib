@@ -52,7 +52,6 @@ def squareIdentity (reading : Transport.Reading actual time inside) (prepared : 
       ((Paths.polynomial parameter).eval (point site parameter 2 (Waist.direction quarter time) positive).base) :=
   PowerIdentity.transport (PowerIdentity.ofSquare reading.lift.square) prepared.equivalent.symm
 
-set_option genInjectivity false in
 /-- Factory equalities for original numerical, reduced-coefficient and uncancelled factored primitive evaluators. -/
 structure ValuesLaws (primitive : OddPowerDifferential (Paths.polynomial parameter))
     (reading : Transport.Reading actual time inside) (prepared : Division.Prepared reading.lift.value)
@@ -79,7 +78,6 @@ structure ValuesLaws (primitive : OddPowerDifferential (Paths.polynomial paramet
       (point site parameter 2 (Waist.direction quarter time) positive).ordinate
       (point site parameter 2 (Waist.direction quarter time) positive).ordinate⁻¹
 
-set_option genInjectivity false in
 /-- Retain original numerical, reduced-coefficient and uncancelled factored primitive evaluators at one identical lift.
 
 The original primitive's polynomial index and cached coefficient expression

@@ -14,7 +14,6 @@ namespace Purelib.Polynomial.Dense.Gaussian.Coefficient
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 
-set_option genInjectivity false in
 /-- The non-leading entries of a monic polynomial in descending coefficient order. -/
 structure Monic where
   /-- The original descending non-leading entries. -/

@@ -57,7 +57,6 @@ namespace ObservationMesh
 
 open Purelib.Data in
 open Purelib.Geometry.Rectangle.Partition in
-set_option genInjectivity false in
 /-- Cached paired horizontal pieces shared by two original observation meshes at a fixed height.
 
 The exact horizontal partition equality transports right-hand indices, while separate containment certificates retain
@@ -248,7 +247,6 @@ theorem rightArea_eq_top (side : MatchedHorizontalSide left right leftRow rightR
 end MatchedHorizontalSide
 open Purelib.Data in
 open Purelib.Geometry.Rectangle.Partition in
-set_option genInjectivity false in
 /-- Cached paired vertical pieces shared by two original observation meshes at a fixed horizontal coordinate.
 
 The exact vertical partition equality transports right-hand indices, while separate containment certificates retain both

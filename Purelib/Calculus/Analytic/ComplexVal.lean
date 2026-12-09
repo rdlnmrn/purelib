@@ -1,5 +1,7 @@
 module
 
+public import Purelib.Calculus.Analytic.ComplexVal.Reading
+import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Algebra.FiniteSum.Prefix
 public import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Norm.Basic
@@ -10,7 +12,7 @@ import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.SharpTriangle
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Field
+public import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
@@ -46,7 +48,6 @@ attribute [local instance high] SubNegMonoid.toNeg
 
 public section
 
-set_option genInjectivity false in
 /-- A constructive complex scalar represented as a finite-request Gaussian-rational
 approximator satisfying the sharp squared-norm Cauchy modulus. -/
 structure ComplexVal where
@@ -55,6 +56,8 @@ structure ComplexVal where
   /-- Sharp squared-norm Cauchy modulus across any two positive tolerances. -/
   cauchy : ∀ (e1 e2 : Rational) (h1 : 0 < e1) (h2 : 0 < e2),
     normSq (approx e1 h1 - approx e2 h2) ≤ (e1 + e2) ^ 2
+  /-- A native CCL input retains its exact channel and finite reading schedule. -/
+  source : ComplexVal.Source approx := .samples
 
 namespace ComplexVal
 
@@ -300,6 +303,7 @@ theorem normLe_of_forall_add {x : ComplexVal} {r : Rational} (hr : 0 ≤ r)
   rw [hEq]
   exact (h η hη).2 e he
 
+open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed in
 /-- Exact embedding of a Gaussian rational into `ComplexVal` with zero approximation error. -/
 @[expose] def ofGaussian (q : Canonical) : ComplexVal where
   approx _ _ := q
@@ -307,6 +311,7 @@ theorem normLe_of_forall_add {x : ComplexVal} {r : Rational} (hr : 0 ≤ r)
     have hSub : q - q = 0 := by ring1
     rw [hSub, normSq_zero]
     exact Arithmetic.sq_nonneg_direct (e1 + e2)
+  source := .cursor (Coherence.exact q) 0 fun e he => (cursorReading (Coherence.exact q) e he 0).property.symm
 
 /-- Exact embedding of a rational scalar into `ComplexVal`. -/
 @[expose] def ofRat (q : Rational) : ComplexVal :=
@@ -432,6 +437,11 @@ def add (x y : ComplexVal) : ComplexVal where
         _ = e1 + e2 := by rw [two_halves e1, two_halves e2]
     rwa [hEq] at hTri
 
+/-- Addition reads both operands at half the requested tolerance. -/
+theorem add_approx (x y : ComplexVal) (e : Rational) (he : 0 < e) :
+    (add x y).approx e he = x.approx (e / 2) (Field.div_pos_direct he (by decide)) +
+      y.approx (e / 2) (Field.div_pos_direct he (by decide)) := (rfl)
+
 /-- Subtraction of two `ComplexVal`s. -/
 def sub (x y : ComplexVal) : ComplexVal where
   approx e he := x.approx (e / 2) (half_pos he) - y.approx (e / 2) (half_pos he)
@@ -451,6 +461,11 @@ def sub (x y : ComplexVal) : ComplexVal where
       calc e1 / 2 + e2 / 2 + (e1 / 2 + e2 / 2) = (e1 / 2 + e1 / 2) + (e2 / 2 + e2 / 2) := by ring1
         _ = e1 + e2 := by rw [two_halves e1, two_halves e2]
     rwa [hEq] at hTri
+
+/-- Subtraction splits its requested tolerance equally between the two original readings. -/
+theorem sub_approx (x y : ComplexVal) (e : Rational) (he : 0 < e) :
+    (sub x y).approx e he = x.approx (e / 2) (Field.div_pos_direct he (by decide)) -
+      y.approx (e / 2) (Field.div_pos_direct he (by decide)) := (rfl)
 
 private theorem mul_denom_pos (x y : ComplexVal) : 0 < boundOf x + boundOf y + 2 := by
   have h1 : 0 < boundOf x := (by decide +kernel : (0 : Rational) < 2).trans_le (boundOf_ge_two x)
@@ -517,7 +532,7 @@ def mul (x y : ComplexVal) : ComplexVal where
         (Arithmetic.add_le_add_direct hη1B hη2B))
 
 /-- Key approximation error bound for multiplication at arbitrary tolerances with `e₁ ≤ 1`. -/
-private theorem normSq_mul_approx_sub (x y : ComplexVal) {δ e1 e2 : Rational}
+theorem normSq_mul_approx_sub (x y : ComplexVal) {δ e1 e2 : Rational}
     (hδ : 0 < δ) (h1 : 0 < e1) (h2 : 0 < e2) (he1 : e1 ≤ 1) :
     normSq ((mul x y).approx δ hδ - x.approx e1 h1 * y.approx e2 h2) ≤
       (δ + (boundOf y + 1) * e1 + (boundOf x + 1) * e2) ^ 2 := by

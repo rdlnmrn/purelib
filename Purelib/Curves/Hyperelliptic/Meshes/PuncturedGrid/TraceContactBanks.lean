@@ -80,7 +80,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {count : Nat} {points : Fin (count + 1) → Gaussian.Basic.Canonical} {differential :
     Differentials.Basic.Differential genus} {parentSheet : Fin 2}
 
-set_option genInjectivity false in
 /-- A finite original prefix-contact family over two fixed domains and one retained origin owner.
 
 Every vertex retains its prepared path, both containment certificates and actual cached contact. -/
@@ -135,7 +134,6 @@ caches. -/
       rightDomain (prepared.get vertex)
       (leftInside vertex) (rightInside vertex) differential parentSheet (caches.get vertex)⟩
 
-set_option genInjectivity false in
 /-- Paid scalar comparisons for every retained original prefix contact at one sufficient common stage. -/
 structure Request
     (contacts : TraceContactBank leftEntry rightEntry leftDomain

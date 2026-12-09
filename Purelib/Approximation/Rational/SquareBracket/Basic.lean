@@ -30,7 +30,6 @@ object is used.
 
 namespace Purelib.Approximation.Rational.SquareBracket.Basic
 
-set_option genInjectivity false in
 /-- A positive dyadic scale whose square brackets a positive target from above, within the factor four caused by one
 halving step. -/
 structure Bracket (target : Fraction.Rational) where

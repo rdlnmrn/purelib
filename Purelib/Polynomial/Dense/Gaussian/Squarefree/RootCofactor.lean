@@ -22,7 +22,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Linear.Translated
 
-set_option genInjectivity false in
 /-- Original division by a displayed root's linear factor, retaining its nonvanishing squarefree complement.
 
 The complete original division result owns the quotient, remainder and actual

@@ -75,7 +75,6 @@ private def groupAngular (heads : Fin 8 → CoherentNamed) (views : Fin 8 → Ge
     sides.value_eq corners.value_eq grouped.value_eq
   exact ⟨sides.value, corners.value, ⟨split.symm.trans reordered.symm, sides.value_eq, corners.value_eq⟩⟩
 
-set_option genInjectivity false in
 /-- One side's retained intrinsic program, observation, comparison, and admission. -/
 public structure IntrinsicSource {angular connection : RefinementProgram}
     (angle : angular.Observation) (side : connection.Observation)
@@ -186,7 +185,6 @@ public abbrev IntrinsicSources {angular : Fin 8 → RefinementProgram} {connecti
   DependentVector fun side : Fin 4 =>
     IntrinsicSource (angles (angularSide side)) (sides side) (intrinsicCoefficient side)
 
-set_option genInjectivity false in
 /-- Retain the actual intrinsic side programs, physical numerator and paid original period quotient. -/
 public structure EulerSources {angular : Fin 8 → RefinementProgram} {connections : VectorData RefinementProgram 4}
     (angles : ∀ item, (angular item).Observation)
@@ -201,7 +199,6 @@ public structure EulerSources {angular : Fin 8 → RefinementProgram} {connectio
   /-- The paid reading comparing the quotient output to Euler value one. -/
   paid : Equivalence.Observation.PaidPair quotient.output (CoherentNamed.Coherence.exact 1) target
 
-set_option genInjectivity false in
 /-- Original intrinsic and corner folds complete the signed area and period comparison.
 
 The actual area head remains a separate indexed operand. The original

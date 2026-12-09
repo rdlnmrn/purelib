@@ -81,7 +81,6 @@ def attach {parameter factor point : Gaussian} {radicand : HyperellipticReciproc
     SquareRootChannelOwnership.Attachment root.certificate.value (radicand.eval point) :=
   SquareRootChannelOwnership.attach root.certificate
 
-set_option genInjectivity false in
 /-- One cached coefficient at the operationally attached owner of the same original scaled root.
 
 The source coefficient retains its original pullback certificate and pair.
@@ -157,7 +156,7 @@ def coefficient_handoff (owned : Coefficient root differential) :
 
 /-- The attached-owner coefficient is the inverse-coordinate multiple of the original affine integrand. -/
 def coefficient_transport {genus : Nat} (differential : Differential genus) (source : Gaussian)
-    (nonzero : source ≠ 0) {parameter : Gaussian} {radicand : HyperellipticReciprocal.GaussianPolynomial}
+    {parameter : Gaussian} {radicand : HyperellipticReciprocal.GaussianPolynomial}
     {original : CertifiedSquareRoot.Certificate parameter}
     {root : ScaledRoot original (factor genus source) radicand source⁻¹}
     (owned : Coefficient root differential) :
@@ -165,7 +164,7 @@ def coefficient_transport {genus : Nat} (differential : Differential genus) (sou
       (mul (exact (-(source ^ 2)))
         (Value.differentialValue differential source original.value original.apart)).name :=
   (coefficient_handoff owned).trans
-    (ReciprocalRootNames.coefficient_transport differential source nonzero owned.source)
+    (ReciprocalRootNames.coefficient_transport differential source owned.source)
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar (Data)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalCollarTransport (Fiber)

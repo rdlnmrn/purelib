@@ -105,7 +105,6 @@ public theorem components_length_power_of_same {count : Nat} {matching single : 
     (Nat.mul_comm divisor orbitLen).trans (Division.div_mul_cancel spec.2.1)
   exact Nat.eq_of_mul_eq_mul_right lenPos (balance.trans original.symm)
 
-set_option genInjectivity false in
 /-- Finite cell counts `(V, E, F)` of a closed oriented base surface with all branch values at vertices. -/
 public structure BaseCellDecomposition where
   /-- Number of base vertices (containing all branch values). -/
@@ -133,7 +132,6 @@ public theorem spherePolygon_eulerCharacteristic (baseCount : Nat) :
 
 end BaseCellDecomposition
 
-set_option genInjectivity false in
 /-- Checked degree-`d` sewn branched cover over a base cell decomposition, retaining each local vertex permutation
 and its complete disjoint cycle decomposition. -/
 public structure SewnBranchedCover (degree : Nat) (base : BaseCellDecomposition) where

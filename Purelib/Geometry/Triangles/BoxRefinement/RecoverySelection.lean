@@ -151,7 +151,6 @@ theorem LineSequence.OriginalIncidenceWork.crossing_recovery_cover
         (retained.indexedSeams.1[index.val]'index.isLt).crossing_recoveryCandidate
           hit.val first last hit.property selected⟩)
 
-set_option genInjectivity false in
 /-- One candidate occurrence with its computed progress work and complete decision.
 
 The equalities identify each retained value with the computation on the previous
@@ -184,7 +183,6 @@ constructive_injectivity RecoveryAttempt
   let complete := checked.complete
   ⟨candidate, prepared, rfl, checked, rfl, complete, rfl⟩
 
-set_option genInjectivity false in
 /-- The first complete decision admitting a flip, with its actual attempted prefix.
 
 The split is in the original list of occurrences. Every preceding retained
@@ -207,7 +205,6 @@ structure RecoverySelection {faces : List CoordinateTriangle} {first last : Cano
 
 constructive_injectivity RecoverySelection
 
-set_option genInjectivity false in
 /-- Search result for a supplied finite ordered candidate bank.
 
 Exhaustion retains every attempted outcome and proves only that none permits a

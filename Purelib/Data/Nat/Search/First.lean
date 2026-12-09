@@ -13,7 +13,6 @@ public section
 
 namespace Purelib.Data.Nat.Search.First
 
-set_option genInjectivity false in
 /-- A first satisfying natural index at or beyond a supplied start.
 
 The record retains the selected exponent, its lower bound and predicate proof, and a

@@ -45,7 +45,6 @@ namespace Geometry
 
 end Geometry
 
-set_option genInjectivity false in
 /-- One actual original algebraic resolution and its once read division decision.
 
 The decision is stored beside the complete original resolution. Resuming a
@@ -77,7 +76,6 @@ constructive_injectivity Resolution
     (Refinement.State.initial (Preparation.sampledChannel enclosing.source)) apart.lowerSq apart.positive
     (fun index => apart.lower (enclosing.contains index))
 
-set_option genInjectivity false in
 /-- Retained geometric child caches following the original completed checked construction.
 
 All syntax children remain in the tree, including the child of exponent zero.
@@ -144,7 +142,6 @@ inductive Cache : {expression : Expr arity} → (completed : Checked.Completed e
 
 constructive_injectivity Cache
 
-set_option genInjectivity false in
 /-- A completed original checked node and its retained formal geometric realization.
 
 The complete cache tree retains original children, bounded base receipts,

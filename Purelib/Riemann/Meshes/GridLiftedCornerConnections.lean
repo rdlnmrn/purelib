@@ -267,7 +267,6 @@ def Connection.cornerRoute (connection : Connection first last) (onGrid :
 
 open Purelib.Riemann in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A classified regular connection with three retained root lifts and its corner-preserving path.
 
 The route joins the original selected corner triangles through their common indexed vertex. -/

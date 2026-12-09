@@ -68,7 +68,6 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Riemann.Branches
 
-set_option genInjectivity false in
 /-- Retained scalar root-reading, diameter, movement, clearance-floor and variation caches. -/
 structure PreparedTraceBudgetBounds where
   /-- The retained positive uniform squared-norm lower bound for original root readings. -/
@@ -82,7 +81,6 @@ structure PreparedTraceBudgetBounds where
   /-- The cached original segment variation between the exact retained endpoint parameters. -/
   variation : Fraction.Rational
 
-set_option genInjectivity false in
 /-- Clearance, lower-bound and root-diameter laws for a prepared trace budget. -/
 structure PreparedTraceBudgetBaseLaws
     {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
@@ -100,7 +98,6 @@ structure PreparedTraceBudgetBaseLaws
   /-- The retained root-diameter request is strictly positive. -/
   rootDiameter_positive : 0 < bounds.rootDiameter
 
-set_option genInjectivity false in
 /-- Movement-budget, prepared-clearance-floor and segment-variation laws for a prepared trace budget. -/
 structure PreparedTraceBudgetScaleLaws
     {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
@@ -119,7 +116,6 @@ structure PreparedTraceBudgetScaleLaws
   /-- The cache equals the original variation-bound formula at those endpoints. -/
   variation_eq : bounds.variation = ClearSheetContinuation.variationBound segment left.parameter right.parameter
 
-set_option genInjectivity false in
 /-- Leaf-variation readback and strict clearance/movement payment laws for a prepared trace budget. -/
 structure PreparedTraceBudgetLeafLaws (bounds : PreparedTraceBudgetBounds) (depth : Nat)
     (leafVariation : Fraction.Rational) : Prop where
@@ -128,7 +124,6 @@ structure PreparedTraceBudgetLeafLaws (bounds : PreparedTraceBudgetBounds) (dept
   /-- The retained leaf variation is strictly below both original clearance and movement bounds. -/
   leafSmall : leafVariation < min bounds.clearanceFloor bounds.movementBudget
 
-set_option genInjectivity false in
 /-- Cached root-reading and movement budgets for an original prepared segment interval.
 
 The retained clearance cover supplies a positive root-norm lower bound. Exact equations keep the root diameter, movement

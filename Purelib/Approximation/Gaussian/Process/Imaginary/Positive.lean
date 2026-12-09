@@ -37,7 +37,6 @@ prepared denominator by a prescribed finite refinement, without searching.
 
 namespace Purelib.Approximation.Gaussian.Process.Imaginary.Positive.Basic
 
-set_option genInjectivity false in
 /-- One finite positive enclosure, retained with its exact source state. Only this one positivity witness is needed for
 all subsequent integral rows. -/
 structure PositiveEnclosure (tau :

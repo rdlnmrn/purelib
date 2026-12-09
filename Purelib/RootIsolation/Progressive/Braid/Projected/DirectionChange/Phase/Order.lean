@@ -32,7 +32,6 @@ open Fraction.Order
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Rotation (AlgebraicReading)
 
-set_option genInjectivity false in
 /-- Two literal phase programs are ordered with a positive real gap after a finite stage. -/
 public structure Earlier (first second : GeometricApproximation) where
   /-- The actual common stage at which the real gap is available. -/
@@ -79,7 +78,6 @@ public theorem rejects {first second : GeometricApproximation} (paid : Earlier f
 
 end Earlier
 
-set_option genInjectivity false in
 /-- A phase comparison retains either strict orientation or operational equality. -/
 public inductive PhaseOrder (first second : GeometricApproximation) where
   /-- The first literal phase is strictly earlier. -/

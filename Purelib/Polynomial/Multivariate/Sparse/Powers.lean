@@ -21,7 +21,6 @@ open Purelib.Data.Vector.Basic (vectorOfFn)
 
 variable {R : Type} [CommRing R] [DecidableEq R] {arity : Nat}
 
-set_option genInjectivity false in
 /-- Bounded powers retain the actual original sparse polynomial and one materialized recurrence table.
 
 The supplied degree bounds the stored indices. The table is the original

@@ -1072,7 +1072,6 @@ theorem output_signed_error (cell : Fin 2) (saved : State cell)
     (area_output_original cell) (outputState cell outputAccuracy outputPositive)
     (outputBall cell outputAccuracy outputPositive) rfl
 
-set_option genInjectivity false in
 /-- A single reading retains the selected table, its curl and moments, and the actual output state and ball. -/
 structure Reading (cell : Fin 2) (saved : State cell) (sourceAccuracy outputAccuracy : Rational)
     (sourcePositive : 0 < sourceAccuracy) (_outputPositive : 0 < outputAccuracy) where
@@ -1885,7 +1884,6 @@ theorem output_signed_error (cell : Fin 2) (saved : State cell)
     (prepared_sample_moments cell saved sourceAccuracy sourcePositive) (output cell) (output_original cell)
     (outputState cell outputAccuracy outputPositive) (outputBall cell outputAccuracy outputPositive) rfl
 
-set_option genInjectivity false in
 /-- A target reading retains one preparation, its curl and moments, and the requested output state and ball. -/
 structure Reading (cell : Fin 2) (saved : State cell) (modelAccuracy outputAccuracy : Rational)
     (modelPositive : 0 < modelAccuracy) (_outputPositive : 0 < outputAccuracy) where

@@ -124,7 +124,6 @@ attribute [local irreducible]
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- Complete once-built target factor queries, Samples, prepared observation and actual advance comparison at one step.
 
 The original request, CachedSource, source Reading/Samples and source relation

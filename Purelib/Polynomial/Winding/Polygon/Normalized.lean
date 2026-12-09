@@ -32,7 +32,6 @@ namespace Purelib.Polynomial.Winding.Polygon
 
 /-! ## Explicit normalization certificates -/
 
-set_option genInjectivity false in
 /-- A finite certificate that the raw Cauchy-index sum is four times an
 ordinary integer winding.  The equality is decidable from the displayed
 vertices; recording it avoids importing a completed-curve degree theorem. -/

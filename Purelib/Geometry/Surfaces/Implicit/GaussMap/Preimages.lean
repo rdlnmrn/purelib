@@ -24,7 +24,6 @@ open Purelib.LinearAlgebra.Coordinates3 (Matrix3)
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 open Purelib.Polynomial.Multivariate (Sparse)
 
-set_option genInjectivity false in
 /-- The normal map's two ray equations and its original implicit equation, as a retained polynomial bank.
 
 A chart direction `(u,v)` represents the pair of opposite rays through
@@ -154,7 +153,6 @@ public theorem cofactor_eq_pivot_mul_jacobian (system : NormalEquations equation
 
 end NormalEquations
 
-set_option genInjectivity false in
 /-- An exact rational normal preimage, regular and unique on its original closed box.
 
 The determinant enclosure applies to the original three polynomial
@@ -214,7 +212,6 @@ public def contribution (saved : SignedPreimage system box) (positiveRay : Bool)
 end SignedPreimage
 
 
-set_option genInjectivity false in
 /-- A strict sign excludes an original equation on the whole original box. -/
 public inductive Exclusion {equation : Sparse Rational 3} {ray : Point Rational}
     (system : NormalEquations equation ray) (box : Box) where
@@ -264,7 +261,6 @@ public theorem margin_le_residual (saved : Exclusion system box) {point : Vector
 
 end Exclusion
 
-set_option genInjectivity false in
 /-- Each of the three original value enclosures contains zero. -/
 public structure Possible {equation : Sparse Rational 3} {ray : Point Rational}
     (system : NormalEquations equation ray) (box : Box) where
@@ -281,7 +277,6 @@ public structure Possible {equation : Sparse Rational 3} {ray : Point Rational}
   /-- The original second ray interval contains zero. -/
   second_zero : second.range.Contains 0
 
-set_option genInjectivity false in
 /-- The original interval scan either excludes a box or retains all three ranges allowing zero. -/
 public inductive ExclusionCheck {equation : Sparse Rational 3} {ray : Point Rational}
     (system : NormalEquations equation ray) (box : Box) where
@@ -290,7 +285,6 @@ public inductive ExclusionCheck {equation : Sparse Rational 3} {ray : Point Rati
   /-- Every original equation interval separately allows zero. -/
   | possible (saved : Possible system box)
 
-set_option genInjectivity false in
 /-- An unresolved exact preimage check keeps its original geometric obstruction. -/
 public inductive Unresolved {equation : Sparse Rational 3} {ray : Point Rational}
     (system : NormalEquations equation ray) (box : Box) where
@@ -308,7 +302,6 @@ public inductive Unresolved {equation : Sparse Rational 3} {ray : Point Rational
       (zero : PolynomialSystem.evaluate system.rows point.val = Vector3.zero)
       (secants : PolynomialSystem.Secants system.rows box) (possible : secants.determinantRange.Contains 0)
 
-set_option genInjectivity false in
 /-- The finite check either excludes the box, isolates a signed source point, or keeps a remaining obligation. -/
 public inductive Check {equation : Sparse Rational 3} {ray : Point Rational}
     (system : NormalEquations equation ray) (box : Box) where

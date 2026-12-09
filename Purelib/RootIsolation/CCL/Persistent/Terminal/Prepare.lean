@@ -48,7 +48,6 @@ coefficient-computed winding-one refinement that excludes that point.
 
 namespace Purelib.RootIsolation.CCL.Persistent.Terminal.Prepare
 
-set_option genInjectivity false in
 /-- A prepared state has removed every possible local rational terminal.
 Consequently every compatible sample in its box admits a next raw bit. -/
 structure Prepared
@@ -66,7 +65,6 @@ structure Prepared
 
 constructive_injectivity Prepared
 
-set_option genInjectivity false in
 /-- Total bounded preparation outcome. -/
 inductive Preparation
     {p : CoefficientPolynomial} {ambient : Box}

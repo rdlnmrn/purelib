@@ -20,7 +20,6 @@ open Purelib.Approximation
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod (Quadrature)
 open Purelib.Geometry.Rational.Box.PolynomialBoundary.Tagged (Mesh)
 
-set_option genInjectivity false in
 /-- The actual retained exterior angles and tagged physical curvature at one original bracket stage. -/
 public structure Reading (depth : Nat) where
   /-- The original smooth parabolic direction and five signed corner observations. -/
@@ -106,7 +105,6 @@ end Reading
 /-- The joint bound retains both changing original crossing and omitted original smooth arc. -/
 @[expose] public def boundaryError (depth : Nat) : Rational := 34 * (1 / 2 : Rational) ^ depth
 
-set_option genInjectivity false in
 /-- A successful request retains the original samples with strictly paid angular enclosure and Euler residual. -/
 public structure Paid (request : Request) (depth : Nat) where
   /-- The actual original samples at the selected bracket and clock depth. -/
@@ -116,7 +114,6 @@ public structure Paid (request : Request) (depth : Nat) where
   /-- The actual normalized signed sample pays the independent constructive Euler count. -/
   euler_paid : (reading.normalized - (triangulation.eulerCharacteristic : Rational)) ^ 2 < request.targetSq
 
-set_option genInjectivity false in
 /-- At an externally supplied depth, report acceptance or the exact remaining angular obligation. -/
 public inductive Attempt (request : Request) (depth : Nat)
   | paid (saved : Paid request depth)

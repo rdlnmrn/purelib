@@ -102,7 +102,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
     Cell source edge}
   {regular : RegularBounds.Data cap} {owners : Endpoints cap cell}
 
-set_option genInjectivity false in
 /-- The comparison bounds retained for both original endpoint owners of one reciprocal cell.
 
 The original endpoint owners, cached readings and polynomial and coordinate stage floors remain explicit in the paired
@@ -120,7 +119,6 @@ constructive_injectivity PairData
   PairData regular owners :=
   ⟨Data.build regular owners.first, Data.build regular owners.last⟩
 
-set_option genInjectivity false in
 /-- Paired original endpoint budgets with one common polynomial stage and an independent common coordinate-reading
 stage.
 
@@ -178,7 +176,6 @@ theorem floor_le (request : PairRequest data target floor) :
   rw [request.index_eq]
   exact request.first.floor_le.trans (Data.Nat.Order.le_max_left _ _)
 
-set_option genInjectivity false in
 /-- Stage-readiness, increment-readback and endpoint accuracy laws for a paired endpoint evaluation. -/
 structure EvaluationLaws (request : PairRequest data target floor)
     (sample : ArcSamples.Sample comparison capSample) (readingIndex : Nat)
@@ -200,7 +197,6 @@ structure EvaluationLaws (request : PairRequest data target floor)
   /-- The cached endpoint increment differs from the original retained arc increment by less than the full target. -/
   close : Basic.normSq (sample.increment - increment) < target
 
-set_option genInjectivity false in
 /-- The two actual cached endpoint readings and their certified original arc increment.
 
 Both polynomial and coordinate floors remain explicit, and the result preserves the supplied endpoint values literally.

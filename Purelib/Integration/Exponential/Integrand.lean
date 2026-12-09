@@ -11,7 +11,6 @@ namespace Purelib.Integration.Exponential
 
 open Purelib.Data.Gaussian
 
-set_option genInjectivity false in
 /-- Finite linear combinations of one exponential integrand, retaining every coefficient occurrence. -/
 inductive Integrand
   /-- The original exponential integrand on the segment from zero to one. -/

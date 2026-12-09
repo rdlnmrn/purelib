@@ -203,7 +203,6 @@ private theorem pairWord (pairs : List (Fin owner.internalEdges.length))
     rw [reverse]
     rfl
 
-set_option genInjectivity false in
 /-- One compact selected region with boundary and pairs read from the original occurrence bank. -/
 public structure Induced where
   /-- The actual compact triangulation with the original selected internal pairings. -/

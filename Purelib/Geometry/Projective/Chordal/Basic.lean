@@ -5,6 +5,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
+public import Purelib.Geometry.Projective.Line.Matrix
 import Purelib.Geometry.Projective.Line.Basic
 public import Purelib.Geometry.Projective.Line.Hermitian
 
@@ -54,6 +55,18 @@ theorem chordalSq_eq_cross (x y : GaussianLine)
     chordalSq x y = Basic.normSq ((Proj.cross x) y) /
       ((Proj.weight x) * (Proj.weight y)) :=
   rfl
+
+/-- Reciprocal chart exchange preserves exact squared chordal distance on every homogeneous pair. -/
+theorem chordalSq_invert_one (x y : GaussianLine) :
+    chordalSq (Line.Matrix.act (Line.Matrix.invert 1) x) (Line.Matrix.act (Line.Matrix.invert 1) y) =
+      chordalSq x y := by
+  rw [Line.Matrix.act_invert_one, Line.Matrix.act_invert_one]
+  change Basic.normSq (x.q * y.p - y.q * x.p) /
+    ((Basic.normSq x.q + Basic.normSq x.p) * (Basic.normSq y.q + Basic.normSq y.p)) = _
+  have cross : x.q * y.p - y.q * x.p = -(x.p * y.q - y.p * x.q) := by ring1
+  rw [cross, Basic.normSq_neg, add_comm (Basic.normSq x.q), add_comm (Basic.normSq y.q)]
+  rfl
+
 
 /-- Squared chordal quadrance is nonnegative. -/
 theorem chordalSq_nonneg (x y : GaussianLine) :

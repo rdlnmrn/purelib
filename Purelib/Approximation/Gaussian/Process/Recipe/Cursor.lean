@@ -34,7 +34,6 @@ does not certify global coherence of its replies.
 
 namespace Purelib.Approximation.Gaussian.Process.Recipe
 
-set_option genInjectivity false in
 /-- A finite numerical recipe and its current source-sample index.
 
 The cursor retains executable chart syntax without a process callback or a selected completed value. -/

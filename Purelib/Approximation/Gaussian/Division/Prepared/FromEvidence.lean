@@ -3,6 +3,7 @@ public import Purelib.Approximation.Gaussian.Division.Partial.Equivalence
 import Purelib.Approximation.Gaussian.Division.Partial.Preparation
 public import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
+import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.SmallOrApart
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 import Purelib.Approximation.Gaussian.Process.Apart.Possible
 import Purelib.Approximation.Gaussian.Process.Based
@@ -16,6 +17,7 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Apart
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
+import Purelib.Tactic.Ring
 
 open Purelib.Approximation.Gaussian.Process.Apart.Preparation (ApartState)
 
@@ -111,6 +113,56 @@ theorem ofBall_source {channel : Coherent.CoherentNamed}
     (ofBall state ball readback apart).denominator.name.state.source.source = state.source := rfl
 
 open Purelib
+
+/-- Prepare a sampled denominator from an eventual positive squared-norm bound.
+
+The coarse inspection handles readily separated inputs. On fallback, a single refinement
+at the supplied margin gives a whole-ball bound. The eventual stage occurs only in the proof. -/
+def ofEventualSampleBound (source : Gaussian.Sequence.ApproximationData)
+    (margin : Fraction.Rational) (positive : 0 < margin)
+    (eventual : ∃ start : Nat, ∀ n, start ≤ n → 16 * margin ≤ Norm.Basic.normSq (source.sample n)) :
+    Prepared (Coherent.CoherentNamed.ofApproximation source) := by
+  let channel := Coherent.CoherentNamed.ofApproximation source
+  have coarsePositive : (0 : Fraction.Rational) < 1 / 64 :=
+    Fraction.Order.Field.div_pos_direct (by decide) (by decide +kernel)
+  let coarse := SmallOrApart.acquire (State.initial channel) (1 / 64) coarsePositive
+  match coarse.outcome with
+  | .inl apart => exact ofEvidence coarse.inspection.retained apart
+  | .inr _ =>
+    let index := source.refineIndex 0 margin positive
+    let state : State channel :=
+      ⟨index, 0, fun ⟨later, _, equal⟩ => ⟨later, Nat.zero_le _, equal⟩⟩
+    apply ofBall state _ rfl
+    refine ⟨margin, positive, ?_⟩
+    intro value inside
+    obtain ⟨start, tail⟩ := eventual
+    let n := index + start
+    have radius := (source.refineIndex_accurate 0 margin positive).le
+    have one : margin ≤ 4 * margin :=
+      (one_mul margin).symm.trans_le (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
+        (by decide : (1 : Fraction.Rational) ≤ 4) positive.le)
+    have large : 4 * (4 * margin) ≤ Norm.Basic.normSq (source.sample n) :=
+      (by ring1 : 4 * (4 * margin) = 16 * margin).trans_le (tail n (Nat.le_add_left _ _))
+    have center := Norm.Bounds.lower_of_close large
+      (((source.later_close (Nat.le_add_right index start)).trans radius).trans one)
+    apply Norm.Bounds.lower_of_close center
+    rw [Norm.Bounds.normSq_sub_symm]
+    exact (show Norm.Basic.normSq (value - source.sample index) ≤ source.radiusSq index from inside).trans radius
+
+/-- Prepare a sampled channel directly from a positive eventual squared-norm floor.
+
+A sixteenth of the supplied floor pays for the observation and the whole displayed ball.
+The eventual index is needed only for the proof.
+-/
+def ofSampleFloor (source : Gaussian.Sequence.ApproximationData) (floor : Fraction.Rational)
+    (positive : 0 < floor)
+    (eventual : ∃ start : Nat, ∀ n, start ≤ n → floor ≤ Norm.Basic.normSq (source.sample n)) :
+    Prepared (Coherent.CoherentNamed.ofApproximation source) :=
+  ofEventualSampleBound source (floor / 16) (Fraction.Order.Field.div_pos_direct positive (by decide +kernel)) (by
+    obtain ⟨start, tail⟩ := eventual
+    refine ⟨start, fun n later => ?_⟩
+    exact ((mul_comm _ _).trans (Fraction.Field.div_mul_cancel_of_ne floor 16 (by decide +kernel))).trans_le
+      (tail n later))
 
 /-- Prepare an original channel from an actual finite comparison with an already guarded original anchor.
 

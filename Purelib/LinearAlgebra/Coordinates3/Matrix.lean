@@ -92,7 +92,6 @@ variable {K : Type*} [ExplicitField K]
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- A displayed three-by-three matrix with rows and columns ordered `t,r,s`.
 
 The nine retained scalar entries follow the original row order and column

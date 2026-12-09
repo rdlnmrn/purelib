@@ -223,7 +223,6 @@ theorem TourFaces.StandardTours.Pair.b_owner_aligned
   rw [pair.anchor_owner, pair.source.bRoot_eq, ← pair.source.aRoot_eq]
   exact pair.aFaces.aligned
 
-set_option genInjectivity false in
 /-- Both the connector and its arrival sheet are retained executable data. -/
 structure TourFaces.StandardTours.Pair.BasedA (pair :
   StandardTours.Pair lifted index) (target : Fin
@@ -273,7 +272,6 @@ namespace TourCombinations.StandardTours.IntersectionBank
 
 variable {integral : Cut.IntegralPairing.CutBoundaryWord lifted.cutBoundaryWord}
 
-set_option genInjectivity false in
 /-- Exact loop, original-walk, combination and concatenation laws for `BShear`. -/
 structure BShearLaws (bank : TourIntersection.IntersectionBank lifted integral)
     (target : Fin genus) (weights : Data.Vector Int genus)
@@ -294,7 +292,6 @@ structure BShearLaws (bank : TourIntersection.IntersectionBank lifted integral)
   /-- The corrected walk is the exact original concatenation. -/
   corrected_eq : corrected = original.append additions
 
-set_option genInjectivity false in
 /-- Cache every based A loop and the literal signed concatenation. The
 original B word and the source-row identities remain available to clients. -/
 structure BShear (bank : TourIntersection.IntersectionBank lifted integral)
@@ -423,7 +420,6 @@ theorem spanning_value (shear :
   rw [(bank.rows.get target).span.b_value valuation anti] at result
   exact result
 
-set_option genInjectivity false in
 /-- Prepare this very combined walk with its retained starting sheet. All
 differentials and refinement stages consume the one cached preparation. -/
 structure Prepared (shear :

@@ -33,7 +33,6 @@ open Purelib.Data.Rat
 open Purelib.Data
 open Purelib.Polynomial.Multivariate (Sparse)
 
-set_option genInjectivity false in
 /-- Shared polynomial clearing caches indexed by the same two original rational coordinate owners.
 
 The original coordinate quotients remain the indices. This bank adds their
@@ -203,7 +202,6 @@ end SquareCoordinates
 
 end Source
 
-set_option genInjectivity false in
 /-- Exact construction equalities for a retained guarded homogeneous composition. -/
 structure GuardedLaws (input : RationalFunction 2) {arity : Nat}
     {coordinates : Fin 2 → RationalFunction arity} (source : Source coordinates)
@@ -219,7 +217,6 @@ structure GuardedLaws (input : RationalFunction 2) {arity : Nat}
   /-- Both result coordinates retain the actual original shared-denominator guard. -/
   result_eq : result = ⟨Sparse.mul source.denominator numerator, Sparse.mul source.denominator denominator⟩
 
-set_option genInjectivity false in
 /-- Actual guarded homogeneous composition retaining its original input and shared source caches.
 
 The degree comes from the original outer coefficient lists. The two original

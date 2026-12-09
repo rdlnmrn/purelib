@@ -103,7 +103,6 @@ variable {genus count index depth readingIndex floor minimum : Nat} {curve :
   {polynomials : RegularBasisPolynomials cap
     index box}
 
-set_option genInjectivity false in
 /-- Select cell and junction targets from the original cell count and a positive linear energy allowance, before any
 chart or fan is sampled. -/
 structure ParentBasisAllowance (count : Nat) (allowance : InverseRootPolynomial.Coordinate) where

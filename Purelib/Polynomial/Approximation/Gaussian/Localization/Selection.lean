@@ -34,7 +34,6 @@ open Purelib.Riemann.RootContinuation
 
 variable {polynomial : CoefficientPolynomial} {original : GeometricApproximation}
 
-set_option genInjectivity false in
 /-- A fixed original root occurrence with its same retained factor certificates, pair bank and source anchor.
 
 The separation bank keeps the actual original candidate programs and tail

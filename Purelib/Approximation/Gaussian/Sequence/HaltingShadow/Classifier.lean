@@ -21,7 +21,6 @@ namespace Purelib.Approximation.Gaussian.Sequence.HaltingShadow
 open Purelib
 open Purelib.Computation
 
-set_option genInjectivity false in
 /-- A shadow decision carries operational-zero evidence or apartness at its actual retained reached state. -/
 inductive Decision (code : Code) where
   /-- The original shadow is operationally equivalent to exact zero. -/ | zero
@@ -46,7 +45,6 @@ theorem halting_value {code : Code} (decision : Decision code) : decision.haltin
 
 end Decision
 
-set_option genInjectivity false in
 /-- A represented total shadow classifier retains finite program code and sound termination on each description. -/
 structure Classifier where
   /-- The exact original finite classifier instruction list. -/ program : Machine.Program

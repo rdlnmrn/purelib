@@ -102,7 +102,6 @@ theorem gap_le_absDiff_of_left_right {I J : Interval.Bounds} {g x y : Rational}
 
 /-! ### Literal-rational `(k, δ)`-separated families -/
 
-set_option genInjectivity false in
 /-- A finite `(k, delta)`-separated family of literal rational numbers in `hull` under `P`. -/
 structure RatSeparatedFamily (P : CoordinatePolynomial) (hull : Interval.Bounds)
     (k : Nat) (delta : Rational) where
@@ -121,7 +120,6 @@ constructive_injectivity RatSeparatedFamily
 
 /-! ### Disjoint rational Fibonacci covers and strict three-cycle covers -/
 
-set_option genInjectivity false in
 /-- Non-degeneracy and ambient-hull refinement laws for disjoint regions `regA` and `regB`. -/
 structure RatRegionGeometry (regA regB hull : Interval.Bounds) : Prop where
   /-- `regA` has strictly positive width. -/
@@ -133,7 +131,6 @@ structure RatRegionGeometry (regA regB hull : Interval.Bounds) : Prop where
   /-- `regB` refines `hull`. -/
   refB : regB.Refines hull
 
-set_option genInjectivity false in
 /-- Oriented rational covering edges for the Fibonacci graph `A → B`, `B → A`, `B → B`. -/
 structure RatFibonacciEdges (P : CoordinatePolynomial) (regA regB : Interval.Bounds) where
   /-- Covering orientation for `A → B`. -/
@@ -151,7 +148,6 @@ structure RatFibonacciEdges (P : CoordinatePolynomial) (regA regB : Interval.Bou
 
 constructive_injectivity RatFibonacciEdges
 
-set_option genInjectivity false in
 /-- Two strictly disjoint closed rational intervals `regA`, `regB` inside `hull` forming
 a rational Fibonacci transition graph `A → B`, `B → A`, `B → B`. -/
 structure RatFibonacciCover (P : CoordinatePolynomial) where
@@ -237,7 +233,6 @@ constructive_injectivity RatFibonacciCover
         coverBA := cBA
         coverBB := cBB } }
 
-set_option genInjectivity false in
 /-- Strict rational three-cycle covering: `a < b < c` in `ℚ` with
 `P(a) ≤ b`, strict `c < P(b)`, and `P(c) ≤ a`.
 
@@ -629,7 +624,6 @@ theorem strictThreeCover_separatedFamily_length {P : CoordinatePolynomial}
 
 /-! ### Full 2-branch rational horseshoe (`2 ^ (k + 1)` separated points, `h_top ≥ log 2`) -/
 
-set_option genInjectivity false in
 /-- Disjoint two-branch rational horseshoe cover: a `RatFibonacciCover P` that additionally
 covers `regA → regA`, realizing the full 2-shift (`2 ^ (k + 1)` separated points at horizon `k`). -/
 structure RatHorseshoeCover (P : CoordinatePolynomial) where

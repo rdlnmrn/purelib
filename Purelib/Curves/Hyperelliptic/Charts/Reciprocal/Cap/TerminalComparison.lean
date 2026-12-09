@@ -82,7 +82,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
     ((HyperellipticReciprocal.polynomial curve).eval point)} {count :
     Nat}
 
-set_option genInjectivity false in
 /-- Cached cap comparison and local primitive bounds on the exact original terminal neighborhood. -/
 structure Data (terminal : Terminal cap owner count) (differential : Differential
   genus) where
@@ -121,7 +120,6 @@ end Data
 variable {terminal : Terminal cap owner count}
   {differential : Differential genus}
 
-set_option genInjectivity false in
 /-- A segment remains inside the actual primitive neighborhood as well as the global cap rectangle. The comparison
 retains both finer memberships. -/
 structure LocalSegment (data : Data terminal differential)
@@ -161,7 +159,6 @@ end LocalSegment
 variable {index : Nat} {box : Geometry.Rational.Box} {data :
   Data terminal differential}
 
-set_option genInjectivity false in
 /-- Materialize the reciprocal model once and share it between the cap comparison polynomial and the original local
 primitive implementation. -/
 structure Sample (data : Data terminal differential)

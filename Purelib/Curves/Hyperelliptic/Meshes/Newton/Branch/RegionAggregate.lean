@@ -91,7 +91,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {domains : PuncturedGrid.Face.DomainBanks.FaceDomainBank current.frames grid.faces.regulars}
     {differential : Differentials.Basic.Differential genus}
 
-set_option genInjectivity false in
 /-- A dependent bank of original annular branch-region requests in retained excision order.
 
 Each entry keeps its original hole, selected arriving sheet, magnitude bank, local error and stage floor. -/
@@ -140,7 +139,6 @@ variable {sheet : Data.Index branches → Fin 2}
   | _, .nil => floor
   | _, .cons head tail => max head.index tail.index
 
-set_option genInjectivity false in
 /-- The actual original branch-region receipts on one shared numerical bank and sewn surface. -/
 inductive Samples {stage : Nat} {shared : PuncturedGrid.Face.PrimitiveData.FacePrimitiveBank
   differential stage domains}

@@ -125,7 +125,6 @@ theorem nashEquilibrium_col_support {A B : Fin m → Fin n → Rational} {p : Si
   (support_attains q (colPayoff B p)
     (fun k => (eq.column k).trans_eq (bilinear_columns B p q)) j pos).trans (bilinear_columns B p q).symm
 
-set_option genInjectivity false in
 /-- An exact pair of mixed strategies carrying the two Nash best-response inequalities. -/
 structure NashSolution (A B : Fin m → Fin n → Rational) where
   /-- The row player's mixed strategy. -/ row : SimplexVector m

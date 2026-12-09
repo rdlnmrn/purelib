@@ -72,7 +72,6 @@ private def phase_product (forward backward loop : CoherentNamed) (loopPower : C
     (congrArg Named.exact (Basic.mul_one loopPower)) multiplied
   exact (Laws.coherentMul_left_comm first loop last).trans collapsed
 
-set_option genInjectivity false in
 /-- Factory-origin laws for the shared phase factors of both meridian transports. -/
 structure CollarPhasesLaws {height : GeometricApproximation}
     (clipped : { value : GeometricApproximation // value = height.clipReal }) (time : Rational)
@@ -89,7 +88,6 @@ structure CollarPhasesLaws {height : GeometricApproximation}
   /-- The moving factor uses the actual loop and backward radial square. -/
   moving_eq : moving = loop.mul backward
 
-set_option genInjectivity false in
 /-- The shared phase factors of both meridian transports on a retained collar profile.
 
 The squared radial phases retain their original factories. The factor
@@ -171,7 +169,6 @@ def collarPhases (profile : Profile channels bound) (time : Rational) :
     (NamedEquivalent.refl loop.name)
   exact ⟨radial, forward, backward, loop, moving, product, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
 
-set_option genInjectivity false in
 /-- An actual named conic image of the supplied channels over the displayed meridian time.
 
 The coordinate products retain their original factors. Their product

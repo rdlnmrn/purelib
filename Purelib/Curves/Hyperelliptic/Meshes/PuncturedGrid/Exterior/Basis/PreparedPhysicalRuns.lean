@@ -118,7 +118,6 @@ variable (bank : PhysicalRunBank retained inputs outer
     (ParentInputs.parentInput retained inputs outer position)
     basis sourceAllowance coefficientTarget coverFloor floor polynomials coefficients)
 
-set_option genInjectivity false in
 /-- The certified samples retain their traversal and exact physical fragments.
 Both cases compare with the same prepared source, selected by the canonical index. -/
 inductive PreparedRun (target : InverseRootPolynomial.Coordinate) : Type 3 where

@@ -46,7 +46,6 @@ preparation and face-assignment data. Genus zero acquires none of it.
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank
 
-set_option genInjectivity false in
 /-- The existential geometry is retained as executable constructor data,
 with the dependent preparation certifying the exact ordered branch words. -/
 inductive PairedPeriodBank {genus : Nat} (curve : Basic.HyperellipticCurve genus) : Type 4 where
@@ -77,7 +76,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus}
         bProgram := fun _ index => Fin.elim0 (Fin.cast zero index) }
   | .retained prepared => prepared.periodData
 
-set_option genInjectivity false in
 /-- Initial states read from this very corrected bank. The two programs
 share the retained root, and every differential is the recast program of
 these states. This is the ownership boundary for checkpoint acquisition;

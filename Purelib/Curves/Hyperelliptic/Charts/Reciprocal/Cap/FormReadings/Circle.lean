@@ -757,7 +757,6 @@ attribute [local irreducible]
   Purelib.Polynomial.Dense.Basic.DensePolynomial.natDegree
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.div
 
-set_option genInjectivity false in
 /-- One original observation bank paired with its once-built actual same-curve path model. -/
 structure Stage (differential : OddPowerDifferential curve.polynomial)
     (cap : ReciprocalInnerInverse.Data curve collar) (base : Canonical)

@@ -27,7 +27,6 @@ namespace Purelib.LinearAlgebra.Matrix.Integral
 
 variable {n : Nat}
 
-set_option genInjectivity false in
 /-- A materialized integral linear combination of the original rows. -/
 structure RowSpan (matrix :
   SquareMatrix.IntegralMatrix n) (row : Data.Vector Int n) where

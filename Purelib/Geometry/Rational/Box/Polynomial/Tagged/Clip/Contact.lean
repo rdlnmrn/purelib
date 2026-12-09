@@ -16,7 +16,6 @@ open Purelib.Geometry.Rational.Box.Boundary.Curve (Axis)
 open Purelib.Geometry.Surfaces.Implicit (StrictSign)
 open Purelib.Polynomial.Multivariate (Sparse)
 
-set_option genInjectivity false in
 /-- The unsuccessful directional test retains the exact intervals and failed condition. -/
 public inductive SweepFailure (model : Sparse Rational 2) (box : Box) (axis : Axis) where
   /-- The original interval cannot exclude a zero directional derivative. -/
@@ -42,7 +41,6 @@ public def inspectSweep (model : Sparse Rational 2) (box : Box) (axis : Axis) (p
   | .signed (.negative observed) => faces false ((show (0 : Rational) = -0 by decide +kernel).trans_lt
       (Arithmetic.neg_lt_neg_direct observed))
 
-set_option genInjectivity false in
 /-- The two original edge brackets of a certified contour portion in a retained leaf.
 
 The selected normal axis fixes the genuine transverse clock and
@@ -154,7 +152,6 @@ public theorem shared_interval_refines {other : ClipCell model source} {later : 
 
 end ContactArc
 
-set_option genInjectivity false in
 /-- A finite boundary check on one exact original clip observation occurrence. -/
 public inductive ContactOutcome {model : Sparse Rational 2} {source} (cell : ClipCell model source) (depth : Nat) where
   /-- The original interval has strict sign and has no contact to admit. -/

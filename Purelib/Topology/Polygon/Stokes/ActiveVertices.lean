@@ -26,7 +26,6 @@ open Purelib.Data.List
 
 variable {vertexCount faceCount : Nat}
 
-set_option genInjectivity false in
 /-- The distinct original vertex labels used by a triangulation.
 
 Each listed label starts an actual bounded face-side occurrence, and every

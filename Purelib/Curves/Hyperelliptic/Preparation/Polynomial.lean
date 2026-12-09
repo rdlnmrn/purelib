@@ -77,7 +77,6 @@ theorem indexedGenus_eq {genus : Nat} (curve : HyperellipticCurve genus) :
   | odd degree => unfold genusOfDegree; omega
   | even degree => unfold genusOfDegree; omega
 
-set_option genInjectivity false in
 /-- Retain the computed decomposition, genus and curve together. Consumers use these cached values; they need not repeat
 factorization or preparation. -/
 structure Prepared (polynomial : CanonicalCoefficients.CoefficientPolynomial) where
@@ -131,7 +130,6 @@ theorem eulerCharacteristic {polynomial : CanonicalCoefficients.CoefficientPolyn
 
 end Prepared
 
-set_option genInjectivity false in
 /-- Distinguish genuine input degeneracies from the regular positive-degree reduced curve. Degrees one and two are
 regular genus-zero outcomes, whose standard differential and cycle index types are empty. -/
 inductive Outcome (polynomial : CanonicalCoefficients.CoefficientPolynomial) where

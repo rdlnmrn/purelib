@@ -71,7 +71,6 @@ attribute [local irreducible]
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.div
   Circle.operations
 
-set_option genInjectivity false in
 /-- The actual source-stage cache and its finite expansion bank with both original parents retained.
 
 The exact source programme and stage index remain correctness-bearing

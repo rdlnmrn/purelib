@@ -138,7 +138,6 @@ open Purelib.LinearAlgebra.Coordinates2 (Matrix)
 open Purelib.RationalFunctions.Multivariate (RationalFunction)
 open Purelib.Data.Gaussian.Basic (Canonical)
 
-set_option genInjectivity false in
 /-- The retained coordinate view, guarded matrix-action quotient and formal differential of one original preparation.
 
 The source preparation and actual rational coefficient matrix remain
@@ -311,7 +310,6 @@ open Purelib.Geometry.Plane.Point (RationalMap)
 open Purelib.RationalFunctions.Multivariate.RationalFunction.Composition (Source)
 open Purelib.RationalFunctions.Curve (RationalCurve)
 
-set_option genInjectivity false in
 /-- A retained nonlinear map image keeps the same source preparation and exact guarded composition caches.
 
 The original Prepared remains an index. Its actual coordinate-map factory

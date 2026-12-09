@@ -160,7 +160,6 @@ theorem Refinement.paired_boundary_bound (refinement :
       simp only [quarterRadius, Fraction.Field.div_eq_mul_inv_direct, -eq_self, -iff_self];
       ring1
 
-set_option genInjectivity false in
 /-- Cache the actual paired vertex readings and the oriented boundary area
 of this retained refinement, with its proved finite error bound. -/
 structure PairedPolynomialSample (refinement : CapRefinement.Refinement
@@ -221,7 +220,6 @@ def build (refinement : CapRefinement.Refinement geometry coarse parameters)
 
 end PairedPolynomialSample
 
-set_option genInjectivity false in
 /-- A single sufficient depth and parameter mesh serve every retained fan
 triangle for this pair of actual reciprocal polynomial samples. -/
 structure PairedRequest (left : Charts.Reciprocal.Cap.EnergyBounds sample) (right :
@@ -264,7 +262,6 @@ def build (left : Charts.Reciprocal.Cap.EnergyBounds sample) (right :
     Path.Dyadic.RadialTriangles.Parameters.build depth, quarterRadius scale depth, rfl,
     Search.firstQuarterBelow_accurate scale nonnegative minimum target positive⟩
 
-set_option genInjectivity false in
 /-- The actual original cap triangle refinement and cached paired polynomial sample meeting the supplied request. -/
 structure Evaluation (request : PairedRequest left right target
   minimum)

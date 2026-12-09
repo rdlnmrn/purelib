@@ -36,7 +36,6 @@ An exhausted trace certifies only this finite attempt. -/
 
 namespace Purelib.RootIsolation.SquareRoot.Newton.Replay.Input
 
-set_option genInjectivity false in
 /-- A checked obstruction to replaying a rounded square-root Newton proposal.
 
 The result retains the failed rounding check, a nonzero inverse proposed for zero, or a failed inverse multiplication

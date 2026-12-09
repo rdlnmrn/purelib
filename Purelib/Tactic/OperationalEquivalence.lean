@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Gaussian.Equivalence.NamedComparison
 
 public import Purelib.Polynomial.Multivariate.Gaussian.Normalization -- shake: keep
 public import Purelib.Polynomial.Multivariate.Gaussian.PowerReduction -- shake: keep
@@ -41,6 +42,8 @@ obstruction and complete original children rather than cancelling through it.
 meta section
 
 namespace Purelib.Tactic.OperationalEquivalence
+
+open Purelib.Approximation.Gaussian.Equivalence (NamedComparison)
 
 open Lean Meta Elab Tactic
 open Purelib.Approximation.Gaussian.Name.Coherent
@@ -469,21 +472,21 @@ private def comparisonCertificate (comparison : Expr) (separated : Bool) : MetaM
   let original ← originalClosedValue comparison
   if original.hasFVar || original.hasMVar then
     throwError "ccl_equiv: the original algebraic comparison contains symbolic inputs.\n\
-      Retain its typed Algebraic.Comparison for execution; no closed selected-root decision was assumed."
+      Retain its typed coherent-name comparison for execution; no closed selected-root decision was assumed."
   let selected ← withTransparency .all (whnf original)
-  if selected.getAppFn.isConstOf ``Algebraic.Comparison.equal then
+  if selected.getAppFn.isConstOf ``NamedComparison.equal then
     if separated then
       throwError "ccl_equiv: the original algebraic comparison identifies the same selected site.\n\
         Actual original-channel certificate: {selected.getAppArgs.back!}"
     return selected.getAppArgs.back!
-  if selected.getAppFn.isConstOf ``Algebraic.Comparison.distinct then
+  if selected.getAppFn.isConstOf ``NamedComparison.distinct then
     let arguments := selected.getAppArgs
     if separated then return arguments.back!
     throwError "ccl_equiv: the original algebraic comparison separates the selected sites.\n\
       Actual quantitative difference preparation: {arguments[arguments.size - 2]!}\n\
       Actual non-equivalence certificate: {arguments.back!}"
   throwError "ccl_equiv: the original closed algebraic comparison is not reducible to its actual constructor.\n\
-    Retain its typed Algebraic.Comparison for execution; no comparison result was assumed.\n\
+    Retain its typed coherent-name comparison for execution; no comparison result was assumed.\n\
     Original comparison: {comparison}\n\
     Stopped expression: {selected}"
 
@@ -723,7 +726,7 @@ private def comparison (evidence : Array Evidence) (powers : Array PowerRelation
       same ← mkEqTrans same (← mkEqSymm (← mkCongrArg terms second.formEq))
     let known ← mkAppM ``Gaussian.Normalized.compare #[first.normalized, second.normalized, same]
     match supplied with
-    | some actual => pure (mkAppN (mkConst ``Algebraic.Comparison.equivalent) #[left, right, actual, known])
+    | some actual => pure (mkAppN (mkConst ``NamedComparison.equivalent) #[left, right, actual, known])
     | none => pure known
 
 /-- Inspect original supplied checked runs before any coefficient normalization, retaining their actual result cache. -/
@@ -772,7 +775,7 @@ private partial def solve (goal : MVarId) (hints : Array Syntax) : TacticM Unit 
         let actual ← checkedInputs admitted
         mkAppM ``Purelib.Approximation.Gaussian.Name.Coherent.Law.Basic.BitLaw.ofEquivalent
           #[← comparison evidence powers (sidecars ++ actual) rewrites compared arguments[0]! arguments[1]!]
-      else if target.isAppOfArity ``Algebraic.Comparison 2 then do
+      else if target.isAppOfArity ``NamedComparison 2 then do
         let actual ← checkedInputs admitted
         let some comparison ← algebraicComparison evidence (sidecars ++ actual) compared rewrites
             arguments[0]! arguments[1]! |

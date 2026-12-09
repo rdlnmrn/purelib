@@ -484,7 +484,6 @@ variable (acquired :
 
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 
-set_option genInjectivity false in
 /-- Geometric fragment, vertex sampling, orientation and containment laws for `OwnedFragment`. -/
 structure OwnedFragmentGeometry (occurrence :
     SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfaceOccurrence
@@ -509,7 +508,6 @@ structure OwnedFragmentGeometry (occurrence :
     else parameters edge.succ ≤ parameters edge.castSucc
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.OwnerRequest in
-set_option genInjectivity false in
 /-- Length-error allowance, budget, basis-row owner requests and face-stage readiness for `OwnedFragment`. -/
 structure OwnedFragmentBudget (occurrence :
     SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfaceOccurrence
@@ -523,7 +521,6 @@ structure OwnedFragmentBudget (occurrence :
   /-- The shared face stage pays the retained owner requests. -/
   later : owners.index ≤ faceIndex
 
-set_option genInjectivity false in
 /-- Geometry and existing readings only; area and total estimates are derived. -/
 structure OwnedFragment {faceIndex : Nat} (data :
     FragmentQueries.RowData occurrence faceIndex) where

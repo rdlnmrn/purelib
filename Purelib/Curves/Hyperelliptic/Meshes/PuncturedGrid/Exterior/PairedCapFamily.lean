@@ -80,7 +80,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {sample : Charts.Reciprocal.Cap.Primitives.Sample cap differential index box}
   {otherSample : Charts.Reciprocal.Cap.Primitives.Sample cap other otherIndex otherBox}
 
-set_option genInjectivity false in
 /-- One positive allowance and shared refinement request for every original attached reciprocal cap triangle.
 
 The finite count-squared charge is paid before evaluating the retained paired polynomial samples. -/
@@ -133,7 +132,6 @@ def build (attached : CapAttachment prepared)
     CapBilinear.PairedRequest.build left right allowance allowancePositive
       minimum⟩
 
-set_option genInjectivity false in
 /-- One original attached cap triangle and its actual paired polynomial sample on the shared requested refinement. -/
 structure Entry (request : PairedFamilyRequest attached left
   right target minimum) (geometry :
@@ -177,7 +175,6 @@ theorem buildEntries_coarses (request : PairedFamilyRequest
         (buildEntries_coarses
         request geometry rest (fun other member => within other (List.Mem.tail coarse member)))
 
-set_option genInjectivity false in
 /-- The aggregate caches all samples and the sum of their complete oriented
 boundaries. The ownership equation covers every cap, in its original order. -/
 structure Evaluation (request : PairedFamilyRequest attached

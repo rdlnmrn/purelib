@@ -30,7 +30,6 @@ open Purelib.LinearAlgebra.SpectralFlow.Crossings
 
 variable {n : Nat}
 
-set_option genInjectivity false in
 /-- A certified isolated segment for each original piece, joined at the path's checked endpoints. -/
 inductive Segments : {pieces : List (RawPiece n)} → Chain pieces → Type where
   /-- The certified segment of the final piece. -/
@@ -44,7 +43,6 @@ inductive Segments : {pieces : List (RawPiece n)} → Chain pieces → Type wher
 
 constructive_injectivity Segments
 
-set_option genInjectivity false in
 /-- The certified full-piece segment located at one original piece of a checked path. -/
 structure LocatedSegment (piece : RawPiece n) where
   /-- The retained Hermitian certificate of the piece. -/

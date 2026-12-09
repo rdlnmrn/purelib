@@ -35,7 +35,6 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
   {gluing : Gluing owner} {orders : VectorData (LinkOrder owner) vertexCount}
   {surface : Manifold gluing orders} {sourceInputs targetInputs : VectorData FaceData faceCount}
 
-set_option genInjectivity false in
 /-- A whole-chart isometry comparison retains actual original face transports and the target bank that adopts them.
 
 The original source, target inputs and supplied map/isometry/translation banks

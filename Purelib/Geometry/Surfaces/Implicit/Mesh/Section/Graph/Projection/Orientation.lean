@@ -35,7 +35,6 @@ namespace FaceCorners
 
 variable {face : Fin prepared.flat.faceCount} {depth : Nat}
 
-set_option genInjectivity false in
 /-- A positively parametrized face with the signed original vertex order and original chart containment. -/
 public structure Oriented (corners : FaceCorners prepared face depth)
     (chart : Graph.Patch equation ambient normal) where
@@ -44,7 +43,6 @@ public structure Oriented (corners : FaceCorners prepared face depth)
   /-- All vertices of this same normalized parameter triangle belong to the original chart. -/
   inside : ∀ slot, chart.Contains (orientation.triangle.vertex slot)
 
-set_option genInjectivity false in
 /-- Check orientation and graph containment without changing any physical face occurrence. -/
 public inductive OrientationOutcome (corners : FaceCorners prepared face depth)
     (chart : Graph.Patch equation ambient normal) where

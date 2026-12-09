@@ -92,7 +92,6 @@ attribute [local irreducible]
   Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
   UniformBounds.build UniformBounds.request Spatial.Coordinate.build
 
-set_option genInjectivity false in
 /-- The three complete pre-stage caches at one original bounded covered occurrence.
 
 The initial request is the actual stage-zero request, not an auxiliary search

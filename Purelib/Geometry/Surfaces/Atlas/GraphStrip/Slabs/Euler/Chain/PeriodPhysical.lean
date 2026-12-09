@@ -80,7 +80,6 @@ denominator floor only on the actual strip.
 
 end PeriodEulerSources
 
-set_option genInjectivity false in
 /-- Native signed Euler samples with the same independently observed physical curvature.
 
 The native terms consume the exact curvature cache selected alongside the

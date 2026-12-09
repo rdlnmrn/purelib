@@ -143,7 +143,6 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentPlans
 
 end Plans
 
-set_option genInjectivity false in
 /-- Cached numerical inputs for one original anchor and its basis covers. -/
 structure NumericalInput (cover : Cover data) (sources : BasisSourceCovers
   parent) (index : Nat) where

@@ -676,7 +676,6 @@ def Geometry.representative {genus : Nat}
   | linearToInfinity finite => exact finite
   | infinityToLinear finite => exact finite
 
-set_option genInjectivity false in
 /-- The complete finite family of `g+1` lifted branch-cut loops.
 
 The original indexed paths and their retained geometric or cellular evidence determine this finite construction.
@@ -906,7 +905,6 @@ theorem canonicalACycle_liftedPath {genus : Nat}
 
 /-! ## Finite cellular traces of the constructed basis words -/
 
-set_option genInjectivity false in
 /-- Syntax of the two finite geometric constructions used for the basis. Keeping this tag prevents a later analytic
 refinement from silently changing which cellular class a path represents.
 
@@ -959,7 +957,6 @@ theorem intersection_a_b {genus : Nat} (left right : Fin genus) :
 end BasisWord
 
 open Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts in
-set_option genInjectivity false in
 /-- Fully constructed lifted basis together with its finite cellular trace map and symplectic intersection identities.
 
 The original indexed paths and their retained geometric or cellular evidence determine this finite construction.

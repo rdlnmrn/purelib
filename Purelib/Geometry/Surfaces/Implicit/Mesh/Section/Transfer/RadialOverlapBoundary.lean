@@ -21,7 +21,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 variable {box : Box} {firstInput lastInput : SectionInput box} {equation : Sparse Rational 3}
   {first : Prepared firstInput equation} {last : Prepared lastInput equation} {center : Vector3 Rational}
 
-set_option genInjectivity false in
 /-- One original cone with its cached affine projection preparation or exact failed sign. -/
 public structure Face {input : SectionInput box} (prepared : Prepared input equation)
     (center : Vector3 Rational) where
@@ -35,7 +34,6 @@ private def cache {input : SectionInput box} {prepared : Prepared input equation
     (cone : TargetCone prepared center) : Face prepared center :=
   ⟨cone, cone.prepare⟩
 
-set_option genInjectivity false in
 /-- A proposed overlap boundary of two original faces in the physical first mesh.
 
 The ordered vertices arise in the first face's affine chart. The source

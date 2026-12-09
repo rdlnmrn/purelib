@@ -47,7 +47,6 @@ open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 
 /-! ## Stepwise productive reversal -/
 
-set_option genInjectivity false in
 /-- A shallow carrier for the evidence needed to reverse an actual prepared finite-word execution.
 
 The reverse fold is indexed by the literal output of the forward fold, while the composition certificate retains its

@@ -244,7 +244,6 @@ theorem realize_boundary_iff_zero {genus : Nat}
     subst coordinate
     exact fromStandard_zero genus
 
-set_option genInjectivity false in
 /-- Finite certificate that the displayed actual edge cycles form a symplectic basis for the odd-degree cellular
 quotient. -/
 structure Certificate (genus : Nat) : Type where

@@ -194,7 +194,6 @@ inverse basis and congruence identify the composed matrix with the original. -/
     { inverse : ScaledInverse matrix // inverse.scalar = 1 } :=
   result.matrixInverseFrom (result.diagonalInverse nonzero)
 
-set_option genInjectivity false in
 /-- Computed inverse data with the original diagonal caches and their readbacks. -/
 structure ClearInverse {n : Nat} {matrix : SquareMatrix Canonical n}
     (result : Diagonalization matrix) where
@@ -229,7 +228,6 @@ constructive_injectivity ClearInverse
     inverse := result.matrixInverseFrom diagonal
     inverse_eq := rfl }
 
-set_option genInjectivity false in
 /-- The retained diagonalization yields either a singular coordinate or an original inverse.
 
 The singular index belongs to the same retained diagonal. The inverse is a

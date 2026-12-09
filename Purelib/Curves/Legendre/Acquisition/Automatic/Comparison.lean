@@ -50,10 +50,11 @@ def respects_matrix {tau : Coherent.CoherentNamed}
     (equal : Dual.periodMatrix firstWord =
       Dual.periodMatrix secondWord) :
     Gaussian.Equivalence.NamedEquivalent first.output.name second.output.name := by
-  rw [first.output_eq, second.output_eq]
-  exact Comparison.fractionalLinear_of_matrix_eq
+  apply (Automatic.Basic.Ready.equivalent_fractionalLinear first).trans
+  refine (Comparison.fractionalLinear_of_matrix_eq
     (first.matrix_eq.trans (equal.trans second.matrix_eq.symm)) tau
-    first.preparation second.preparation
+    first.preparation second.preparation).trans ?_
+  exact (Automatic.Basic.Ready.equivalent_fractionalLinear second).symm
 
 /-- Certified Artin rewrites preserve automatically acquired outputs. -/
 def respects_braid {tau : Coherent.CoherentNamed}

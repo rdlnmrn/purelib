@@ -27,7 +27,6 @@ open Purelib.Polynomial
 open Dense.Basic (DensePolynomial)
 open Dense.Gaussian.Substitution
 
-set_option genInjectivity false in
 /-- The shared original affine-coordinate coefficient cache of a displayed segment. -/
 structure Coordinate (start finish : Canonical) where
   /-- The actual retained difference of the original endpoints. -/
@@ -57,7 +56,6 @@ theorem eval {start finish : Canonical} (coordinate : Coordinate start finish) (
 
 end Coordinate
 
-set_option genInjectivity false in
 /-- A spatial coefficient pullback retained by the exact original integration cell.
 
 The original source polynomial and shared coordinate cache index the view.

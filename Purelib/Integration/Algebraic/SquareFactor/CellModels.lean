@@ -63,7 +63,6 @@ abbrev CellModel := Cell.Basic.CellModel
 
 open Purelib.Data.Rat in
 open Purelib.Integration.Algebraic.SquareFactor in
-set_option genInjectivity false in
 /-- A retained rational parameter interval with containment in the original unit interval.
 
 The same ordered interval and refinement witness retain both endpoints inside the original unit parameter domain. -/
@@ -142,7 +141,6 @@ open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Algebraic.SquareFactor in
 open Purelib.Riemann.Branches in
-set_option genInjectivity false in
 /-- A retained root enclosure and residual-certified starting root with cached coefficient and local variation
 allowance.
 

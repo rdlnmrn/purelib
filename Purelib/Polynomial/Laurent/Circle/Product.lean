@@ -72,7 +72,6 @@ theorem polynomial_raw_add (product : Arithmetic.Product left right)
       congrArg (fun reading : Int => reading - (extra : Int) * 4) balance
     _ = _ := by ring1
 
-set_option genInjectivity false in
 /-- Specification equalities for the cached product normalization, margin, clearance, and circle comparison. -/
 structure ComparisonLaws (product : Arithmetic.Product left right)
     (leftMargin : Certificate leftResult.polynomial) (rightMargin : Certificate rightResult.polynomial)
@@ -92,7 +91,6 @@ structure ComparisonLaws (product : Arithmetic.Product left right)
   /-- The original automatic circle comparison consumes these same retained product caches. -/
   result_eq : result = Circle.Comparison.prepare normalized paths clearance
 
-set_option genInjectivity false in
 /-- The actual normalized product comparison retaining both original independent input comparisons.
 
 The product normalization, boundary substitutions and margin are materialized

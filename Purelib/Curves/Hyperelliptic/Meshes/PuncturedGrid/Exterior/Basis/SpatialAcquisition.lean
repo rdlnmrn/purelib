@@ -126,7 +126,6 @@ namespace SpatialAcquisition.RequestedSurfaceRuns
 
 end SpatialAcquisition.RequestedSurfaceRuns
 
-set_option genInjectivity false in
 /-- The refined surface and transported parent requests are retained together.
 Its depth selection includes the original surface's already certified depth. -/
 structure SpatialAcquisition where

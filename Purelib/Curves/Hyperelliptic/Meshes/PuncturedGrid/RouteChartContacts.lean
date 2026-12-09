@@ -63,7 +63,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {faces : Meshes.PuncturedGridFaces.PuncturedFaces bank} {mesh : Meshes.GridLiftedMesh.LiftedMesh vertices edges faces}
   {edge : OrientedEdge vertices.count}
 
-set_option genInjectivity false in
 /-- A classification of two source routes on the same retained indexed edge.
 
 Exact source agreement retains its pointwise increment equality. Distinct incident
@@ -154,7 +153,6 @@ Matching sources give exact increment agreement; opposite orientations retain th
       rw [RouteChartContacts.backward_increment,
         RouteChartContacts.backward_increment, same]
 
-set_option genInjectivity false in
 /-- A paid chart-change request between two retained routes on one indexed edge.
 
 Exact source agreement carries the positive target directly. A contact request

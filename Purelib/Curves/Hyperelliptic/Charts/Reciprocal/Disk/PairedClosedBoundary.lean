@@ -172,7 +172,6 @@ variable {collar : Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExte
   · dsimp only [PairedParentCharts.ChartParent, PairedClosedBoundary.firstParent, PairedClosedBoundary.lastParent]
     convert link using 1
 
-set_option genInjectivity false in
 /-- The retained closing junction of the original parent boundary, with an explicit empty-bank case. -/
 inductive ClosingPlan (tolerance : InverseRootPolynomial.Coordinate) where
   /-- The original plan bank is empty, so no closing junction is required. -/ | empty (absent : original.plans.length =
@@ -195,7 +194,6 @@ constructive_injectivity ClosingPlan
   | .empty _ => minimum
   | .present _ _ junction => junction.index
 
-set_option genInjectivity false in
 /-- The complete original internal and closing junction schedule.
 
 Its common stage pays both retained request banks at the same positive junction tolerance. -/
@@ -244,7 +242,6 @@ variable {request}
       ((Evaluation.radialValues boundary) ((Evaluation.firstCoordinate boundary)
         (firstParent positive)))
 
-set_option genInjectivity false in
 /-- The cached actual closing connector and radial boundary error with its retained strict tolerance bound. -/
 structure ClosingPlan.Certificate {tolerance : InverseRootPolynomial.Coordinate} (closing :
   (ClosingPlan request) tolerance)
@@ -294,7 +291,6 @@ connectors. -/
   boundary.sourceArea - boundary.correction + (Evaluation.internalConnectors boundary) +
     FiniteSum.Fin.sumFin (Evaluation.parentConnector boundary) + closed.closing.connector boundary
 
-set_option genInjectivity false in
 /-- The original linked acquisition and actual closing certificate with the complete closed area cached and bounded. -/
 structure ClosedRequest.Certificate {junctionTarget : InverseRootPolynomial.Coordinate} (closed :
   (ClosedRequest request) junctionTarget) where

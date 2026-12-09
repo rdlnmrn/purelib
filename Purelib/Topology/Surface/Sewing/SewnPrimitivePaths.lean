@@ -94,7 +94,6 @@ variable {vertexCount faceCount : Nat} {faces : Fin faceCount → OrientedTriang
   {indices : List (Fin faceCount)} {boundary : List (OrientedEdge vertexCount)}
   {patch : CutPatch faces indices boundary}
 
-set_option genInjectivity false in
 /-- A retained positive triangle occurrence, with an explicit traversal sign.
 
 The retained boundary owner identifies the original triangle and its two corners; the Boolean only records traversal
@@ -152,7 +151,6 @@ theorem build_positive (edge : OrientedEdge patch.count)
 
 end OrientedOwner
 
-set_option genInjectivity false in
 /-- Geometry is selected before primitive accuracy.
 
 One owner is retained for each ordered edge occurrence, and its cached source edge is linked to that same owner by an
@@ -246,7 +244,6 @@ end PathSources
 variable {localValues : Fin faceCount → PrimitiveValues 3} {values : PrimitiveValues
   patch.count}
 
-set_option genInjectivity false in
 /-- Numeric data for one already selected occurrence.
 
 The increment and discrepancy are cached for that exact oriented owner, together with the squared-error allowance from
@@ -333,7 +330,6 @@ namespace PathSources
 
 variable {edges : List (OrientedEdge patch.count)}
 
-set_option genInjectivity false in
 /-- A numeric reading of an already retained path-source bank.
 
 The sample keeps each occurrence's term, the original local-value sum, the actual sewn discrepancy and the

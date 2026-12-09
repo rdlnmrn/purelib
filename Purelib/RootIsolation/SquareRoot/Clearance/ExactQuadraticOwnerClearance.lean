@@ -1531,7 +1531,6 @@ theorem strictInsetBox_proper (box : QuadraticBox) (proper : box.Proper) :
     (insetLower_strict proper.2).2.trans (insetUpper_strict
       proper.2).1⟩
 
-set_option genInjectivity false in
 /-- A retained proper box strictly inside the original winding-one state box.
 
 The retained box, properness and strict-interior witness concern the same original winding-one current state. -/
@@ -1652,7 +1651,6 @@ translations give the cached proper box and strict interior witness. -/
       strict := ⟨left, right, bottom, top⟩
       proper := ⟨xProper, yProper⟩ }
 
-set_option genInjectivity false in
 /-- Proof-bearing result of the direct quadratic refinement attempt.
 
 The retained refined state is indexed by the same original current state and exact positive rational accuracy request.
@@ -1691,7 +1689,6 @@ theorem fastRefinementTarget_positive {parameter : Gaussian}
   unfold fastRefinementTarget
   exact Arithmetic.pow_pos_direct positive 2
 
-set_option genInjectivity false in
 /-- A retained nonzero-winding raw state strictly inside the original winding-one box.
 
 The original current state indexes the retained raw inset and its exact strict-interior evidence. -/
@@ -2274,7 +2271,6 @@ private def shiftedUpperRight (box : QuadraticBox) (proper : box.Proper) : Quadr
   x_valid := (rightShift_proper proper.1).le
   y_valid := (rightShift_proper proper.2).le
 
-set_option genInjectivity false in
 /-- Deferred-constructor, box-identity and ambient-dominance laws for `DirectBoxOwner`. -/
 structure DirectBoxOwnerLaws (parameter : Gaussian) (box : QuadraticBox) (owner : Owner parameter) : Prop where
   /-- The retained owner equals the original deferred constructor on its own initial state. -/
@@ -2286,7 +2282,6 @@ structure DirectBoxOwnerLaws (parameter : Gaussian) (box : QuadraticBox) (owner 
   /-- The retained owner's boundary bound controls every ambient-line bound. -/
   dominance : AmbientClearanceDominance owner
 
-set_option genInjectivity false in
 /-- Four-side resultant nonvanishing and direct boundary-clearance readback laws for `DirectBoxOwner`. -/
 structure DirectBoxOwnerClearance (parameter : Gaussian) (box : QuadraticBox) (owner : Owner parameter) : Prop where
   /-- The exact left side resultant of the retained quadratic box is nonzero. -/
@@ -2304,7 +2299,6 @@ structure DirectBoxOwnerClearance (parameter : Gaussian) (box : QuadraticBox) (o
   ambientLeftClearanceBound : owner.track.initial.ambientLeftClearance.bound =
     (directBoundaryClearance parameter box leftNonzero rightNonzero bottomNonzero topNonzero).bound
 
-set_option genInjectivity false in
 /-- A directly certified quadratic owner on the exact supplied rational box.
 
 The record retains the deferred constructor identity, four nonzero resultants, box equalities and actual cached boundary
@@ -2429,7 +2423,6 @@ owner. -/
     else none
   else none
 
-set_option genInjectivity false in
 /-- A directly certified owner in one midpoint child of the parent box.
 
 The original parameter and parent box identify the selected recentered box and the exact direct root owner supplied by
@@ -2535,7 +2528,6 @@ overlap margin around that child. -/
     gentleCoordinate (boxCenter source).im
       (boxCenter child).im⟩
 
-set_option genInjectivity false in
 /-- The executable, source-state-independent part of a moving reset.  Keeping
 the selected candidate and its direct owner together lets explicit examples
 evaluate the geometry from a cached box without reopening a transported
@@ -2584,7 +2576,6 @@ choice and elaborate the candidate check independently. -/
   Option.map MovingCandidateData.candidate
     (movingCandidateData? parameter parameterNonzero sourceBox sourceProper child)
 
-set_option genInjectivity false in
 /-- Owner-box identity, ambient dominance and bridge containment laws for a moving quadratic recenter. -/
 structure MovingRecenterOwnerLaws (parameter : Gaussian) (source owner bridgeOwner : Owner parameter)
     (ownerBox : QuadraticBox) : Prop where
@@ -2601,7 +2592,6 @@ structure MovingRecenterOwnerLaws (parameter : Gaussian) (source owner bridgeOwn
   /-- The retained bridge's initial box lies strictly inside the replacement box. -/
   bridgeStrictOwner : bridgeOwner.track.initial.box.StrictInterior owner.track.initial.box
 
-set_option genInjectivity false in
 /-- Four-side resultant nonvanishing and direct boundary-clearance readback laws for a moving recenter. -/
 structure MovingRecenterClearanceLaws (parameter : Gaussian) (owner : Owner parameter)
     (ownerBox : QuadraticBox) : Prop where
@@ -2624,7 +2614,6 @@ structure MovingRecenterClearanceLaws (parameter : Gaussian) (owner : Owner para
       (directBoundaryClearance parameter ownerBox
         ownerLeftNonzero ownerRightNonzero ownerBottomNonzero ownerTopNonzero).bound
 
-set_option genInjectivity false in
 /-- A quadratic owner whose box may move instead of remaining nested.  The
 displayed bridge owner refines the source and is strictly inside the moved
 owner; refining that bridge once supplies the common strict tail used by the
@@ -3060,7 +3049,6 @@ private theorem resultantReservedTransport_initial_box_refines
   · rw [dite_eq_right leftNonzero]
     exact owner.advance_initial_box_refines targetNonzero small
 
-set_option genInjectivity false in
 /-- Structural data showing that a direct or recentered result remains in a
 same-occurrence target owner on the transported parent box.
 
@@ -3569,7 +3557,6 @@ theorem reservedTransport_congr_owner
   subst right
   rfl
 
-set_option genInjectivity false in
 /-- Box-identity and four ambient-line bound equalities for `AmbientReservedTransportCache`. -/
 structure AmbientReservedTransportBounds {source target : Gaussian}
     (owner : Owner source) (targetNonzero : target ≠ 0)
@@ -3611,7 +3598,6 @@ structure AmbientReservedTransportBounds {source target : Gaussian}
         reserve).track.initial.ambientTopClearance.bound =
       (ambientTopAfterMove owner topSmall).bound
 
-set_option genInjectivity false in
 /-- Boundary-minimum equality and four ambient-line dominance inequalities for `AmbientReservedTransportCache`. -/
 structure AmbientReservedTransportClearance {source target : Gaussian}
     (owner : Owner source) (targetNonzero : target ≠ 0)
@@ -3658,7 +3644,6 @@ structure AmbientReservedTransportClearance {source target : Gaussian}
       (reservedTransport owner targetNonzero small
         reserve).track.initial.ambientTopClearance.bound
 
-set_option genInjectivity false in
 /-- Public structural cache for the inexpensive ambient-Rouché branch of
 `reservedTransport`.  Downstream continuation proofs can use the retained box
 and the fact that its boundary clearance controls every ambient line without
@@ -6007,7 +5992,6 @@ private theorem strengthenQuadraticOwnerImpl_source_or_deferred {parameter : Gau
     dsimp only
     rw [dite_eq_right leftNonzero]
 
-set_option genInjectivity false in
 /-- The strengthened value and the facts needed by downstream
 consumers.  Keeping this as one package lets the executable implementation be
 opaque to dependent conversion without hiding any certified behavior.

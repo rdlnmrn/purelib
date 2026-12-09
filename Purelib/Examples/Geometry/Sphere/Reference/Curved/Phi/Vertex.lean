@@ -1654,7 +1654,6 @@ public abbrev MeshFolds (faces : MeshFaces images scans sources) :=
 public abbrev MeshExcessFold (faces : MeshFaces images scans sources) :=
   Sum.ObservedFold (meshFaceExcess images scans sources faces) meshFaceView (List.ofFn (fun face : Fin 8 => face))
 
-set_option genInjectivity false in
 /-- A completed native reading keeps its actual face caches, observed folds and independently proved Euler comparison.
 
 The original image, scan and source banks remain indices. Every completed

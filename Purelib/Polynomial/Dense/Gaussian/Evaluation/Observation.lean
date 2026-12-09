@@ -14,7 +14,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Computation.Query
 
-set_option genInjectivity false in
 /-- A cached exact value at its original polynomial and displayed point.
 
 The value is executable data. Its equality certificate permits consumers
@@ -36,7 +35,6 @@ theorem value_eq_at {polynomial : CoefficientPolynomial} (reading : Reading poly
     (pointEq : reading.point = point) : reading.value = polynomial.eval point :=
   reading.valueEq.symm.trans (congrArg polynomial.eval pointEq)
 
-set_option genInjectivity false in
 /-- A polynomial reply whose retained point differs from the displayed request. -/
 structure Mismatch where
   /-- The point requested by the original operation. -/ expected : Canonical

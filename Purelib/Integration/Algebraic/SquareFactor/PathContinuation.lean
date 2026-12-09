@@ -142,7 +142,6 @@ open Purelib.Riemann.Branches in
   max (PreparedSheetContinuation.Subdivision.sufficientDyadicDepth (clearSegment safe)
     PathContinuation.first last rootDiameter) minimumDepth
 
-set_option genInjectivity false in
 open Purelib.Integration.Algebraic.SquareFactor in
 open Purelib.Riemann.Branches in
 /-- A retained accepted dyadic subdivision tied to the exact original starting owner and diameter request.

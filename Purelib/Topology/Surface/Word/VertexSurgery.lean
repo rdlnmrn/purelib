@@ -134,7 +134,6 @@ theorem before_anchor (cut : Surgery.InterlacedWord count) (model : Vertices.Wor
       (PathBoundary.PathEndpoints.append
         (PathBoundary.PathEndpoints.append paths.u paths.x) paths.w) paths.v
 
-set_option genInjectivity false in
 /-- All junctions are stored once and tied to their actual prefix paths. -/
 structure VertexCorners (cut : Surgery.InterlacedWord count) (model : Vertices.WordVertexRealization cut.after size)
   where

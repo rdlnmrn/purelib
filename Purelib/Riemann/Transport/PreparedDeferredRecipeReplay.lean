@@ -202,7 +202,6 @@ theorem carried {source target : Gaussian} {ambient : Box}
   exact QuadraticSampleReplay.matches_ownerOfState _ _
 
 open Purelib.RootIsolation in
-set_option genInjectivity false in
 /-- A retained obstruction to certifying an owner's deferred recipe.
 
 Distinguishes an inherited owner with no recipe certificate from an explicit failed transport check on the original

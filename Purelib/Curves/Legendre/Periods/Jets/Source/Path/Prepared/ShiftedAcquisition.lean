@@ -71,7 +71,6 @@ attribute [local irreducible]
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
   Fraction.mul Fraction.add Fraction.sub
 
-set_option genInjectivity false in
 /-- Factory equalities for the retained shifted clearance, segment, total acquisition and covered parents. -/
 structure ShiftedAcquisitionLaws
     (clearance : RegionClearance (Fibre.frameCurve target).polynomial (patch.neighborhood count).box)
@@ -93,7 +92,6 @@ structure ShiftedAcquisitionLaws
   parents_eq : parents = Acquisition.Segment.Parents.build (curve := Fibre.frameCurve target)
     basis parent.edge.sheet count acquired
 
-set_option genInjectivity false in
 /-- Stored actual shifted clearance, same physical segment, total acquisition and its complete covered parents.
 
 Each original factory executes once. Its whole defining equation remains
@@ -210,7 +208,6 @@ attribute [local irreducible]
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
   Fraction.mul Fraction.add Fraction.sub
 
-set_option genInjectivity false in
 /-- Factory equalities for the retained shifted chain, targets, prepared parents and ordered source path. -/
 structure PreparedLaws (floor stage : Nat)
     (chain : CenteredPathChain retained.parents.covered.parents
@@ -227,7 +224,6 @@ structure PreparedLaws (floor stage : Nat)
   /-- The stored ordered source path joins the SAME actual parent preparations and retained tail caches. -/
   path_eq : path = PreparedParents.sources retained.parents.coveredParents sources chain
 
-set_option genInjectivity false in
 /-- Actual connected-chain, count allocations and six-channel source caches on the complete shifted parent cover.
 
 All allocations use this NEW actual covered chain's own finite cell count.

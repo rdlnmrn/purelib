@@ -28,7 +28,6 @@ open Purelib.Polynomial.Dense.Rational.Pair.Path.Basic (PolynomialEdge)
 @[expose] def coordinate (edge : PolynomialEdge) (imaginary : Bool) :=
   if imaginary then edge.imagPart else edge.realPart
 
-set_option genInjectivity false in
 /-- A positive magnitude bounding one original path coordinate away from zero.
 
 The selected coordinate is either at least the retained magnitude or at

@@ -61,7 +61,6 @@ private theorem originalAnchor_coordinate (original : CurvatureObservation seed 
     spatialCoordinate (originalAnchor original row column) direction = anchorPoint original row column direction :=
   spatialCoordinate_assembled _ direction
 
-set_option genInjectivity false in
 /-- The original ordered radial samples expressed in one cyclic chart of their actual original leaf.
 
 Both the enclosing chart leaf and every sample are indexed by their
@@ -558,7 +557,6 @@ variable {axis : Fin 3} {base : Point Rational}
   {census : Named system (chartPartition axis input.partition).partition}
   {name : NamedPreimage system (chartLeaf seed axis)}
 
-set_option genInjectivity false in
 /-- The actual chart inverse readings at the same ordered nonlinear source rays.
 
 The leaf transport fixes the original spatial occurrence of the name.

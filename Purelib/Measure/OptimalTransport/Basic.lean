@@ -17,14 +17,12 @@ open Purelib.LinearAlgebra.LinearProgramming
 
 variable {m n : Nat}
 
-set_option genInjectivity false in
 /-- Two displayed probability marginals and the cost of transporting mass between each pair of positions. -/
 structure TransportProblem (m n : Nat) where
   /-- Required masses on the first support. -/ mu : SimplexVector m
   /-- Required masses on the second support. -/ nu : SimplexVector n
   /-- Unit cost at the original ordered pair. -/ cost : Fin m → Fin n → Rational
 
-set_option genInjectivity false in
 /-- A nonnegative shipping table with exactly the prescribed rational row and column masses. -/
 structure TransportPlan (P : TransportProblem m n) where
   /-- Mass shipped along each ordered pair. -/ pi : Fin m → Fin n → Rational
@@ -32,7 +30,6 @@ structure TransportPlan (P : TransportProblem m n) where
   /-- Total shipments from each source. -/ rowSums : ∀ i, sumFin (pi i) = P.mu.weight i
   /-- Total receipts at each destination. -/ colSums : ∀ j, sumFin (fun i => pi i j) = P.nu.weight j
 
-set_option genInjectivity false in
 /-- Two potential functions whose sum bounds the cost of every individual route from below. -/
 structure DualPotentials (P : TransportProblem m n) where
   /-- Source potentials in original row order. -/ u : Fin m → Rational
@@ -91,7 +88,6 @@ theorem dualValue_le_totalCost (d : DualPotentials P) (t : TransportPlan P) : d.
   (d.pairing t).symm.trans_le (Purelib.Algebra.FiniteSum.Rational.Order.IndexedBudget.sumFin_le
     (fun i => dot_le (d.feasible i) (t.nonnegative i)))
 
-set_option genInjectivity false in
 /-- A transport plan and a pair of feasible potentials attaining exactly the same value. -/
 structure OptimalTransportCertificate (P : TransportProblem m n) where
   /-- Original nonnegative shipments. -/ plan : TransportPlan P

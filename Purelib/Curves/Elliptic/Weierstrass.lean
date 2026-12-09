@@ -44,7 +44,6 @@ theorem cubicDisc_bezout {K : Type*} [ExplicitField K] (b2 b4 b6 x : K) :
   unfold cubicDisc
   ring1
 
-set_option genInjectivity false in
 /-- A smooth 3-parameter Weierstrass elliptic curve `Y² = X³ + b₂ X² + b₄ X + b₆` over `K`. -/
 @[ext]
 structure WeierstrassCurve (K : Type*) [ExplicitField K] where
@@ -202,7 +201,6 @@ end WeierstrassCurve
 
 /-! ## Quotient-free points `Point E` -/
 
-set_option genInjectivity false in
 /-- A `K`-rational point on a smooth Weierstrass curve `E`: either the point at infinity `zero`
 or an affine point `(x, y)` satisfying `y² = E.evalCubic x`. -/
 inductive Point {K : Type*} [ExplicitField K] (E : WeierstrassCurve K) where

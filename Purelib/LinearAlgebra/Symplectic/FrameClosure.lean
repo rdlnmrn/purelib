@@ -115,7 +115,6 @@ theorem lastPiece_eq_of_pieces_eq {n : Nat} {ps qs : List (LagrangianPiece n)} (
   subst qs
   rw [eq_of_same_pieces a b]
 
-set_option genInjectivity false in
 /-- An endpoint change of frame of unit determinant norm, so both frames span the same Lagrangian. -/
 structure FrameClosure {n : Nat} {p : LagrangianPiece n} {tail : List (LagrangianPiece n)}
     (path : LagrangianPath (p :: tail)) where

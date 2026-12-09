@@ -10,14 +10,12 @@ namespace Purelib.Computation.Query.Program.Certified.Cache
 
 variable {Model Receipt Value : Type}
 
-set_option genInjectivity false in
 /-- A missing or wrong-index reply with the actual saved bank at the failed request. -/
 inductive Failure (source : Source Model Receipt) where
   /-- The requested model operation received no receipt. -/ | operation (requested : Nat) (bank : List Receipt)
   /-- The actual returned receipt reported a different original index. -/ | index
       (requested : Nat) (receipt : Receipt) (bank : List Receipt) (different : source.index receipt ≠ requested)
 
-set_option genInjectivity false in
 /-- The complete original receipt execution and the actual updated receipt bank. -/
 structure Completed (source : Source Model Receipt) (initial : List Receipt) (original : Protocol Nat Model Value) where
   /-- Every original model occurrence with its actual reused or newly returned receipt. -/ execution :

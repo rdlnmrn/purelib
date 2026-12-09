@@ -47,7 +47,6 @@ either endpoint while requiring two distinct keys. -/
 @[expose] public def Spanned (entries : List Alpha) (point : Fraction.Rational) : Prop :=
   ∃ lower ∈ entries, ∃ upper ∈ entries, key lower < key upper ∧ key lower ≤ point ∧ point ≤ key upper
 
-set_option genInjectivity false in
 /-- An actual adjacent axis interval containing the query coordinate.
 
 The record retains its membership in the original sorted axis and both weak containment inequalities. -/
@@ -202,7 +201,6 @@ public theorem cells_pairwise (grid : ClearGrid polynomial ambient) :
   product_pairwise grid.xIntervals grid.yIntervals
     (ClearGrid.Interval.adjacent_pairwise _ _) (ClearGrid.Interval.adjacent_pairwise _ _)
 
-set_option genInjectivity false in
 /-- An actual cell of the retained grid containing a displayed Gaussian point.
 
 The result stores the cell, membership in the original Cartesian cell list and all four coordinate inequalities. -/

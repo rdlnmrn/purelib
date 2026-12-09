@@ -122,7 +122,6 @@ namespace Purelib.Riemann.Meshes.GridLiftedVertexConnections
 
 open Purelib.Riemann in
 open Purelib.Topology in
-set_option genInjectivity false in
 /-- A retained local cell connection with three compatible lifts and its actual dual path.
 
 The first, intermediate and last lifts all select the same sheet at the common vertex, while the path connects the

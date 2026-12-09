@@ -17,7 +17,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 
 namespace SamplePrefix
 
-set_option genInjectivity false in
 /-- One actual saved sample at its unchanged original approximation index. -/
 structure Entry (original : ApproximationData) where
   /-- The original finite sample index. -/
@@ -55,7 +54,6 @@ theorem read_head {original : ApproximationData} (entry : Entry original) (remai
 
 end SamplePrefix
 
-set_option genInjectivity false in
 /-- An original approximation with its actual finite checked sample table and unchanged-index execution view.
 
 The stored original record remains identical to the supplied parent. Entries

@@ -266,7 +266,6 @@ section
 
 attribute [local irreducible] picardFuchsResidual
 
-set_option genInjectivity false in
 /-- Finite analytic evidence which realizes the fixed symbolic `picardFuchsReduction` on the synchronized period jet. -/
 structure PicardFuchsCertificate {parameter :
   Data.Gaussian.Basic.Canonical}

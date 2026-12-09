@@ -49,7 +49,6 @@ local instance (priority := high) : BEq String :=
 -- Compare complete retained UTF-8 through the original native String decision.
 local notation "sameText" => (fun left right : String => @decide (left = right) (String.decEq left right))
 
-set_option genInjectivity false in
 /-- A certified checkpoint-format or source-identity mismatch.
 
 Each constructor retains the original actual text and its failed comparison
@@ -71,7 +70,6 @@ constructive_injectivity ImportInvalidity
     else .error (.identity manifest.sourceIdentity expected identity)
   else .error (.format manifest.format format)
 
-set_option genInjectivity false in
 /-- The original source directory and both retained executable-store manifests.
 
 Both retained manifests remain separate from the resolved original directory.
@@ -93,7 +91,6 @@ def instBEqImportOrigin.beq (left right : ImportOrigin) : Bool :=
 /-- Import-origin equality retains the exact source directory and both original manifests. -/
 instance instBEqImportOrigin : BEq ImportOrigin := ⟨instBEqImportOrigin.beq⟩
 
-set_option genInjectivity false in
 /-- The completed numerical import work and its explicit verification scope.
 
 The ordered model indices, cell count and controller/request outcomes record

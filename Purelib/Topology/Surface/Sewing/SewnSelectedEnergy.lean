@@ -90,7 +90,6 @@ variable (surfaces : SewnEnergyCombination.EnergySurfaces patch localValues) (pa
 @[expose] def EnergySelections := Data.Vector.DependentVector (fun basis : Fin genus => CachedSample.FaceSelection
   (surfaces.get basis) keep)
 
-set_option genInjectivity false in
 /-- Selected face banks with their cached pairwise conjugate areas.
 
 Every matrix entry retains the area of the actual paired readings on the first basis row's selected cut triangles. -/

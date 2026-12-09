@@ -410,7 +410,6 @@ def orderOfImageStrict (polynomial : CoefficientPolynomial) {x y : CoherentNamed
       rw [e]; decide
     exact False.elim (lt_irrefl 0 (deltaSqPos.trans_le (hZero ▸ hDiffSq)))
 
-set_option genInjectivity false in
 /-- A real algebraic site in `[source.left, source.right]` mapping to either `low` (`false`) or `high` (`true`). -/
 private structure HitSite (polynomial : CoefficientPolynomial) (source : OwnedInterval)
     (low high : CoherentNamed) : Type 2 where
@@ -429,7 +428,6 @@ private structure HitSite (polynomial : CoefficientPolynomial) (source : OwnedIn
   /-- Operational image identity `P(channel) ≃ target`. -/
   imageEq : NamedEquivalent (output polynomial channel).name (if label then high else low).name
 
-set_option genInjectivity false in
 /-- Outcome of filtering one `TotalRealSite` against `[source.left, source.right]` and `target`. -/
 private inductive SiteCheck (polynomial : CoefficientPolynomial) (source : OwnedInterval)
     (low high : CoherentNamed) (tag : Bool) (siteChannel : CoherentNamed) : Type 2 where
@@ -666,7 +664,6 @@ abbrev StepEndpointImages (polynomial : CoefficientPolynomial) {outerLeft outerR
   (NamedEquivalent (output polynomial interval.left).name high.name ×
    NamedEquivalent (output polynomial interval.right).name low.name)
 
-set_option genInjectivity false in
 /-- One exact pullback step from `source` to an inner target interval `inner ⊆ target`. -/
 structure PullbackStep (polynomial : CoefficientPolynomial) (source target : OwnedInterval)
     (cover : Covers (gaussianTable polynomial) source.left source.right target.left target.right)
@@ -1054,7 +1051,6 @@ def visitBounds (region : OwnedInterval)
 
 end BLoop
 
-set_option genInjectivity false in
 /-- The retained backward pullback chain for the closed word `A B^(extra + 1)`. -/
 structure WordPullback (polynomial : CoefficientPolynomial) (a b : OwnedInterval)
     (aToB : Covers (gaussianTable polynomial) a.left a.right b.left b.right)

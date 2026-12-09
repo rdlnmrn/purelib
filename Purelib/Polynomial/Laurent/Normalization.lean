@@ -29,7 +29,6 @@ open Purelib.Polynomial.Laurent.Basic
 open Purelib.Polynomial.Dense.Basic
 open Purelib.Polynomial.Dense.Leading
 
-set_option genInjectivity false in
 /-- Cached raw shift, nonzero shifted dense table, trailing-zero core and trailing zero count. -/
 public structure NormalizedCore (source : LaurentPolynomial) where
   /-- The cached sufficient shift before coefficient cancellation. -/
@@ -45,7 +44,6 @@ public structure NormalizedCore (source : LaurentPolynomial) where
 
 constructive_injectivity NormalizedCore
 
-set_option genInjectivity false in
 /-- Cached signed support endpoints, minimal pole order, ordinary polynomialization and zero-root multiplicity. -/
 public structure NormalizedSupport (rawShift trailing : Nat)
     (core : DensePolynomial Gaussian.Basic.Canonical) where
@@ -62,7 +60,6 @@ public structure NormalizedSupport (rawShift trailing : Nat)
 
 constructive_injectivity NormalizedSupport
 
-set_option genInjectivity false in
 /-- A nonzero normalized Laurent expression with its retained original coefficient computation.
 
 The shifted table and zero core refer to the same original finite source.
@@ -409,7 +406,6 @@ public theorem nonminimal_balance {source : LaurentPolynomial} (result : Normali
 
 end Normalized
 
-set_option genInjectivity false in
 /-- A computed zero coefficient table certifies a zero original Laurent symbol.
 
 The original raw shift and table are retained, so cancellation does not erase
@@ -455,7 +451,6 @@ public theorem boundary_contact {source : LaurentPolynomial} (result : ZeroSymbo
 
 end ZeroSymbol
 
-set_option genInjectivity false in
 /-- Exact preparation either retains a computed zero obstruction or a normalized nonzero symbol. -/
 public inductive Preparation (source : LaurentPolynomial) where
   /-- The actual coefficient computation vanishes, proving unit-boundary contact. -/

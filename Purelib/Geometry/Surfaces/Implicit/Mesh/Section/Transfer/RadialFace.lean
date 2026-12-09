@@ -24,7 +24,6 @@ open SectionVolume (RadialCell RadialTriangle ZeroTriangle)
 variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
   {right : Prepared input equation} {center : Vector3 Rational}
 
-set_option genInjectivity false in
 /-- The cached original tetrahedron and local affine plane of a selected target section face.
 
 The packed index reads the face's actual original leaf and tetrahedron.
@@ -39,7 +38,6 @@ public structure Cell (target : TargetCone right center) where
   /-- The retained affine plane and strictly negative centre sample at that same occurrence. -/
   original : RadialCell right.sections center (divNat index) (modNat index)
 
-set_option genInjectivity false in
 /-- The selected original target face's affine extension is nonnegative at the proposed centre. -/
 public structure CenterRefusal (target : TargetCone right center) where
   /-- The original packed leaf and tetrahedron of the selected target face. -/
@@ -60,7 +58,6 @@ public def prepare (target : TargetCone right center) : Except (CenterRefusal ta
   | .inr failed => .error ⟨index, rfl, failed.val, failed.property.1, failed.property.2⟩
   | .inl original => .ok ⟨index, rfl, original⟩
 
-set_option genInjectivity false in
 /-- All three original source corners have positive projected images in the same selected target cell.
 
 The retained exact source cone signs belong to the supplied original
@@ -177,7 +174,6 @@ public def project (target : TargetCone right center) (cached : Cell target) (po
   | .error failed => .error failed
   | .ok projected => .ok ⟨inside, projected⟩
 
-set_option genInjectivity false in
 /-- A selected-face projection or the exact original corner that prevents it. -/
 public inductive TriangleInspection (target : TargetCone right center) (cached : Cell target)
     (points : Fin 3 → Vector3 Rational) where

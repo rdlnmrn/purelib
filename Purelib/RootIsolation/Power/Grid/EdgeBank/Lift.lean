@@ -62,7 +62,6 @@ variable {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Box}
 abbrev RawLift (connection : Connection frames start finish) (sheet : Fin degree.value) :=
   Budget.Transport.Lift connection.entry.transport.transport sheet
 
-set_option genInjectivity false in
 /-- Cached oriented final label, root start and targets, and synchronized original base start and targets. -/
 structure Readings (degree : Nat.Positive.RootDegree) : Type where
   /-- The materialized final label in the original signed target frame. -/

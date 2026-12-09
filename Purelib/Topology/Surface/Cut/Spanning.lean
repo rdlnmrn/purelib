@@ -148,7 +148,6 @@ variable {source target : Nat} {labels : Fin source → Fin target} {boundary : 
 
 namespace Purelib.Topology.Surface.Cut.Spanning.CutBoundaryWord.IntegralPairing
 
-set_option genInjectivity false in
 /-- Exact coordinates in the paired rows, retaining every physical term. Both vectors are cached executable integers,
 not a mere span proposition. -/
 structure SpanningCoordinates (integral : IntegralPairing word)

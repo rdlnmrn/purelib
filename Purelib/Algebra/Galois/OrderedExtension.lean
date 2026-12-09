@@ -66,7 +66,6 @@ open Purelib.Polynomial.Dense.GCD (gcd extendedGCD)
 
 /-! ## Section 1: Constructive Archimedean ordered fields -/
 
-set_option genInjectivity false in
 /-- Constructive Archimedean ordered explicit field: extends `OrderedExplicitField`
 with decidable strict positivity and an explicit natural upper bound for every element. -/
 structure ArchimedeanOrderedField (K : Type*) [ExplicitField K]
@@ -1944,7 +1943,6 @@ private theorem linear_root_in_interval {F : Type*} [ExplicitField F] [Decidable
                     rw [hEq]; exact ord.pos_add hRLNeg hURNeg
                   exact False.elim (ord.not_pos_neg_of_pos hSumPos hNegSum)
 
-set_option genInjectivity false in
 /-- Packaged result of adjoining an ordered root of a polynomial `g ∈ F[X]` on `(l, u)` over `ℚ`. -/
 structure OrderedRootExt {dF : Nat} (F : FinFieldExt Rational dF)
     (ordF : ArchimedeanOrderedField (AlgElem F.toFinAlgebra))
@@ -2702,7 +2700,6 @@ private theorem quad_irred_of_neg_disc {F : Type*} [ExplicitField F] [DecidableE
                       _ = 0 := by ring1
                   exact hNoRoot r (by rw [hEq r, hAR, zero_mul])
 
-set_option genInjectivity false in
 /-- Packaged three ordered roots and negative-discriminant quadratic cofactor for `X^5 + c1 X + c0`. -/
 private structure QuinticThreeRoots (c1 c0 : Rational) where
   dim : Nat
@@ -2718,7 +2715,6 @@ private structure QuinticThreeRoots (c1 c0 : Rational) where
     evalPolyAlg (⟨[1, 0, 0, 0, c1, c0]⟩ : DensePolynomial Rational) x =
       (x - r1) * ((x - r2) * ((x - r3) * (x * x + bQ * x + cQ)))
 
-set_option genInjectivity false in
 /-- Packaged algebraic splitting extension and conjugation automorphism for `X^5 + c1 X + c0`. -/
 private structure QuinticConjModel (c1 c0 : Rational) where
   dim : Nat
@@ -3035,7 +3031,6 @@ private theorem algHom_scalar {K : Type*} [ExplicitField K] [DecidableEq K]
   change φ.toFun (AlgElem.smul c 1) = AlgElem.smul c 1
   rw [φ.map_smul, φ.map_one]
 
-set_option genInjectivity false in
 /-- Positivity, interval-bracket and deflation-factorization laws for an ordered deflated step. -/
 private structure OrderedDeflatedStepLaws {dF : Nat} (F : FinFieldExt Rational dF)
     (ordF : ArchimedeanOrderedField (AlgElem F.toFinAlgebra))
@@ -3057,7 +3052,6 @@ private structure OrderedDeflatedStepLaws {dF : Nat} (F : FinFieldExt Rational d
   factor_eq : ∀ x : AlgElem field.toFinAlgebra,
     evalPolyRing incl.ringMap g x = (x - root) * cofactor.eval x
 
-set_option genInjectivity false in
 /-- Packaged result of adjoining an ordered root of `g ∈ F[X]` on `(l, u)` and deflating `g`. -/
 private structure OrderedDeflatedStep {dF : Nat} (F : FinFieldExt Rational dF)
     (ordF : ArchimedeanOrderedField (AlgElem F.toFinAlgebra))

@@ -59,7 +59,6 @@ open Purelib.RootIsolation.Multiplicity.Observation.CCL (Admission)
 open Purelib.RootIsolation.Multiplicity.Observation.CCL.Basic (ObservationCCL)
 open Purelib.RootIsolation.Multiplicity.Observation.Index (ObservationIndex)
 
-set_option genInjectivity false in
 /-- A structural cache indexed by the original returned factor list. -/
 inductive FactorRootCaches : List FTA.Multiplicity.Basic.BoxFactor → Type 1 where
   /-- The empty original list has no root caches. -/
@@ -101,7 +100,6 @@ end FactorRootCaches
     Input.PositiveInput boxed.entry.part.polynomial :=
   ⟨boxed.entry.factor.squarefree, boxed.entry.factor.degreePositive⟩
 
-set_option genInjectivity false in
 /-- Exact root position relative to the original checked path. -/
 inductive ExactRootPosition {n : Nat} {piece : RawPiece n} {tail : List (RawPiece n)}
     {polynomial : GaussianPolynomial} (root : ExactRoot polynomial) (chain : Chain (piece :: tail)) where
@@ -217,7 +215,6 @@ constructive_injectivity ExactRootPosition
     Position (roots.get index.factor) index.factorRoot chain start budget :=
   position (roots.get index.factor) index.factorRoot chain start budget
 
-set_option genInjectivity false in
 /-- Cached position attempts following a displayed list of original factor/root indices.
 
 Each cell retains its actual optional source and result. The tail is indexed
@@ -401,7 +398,6 @@ theorem lookupComplete_readback {n : Nat} {piece : RawPiece n} {tail : List (Raw
 
 end RootPositions
 
-set_option genInjectivity false in
 /-- One original root index with its retained quadratic inspection and actual classification.
 
 The source is derived from the stored inspection, and the classification
@@ -491,7 +487,6 @@ theorem FactorRootCaches.classifyAll_get {n : Nat} {piece : RawPiece n} {tail : 
   | .positive _ factors _ _ => FactorRootCaches factors
   | _ => PUnit
 
-set_option genInjectivity false in
 /-- Retain the original isolation result and its factor caches. -/
 structure RootIsolationInventory (polynomial : GaussianPolynomial) where
   /-- The actual result of the original multiplicity-box isolator. -/
@@ -528,7 +523,6 @@ constructive_injectivity RootIsolationInventory
   rw [observed] at roots
   exact roots
 
-set_option genInjectivity false in
 /-- The original matrix piece, its determinant polynomial and the original isolation result. -/
 structure PieceDeterminantInventory {n : Nat} (piece : RawPiece n) where
   /-- The computed determinant of the retained piece. -/
@@ -728,7 +722,6 @@ theorem RootIsolationInventory.sourceFactorIndex_entry {polynomial : GaussianPol
     factors index.val factorBound mappedBound
   exact selected.trans mapped
 
-set_option genInjectivity false in
 /-- An original determinant source's computed selection and its returned boxed-factor owner.
 
 The localization preparation and selection are retained separately from the
@@ -947,7 +940,6 @@ def RootIsolationInventory.locateSourceIndex {polynomial : GaussianPolynomial}
   rw [sameRoot]
   exact sourceComparison.trans compared.2
 
-set_option genInjectivity false in
 /-- A source root located in the original determinant factor and root caches. -/
 structure DeterminantSourceRoot {n : Nat} {piece : RawPiece n} (inventory : PieceDeterminantInventory piece)
     (preprocessing : Compute.PositivePreprocessing inventory.polynomial)

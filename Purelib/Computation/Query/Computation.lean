@@ -35,7 +35,6 @@ open Purelib.Data.List
 
 universe u v w x y z
 
-set_option genInjectivity false in
 /-- An executable finite query protocol with recording and replay laws.
 
 Running records the ordered trace. Replay consumes exactly that trace while preserving any suffix, and agreement on its
@@ -369,7 +368,6 @@ theorem value_eq_of_answers (computation : Protocol Query Reply Value)
     (computation.run second).value = (computation.run first).value :=
   congrArg Basic.Execution.value (computation.run_of_answers first second agrees)
 
-set_option genInjectivity false in
 /-- Pointwise successful evaluation laws for supplied query procedures.
 
 The relation checks actual returned values. Its composition laws let finite

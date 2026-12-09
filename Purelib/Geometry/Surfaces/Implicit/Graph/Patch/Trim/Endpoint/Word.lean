@@ -23,7 +23,6 @@ namespace ChartArc
 
 variable {box : Box} {normal : Fin 3}
 
-set_option genInjectivity false in
 /-- The original two endpoint brackets come from one admitted local trim arc. -/
 public inductive Source (patch : Patch equation box normal) (trim : Sparse Rational 3) where
   /-- The original arc crosses opposite faces of its checked trim cell. -/
@@ -38,7 +37,6 @@ public inductive Source (patch : Patch equation box normal) (trim : Sparse Ratio
 
 end ChartArc
 
-set_option genInjectivity false in
 /-- A finite arc bank retains the exact graph and original local trim geometry of each occurrence. -/
 public structure ChartArc (equation trim : Sparse Rational 3) where
   /-- The exact parent chart box. -/
@@ -153,7 +151,6 @@ public def inspectWord : Attempts bank order :=
 public abbrev Joins := DependentVector fun index : Fin links =>
   (bank (order index.castSucc)).exit.Join (bank (order index.succ)).entry
 
-set_option genInjectivity false in
 /-- A checked original chart word keeps every attempted pair and reports the first unresolved adjacency. -/
 public inductive WordOutcome
   /-- The original word used some directed chart occurrence more than once. -/

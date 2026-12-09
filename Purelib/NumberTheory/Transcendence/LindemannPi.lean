@@ -1,5 +1,7 @@
 module
 
+import Purelib.Approximation.Gaussian.Division.Prepared.FromEvidence
+
 public import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Pi.Integral
@@ -1385,19 +1387,12 @@ def prepared_poly_pi_polygon (P : List Int) (hP : ∃ k : Nat, coeff P k ≠ 0) 
     Division.Prepared (Horner.polynomialEval (toDenseGaussian P) Polygon.named) := by
   let poly := toDenseGaussian P
   let evalGeom := Evaluation.evaluate poly piPolygonGeometric
-  let margin : Rational := transcendencePiMarginSq P / 16
-  have hmarginPos : 0 < margin :=
-    Field.div_pos_direct (transcendencePiMarginSq_pos P) (by decide +kernel)
   have hprepGeom : Division.Prepared (CoherentNamed.ofApproximation evalGeom.toApproximation) :=
-    prepared_of_geometric_eventually_apart evalGeom margin hmarginPos (by
+    Division.Prepared.ofSampleFloor evalGeom.toApproximation (transcendencePiMarginSq P)
+      (transcendencePiMarginSq_pos P) (by
       obtain ⟨stage0, hstage0⟩ := eval_polygon_area_eventually_ge P hP
       refine ⟨stage0, ?_⟩
       intro stage hstage
-      have h16 : 16 * margin = transcendencePiMarginSq P := by
-        dsimp only [margin]
-        rw [Fraction.Field.mul_comm]
-        exact Fraction.Field.div_mul_cancel_of_ne _ 16 (by decide +kernel)
-      rw [h16]
       change transcendencePiMarginSq P ≤ normSq ((toDenseGaussian P).eval (Polygon.sample stage))
       rw [eval_toDenseGaussian, Polygon.sample_eq_area]
       exact hstage0 stage hstage)
@@ -1406,12 +1401,9 @@ def prepared_poly_pi_polygon (P : List Int) (hP : ∃ k : Nat, coeff P k ≠ 0) 
 
 /-- Certified `Division.Prepared` witness for `P(Pi.Integral.named)` for every nonzero `P ∈ ℤ[X]`. -/
 def prepared_poly_pi_integral (P : List Int) (hP : ∃ k : Nat, coeff P k ≠ 0) :
-    Division.Prepared (Horner.polynomialEval (toDenseGaussian P) Integral.named) := by
-  let poly := toDenseGaussian P
-  have h1 := CoherentEvaluation.evaluate_agrees poly Polygon.named piPolygonGeometric piPolygon_agrees_geometric
-  have h2 := CoherentEvaluation.evaluate_agrees poly Integral.named piPolygonGeometric
-    (Comparison.polygon_equivalent_integral.symm.trans piPolygon_agrees_geometric)
-  exact Division.Prepared.transport (prepared_poly_pi_polygon P hP) (h1.trans h2.symm)
+    Division.Prepared (Horner.polynomialEval (toDenseGaussian P) Integral.named) :=
+  Division.Prepared.transport (prepared_poly_pi_polygon P hP)
+    (Horner.polynomialEval_respects (toDenseGaussian P) Comparison.polygon_equivalent_integral)
 
 end
 

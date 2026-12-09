@@ -199,7 +199,6 @@ theorem polygons_preserve_half {first last : Canonical} {t : CoordinateTriangle}
     cases equal
     exact halves.2 original present
 
-set_option genInjectivity false in
 /-- The retained cut work for each ordered occurrence of an input triangle. -/
 inductive Cuts (axis : Axis) (cut : Rational) : List CoordinateTriangle → Type where
   /-- No triangle occurrences remain. -/

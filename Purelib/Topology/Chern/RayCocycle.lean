@@ -186,6 +186,12 @@ crossings across `(-∞, 0]`. -/
   | .lower, .lower, .upper => -1
   | _, _, _ => 0
 
+/-- Two rays contribute at most one full turn in either orientation. -/
+theorem rayCocycle_values (u v : Canonical) :
+    rayCocycle u v = 0 ∨ rayCocycle u v = 1 ∨ rayCocycle u v = -1 := by
+  unfold rayCocycle
+  cases rayRegion u <;> cases rayRegion v <;> cases rayRegion (u * v) <;> decide
+
 /-- Four-link oriented plaquette cocycle sum `n_□ = w(u₁, u₂) + w(u₁ u₂, u₃) + w(u₁ u₂ u₃, u₄)`. -/
 @[expose] def plaquetteCocycle (u₁ u₂ u₃ u₄ : Canonical) : Int :=
   rayCocycle u₁ u₂ + rayCocycle (u₁ * u₂) u₃ + rayCocycle (u₁ * u₂ * u₃) u₄
@@ -222,7 +228,8 @@ private theorem rayRegion_eq_posReal_iff {z : Canonical} (hz : z ≠ 0) :
     have h2 : ¬(z.re < 0) := fun hlt => lt_irrefl (lt_trans hrePos hlt)
     rw [ite_eq_right h1, ite_eq_right h1, ite_eq_right h2]
 
-private theorem rayRegion_eq_upper_iff (z : Canonical) :
+/-- The upper ray region includes the negative real boundary and all points with positive imaginary part. -/
+public theorem rayRegion_eq_upper_iff (z : Canonical) :
     rayRegion z = .upper ↔ 0 < z.im ∨ (z.im = 0 ∧ z.re < 0) := by
   unfold rayRegion
   constructor
@@ -829,6 +836,50 @@ private theorem lower_lower_upper_equiv {u v t : Canonical}
 /-! ## Public algebraic cocycle laws -/
 
 public section
+
+/-- Exactly one of a nonzero point and its antipode lies on the half-open upper semicircle. -/
+theorem rayRegion_neg_upper_iff (z : Canonical) (nz : z ≠ 0) :
+    rayRegion (-z) = .upper ↔ rayRegion z ≠ .upper := by
+  have opposed (x : Rational) (pos : 0 < x) : ¬ 0 < -x := not_lt_of_gt (neg_neg_of_pos pos)
+  constructor
+  · intro negative upper
+    have first := (rayRegion_eq_upper_iff z).mp upper
+    have second := (rayRegion_eq_upper_iff (-z)).mp negative
+    rcases first with im | ⟨im, re⟩
+    · rcases second with him | ⟨him, _⟩
+      · exact opposed _ im him
+      · exact (neg_neg_of_pos im).ne him
+    · rcases second with him | ⟨_, hre⟩
+      · change 0 < -z.im at him
+        rw [im, show -(0 : Rational) = 0 by decide] at him
+        exact lt_irrefl him
+      · exact lt_irrefl (lt_trans (neg_pos_of_neg re) hre)
+  · intro outside
+    apply (rayRegion_eq_upper_iff (-z)).mpr
+    rcases trichotomy z.im with im | im | im
+    · exact False.elim (outside ((rayRegion_eq_upper_iff z).mpr (Or.inl im)))
+    · rcases trichotomy z.re with re | re | re
+      · exact Or.inr ⟨(congrArg Neg.neg im).trans (by decide : -(0 : Rational) = 0), neg_neg_of_pos re⟩
+      · exact False.elim (nz (Canonical.ext re im))
+      · exact False.elim (outside ((rayRegion_eq_upper_iff z).mpr (Or.inr ⟨im, re⟩)))
+    · exact Or.inl (neg_pos_of_neg im)
+
+/-- Multiplication by the negative real unit completes a full turn precisely on the half-open upper semicircle. -/
+theorem rayCocycle_neg_one_left (z : Canonical) :
+    rayCocycle (-1) z = if rayRegion z = .upper then 1 else 0 := by
+  by_cases nz : z = 0
+  · subst nz; decide
+  unfold rayCocycle
+  rw [show rayRegion (-1) = .upper by decide, show (-1 : Canonical) * z = -z by ring0]
+  by_cases upper : rayRegion z = .upper
+  · rw [ite_eq_left upper, upper]
+    cases region : rayRegion (-z) with
+    | upper => exact False.elim (((rayRegion_neg_upper_iff z nz).mp region) upper)
+    | posReal | lower => rfl
+  · rw [ite_eq_right upper]
+    cases region : rayRegion z with
+    | upper => exact False.elim (upper region)
+    | posReal | lower => rfl
 
 /-- Positive rational scaling leaves the ray 2-cocycle strictly unchanged. -/
 theorem rayCocycle_posScale {r s : Rational} (hr : 0 < r) (hs : 0 < s) (u v : Canonical) :

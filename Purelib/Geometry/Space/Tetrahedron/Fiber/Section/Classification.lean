@@ -19,7 +19,6 @@ open Purelib.Data.Fin (Bijection)
 open Purelib.Data.Fin.Bijection.Transposition (swapIndices transposition transposition_forward)
 open Purelib.Data.Rat.Fraction (Rational)
 
-set_option genInjectivity false in
 /-- Exact sign classification of the original four nonzero vertex values. -/
 public inductive SectionCase (values : Fin 4 → Rational) where
   /-- Every original value is strictly negative. -/
@@ -50,7 +49,6 @@ private theorem four (index : Fin 4) : index = 0 ∨ index = 1 ∨ index = 2 ∨
 private theorem three (index : Fin 3) : index = 0 ∨ index = 1 ∨ index = 2 :=
   (show ∀ index : Fin 3, index = 0 ∨ index = 1 ∨ index = 2 by decide +kernel) index
 
-set_option genInjectivity false in
 /-- The current permuted labels and their exact original indexing. -/
 private structure Order (original : Fin 4 → Bool) where
   /-- The actual permutation of original vertex indices. -/

@@ -101,7 +101,6 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus}
   {patch : PreparedPatch parent} {data :
     Data patch count}
 
-set_option genInjectivity false in
 /-- Retain the actual cell and its owner edge from the original cover.
 
 The owner edge belongs to the supplied cached cover spine. Its original reciprocal cell is retained with inequalities
@@ -168,7 +167,6 @@ variable {otherCount : Nat} {other : Differentials.Basic.Differential genus}
   {otherPatch : PreparedPatch otherParent} {otherData :
     Data otherPatch otherCount}
 
-set_option genInjectivity false in
 /-- One original common dyadic interval with both original cover owners and their cached models.
 
 The ordered interval retains its containing edge and existing cell from each input cover. The two input differential and
@@ -223,7 +221,6 @@ theorem commonEntries_edges (left : Cover data) (right : Cover otherData)
   | nil => rfl
   | cons edge remaining ih => exact congrArg (List.cons edge) (ih _)
 
-set_option genInjectivity false in
 /-- The ordered common mesh is complete, and every stored interval has both original cell owners. Neither cover nor any
 inverse model is recomputed.
 

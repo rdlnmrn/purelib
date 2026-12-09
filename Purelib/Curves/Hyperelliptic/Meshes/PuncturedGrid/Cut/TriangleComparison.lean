@@ -179,7 +179,6 @@ theorem value_eq_triangles (result :
     (AssignedSegments.sourceEdges_increments readings
       bank.assigned)).symm
 
-set_option genInjectivity false in
 /-- The local triangle bank and sewn values are both retained executable
 data. A caller sharing several periods may reuse the same triangle bank. -/
 structure Sewn (result : PeriodPrimitiveComparison.PrimitiveBank.RequestedPeriod

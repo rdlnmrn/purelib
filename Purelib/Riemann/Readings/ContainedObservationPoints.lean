@@ -124,7 +124,6 @@ public theorem cast_points {polynomial : CanonicalCoefficients.CoefficientPolyno
 
 open Purelib.Polynomial in
 open Purelib.Geometry in
-set_option genInjectivity false in
 /-- An interpolation observation bank strictly contained in a fixed rectangle.
 
 The record retains the ordinary polynomial bank and geometric containment for every original bounded index. -/

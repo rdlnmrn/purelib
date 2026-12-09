@@ -81,7 +81,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {frames : RootFrames bank.grid}
 
 open Purelib.RootIsolation in
-set_option genInjectivity false in
 /-- Both retained sheet lifts for each original regular face in list order.
 
 Each step keeps the original zero-sheet and one-sheet quadrilaterals and the exact tail of regular faces. -/
@@ -255,7 +254,6 @@ open Purelib.Data.Rat in
 open Purelib.Geometry.Rational in
 open Purelib.Geometry.Rectangle.Partition in
 open Purelib.RootIsolation in
-set_option genInjectivity false in
 /-- A triangulation retaining both original face lifts, their exact triangle list and doubled cell-area cache.
 
 The triangulation is indexed by the stored list length, and its face equation preserves the original triangle at every

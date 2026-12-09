@@ -101,7 +101,6 @@ theorem orientedMeridian_normSq (critical base : Canonical) (positive : Bool) (t
   | 0 => zeroOneChain 0
   | _ + 1 => aCycle (0 : Fin _)
 
-set_option genInjectivity false in
 /-- Positivity, winding, meridian-endpoint and multiplicity laws for `LocalDegenerationData`. -/
 structure LocalDegenerationLaws (family : SimpleNodalHyperellipticFamily)
     (localRadiusSq : Rational) (pairBox : Box)
@@ -124,7 +123,6 @@ structure LocalDegenerationLaws (family : SimpleNodalHyperellipticFamily)
   /-- Transversality (`smoothingDerivative ≠ 0`) certifies unit smoothing multiplicity `1`. -/
   smoothingMultiplicity_eq : smoothingMultiplicity = 1
 
-set_option genInjectivity false in
 /-- Local colliding-pair geometry, regular oriented meridian, and smoothing multiplicity for a nodal family. -/
 structure LocalDegenerationData (family : SimpleNodalHyperellipticFamily) where
   /-- Internally constructed colliding-pair spatial motion data from the nodal fibre. -/
@@ -183,7 +181,6 @@ theorem smoothingMultiplicity_eq {family : SimpleNodalHyperellipticFamily}
 
 end LocalDegenerationData
 
-set_option genInjectivity false in
 /-- Symplectic homology basis, vanishing cycle, signed transvection monodromy operators, and inverse laws. -/
 structure HomologyMonodromyAction (genus : Nat) (smoothingMultiplicity : Int) where
   /-- Certified symplectic basis of the genus-`g` first homology space `H₁(Σ_g; ℤ)`. -/
@@ -209,7 +206,6 @@ structure HomologyMonodromyAction (genus : Nat) (smoothingMultiplicity : Int) wh
 
 constructive_injectivity HomologyMonodromyAction
 
-set_option genInjectivity false in
 /-- Symplectic intersection preservation and vanishing/complementary cycle invariance laws. -/
 structure HomologyMonodromyInvariance {genus : Nat} {smoothingMultiplicity : Int}
     (action : HomologyMonodromyAction genus smoothingMultiplicity) : Prop where
@@ -230,7 +226,6 @@ structure HomologyMonodromyInvariance {genus : Nat} {smoothingMultiplicity : Int
   inverse_fixes_complementary : ∀ cycle : FirstHomology genus,
     intersection cycle action.vanishingCycle = 0 → action.inverseMonodromy cycle = cycle
 
-set_option genInjectivity false in
 /-- Complete arbitrary-genus Stage-2 Picard–Lefschetz result for any `SimpleNodalHyperellipticFamily`.
 
 Covers both odd (`2g + 1`) and even (`2g + 2`) hyperelliptic degree parities

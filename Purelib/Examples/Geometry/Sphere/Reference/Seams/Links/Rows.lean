@@ -745,7 +745,6 @@ private theorem sourceGeometric_original (side : Fin 3) :
       (data index).2.2 = ((data index).1.determinant * (data index).1.c) ^ 2 /
         (min 1 (terminalWeight base corner.position)) ^ 6}
 
-set_option genInjectivity false in
 /-- The specification equalities retained by `RowCaches`. -/
 public structure RowCachesLaws (corner : Corner Octahedron.owner) {base : Direction 1}
     {segment : Segment base (common.corner corner)} (actual : Segment.Sources segment)
@@ -760,7 +759,6 @@ public structure RowCachesLaws (corner : Corner Octahedron.owner) {base : Direct
   /-- The retained geometric approximation equals the geometric sum of the row program word. -/
   geometric_eq : geometric = RefinementProgram.geometricSum word
 
-set_option genInjectivity false in
 /-- The same original based source retains only its missing weighted preparation, matrices and row folds.
 
 The actual physical cells, programmes and heads remain in their original

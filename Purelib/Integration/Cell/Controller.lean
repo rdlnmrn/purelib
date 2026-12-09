@@ -17,7 +17,6 @@ namespace Purelib.Integration
 open Purelib.Approximation
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- A finite integration controller with actual request-specific continuations.
 
 The frontier and its original cells are supplied by the client. Each step is
@@ -46,7 +45,6 @@ constructive_injectivity RefiningController
 
 namespace RefiningController
 
-set_option genInjectivity false in
 /-- A finite history indexed by the controller's exact latest retained frontier.
 
 Each step stores the actual client continuation, including its original

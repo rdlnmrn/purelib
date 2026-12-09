@@ -675,7 +675,6 @@ def SourceReading.emptyWordComparison {curve : RationalCurve} {differential : Di
     (SourceReading.emptyComparison source included integral potential period)
     (Word.nil_crossings (differential := differential) source included prepared scan source_eq terminal_eq).symm
 
-set_option genInjectivity false in
 /-- Retained witness bundle `StationaryWordWitness`. -/
 private structure StationaryWordWitness where
   /-- Retained witness component `curve`. -/
@@ -697,7 +696,6 @@ private structure StationaryWordWitness where
   /-- Retained witness component `prepared`. -/
   prepared : Prepared curve start stop
 
-set_option genInjectivity false in
 /-- Retained witness bundle `StationaryScanWitness`. -/
 private structure StationaryScanWitness (wordData : StationaryWordWitness) where
   /-- Retained witness component `scan`. -/
@@ -719,7 +717,6 @@ private structure StationaryScanWitness (wordData : StationaryWordWitness) where
   /-- Retained witness component `periodGeometricOriginal`. -/
   periodGeometric_eq : periodFold.2 = RefinementProgram.geometricSum canonical.word
 
-set_option genInjectivity false in
 /-- Retained witness bundle `StationaryEntryWitness`. -/
 private structure StationaryEntryWitness (wordData : StationaryWordWitness) (scanData : StationaryScanWitness
     wordData) where
@@ -737,7 +734,6 @@ private structure StationaryEntryWitness (wordData : StationaryWordWitness) (sca
     (wordData.curve.point wordData.source.time)))) (PositiveReal.exact _ positive))) (CoherentNamed.mul
     (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit) obs.fold.1)
 
-set_option genInjectivity false in
 /-- Retained witness bundle `StationaryExitWitness`. -/
 private structure StationaryExitWitness (wordData : StationaryWordWitness) (scanData : StationaryScanWitness
     wordData) where
@@ -756,7 +752,6 @@ private structure StationaryExitWitness (wordData : StationaryWordWitness) (scan
     (wordData.curve.point (terminal wordData.word).time)))) (PositiveReal.exact _ positive))) (CoherentNamed.mul
     (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit) obs.fold.1)
 
-set_option genInjectivity false in
 /-- Retained witness bundle `StationaryPeriodWitness`. -/
 private structure StationaryPeriodWitness (wordData : StationaryWordWitness) (scanData : StationaryScanWitness
     wordData) where
@@ -774,7 +769,6 @@ private structure StationaryPeriodWitness (wordData : StationaryWordWitness) (sc
   periodName_eq : complexPeriod = CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit)
     scanData.periodFold.1
 
-set_option genInjectivity false in
 /-- Retained witness bundle `LoopSeedWitness`. -/
 private structure LoopSeedWitness where
   /-- Retained witness component `diamond`. -/
@@ -786,7 +780,6 @@ section
 
 attribute [local irreducible] Purelib.Approximation.Gaussian.Logarithm.Chart.Reduction.reduced
 
-set_option genInjectivity false in
 /-- Retained witness bundle `LoopSourceWitness`. -/
 private structure LoopSourceWitness (seedData : LoopSeedWitness) where
   /-- Retained witness component `loop`. -/
@@ -803,7 +796,6 @@ private structure LoopSourceWitness (seedData : LoopSeedWitness) where
 
 end
 
-set_option genInjectivity false in
 /-- Retained witness bundle `LoopKernelWitness`. -/
 private structure LoopKernelWitness where
   /-- Retained witness component `firstDifferential`. -/
@@ -825,7 +817,6 @@ private structure LoopKernelWitness where
   /-- Retained witness component `kernelsOriginal`. -/
   kernels_eq : kernels = [kernelProgram, kernelProgram, kernelProgram, kernelProgram]
 
-set_option genInjectivity false in
 /-- Retained witness bundle `LoopObservationWitness`. -/
 private structure LoopObservationWitness (seedData : LoopSeedWitness) (sourceData : LoopSourceWitness seedData)
     (kernelData : LoopKernelWitness) where
@@ -852,7 +843,6 @@ private structure LoopObservationWitness (seedData : LoopSeedWitness) (sourceDat
   /-- Retained witness component `kernelOutput`. -/
   kernelOutput : CoherentNamed
 
-set_option genInjectivity false in
 /-- Retained witness bundle `LoopSumWitness`. -/
 private structure LoopSumWitness (seedData : LoopSeedWitness) (sourceData : LoopSourceWitness seedData)
     (kernelData : LoopKernelWitness) (obsData : LoopObservationWitness seedData sourceData kernelData) where
@@ -877,7 +867,6 @@ private structure LoopSumWitness (seedData : LoopSeedWitness) (sourceData : Loop
   /-- Retained witness component `unscaledGeometricOriginal`. -/
   unscaledGeometric_eq : unscaledGeometric = RefinementProgram.geometricSum sourceData.programs
 
-set_option genInjectivity false in
 /-- Exact provenance equalities for `LoopComparisonWitness`. -/
 private structure LoopComparisonWitnessLaws (seedData : LoopSeedWitness) (sourceData : LoopSourceWitness seedData)
     (kernelData : LoopKernelWitness) (obsData : LoopObservationWitness seedData sourceData kernelData)
@@ -907,7 +896,6 @@ private structure LoopComparisonWitnessLaws (seedData : LoopSeedWitness) (source
   result_eq : result = CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit)
     obsData.diamondOutput
 
-set_option genInjectivity false in
 /-- Retained witness bundle `LoopComparisonWitness`. -/
 private structure LoopComparisonWitness (seedData : LoopSeedWitness) (sourceData : LoopSourceWitness seedData)
     (kernelData : LoopKernelWitness) (obsData : LoopObservationWitness seedData sourceData kernelData)
@@ -973,7 +961,6 @@ private theorem result_eq {seedData : LoopSeedWitness} {sourceData : LoopSourceW
 
 end LoopComparisonWitness
 
-set_option genInjectivity false in
 /-- Retained witness bundle `LoopReductionWitness`. -/
 private structure LoopReductionWitness where
   /-- Retained witness component `firstPrepared`. -/
@@ -993,7 +980,6 @@ private structure LoopReductionWitness where
   /-- Retained witness component `fourthReduction`. -/
   southReduction : Turning.Reduction southPrepared Circle.kernel 1
 
-set_option genInjectivity false in
 /-- Retained target integral, programme equality and heterogeneous reading transfer witness. -/
 private structure IntegralTransferWitness {start finish : CoherentNamed} {path : PrimitivePath start finish}
     (integral : PrimitivePath.Integral path) (firstPotential lastPotential period : CoherentNamed)
@@ -1019,7 +1005,6 @@ private structure IntegralTransferWitness {start finish : CoherentNamed} {path :
   /-- Heterogeneous equality identifying the transported reading with the source reading. -/
   actual_eq : HEq actual source
 
-set_option genInjectivity false in
 /-- Retained positive-source witness bundle `PositiveUnitData`. -/
 private structure PositiveUnitData where
   /-- Retained witness component `unit`. -/
@@ -1038,7 +1023,6 @@ private structure PositiveUnitData where
   compared_eq : compared = Comparison.output_equivalent_geometric_ofObservations unit.program head view head_eq
     view_eq
 
-set_option genInjectivity false in
 /-- Retained positive-source witness bundle `PositiveCalibData`. -/
 private structure PositiveCalibData (unitData : PositiveUnitData) where
   /-- Retained witness component `calibrationContext`. -/
@@ -1056,7 +1040,6 @@ private structure PositiveCalibData (unitData : PositiveUnitData) where
   /-- Retained witness component `rowOriginal`. -/
   row_eq : row = Calibration.unitReading calibration periodName period_eq
 
-set_option genInjectivity false in
 /-- Retained positive-source witness bundle `PositiveIntervalData`. -/
 private structure PositiveIntervalData where
   /-- Retained witness component `value`. -/
@@ -1079,7 +1062,6 @@ private structure PositiveIntervalData where
   /-- Retained witness component `outerOrdered`. -/
   outerOrdered : outerMin < outerMax
 
-set_option genInjectivity false in
 /-- Retained positive-source witness bundle `PositiveOuterData`. -/
 private structure PositiveOuterData (intervalData : PositiveIntervalData) where
   /-- Retained witness component `outer`. -/
@@ -1105,7 +1087,6 @@ private structure PositiveOuterData (intervalData : PositiveIntervalData) where
   /-- Retained witness component `name`. -/
   name : CoherentNamed
 
-set_option genInjectivity false in
 /-- Grouped positive-source witness bundle `PositiveIntervalGroup`. -/
 private structure PositiveIntervalGroup where
   /-- Retained `PositiveUnitData` sub-bundle. -/
@@ -1117,7 +1098,6 @@ private structure PositiveIntervalGroup where
   /-- Retained `PositiveOuterData` sub-bundle. -/
   outerData : PositiveOuterData intervalData
 
-set_option genInjectivity false in
 /-- Retained positive-source witness bundle `PositiveLogNameData`. -/
 private structure PositiveLogNameData (intervalGroup : PositiveIntervalGroup) where
   /-- Retained witness component `squaredName`. -/
@@ -1147,7 +1127,6 @@ private structure PositiveLogNameData (intervalGroup : PositiveIntervalGroup) wh
   squaredInterval : NamedEquivalent (IntervalSource.Observed.output intervalGroup.intervalData.squared).name
     (CoherentNamed.add squaredName (CoherentNamed.neg oneName)).name
 
-set_option genInjectivity false in
 /-- Retained positive-source witness bundle `PositiveNormData`. -/
 private structure PositiveNormData (intervalGroup : PositiveIntervalGroup) (logNameData : PositiveLogNameData
     intervalGroup) where
@@ -1188,7 +1167,6 @@ private structure PositiveNormData (intervalGroup : PositiveIntervalGroup) (logN
   /-- Retained witness component `argumentBound`. -/
   argumentBound : Gaussian.Norm.Basic.normSq argument ≤ 1 / 9
 
-set_option genInjectivity false in
 /-- Retained positive-source witness bundle `PositiveLocalData`. -/
 private structure PositiveLocalData (intervalGroup : PositiveIntervalGroup) (logNameData : PositiveLogNameData
     intervalGroup) (normData : PositiveNormData intervalGroup logNameData) where
@@ -1212,7 +1190,6 @@ private structure PositiveLocalData (intervalGroup : PositiveIntervalGroup) (log
   /-- Retained witness component `sourceGeometricOriginal`. -/
   sourceGeometric_eq : sourceGeometric = sourceProgram.geometric
 
-set_option genInjectivity false in
 /-- Retained positive-source witness bundle `PositivePrimitiveData`. -/
 private structure PositivePrimitiveData (intervalGroup : PositiveIntervalGroup) (logNameData : PositiveLogNameData
     intervalGroup) (normData : PositiveNormData intervalGroup logNameData) (localData : PositiveLocalData
@@ -1240,7 +1217,6 @@ private structure PositivePrimitiveData (intervalGroup : PositiveIntervalGroup) 
   chart_eq : chart = Positive.Name.automaticChart (PositiveReal.exact intervalGroup.intervalData.value
     intervalGroup.intervalData.positive)
 
-set_option genInjectivity false in
 /-- Retained positive-source witness bundle `PositiveChartData`. -/
 private structure PositiveChartData (intervalGroup : PositiveIntervalGroup) (logNameData : PositiveLogNameData
     intervalGroup) (normData : PositiveNormData intervalGroup logNameData) (localData : PositiveLocalData
@@ -1274,7 +1250,6 @@ private structure PositiveChartData (intervalGroup : PositiveIntervalGroup) (log
     1 factor_eq normData.argument normData.argument_eq normData.argumentBound localData.argumentSource
     primitiveData.argumentSource_eq correction correction_eq) (congrArg CoherentNamed.name logNameData.name_eq.symm)
 
-set_option genInjectivity false in
 /-- Grouped positive-source witness bundle `PositiveNormGroup`. -/
 private structure PositiveNormGroup (intervalGroup : PositiveIntervalGroup) where
   /-- Retained `PositiveLogNameData` sub-bundle. -/
@@ -1288,7 +1263,6 @@ private structure PositiveNormGroup (intervalGroup : PositiveIntervalGroup) wher
   /-- Retained `PositiveChartData` sub-bundle. -/
   chartData : PositiveChartData intervalGroup logNameData normData localData primitiveData
 
-set_option genInjectivity false in
 /-- Retained positive-source witness bundle `PositiveWordBase`. -/
 private structure PositiveWordBase (curve : RationalCurve) where
   /-- Retained witness component `differential`. -/
@@ -1300,7 +1274,6 @@ private structure PositiveWordBase (curve : RationalCurve) where
   /-- Retained witness component `word`. -/
   word : Word.Oriented differential entryBranch [exitBranch]
 
-set_option genInjectivity false in
 /-- Retained positive-source witness bundle `PositiveWordData`. -/
 private structure PositiveWordData (intervalGroup : PositiveIntervalGroup)
     (wordBase : PositiveWordBase (Line.imaginaryLine 0)) where
@@ -1314,7 +1287,6 @@ private structure PositiveWordData (intervalGroup : PositiveIntervalGroup)
   /-- Retained witness component `lastPoint`. -/
   exitPoint : (Word.Oriented.terminal wordBase.word).time = intervalGroup.intervalData.value
 
-set_option genInjectivity false in
 /-- Retained positive-source witness bundle `PositiveScanData`. -/
 private structure PositiveScanData (intervalGroup : PositiveIntervalGroup) (normGroup : PositiveNormGroup
     intervalGroup) (wordBase : PositiveWordBase (Line.imaginaryLine 0))
@@ -1337,7 +1309,6 @@ private structure PositiveScanData (intervalGroup : PositiveIntervalGroup) (norm
   /-- Retained witness component `periodOriginalProgram`. -/
   periodProgram_eq : period = canonical.periodProgram
 
-set_option genInjectivity false in
 /-- Retained positive-source witness bundle `PositiveCanonData`. -/
 private structure PositiveCanonData (intervalGroup : PositiveIntervalGroup) (normGroup : PositiveNormGroup
     intervalGroup) (wordBase : PositiveWordBase (Line.imaginaryLine 0))
@@ -1360,7 +1331,6 @@ private structure PositiveCanonData (intervalGroup : PositiveIntervalGroup) (nor
   /-- Retained witness component `headOriginal`. -/
   head_eq : head = initialPrefix.program.output
 
-set_option genInjectivity false in
 /-- Retained positive-source witness bundle `PositivePrefixData`. -/
 private structure PositivePrefixData (intervalGroup : PositiveIntervalGroup) (normGroup : PositiveNormGroup
     intervalGroup) (wordBase : PositiveWordBase (Line.imaginaryLine 0))
@@ -1388,7 +1358,6 @@ private structure PositivePrefixData (intervalGroup : PositiveIntervalGroup) (no
   /-- Retained witness component `endpointFoldOriginal`. -/
   endpointFold_eq : endpoint.fold = fold
 
-set_option genInjectivity false in
 /-- Grouped positive-source witness bundle `PositiveLineGroup`. -/
 private structure PositiveLineGroup (intervalGroup : PositiveIntervalGroup) (normGroup : PositiveNormGroup
     intervalGroup) where
@@ -1403,7 +1372,6 @@ private structure PositiveLineGroup (intervalGroup : PositiveIntervalGroup) (nor
   /-- Retained `PositivePrefixData` sub-bundle. -/
   prefixData : PositivePrefixData intervalGroup normGroup wordBase wordData scanData canonData
 
-set_option genInjectivity false in
 /-- Exact provenance equalities for `PositivePrefixComparedData`. -/
 private structure PositivePrefixComparedDataLaws (intervalGroup : PositiveIntervalGroup)
     (normGroup : PositiveNormGroup intervalGroup)
@@ -1442,7 +1410,6 @@ private structure PositivePrefixComparedDataLaws (intervalGroup : PositiveInterv
     GeometricApproximation => NamedEquivalent saved.1.name (PeriodMatrix.geometricNamed saved.2).name)
     prefixCompared lineGroup.prefixData.endpointFold_eq.symm)) lineGroup.prefixData.endpointFold_eq
 
-set_option genInjectivity false in
 /-- Retained positive-source witness bundle `PositivePrefixComparedData`. -/
 private structure PositivePrefixComparedData (intervalGroup : PositiveIntervalGroup) (normGroup : PositiveNormGroup
     intervalGroup) (lineGroup : PositiveLineGroup intervalGroup normGroup) where
@@ -1516,7 +1483,6 @@ private theorem prefixZero_eq {intervalGroup : PositiveIntervalGroup} {normGroup
 
 end PositivePrefixComparedData
 
-set_option genInjectivity false in
 /-- Exact provenance equalities for `PositivePotentialData`. -/
 private structure PositivePotentialDataLaws (intervalGroup : PositiveIntervalGroup)
     (normGroup : PositiveNormGroup intervalGroup)
@@ -1540,7 +1506,6 @@ private structure PositivePotentialDataLaws (intervalGroup : PositiveIntervalGro
     lineGroup.prefixData.fold.1 entryPotential entryPotential_eq normGroup.logNameData.oneZero
     prefixComparedData.prefixZero
 
-set_option genInjectivity false in
 /-- Retained positive-source witness bundle `PositivePotentialData`. -/
 private structure PositivePotentialData (intervalGroup : PositiveIntervalGroup) (normGroup : PositiveNormGroup
     intervalGroup) (lineGroup : PositiveLineGroup intervalGroup normGroup) (prefixComparedData :
@@ -1600,7 +1565,6 @@ private theorem firstZero_eq {intervalGroup : PositiveIntervalGroup}
 
 end PositivePotentialData
 
-set_option genInjectivity false in
 /-- Grouped positive-source witness bundle `PositivePotentialGroup`. -/
 private structure PositivePotentialGroup (intervalGroup : PositiveIntervalGroup) (normGroup : PositiveNormGroup
     intervalGroup) (lineGroup : PositiveLineGroup intervalGroup normGroup) where
@@ -1609,7 +1573,6 @@ private structure PositivePotentialGroup (intervalGroup : PositiveIntervalGroup)
   /-- Retained `PositivePotentialData` sub-bundle. -/
   potentialData : PositivePotentialData intervalGroup normGroup lineGroup prefixComparedData
 
-set_option genInjectivity false in
 /-- Erased original source factories retain the same path, Integral and independently computed geometric reading.
 
 A constructor supplies every original geometry, source, observation and

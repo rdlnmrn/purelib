@@ -135,7 +135,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
 
-set_option genInjectivity false in
 /-- The classification is indexed by the original circuit expression. Every leaf retains its exact location in the
 cached regular or hole list. -/
 inductive CircuitPartition (faces : PuncturedFaces bank) {base : Basic.Canonical} :
@@ -395,7 +394,6 @@ private theorem regular_based_area {cell : ClearGrid.Cell curve.polynomial (Cuts
     edges.indexedEdges_reverse vertices (fun point member => (BranchCellBank.referenceAt bank point member).toLoop)]
   exact RetracingWords.wordArea_conjugate value anti _ _
 
-set_option genInjectivity false in
 /-- One actual regular-face occurrence, on the sheet reached by its connector. The original face location and indexed
 boundary are cached. -/
 structure RegularOccurrence (faces : PuncturedFaces bank) (vertices : LiftedVertices.VertexBank
@@ -413,7 +411,6 @@ structure RegularOccurrence (faces : PuncturedFaces bank) (vertices : LiftedVert
 
 constructive_injectivity RegularOccurrence
 
-set_option genInjectivity false in
 /-- Terminal-sheet, indexed-word, value and area laws for `Compiled`. -/
 structure CompiledLaws {tree : CellCircuits bank.grid base} (partition : CircuitPartition faces tree)
     (edges : RootEdgeBank frames) (vertices : LiftedVertices.VertexBank bank.grid) (sheet : Fin 2)
@@ -442,7 +439,6 @@ structure CompiledLaws {tree : CellCircuits bank.grid base} (partition : Circuit
     edges.chainArea vertices value tree.product sheet =
       RetracingWords.wordArea value word + AreaTerm.total value areaTerms
 
-set_option genInjectivity false in
 /-- The finite reduction keeps every regular correction and both actual terminal-sheet equations. No regular boundary is
 assigned value zero. -/
 structure Compiled {tree : CellCircuits bank.grid base} (partition : CircuitPartition faces tree)
@@ -631,7 +627,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     VertexBank bank.grid} {edges :
     RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
 
-set_option genInjectivity false in
 /-- A window's actual branch order, with complete label selection and cached finite corrections for the requested
 initial sheet. -/
 structure OrderedBranches (faces : PuncturedFaces bank) (window :

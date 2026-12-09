@@ -152,7 +152,6 @@ def Owned {cache : LocalMeshes.Numerics domains stage} (rows :
 
 end BasisReadings.FacePerimeterTraces.ReadingRows
 
-set_option genInjectivity false in
 /-- Every basis row reuses one cached owner vector, and each primitive value is evaluated once in the supplied retained
 numerical bank. -/
 structure BasisReadings (cache : LocalMeshes.Numerics domains stage) where

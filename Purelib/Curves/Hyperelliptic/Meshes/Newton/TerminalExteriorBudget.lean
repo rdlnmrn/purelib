@@ -62,7 +62,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {preparation : RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonPreparation base.bank.toBranchCellBank}
   {target radius : Fraction.Rational} {i j : Fin genus} {floor : Nat}
 
-set_option genInjectivity false in
 /-- A cached exterior-product allowance for the retained ordered factor and fixed Newton boundary.
 
 The original two differential magnitude banks determine the weight; the allocated positive allowance pays the complete

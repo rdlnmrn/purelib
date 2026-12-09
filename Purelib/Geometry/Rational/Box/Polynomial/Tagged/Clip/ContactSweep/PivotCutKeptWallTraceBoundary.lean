@@ -78,7 +78,6 @@ public def subdivideOriginal (current : Fan.State original)
     (trace : wall.WallTrace current.checked current.points.get entry exit) : Fan.State original :=
   attachOldWall current trace trace.splitPairs
 
-set_option genInjectivity false in
 /-- Retain the exact ordered wall vertices in the actual subdivided original triangulation. -/
 public structure OriginalChord (current : Fan.State original) {entry exit : Fin current.owner.boundary.length}
     (trace : wall.WallTrace current.checked current.points.get entry exit) where
@@ -180,7 +179,6 @@ private def locateSide (owner : Triangulation v f) (first last : Fin v) :
       if lastSide : Fits owner first last (pair, true) then .inr ⟨(pair, true), lastSide⟩
       else (failed ⟨firstSide, lastSide⟩).elim
 
-set_option genInjectivity false in
 /-- A wall word obstruction retains the actual first missing link and its checked prefix. -/
 public inductive Obstruction (owner : Triangulation v f) : Fin v → List (Fin v) → Type
   | missing (first next : Fin v) (rest : List (Fin v)) (absent : ∀ pair, ¬ Fits owner first next pair) :

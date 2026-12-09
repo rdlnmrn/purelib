@@ -73,7 +73,6 @@ private theorem joinArea_affine (first last : Sides) (clock : Rational) :
       clock * (chord.joinArea first last 1 - chord.joinArea first last 0) :=
   chord.areaAt_affine clock _ _ _
 
-set_option genInjectivity false in
 /-- The adjacent ray check retains the original obstruction clock and both exact sign tests. -/
 public inductive JoinCheck (first last : Sides)
   | safe (verified : chord.JoinSafe first last)
@@ -192,7 +191,6 @@ namespace Motion
 
 variable {chord} {sides : chord.SidePath} (moved : chord.Motion sides)
 
-set_option genInjectivity false in
 /-- One checked moving boundary retains its exact words, local joins, and nonadjacent separation. -/
 public structure ClosedBoundary where
   /-- The original directed words contain each original slot exactly once. -/
@@ -253,7 +251,6 @@ public theorem endpoints_ne (first : Sides) (clock : Rational) (inside : 0 ≤ c
 
 end ClosedBoundary
 
-set_option genInjectivity false in
 /-- The remaining boundary checks retain their exact occurrence obstruction or the entire accepted boundary. -/
 public inductive ClosedBoundaryCheck
   | ready (saved : moved.ClosedBoundary)

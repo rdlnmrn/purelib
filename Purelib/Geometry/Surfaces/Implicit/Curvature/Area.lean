@@ -184,7 +184,6 @@ private theorem pad_contains (range : Interval) {allowance clear omitted : Ratio
   · change omitted + clear ≤ range.upper + allowance
     exact (Arithmetic.add_le_add_direct remainder.2 covered.2).trans_eq (by ring1)
 
-set_option genInjectivity false in
 /-- The specification equalities and weight laws retained by a `ResolvedBank`. -/
 public structure ResolvedBankLaws (original : Observation mesh source) (cover : List Box)
     (partition : List (Sample source) × List (Sample source))
@@ -202,7 +201,6 @@ public structure ResolvedBankLaws (original : Observation mesh source) (cover : 
   /-- The resolved interval is the exact weighted endpoint fold. -/
   bound_eq : bound = integralBound cells
 
-set_option genInjectivity false in
 /-- Retained clear-cell partition, integration cells and resolved signed reading for one cover. -/
 public structure ResolvedBank (original : Observation mesh source) (cover : List Box) where
   /-- The original covered and clear sample words in original order. -/
@@ -251,7 +249,6 @@ public theorem bound_eq {original : Observation mesh source} {cover : List Box}
 
 end ResolvedBank
 
-set_option genInjectivity false in
 /-- A signed area enclosure derived from one original tagged observation and its independently paid boundary cover.
 
 The clear cells retain the original signed readings and weights. The cover

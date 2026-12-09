@@ -28,7 +28,6 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
   {orders : VectorData (Surface.Triangulation.LinkOrder owner) vertexCount}
   {inputs : VectorData FaceData faceCount}
 
-set_option genInjectivity false in
 /-- A signed finite expression retains its original metric face bank and actual corner owners.
 
 Half turns are the explicit geometric unit convention. Original corners retain
@@ -112,7 +111,6 @@ end Expression
 
 end
 
-set_option genInjectivity false in
 /-- A finite geometric balance derivation retains original expressions and actual allowed sector operations.
 
 The triangle rule adopts the same cached original positive face and its actual

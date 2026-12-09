@@ -46,7 +46,6 @@ derive_exposed_repr BoundaryConvention
 
 end Representation.Basic
 
-set_option genInjectivity false in
 /-- Witness, refinement-preorder, persistence and precision-gauge laws for a finite representation. -/
 structure RepresentationLaws (Observation : Type) (Possible : Observation → Canonical → Prop)
     (witness : Observation → Canonical) (Refines : Observation → Observation → Prop)
@@ -64,7 +63,6 @@ structure RepresentationLaws (Observation : Type) (Possible : Observation → Ca
   /-- Every native squared-precision gauge is nonnegative. -/
   precisionSq_nonneg : ∀ observation, 0 ≤ precisionSq observation
 
-set_option genInjectivity false in
 /-- The common finite-observation contract. `precisionSq` is the native squared gauge of the representation; its
 interpretation is documented by each instance rather than being forced to be a Euclidean diameter. -/
 structure Representation where

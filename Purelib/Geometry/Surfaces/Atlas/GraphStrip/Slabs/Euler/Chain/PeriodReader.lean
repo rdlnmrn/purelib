@@ -111,7 +111,6 @@ private abbrev rate_paid := Plane.Metric.Turning.Period.Budget.halfDepth_paid
 
 namespace PeriodEulerPrepared
 
-set_option genInjectivity false in
 /-- Retained positive determinant domain covering every strip point and the Euclidean parameter. -/
 public structure DeterminantDomain (strip : GraphStrip) (metric : Field) where
   /-- The displayed domain contains the original determinant and one. -/
@@ -123,7 +122,6 @@ public structure DeterminantDomain (strip : GraphStrip) (metric : Field) where
   /-- The determinant bounds refer to every point of the original strip. -/
   covered : ∀ point, strip.Contains point → bounds.Contains (metric.formAt point).determinant
 
-set_option genInjectivity false in
 /-- Depth and tolerance payment bounds for the selected auxiliary period grid. -/
 public structure Budget {checked : Prepared strip cuts depth} {metric : Field}
     {admission : MetricAdmission strip metric} {grid : QuarterPeriod.Quadrature}
@@ -138,7 +136,6 @@ public structure Budget {checked : Prepared strip cuts depth} {metric : Field}
   /-- The selected depth pays the original unit-turn comparison. -/
   calibrationDepth : UncutAngular.calibrationDepth (windingTolerance request) ≤ grid.depth
 
-set_option genInjectivity false in
 /-- Containment of the original strip graphs in the supplied physical ambient rectangle. -/
 public structure Enclosure (strip : GraphStrip) (ambient : Box) : Prop where
   /-- The physical rectangle's horizontal interval is literally the original strip interval. -/
@@ -148,7 +145,6 @@ public structure Enclosure (strip : GraphStrip) (ambient : Box) : Prop where
 
 end PeriodEulerPrepared
 
-set_option genInjectivity false in
 /-- A complete geometry-specific preparation for one original metric and accuracy request.
 
 It retains the selected auxiliary depth, the exact chart and connection
@@ -266,7 +262,6 @@ public theorem enclosed {ambient : Box} {request : Observation.Request}
 
 end PeriodEulerPrepared
 
-set_option genInjectivity false in
 /-- The signed original metric observations and their paid Green and winding residuals. -/
 public structure PeriodEulerReading {ambient : Box} {request : Observation.Request}
     (prepared : PeriodEulerPrepared checked metric ambient request) where
@@ -444,7 +439,6 @@ end PeriodEulerPrepared
   ⟨enclosing.box, PeriodEulerPrepared.ofMetric checked metric admission enclosing.box enclosing.across
     enclosing.encloses request⟩
 
-set_option genInjectivity false in
 /-- A bounded metric preparation and, on success, a reading of the same original field. -/
 public inductive PeriodEulerAttempt (checked : Prepared strip cuts depth) (metric : Field)
     (request : Observation.Request) (metricDepth : Nat) where

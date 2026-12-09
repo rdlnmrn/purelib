@@ -42,7 +42,6 @@ abbrev OriginalEndpoint := Endpoint Chart sheets polynomialAt rootAt
 local notation "EndpointType" => OriginalEndpoint (Chart := Chart) (sheets := sheets)
   (polynomialAt := polynomialAt) (rootAt := rootAt)
 
-set_option genInjectivity false in
 /-- Ownership, endpoint-retention, factor and coefficient-difference laws for `TransportAttempt`. -/
 structure TransportAttemptLaws {Map : Type*} (belongs : Map → EndpointType → EndpointType → Prop)
     (factorAt : Map → Canonical) (owner : Map) (source target : EndpointType)
@@ -64,7 +63,6 @@ structure TransportAttemptLaws {Map : Type*} (belongs : Map → EndpointType →
   imaginaryDifference_eq : imaginaryDifference =
     source.denotation.value.im * factor - target.denotation.value.im
 
-set_option genInjectivity false in
 /-- Cached endpoint coefficient checks through an original chart-map owner.
 
 The original owner relation binds both endpoints to that map. Its branch
@@ -159,7 +157,6 @@ end TransportAttempt
     source.denotation.value.im * factor - target.denotation.value.im,
     ⟨rfl, ownership, rfl, rfl, rfl, rfl, rfl⟩⟩
 
-set_option genInjectivity false in
 /-- An established primitive endpoint correspondence through its actual original chart map. -/
 structure Transport {Map : Type*} {belongs : Map → EndpointType → EndpointType → Prop}
     {factorAt : Map → Canonical} {owner : Map} {source target : EndpointType}
@@ -171,7 +168,6 @@ structure Transport {Map : Type*} {belongs : Map → EndpointType → EndpointTy
 
 constructive_injectivity Transport
 
-set_option genInjectivity false in
 /-- A proved endpoint correspondence or the identified obstruction to its actual scalar coefficient checks.
 
 A failed coefficient check makes no assertion of selected-sheet inequality:

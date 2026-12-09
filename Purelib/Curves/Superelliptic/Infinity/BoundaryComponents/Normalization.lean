@@ -29,7 +29,6 @@ open Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison (PowerRealizat
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (Equivalent NamedEquivalent)
 
-set_option genInjectivity false in
 /-- Original finite power realizations, their actual scalar product program and its operational unit comparison.
 
 The two power caches are the existing PowerRealization objects. The exact

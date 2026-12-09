@@ -151,7 +151,6 @@ section
 
 open Purelib.Riemann.RootContinuation
 
-set_option genInjectivity false in
 /-- Retained coherent wrapper, division-safe value and geometric factor over a fixed tail approximation. -/
 structure ValuesTail (approximation : Sequence.ApproximationData) (selectedValue : CoherentNamed) : Type 1 where
   /-- The same actual coherent wrapper of the retained tail. -/

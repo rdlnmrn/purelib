@@ -18,7 +18,6 @@ open Purelib
 
 variable {K : Type*} [Zero K]
 
-set_option genInjectivity false in
 /-- A retained pivot consists of bounded indices and their original nonzero matrix entry.
 
 Both coordinates belong to the original rectangular table. The selected
@@ -37,7 +36,6 @@ constructive_injectivity Entry
 
 variable [DecidableEq K]
 
-set_option genInjectivity false in
 /-- A row pivot scan retains a nonzero bounded column or certifies the row zero.
 
 The original row indexes both alternatives. Nonvanishing concerns its same
@@ -65,7 +63,6 @@ def scanRow : {count : Nat} ->
         | zero tailZero => exact .zero (fun column => Data.Fin.cases_induction zero tailZero column)
       · exact .found 0 zero
 
-set_option genInjectivity false in
 /-- A matrix pivot scan retains nonzero entry indices or pointwise vanishing.
 
 Both finite coordinates belong to the original matrix carrier. Exhaustion

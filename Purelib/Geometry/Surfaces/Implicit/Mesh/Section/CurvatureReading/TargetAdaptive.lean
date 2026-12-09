@@ -20,7 +20,6 @@ open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 variable {ambient : Space.Box} {input : SectionInput ambient} {equation : Sparse Rational 3}
   {prepared : Prepared input equation} {spatialDepth extraDepth : Nat} {quarter : QuarterPeriod.Quadrature}
 
-set_option genInjectivity false in
 /-- The original adaptive comparison retains all rejected inverse attempts and the same forward source.
 
 Each chart uses the same mesh samples and actual target square. The

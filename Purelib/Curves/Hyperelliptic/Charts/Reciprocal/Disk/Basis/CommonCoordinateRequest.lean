@@ -77,7 +77,6 @@ open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow firstQuarterBelow_ge firstQuarterBelow_accurate)
 
-set_option genInjectivity false in
 /-- The ordered coordinate-slope bounds for every retained common interval. -/
 inductive BasisCommonCoordinateBounds (regular : RegularBounds.Data cap) :
     List (BasisCommonInterval cover covers) → Type 1
@@ -131,7 +130,6 @@ theorem nonnegative : {intervals : List (BasisCommonInterval cover covers)} →
 
 end BasisCommonCoordinateBounds
 
-set_option genInjectivity false in
 /-- Specification equalities and coordinate-clearance bounds for a common coordinate request. -/
 structure BasisCommonCoordinateRequestLaws (regular : RegularBounds.Data cap)
     (intervals : List (BasisCommonInterval cover covers)) (minimum : Nat)
@@ -156,7 +154,6 @@ structure BasisCommonCoordinateRequestLaws (regular : RegularBounds.Data cap)
   /-- The combined spatial and reading error fits one twentieth of the collar coordinate bound. -/
   paid : 2 * (quarterRadius bounds.maximum depth + 4 * tolerance) ≤ collar.coordinateBound / 20
 
-set_option genInjectivity false in
 /-- A common spatial depth and reading tolerance paying coordinate clearance on every retained interval.
 
 The depth respects the supplied floor, and the tolerance fits the padded square, unit and collar constraints before

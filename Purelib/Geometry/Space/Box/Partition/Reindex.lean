@@ -58,7 +58,6 @@ public theorem strictContains (axes : AxisRead order source target)
 
 end AxisRead
 
-set_option genInjectivity false in
 /-- Track the original ordered split tree through the same bijective assignment of axes. -/
 public inductive ReindexedCuts (order : Bijection 3 3) :
     {source target : Box} → source.Partition → target.Partition → Prop where
@@ -72,7 +71,6 @@ public inductive ReindexedCuts (order : Bijection 3 3) :
       (left : ReindexedCuts order below newBelow) (right : ReindexedCuts order above newAbove) :
       ReindexedCuts order (.split first below above) (.split last newBelow newAbove)
 
-set_option genInjectivity false in
 /-- An actual target partition retaining its exact original cut correspondence. -/
 public structure Reindexed (order : Bijection 3 3) {source : Box} (original : source.Partition) (target : Box) where
   /-- The actual target cut tree in the new coordinates. -/

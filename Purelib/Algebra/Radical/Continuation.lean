@@ -1357,7 +1357,6 @@ theorem sigmaEncode_decode : {m : Nat} → {sz : Fin m → Nat} →
 
 /-! ## Constructive branch table for an `IntegralTower` at a regular basepoint -/
 
-set_option genInjectivity false in
 /-- Complete finite enumeration of all valid `BallValue` branch states of `T` at basepoint `a`. -/
 structure TowerTable {n j r : Nat} (T : IntegralTower n j r) (a : Fin n → Canonical) where
   /-- Number of distinct valid branch states. -/
@@ -1382,7 +1381,6 @@ theorem TowerTable.eq_of_approxEq {n j r : Nat} {T : IntegralTower n j r} {a : F
   · obtain ⟨i, hNe⟩ := tab.distinct s1 s2 h
     exact False.elim (hNe (hEq i))
 
-set_option genInjectivity false in
 /-- Fiber-local `d`-th root enumeration data over one parent state. -/
 private structure StageFiberData (d : Nat) (rad : BallValue) where
   count : Nat
@@ -1577,7 +1575,6 @@ attribute [local irreducible] buildTowerTable
 @[expose] def StepClose {n : Nat} (bound : Rational) (x y : Fin n → Canonical) : Prop :=
   ∀ k : Fin n, normSq (y k - x k) ≤ bound
 
-set_option genInjectivity false in
 /-- A finite polygonal coefficient-space loop based at `a0` staying inside the `aBound` box
 and clear of `integralTowerGapPoly T` by at least `excMin` with steps `≤ stepBound`. -/
 structure CoeffLoop {n j r : Nat} (T : IntegralTower n j r)

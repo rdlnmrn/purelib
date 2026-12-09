@@ -80,7 +80,6 @@ theorem candidateFactorData_sample {boxed : FTA.Multiplicity.Basic.BoxFactor} (r
     rw [Algebraic.Sidecar.transport_sample, Algebraic.Sidecar.ofRoot_sample]
     exact PolynomialRoot.Sidecar.ofIsolated_residual_sample _ _ index
 
-set_option genInjectivity false in
 /-- A numerical and algebraic reading indexed by the original candidate isolation. -/
 structure CandidateReading {n : Nat} {piece : RawPiece n} {cache : CoefficientCache piece}
     {q : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack q ambient}
@@ -126,7 +125,6 @@ def EventCandidateSource.candidateReading {n : Nat} {piece : RawPiece n} {cache 
       (candidateFactorData_name (roots.get original.factor) original.factorRoot).trans sameName.symm
     exact ⟨reading, owner, candidateFactorData_sample _ _, nameEq⟩
 
-set_option genInjectivity false in
 /-- The actual characteristic evaluation of one original indexed candidate.
 
 The original candidate, bivariate pencil bounds and characteristic residual are
@@ -252,7 +250,6 @@ def CandidateEventEvaluation.resolve {n : Nat} {piece : RawPiece n} {cache : Coe
     (prepared : CandidateEventEvaluation source index table tableEq) :=
   Residual.Origin.resolveMonomial prepared.evaluation
 
-set_option genInjectivity false in
 /-- A request for at most one finite inspection of an original candidate evaluation.
 
 Zero budget retains the evaluation without inspecting it. A positive budget
@@ -313,7 +310,6 @@ def CandidateEventEvaluation.attempt {n : Nat} {piece : RawPiece n} {cache : Coe
   | remaining + 1 => .inspected remaining
       (Residual.Origin.inspectMonomialResidual evaluation.evaluation) rfl
 
-set_option genInjectivity false in
 /-- An original candidate index, cached evaluation and its requested finite attempt. -/
 structure CandidateInspection {n : Nat} {piece : RawPiece n} {cache : CoefficientCache piece}
     {q : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack q ambient}
@@ -450,7 +446,6 @@ theorem EventCandidateSource.inspectCandidates_indices {n : Nat} {piece : RawPie
   rw [Purelib.Data.List.Map.map_map]
   exact Purelib.Data.List.Map.map_id _
 
-set_option genInjectivity false in
 /-- One original candidate index with its retained characteristic evaluation and resolution.
 
 The resolution consumes that exact evaluation. Its decision supplies either

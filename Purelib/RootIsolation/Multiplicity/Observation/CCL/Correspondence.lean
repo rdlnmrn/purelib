@@ -25,7 +25,6 @@ open Purelib.RootIsolation
 open Purelib.Riemann.RootContinuation
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
-set_option genInjectivity false in
 /-- The retained ownership selection, actual degree index and comparison at one higher observation.
 
 The index has the same value as the original isolation's selected track-list

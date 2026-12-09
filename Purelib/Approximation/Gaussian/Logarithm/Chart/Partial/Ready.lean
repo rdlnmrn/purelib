@@ -34,7 +34,6 @@ logarithm domain.
 
 namespace Purelib.Approximation.Gaussian.Logarithm.Chart.Partial
 
-set_option genInjectivity false in
 /-- A ready branch is exactly the transport through one displayed safe overlap extension. -/
 structure Ready
     (sourceInput targetInput : Coherent.CoherentNamed)

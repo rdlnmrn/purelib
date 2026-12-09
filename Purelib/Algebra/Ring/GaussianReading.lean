@@ -22,7 +22,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 
 variable {K : Type*} [CommRing K]
 
-set_option genInjectivity false in
 /-- Exact additive and Gaussian scalar-action linearity laws for a Gaussian reading. -/
 structure GaussianReadingLinearLaws {K : Type*} [CommRing K]
     (scalar : Canonical → K) (read : K → Canonical) : Prop where
@@ -37,7 +36,6 @@ structure GaussianReadingLinearLaws {K : Type*} [CommRing K]
   /-- The same original embedded Gaussian acts by its actual scalar value. -/
   mapScalarMul : ∀ coefficient value, read (scalar coefficient * value) = coefficient * read value
 
-set_option genInjectivity false in
 /-- Nonnegativity and finite norm-squared gain and multiplication-error bounds for a Gaussian reading. -/
 structure GaussianReadingBounds {K : Type*} [CommRing K]
     (weight : Weight K) (read : K → Canonical) (gain error : Rational) : Prop where
@@ -51,7 +49,6 @@ structure GaussianReadingBounds {K : Type*} [CommRing K]
   productBound : ∀ left right, Norm.Basic.normSq (read (left * right) - read left * read right) ≤
     error * weight.value left * weight.value right
 
-set_option genInjectivity false in
 /-- An additive Gaussian reading with exact original scalar action and certified finite norm bounds.
 
 The original weight and Gaussian embedding remain indices. The actual

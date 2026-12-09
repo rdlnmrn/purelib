@@ -22,7 +22,6 @@ computable joint request from `ProgressiveFiniteTable`.
 
 namespace Purelib.Calculus.Jet.Progressive.Multivariable.First
 
-set_option genInjectivity false in
 open Purelib.Approximation.Gaussian in
 /-- A coherent Gaussian value channel with a finite list of coherent partial channels.
 

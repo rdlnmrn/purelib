@@ -14,7 +14,6 @@ namespace Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary
 open Purelib.Algebra.Quadratic (Pair)
 open Purelib.Geometry.Rational.Plane.Turn (Lifted)
 
-set_option genInjectivity false in
 /-- A directed tangent in the normalized chart of either graph or vertical side. -/
 inductive TangentRay (K : Type) where
   /-- A graph directed towards increasing horizontal coordinate. -/

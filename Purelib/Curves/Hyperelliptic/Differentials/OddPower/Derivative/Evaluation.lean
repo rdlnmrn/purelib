@@ -53,7 +53,6 @@ def agrees (specification : Specification polynomial primitive) (point : Canonic
     specification.coefficient_eq point]
   exact result
 
-set_option genInjectivity false in
 /-- Evaluator readback laws for materialized primitive, spatial derivative and Leibniz channels. -/
 structure ValuesLaws (specification : Specification polynomial primitive) (point : Canonical)
     (sheet : CoherentNamed) (apart : Named.Apart sheet.name)
@@ -69,7 +68,6 @@ structure ValuesLaws (specification : Specification polynomial primitive) (point
   /-- The difference uses both retained actual term caches. -/
   difference_eq : difference = CoherentNamed.add first (CoherentNamed.neg last)
 
-set_option genInjectivity false in
 /-- Materialized primitive, spatial derivative and Leibniz channels on the exact same original prepared sheet.
 
 The specification, original point, complete sheet and apartness remain

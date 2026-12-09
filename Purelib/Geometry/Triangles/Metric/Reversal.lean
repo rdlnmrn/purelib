@@ -276,7 +276,6 @@ theorem reflectedReverse_liftedSum (positive : form.Positive) (value : Dissectio
     ← Lifted.compose_assoc]
   rfl
 
-set_option genInjectivity false in
 /-- A signed reversed triangle view retaining its original dissection and adopted original direction caches.
 
 The reversed word is the original vertex order zero, two, one. Its cached

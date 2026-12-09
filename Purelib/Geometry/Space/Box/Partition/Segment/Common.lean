@@ -60,7 +60,6 @@ private def restrictAt (split : SegmentSplit initial first last domain) {cuts : 
       (fun before => (before.trans_lt lower).2 original.inside.2)
   exact ⟨parent, read ▸ ⟨begins, ends⟩⟩
 
-set_option genInjectivity false in
 /-- The common clock subdivision retains both original containing pieces of each shared interval.
 
 The two input walks may cross different box and tetrahedron boundaries.

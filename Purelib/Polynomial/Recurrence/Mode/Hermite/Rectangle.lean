@@ -64,7 +64,6 @@ end Rectangle
 
 variable {K : Type*} [CommRing K]
 
-set_option genInjectivity false in
 /-- Specification and rank equalities linking a rectangular Hermite cache to its completed basis. -/
 structure Rectangle.Laws (blocks : List (Block K)) (differences : SquareMatrix K blocks.length)
     (word : List (Fin blocks.length)) (rows count : Nat)
@@ -90,7 +89,6 @@ structure Rectangle.Laws (blocks : List (Block K)) (differences : SquareMatrix K
   /-- The constructed identity-block size is exactly the smaller original dimension. -/
   rank_eq : normal.rank = Nat.min rows word.length
 
-set_option genInjectivity false in
 /-- A completed original basis and its cached selected horizon, initial rectangle and coordinate normal form.
 
 The original word retains its own occurrence owner by taking the same cached

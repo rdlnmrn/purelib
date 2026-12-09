@@ -1,5 +1,7 @@
 module
 import Purelib.Integration.Cell.Source
+import Purelib.Integration.Cell.CCL
+import Purelib.Approximation.Gaussian.Name.Coherent.CCL.Cursor.Request
 import Purelib.Integration.Cell.Source.Refinement
 import Purelib.Integration.Cell.Source.Comparison
 import Purelib.Integration.Cell.Source.Comparison.Weights
@@ -1117,6 +1119,21 @@ example : secondContinuation.frontier = identityResult.frontier := by
   change (SourceFrontier.Producer.advance identityProducer firstContinuation.frontier ⟨1, by decide⟩).frontier = _
   rw [SourceFrontier.Producer.advance_reused identityProducer firstContinuation.frontier ⟨1, by decide⟩ paid]
   exact first
+
+/-- A cursor rooted at a noninitial source history reads the supplied cache for its next Gaussian witness
+and both persistent bit requests extend the word rooted at that same history. -/
+example (bounds : identityProcess.State → Purelib.Data.Rat.Interval)
+    (original : ∀ state, bounds state = integralBound state.1.cells) :
+    let overlap := fun (left right : identityProcess.State) =>
+      (SourceFrontier.commonReadings left.1 right.1).integralBounds_overlap
+    let saved := identityProducer.integrationProcess.cursorOfBounds bounds original overlap firstState
+    let next := saved.channel.name.process.refine firstState 1 (by decide)
+    let first := saved.request 1 (by decide) 1
+    let second := first.request 1 (by decide) 2
+    (saved.channel.name.process.witness next).val =
+      Purelib.Data.Gaussian.RationalEmbedding.realPoint (bounds next).midpoint ∧
+      List.IsPrefix first.cursor.machine.emitted second.cursor.machine.emitted := by
+  exact ⟨rfl, Purelib.Approximation.Gaussian.Name.Coherent.CCL.Cursor.Basic.ChannelCursor.request_word_extends _ _ _ _⟩
 
 /-- The bound-process request refines the actual nonempty saved state and meets the new tolerance. -/
 example : (identityProcess.bound secondState).Refines (identityProcess.bound firstState) ∧

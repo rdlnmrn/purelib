@@ -374,7 +374,6 @@ theorem criticalLowerError_normSq_pos (stage : Nat) :
   exact (Gaussian.Norm.Basic.normSq_nonneg _).trans_lt
     nativeErrorOrder
 
-set_option genInjectivity false in
 /-- Exact normalized error data for one critical pair basis transported to a
 possibly later target stage while retaining one fixed displayed source. -/
 structure TransportedNormalForm

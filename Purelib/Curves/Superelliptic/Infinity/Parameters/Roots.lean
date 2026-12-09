@@ -157,7 +157,6 @@ section ParameterMetadata
 attribute [local irreducible] OuterRadius ParameterRoots.Degree ParameterRoots.DegreeTwo
   Outside ParameterRoots.Frame ParameterRoots.Family ParameterRoots.Outputs ParameterRoots.Entries
 
-set_option genInjectivity false in
 /-- The original complete divided-power root preparation and its actual retained paid outputs.
 
 The original degree, input, elimination, isolation, Family and unresampled

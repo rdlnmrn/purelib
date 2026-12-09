@@ -96,7 +96,6 @@ private def point_equivalent (domains : ChartDomains original) (index : Fin curv
           rw [samples.2.2.property]
           exact recovered.symm.trans (Geometric.exact_equivalent point).symm
 
-set_option genInjectivity false in
 /-- A retained curve program with its actual geometric parameter tail and original branch inverse overlap.
 
 The original branch domain, exact base point, coherent value and geometric

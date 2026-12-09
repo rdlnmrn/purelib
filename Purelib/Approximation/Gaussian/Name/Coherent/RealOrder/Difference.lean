@@ -100,7 +100,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
 variable {input image output : CoherentNamed}
 
-set_option genInjectivity false in
 /-- The retained paid strict transport or zero comparison for a nonnegative difference. -/
 inductive Nonnegative (agreement : NamedEquivalent output.name (Coherent.Difference.difference input image).name) :
     (Strict input image ⊕ NamedEquivalent input.name image.name) → Type 1 where
@@ -132,7 +131,6 @@ def Nonnegative.bound {agreement : NamedEquivalent output.name (Coherent.Differe
   | .strict _ paid _ => .inl paid.2.val
   | .equal _ comparedValue _ => .inr comparedValue
 
-set_option genInjectivity false in
 /-- The retained paid strict transport or zero comparison for a nonpositive difference. -/
 inductive Nonpositive (agreement : NamedEquivalent output.name (Coherent.Difference.difference input image).name) :
     (Strict image input ⊕ NamedEquivalent image.name input.name) → Type 1 where

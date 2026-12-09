@@ -113,7 +113,6 @@ variable {genus count otherCount depth : Nat} {curve : HyperellipticCurve genus}
 /-- Allocate one sixty-fourth of the requested error to the source ribbon. -/
 @[expose] def sourceRibbonTarget (requested : Coordinate) : Coordinate := ((requested / 4) / 4) / 4
 
-set_option genInjectivity false in
 /-- Cached endpoint-drift scale, search index and quarter-radius error for a source-chart comparison. -/
 structure EndpointDriftData where
   /-- The cached sum of the two source sample scales. -/
@@ -124,7 +123,6 @@ structure EndpointDriftData where
   error : Coordinate
 
 open Purelib.Approximation in
-set_option genInjectivity false in
 /-- Exact scale, search-index and accuracy laws for cached endpoint drift. -/
 structure EndpointDriftLaws (firstScale secondScale requested : Coordinate) (minFloor : Nat)
     (drift : EndpointDriftData) : Prop where
@@ -138,7 +136,6 @@ structure EndpointDriftLaws (firstScale secondScale requested : Coordinate) (min
   accurate : drift.error < sourceRibbonTarget requested
 
 open Purelib.Curves in
-set_option genInjectivity false in
 /-- Retain a common-stage comparison of two source primitives with one prepared chart.
 
 The original sample owners, ribbon and chart requests are retained together. The chosen stage also pays the endpoint
@@ -388,7 +385,6 @@ section
 open Purelib.Curves
 open Purelib.Data
 
-set_option genInjectivity false in
 /-- Retained source and pullback anchors with their exact origin area contributions. -/
 structure EvaluationOriginData where
   /-- The cached pair of original source anchors. -/
@@ -400,7 +396,6 @@ structure EvaluationOriginData where
   /-- The cached pullback-origin area contribution. -/
   capOriginTerm : Gaussian
 
-set_option genInjectivity false in
 /-- Retained unanchored source area, origin correction and centered source area. -/
 structure EvaluationAreaData where
   /-- The cached unanchored dyadic source area. -/
@@ -410,7 +405,6 @@ structure EvaluationAreaData where
   /-- The cached source area centered at the common interval's left endpoint. -/
   sourceCenteredArea : Gaussian
 
-set_option genInjectivity false in
 /-- Stage-floor and anchor-origin provenance laws for a source-chart evaluation. -/
 structure EvaluationOriginLaws (origins : EvaluationOriginData) : Prop where
   /-- The supplied polynomial stage is no earlier than the retained common floor. -/
@@ -425,7 +419,6 @@ structure EvaluationOriginLaws (origins : EvaluationOriginData) : Prop where
   /-- The cached pullback contribution uses its retained pullback anchor. -/
   capOriginTerm_eq : origins.capOriginTerm = CapOriginTerm request first second origins.capAnchor
 
-set_option genInjectivity false in
 /-- Area readback, correction and comparison-bound laws for a source-chart evaluation. -/
 structure EvaluationAreaLaws (chart : ChartEvaluation request first second) (origins : EvaluationOriginData)
     (areas : EvaluationAreaData) : Prop where
@@ -442,7 +435,6 @@ structure EvaluationAreaLaws (chart : ChartEvaluation request first second) (ori
   /-- The centered source and chart areas differ by less than the requested squared-error target. -/
   centered_bounded : normSq (areas.sourceCenteredArea - chart.retained.area.evaluated.chart.centeredArea) < requested
 
-set_option genInjectivity false in
 /-- Cache the source and chart comparisons at the same permitted stage.
 
 The original anchors, their area contributions and the unanchored and centered source areas are retained with exact
@@ -654,7 +646,6 @@ floor and later-stage evidence are sufficient. -/
 open Purelib.Curves in
 open Purelib.Integration in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Retain the chart increment path with one edge restoring its pullback total.
 
 The cached summary records the exact endpoint correction and its area contribution, together with a bound against the
@@ -955,7 +946,6 @@ open Purelib.Riemann
 open Purelib.Integration
 open Purelib.Data
 
-set_option genInjectivity false in
 /-- Retained source-endpoint increment, restoring connector, drift bound and connector area. -/
 structure Evaluation.SourceRestoredChartConnector where
   /-- The cached paired source endpoint increment. -/
@@ -967,7 +957,6 @@ structure Evaluation.SourceRestoredChartConnector where
   /-- The cached area contribution of the source-restoring edge. -/
   connectorArea : Gaussian
 
-set_option genInjectivity false in
 /-- Endpoint-increment, connector and drift-payment laws for a twice-restored chart. -/
 structure Evaluation.SourceRestoredChartConnectorLaws
     (evaluated : Evaluation request source otherSource first second) (retained : evaluated.RestoredChart)
@@ -983,7 +972,6 @@ structure Evaluation.SourceRestoredChartConnectorLaws
   /-- Each connector component has squared norm at most the cached drift error. -/
   connector_bounded : PrimitiveAreaBounds.PrimitivePoint.Bounded connectorData.connector connectorData.error
 
-set_option genInjectivity false in
 /-- Path, summary-total, connector-area and final area-comparison laws for a twice-restored chart. -/
 structure Evaluation.SourceRestoredChartSummaryLaws
     (evaluated : Evaluation request source otherSource first second) (retained : evaluated.RestoredChart)
@@ -1003,7 +991,6 @@ structure Evaluation.SourceRestoredChartSummaryLaws
   /-- The centered source area and twice-restored summary area satisfy the retained bound. -/
   bounded : normSq (evaluated.sourceCenteredArea - summary.areaValue) ≤ bound
 
-set_option genInjectivity false in
 /-- Retain a second endpoint correction restoring the exact source increment total.
 
 The first restored chart, drift payment, appended connector and cached summary remain linked by exact equations. The new
@@ -1338,7 +1325,6 @@ theorem Evaluation.SourceRestoredChart.bound_linear
 
 open Purelib.Integration in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Retain a finite path replacement with the exact original increment total.
 
 Both paths have cached summaries, and the retained bound compares their complete cumulative areas, including all
@@ -1434,7 +1420,6 @@ theorem PathReplacement.join_bound {n : Nat} (paths : Fin n → List PrimitivePo
 end
 
 open Purelib.Approximation in
-set_option genInjectivity false in
 /-- Retain a positive allowance paying both count and concatenation losses.
 
 The allowance is the minimum of the per-term count payment and the weighted join payment, with strict certificates for

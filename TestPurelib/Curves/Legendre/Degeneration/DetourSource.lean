@@ -84,7 +84,6 @@ attribute [local irreducible]
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
-set_option genInjectivity false in
 /-- The retained signed detour output paired with its canonical incidence bank. -/
 private structure FirstAnchorIncidence where
   /-- The retained four-quarter signed detour output. -/
@@ -93,7 +92,6 @@ private structure FirstAnchorIncidence where
   incidence : { value : Incidence elimination clearances execution frame bank produced //
     value = DetourReference.framedBank execution elimination clearances frame bank produced.1.val }
 
-set_option genInjectivity false in
 /-- The retained incidence bank paired with its canonical lifted punctured grid. -/
 private structure FirstAnchorLift where
   /-- The retained signed detour output and incidence bank. -/
@@ -101,7 +99,6 @@ private structure FirstAnchorLift where
   /-- The canonical lifted punctured grid built from the retained incidence bank. -/
   lifted : CanonicalLift elimination clearances execution frame bank base.incidence.val
 
-set_option genInjectivity false in
 /-- The selected first middle frame entry and its lifted anchor connector walk. -/
 private structure FirstAnchorConnector (lift : FirstAnchorLift elimination clearances execution frame bank) where
   /-- The frame selection consuming the literal first signed middle owner. -/
@@ -127,7 +124,6 @@ private structure FirstAnchorConnector (lift : FirstAnchorLift elimination clear
       (Cuts.Ambient (Fibre.frameCurve frame)).anchor anchorSheet
       vertex.val selected.index
 
-set_option genInjectivity false in
 /-- The original signed producer and canonical incidence retain the actual first middle selection and anchor lift. -/
 private structure FirstAnchor where
   /-- The retained detour output, incidence bank, and lifted punctured grid. -/

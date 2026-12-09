@@ -59,7 +59,6 @@ public theorem Curve.differentialDimension_eq_genus_of_bounds {sheets : Nat}
     curve.differentialDimension = curve.genusCertificate.genus :=
   curve.differentialDimension_eq_genus
 
-set_option genInjectivity false in
 /-- Normalized period matrix `Ω = A⁻¹ B`, synchronized quotient and Riemann bilinear relations. -/
 public structure SuperellipticPeriodsNormalized {g : Nat} (aMatrix bMatrix : NamedMatrix g)
     (scalarFloor : ScalarTailLowerCertificate aMatrix) where
@@ -77,7 +76,6 @@ public structure SuperellipticPeriodsNormalized {g : Nat} (aMatrix bMatrix : Nam
   /-- Symmetry `Ω = Ωᵀ` of the normalized period matrix. -/
   symmetry : MatrixEquivalent omega (transpose omega)
 
-set_option genInjectivity false in
 /-- Complete curve-only finite Riemann period theorem package for a superelliptic curve `y^m = f(x)`
 with `m ≥ 2` and positive-degree squarefree `f`. -/
 public structure SuperellipticPeriods {sheets : Nat}

@@ -1,5 +1,6 @@
 module
 
+public import Purelib.Polynomial.Ascending.Rational.Integral
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Scale
@@ -7,7 +8,7 @@ import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-public import Purelib.Polynomial.Ascending.Rational.Integral.Order
+import Purelib.Polynomial.Ascending.Rational.Integral.Order
 public import Purelib.Polynomial.Ascending.Rational.GaussianEvaluation
 public import Purelib.Polynomial.Ascending.Rational.Evaluation
 public import Purelib.Polynomial.Ascending.Rational.Dense

@@ -74,7 +74,6 @@ open Purelib.Riemann.RootContinuation
 open Purelib.Riemann.RootContinuation.CoherentRoot (CertifiedName)
 open Purelib.RootIsolation
 
-set_option genInjectivity false in
 /-- One real root site of a polynomial isolated on a rational interval, retaining multiplicity and provenance. -/
 structure RealSite (p : CoefficientPolynomial) where
   /-- The admitted coherent numerical channel. -/
@@ -96,7 +95,6 @@ structure RealSite (p : CoefficientPolynomial) where
 
 constructive_injectivity RealSite
 
-set_option genInjectivity false in
 /-- A finite list of real root sites isolated for a polynomial `p` on a rational interval. -/
 structure RealBank (p : CoefficientPolynomial) where
   /-- The finite list of isolated real root sites. -/

@@ -24,7 +24,6 @@ namespace Purelib.Integration.Polynomial.Rectangle.Boundary.Assembly
 open Purelib.Integration.Path.BoundaryRibbon (Gaussian Coordinate)
 
 open Purelib.Integration.Path in
-set_option genInjectivity false in
 /-- Four oriented Gaussian side-area readings for one rectangular cell. -/
 structure Sides where
   /-- The oriented bottom-side area reading. -/ bottom : BoundaryRibbon.Gaussian

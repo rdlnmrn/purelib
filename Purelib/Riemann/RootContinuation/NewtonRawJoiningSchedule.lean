@@ -96,7 +96,6 @@ variable {genus : Nat} {curve : Curves.Hyperelliptic.Basic.HyperellipticCurve ge
   (sewingData : SewingSchedule gridData sewingFloor)
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- Regular joining family synchronized with surface and sewing schedules.
 
 Retains the actual basis preparations and sewing magnitudes at the raw-energy target, with one common index for all

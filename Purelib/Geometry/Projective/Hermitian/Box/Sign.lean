@@ -48,7 +48,6 @@ squared diagonal, so it contracts along the existing finite shrinking track.
 
 namespace Purelib.Geometry.Projective.Hermitian.Box
 
-set_option genInjectivity false in
 /-- A proof-bearing finite certificate that one displayed sample is farther from zero than the form can vary across the
 current box. -/
 structure Certificate

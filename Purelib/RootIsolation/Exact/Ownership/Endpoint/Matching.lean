@@ -25,7 +25,6 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 variable {p : CoefficientPolynomial} {input : FTA.Squarefree.Input p}
   {localBoxes : Fin p.natDegree → Box}
 
-set_option genInjectivity false in
 /-- The retained degree-indexed forward and inverse readback between two original endpoint families. -/
 public structure Matching (target : FTA.Squarefree.Preparation input)
     (transported : (index : Fin p.natDegree) → Track.Basic.WindingOneTrack p (localBoxes index)) where
@@ -72,9 +71,10 @@ public def Matching.ofTracks (target : FTA.Squarefree.Preparation input)
       have apart := (separated first last equal).of_refines
         (Box.Refinement.StrictInterior.refines left.sourceStrict)
         (Box.Refinement.StrictInterior.refines right.sourceStrict)
-      have unique := State.WindingOne.Comparison.not_separated_inside_winding_one input.degreeAtLeastTwo
-        input.squarefree target.elimination (target.boxes.isolation.trackAt left.targetIndex).initial
-        left.localized.owner.refined right.localized.owner.refined firstInside lastInside
+      have unique := State.WindingOne.Comparison.not_separated_inside_winding_one input
+        (target.boxes.isolation.trackAt left.targetIndex).initial
+        left.localized.owner.refined right.localized.owner.refined (Box.Refinement.StrictInterior.refines firstInside)
+        (Box.Refinement.StrictInterior.refines lastInside)
       exact (unique apart).elim
   exact ⟨assignments, Purelib.Data.Fin.Bijection.ofInjectiveEndomap forward injective, fun _ => rfl⟩
 

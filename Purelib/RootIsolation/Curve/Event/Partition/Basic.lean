@@ -48,7 +48,6 @@ the common cut guard vanish.
 
 namespace Purelib.RootIsolation.Curve.Event.Partition
 
-set_option genInjectivity false in
 /-- The finite common tree paired with the total simultaneous classifier for
 every emitted leaf. -/
 structure EventPartition
@@ -80,7 +79,6 @@ def classifyEvents
     classifyLeaf event eventNonzero curve box root leaf member
   classify_cell := fun _leaf _member => rfl
 
-set_option genInjectivity false in
 /-- Constructive location of one displayed parameter in the classified
 common leaf family. -/
 structure LocatedParameter

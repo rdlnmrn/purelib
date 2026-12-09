@@ -32,7 +32,6 @@ finite observation, without choosing a point from an eventual intersection.
 
 namespace Purelib.Measure.CCL.Prefix
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- The separate symbolic weight and geometric spread of a completed prefix.
 

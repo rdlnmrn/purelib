@@ -94,7 +94,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
     UniformReciprocalRootChannels.RootModel cell}
   {target : Coordinate} {floor : Nat}
 
-set_option genInjectivity false in
 /-- A finite dyadic tree with one original prepared root owner at every interior midpoint. -/
 inductive Tree (regular : RegularBounds.Data cap) (model : UniformReciprocalRootChannels.RootModel cell)
     (target : Coordinate) (floor : Nat) : Nat → Coordinate →
@@ -146,7 +145,6 @@ variable {index : Nat} {box : Geometry.Rational.Box}
   {capSample : Primitives.Sample cap differential index box} {minimum
     : Nat}
 
-set_option genInjectivity false in
 /-- A dependent tree of chart requests on the exact original prepared midpoint owners. -/
 inductive ChartTree (capSample : Primitives.Sample cap differential index box) (minimum : Nat) :
     {depth : Nat} → {first last : Coordinate} →
@@ -191,7 +189,6 @@ branches. -/
 
 end ChartTree
 
-set_option genInjectivity false in
 /-- Endpoints are prepared once outside the midpoint tree. -/
 structure Mesh (regular : RegularBounds.Data cap) (model : UniformReciprocalRootChannels.RootModel cell)
     (depth : Nat) (target : Coordinate) (floor : Nat) where
@@ -223,7 +220,6 @@ branches. -/
 
 end Mesh
 
-set_option genInjectivity false in
 /-- Chart requests for the exact original endpoint and midpoint preparation.
 
 The cached common reading stage is separate from the source polynomial stage and pays every original retained vertex

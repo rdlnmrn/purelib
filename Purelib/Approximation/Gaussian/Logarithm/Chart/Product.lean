@@ -121,21 +121,13 @@ def ofCell (leftInput rightInput productInput : CoherentNamed)
     (leftBranch : Anchored.AnchoredChart leftInput) (rightBranch : Anchored.AnchoredChart rightInput)
     (productBranch : Anchored.AnchoredChart productInput)
     (productEquivalent : NamedEquivalent productInput.name (Named.mul leftInput.name rightInput.name))
-    (cell : Cell) (small : cell.radiusSq ≤ 1 / 16)
+    (cell : Cell) (small : cell.radiusSq ≤ 1 / 4)
     (sumMember : Cell.CellMember cell (CoherentNamed.add leftBranch.output rightBranch.output))
     (productMember : Cell.CellMember cell productBranch.output) :
     ProductAlignment leftInput rightInput productInput leftBranch rightBranch productBranch := by
   let sum := CoherentNamed.add leftBranch.output rightBranch.output
   let discrepancy := Difference.difference sum productBranch.output
-  have bounded : ∀ {candidate}, discrepancy.name.process.Possible discrepancy.name.state candidate →
-      Data.Gaussian.Norm.Basic.normSq candidate ≤ 1 / 4 := by
-    intro candidate possible
-    calc
-      Data.Gaussian.Norm.Basic.normSq candidate ≤ 4 * cell.radiusSq :=
-        sumMember.difference_normSq_le productMember possible
-      _ ≤ 4 * (1 / 16 : Data.Rat.Fraction.Rational) :=
-        Data.Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct small (by decide)
-      _ = 1 / 4 := by decide
+  have bounded := sumMember.difference_unitDisk productMember small
   exact ⟨productEquivalent, Exponential.LocalInjectivity.zero_of_unit discrepancy bounded
     (Transition.exp_productBranchDiscrepancy_unit leftInput rightInput productInput
       leftBranch rightBranch productBranch productEquivalent)⟩

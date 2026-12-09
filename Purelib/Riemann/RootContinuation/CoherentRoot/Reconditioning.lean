@@ -28,7 +28,6 @@ open Purelib.Polynomial.Approximation.Gaussian renaming Residual -> PolynomialRe
 variable {polynomial : GaussianPolynomial} {ambient : Box}
 variable {track : WindingOneTrack polynomial ambient}
 
-set_option genInjectivity false in
 /-- A restart of an original root program at one paid original cache state.
 
 The paid request retains its original start, stopping stage and state. The new
@@ -199,7 +198,7 @@ and consumes no numerical state refinement while choosing those indices.
     (input : FTA.Squarefree.Input polynomial) :
     Equivalence.NamedEquivalent original.value.name prepared.root.value.name := by
   rewrite [original.value_approximation, prepared.root.value_approximation]
-  exact (original.compare_nested input prepared.root prepared.nested).toNamed
+  exact (original.compare_nested input prepared.root (Box.Refinement.StrictInterior.refines prepared.nested)).toNamed
 
 /-- Retain the restarted residual on the unchanged original channel using its explicit computed comparison schedule. -/
 @[expose] def scheduledResidual (prepared : Reconditioning original start)

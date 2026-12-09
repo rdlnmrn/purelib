@@ -448,7 +448,6 @@ variable {cover : Cover data} {interval :
   {polynomials : RegularBasisPolynomials cap
     index box}
 
-set_option genInjectivity false in
 /-- The actual dyadic source and pullback sample blocks on one retained common interval.
 
 Both complete increment paths and executable summaries remain cached with their full area difference. -/

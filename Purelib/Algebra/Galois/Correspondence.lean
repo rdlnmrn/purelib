@@ -570,7 +570,6 @@ end Subgroup
 
 /-! ## Section 2: `FinGroup` homomorphisms and solvable-group closure -/
 
-set_option genInjectivity false in
 /-- Explicit group homomorphism between finite groups `G1 → G2`. -/
 structure FinGroupHom (G1 G2 : FinGroup) where
   /-- Underlying function `Fin G1.order → Fin G2.order`. -/
@@ -1653,7 +1652,6 @@ def AutoGroup.fixedField_of_stabilizer_iso (hK : CharZeroField K) {dM N : Nat}
   algIso_of_injective_eq_dim M (G.fixedField hK S) embS.toAlgHom embS.injective
     (G.dim_eq_fixedDim_stabilizer hK hGal emb)
 
-set_option genInjectivity false in
 /-- Witness of a primitive element `θ ∈ M` with irreducible minimal polynomial `m` of degree `dM`
 and explicit `K`-algebra isomorphism `K[X]/(m) ≃_K M`. -/
 structure PrimitiveElement (hK : CharZeroField K) {dM : Nat} (M : FinFieldExt K dM) where

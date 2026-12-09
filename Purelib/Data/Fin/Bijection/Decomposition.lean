@@ -92,7 +92,6 @@ theorem remove_head_length (orbit : Orbit bijection start) (tail : List (Fin cou
 
 end Orbit
 
-set_option genInjectivity false in
 /-- One component retains its actual original start and cached first-return orbit. -/
 structure Component (bijection : Bijection count count) where
   /-- The original starting index selected from the retained carrier order. -/
@@ -112,7 +111,6 @@ namespace Component
 
 end Component
 
-set_option genInjectivity false in
 /-- An original finite carrier is partitioned into actual retained bijection components.
 
 Each component carries its original first-return certificate. Flattening the

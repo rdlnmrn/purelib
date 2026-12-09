@@ -47,7 +47,6 @@ section
 
 namespace Purelib.Integration.Polynomial.Gaussian.Path.Basic.PathModel
 
-set_option genInjectivity false in
 /-- An ordered constant-path refinement whose child blocks carry parent-child comparison allowances.
 
 The original parent and child models remain fixed; each certificate names the comparison block for its actual parent. -/

@@ -71,7 +71,6 @@ open Purelib.Data.CCL.Encoding in
 open Purelib.Data.Rat in
 open Purelib.Geometry.Projective in
 open Purelib.Measure in
-set_option genInjectivity false in
 /-- A point family realizing all three states of a retained covariance enclosure.
 
 The exact nested state contains separate sum-probe, left-probe and right-probe prefix states, and the same points must

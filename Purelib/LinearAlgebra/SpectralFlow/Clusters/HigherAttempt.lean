@@ -42,7 +42,6 @@ abbrev HigherFactorRow := List ((index : Fin (factors.get factor).entry.part.pol
   HigherOwnerEntry spectrum preprocessing factors nonempty pairwise observed factor boxes degree branch
     output positive budget entries index)
 
-set_option genInjectivity false in
 /-- A higher-factor attempt retains its exact assignment and classification caches.
 
 The equations identify the stored values with the actual finite procedures.
@@ -136,7 +135,6 @@ theorem HigherFactorAttempt.mem_unresolvedAssignments
     · rw [reading]
       rfl
 
-set_option genInjectivity false in
 /-- A higher-factor result keeps either a completed map or the actual unresolved evidence. -/
 inductive HigherFactorOutcome
     (attempt : HigherFactorAttempt spectrum preprocessing factors nonempty pairwise observed factor boxes degree branch

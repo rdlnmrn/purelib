@@ -71,7 +71,6 @@ public theorem pieceClockSlope_read (volume : SectionVolume equation partition)
         volume.affineValue (piece.location proper interval.lower (Basic.le_refl _) interval.ordered.le)) /
           (interval.upper - interval.lower) := (rfl)
 
-set_option genInjectivity false in
 /-- The exact clock slopes of all pieces of one original segment split.
 
 The retained table evaluates the sampled piece endpoints from the
@@ -304,7 +303,6 @@ public theorem unique (root : SegmentZero volume split proper) (saved : SegmentS
 variable {other : box.Partition} {next : SectionVolume equation other}
   {nextSplit : SegmentSplit other first last domain}
 
-set_option genInjectivity false in
 /-- The discrepancy between two exact sampled roots on the same retained physical line.
 
 The second mesh locates the first root's physical point using its own

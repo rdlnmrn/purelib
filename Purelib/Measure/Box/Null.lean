@@ -30,7 +30,6 @@ no outer-measure infimum or collection of all covers is formed.
 
 namespace Purelib.Measure.Box.Null
 
-set_option genInjectivity false in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Measure in
@@ -130,7 +129,6 @@ end EffectiveNull
 
 /-! ## Displayed finite null families -/
 
-set_option genInjectivity false in
 open Purelib.Data.Gaussian in
 open Purelib.Measure in
 /-- Retain a Gaussian-rational predicate with an effective-null box-cover procedure for that same predicate. -/

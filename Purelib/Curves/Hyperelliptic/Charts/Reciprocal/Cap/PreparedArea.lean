@@ -742,7 +742,6 @@ theorem areaPairs_polynomial_total (sample : Sample request capSample) :
 
 end Sample
 
-set_option genInjectivity false in
 /-- Choose the integration tolerance from the requested full area error. The fixed slope is retained before selecting or
 building a model stage. -/
 structure AreaRequest (data : ParentData cap differential count parent) (target :
@@ -821,7 +820,6 @@ theorem paid (request :
       rw [Fraction.Field.mul_comm]
       exact Fraction.Field.div_mul_cancel_of_ne _ _ denominator.ne'
 
-set_option genInjectivity false in
 /-- Cache both literal paths and their finite total/area summaries. -/
 structure Evaluation (request :
   AreaRequest data target floor)

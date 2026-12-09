@@ -42,7 +42,6 @@ public section
 
 /-! ## Explicit quadratic field `ℚ(√2)` for quadratic-extension flags -/
 
-set_option genInjectivity false in
 /-- Exact scalar `re + im · √2` in the explicit quadratic field `ℚ(√2)`. -/
 structure QuadSqrt2 where
   /-- Rational part. -/

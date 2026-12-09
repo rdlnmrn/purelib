@@ -116,7 +116,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {compared : SegmentComparison placement piece
     differential parentSheet}
 
-set_option genInjectivity false in
 /-- Intrinsic degree shape selects the actual chart construction. -/
 inductive CapRequest (prepared :
   CapPreparation regular compared)
@@ -248,7 +247,6 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks.Lifted
 end Data
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks.LiftedMesh.SegmentComparison.CapRequest in
-set_option genInjectivity false in
 /-- Retain the selected chart certificate and flatten each actual path once. -/
 structure Evaluation (request :
   CapRequest prepared target

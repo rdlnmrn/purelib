@@ -271,7 +271,6 @@ variable {retained inputs capacities requested minimum}
 
 namespace ParentRunSchedules
 
-set_option genInjectivity false in
 /-- A common numerical source stage for the entire retained dependent schedule vector.
 
 The stage is certified to equal the maximum of the input index and all original schedule thresholds. -/

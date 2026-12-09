@@ -23,7 +23,6 @@ infimum.
 
 namespace Purelib.Measure
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- Primitive cells with a coverage relation and nonnegative rational cost.
 
@@ -36,7 +35,6 @@ structure CoverScheme (α Cell : Type) where
 
 constructive_injectivity CoverScheme
 
-set_option genInjectivity false in
 /-- A finite list of cells from one retained cover scheme.
 
 The list need not cover any particular predicate. Coverage evidence is expressed separately by `Cover.Covers`. -/

@@ -44,7 +44,6 @@ namespace Comparison
 
 end Comparison
 
-set_option genInjectivity false in
 /-- An original normalized Laurent symbol's independent winding and actual recurrence boundary ledger.
 
 The same original inventory supplies the argument data, formal characteristic

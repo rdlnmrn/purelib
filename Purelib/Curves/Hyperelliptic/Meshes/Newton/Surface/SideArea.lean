@@ -168,7 +168,6 @@ variable (geometry : Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Side
   : Nat) : Prop :=
   ∀ first second, ((entries.get first).get second).index ≤ index
 
-set_option genInjectivity false in
 /-- One coefficient-independent comparison schedule for every basis pair on an original whole-face side trace. -/
 structure SideRequest (tolerance : Fraction.Rational) where
   /-- The actual original basis-pair request bank on the retained side geometry. -/ entries :

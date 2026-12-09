@@ -46,7 +46,6 @@ variable {metric : Field} {partials : Field.Expressions metric}
   grid.density (metric.formAt (triangle.edge position time)).determinant *
     triangle.edgeCovariantCoefficient connection position time
 
-set_option genInjectivity false in
 /-- Nonnegativity, pointwise magnitude and unit-clock secant laws for `EdgeGeodesicBounds`. -/
 public structure EdgeGeodesicBoundsLaws (triangle : Triangle)
     (connection : Connection.Expressions metric partials) (position : Fin 3)
@@ -74,7 +73,6 @@ public structure EdgeGeodesicBoundsLaws (triangle : Triangle)
       triangle.edgeGeodesicCoefficient connection grid position last) ≤
       weighted.slope * Fraction.abs (first - last)
 
-set_option genInjectivity false in
 /-- Uniform bounds for the original quotient, determinant and weighted geodesic coefficient.
 
 The quotient and determinant ceilings apply along the actual directed

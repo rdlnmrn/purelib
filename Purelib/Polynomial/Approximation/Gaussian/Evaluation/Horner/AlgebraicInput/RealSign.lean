@@ -71,7 +71,6 @@ def readWeak {input : CoherentNamed} {source : Sidecar input} (polynomial : Basi
   | .nonreal _ _ notReal => False.elim (notReal ⟨outputReal polynomial input real⟩)
   | .real _ _ _ _ result _ => result
 
-set_option genInjectivity false in
 /-- The original algebraic evaluation, proved output realness and its same cached weak sign.
 
 The input sidecar, its operational realness comparison and the rational

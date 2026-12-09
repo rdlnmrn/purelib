@@ -87,7 +87,6 @@ theorem tangent_ne_constantMultiple {curve : RationalCurve} (data : Differential
     Gaussian.Basic.sub_self, Gaussian.Basic.zero_mul]
   rfl
 
-set_option genInjectivity false in
 /-- A computed failure of a supplied rational-curve differential equation inside its original interval.
 
 The original curve and supplied derivative record remain indices. The

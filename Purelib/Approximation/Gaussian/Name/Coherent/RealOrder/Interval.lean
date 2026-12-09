@@ -20,6 +20,9 @@ comparison using those exact states and no further sampling request.
 -/
 
 public section
+
+open Purelib.Data.Rat.Fraction.Order
+
 namespace Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Strict
 
 open Purelib.Approximation.Gaussian.Name.RealInterval
@@ -38,12 +41,19 @@ def ofIntervals {first second : CoherentNamed} (left right : Interval.Bounds)
       result.secondState = second.name.state ∧ result.gap = right.lower - left.upper } := by
   let result : Strict first second := by
     refine ⟨first.name.state, (fun possible => possible), second.name.state, (fun possible => possible),
-      right.lower - left.upper, Fraction.Order.Arithmetic.sub_pos_direct separated, ?_⟩
+      right.lower - left.upper, Arithmetic.sub_pos_direct separated, ?_⟩
     intro x y firstPossible secondPossible
     have firstBounds := (firstInside firstPossible).2
     have secondBounds := (secondInside secondPossible).2
-    exact Fraction.Order.Arithmetic.sub_le_sub_direct secondBounds.1 firstBounds.2
+    exact Arithmetic.sub_le_sub_direct secondBounds.1 firstBounds.2
   exact ⟨result, rfl, rfl, rfl⟩
+
+/-- Independent samples past the two retained comparison states pay the original strict gap. -/
+theorem gap_le_sample_sub {a b : Gaussian.Sequence.ApproximationData}
+    (order : Strict (CoherentNamed.ofApproximation a) (CoherentNamed.ofApproximation b))
+    {i j : Nat} (left : (show Nat from order.firstState) ≤ i) (right : (show Nat from order.secondState) ≤ j) :
+    order.gap ≤ (b.sample j).re - (a.sample i).re :=
+  order.lower ⟨i, left, rfl⟩ ⟨j, right, rfl⟩
 
 end Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Strict
 
@@ -79,7 +89,6 @@ abbrev UpperPayment (bounds : Rat.Interval.Bounds) (input : CoherentNamed)
     (real : NamedEquivalent input.name input.conj.name) (upper : Strict input (endpoint bounds.upper)) :=
   FirstResult upper (projected_equivalent input real)
 
-set_option genInjectivity false in
 /-- Both original paid interval comparisons and their common real-sampler floor.
 
 The strict comparisons, realness proof and original input remain indices.
@@ -149,8 +158,67 @@ theorem sandwich {bounds : Rat.Interval.Bounds} {input : CoherentNamed}
   have upperBound := selected.upperPaid.2.val.lower upperSample upperPoint
   change selected.lowerPaid.2.val.gap ≤ ((RealProjection.source input).sample index).re - bounds.lower at lowerBound
   change selected.upperPaid.2.val.gap ≤ bounds.upper - ((RealProjection.source input).sample index).re at upperBound
-  exact ⟨Fraction.Order.Arithmetic.le_of_sub_nonneg_direct (selected.lowerPaid.2.val.positive.le.trans lowerBound),
-    Fraction.Order.Arithmetic.le_of_sub_nonneg_direct (selected.upperPaid.2.val.positive.le.trans upperBound)⟩
+  exact ⟨Arithmetic.le_of_sub_nonneg_direct (selected.lowerPaid.2.val.positive.le.trans lowerBound),
+    Arithmetic.le_of_sub_nonneg_direct (selected.upperPaid.2.val.positive.le.trans upperBound)⟩
+
+/-- Strict bracketing persists on three independently sampled equivalent channels.
+
+A single finite floor suffices in either orientation, even when both endpoint values vary with their indices. -/
+def betweenSampleFloor {a x b : CoherentNamed} (sa sx sb : Sequence.ApproximationData)
+    (ea : NamedEquivalent a.name sa.toNamed) (ex : NamedEquivalent x.name sx.toNamed)
+    (eb : NamedEquivalent b.name sb.toNamed)
+    (signs : (Strict a x × Strict x b) ⊕ (Strict x a × Strict b x)) :
+    {floor : Nat // ∀ {i j k : Nat}, floor ≤ i → floor ≤ j → floor ≤ k →
+      ((sa.sample i).re < (sx.sample j).re ∧ (sx.sample j).re < (sb.sample k).re) ∨
+      ((sb.sample k).re < (sx.sample j).re ∧ (sx.sample j).re < (sa.sample i).re)} := by
+  have ordered {l r : CoherentNamed} (sl sr : Sequence.ApproximationData)
+      (el : NamedEquivalent l.name sl.toNamed) (er : NamedEquivalent r.name sr.toNamed) (h : Strict l r) :
+      {n : Nat // ∀ {i j : Nat}, n ≤ i → n ≤ j → (sl.sample i).re < (sr.sample j).re} := by
+    let left := (h.replaceFirst (target := CoherentNamed.ofApproximation sl) el).2.val
+    let both := (left.replaceSecond (target := CoherentNamed.ofApproximation sr) er).2.val
+    refine ⟨Nat.max both.firstState both.secondState, fun hi hj => ?_⟩
+    exact Arithmetic.lt_of_sub_pos_direct (both.positive.trans_le (both.gap_le_sample_sub
+      ((Nat.Order.le_max_left ..).trans hi) ((Nat.Order.le_max_right ..).trans hj)))
+  cases signs with
+  | inl forward =>
+    obtain ⟨low, hl⟩ := ordered sa sx ea ex forward.1
+    obtain ⟨high, hh⟩ := ordered sx sb ex eb forward.2
+    exact ⟨Nat.max low high, fun hi hj hk => .inl ⟨hl ((Nat.Order.le_max_left ..).trans hi)
+      ((Nat.Order.le_max_left ..).trans hj), hh ((Nat.Order.le_max_right ..).trans hj)
+      ((Nat.Order.le_max_right ..).trans hk)⟩⟩
+  | inr reverse =>
+    obtain ⟨low, hl⟩ := ordered sb sx eb ex reverse.2
+    obtain ⟨high, hh⟩ := ordered sx sa ex ea reverse.1
+    exact ⟨Nat.max low high, fun hi hj hk => .inr ⟨hl ((Nat.Order.le_max_left ..).trans hk)
+      ((Nat.Order.le_max_left ..).trans hj), hh ((Nat.Order.le_max_right ..).trans hj)
+      ((Nat.Order.le_max_right ..).trans hi)⟩⟩
+
+/-- A strictly bracketed channel has arbitrarily late projected samples between the two endpoint values.
+
+Either orientation is allowed. The comparisons select a common finite floor after which the
+projected sampler stays between the same two rational values. -/
+theorem cofinal_between {input : CoherentNamed} (real : NamedEquivalent input.name input.conj.name)
+    {a b : Fraction.Rational}
+    (signs : (Strict (endpoint a) input × Strict input (endpoint b)) ⊕
+      (Strict input (endpoint a) × Strict (endpoint b) input)) (start : Nat) :
+    ∃ j, start ≤ j ∧
+      (let x := ((RealProjection.source input).sample j).re; (a ≤ x ∧ x ≤ b) ∨ (b ≤ x ∧ x ≤ a)) := by
+  have ordered {lo hi : Fraction.Rational} (lower : Strict (endpoint lo) input) (upper : Strict input (endpoint hi)) :
+      ∃ j, start ≤ j ∧ lo ≤ ((RealProjection.source input).sample j).re ∧
+        ((RealProjection.source input).sample j).re ≤ hi := by
+    let order := lower.trans upper
+    have gap := order.lower (x := (⟨lo, 0⟩ : Canonical)) (y := (⟨hi, 0⟩ : Canonical)) rfl rfl
+    let bounds : Rat.Interval.Bounds := ⟨lo, hi, Arithmetic.le_of_sub_nonneg_direct
+      (order.positive.le.trans gap)⟩
+    let selected := select bounds input real lower upper
+    exact ⟨Nat.max start selected.floor, Nat.Order.le_max_left .., sandwich selected _ (Nat.Order.le_max_right ..)⟩
+  cases signs with
+  | inl forward =>
+    obtain ⟨j, later, between⟩ := ordered forward.1 forward.2
+    exact ⟨j, later, .inl between⟩
+  | inr reverse =>
+    obtain ⟨j, later, between⟩ := ordered reverse.2 reverse.1
+    exact ⟨j, later, .inr between⟩
 
 /-- The actual selected finite tail of the original real-axis projection. -/
 def source {bounds : Rat.Interval.Bounds} {input : CoherentNamed}
@@ -198,7 +266,6 @@ abbrev LowerWeak (bounds : Rat.Interval.Bounds) (input : CoherentNamed) :=
 abbrev UpperWeak (bounds : Rat.Interval.Bounds) (input : CoherentNamed) :=
   Strict input (endpoint bounds.upper) ⊕ NamedEquivalent input.name (endpoint bounds.upper).name
 
-set_option genInjectivity false in
 /-- One selected closed-interval source with the original weak comparison branches.
 
 Equality retains the supplied endpoint comparison. A strict interior retains

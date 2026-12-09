@@ -72,7 +72,6 @@ namespace Purelib.Curves.Plane.Conic
           simpa only [pow_two] using
             ExplicitField.mul_ne_zero aZero aZero))
 
-set_option genInjectivity false in
 /-- A scaled coefficient presentation of a focus/directrix parabola.
 
 The directrix is non-null, the focus lies off it, and one nonzero scale relates all six conic coefficients to the

@@ -148,7 +148,6 @@ end Preparation
             (Derivative.exponentCoefficient primitive / 2) * primitive.numerator.eval point *
               specification.polynomialDerivative.eval point
 
-set_option genInjectivity false in
 /-- A lowering step retaining its original input, exact primitive, original derivative certificate and remainder.
 
 The primitive and remainder both use one fewer denominator pair than the

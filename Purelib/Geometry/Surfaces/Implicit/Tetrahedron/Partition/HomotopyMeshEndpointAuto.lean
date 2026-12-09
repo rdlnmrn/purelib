@@ -45,7 +45,6 @@ public def cutEuler? {plane : Fin 3 × Rational} :
     some ⟨mesh.euler_eq_owner.trans (paid.euler_eq.trans common.mesh.euler_eq_owner.symm)⟩
   | _ => none
 
-set_option genInjectivity false in
 /-- Try the original subdivision planes in order with a finite allowance.
 
 Every consumed candidate retains its actual complete comparison, including
@@ -104,7 +103,6 @@ public def PlaneSearch.euler? {budget : Nat} {planes : List (Fin 3 × Rational)}
   | none => none
   | some checked => cutEuler? common original mesh checked.2
 
-set_option genInjectivity false in
 /-- The exact original indexed match or the retained original subdivision-plane search. -/
 public inductive Attachment (budget : Nat) where
   /-- Both actual original indexed meshes match and retain the complete indexed check. -/

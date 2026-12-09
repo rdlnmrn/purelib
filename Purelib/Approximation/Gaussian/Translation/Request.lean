@@ -26,7 +26,6 @@ digit cell need not use identical internal coordinates.
 
 namespace Purelib.Approximation.Gaussian.Translation
 
-set_option genInjectivity false in
 /-- A positive rational squared-precision request. -/
 structure Request where
   /-- The retained rational squared-precision target. -/ targetSq : Fraction.Rational

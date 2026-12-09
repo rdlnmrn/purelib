@@ -304,7 +304,6 @@ theorem coordinate_gaps_small {parents : List (CenteredEdge curve differential)}
                   exact (junctions.1.coordinate_accurate ((Data.Nat.Order.le_max_left _ _).trans later)
                     ((Data.Nat.Order.le_max_left _ _).trans later)).le
 
-set_option genInjectivity false in
 /-- The exact endpoint coordinates and complete bounded gap list of the retained exterior-parent path.
 
 Both endpoints and the ordered gaps read back the original cached evaluations, including inter-parent connectors and

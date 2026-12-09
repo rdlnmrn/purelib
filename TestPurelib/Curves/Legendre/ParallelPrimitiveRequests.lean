@@ -84,7 +84,6 @@ open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.OwnerMoves
 
-set_option genInjectivity false in
 /-- Nominal bundle retaining one primitive target cache, its factory identity, and its source point. -/
 private structure PrimitiveMoveEndpointsBundle.{u, v} {Retained : Type u} (spec : Retained)
     (SourcePointT : Retained → Type v) where

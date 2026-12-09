@@ -77,7 +77,6 @@ inductive VanishingOrientation
 deriving DecidableEq
 derive_exposed_repr Conventions.VanishingOrientation
 
-set_option genInjectivity false in
 /-- The complete convention lock used by the Legendre calculation. -/
 structure Convention where
   /-- The positive orientation of the parameter plane. -/ parameterPlane : PlaneOrientation

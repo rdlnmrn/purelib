@@ -47,7 +47,6 @@ def Orbit.multiplierSigns (orbit : Orbit map period) :
     orbit.interval orbit.rootCount orbit.lowerClear orbit.upperClear).mapError Sum.inr
   return (minusOne, plusOne)
 
-set_option genInjectivity false in
 /-- The multiplier classifications distinguished by their signed comparisons with the two unit multipliers. -/
 inductive MultiplierKind where
   /-- The multiplier is below minus one. -/

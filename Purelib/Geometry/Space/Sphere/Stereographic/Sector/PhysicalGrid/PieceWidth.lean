@@ -262,7 +262,6 @@ theorem pieceWidthDepth_paid {quarter : Quadrant} (request : Rational) (positive
   exact ⟨(reading.pieceBounds_width_le.1.trans paid).trans_lt (Field.half_lt_self positive),
     (reading.pieceBounds_width_le.2.trans paid).trans_lt (Field.half_lt_self positive)⟩
 
-set_option genInjectivity false in
 /-- A paid pair of piece enclosures retaining one original physical reading. -/
 structure RequestedPieces (quarter : Quadrant) (request : Rational) (floor : Nat) where
   /-- The retained grid depth. -/ depth : Nat

@@ -37,7 +37,6 @@ open Purelib.Topology.Surface.Triangulation
 variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
   {gluing : Gluing owner} {orders : VectorData (LinkOrder owner) vertexCount}
 
-set_option genInjectivity false in
 /-- Original signed rational observations measured in full-turn units.
 
 Each side and sector observation is indexed by its actual occurrence.
@@ -303,7 +302,6 @@ public theorem abs_total_sub_euler_le (saved : PeriodSamples surface) :
         (abs_readSum_le _ saved.seamResidual))
       (abs_readSum_le _ saved.vertexDefect)
 
-set_option genInjectivity false in
 /-- A paid original reading or the retained allowance that needs further refinement. -/
 public inductive Payment (saved : PeriodSamples surface) (request : Request) where
   /-- The calculated allowance pays the request for the original total. -/

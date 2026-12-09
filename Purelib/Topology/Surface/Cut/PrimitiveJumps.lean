@@ -41,7 +41,6 @@ namespace ProjectedEdgePair
 variable {source target : Nat} {labels : Fin source → Fin target}
 
 open Purelib.Topology.Polygon.Stokes in
-set_option genInjectivity false in
 /-- Cached calculations for one actual pair.
 
 The retained pair supplies both cut occurrences. Every jump, increment, defect and area contribution is cached with an
@@ -248,7 +247,6 @@ variable {source target : Nat} {labels : Fin source → Fin target} {edges : Lis
 
 open Purelib.Topology.Surface.Cut.PrimitiveJumps in
 open Purelib.Topology.Surface.Cut.PrimitiveJumps.ProjectedEdgePair in
-set_option genInjectivity false in
 /-- All executable pair calculations and aggregate sums are cached.
 
 The retained sample list reads back the pairing's exact original pairs. Boundary, jump and defect totals are tied to

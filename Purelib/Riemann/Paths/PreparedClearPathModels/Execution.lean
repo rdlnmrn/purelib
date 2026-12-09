@@ -15,7 +15,6 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 open Purelib.Riemann.Branches
 
-set_option genInjectivity false in
 /-- The original per-segment execution route, retained unchanged during continuation. -/
 inductive Policy where
   /-- Execute the actual finite dyadic preparation. -/ | direct
@@ -26,7 +25,6 @@ inductive Policy where
 variable {polynomial : GaussianPolynomial} {ambient : Box}
     {start middle finish : Gaussian}
 
-set_option genInjectivity false in
 /-- One acquired complete segment with the exact requested dyadic data and geometry.
 
 The prepared subdivision and its terminal owner are retained. The equations certify its original request list, parameter
@@ -139,7 +137,6 @@ end Segment
     zeroEndpoint.parameter oneEndpoint.parameter) depth <
   PreparedSheetContinuation.uniformPreparedClearanceFloor head rootDiameter
 
-set_option genInjectivity false in
 /-- The precise stopped head and execution policy's unfulfilled condition.
 
 A zero segment budget suspends before acquiring the head. Other constructors retain the original failed guard or actual
@@ -179,7 +176,6 @@ namespace StopReason
 
 end StopReason
 
-set_option genInjectivity false in
 /-- A retained successful prefix ending at the exact stopped original segment and unresolved dependent tail.
 
 Every cached head carries its actual complete segment, requested dyadic data and terminal owner. The remaining prefix is
@@ -224,7 +220,6 @@ namespace Inconclusive
 
 end Inconclusive
 
-set_option genInjectivity false in
 /-- A successful exact dyadic bank or a retained finite stopped execution. -/
 inductive Outcome (policy : Policy) (depth : Nat) (rootDiameter : Fraction.Rational)
     (positive : 0 < rootDiameter) (path : Geometry.ClearPath polynomial ambient start finish)
@@ -275,7 +270,6 @@ theorem consumed_prepend {policy : Policy} {depth : Nat} {rootDiameter : Fractio
 
 end Outcome
 
-set_option genInjectivity false in
 /-- A bounded execution retaining its actual finite segment budget and paid work count.
 
 Depth, diameter, safety policy, original path, ambient containment and starting owner index this result. Its typed

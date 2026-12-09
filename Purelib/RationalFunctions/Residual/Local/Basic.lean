@@ -24,7 +24,6 @@ namespace Purelib.RationalFunctions.Residual.Local.Basic
 open Purelib.Polynomial in
 open Purelib.Geometry in
 open Purelib.RootIsolation in
-set_option genInjectivity false in
 /-- Retained source-root data and coprimality evidence for a local quotient.
 
 The source has positive degree. A winding-one track and a current winding-one state are both indexed by that source and

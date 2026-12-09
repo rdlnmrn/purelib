@@ -525,7 +525,6 @@ theorem weierstrass_cover {z : Canonical} (hz : normSq z = 1) :
 
 /-! ## Bivariate Hermitian matrix Laurent Bloch symbols -/
 
-set_option genInjectivity false in
 /-- One bivariate matrix Laurent term `coeff * z₁^{exp1} z₂^{exp2}`. -/
 structure Term (n : Nat) where
   /-- Integer exponent of `z₁`. -/ exp1 : Int
@@ -541,7 +540,6 @@ constructive_injectivity Term
       Arithmetic.add (Arithmetic.scale (unitPow z₁ t.exp1 * unitPow z₂ t.exp2) t.coeff)
         (evalTerms rest z₁ z₂)
 
-set_option genInjectivity false in
 /-- A bivariate Hermitian Laurent matrix Bloch symbol `H(z₁, z₂)` on `T²_ℚ = S¹_ℚ × S¹_ℚ`. -/
 structure Symbol (n : Nat) where
   /-- Finite list of bivariate Laurent matrix terms. -/
@@ -881,7 +879,6 @@ theorem eval_sub_matrix_norm_le {n : Nat} (H : Symbol n) {z₁ z₂ w₁ w₂ : 
 
 /-! ## Cellwise rational bulk-gap verifier on the 4-chart Weierstrass cover -/
 
-set_option genInjectivity false in
 /-- A rational parameter rectangle `[c1 - h1, c1 + h1] × [c2 - h2, c2 + h2]` in chart `(s1, s2)`. -/
 structure ChartCell where
   /-- First circle chart sign (`true` = right semicircle, `false` = left). -/ s1 : Bool
@@ -1011,7 +1008,6 @@ theorem contains_quarter (cell : ChartCell) {t1 t2 : Rational} (hIn : cell.conta
 
 end ChartCell
 
-set_option genInjectivity false in
 /-- Outcome of certifying a bulk gap on a single `ChartCell`. -/
 inductive CellGapOutcome {n : Nat} (H : Symbol n) (cell : ChartCell) where
   /-- Uniform positive squared action gap certified across every point of `cell`. -/
@@ -1213,7 +1209,6 @@ theorem combine_quarter_bounds {n : Nat} (H : Symbol n) (cell : ChartCell)
                                   (minRat_pos (minRat_pos hp1 hp2) (minRat_pos hp3 hp4))
                                   (combine_quarter_bounds H cell b1 b2 b3 b4)
 
-set_option genInjectivity false in
 /-- Complete typed outcome of bulk-gap certification on `T²_ℚ = S¹_ℚ × S¹_ℚ`. -/
 inductive GapOutcome {n : Nat} (H : Symbol n) where
   /-- Uniform positive squared action gap certified across all of `T²_ℚ`. -/

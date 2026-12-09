@@ -60,7 +60,6 @@ open Purelib.Polynomial
 open Purelib.RootIsolation
 open Purelib.Approximation
 
-set_option genInjectivity false in
 /-- Fully displayed output of the denominator-controlled approximation. -/
 structure Output
     {p : Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box} {degreeBound :

@@ -40,7 +40,6 @@ private theorem determinant_cyclic (axis : Fin 3) (first middle last : Vector3 R
     dsimp only
     ring1
 
-set_option genInjectivity false in
 /-- A transverse chart retains one nonzero original component of its oriented edge displacement. -/
 public structure Transverse (edge : Vector3 Rational) where
   /-- The first coordinate in the original cyclic order. -/

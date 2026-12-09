@@ -36,7 +36,6 @@ public abbrev CutLocation (prepared : Prepared input equation) (point : Fin 3 �
   { location : FiberLocation prepared.sections point //
     location.leaf = divNat cell ∧ location.tetrahedron.index = modNat cell }
 
-set_option genInjectivity false in
 /-- A two-sided finite seam observation with its original segment position and exact projection agreement. -/
 public structure CutSeam (prepared : Prepared input equation) (axis : Fin 3) (coordinate : Rational)
     (start finish : Fin 3 → Rational) (left right : Index input.partition) (time : Rational) where
@@ -76,7 +75,6 @@ public theorem CutSeam.sharedProjection {prepared : Prepared input equation} {ax
     rw [original.linearPoint_eq, located.linearPoint_eq]
   exact unchanged.trans (FiberLocation.sharedProjectedCoordinate prepared.checkedFaces prepared.proper located into i)
 
-set_option genInjectivity false in
 /-- A finite two-sided examination keeps its original failing ray endpoint or unpaid residual if unresolved. -/
 public inductive CutSeamOutcome (prepared : Prepared input equation) (axis : Fin 3) (coordinate : Rational)
     (start finish : Fin 3 → Rational) (left right : Index input.partition) (time value : Rational) where

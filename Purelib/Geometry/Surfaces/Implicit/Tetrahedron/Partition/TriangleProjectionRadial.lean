@@ -33,7 +33,6 @@ private theorem radialCenter_read (volume : SectionVolume equation partition) (c
   cases center with
   | mk t r s => exact volume.affineExtensionPlane_level leaf index (spatialCoordinate ⟨t, r, s⟩)
 
-set_option genInjectivity false in
 /-- One original tetrahedron whose sampled affine extension is strictly negative at the common centre. -/
 public structure RadialCell (volume : SectionVolume equation partition) (center : Vector3 Rational)
     (leaf : Fin partition.leaves.length) (index : Fin 6) where
@@ -117,7 +116,6 @@ public theorem facetPlane_read (cell : RadialCell volume center leaf index) (sou
 
 end RadialCell
 
-set_option genInjectivity false in
 /-- A source ray whose positive step reaches an actual original sampled zero. -/
 public structure RadialCorner (cell : RadialCell volume center leaf index) (source : Fin 3 → Rational) where
   /-- The exact original affine step along the shared centre-to-source ray. -/
@@ -155,7 +153,6 @@ public theorem agrees_sameCell {cell : RadialCell volume center leaf index} {fir
     rw [cell.step_read first before.step, cell.step_read last after.step, original]
   rw [point, point, pointOnLine, pointOnLine, radialDirection, radialDirection, steps, same axis]
 
-set_option genInjectivity false in
 /-- The exact projection or geometric refusal of an original source point within a chosen tetrahedron. -/
 public inductive Inspection (cell : RadialCell volume center leaf index) (source : Fin 3 → Rational) where
   /-- This ray has nonpositive slope for the inspected original affine extension. -/

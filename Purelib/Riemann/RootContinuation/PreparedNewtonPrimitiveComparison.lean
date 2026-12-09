@@ -125,7 +125,6 @@ theorem boundaryRequests_blocks {parents : List (CenteredEdge curve differential
       exact congrArg (DirectBlockRefinement.cons head.request.block)
         (ih (fun other member => boundary other (List.mem_cons_of_mem _ member)) errors.2)
 
-set_option genInjectivity false in
 /-- Retain one literal resampling of the original primitive comparison and Newton boundary witness.
 
 The primitive sum and polynomial values are preserved, while an exact block equation connects the boundary bank to the

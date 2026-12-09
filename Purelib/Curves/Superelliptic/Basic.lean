@@ -25,7 +25,6 @@ open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Data.Nat
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 
-set_option genInjectivity false in
 /-- Positive degree and a nontrivial sheet count for a superelliptic polynomial.
 
 This is the unrestricted degree shape. More specific shapes can instead retain
@@ -39,7 +38,6 @@ structure DegreeCertificate (sheets : Nat)
 
 constructive_injectivity DegreeCertificate
 
-set_option genInjectivity false in
 /-- A positive-degree squarefree polynomial defining a displayed superelliptic equation.
 
 The natural parameter is the sheet count in `y^sheets = polynomial(x)`.
@@ -61,7 +59,6 @@ constructive_injectivity Curve
 
 namespace Curve
 
-set_option genInjectivity false in
 /-- Positive degree and nontrivial sheet count for the same retained degree shape.
 
 Both fields concern the original curve and are propositions. No polynomial,
@@ -85,7 +82,6 @@ instance defaultBounds {sheets : Nat} (curve : Curve sheets) : Bounds curve wher
 
 end Curve
 
-set_option genInjectivity false in
 /-- A superelliptic curve with retained coprimality of its sheet count and degree.
 
 The parent is the original curve owner. The additional certificate stores the

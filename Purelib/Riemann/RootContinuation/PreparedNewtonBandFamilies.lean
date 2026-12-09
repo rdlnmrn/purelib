@@ -108,7 +108,6 @@ theorem rate_le_maximum : ∀ {count : Nat} (rates : RateVector count) (index : 
       (fun remaining => Data.Rat.Fraction.Order.Basic.le_trans _ _ _
         (tailBound remaining) (Fraction.Order.Basic.le_max_right _ _)) index
 
-set_option genInjectivity false in
 open Purelib.Data in
 open Purelib.Data.Rat in
 open Purelib.Geometry.Rational in
@@ -165,7 +164,6 @@ theorem rate_le (family : DifferentialFamily profile count) (index : Fin count) 
 
 end DifferentialFamily
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial.Dense.Gaussian in

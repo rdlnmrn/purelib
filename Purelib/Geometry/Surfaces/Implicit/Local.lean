@@ -22,7 +22,6 @@ open Interval (Bounds)
 open Purelib.Geometry.Space (Box)
 open Purelib.Polynomial.Multivariate (Sparse)
 
-set_option genInjectivity false in
 /-- The three original derivative polynomials and their signed whole-box intervals.
 
 The regularity test reads the same retained intervals. Subsequent
@@ -74,7 +73,6 @@ public theorem derivative_ne_zero {equation : Sparse Rational 3} {box : Box}
 
 end DerivativeRanges
 
-set_option genInjectivity false in
 /-- The result of the signed value and directional derivative tests on one box.
 
 A regular direction alone leaves the geometry of its boundary intersections
@@ -95,7 +93,6 @@ public inductive LocalInspection (equation : Sparse Rational 3) (box : Box) wher
 
 namespace LocalInspection
 
-set_option genInjectivity false in
 /-- Keep a signed original direction or zero containment in every original interval. -/
 private inductive DirectionInspection {arity : Nat} (entries : Fin arity → Bounds) where
   /-- An original direction whose computed interval excludes zero. -/

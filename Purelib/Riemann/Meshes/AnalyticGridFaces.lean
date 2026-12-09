@@ -41,7 +41,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 open Purelib.Curves in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- Analytic data for a classified ramified or regular branch-grid face.
 
 A ramified face retains its branch index and a winding-one state on the exact cell box. A regular face retains zero
@@ -75,7 +74,6 @@ end AnalyticKind
 
 open Purelib.Curves in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A retained grid cell with membership evidence and its exact analytic payload.
 
 The branch-state or clear-box payload belongs to the exact original cell and its retained bank. Materialization keeps

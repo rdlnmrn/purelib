@@ -31,7 +31,6 @@ deriving DecidableEq
 
 derive_exposed_repr Status
 
-set_option genInjectivity false in
 /-- Pair an exact nonnegative weighted occurrence with its retained event-classification status. -/
 structure Classified (α : Type) where
   /-- The exact original nonnegative weighted occurrence. -/ atom : Weighted α

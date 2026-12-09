@@ -229,7 +229,6 @@ private def readThroughLine (handle : IO.FS.Handle) (expected : String) :
       if sameText line expected then return (output, true)
       readThroughLine handle expected remaining output
 
-set_option genInjectivity false in
 /-- The observed boundary of a child waiting to be interrupted. -/
 private inductive ChildPublication where
   /-- The original completion condition held before the deadline. -/
@@ -433,7 +432,6 @@ def certifiedCellsSelfTest (directory : System.FilePath) : IO Unit := do
     "Certified cell restart: exact source equations, no repeated generators, and same-integral source substitution \
       rejected."
 
-set_option genInjectivity false in
 /-- Match the universe of actual prepared refinement caches. -/
 structure HighState : Type 2 where
   /-- The retained sequence of newly acquired query indices. -/ seen : List Nat

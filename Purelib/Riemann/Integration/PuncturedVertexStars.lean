@@ -45,7 +45,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 open Purelib.Curves in
 open Purelib.Data in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- An incident grid cell with its retained regular-or-hole classification.
 
 The cell contains the displayed point, and the classification preserves its exact position in the existing regular or
@@ -146,7 +145,6 @@ theorem countHoles_le_one : ∀ (entries : List (StarEntry base point)),
           simp only [countHoles, classified, tailZero]
           exact Nat.le_refl _
 
-set_option genInjectivity false in
 /-- A selected regular row of an incident-entry list.
 
 Retain its list membership, exact regular-bank location and equality to the stored classification tag. -/
@@ -178,7 +176,6 @@ end StarEntry
 
 open Purelib.Data in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A classified finite vertex star with an exact cached hole count.
 
 The retained entries project to the geometric star's ordered cells, tying every classification to the original framed

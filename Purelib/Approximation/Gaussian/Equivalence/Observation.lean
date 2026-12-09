@@ -12,6 +12,7 @@ import Purelib.Approximation.Rational.Geometric.Search
 public import Purelib.Approximation.Gaussian.Name.Coherent.Request
 import Purelib.Approximation.Gaussian.Process.Based
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Distance
+import Purelib.Data.Gaussian.Norm.SharpTriangle
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -140,7 +141,6 @@ open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction
 
-set_option genInjectivity false in
 /-- An actual finite possible reading and cached visible radius at an original named-process state. -/
 structure Reading (original : CoherentNamed) where
   /-- The actual state of the original retained process. -/
@@ -273,6 +273,35 @@ theorem distance_le {left right : CoherentNamed} {leftTarget rightTarget target 
     _ ≤ 32 * leftTarget + (32 * rightTarget + 4 * target) :=
       Order.Arithmetic.add_le_add_direct firstScaled (Order.Basic.le_refl _)
     _ = _ := by ring1
+
+/-- Readings on equivalent names differ by at most 32 times their two actual squared allowances.
+
+For any positive rational slack the equivalence supplies a finite comparison. Taking
+one sixty-eighth of that slack pays both allowance requests and the comparison error.
+-/
+theorem distance_le_of_equivalent {left right : CoherentNamed} (first : Reading left) (last : Reading right)
+    (agreement : NamedEquivalent left.name right.name) :
+    Norm.Basic.normSq (first.value - last.value) ≤
+      32 * (left.coherent.allowance first.state + right.coherent.allowance last.state) := by
+  apply Norm.SharpTriangle.rat_le_of_forall_add_pos
+  intro slack positive
+  let delta := slack / 68
+  have hd : 0 < delta := Order.Field.div_pos_direct positive
+    (Fraction.Cast.Order.natCast_pos_direct (n := 68) (by decide))
+  have enlarge (a : Rational) : a < a + delta := by
+    calc
+      a = a + 0 := by ring1
+      _ < a + delta := Order.Arithmetic.add_lt_add_left_direct hd a
+  let l := left.coherent.allowance first.state
+  let r := right.coherent.allowance last.state
+  have paid := first.distance_le last
+    ((left.coherent.allowance_nonneg _).trans_lt (enlarge l))
+    ((right.coherent.allowance_nonneg _).trans_lt (enlarge r)) (enlarge l) (enlarge r)
+    (agreement.compare 0 0 delta hd)
+  exact paid.trans_eq (calc
+    32 * ((l + delta) + (r + delta)) + 4 * delta = 32 * (l + r) + delta * 68 := by ring1
+    _ = _ := congrArg (fun z => 32 * (l + r) + z) (Fraction.Field.div_mul_cancel_of_ne slack 68
+      (Fraction.Cast.Order.natCast_pos_direct (n := 68) (by decide)).ne'))
 
 /-- A paid reading of an exact scalar product is bounded by an actual finite comparison of its retained factor.
 
@@ -433,7 +462,6 @@ theorem add_allowance {left right : CoherentNamed} (first : Reading left) (last 
 
 end Reading
 
-set_option genInjectivity false in
 /-- Two actual original readings with their own semantic allowances and a paid squared distance. -/
 structure PaidPair (left right : CoherentNamed) (target : Rational) where
   /-- The first original reading. -/
@@ -503,19 +531,20 @@ accuracy controller. Coherence compares every later sample to the same
 retained observation, so the computed indices bound the whole two tails.
 -/
 def PaidPair.equivalent {left right : CoherentNamed}
-    (produce : ∀ target, 0 < target → PaidPair left right target) : NamedEquivalent left.name right.name := by
+    (produce : ∀ target, 0 < target → Nonempty (PaidPair left right target)) :
+    NamedEquivalent left.name right.name := by
   constructor
   intro leftStart rightStart target positive
   let allowance := target / 64
   have allowancePositive : 0 < allowance :=
     Fraction.Order.Field.div_pos_direct positive (by decide +kernel)
-  let saved := produce allowance allowancePositive
   let leftSelection := Search.Selection.build 1 (by decide +kernel) leftStart
     (left.coherent.accuracyRequest allowance) (left.coherent.accuracyRequest_pos allowancePositive)
   let rightSelection := Search.Selection.build 1 (by decide +kernel) rightStart
     (right.coherent.accuracyRequest allowance) (right.coherent.accuracyRequest_pos allowancePositive)
   refine ⟨leftSelection.stage, rightSelection.stage, leftSelection.lower, rightSelection.lower, ?_⟩
   intro leftIndex rightIndex leftLater rightLater
+  obtain ⟨saved⟩ := produce allowance allowancePositive
   let a := (Name.Sampling.approximation left.name).sample leftIndex
   let b := saved.first.value
   let c := saved.last.value
@@ -542,7 +571,6 @@ def PaidPair.equivalent {left right : CoherentNamed}
     _ < allowance * 64 := Order.Arithmetic.mul_lt_mul_of_pos_left_direct allowancePositive (by decide +kernel)
     _ = target := Fraction.Field.div_mul_cancel_of_ne _ _ (by decide +kernel)
 
-set_option genInjectivity false in
 /-- A paid finite reading request on one original coherent named process.
 
 The actual original state is refined once at the retained common visible
@@ -910,7 +938,6 @@ theorem right_radius_lt {left right : CoherentNamed} {target : Rational}
 
 end Reading.SumParts
 
-set_option genInjectivity false in
 /-- One retained input side of an observation comparison, with its owner, reading and based future view. -/
 structure ComparisonSide {original : CoherentNamed} (reading : Reading original) where
   /-- The original observation, including its actual state, reading and radius cache. -/
@@ -928,7 +955,6 @@ structure ComparisonSide {original : CoherentNamed} (reading : Reading original)
 
 constructive_injectivity ComparisonSide
 
-set_option genInjectivity false in
 /-- One deferred sample cache linked to a retained based view and selected tail index. -/
 structure ComparisonSample (based : CoherentNamed) (index : Nat) where
   /-- The deferred cache of the sample at the actual selected comparison index. -/
@@ -938,7 +964,6 @@ structure ComparisonSample (based : CoherentNamed) (index : Nat) where
 
 constructive_injectivity ComparisonSample
 
-set_option genInjectivity false in
 /-- Retained finite tail comparison of two based views together with deferred caches of both selected samples. -/
 structure ComparisonTail (leftBased rightBased : CoherentNamed) (target : Rational) where
   /-- The actual retained finite tail comparison of these same based views. -/
@@ -951,7 +976,6 @@ structure ComparisonTail (leftBased rightBased : CoherentNamed) (target : Ration
 
 constructive_injectivity ComparisonTail
 
-set_option genInjectivity false in
 /-- A cached finite operational comparison of two original possible readings.
 
 Both original named owners and the actual relation procedure are retained.

@@ -23,7 +23,6 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 
 @[expose] public section
-set_option genInjectivity false in
 /-- A finite rational coefficient table in ascending degree order.
 
 The constant coefficient comes first. Trailing zeros are retained, so distinct tables can represent the same

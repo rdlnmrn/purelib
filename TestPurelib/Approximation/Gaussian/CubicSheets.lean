@@ -1564,7 +1564,6 @@ private def isolatedInputState {polynomial : CoefficientPolynomial} {ambient : B
         exact states index
       exact actual.stateFromView read view found index) index
 
-set_option genInjectivity false in
 /-- The same selected and upper state banks with both original independent comparison actions.
 
 Each action returns the entire ordinary comparison at its original floors

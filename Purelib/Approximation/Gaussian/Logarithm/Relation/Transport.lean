@@ -46,7 +46,6 @@ def transportCandidate {Owner : Type u} (source :
   input := target
   branch := extension.transport source.branch
 
-set_option genInjectivity false in
 /-- Simultaneous local transport data for one displayed family. -/
 structure TransportFamily {Owner : Type u} {count :
   Nat}

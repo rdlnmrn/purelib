@@ -58,7 +58,6 @@ theorem product_nonnegative (bounds : PrimitiveOverlapBounds clearance
     0 ≤ bounds.numeratorUpper * bounds.inverseUpper :=
   Arithmetic.mul_nonneg_direct bounds.numeratorUpper_nonnegative bounds.inverseUpper_positive.le
 
-set_option genInjectivity false in
 open Purelib in
 open Purelib.Approximation.Rational in
 open Purelib.Riemann.Integration in
@@ -80,7 +79,6 @@ structure FragmentAccuracyLaws (bounds : PrimitiveOverlapBounds clearance numera
   /-- The retained grid index is at least the analytic minimum index. -/
   grid_ge : minimumIndex ≤ gridIndex
 
-set_option genInjectivity false in
 open Purelib in
 open Purelib.Approximation.Rational in
 open Purelib.Riemann.Integration in

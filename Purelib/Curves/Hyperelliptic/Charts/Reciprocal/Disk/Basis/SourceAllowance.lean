@@ -133,7 +133,6 @@ open Purelib.Data.Rat.Fraction.Compatibility
 
 namespace AreaRequest
 
-set_option genInjectivity false in
 /-- A source target chosen from the retained mesh count and uniform basis ceiling, before any source polynomial or root
 reading is acquired. -/
 structure BasisSourceAllowance (request : AreaRequest comparison owners target floor)

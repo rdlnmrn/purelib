@@ -43,9 +43,9 @@ public def ofBounds (curve : Curve sheets) (sheet : Fin sheets) (input : Geometr
 variable {curve : Curve sheets} {sheet : Fin sheets} {input : GeometricApproximation}
   {inside : ∀ index, (curve.infinityInverseCoordinates sheet).box.Contains (input.sample index)}
 
-/-- Read both original affine outputs using the same saved inverse and division preparation. -/
+/-- Read the geometric affine base and the scaled value of the same saved inverse. -/
 @[expose] public def images (source : SourceInput curve sheet input inside) : CoherentNamed × CoherentNamed :=
-  imageOfParameter curve (input.prepared source.2) (input.preparedApart source.2) source.1.value
+  ⟨progressiveBase curve input source.2, progressiveValue curve sheet input inside source.1 source.2⟩
 
 /-- Equivalent inputs identify both actual affine readings in the same original bank. -/
 public def respects (first : SourceInput curve sheet input inside) {other : GeometricApproximation}

@@ -93,7 +93,6 @@ variable {denominatorMargin : Fraction.Rational}
 variable {marginPositive : 0 < denominatorMargin}
 variable {atom : Geometry.Projective.Hermitian.Atom}
 
-set_option genInjectivity false in
 /-- A denominator-safe rational parameter computed inside one complete
 retained child. -/
 structure NonpoleCompleteRequestSample
@@ -153,7 +152,6 @@ child. -/
           denominatorZero,
           Gaussian.Norm.Basic.normSq_zero] }
 
-set_option genInjectivity false in
 /-- A denominator-safe rational sample computed on a later deterministic
 descendant of one already retained complete child. -/
 structure NonpoleCompleteRequestDescendantSample

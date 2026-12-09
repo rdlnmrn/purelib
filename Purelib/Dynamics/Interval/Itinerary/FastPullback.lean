@@ -39,7 +39,6 @@ open Purelib.Dynamics.Interval.EndpointCover
 open Purelib.RootIsolation.Real (RealBank RealSite fastIntervalOfOrigin dyadicOuter)
 open Purelib.RootIsolation.Real.SlopeHorner (MonotoneTree tryMonotoneTree centeredEnclosure)
 
-set_option genInjectivity false in
 /-- One candidate real algebraic preimage point inside a source interval `[sourceLeft, sourceRight]`. -/
 structure Candidate (sourceLeft sourceRight : CoherentNamed) where
   /-- The admitted preimage channel. -/
@@ -179,7 +178,6 @@ private def tryBLoop (polynomial : CoefficientPolynomial) (b : OwnedInterval) :
     | none => none
     | some next => tryBLoop polynomial b count next (next :: acc)
 
-set_option genInjectivity false in
 /-- Retained finite backward pullback chain `K_0 ⊆ A, K_1 ⊆ B, ..., K_(extra+1) ⊆ B` for `A B^(extra+1)`. -/
 structure FastWordChain (a b : OwnedInterval) where
   /-- The starting pullback interval `K_0 ⊆ A`. -/

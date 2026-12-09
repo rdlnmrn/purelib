@@ -36,7 +36,6 @@ open Purelib.Polynomial.Dense.Gaussian
 variable {parameter point : Canonical} {count : Nat}
     {patch : ContinuedNeighborhood (Paths.polynomial parameter) count}
 
-set_option genInjectivity false in
 /-- Retained scalar bounds for the actual acquisition factory on one original continued box.
 
 The movement ceiling, contour floor and affine-coefficient Horner bound are

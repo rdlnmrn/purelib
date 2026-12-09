@@ -37,7 +37,6 @@ variable {K : Type*} [ExplicitField K] [DecidableEq K]
 /-- The descending dense polynomial representation used by the finite Euclidean algorithm. -/
 public abbrev CoefficientPolynomial (K : Type*) := DensePolynomial K
 
-set_option genInjectivity false in
 /-- Normalization, degree and nonvanishing laws for one extended Euclidean polynomial output. -/
 public structure BezoutStructuralLaws (p q gcd pFactor qFactor : CoefficientPolynomial K) : Prop where
   /-- The retained common factor is already normalized. -/
@@ -53,7 +52,6 @@ public structure BezoutStructuralLaws (p q gcd pFactor qFactor : CoefficientPoly
   /-- At least one nonzero input forces the retained common factor to be nonzero. -/
   nonzero : p.isZero = false ∨ q.isZero = false → gcd.isZero = false
 
-set_option genInjectivity false in
 /-- Pointwise Horner evaluation identities for one extended Euclidean polynomial output. -/
 public structure BezoutEvalLaws (p q gcd left right pFactor qFactor factorLeft factorRight :
     CoefficientPolynomial K) : Prop where
@@ -67,7 +65,6 @@ public structure BezoutEvalLaws (p q gcd left right pFactor qFactor factorLeft f
   factorIdentity : ∀ x : K,
     1 = factorLeft.eval x * pFactor.eval x + factorRight.eval x * qFactor.eval x
 
-set_option genInjectivity false in
 /-- Output of finite extended Euclid, with the three identities needed by
 root and common-factor arguments exposed pointwise through Horner evaluation.
 

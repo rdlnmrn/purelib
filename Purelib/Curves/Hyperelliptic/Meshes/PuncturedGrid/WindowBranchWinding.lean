@@ -288,7 +288,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher} {box : Purelib.Geometry.Rational.Box}
 
-set_option genInjectivity false in
 /-- The exact holes, count and parity of one retained rectangular window.
 
 The hole list is the original face-bank list filtered by containment. Its

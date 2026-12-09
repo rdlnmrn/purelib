@@ -117,7 +117,6 @@ variable {edges : List ParameterEdge} {bank :
   {energyTarget joinTarget : Coordinate} {energyFloor energyDepth :
     Nat}
 
-set_option genInjectivity false in
 /-- Cached homogeneous cell energy values, total energy and signed cell residual. -/
 structure BasisEnergyTotals where
   /-- The cached signed homogeneous cell energy values in original retained cell order. -/
@@ -127,7 +126,6 @@ structure BasisEnergyTotals where
   /-- The cached complete signed cell residual computed from the original retained totals. -/
   cellError : Gaussian
 
-set_option genInjectivity false in
 /-- Cached complete joined chart increment path, area summary and uncentered trace area. -/
 structure BasisPathTrace where
   /-- The cached complete original joined chart increment path. -/
@@ -137,7 +135,6 @@ structure BasisPathTrace where
   /-- The cached complete original uncentered chart trace area. -/
   trace : Gaussian
 
-set_option genInjectivity false in
 /-- Cached root coordinate, coefficient-weighted primitive value and radial area at one spine endpoint. -/
 structure BasisEndpoint where
   /-- The cached actual root coordinate of the original retained chart spine. -/
@@ -147,7 +144,6 @@ structure BasisEndpoint where
   /-- The cached original radial area at the retained common energy depth. -/
   radial : Gaussian
 
-set_option genInjectivity false in
 /-- Root, weighted-primitive and radial-area readback laws for both retained spine endpoints. -/
 structure BasisEndpointLaws (polynomials : RegularBasisPolynomials cap index box)
     (energyDepth : Nat) (plans : ChartPlans capSample minimum requests)
@@ -167,7 +163,6 @@ structure BasisEndpointLaws (polynomials : RegularBasisPolynomials cap index box
   /-- The last radial cache is exactly the original primitive radial area at the actual last root. -/
   last_radial : last.radial = RootRadialGeometry.radialArea (polynomials.value coefficients) energyDepth last.root
 
-set_option genInjectivity false in
 /-- Energy, path, trace, residual and discrepancy laws for a retained basis boundary sample. -/
 structure BasisBoundaryLaws
     (energies : BasisEnergyData (polynomials := polynomials) energyTarget energyFloor energyDepth
@@ -194,7 +189,6 @@ structure BasisBoundaryLaws
   /-- The original complete energy-versus-boundary discrepancy is the retained cell residual minus the join total. -/
   discrepancy : totals.energy - (-chart.trace + last.radial - first.radial) = totals.cellError - joins.total
 
-set_option genInjectivity false in
 /-- Retained boundary data for the actual joined root-chart path. The cell residual is computed from cached totals,
 never by reacquiring fan energies. -/
 structure BasisBoundarySample

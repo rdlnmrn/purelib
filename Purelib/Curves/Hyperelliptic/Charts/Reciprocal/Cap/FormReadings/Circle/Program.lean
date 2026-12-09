@@ -392,7 +392,6 @@ attribute [local irreducible]
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.div
   operations
 
-set_option genInjectivity false in
 /-- The original program retains one coarse bank and its chosen cell budget under the supplied scale. -/
 structure ProgramAtScale (nonzero : base ≠ 0)
     (left right : Endpoint) (cachedEdges : DyadicEdges 0 left right)

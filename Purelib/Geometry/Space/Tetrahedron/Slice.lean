@@ -91,7 +91,6 @@ public theorem slicePoint_affine (mass edge time : Rational) (massWithin : 0 ≤
     mass * time * (1 - edge) * values 2 + mass * time * edge * values 3 = _
   ring1
 
-set_option genInjectivity false in
 /-- Two retained clocks recover the original four weights of a point in the slice. -/
 public structure SliceCoordinates (point : Barycentric) (mass : Rational) where
   /-- The exact parameter along the original opposite edge. -/

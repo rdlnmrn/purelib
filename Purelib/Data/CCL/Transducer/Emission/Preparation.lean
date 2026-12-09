@@ -18,7 +18,6 @@ namespace Purelib.Data.CCL.Transducer.Emission
 
 open Purelib.Approximation.Gaussian
 
-set_option genInjectivity false in
 /-- One original nonempty emission with its exact next observation and paid source work retained.
 
 The route has the same supplied source owner and the emission's original

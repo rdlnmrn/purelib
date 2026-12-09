@@ -66,7 +66,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
     differential index box}
   {depth : Nat} {target energyTarget joining : Coordinate}
 
-set_option genInjectivity false in
 /-- Cached source reading, restored endpoint value and shifted radial potential at one block endpoint. -/
 structure RestoredEndpoint where
   /-- The original source primitive reading. -/
@@ -76,7 +75,6 @@ structure RestoredEndpoint where
   /-- The retained original radial potential including its endpoint correction. -/
   potential : Gaussian
 
-set_option genInjectivity false in
 /-- Source, chart, offset and shifted-potential laws at the initial endpoint of a restored block. -/
 structure FirstEndpointLaws (raw : EnergyBlocks.EnergyBlock sample depth target energyTarget)
     (joining : Coordinate) (endpoint : RestoredEndpoint) : Prop where
@@ -92,7 +90,6 @@ structure FirstEndpointLaws (raw : EnergyBlocks.EnergyBlock sample depth target 
   potential : endpoint.potential =
     Path.IncrementRestoration.potential raw.firstRadial raw.firstValue endpoint.value
 
-set_option genInjectivity false in
 /-- Source, chart, offset and shifted-potential laws at the final endpoint of a restored block. -/
 structure LastEndpointLaws (raw : EnergyBlocks.EnergyBlock sample depth target energyTarget)
     (joining : Coordinate) (endpoint : RestoredEndpoint) : Prop where
@@ -108,7 +105,6 @@ structure LastEndpointLaws (raw : EnergyBlocks.EnergyBlock sample depth target e
   potential : endpoint.potential =
     Path.IncrementRestoration.potential raw.lastRadial raw.lastValue endpoint.value
 
-set_option genInjectivity false in
 /-- An original cap energy block with retained source detours, restored endpoints and radial boundary potentials.
 
 All source, chart and endpoint discrepancy bounds refer to the actual cached path and values. -/
@@ -321,7 +317,6 @@ theorem local_bound (block : RestoredEnergyBlock sample depth
     RestoredEnergyBlock.terminalPotential tail
     head.lastPotential
 
-set_option genInjectivity false in
 /-- Total, trace, energy, count, discrepancy and error-bound laws for a restored block connection. -/
 structure ConnectionLaws (blocks : List (RestoredEnergyBlock sample depth target energyTarget joining))
     (previous previousPotential : Gaussian) (summary : Summary (paths blocks previous).flatten)
@@ -342,7 +337,6 @@ structure ConnectionLaws (blocks : List (RestoredEnergyBlock sample depth target
   /-- Every original retained local error satisfies the same 1024-scaled target-plus-joining allowance. -/
   bounded : ∀ error ∈ errors, Gaussian.Norm.Basic.normSq error ≤ 1024 * (target + joining)
 
-set_option genInjectivity false in
 /-- The complete original restored block connection with exact total, trace, energy and paid local-error list. -/
 structure Connection (blocks : List (RestoredEnergyBlock
   sample depth target energyTarget joining)) (previous previousPotential : Gaussian)

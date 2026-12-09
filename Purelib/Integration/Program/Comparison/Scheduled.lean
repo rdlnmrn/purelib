@@ -162,7 +162,6 @@ open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
   Equivalence.Comparison (Name.Sampling.approximation left.name) (Name.Sampling.approximation right.name)
     leftStart rightStart (quarterRadius scale request)
 
-set_option genInjectivity false in
 /-- One cached finite comparison and the floors from which it was computed. -/
 structure Selection (left right : CoherentNamed) (scale : Rational) (request : Nat) where
   /-- The original first-name starting index requested from the comparison. -/
@@ -216,7 +215,6 @@ private theorem selections_right_step (left right : CoherentNamed)
   exact (Purelib.Data.Nat.Order.le_max_right (request + 1) previous.observation.rightIndex).trans
     (selections left right equivalent scale positive (request + 1)).observation.right_ge
 
-set_option genInjectivity false in
 /-- Cached canonical carriers and a common schedule with its actual sample certificates. -/
 structure ScheduledComparison (left right : CoherentNamed) (scale : Rational) where
   /-- The cached canonical carrier of the original first name. -/
@@ -302,7 +300,6 @@ theorem ScheduledComparison.samples_close {left right : CoherentNamed} {scale : 
 
 namespace ScheduledComparison
 
-set_option genInjectivity false in
 /-- One retained original scheduled comparison owner and its computed finite selection for `request`. -/
 structure RetainedAttempt {left right : CoherentNamed} {scale : Rational}
     (original : ScheduledComparison left right scale) (request : Nat) where
@@ -317,7 +314,6 @@ structure RetainedAttempt {left right : CoherentNamed} {scale : Rational}
 
 constructive_injectivity RetainedAttempt
 
-set_option genInjectivity false in
 /-- Two actual original comparison attempts with one computed pair of shared indices.
 
 Both original prepared owners and their returned selections remain retained.

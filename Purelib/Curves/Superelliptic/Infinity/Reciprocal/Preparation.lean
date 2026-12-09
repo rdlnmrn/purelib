@@ -119,7 +119,6 @@ variable {charts : ComponentCoordinates prepared}
 
 end ReciprocalEntry
 
-set_option genInjectivity false in
 /-- Shared actual polynomial/floor/scalars and a materialized original component-family preparation.
 
 Only exact records and the existing DependentVector are used. The saved

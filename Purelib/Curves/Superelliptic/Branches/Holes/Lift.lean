@@ -54,7 +54,6 @@ variable {faces : PuncturedFaces bank} {degree : Nat.Positive.RootDegree}
   {sewing : exteriors.Sewing} {vertices : VertexBank refined} {identified : sewing.Vertices vertices}
   {boundary : exteriors.HoleBoundary neighbors hole}
 
-set_option genInjectivity false in
 /-- An actual indexed hole-edge lift retaining its original bounded position and source-sheet label.
 
 The original inward word and common vertex identification remain parents.
@@ -203,7 +202,6 @@ theorem liftWord_contains (continuations : boundary.Continuations identified)
         rewrite [(continuations.get head).matching.forward_backward]
         exact retained
 
-set_option genInjectivity false in
 /-- The original occurrence spine, actual inward return bijection and materialized complete sheet-path family.
 
 The same continuation bank remains the parent. The folded return map and

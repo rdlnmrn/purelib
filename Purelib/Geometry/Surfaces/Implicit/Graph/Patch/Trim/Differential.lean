@@ -46,7 +46,6 @@ private theorem clock_sub (clock : Bool) (first last : Vector3 Rational) :
     clockCoordinate clock (first.sub last) = clockCoordinate clock first - clockCoordinate clock last := by
   cases clock <;> rfl
 
-set_option genInjectivity false in
 /-- The first and second derivatives determined by the two original level equations.
 
 Coordinates are in positive cyclic graph order. The displayed clock has

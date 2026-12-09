@@ -29,7 +29,6 @@ namespace Purelib.Topology.Knot.Closure.Labeling
 open Purelib.Data.Fin.Bijection (iterateForward)
 open Purelib.Topology.Knot.Braid
 
-set_option genInjectivity false in
 /-- A displayed component labelling that partitions strands into the exact endpoint permutation orbits. -/
 structure ComponentLabeling (closure : Closure) (componentCount : Nat)
   where

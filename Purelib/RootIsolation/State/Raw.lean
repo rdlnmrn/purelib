@@ -23,7 +23,6 @@ public section
 
 namespace Purelib.RootIsolation.State.Raw
 
-set_option genInjectivity false in
 /-- A clear proper subbox carrying nonzero raw winding.
 
 The polynomial and fixed ambient box index a retained subbox, its refinement and properness evidence, its positive

@@ -1070,7 +1070,6 @@ namespace Purelib.Geometry.Quadratic.Finite.Fibers.FiniteOddFieldPresentation
 variable {K : Type*} [ExplicitField K]
 variable (presentation : FiniteOddFieldPresentation K)
 
-set_option genInjectivity false in
 /-- Exhaustive constructive classification of the ternary affine fibers. The four nonzero cases expose exactly which two
 square classifications produce the `q²+q` or `q²-q` result. -/
 inductive TernaryQuadranceCountClassification
@@ -1110,7 +1109,6 @@ inductive TernaryQuadranceCountClassification
 
 constructive_injectivity TernaryQuadranceCountClassification
 
-set_option genInjectivity false in
 /-- Constructive exhaustive classification of every binary affine quadric fiber. This is the square-status form of the
 usual `q mod 4` dichotomy. -/
 inductive TwoSquareCountClassification where

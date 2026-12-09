@@ -20,7 +20,6 @@ namespace Purelib.Integration.Polynomial.Gaussian.Path
 section PathModel
 
 open Purelib.Integration.Polynomial.Gaussian.Cell in
-set_option genInjectivity false in
 /-- An ordered list of cells with a retained constant-polynomial certificate for each cell. -/
 inductive Basic.PathModel.ConstantCells : List Basic.CellModel ->
   Type

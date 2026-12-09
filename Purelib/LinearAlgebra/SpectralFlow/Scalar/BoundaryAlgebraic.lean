@@ -32,7 +32,6 @@ open Purelib.Polynomial.Dense.Rational.Linear.Translated (affineVariable affineV
 open Purelib.Polynomial.Dense.Rational.Roots
 open FactorAt (negativeInertia)
 
-set_option genInjectivity false in
 /-- Two successive full linear-factor extractions, at the lower and then the upper endpoint. -/
 structure BoundaryDeflation (p : CoordinatePolynomial) (cell : Interval.Proper.Cell) where
   /-- Factor of the original polynomial at the lower endpoint. -/
@@ -120,7 +119,6 @@ theorem hasRootOrder_iff (root : RationalOrderedRoot p cell.interval.lower cell.
 
 end BoundaryDeflation
 
-set_option genInjectivity false in
 /-- All interior algebraic events together with the two original boundary contributions. -/
 structure FullAlgebraicInventory (p : CoordinatePolynomial) (cell : Interval.Proper.Cell) where
   /-- The exact boundary factors. -/

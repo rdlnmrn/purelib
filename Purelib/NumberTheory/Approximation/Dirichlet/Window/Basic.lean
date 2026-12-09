@@ -283,7 +283,6 @@ theorem threshold_le_of_quadraticBoundary
         thresholdPolynomialLtGapPolynomial
     exact (not_lt_of_ge gapPolynomialPositive.le gapPolynomialNegative).elim
 
-set_option genInjectivity false in
 /-- A finite rational certificate for one weighted nearest-coefficient gap.
 The budget equation is the exact arithmetic condition needed by the
 two-leg estimate. -/

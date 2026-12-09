@@ -32,7 +32,6 @@ section RetainedCofactorFields
 -- Keep the original cofactor coordinate abstract while forming retained dependent fields.
 attribute [local irreducible] Conic.Point.base
 
-set_option genInjectivity false in
 /-- One original chart span with its complete cofactor owner, cubic lift and residual-controlled numerical cell.
 
 The original site, family parameter, differential and oriented quarter remain
@@ -131,7 +130,6 @@ theorem children_bounds (piece : Piece data simple quarter regular bound accurac
 
 end Piece
 
-set_option genInjectivity false in
 /-- Actual cached midpoint splits of an ordered list of original residual-controlled cells.
 
 Every head retains the completed original split of its exact parent. The

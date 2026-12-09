@@ -141,7 +141,6 @@ public theorem transfer_corner (clip : face.Clipped transverse) (child : Fin cli
     (clip.transfer_targetPoints child nonnegative slot 1)
     (clip.transfer_targetPoints child nonnegative slot 2)
 
-set_option genInjectivity false in
 /-- The selected original leaf has a checked full parallel transfer or retains its exact excluded slot. -/
 public inductive Piece (clip : face.Clipped transverse) (child : Fin clip.cells.work.leaves.length) where
   /-- The selected-slot hull contributes no full triangle from this leaf. -/

@@ -24,7 +24,6 @@ public instance (cut : Fraction.Rational) : Decidable (Interior cut) :=
 @[expose] public def Valid (cuts : Code) : Prop :=
   cuts.Pairwise (· < ·) ∧ ∀ cut ∈ cuts, Interior cut
 
-set_option genInjectivity false in
 /-- A finite adjacent-order check retains either sortedness or a concrete bad pair.
 
 The preceding and following lists locate the consecutive entries in the input;
@@ -62,7 +61,6 @@ private def checkOrder : (cuts : Code) → OrderCheck cuts
         .badAdjacent [] first second rest rfl ordered
           (fun sorted => ordered ((List.pairwise_cons.mp sorted).1 second List.mem_cons_self))
 
-set_option genInjectivity false in
 /-- A normalized-cut check returns a certificate or a proved, located invalidity. -/
 public inductive Check (cuts : Code) where
   /-- The original cut list is strictly ordered and interior. -/

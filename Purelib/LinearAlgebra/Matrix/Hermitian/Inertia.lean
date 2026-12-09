@@ -18,7 +18,6 @@ open Gaussian.Basic (Canonical conj)
 open Rat.Fraction (Rational)
 open Purelib.LinearAlgebra renaming Matrix -> SquareMatrix
 
-set_option genInjectivity false in
 /-- Counts of positive, negative and zero entries in a finite real diagonal. -/
 structure SignCounts where
   /-- Number of strictly positive entries. -/

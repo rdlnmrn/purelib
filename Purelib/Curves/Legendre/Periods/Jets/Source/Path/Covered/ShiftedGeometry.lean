@@ -44,7 +44,6 @@ open Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParent.ShiftedAcqu
 variable {parameter increment : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
     {target : Paths.Frame (parameter + increment)} {count : Nat}
 
-set_option genInjectivity false in
 /-- The joined actual shifted parent list, original covering spine and two exact geometric/signed endpoint chains. -/
 structure ShiftedGeometry (start finish : LiftedPoint 2) (first last : Named) where
   /-- The cached concatenation of the exact actual shifted-acquisition parent lists. -/

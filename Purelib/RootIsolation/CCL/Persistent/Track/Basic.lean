@@ -37,7 +37,6 @@ an unnamed completed root has been selected.
 
 namespace Purelib.RootIsolation.CCL.Persistent.Track.Basic
 
-set_option genInjectivity false in
 /-- Joint finite state of one higher-degree site. -/
 structure State
     {p : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}

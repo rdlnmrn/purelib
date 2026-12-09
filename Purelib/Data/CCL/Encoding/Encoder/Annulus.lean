@@ -47,7 +47,6 @@ open Purelib.Algebra
 
 open Purelib.Data in
 open Purelib.Data.ComplexContinuedFraction.Encoding in
-set_option genInjectivity false in
 /-- Retain a displayed Gaussian fraction with squared norm between one and two.
 
 The closed-band witness belongs to that exact fraction readback; the displayed integer numerator and denominator remain
@@ -74,7 +73,6 @@ namespace Purelib.Data.CCL.Encoding.Encoder.Annulus
 open Purelib.Algebra
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Retain the loop normalization exponent and annulus with exact numerator, denominator and measure relations.
 
 The numerator equals the post-inversion numerator and the denominator is the retained integer gamma power times the
@@ -110,7 +108,6 @@ open Purelib.Algebra
 
 open Purelib.Data in
 open Purelib.Data.ComplexContinuedFraction.Encoding in
-set_option genInjectivity false in
 /-- Retain the displayed post-inversion fraction and strict denominator-norm descent from the original annulus.
 
 The new numerator is the old denominator; the new denominator is integer gamma times the exact selected-sector residual.

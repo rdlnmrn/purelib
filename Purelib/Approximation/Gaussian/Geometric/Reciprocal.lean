@@ -6,7 +6,8 @@ public import Purelib.Approximation.Gaussian.Name.Coherent.Division.Power
 public import Purelib.Approximation.Gaussian.Division.Cancellation
 public import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
 public import Purelib.Approximation.Gaussian.Sequence.Name.Exact
-public import Purelib.Data.Gaussian.Norm.Quotient
+import Purelib.Geometry.Projective.Chordal.Reciprocal
+import Purelib.Geometry.Projective.Homography.Norm
 import Purelib.Data.Gaussian.Conjugate.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
@@ -31,11 +32,40 @@ namespace Purelib.Approximation.Gaussian.Geometric.GeometricApproximation
 open Purelib
 open Purelib.Data
 open Purelib.Data.Rat
+open Purelib.Data.Rat.Fraction.Order
 open Purelib.Algebra.Field
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Approximation.Rational.Geometric
+
+/-- Equivalent reciprocal readings identify the original bounded affine streams.
+
+Chordal inversion pays the affine displacement by the two original sample quadrances.
+A single rescaled request to the reciprocal streams supplies both independent tail indices. -/
+def equivalentOfReciprocalReadings (first second firstReading secondReading : GeometricApproximation)
+    (firstNonzero : ∀ i, first.sample i ≠ 0) (secondNonzero : ∀ j, second.sample j ≠ 0)
+    (firstInv : ∀ i, firstReading.sample i = (first.sample i)⁻¹)
+    (secondInv : ∀ j, secondReading.sample j = (second.sample j)⁻¹)
+    (readings : Equivalent firstReading.toApproximation secondReading.toApproximation) :
+    Equivalent first.toApproximation second.toApproximation where
+  compare leftStart rightStart target positive := by
+    let factor := first.centerBound * second.centerBound
+    have factorPos : 0 < factor := Arithmetic.mul_pos_direct
+      ((Gaussian.Norm.Basic.normSq_pos (firstNonzero 0)).trans_le (first.sample_bounded 0))
+      ((Gaussian.Norm.Basic.normSq_pos (secondNonzero 0)).trans_le (second.sample_bounded 0))
+    let paid := readings.compare leftStart rightStart (target / factor) (Fraction.Order.Field.div_pos_direct
+      positive factorPos)
+    refine ⟨paid.leftIndex, paid.rightIndex, paid.left_ge, paid.right_ge, ?_⟩
+    intro i j hi hj
+    have close := (Fraction.Order.Field.lt_div_iff_pos factorPos).mp (paid.close hi hj)
+    change Gaussian.Norm.Basic.normSq (firstReading.sample i - secondReading.sample j) * factor < target at close
+    rw [firstInv i, secondInv j] at close
+    have weights := Arithmetic.mul_le_mul_direct (first.sample_bounded i) (second.sample_bounded j)
+      (Gaussian.Norm.Basic.normSq_nonneg _) first.centerBound_nonneg
+    have displacement := Geometry.Projective.Chordal.Reciprocal.affine_displacement (firstNonzero i) (secondNonzero j)
+    exact displacement.symm.trans_lt ((Arithmetic.mul_le_mul_of_nonneg_left_direct weights
+      (Gaussian.Norm.Basic.normSq_nonneg _)).trans_lt close)
 
 /-- Invert the same original geometric samples using their retained positive quadrance floor.
 
@@ -49,31 +79,25 @@ new root sampling or completed value is used.
   sample index := 1 / input.sample index
   errorScale := 2 * input.errorScale / (apart.lowerSq * apart.lowerSq)
   errorScale_nonneg := Fraction.Order.Field.div_nonneg_direct
-    (Fraction.Order.Arithmetic.mul_nonneg_direct (by decide) input.errorScale_nonneg)
-    (Fraction.Order.Arithmetic.mul_nonneg_direct apart.positive.le apart.positive.le)
+    (Arithmetic.mul_nonneg_direct (by decide) input.errorScale_nonneg)
+    (Arithmetic.mul_nonneg_direct apart.positive.le apart.positive.le)
   later_close := by
     intro earlier later order
-    have reversed : Gaussian.Norm.Basic.normSq (input.sample earlier - input.sample later) ≤
-        quarterRadius input.errorScale earlier := by
-      have scalar : input.sample earlier - input.sample later = -(input.sample later - input.sample earlier) := by ring1
-      rw [scalar, Gaussian.Norm.Basic.normSq_neg]
-      exact input.later_close order
-    have bound := Gaussian.Norm.Quotient.ApproximationQuotientVariation.normSq_div_sub_div_le
-      (leftNumerator := 1) (rightNumerator := 1) (leftDenominator := input.sample later)
-      (rightDenominator := input.sample earlier) (numeratorSlope := 0) (numeratorBound := 1)
-      (denominatorBound := input.centerBound) (pointMovement := 0)
-      apart.positive (by decide) (by
-        rewrite [Gaussian.Norm.Basic.normSq_one]
-        exact Fraction.Order.Basic.le_refl 1)
-      (input.sample_bounded earlier) reversed (input.sample_lower apart later) (input.sample_lower apart earlier)
-    have scalar : Approximation.Rational.Budget.Quotient.quotientBound 0 1 input.centerBound apart.lowerSq 0
-        (quarterRadius input.errorScale earlier) =
-          quarterRadius (2 * input.errorScale / (apart.lowerSq * apart.lowerSq)) earlier := by
-      unfold Approximation.Rational.Budget.Quotient.quotientBound
-      rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
-      simp only [Fraction.Field.div_eq_mul_inv_direct]
-      ring1
-    exact bound.trans_eq scalar
+    change Gaussian.Norm.Basic.normSq (1 * (input.sample later)⁻¹ - 1 * (input.sample earlier)⁻¹) ≤ _
+    rw [Gaussian.Basic.one_mul, Gaussian.Basic.one_mul]
+    have bound := Geometry.Projective.Homography.normSq_inv_sub_inv_le apart.positive apart.positive
+      (input.sample_lower apart later) (input.sample_lower apart earlier)
+    have invNonneg := (Fraction.Order.Field.inv_pos_direct apart.positive).le
+    have factor := Arithmetic.mul_nonneg_direct invNonneg invNonneg
+    have sharp := bound.trans ((Arithmetic.mul_le_mul_of_nonneg_right_direct (input.later_close order)
+      factor).trans_eq (quarterRadius_mul _ _ _))
+    apply sharp.trans
+    apply quarterRadius_scale_mono
+    rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.inv_mul_direct]
+    apply Arithmetic.mul_le_mul_of_nonneg_right_direct _ factor
+    exact (Fraction.Field.one_mul _).symm.trans_le
+      (Arithmetic.mul_le_mul_of_nonneg_right_direct (by decide : (1 : Fraction.Rational) ≤ 2)
+        input.errorScale_nonneg)
   centerBound := 1 / apart.lowerSq
   centerBound_nonneg := Fraction.Order.Field.div_nonneg_direct (by decide) apart.positive.le
   sample_bounded := by
@@ -93,6 +117,28 @@ theorem reciprocal_sample_inv (input : GeometricApproximation)
     (index : Nat) : (input.reciprocal apart).sample index = (input.sample index)⁻¹ := by
   change 1 * (input.sample index)⁻¹ = (input.sample index)⁻¹
   exact Gaussian.Basic.one_mul _
+
+/-- Equivalent apart geometric parameters have equivalent pointwise reciprocal streams.
+
+The two streams retain independent lower bounds and receive independent tail indices. -/
+def reciprocal_respects (first second : GeometricApproximation)
+    (firstApart : Process.Apart.Possible.PossibleApart
+      (CoherentNamed.ofApproximation first.toApproximation).name.process)
+    (secondApart : Process.Apart.Possible.PossibleApart
+      (CoherentNamed.ofApproximation second.toApproximation).name.process)
+    (parameters : Equivalent first.toApproximation second.toApproximation) :
+    Equivalent (first.reciprocal firstApart).toApproximation (second.reciprocal secondApart).toApproximation := by
+  have nonzero (source : GeometricApproximation) (apart : Process.Apart.Possible.PossibleApart
+      (CoherentNamed.ofApproximation source.toApproximation).name.process) (i : Nat) :
+      (source.reciprocal apart).sample i ≠ 0 := by
+    rw [source.reciprocal_sample_inv]
+    exact Gaussian.Basic.Canonical.inv_ne_zero (source.sample_nonzero apart i)
+  have reverse (source : GeometricApproximation) (apart : Process.Apart.Possible.PossibleApart
+      (CoherentNamed.ofApproximation source.toApproximation).name.process) (i : Nat) :
+      source.sample i = ((source.reciprocal apart).sample i)⁻¹ := by
+    rw [source.reciprocal_sample_inv, Gaussian.Basic.Canonical.inv_inv_nonzero _ (source.sample_nonzero apart i)]
+  exact equivalentOfReciprocalReadings _ _ first second (nonzero first firstApart) (nonzero second secondApart)
+    (reverse first firstApart) (reverse second secondApart) parameters
 
 /-- A supplied reciprocal stream agrees with division through the same retained actual unit value.
 

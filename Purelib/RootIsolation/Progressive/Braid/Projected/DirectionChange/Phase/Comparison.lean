@@ -1,4 +1,5 @@
 module
+public import Purelib.Approximation.Gaussian.Equivalence.NamedComparison
 
 public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Phase
 public import Purelib.Approximation.Gaussian.Provenance.Algebraic.Comparison
@@ -25,6 +26,8 @@ and rejections of agreement transport to the actual phase streams.
 -/
 
 namespace Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange
+
+open Purelib.Approximation.Gaussian.Equivalence (NamedComparison)
 
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Equivalence (Equivalent NamedEquivalent)
@@ -110,7 +113,6 @@ variable {first last : Rational} {aBox bBox cBox dBox : Box}
   {ab : Crossing first last aBox bBox} {cd : Crossing first last cBox dBox}
   {a b c d : AlgebraicReading}
 
-set_option genInjectivity false in
 /-- The two retained cross products computed from the same original endpoint gap caches. -/
 public structure PhaseProducts (left : ab.Phase a b) (right : cd.Phase c d) where
   /-- The first gap of the left phase multiplied by the final gap of the right phase. -/
@@ -304,7 +306,6 @@ private theorem denominatorCeiling_pos (products : PhaseProducts left right) : 0
     (leftPositive.trans_le ((left.total_norm 0).trans (left.total.val.sample_bounded 0)))
     (rightPositive.trans_le ((right.total_norm 0).trans (right.total.val.sample_bounded 0)))
 
-set_option genInjectivity false in
 /-- Quantitative separation of the two actual phase streams after a paid original sample floor. -/
 public structure Apart (products : PhaseProducts left right)
     (prepared : Division.Prepared (Difference.difference products.forward.val.1 products.backward.val.1)) where
@@ -376,14 +377,14 @@ public def apart (products : PhaseProducts left right)
 
 /-- The exact product verdict pays either the same phase or separation of the original phase names. -/
 @[expose] public def Readback (products : PhaseProducts left right)
-    (comparison : Algebraic.Comparison products.forward.val.1 products.backward.val.1) : Type :=
+    (comparison : NamedComparison products.forward.val.1 products.backward.val.1) : Type :=
   match comparison with
   | .equal _ => NamedEquivalent left.value.name right.value.name
   | .distinct prepared _ => products.Apart prepared
 
 /-- Transport a checked comparison from its exact retained crossed products to the original phases. -/
 public def readback (products : PhaseProducts left right)
-    (comparison : Algebraic.Comparison products.forward.val.1 products.backward.val.1) :
+    (comparison : NamedComparison products.forward.val.1 products.backward.val.1) :
     products.Readback comparison :=
   match comparison with
   | .equal same => products.samePhase same

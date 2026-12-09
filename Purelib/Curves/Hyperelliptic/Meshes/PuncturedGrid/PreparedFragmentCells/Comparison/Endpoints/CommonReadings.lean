@@ -167,7 +167,6 @@ theorem upper_reached (selected : CenteredEdge curve differential) (member : sel
   exact Eq.mp (congrArg (fun sheet => ParentReached location.face.cell.box
     (retained.compared.shared.models.frame.owners sheet) selected) upper.sheet_eq.symm) reached
 
-set_option genInjectivity false in
 /-- Factory-identity laws for the retained splits, joined bank, point list, mesh budget and fragment budget of
 `Preparation`. -/
 structure PreparationLaws (tolerance : Rational) (positive : 0 < tolerance)
@@ -204,7 +203,6 @@ structure PreparationLaws (tolerance : Rational) (positive : 0 < tolerance)
     let stage := max shared.accuracy.index initial.grid.index
     initial.atGridIndex stage (Data.Nat.Order.le_max_right _ _)
 
-set_option genInjectivity false in
 /-- The cached split banks, joined bank, point list, mesh budget and actual-count accuracy before request acquisition.
 
 All components retain their whole original factory equations. The original
@@ -536,7 +534,6 @@ attribute [local irreducible]
   Purelib.Riemann.Topology.SquareRootContinuationChain.Owner.certificate
   DomainPrimitives.build DomainMeshReadings.build summarize Requests Summaries
 
-set_option genInjectivity false in
 /-- One numerical primitive cache, one shared reading execution and both complete original summaries.
 
 The original physical split is not rebuilt. The two summaries keep their

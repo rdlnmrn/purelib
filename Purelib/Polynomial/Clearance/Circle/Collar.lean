@@ -96,7 +96,6 @@ public theorem collar_lower {polynomial : CoefficientPolynomial} (clearance : Ce
       ((clearance.lower retraction.point retraction.unit).trans_lt (upper.trans_lt strict))).elim
   · exact lt_of_not_ge small
 
-set_option genInjectivity false in
 /-- Exact construction equalities and positivity for a retained coefficient-computed rational collar. -/
 public structure CollarLaws {polynomial : CoefficientPolynomial} (clearance : Certificate polynomial) (ambient : Box)
     (bounding : Box) (bounds : Polynomial.Bounds.Horner) (lipschitz width : Rational) : Prop where
@@ -111,7 +110,6 @@ public structure CollarLaws {polynomial : CoefficientPolynomial} (clearance : Ce
   /-- The retained collar width is strictly positive. -/
   positive : 0 < width
 
-set_option genInjectivity false in
 /-- An original polynomial's retained coefficient-computed rational collar.
 
 The original residual certificate remains an index. The enclosing box, shared

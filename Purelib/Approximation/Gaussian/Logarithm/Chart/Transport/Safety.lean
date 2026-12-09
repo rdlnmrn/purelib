@@ -72,11 +72,9 @@ def extensionOfBased
     exact targetInput.name.process.possible_inside
       (state.persists possible)
   reducedBound := by
-    intro numeratorSource denominatorSource numeratorPossible
-      denominatorPossible
-    apply certificate.reduced_bound
-    · exact targetInput.name.process.possible_inside numeratorPossible
-    · exact targetInput.name.process.possible_inside denominatorPossible
+    intro value possible
+    have inside := targetInput.name.process.possible_inside possible
+    exact certificate.reduced_bound inside inside
 
 end Purelib.Approximation.Gaussian.Logarithm.Chart.Transport.Safety
 

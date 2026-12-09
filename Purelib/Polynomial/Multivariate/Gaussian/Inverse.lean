@@ -220,7 +220,6 @@ theorem prepareAfter_result {source : GeometricApproximation} {observed : Cohere
           have equal : retained = later := Option.some.inj found
           exact congrArg (fun actual : Followup initial => prepare actual.2.val inverse product) equal
 
-set_option genInjectivity false in
 /-- Exact construction equalities for a retained multivariate power reduction. -/
 structure PowerReductionLaws (original input : Gaussian.Normalized bindings channel)
     (index : Fin arity) (degree : Nat)
@@ -235,7 +234,6 @@ structure PowerReductionLaws (original input : Gaussian.Normalized bindings chan
   /-- These are the actual same cached coordinates returned by that check. -/
   coordinates_eq : check.originalOutcome = .coordinates coordinates
 
-set_option genInjectivity false in
 /-- Original normalization, selected generator coordinate, finite power bound, and retained power coordinates. -/
 structure PowerReduction (original : Gaussian.Normalized bindings channel) where
   /-- The entire actual original normalization, including all power and suffix caches. -/
@@ -279,7 +277,6 @@ theorem coordinates_eq {original : Gaussian.Normalized bindings channel} (reduct
 
 end PowerReduction
 
-set_option genInjectivity false in
 /-- Specification equalities for the dense polynomial, power prefix, geometric source, and initial head observation. -/
 structure EvaluationStageLaws {original : Gaussian.Normalized bindings channel} (reduction : PowerReduction original)
     (polynomial : CoefficientPolynomial)
@@ -302,7 +299,6 @@ structure EvaluationStageLaws {original : Gaussian.Normalized bindings channel} 
   /-- The head was computed from that same source, channel and relation without another numerical scan. -/
   initial_eq : initial = Geometric.Preparation.inspectInitial source channel sourceEquivalent
 
-set_option genInjectivity false in
 /-- Dense coordinate polynomial, retained generator powers, geometric sample source, and initial head observation. -/
 structure EvaluationStage {original : Gaussian.Normalized bindings channel} (reduction : PowerReduction original) where
   /-- The once computed dense polynomial of those same ordered entries. -/
@@ -358,7 +354,6 @@ theorem initial_eq {original : Gaussian.Normalized bindings channel} {reduction 
 
 end EvaluationStage
 
-set_option genInjectivity false in
 /-- Constant-GCD certificate, scaled right Bezout inverse polynomial, Horner cache, and unit-product relation. -/
 structure CoprimeInverse {original : Gaussian.Normalized bindings channel}
     (reduction : PowerReduction original) (polynomial : CoefficientPolynomial) where
@@ -385,7 +380,6 @@ structure CoprimeInverse {original : Gaussian.Normalized bindings channel}
 
 constructive_injectivity CoprimeInverse
 
-set_option genInjectivity false in
 /-- Request-aware denominator preparation, optional geometric follow-up/factor fallback, and cached reciprocal. -/
 structure PreparationStage {source : GeometricApproximation} {channel : CoherentNamed}
     {equivalent : NamedEquivalent channel.name source.toApproximation.toNamed}
@@ -411,7 +405,6 @@ constructive_injectivity PreparationStage
 
 end Inverse
 
-set_option genInjectivity false in
 /-- An exact inverse certificate retaining the original normalization and one actual selected generator.
 
 The same bounded entries determine the stored dense polynomial. Its original
@@ -787,7 +780,6 @@ theorem reciprocal_source_equivalent_eq_default {input : Gaussian.Normalized bin
   rewrite [CoherentEvaluation.evaluate_agrees_cached_eq_default]
   rfl
 
-set_option genInjectivity false in
 /-- A retained reciprocal request contains its actual source, failed/successful heads and shared preparation outputs. -/
 structure ReciprocalPreparation {input : Gaussian.Normalized bindings channel} (certificate : Inverse input) where
   /-- The same actual original inverse-polynomial sample source retained by this request. -/
@@ -876,7 +868,6 @@ def reciprocal_prepared {input : Gaussian.Normalized bindings channel} (certific
 
 end Inverse
 
-set_option genInjectivity false in
 /-- One original-generator inverse attempt, preserving coordinate and Euclidean inconclusivity distinctly. -/
 inductive InverseAttempt (input : Gaussian.Normalized bindings channel) (index : Fin arity)
     (generator : Algebraic.Sidecar (bindings index)) where
@@ -922,7 +913,6 @@ constructive_injectivity InverseAttempt
             (Inverse.build input index generator degree rfl check rfl coordinates selected
               polynomial rfl coprime supplied) rfl rfl
 
-set_option genInjectivity false in
 /-- One actual original generator slot and its retained finite coordinate/Euclidean inverse attempt. -/
 inductive GeneratorAttempt (input : Gaussian.Normalized bindings channel)
     (generators : (index : Fin arity) → Option (Algebraic.Sidecar (bindings index))) (index : Fin arity) where

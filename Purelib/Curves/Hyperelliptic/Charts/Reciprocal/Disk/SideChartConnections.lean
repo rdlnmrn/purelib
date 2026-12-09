@@ -110,7 +110,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
         connectedPaths rest tail
         first.cap.joined.lastValue
 
-set_option genInjectivity false in
 /-- The complete retained replacement side path with the original connectors and exact area-error list.
 
 Original parent totals preserve every cross term; one actual local error per parent pays the remaining full-side

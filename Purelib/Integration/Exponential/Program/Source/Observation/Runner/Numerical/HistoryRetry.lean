@@ -20,7 +20,6 @@ open Purelib.Integration.NumericalFrontier.Continuous.Observation
 variable {policy rightPolicy : Geometry.Policy} {schedule rightSchedule : PositiveStride} {extraDepth rightExtra : Nat}
 variable (input : Numerical.Input policy rightPolicy schedule rightSchedule extraDepth rightExtra)
 
-set_option genInjectivity false in
 /-- The actual returned production owner and its stopped numerical-history execution. -/
 structure Request where
   /-- The actual completed original production runner. -/ production : Full.Result input.production
@@ -38,7 +37,6 @@ structure Request where
       some ⟨actualProduction, execution, stopped, returned, []⟩
   | _ => none
 
-set_option genInjectivity false in
 /-- A resumed history retains its prior owner, actual new execution and typed outcome. -/
 structure Outcome where
   /-- The original stopped request, including earlier tagged attempts. -/ previous : Request input
@@ -359,7 +357,6 @@ theorem computationProgress_original (retry : Request input) :
         (Retry.effectiveRight input retry.numerical) input.pointRequest retry.savedLeft retry.savedRight
         retry.stopped)))
 
-set_option genInjectivity false in
 /-- An actual common retry together with the history attempt that reached it.
 
 The original common failure remains linked to the history outcome. Later
@@ -391,7 +388,6 @@ def CommonRequest.ofExecution
     | none => none
     | some original => some ⟨history, failure, returned, original, extracted, original, rfl, rfl, []⟩
 
-set_option genInjectivity false in
 /-- A common retry retains its complete input owner and actual displayed execution. -/
 structure CommonOutcome where
   /-- The original history and current common retry. -/ previous : CommonRequest input

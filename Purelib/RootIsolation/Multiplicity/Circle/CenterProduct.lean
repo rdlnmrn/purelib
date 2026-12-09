@@ -55,7 +55,6 @@ public theorem initialBoxes_pairwise {polynomial : CoefficientPolynomial}
     (initialBoxes source).Pairwise Box.Separated := by
   exact Data.List.Pairwise.pairwise_map.mpr source.isolation.tracks_pairwise
 
-set_option genInjectivity false in
 /-- Provenance and positivity laws linking cached center-product interpolation request values. -/
 public structure RequestLaws {polynomial : CoefficientPolynomial} (clearance : Certificate polynomial)
     (source : FTA.Squarefree.BoxResult polynomial) (regions : List Box)
@@ -79,7 +78,6 @@ public structure RequestLaws {polynomial : CoefficientPolynomial} (clearance : C
   /-- The retained original accuracy is strictly positive. -/
   residualRadius_positive : 0 < residualRadius
 
-set_option genInjectivity false in
 /-- Coefficient- and original-box-computed sufficient interpolation requests.
 
 The original squarefree isolation remains an index. The stored original boxes
@@ -246,7 +244,6 @@ end Request
 
 namespace Sample
 
-set_option genInjectivity false in
 /-- A sufficient original state is reused, or the same original track is strictly refined.
 
 Both alternatives retain the exact preceding state and requested accuracy.
@@ -318,7 +315,6 @@ public theorem accurate {polynomial : CoefficientPolynomial} {ambient : Box}
 end Selection
 end Sample
 
-set_option genInjectivity false in
 /-- An original radial state selected at the sufficient interpolation accuracy.
 
 The preceding radial owner and bounded occurrence remain indices. A typed
@@ -458,7 +454,6 @@ public theorem residual_lt {polynomial : CoefficientPolynomial} {clearance : Cer
 
 end Sample
 
-set_option genInjectivity false in
 /-- The materialized sufficient samples of every same original radial owner occurrence.
 
 Each entry retains its certified original state selection and anchor. The cached point
@@ -623,7 +618,6 @@ public theorem close {polynomial : CoefficientPolynomial} {clearance : Certifica
 
 end Samples
 
-set_option genInjectivity false in
 /-- Producer-equality and whole-circle closeness laws for a retained center-product approximation. -/
 public structure ApproximationLaws {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
     {source : FTA.Squarefree.BoxResult polynomial} (locations : HigherLocations clearance source)
@@ -645,7 +639,6 @@ public structure ApproximationLaws {polynomial : CoefficientPolynomial} {clearan
   /-- The retained target satisfies the computed whole-circle perturbation margin. -/
   close : clearance.Close target
 
-set_option genInjectivity false in
 /-- An automatically sufficient center-product approximation of the same original squarefree factor.
 
 The original radial family remains an index. The result retains the common

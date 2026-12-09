@@ -92,7 +92,6 @@ theorem upperRight_ne_upperLeft (sheet : Fin 2) : upperRight sheet ≠ upperLeft
   rewrite [scalar] at strict
   exact lt_irrefl _ strict
 
-set_option genInjectivity false in
 /-- The four original corner owners and their three retained primitive channels on one selected sheet. -/
 structure Vertices (sheet : Fin 2) where
   /-- The lower-left original vertex and its three same-generator primitive denotations. -/
@@ -128,7 +127,6 @@ theorem build_upperRight_sample (sheet : Fin 2) : (build sheet).upperRight.sampl
 /-- The upper-left bank vertex retains the actual original continued point at that lifted endpoint. -/
 theorem build_upperLeft_sample (sheet : Fin 2) : (build sheet).upperLeft.sample = upperLeftRoot sheet := rfl
 
-set_option genInjectivity false in
 /-- One retained finite vertex-bank lookup paired with its original-vertex identity. -/
 structure CornerLookup {allocation : Rational} (entries : Vertex.Bank 2 allocation)
     {point : LiftedPoint 2} (vertex : Vertex 2 point) where
@@ -139,7 +137,6 @@ structure CornerLookup {allocation : Rational} (entries : Vertex.Bank 2 allocati
 
 constructive_injectivity CornerLookup
 
-set_option genInjectivity false in
 /-- A cached original four-vertex bank and its actual successful corner lookups.
 
 The three bank readings are computed once at each original point. The
@@ -228,7 +225,6 @@ theorem geometricCost_bounds (sheet : Fin 2) :
     ((addRight c d hd).trans (addLeft b _ hb)).trans into,
     ((addLeft c d hc).trans (addLeft b _ hb)).trans into⟩
 
-set_option genInjectivity false in
 /-- The precomputed count-paid endpoint budgets and four original primitive plans before the common model.
 
 Each corner plan serves both incident ordered endpoint occurrences. The

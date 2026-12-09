@@ -543,7 +543,6 @@ theorem hits {start finish : Gaussian} {segment : AxisSegment start finish} {exc
 
 end Collision
 
-set_option genInjectivity false in
 /-- A positive rational squared-distance bound valid on the whole closed unit segment.
 
 The retained bound controls every unit-interval parameter, including endpoints
@@ -645,7 +644,6 @@ search or numerical clearance is a caller input. -/
         1 - parameter ≤ 1 - 0 := Arithmetic.sub_le_sub_direct le_rfl nonnegative
         _ = 1 := by ring1
 
-set_option genInjectivity false in
 /-- The exact geometric portion of a Legendre segment. -/
 structure Safe {start finish : Gaussian}
     (segment : AxisSegment start finish) where
@@ -684,7 +682,6 @@ and retains the exact unit parameter at which that singular value is reached. -/
 
 end AxisSegment
 
-set_option genInjectivity false in
 /-- A finite geometric path whose every segment carries exact avoidance of both singular parameters. -/
 inductive SafePath : (start finish : Gaussian) -> Type
   /-- The empty geometric path at one exact parameter value. -/ | nil (point : Gaussian) :
@@ -931,7 +928,6 @@ end RectangleExamples
 
 /-! ## Root frames and certified coefficient segments -/
 
-set_option genInjectivity false in
 /-- A Legendre chamber frame with a displayed logical identification of its three finite roots as `0`, `lambda`, and
 `1`. -/
 structure Frame (lambda : Gaussian) where
@@ -1016,7 +1012,6 @@ theorem parameter_sub_one_ne_zero {lambda : Gaussian} (frame : Frame lambda) : l
 
 end Frame
 
-set_option genInjectivity false in
 /-- A common positive rational lower bound for every owner bridge at both ends of one chamber overlap.
 
 These are the finite square-root continuation clearances retained by the segment. -/
@@ -1034,7 +1029,6 @@ structure BridgeClearance {start finish : Gaussian}
 
 constructive_injectivity BridgeClearance
 
-set_option genInjectivity false in
 /-- One fully certified Legendre parameter segment. -/
 structure Segment {start finish : Gaussian}
     (left : Frame start) (right : Frame finish) where
@@ -1136,7 +1130,6 @@ end Segment
 
 /-! ## Finite folds of certified segments -/
 
-set_option genInjectivity false in
 /-- A finite chain of certified parameter segments indexed by its original endpoint root frames. -/
 inductive Path : {start finish : Gaussian} ->
     Frame start -> Frame finish -> Type 2
@@ -1314,7 +1307,6 @@ end Path
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- The ramification label at infinity is kept separate from the three finite-root labels, so its fixed transport is
 definitionally visible. -/
 inductive RamificationLabel

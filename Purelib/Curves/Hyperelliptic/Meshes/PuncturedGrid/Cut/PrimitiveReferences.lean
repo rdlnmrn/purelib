@@ -94,7 +94,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     (FaceBanks.FaceBank.ofSegments prepared segments) differential}
   {contacts : List (Topology.Surface.Sewing.SewnPrimitiveContacts.SourceContact lifted.mesh.triangulation.faces)}
 
-set_option genInjectivity false in
 /-- A uniform reference for the actual sewn cut jump, including original source bounds and contact allowance.
 
 The source cache, path-length budget and common contact floor remain fixed for all later readings. -/

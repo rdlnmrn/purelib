@@ -176,7 +176,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     CutCycleProgram lifted source}
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks.LiftedMesh.AssignedSegments.Comparisons in
-set_option genInjectivity false in
 /-- Geometry and expensive mass calculations are shared by all later accuracy and minimum-stage requests for this
 differential. -/
 structure PrimitiveBank (bank : FaceBanks.FaceBank prepared) (differential : Fin genus) where
@@ -313,7 +312,6 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PeriodPrimitiveCompar
 end
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PeriodPrimitiveComparison.PrimitiveBank in
-set_option genInjectivity false in
 /-- The actual synchronized local request and an accurate late sample of the original cut-period program.
 
 All allocations, parts, numerical values and ownership equations remain tied to the original parent and domain banks. -/
@@ -349,7 +347,6 @@ structure RequestedPeriod (comparison :
 
 constructive_injectivity RequestedPeriod
 
-set_option genInjectivity false in
 /-- All scalar allocations and the polynomial floor are cached before any numerical primitive is constructed. A larger
 finite bank can select their common maximum, including a separately computed surface-refinement floor. -/
 structure ScalarRequest (comparison :

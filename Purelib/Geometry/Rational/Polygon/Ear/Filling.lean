@@ -155,7 +155,6 @@ abbrev Certificate (coordinates : Fin vertexCount → Canonical)
       ∀ index, 0 < Triangle.determinant (coordinates (mesh.faces index).first)
         (coordinates (mesh.faces index).second) (coordinates (mesh.faces index).third)}
 
-set_option genInjectivity false in
 /-- One retained original clipping step with its checked search, actual selected payload and stored reduced word.
 
 The request word remains a value in the cache. Selection belongs to its
@@ -190,7 +189,6 @@ abbrev Reinserted {coordinates : Fin vertexCount → Canonical} (step : Clip coo
       filled.val.internalEdges = (Stokes.VertexWord.eraseSplit step.vertices step.selected.1).edge ::
         child.val.internalEdges
 
-set_option genInjectivity false in
 /-- Retained execution evidence for a successful mesh or the actual finite criterion where filling stopped.
 
 Every search and branch is linked to its original procedure. Successful

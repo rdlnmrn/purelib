@@ -26,7 +26,6 @@ digit cell need not use identical internal coordinates.
 
 namespace Purelib.Approximation.Gaussian.Translation
 
-set_option genInjectivity false in
 /-- The observable finite actions performed by one translation request. -/
 structure Schedule where
   /-- The number of source refinements performed. -/ sourceRefinements : Nat

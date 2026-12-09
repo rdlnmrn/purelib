@@ -33,7 +33,6 @@ namespace Purelib.Data.Rat.Fraction
 open Purelib.Data
 open Purelib.Data.Nat
 
-set_option genInjectivity false in
 /-- Retain an integer numerator and a strictly positive natural denominator.
 
 The record stores the exact finite coordinates together with denominator positivity. -/
@@ -100,7 +99,6 @@ def Reduced (numeratorMagnitude denominator : Nat) : Prop :=
   Nonempty
     (Coprime.Basic.CoprimeCertificate numeratorMagnitude denominator)
 
-set_option genInjectivity false in
 /-- Retain a canonical rational as coprime integer numerator and positive natural denominator.
 
 The record stores the exact finite coordinates together with denominator positivity and proposition-valued reducedness.

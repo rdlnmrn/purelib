@@ -138,7 +138,6 @@ private def last_diagonal_index
     (index : Fin collar.count) : Fin cap.triangles.length :=
   cap.annularIndex index (Fin.last (cap.interior + 1))
 
-set_option genInjectivity false in
 /-- The actual two saved image pairs and both operational comparisons on one cap diagonal.
 
 This exact existing-container view retains values once. It does not index

@@ -24,7 +24,6 @@ namespace Purelib.LinearAlgebra.Span.Boolean
 open Purelib
 open Purelib.LinearAlgebra.Span
 
-set_option genInjectivity false in
 /-- A finite search outcome retaining a matching span entry or a proof of absence.
 
 The result is indexed by the exact target vector and original entry list. -/

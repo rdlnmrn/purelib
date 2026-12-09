@@ -24,7 +24,6 @@ namespace Purelib.Data.CCL.Transducer
 
 open Purelib.Data.CCL.Transducer in
 open Purelib.Data.List in
-set_option genInjectivity false in
 /-- Retain a nonempty emitted bit chunk and the exact next transducer mode.
 
 The nonempty witness belongs to the stored word. The next mode carries its original process state and dependent

@@ -28,7 +28,6 @@ namespace Purelib.Integration.Program.Gaussian.Basic
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Polynomial.Gaussian.Path in
-set_option genInjectivity false in
 /-- An original Gaussian polynomial path at each stage with certified geometric allowances and sample comparisons.
 
 The retained error scale bounds each path allowance and every later-versus-earlier sample difference; a separate

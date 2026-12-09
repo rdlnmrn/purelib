@@ -35,7 +35,6 @@ open Purelib.Geometry.Rational.Plane.Turn (Direction)
 open Purelib.Geometry.Plane.Point.Vector (transform)
 open Purelib.Geometry.Plane.Point.Determinant (positionDeterminant)
 
-set_option genInjectivity false in
 /-- An oriented metric-preserving coordinate map indexed by its two original forms and original invertible matrix.
 
 The factor and pulled-back metric are exact caches of that retained matrix
@@ -305,7 +304,6 @@ theorem parameterMap_compose {middle : Gram Rational} {firstMap secondMap : Matr
     (first.compose second composite composite_eq).parameterMap = first.parameterMap.compose second.parameterMap :=
   Pair.ParameterMap.ext rfl
 
-set_option genInjectivity false in
 /-- A checked original coordinate map or a proof identifying the failed orientation or metric condition. -/
 inductive Preparation (source target : Gram Rational) (map : Matrix2.Invertible Rational) where
   /-- The original map preserves orientation and the actual original metrics, retaining its computed caches. -/
@@ -358,7 +356,6 @@ theorem eq (left right : Isometry source target map) : left = right := by
       cases pullback
       rfl
 
-set_option genInjectivity false in
 /-- A cached oriented isometry retaining its expected matrix and parameter transport. -/
 structure Cached (source target : Gram Rational) (expectedMap : Matrix2.Invertible Rational)
     (expectedParameterMap : Pair.ParameterMap Rational source.determinant target.determinant) where

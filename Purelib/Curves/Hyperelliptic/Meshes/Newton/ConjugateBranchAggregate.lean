@@ -101,7 +101,6 @@ variable {sheet : Branches.BranchIsolation.Data.Index branches → Fin 2}
     {rightFixed : PuncturedGrid.Face.MagnitudeBank.FaceMagnitudeBank domains rightDifferential}
     {error : Fraction.Rational} {floor : Nat}
   {entries : List (AllHoles.Excision.AnnularEntry grid current)}
-set_option genInjectivity false in
 /-- The original branch annulus receipts on one retained conjugate pair of sewn surfaces.
 
 Each entry keeps its original branch sheet, actual selected area, full cut correction and cached conjugate reference

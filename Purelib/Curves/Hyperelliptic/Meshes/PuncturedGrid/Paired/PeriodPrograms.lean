@@ -93,7 +93,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank lifted} {sheet : Fin 2}
   {ordered : BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank.Ordered bank sheet}
 
-set_option genInjectivity false in
 /-- Materialize both the operational preparation and its shared-mesh face
 assignment. The dependent index retains the exact ordered A pair and B shear. -/
 structure PeriodRow (paired : OrderedBranchPairs.Ordered.Paired ordered) (index : Fin
@@ -114,7 +113,6 @@ namespace PeriodRow
 
 end PeriodRow
 
-set_option genInjectivity false in
 /-- A cached finite family, with no preparation hidden in a differential
 lookup. Every row uses its own standard differential as the source chart;
 all other differential entries recast the same stored parents. -/

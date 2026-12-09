@@ -26,7 +26,6 @@ open FaceLift.Transition (ReturnBudget midpointWeights linearPosition_mate_midpo
 variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
   {prepared : SectionInput.Prepared input equation} {proposal : MeshProposal prepared.flat.source}
 
-set_option genInjectivity false in
 /-- An original level-set path with the two actual endpoint point names.
 
 Each endpoint reads the same synchronized original sample at every

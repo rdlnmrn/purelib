@@ -22,7 +22,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
 open Substitution.Affine (subst subst_eval subst_isZero)
 
-set_option genInjectivity false in
 /-- The order at the given point and the residual polynomial in the original coordinate. -/
 structure FactorAt (p : CoordinatePolynomial) (r : Rational) where
   /-- The exponent of the translated linear factor. -/

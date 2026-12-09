@@ -121,7 +121,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     CoveredTracedPath path owner}
   {differential : Differential genus} {parentSheet : Fin 2}
 
-set_option genInjectivity false in
 /-- The reference is independent of the later numerical face bank. In particular, its value and bound are executable
 cached data, not repeated evaluations hidden inside an inequality. -/
 structure Reference (entered : EnteredPath models prepared differential parentSheet) (target :

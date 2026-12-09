@@ -119,6 +119,28 @@ the product without replacing any rational phase sample by an exact unit.
   exact ((parameter selected input).preparedEquivalent (parameterPossibleApart selected input apart)).symm.trans
     (product.symm.trans originals)
 
+/-- Multiplying a parameter by a phase whose primitive base power is one preserves its affine base.
+The prepared product and unit equation may come from any power of the retained phase. -/
+def base_equivalent_of_phase (curve : Curve sheets) (input rotated : GeometricApproximation)
+    (apart : Process.Apart.Possible.PossibleApart (CoherentNamed.ofApproximation input.toApproximation).name.process)
+    (rotatedApart : Process.Apart.Possible.PossibleApart
+      (CoherentNamed.ofApproximation rotated.toApproximation).name.process)
+    (phase : CoherentNamed) (phaseApart : Name.Basic.Named.Apart phase.name)
+    (product : NamedEquivalent (rotated.prepared rotatedApart).name
+      (CoherentNamed.mul phase (input.prepared apart)).name)
+    (unit : NamedEquivalent (Name.Coherent.Power.namedPower phase curve.infinityBasePower).name
+      (CoherentNamed.Coherence.exact 1).name) :
+    NamedEquivalent (Infinity.progressiveBase curve rotated rotatedApart).name
+      (Infinity.progressiveBase curve input apart).name := by
+  let base := Infinity.baseOfParameter curve (input.prepared apart) (input.preparedApart apart)
+  have separated := CoherentNamed.divPower.by_product (CoherentNamed.Coherence.exact 1) (rotated.prepared rotatedApart)
+    phase (input.prepared apart) (rotated.preparedApart rotatedApart) phaseApart (input.preparedApart apart)
+    product curve.infinityBasePower
+  have unchanged := separated.trans (CoherentNamed.divPower.by_unit_power base phase phaseApart curve.infinityBasePower
+    unit)
+  exact (Infinity.preparedBase_equivalent curve rotated rotatedApart).symm.trans
+    (unchanged.trans (Infinity.preparedBase_equivalent curve input apart))
+
 /-- The actual prepared affine x name is invariant under the original unit-phase parameter change.
 
 The same product-division law retains both parameter preparations and the
@@ -131,19 +153,13 @@ sheet count, whose original phase power is operationally the exact unit.
       (Infinity.progressiveBase curve.toCurve (parameter selected input)
         (parameterPossibleApart selected input apart)).name
       (Infinity.progressiveBase curve.toCurve input apart).name := by
-  let originalParameter := input.prepared apart
-  let rotatedParameter := (parameter selected input).prepared (parameterPossibleApart selected input apart)
-  let originalBase := Infinity.progressiveBase curve.toCurve input apart
   have unit : NamedEquivalent (Name.Coherent.Power.namedPower selected.value curve.toCurve.infinityBasePower).name
       (CoherentNamed.Coherence.exact 1).name := by
     rw [curve.infinityBasePower_eq]
     exact selected.namedEquation
-  have separated := CoherentNamed.divPower.by_product (CoherentNamed.Coherence.exact 1) rotatedParameter
-    selected.value originalParameter
-    ((parameter selected input).preparedApart (parameterPossibleApart selected input apart)) selected.apart
-    (input.preparedApart apart) (preparedParameter_equivalent selected input apart) curve.toCurve.infinityBasePower
-  exact separated.trans (CoherentNamed.divPower.by_unit_power originalBase selected.value selected.apart
-    curve.toCurve.infinityBasePower unit)
+  exact base_equivalent_of_phase curve.toCurve input (parameter selected input) apart
+    (parameterPossibleApart selected input apart) selected.value selected.apart
+    (preparedParameter_equivalent selected input apart) unit
 
 /-- A positive common parameter radius paying the original chart and the phase's actual sample bound. -/
 @[expose] def radius (selected : Phase curve) (sheet : Fin sheets) : Fraction.Rational :=
@@ -326,17 +342,9 @@ and phase, each with its retained apartness certificate.
         (Infinity.progressiveValue curve.toCurve sheet input
           (fun index => input_inside selected sheet (inside index)) coordinates.1 apart)
         selected.value selected.apart curve.toCurve.infinityRootPower).name := by
-  let originalParameter := input.prepared apart
-  let rotatedParameter := (parameter selected input).prepared (parameterPossibleApart selected input apart)
-  let originalUnit := Coordinates.Progressive.value coordinates.1
-  let rotatedUnit := Coordinates.Progressive.value coordinates.2
-  let rotatedApart := (parameter selected input).preparedApart (parameterPossibleApart selected input apart)
-  have numerators := CoherentNamed.divPower.respects rotatedUnit originalUnit rotatedParameter rotatedParameter
-    rotatedApart rotatedApart coordinates.equivalent (NamedEquivalent.refl _) curve.toCurve.infinityRootPower
-  have separated := CoherentNamed.divPower.by_product originalUnit rotatedParameter selected.value originalParameter
-    rotatedApart selected.apart (input.preparedApart apart) (preparedParameter_equivalent selected input apart)
-    curve.toCurve.infinityRootPower
-  exact numerators.trans separated
+  exact Infinity.valueSamples_phase curve.toCurve input (parameter selected input)
+    coordinates.1.geometric coordinates.2.geometric apart (parameterPossibleApart selected input apart)
+    selected.value selected.apart coordinates.equivalent (preparedParameter_equivalent selected input apart)
 
 /-- Both actual affine coordinate comparisons for one retained unit-phase change of infinity parameter.
 
@@ -394,12 +402,15 @@ theorem value_not_equivalent (cubic : sheets = 3) (coordinates : Coordinates sel
   have product := preparedParameter_equivalent selected input apart
   have productReversed := product.trans
     (Name.Coherent.Arithmetic.Product.Laws.coherentMul_comm selected.value originalParameter)
-  have phaseLast := CoherentNamed.divPower.by_product originalUnit rotatedParameter selected.value originalParameter
-    rotatedApart selected.apart (input.preparedApart apart) product count
   have parameterLast := CoherentNamed.divPower.by_product originalUnit rotatedParameter originalParameter selected.value
     rotatedApart (input.preparedApart apart) selected.apart productReversed count
-  have fixed := (coordinates.value_equivalent apart).symm.trans equivalent
-  have quotients := parameterLast.symm.trans (phaseLast.trans fixed)
+  have rotated := Infinity.valueSamples_equivalent curve.toCurve (parameter selected input)
+    (parameterPossibleApart selected input apart) coordinates.2.geometric
+  have original := Infinity.valueSamples_equivalent curve.toCurve input apart coordinates.1.geometric
+  have units := CoherentNamed.divPower.respects (Coordinates.Progressive.value coordinates.2) originalUnit
+    rotatedParameter rotatedParameter
+    rotatedApart rotatedApart coordinates.equivalent (NamedEquivalent.refl _) count
+  have quotients := parameterLast.symm.trans (units.symm.trans (rotated.trans (equivalent.trans original.symm)))
   have fixedUnit := CoherentNamed.divPower.numerators_of_equivalent
     (CoherentNamed.divPower originalUnit selected.value selected.apart count) originalUnit originalParameter
     (input.preparedApart apart) count quotients

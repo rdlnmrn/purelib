@@ -32,7 +32,6 @@ namespace Purelib.Measure
 namespace Distribution
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Retain a positive separation threshold and nonnegative bound for its exact exceedance probability.
 
 The threshold event compares the same two observables under the original finite distribution; the certificate binds that

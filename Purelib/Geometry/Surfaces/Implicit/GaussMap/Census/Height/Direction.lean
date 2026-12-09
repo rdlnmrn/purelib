@@ -65,7 +65,6 @@ private theorem solve {coefficient value offset : Rational} (nonzero : coefficie
     value * coefficient = (value * coefficient + offset) - offset := by ring1
     _ = -offset := by rw [zero]; ring1
 
-set_option genInjectivity false in
 /-- A strictly interior rational direction separates the actual original physical height samples. -/
 public structure Selected (target : Box) (points : Fin count → Vector3 Rational) where
   /-- The selected actual direction in the original projective chart. -/
@@ -85,7 +84,6 @@ public theorem Selected.height_injective {target : Box} {points : Fin count → 
   rw [NormalEquations.height_eq, NormalEquations.height_eq] at equal
   exact selected.strict equal
 
-set_option genInjectivity false in
 /-- Direction selection certifies physical separation or records an exact original obstruction. -/
 public inductive Inspection (target : Box) (points : Fin count → Vector3 Rational) where
   /-- One original interval has zero width, so there is no strictly interior chart direction. -/

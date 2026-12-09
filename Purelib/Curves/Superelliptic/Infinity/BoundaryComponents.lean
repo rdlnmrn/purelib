@@ -127,7 +127,6 @@ attribute [local irreducible] OrbitFrameAnchor.Certified OrbitFrameAnchor.Certif
 variable (input : CoprimeCurve sheets) (sheet : Fin sheets)
   (products : RootProducts input.toCurve) (coordinates : ComponentCoordinates products)
 
-set_option genInjectivity false in
 /-- Retain the matched source frame, bottom-right selection, paid anchor and component contact.
 
 The saved source payments retain their original bank and endpoints. The

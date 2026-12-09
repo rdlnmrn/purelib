@@ -32,7 +32,6 @@ namespace Purelib.RootIsolation.Progressive.Braid.Relabeled.Basic
 
 /-! ## Closed braids with an explicit owner relabelling -/
 
-set_option genInjectivity false in
 /-- A certified loop braid whose word positions are related to the chamber's
 internal owner indices by an explicit finite bijection. -/
 structure RelabeledLoopBraid

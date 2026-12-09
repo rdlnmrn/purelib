@@ -16,7 +16,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 
 namespace OutsideSide
 
-set_option genInjectivity false in
 /-- One original outside-side witness and its once computed positive squared margin.
 
 The original box and excluded point index both the witness and its readback.
@@ -47,7 +46,6 @@ theorem Prepared.lower {box : Box} {point value : Canonical} (prepared : Prepare
 
 end OutsideSide
 
-set_option genInjectivity false in
 /-- An original point is excluded with its cached margin or lies in the inspected box.
 
 The second branch proves failure of this sufficient box exclusion. It asserts

@@ -51,7 +51,6 @@ variable {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} 
   (elimination : Elimination.Axis.Certificate.AxisSafeCuts.AxisEliminationCertificate p degreeBound)
   (current : State.Raw.RawWindingState p ambient) (epsilon : Fraction.Rational)
 
-set_option genInjectivity false in
 /-- The result and stopping reason of each executed seed remain executable
 data; proofs identify the ordered canonical search without regenerating it. -/
 inductive Trace : List Gaussian.Basic.Canonical → Option (Refinement current epsilon) → Type where
@@ -127,7 +126,6 @@ theorem Trace.tried_eq_of_exhausted {seeds : List Gaussian.Basic.Canonical} {val
   | accepted => cases empty
   | missed trial missed tail ih => exact congrArg Nat.succ (ih empty)
 
-set_option genInjectivity false in
 /-- Complete finite result for the coefficient/box-derived seed list. -/
 structure Replay where
   /-- The actual accepted refinement or unsuccessful result of the original finite seed search. -/ value : Option

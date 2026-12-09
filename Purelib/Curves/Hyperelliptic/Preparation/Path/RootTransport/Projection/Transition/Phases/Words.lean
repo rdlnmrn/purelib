@@ -71,7 +71,6 @@ private def tripleOn (located : phases.ClassWindow index) : TripleOn located :=
     let resolution := PhaseTriangle.resolveIn shape.triangle located.block (classEntry_active located)
     .inr ⟨shape, resolution, resolution.located.compare⟩
 
-set_option genInjectivity false in
 /-- The actual signed normalization or signed obstruction at the exact selected child collar. -/
 public inductive ClassAction (located : phases.ClassWindow index) where
   /-- The exact indexed original crossing yields one signed adjacent exchange. -/
@@ -135,7 +134,6 @@ namespace Phases
 
 variable (phases : change.Phases)
 
-set_option genInjectivity false in
 /-- Keep all original collars and all exact attempted class comparisons at this original switch. -/
 public structure Words where
   /-- The complete original ordered collar list with its retained class outcomes. -/

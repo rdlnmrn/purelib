@@ -37,7 +37,6 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Riemann.Normalization
 
-set_option genInjectivity false in
 /-- The original slope, Model ceiling, actual Y lower power and one retained residual request. -/
 public structure InverseScalars (polynomial : CoefficientPolynomial) (degree : Nat.Positive.RootDegree)
     (slopeBox : Box) {output : GeometricApproximation} {radicand : Canonical} {current : Nat}
@@ -68,7 +67,6 @@ variable {polynomial : CoefficientPolynomial} {degree : Nat.Positive.RootDegree}
     box.Proper ∧ box.Refines sourceBox ∧ box.Contains center ∧
       ∀ point, box.Contains point → normSq (point - center) ≤ 2 * radius.val ^ 2}
 
-set_option genInjectivity false in
 /-- The original five-field inverse preparation indexed by actual center, output, payment and source domain values.
 
 This structure retains the original scalars, domain, paid Y anchor,

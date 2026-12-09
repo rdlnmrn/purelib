@@ -93,7 +93,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   {index : Nat} {box : Geometry.Rational.Box} {capSample :
     Cap.Primitives.Sample cap differential index box}
 
-set_option genInjectivity false in
 /-- Fixed spatial movement and area ceilings for the original retained reciprocal cap arc. -/
 structure SpatialBounds (comparison : Data regular cell) where
   /-- The cached cap-arc movement ceiling independent of later polynomial stages. -/ slope :
@@ -147,7 +146,6 @@ theorem increment_bound (bounds : SpatialBounds comparison)
 
 end SpatialBounds
 
-set_option genInjectivity false in
 /-- A cached finite dyadic depth paying the original cap-arc area tolerance.
 
 The retained bounds depend on the original source geometry and comparison scale, so the same request applies at every
@@ -181,7 +179,6 @@ namespace SpatialRequest
 variable {target : Coordinate} {floor depth : Nat}
   {source : UniformReciprocalPrimitives.SourcePrimitive data index}
 
-set_option genInjectivity false in
 /-- A coarser cap path retaining the exact original fine path and total.
 
 The new cached summary has the same endpoint increment, and its area differs by less than the paid width-weighted

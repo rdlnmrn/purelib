@@ -100,12 +100,12 @@ The caller supplies no `LocalAlignment`; it is computed below. -/
 
 The branch is already the anchored chart over the actual computed
 exponential. Its output and the original input share the supplied cell of
-squared radius at most one sixteenth, so finite local exponential separation
+squared radius at most one quarter, so finite local exponential separation
 derives their alignment without a caller-supplied identification rule.
 -/
 @[expose] def ofCell (input : CoherentNamed)
     (branch : Anchored.AnchoredChart (Range.Coherent.exp input.name))
-    (cell : Cell) (radius : cell.radiusSq ≤ 1 / 16)
+    (cell : Cell) (radius : cell.radiusSq ≤ 1 / 4)
     (outputMember : Cell.CellMember cell branch.output)
     (inputMember : Cell.CellMember cell input) : SelectedLogarithm input := by
   let output := branch.output
@@ -120,7 +120,7 @@ derives their alignment without a caller-supplied identification rule.
 /-- Small-cell selection retains the supplied original anchored chart itself. -/
 theorem ofCell_branch (input : CoherentNamed)
     (branch : Anchored.AnchoredChart (Range.Coherent.exp input.name))
-    (cell : Cell) (radius : cell.radiusSq ≤ 1 / 16)
+    (cell : Cell) (radius : cell.radiusSq ≤ 1 / 4)
     (outputMember : Cell.CellMember cell branch.output) (inputMember : Cell.CellMember cell input) :
     (ofCell input branch cell radius outputMember inputMember).branch = branch := rfl
 
@@ -139,11 +139,11 @@ premise. -/
   BitLaw.ofEquivalent
     (selection.logarithm_exponential_inverse input)
 
-/-- Direct non-circular local inverse `log(exp(z)) ≈ z` from membership in a shared small cell (`radiusSq ≤ 1/16`),
+/-- Direct non-circular local inverse `log(exp(z)) ≈ z` from membership in a shared small cell (`radiusSq ≤ 1/4`),
 deriving branch alignment via local injectivity of `exp` rather than taking `LocalAlignment` as an assumption. -/
 @[expose] def logarithm_exponential_inverse_ofCell (input : CoherentNamed)
     (branch : Anchored.AnchoredChart (Range.Coherent.exp input.name))
-    (cell : Cell) (radius : cell.radiusSq ≤ 1 / 16)
+    (cell : Cell) (radius : cell.radiusSq ≤ 1 / 4)
     (outputMember : Cell.CellMember cell branch.output)
     (inputMember : Cell.CellMember cell input) :
     NamedEquivalent branch.output.name input.name :=

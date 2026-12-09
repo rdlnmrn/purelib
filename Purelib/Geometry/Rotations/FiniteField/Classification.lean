@@ -175,7 +175,6 @@ theorem rotations_complete (rotation : Rotation K) :
       RotationProportion.ofRotation_rotationMatrix rotation
         presentation.twoNonzero
 
-set_option genInjectivity false in
 /-- A complete duplicate-free executable carrier of finite-field rotations. -/
 structure RotationEnumeration where
   /-- The retained finite list of rotations. -/ values : List (Rotation K)
@@ -215,7 +214,6 @@ theorem rotationMatrices_complete (rotation : Rotation K) :
   exact Map.mem_map.mpr
     ⟨rotation, presentation.rotations_complete rotation, rfl⟩
 
-set_option genInjectivity false in
 /-- Complete duplicate-free executable carrier of the matrices representing finite-field rotations. -/
 structure RotationMatrixEnumeration where
   /-- The retained finite list of rotation matrices. -/ values : List (Matrix3 K)
@@ -1079,7 +1077,6 @@ theorem parabolicRotation_complete_of_characteristic
       presentation.twoNonzero).1 characteristic)
     nonidentity
 
-set_option genInjectivity false in
 /-- Executable canonical null-direction and nonzero parameter coordinates for one nonidentity parabolic rotation. -/
 structure ParabolicDirectionCoordinates (rotation : Rotation K) where
   /-- The retained canonical projective null direction. -/ direction : Coordinates3.Vector K
@@ -1292,7 +1289,6 @@ theorem parabolicDirectionCoordinates_unique (rotation : Rotation K)
       _ = Coordinates3.Vector.scale coordinates.parameter coordinates.direction :=
         anchorEqual
 
-set_option genInjectivity false in
 /-- Executable four-way classification of one finite-field rotation. The endpoint cases retain the matrix, axis, or
 canonical parabolic coordinates needed by downstream computations instead of storing only a proposition. -/
 inductive RotationStratum (rotation : Rotation K) where
@@ -2268,7 +2264,6 @@ theorem halfSpreadFiberCount_zero :
   rw [presentation.halfSpreadFiberCount_eq_vectorQuadranceCount 0 zeroNotOne,
     ExplicitField.zero_div, presentation.vectorQuadranceCount_zero]
 
-set_option genInjectivity false in
 /-- Exhaustive constructive count classification for a half-spread value other than the half-turn endpoint. The four
 nonzero branches retain the displayed square witnesses (or rejecting functions) for both `-1` and the affine value
 `h/(1-h)`. -/
@@ -2382,7 +2377,6 @@ constructive_injectivity NonHalfTurnFiberCountClassification
         minusOneNoRoot affineNoRoot
         (reduction.trans (vectorSliced.trans count))
 
-set_option genInjectivity false in
 /-- The paper-facing two-case classification for a genuine middle half-spread value. A square discriminant gives the
 large fiber and a nonsquare discriminant gives the small fiber. -/
 inductive MiddleHalfSpreadFiberCountClassification (value : K) where
@@ -2674,7 +2668,6 @@ theorem parabolicCount_formula :
     _ = presentation.carrier.length * presentation.carrier.length - 1 :=
       congrArg (fun count => count - 1) added
 
-set_option genInjectivity false in
 /-- Complete executable rotation and matrix carriers together with projective and scale-orbit bijections. -/
 structure ProblemSixtyNineCarriers where
   /-- The complete duplicate-free executable rotation carrier. -/
@@ -2702,7 +2695,6 @@ structure ProblemSixtyNineCarriers where
       presentation.carrier.length *
         (presentation.carrier.length * presentation.carrier.length - 1)
 
-set_option genInjectivity false in
 /-- Rotation stratum classification and half-spread fiber equivalences for Problem 69. -/
 structure ProblemSixtyNineStrata where
   /-- An executable identity, parabolic, half-turn or semisimple classification of each rotation. -/
@@ -2729,7 +2721,6 @@ structure ProblemSixtyNineStrata where
   middleFiberClassification : ∀ value : K, value ≠ 0 → value ≠ 1 →
     presentation.MiddleHalfSpreadFiberCountClassification value
 
-set_option genInjectivity false in
 /-- Total rotation count, endpoint fiber counts, fiber-count sum and minus-one cardinality classification. -/
 structure ProblemSixtyNineCounts where
   /-- The efficient total counter has value q times q squared minus one. -/
@@ -2749,7 +2740,6 @@ structure ProblemSixtyNineCounts where
   minusOneCardinalityClassification :
     FiniteOddFieldPresentation.MinusOneCardinalityClassification presentation
 
-set_option genInjectivity false in
 /-- Null-direction counts, parabolic coordinate recovery and completeness certificates for Problem 69. -/
 structure ProblemSixtyNineParabolic where
   /-- There are q plus one canonical projective null directions. -/
@@ -2792,7 +2782,6 @@ structure ProblemSixtyNineParabolic where
         vector ∈ presentation.nonzeroNullVectors ∧
           rotation = presentation.parabolicRotation vector null
 
-set_option genInjectivity false in
 /-- Excluded null-norm quadric counts, quadrance-class preimage and kernel-fiber switch for Problem 69. -/
 structure ProblemSixtyNineQuadrance where
   /-- The excluded affine null-norm quadric has q squared plus q elements. -/
@@ -2821,7 +2810,6 @@ structure ProblemSixtyNineQuadrance where
     (presentation.carrier.length *
       (presentation.carrier.length * presentation.carrier.length - 1)) / 2
 
-set_option genInjectivity false in
 /-- A single executable package for the completed finite counting clauses of Problem 69. It stores the carrier, the
 value-by-value classifier, the quadrance-class switch, and the canonical preimage function alongside the closed count
 and completeness certificates. -/

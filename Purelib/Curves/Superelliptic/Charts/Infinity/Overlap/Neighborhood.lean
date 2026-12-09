@@ -82,7 +82,6 @@ that input's apartness preparation and the complete ordinary overlap.
 
 end Neighborhood
 
-set_option genInjectivity false in
 /-- A positive centered parameter half-width whose centered square refines a source box. -/
 structure RefinedRadius (point : Gaussian.Basic.Canonical) (source : Box) : Type where
   /-- The actual positive parameter half-width. -/
@@ -721,7 +720,7 @@ def value_equivalent_with (prepared : PreparedCoordinates curve coordinates anch
     NamedEquivalent
       (Infinity.valueOfParameter curve (input.prepared prepared.apart) (input.preparedApart prepared.apart)
         prepared.output.value).name prepared.overlap.2.2.val.value.name := by
-  have baseSame := (Infinity.progressiveBase_equivalent curve input prepared.apart).transport rfl
+  have baseSame := (NamedEquivalent.refl (Infinity.progressiveBase curve input prepared.apart).name).transport rfl
     (congrArg (fun stream : GeometricApproximation => stream.toApproximation.toNamed) prepared.baseSamples_eq).symm
   have valueSame :=
     (Infinity.valueSamples_equivalent curve input prepared.apart prepared.output.geometric).transport rfl
@@ -811,13 +810,10 @@ def ofPoint (anchor : AtPoint curve sheet point pointInside nonzero)
     (GeometricApproximation.exactPossibleApart point nonzero)
   let value := Infinity.progressiveValueSamples curve sheet (GeometricApproximation.exact point)
     (fun _ => pointInside) anchor.coordinate (GeometricApproximation.exactPossibleApart point nonzero)
-  have first := (Infinity.progressiveValue_equivalent curve sheet (GeometricApproximation.exact point)
-    (fun _ => pointInside) anchor.coordinate (GeometricApproximation.exactPossibleApart point nonzero)).symm
-  have second := anchor.overlap.equivalent
   let actual : AtPoint.PreparedCoordinates curve source point pointInside nonzero :=
     ⟨anchor.coordinate, ⟨⟨⟨value, rfl⟩, ⟨base, rfl⟩⟩, anchor.ordinarySheet, ⟨⟨ordinary, rfl⟩, anchor.overlap⟩⟩⟩
   let region := prepareRegion curve (curve.infinityNeighborhoods sheet).2.2 source actual
-    (fun _ centerSame => first.trans (second.trans centerSame)) strictPoint
+    (fun _ centerSame => anchor.overlap.equivalent.trans centerSame) strictPoint
   refine ⟨⟨ordinary, rfl⟩, region.1, ?_⟩
   intro input inside
   let prepared := region.2 input inside

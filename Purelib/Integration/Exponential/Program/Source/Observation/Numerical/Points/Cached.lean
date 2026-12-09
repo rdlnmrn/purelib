@@ -125,7 +125,6 @@ theorem rightSelected_eq (index : Independent.Index left right)
 section
 attribute [local irreducible] PendingIndex PendingLeft PendingPrevious PendingSelected PendingReturned
 
-set_option genInjectivity false in
 /-- The actual failed Gaussian point request after its refinement was returned. -/
 structure Pending (index : PendingIndex depth left right) where
   /-- The exact certified left point already returned at this occurrence. -/
@@ -141,7 +140,6 @@ structure Pending (index : PendingIndex depth left right) where
 
 constructive_injectivity Pending
 
-set_option genInjectivity false in
 /-- An invalid common request with optional exact pending Gaussian work. -/
 inductive ProgressFailure where
   /-- A source operation failed before a reusable Gaussian refinement was returned. -/
@@ -205,7 +203,6 @@ theorem checkedGaussian_original (depth : Nat) (point : Real.Observation.Point)
   Progress.checkedProtocolWith_original point (optionalGaussianHandler depth) Points.Failure.gaussian
     operation (fun question => some (original depth question)) (optionalGaussianHandler_original depth)
 
-set_option genInjectivity false in
 /-- A cached failure does not identify the requested pending occurrence. -/
 inductive PendingAccessFailure where
   /-- No Gaussian refinement had been retained at this failure. -/

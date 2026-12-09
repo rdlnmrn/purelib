@@ -62,7 +62,6 @@ attribute [local instance high] SubNegMonoid.toNeg
 
 public section
 
-set_option genInjectivity false in
 /-- A certified Weierstrass analytic function element with exact Gaussian-rational coefficients
 `coeff k : Canonical` on the rational disk `D(center, radius)`, satisfying the sharp
 squared-norm Cauchy majorant `normSq (coeff k) ≤ (majorant / radius ^ k) ^ 2`. -/
@@ -1332,7 +1331,6 @@ theorem deriv_antideriv_coeffEq (E : RatAnalyticElement) (c0 : Canonical) (B0 : 
 -- Exact natural powers `powElem` and exact reciprocal `inv` in ℚ(i)
 -- ============================================================================
 
-set_option genInjectivity false in
 private structure RatPowPack (E : RatAnalyticElement) (R' : Rational) where
   elem : RatAnalyticElement
   hCenter : elem.center = E.center

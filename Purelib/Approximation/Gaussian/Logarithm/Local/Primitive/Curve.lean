@@ -38,7 +38,6 @@ open Purelib.Integration.Path.Primitive
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Data.Rat.Geometric.QuarterRadius
 
-set_option genInjectivity false in
 /-- The actual composed source value, chain derivative and original unit integration cell.
 
 The supplied original source stage, reduced polynomial and derivative cache

@@ -26,7 +26,6 @@ open Purelib.Data.Vector.Basic
 variable {K : Type*} [CommRing K] [DecidableEq K] {A : Type*}
 variable {first second : DensePolynomial Canonical}
 
-set_option genInjectivity false in
 /-- The same original certificate's mapped cofactor and actual inverse readings at retained point occurrences.
 
 The original item list and bounded projection retain every point's original

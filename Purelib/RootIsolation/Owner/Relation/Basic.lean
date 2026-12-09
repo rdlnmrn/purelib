@@ -28,7 +28,6 @@ public section
 
 namespace Purelib.RootIsolation.Owner.Relation.Basic
 
-set_option genInjectivity false in
 /-- Relation witness attached to one displayed owner box.
 
 The original polynomial and displayed rational box index a retained local winding-one owner. Its exact box equality

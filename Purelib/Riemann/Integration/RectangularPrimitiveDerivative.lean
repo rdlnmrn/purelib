@@ -100,7 +100,6 @@ variable {polynomial numerator : Polynomial} {ambient : Box} {columns rows : Nat
   {bank : Bank polynomial geometry} {clearance : RegionClearance polynomial ambient}
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Cached inverse-root derivative bounds on the original rectangular model bank.
 
 The dependent vectors preserve each local model and its refinement into the common cleared ambient region, independently
@@ -125,7 +124,6 @@ def build (clearance : RegionClearance polynomial ambient) (bank : Bank polynomi
 
 open Purelib.Algebra in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- A numerator-specific derivative bank with a cached total ceiling.
 
 Its dependent entries reuse the exact root bounds at each grid location and retain the finite sum defining the total. -/

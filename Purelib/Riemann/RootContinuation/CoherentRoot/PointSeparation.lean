@@ -36,7 +36,6 @@ open Purelib.Approximation.Rational
 open Purelib.Data.Gaussian.Norm.Basic (normSq normSq_pos)
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- Evaluation, exclusion-request and cached-stage laws for one original nonroot point separation. -/
 structure PointSeparationLaws {polynomial : GaussianPolynomial} {ambient : Box}
     {track : WindingOneTrack polynomial ambient} (root : CertifiedName track) (point : Gaussian) (start : Nat)
@@ -60,7 +59,6 @@ structure PointSeparationLaws {polynomial : GaussianPolynomial} {ambient : Box}
   /-- The actual retained state meets the original squared-radius request. -/
   diagonal_lt : current.box.diagonalSq < targetSq
 
-set_option genInjectivity false in
 /-- A computed original root stage with a positive gap from a displayed polynomial nonroot.
 
 The cached exact evaluation, positive request, selected index and actual

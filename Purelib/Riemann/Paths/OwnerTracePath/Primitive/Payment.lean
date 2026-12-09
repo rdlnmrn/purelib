@@ -187,7 +187,6 @@ theorem localRequest_requestFor (accuracy : AccuracyRequest) (count : Nat) :
     localRequest (requestFor accuracy count) count = accuracy :=
   AccuracyRequest.eq_of_tolerance_eq (Aggregate.perTerm_targetFor accuracy.tolerance count)
 
-set_option genInjectivity false in
 /-- One automatic original-path observation acquisition retains its actual vertex list, local request and whole spine.
 
 The literal vertex-list readback is computed once from the supplied path.
@@ -357,7 +356,6 @@ namespace Closed
 
 variable (accuracy : AccuracyRequest)
 
-set_option genInjectivity false in
 /-- An exact-local-accuracy acquisition retains its original vertex list, inverse request and closing execution.
 
 The count is computed before observations. The inverse aggregate request

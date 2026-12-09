@@ -28,7 +28,6 @@ public theorem centerSeed_coordinate (box : Box) (axis : Fin 3) :
     spatialCoordinate (centerSeed box).val axis = midpoint (box.axis axis) :=
   spatialCoordinate_assembled (fun coordinate => midpoint (box.axis coordinate)) axis
 
-set_option genInjectivity false in
 /-- A correction proposed using the original system's Jacobian at the exact rational box center.
 
 The same observed Jacobian either has zero determinant at that point or

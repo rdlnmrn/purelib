@@ -222,7 +222,6 @@ public def densityFee (saved : Reading patch jet grid depth region)
   sumFin fun face => sumFin fun cell : Fin area.cells.length =>
     Fraction.abs (overlap.weight face cell) * Fraction.abs (saved.density face - target cell)
 
-set_option genInjectivity false in
 /-- Cache the exact overlap matrix, column masses and unmasked tag densities for one uniform area reading. -/
 public structure MaskOverlap (region : Region loops)
     (area : UniformArea patch trim jet grid areaDepth spatialDepth) where
@@ -241,7 +240,6 @@ public structure MaskOverlap (region : Region loops)
   tagDensity_eq (index : Fin area.cells.length) :
     tagDensities index = jet.fullTurnValue normal grid (area.cells.get index).item.height.point
 
-set_option genInjectivity false in
 /-- Separate the clipped polygon discrepancy across the kept, discarded and unresolved mask branches. -/
 public structure MaskBranches (area : UniformArea patch trim jet grid areaDepth spatialDepth)
     (masses : Purelib.Data.Vector Rational area.cells.length) where
@@ -270,7 +268,6 @@ public structure MaskBranches (area : UniformArea patch trim jet grid areaDepth 
     | .unresolved _ _ => columnFee cell (masses index)
     | .kept _ | .discarded _ => 0
 
-set_option genInjectivity false in
 /-- Cache the exact overlap masses and the independent costs of retagging and all three mask branches. -/
 public structure MaskReading (polygon : Reading patch jet grid depth region)
     (area : UniformArea patch trim jet grid areaDepth spatialDepth) where

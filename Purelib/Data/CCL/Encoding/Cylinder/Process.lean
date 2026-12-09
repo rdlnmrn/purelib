@@ -21,7 +21,6 @@ namespace Purelib.Data.CCL.Encoding.Cylinder
 
 open Purelib.Data.CCL.Encoding in
 open Purelib.Geometry.Projective in
-set_option genInjectivity false in
 /-- Retain a process extending a family of realized finite block prefixes to requested lengths.
 
 Each item keeps one stable projective witness across every state. Requests preserve the current block prefix and meet

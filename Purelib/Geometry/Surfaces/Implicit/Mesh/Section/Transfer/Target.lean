@@ -54,7 +54,6 @@ public theorem inspect_get (images : TargetImages stage next) (child : Fin stage
 @[expose] public def Located (bank : TargetBank images) (child : Fin stage.faceCount) : Prop :=
   ∀ slot, CoordinateInspection.Located ((bank.get child).2.corners.get slot)
 
-set_option genInjectivity false in
 /-- Checking a target bank identifies the retained failing corner or proves every child assignment. -/
 public inductive Outcome (bank : TargetBank images) where
   /-- The original transferred corner retains a failed exact coordinate inspection. -/

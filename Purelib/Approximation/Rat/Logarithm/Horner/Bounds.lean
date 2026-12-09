@@ -39,6 +39,35 @@ infinite series, or limit is introduced.
 
 namespace Purelib.Approximation.Rat.Logarithm.Horner.Bounds
 
+/-- A negative real Horner argument of magnitude at most one keeps every finite tail in `[1 - weight, 1]`.
+
+Each step subtracts the product of the weight, a coefficient in the unit interval, and the previous tail. -/
+theorem horner_neg_bounds {weight : Fraction.Rational} (nonnegative : 0 ≤ weight) (atMostOne : weight ≤ 1)
+    (depth index : Nat) (positive : 1 ≤ index) :
+    1 - weight ≤ Basic.horner (-weight) index depth ∧ Basic.horner (-weight) index depth ≤ 1 := by
+  induction depth generalizing index with
+  | zero =>
+    rw [Basic.horner_zero]
+    exact ⟨(Arithmetic.sub_le_sub_left_direct nonnegative 1).trans_eq (by ring1), le_rfl⟩
+  | succ depth ih =>
+    let tail := Basic.horner (-weight) (index + 1) depth
+    have previous := ih (index + 1) (positive.trans (Nat.le_add_right index 1))
+    have tailNN : 0 ≤ tail := (Arithmetic.sub_nonneg_direct atMostOne).trans previous.1
+    let factor := Log.coefficient index * tail
+    have factorNN : 0 ≤ factor := Arithmetic.mul_nonneg_direct (Log.coefficient_nonneg positive) tailNN
+    have factorLe : factor ≤ 1 := (Arithmetic.mul_le_mul_direct (Log.coefficient_le_one index)
+      previous.2 tailNN (by decide)).trans_eq (by ring1)
+    have termLe : weight * factor ≤ weight :=
+      (Arithmetic.mul_le_mul_of_nonneg_left_direct factorLe nonnegative).trans_eq (by ring1)
+    have termNN := Arithmetic.mul_nonneg_direct nonnegative factorNN
+    have step : Basic.horner (-weight) index (depth + 1) = 1 - weight * factor := by
+      rw [Basic.horner_succ, Basic.step_eq]
+      dsimp only [factor, tail]
+      ring1
+    rw [step]
+    exact ⟨Arithmetic.sub_le_sub_left_direct termLe 1,
+      (Arithmetic.sub_le_sub_left_direct termNN 1).trans_eq (by ring1)⟩
+
 /-- A nonnegative argument at most one ninth times a Horner coefficient is at most one ninth. -/
 theorem coefficient_mul_le_ninth {w : Fraction.Rational} (wNonnegative : 0 ≤ w)
     (wLe : w ≤ 1 / 9) (index : Nat) :

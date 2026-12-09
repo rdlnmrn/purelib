@@ -38,7 +38,6 @@ namespace Purelib.Topology.Knot.Torus.Invariants
 
 /-! ## Finite integer polynomials -/
 
-set_option genInjectivity false in
 /-- A complete finite invariant package for one coprime torus example. -/
 structure TorusKnotInvariantCertificate (singularity :
   Torus.Basic.PowerSingularity) where

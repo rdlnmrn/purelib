@@ -37,7 +37,6 @@ variable {sheet : Fin 2} {cache : Cache (patch sheet)} {floor index : Nat} {targ
 attribute [local irreducible] patch lowerLeft lowerRight upperRight upperLeft
   Purelib.Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
 
-set_option genInjectivity false in
 /-- One admitted regular-cycle side cell paired with its defining model equation and endpoint admission. -/
 structure AdmittedSide {start finish : LiftedPoint 2} (lifted : LiftedCell start finish)
     (plans : Plans sheet index) (bank : Bank plans)
@@ -51,7 +50,6 @@ structure AdmittedSide {start finish : LiftedPoint 2} (lifted : LiftedCell start
   /-- The side's internally derived primitive endpoint admission. -/
   admission : Cell.Admission cell plans.targets bank.entries
 
-set_option genInjectivity false in
 /-- The four original source cells and their computed admissions under one actual stage's bank and target cache.
 
 The defining equations retain the original four-side model projections.

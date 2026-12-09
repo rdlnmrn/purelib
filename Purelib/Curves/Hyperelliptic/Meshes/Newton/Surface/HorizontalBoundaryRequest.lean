@@ -200,7 +200,6 @@ namespace PieceRequests
 
 end PieceRequests
 
-set_option genInjectivity false in
 /-- A complete horizontal boundary schedule retaining its endpoint polygon and every original matched piece request.
 
 One common stage pays both request families, the original surface schedule and the supplied floor. -/

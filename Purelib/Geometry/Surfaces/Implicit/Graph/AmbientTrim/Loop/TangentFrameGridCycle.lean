@@ -430,7 +430,6 @@ public theorem framedTurn_eq_tangentWinding (frames : cycle.FrameFillings grid) 
   have sameTurns := cancel.symm.trans (outer.trans scales)
   exact sameTurns.trans cycle.tangentTurn_eq_winding
 
-set_option genInjectivity false in
 /-- A bounded whole-cycle result keeps every original attempt and each same adopted successful filling. -/
 public inductive FrameWindingOutcome (maxUniformDepth : Nat)
   | unresolved (attempts : cycle.FrameAttempts grid maxUniformDepth)

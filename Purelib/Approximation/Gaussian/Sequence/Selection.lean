@@ -37,7 +37,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 
 variable {count : Nat} {candidates : Fin count → ApproximationData}
 
-set_option genInjectivity false in
 /-- A positive squared gap after the retained starts of distinct original finite candidate programs. -/
 structure Separated (candidates : Fin count → ApproximationData) where
   /-- The original family's retained common squared separation budget. -/
@@ -53,7 +52,6 @@ structure Separated (candidates : Fin count → ApproximationData) where
 
 constructive_injectivity Separated
 
-set_option genInjectivity false in
 /-- A retained original candidate whose actual tail readings are near one displayed finite point. -/
 structure Nearby (candidates : Fin count → ApproximationData) (point : Canonical) (target : Rational) where
   /-- The bounded index in the original candidate family. -/
@@ -65,7 +63,6 @@ structure Nearby (candidates : Fin count → ApproximationData) (point : Canonic
 
 constructive_injectivity Nearby
 
-set_option genInjectivity false in
 /-- One computed source refinement stage with localization for every later original sample. -/
 structure CoverAt (source : ApproximationData) (candidates : Fin count → ApproximationData)
     (current : Nat) (target : Rational) where
@@ -78,7 +75,6 @@ structure CoverAt (source : ApproximationData) (candidates : Fin count → Appro
 
 constructive_injectivity CoverAt
 
-set_option genInjectivity false in
 /-- Executable finite localization of an original source program into its original candidate family. -/
 structure Coverage (source : ApproximationData) (candidates : Fin count → ApproximationData) where
   /-- Compute sufficient refinement and later-sample localization for every positive squared-distance request. -/
@@ -88,7 +84,6 @@ constructive_injectivity Coverage
 
 namespace Coverage
 
-set_option genInjectivity false in
 /-- One original coverage result and the subsequent source refinement for the same request.
 
 The complete cover and computed source index are retained with their defining
@@ -145,7 +140,6 @@ end Request
 
 end Coverage
 
-set_option genInjectivity false in
 /-- One actual source anchor and original candidate localization below the family's separation budget.
 
 The source's own refinement meets one sixteenth of the same retained gap.

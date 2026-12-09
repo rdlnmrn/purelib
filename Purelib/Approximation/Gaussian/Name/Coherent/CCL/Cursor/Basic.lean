@@ -33,7 +33,6 @@ one finite list and one natural number of additional bits.
 
 namespace Purelib.Approximation.Gaussian.Name.Coherent.CCL.Cursor.Basic
 
-set_option genInjectivity false in
 /-- One coherent channel together with the running raw CCL cursor rooted at that channel's certified initial process
 state. -/
 structure ChannelCursor where

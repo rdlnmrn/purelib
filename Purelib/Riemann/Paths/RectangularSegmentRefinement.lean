@@ -23,7 +23,6 @@ variable {columns rows : Nat} {geometry : Geometry columns rows} {cuts : GridCut
   {first last : Gaussian}
 
 open Purelib.Geometry in
-set_option genInjectivity false in
 /-- A fine interval contained in a retained segment piece.
 
 The record retains the exact piece, its original list membership and inequalities certifying both endpoints. -/

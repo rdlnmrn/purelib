@@ -87,7 +87,6 @@ theorem probe_eq_ones (ps : List CoordinatePolynomial) (x : Rational) :
       exact congrArg₂ List.cons (Sign.Basic.sign_eq_one_iff.mpr (pos _ (.head _)))
         (ih.mpr (fun p m => pos p (.tail _ m)))
 
-set_option genInjectivity false in
 /-- One root row and the rational signs immediately to its right. -/
 structure CutSample (ps : List CoordinatePolynomial) where
   /-- Product root cut. -/
@@ -105,7 +104,6 @@ structure CutSample (ps : List CoordinatePolynomial) where
 
 constructive_injectivity CutSample
 
-set_option genInjectivity false in
 /-- A finite sign table on a regular interval with one cut per distinct root of the product. -/
 structure SignTable (ps : List CoordinatePolynomial) (cell : Interval.Proper.Cell) where
   /-- Ordered root rows. -/

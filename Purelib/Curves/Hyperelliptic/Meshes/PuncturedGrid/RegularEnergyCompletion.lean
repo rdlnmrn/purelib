@@ -122,7 +122,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {request : AllSurfacePreparation.Request prepared
     target areaTarget floor}
 
-set_option genInjectivity false in
 /-- Degree, positivity, allowance and subdivision-maximum laws for `RegularEnergyPlan`. -/
 structure RegularEnergyPlanLaws (request : AllSurfacePreparation.Request prepared target areaTarget floor)
     (sample : Primitives.Sample cap differential index box) (errorTarget : Coordinate)
@@ -141,7 +140,6 @@ structure RegularEnergyPlanLaws (request : AllSurfacePreparation.Request prepare
   /-- The energy floor equals the complete original arc-plan maximum at the retained fine depth. -/
   energyMinimum_eq : energyMinimum = plans.energyMaximum fine
 
-set_option genInjectivity false in
 /-- Select both shared subdivision thresholds once from the actual request entries and the already acquired polynomial
 bounds. -/
 structure RegularEnergyPlan (request : AllSurfacePreparation.Request prepared target areaTarget floor)
@@ -213,7 +211,6 @@ variable {attached : CapAttachment
   ReciprocalGeometry
   attached}
 
-set_option genInjectivity false in
 /-- Certified success retains the original full source/cap evaluation and one actual cap energy at its sufficient common
 depth. No analytic comparison or successful finite scan remains as a constructor input. -/
 structure Evaluation (plan : RegularEnergyPlan request
@@ -291,7 +288,6 @@ end RegularEnergyPlan
 
 namespace Request
 
-set_option genInjectivity false in
 /-- Retain a supplied shared sample and face bank, then derive every additional subdivision from their cached data. -/
 structure RegularEnergyAcquisition (request : AllSurfacePreparation.Request prepared target areaTarget floor)
   (errorTarget energyTarget : Coordinate) where

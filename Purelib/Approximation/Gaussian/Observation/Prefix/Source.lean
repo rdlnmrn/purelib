@@ -1,4 +1,5 @@
 module
+public import Purelib.Computation.Query.Path.Spine
 
 public import Purelib.Approximation.Gaussian.Enclosure.Ball.Box
 public import Purelib.Approximation.Gaussian.Observation.Prefix.Transcript
@@ -52,7 +53,6 @@ end Reply
 
 namespace Source
 
-set_option genInjectivity false in
 /-- One original canonical checkpoint retains its exact prefix enclosure and already computed numerical reply. -/
 structure Snapshot where
   /-- The original proper enclosure with exact word and cached affine parser charts. -/ enclosure :
@@ -75,7 +75,6 @@ namespace Snapshot
 
 end Snapshot
 
-set_option genInjectivity false in
 /-- An actual source request retains its geometric construction and exact returned checkpoint.
 
 Bit requests keep the complete original path, including every selected sample
@@ -137,7 +136,6 @@ theorem bitSteps_eq {earlier : Snapshot} {count : Nat} {next : Snapshot}
 
 end Construction
 
-set_option genInjectivity false in
 /-- One actual canonical request returns its same nested source, complete prefix payment and strict accuracy. -/
 structure Result (earlier : Snapshot) (request : Cursor.Request) where
   /-- The actual next original cached checkpoint. -/ next : Snapshot
@@ -208,7 +206,6 @@ end Snapshot
 @[expose] def answer (origin : Snapshot) (question : Cursor.Question) : Reply :=
   (Source.request (origin.execute question.previous) question.request).next.reply
 
-set_option genInjectivity false in
 /-- Checkpoint, result, reply, prefix, bit-count and accuracy laws for one canonical occurrence. -/
 structure OccurrenceLaws (origin : Snapshot) (question : Cursor.Question)
     (earlier : Snapshot) (result : Result earlier question.request)
@@ -230,7 +227,6 @@ structure OccurrenceLaws (origin : Snapshot) (question : Cursor.Question)
   /-- The original enclosure request pays its own strict squared target. -/
   accurate : ∀ target positive, question.request = .enclosure target positive → reply.ball.radiusSq < target
 
-set_option genInjectivity false in
 /-- One actual canonical occurrence retains its original question, enclosure and complete cached numerical reply. -/
 structure Occurrence (origin : Snapshot) where
   /-- The exact original path question at this occurrence. -/
@@ -312,50 +308,11 @@ theorem workSum_append {origin : Snapshot} (measure : Occurrence origin → Nat)
 
 end Occurrence
 
-set_option genInjectivity false in
-/-- Actual canonical new requests bind each original path question and word to its exact preceding reply. -/
-inductive Spine (origin : Snapshot) : List Cursor.Request → Reply → List (Occurrence origin) →
-    List Cursor.Request → Reply → Prop where
-  /-- An empty actual canonical path retains the same original reply. -/ | nil (path : List Cursor.Request)
-      (reply : Reply) : Spine origin path reply [] path reply
-  /-- The next actual occurrence continues the original canonical path and exposed word. -/ | cons
-      (occurrence : Occurrence origin) (path : List Cursor.Request) (reply : Reply)
-      (questionEq : occurrence.question.previous = path) (wordEq : occurrence.previousWord = reply.word)
-      {remaining : List (Occurrence origin)} {endPath : List Cursor.Request} {endReply : Reply}
-      (tail : Spine origin occurrence.question.path occurrence.reply remaining endPath endReply) :
-      Spine origin path reply (occurrence :: remaining) endPath endReply
+/-- The chronological request path of this source binds the exact word in each preceding reply. -/
+abbrev Spine (origin : Snapshot) :=
+  Path.Spine (Occurrence.question (origin := origin)) Occurrence.reply Occurrence.previousWord
+    (fun reply : Reply => reply.word)
 
-namespace Spine
-
-/-- The actual new-request spine has exactly one occurrence per chronological path extension. -/
-theorem length_path {origin : Snapshot} {path : List Cursor.Request} {reply : Reply}
-    {occurrences : List (Occurrence origin)} {endPath : List Cursor.Request} {endReply : Reply}
-    (spine : Spine origin path reply occurrences endPath endReply) :
-    endPath.length = path.length + occurrences.length := by
-  induction spine with
-  | nil path _ => exact (Nat.add_zero path.length).symm
-  | cons occurrence path _ questionEq _ _ induction =>
-      have questionLength : occurrence.question.path.length = path.length + 1 := by
-        change (occurrence.question.previous ++ [_]).length = _
-        rewrite [List.Append.length_append, questionEq]
-        rfl
-      exact induction.trans ((congrArg (fun count => count + _) questionLength).trans
-        ((Nat.add_assoc _ _ _).trans (congrArg (fun count => path.length + count) (Nat.add_comm _ _))))
-
-/-- Append the actual next canonical occurrence at its exact original current path and reply. -/
-theorem append {origin : Snapshot} {path : List Cursor.Request} {reply : Reply}
-    {occurrences : List (Occurrence origin)} {endPath : List Cursor.Request} {endReply : Reply}
-    (spine : Spine origin path reply occurrences endPath endReply) (occurrence : Occurrence origin)
-    (questionEq : occurrence.question.previous = endPath) (wordEq : occurrence.previousWord = endReply.word) :
-    Spine origin path reply (occurrences ++ [occurrence]) occurrence.question.path occurrence.reply := by
-  induction spine with
-  | nil path reply => exact .cons occurrence path reply questionEq wordEq (.nil _ _)
-  | cons earlier path reply earlierQuestion earlierWord tail induction =>
-      exact .cons earlier path reply earlierQuestion earlierWord (induction questionEq wordEq)
-
-end Spine
-
-set_option genInjectivity false in
 /-- State, spine, box-refinement and trace laws for a canonical recording. -/
 structure RecordingLaws (origin : Snapshot) (current : Snapshot) (path : List Cursor.Request)
     (occurrences spine : List (Occurrence origin)) (trace : Basic.Trace Cursor.Question Reply) : Prop where
@@ -374,7 +331,6 @@ structure RecordingLaws (origin : Snapshot) (current : Snapshot) (path : List Cu
   /-- The actual final proper box refines every original recorded occurrence box. -/
   retained : ∀ occurrence ∈ occurrences, current.enclosure.box.Refines occurrence.snapshot.enclosure.box
 
-set_option genInjectivity false in
 /-- An actual canonical recording retains the same source path, original cached occurrences and nested-box laws. -/
 structure Recording (origin : Snapshot) where
   /-- The actual current original checkpoint. -/

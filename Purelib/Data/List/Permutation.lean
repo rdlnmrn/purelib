@@ -409,7 +409,6 @@ theorem ofFn_mem {size : Nat} (value : Fin size → Alpha) (index : Fin size) : 
     size (Nat.le_refl size) []
   exact indexedMember size (Nat.le_refl size) [] index.isLt
 
-set_option genInjectivity false in
 /-- Retain a list with one selected occurrence removed and its permutation certificate.
 
 The remaining list is executable data. The stored permutation moves exactly the
@@ -422,7 +421,6 @@ structure Extraction (needle : Alpha) (values : List Alpha) where
 constructive_injectivity Extraction
 
 open Purelib.Data.List.Permutation in
-set_option genInjectivity false in
 /-- Return a certified occurrence extraction or evidence that the requested value is
 absent.
 
@@ -460,7 +458,6 @@ multiplicity without identifying their order. -/
 structure Certificate (left right : List Alpha) : Type u where
   /-- The two indexed lists have exactly the same occurrences up to permutation. -/ permutation : List.Perm left right
 
-set_option genInjectivity false in
 /-- Retain a finite obstruction to permutation of two displayed lists.
 
 An unmatched target suffix or a missing source occurrence closes the obstruction.

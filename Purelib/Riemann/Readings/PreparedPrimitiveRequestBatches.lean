@@ -53,7 +53,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
 
 open Purelib.Curves in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Retain one checked numerical request and an independently compared value.
 
 Each part keeps its own parent list and target, with evidence fitting common local and coefficient tolerances and a

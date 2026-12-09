@@ -16,7 +16,6 @@ uses a deterministic bytewise key order and replaces earlier duplicate keys.
 
 namespace Purelib.Data
 
-set_option genInjectivity false in
 /-- A finite JSON value containing scalar data, ordered arrays and object fields.
 
 The scalar numeric representation retains Lean's original mantissa and decimal

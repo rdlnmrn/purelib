@@ -50,7 +50,6 @@ variable {request : LocalRequest parent count target} {fragment : PrimitiveFragm
 variable {location : RegularLocation faces.regulars fragment.cell}
 variable {sample : ContinuedNeighborhood.Point request.neighborhood fragment.first}
 
-set_option genInjectivity false in
 /-- Defining factory equalities and finite payment bound for one regular-leaf primitive request cache. -/
 structure RequestedLaws (compared : RegularComparison domains request fragment location sample)
     (budgets : CommonMeshes.FaceMeshBudgets differential points tolerance domains)
@@ -77,7 +76,6 @@ structure RequestedLaws (compared : RegularComparison domains request fragment l
   /-- The same actual cellwise increment list differs from the same old scalar by the computed finite payment. -/
   accurate : normSq (gaussianSum values - source) ≤ bound
 
-set_option genInjectivity false in
 /-- Retain the original shared budget/data and exact finite numerical payment on this same regular leaf.
 
 The old scalar is the existing request polynomial's oriented endpoint

@@ -32,7 +32,6 @@ attribute [local instance high] Purelib.Algebra.Group.Negation.subNegZeroMonoid
 @[expose] def Positive (form : Gram Rational) : Prop :=
   0 < form.matrix.a ∧ 0 < form.determinant
 
-set_option genInjectivity false in
 /-- A checked positive form or the principal minor that violates positivity. -/
 inductive Preparation (form : Gram Rational) where
   /-- Both original principal minors are strictly positive. -/

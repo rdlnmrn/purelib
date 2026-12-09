@@ -83,7 +83,6 @@ theorem denominator_derivative_table (value : Horizontal map ordinate) :
       DensePolynomial.eval_mul, DensePolynomial.eval_mul]
     rfl
 
-set_option genInjectivity false in
 /-- Formal derivatives of one retained horizontal coordinate's converted numerator and denominator tables. -/
 structure CoordinateDerivative {expression : Purelib.RationalFunctions.Multivariate.RationalFunction 2}
     {ordinate : Rational} (coord : Coordinate expression ordinate) where
@@ -96,7 +95,6 @@ structure CoordinateDerivative {expression : Purelib.RationalFunctions.Multivari
   /-- The denominator derivative retains its original table. -/
   denominator_eq : denominator = Gaussian.Derivative.derivative coord.denominator
 
-set_option genInjectivity false in
 /-- The original horizontal curve with all four actual converted-table derivatives and its combined differential.
 
 Each derivative is tied to the same retained coordinate table. The curve

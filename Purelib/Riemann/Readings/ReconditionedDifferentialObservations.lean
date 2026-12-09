@@ -51,7 +51,6 @@ abbrev Owner := Topology.SquareRootContinuationChain.Owner
 open Purelib.Riemann in
 open Purelib.Curves in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- Retain algebraically certified integration cells for one successful reconditioned subdivision.
 
 The certificate follows the exact geometric path cell by cell and keeps the original curve, differential and selected

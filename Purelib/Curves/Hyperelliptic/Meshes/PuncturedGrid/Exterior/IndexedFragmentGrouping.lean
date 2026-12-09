@@ -99,7 +99,6 @@ variable {evaluated :
     {otherData : SecondData occurrence
     other index}
 
-set_option genInjectivity false in
 /-- An original owned fragment retaining the bounded position of its exact source parent.
 
 The entry certificate identifies the retained source at that position; equal parent payloads at different indices remain
@@ -116,7 +115,6 @@ structure IndexedOwnedFragment (evaluated : ParentEvaluation plan sample otherSa
 
 constructive_injectivity IndexedOwnedFragment
 
-set_option genInjectivity false in
 /-- A nonempty consecutive run of original owned fragments with one retained parent position.
 
 The first occurrence and unchanged ordered tail each carry the exact parent-position equality, so no occurrence is
@@ -343,7 +341,6 @@ private theorem source_paths_flatten (runs : List
 
 end IndexedOwnedRun
 
-set_option genInjectivity false in
 /-- The executable grouping retains every fragment occurrence and certifies maximal consecutive runs.
 
 The cached run list flattens to the exact ordered input and has distinct adjacent parent indices. Equal parent payloads

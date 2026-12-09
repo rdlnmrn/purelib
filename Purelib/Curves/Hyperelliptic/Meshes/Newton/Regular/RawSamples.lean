@@ -95,7 +95,6 @@ variable {newSheet : Fin 2} {floor stage : Nat} {box : Rational.Box}
   (cache : PuncturedGrid.RegularDomainMeshes.RegularMeshes.Numerics raw.grid.domains stage) (first
     : Fin genus)
 
-set_option genInjectivity false in
 /-- The actual regular period, joining, cap and surface samples at the original retained request stages.
 
 The cap samples belong to the exact joining attachments and the surface readings retain the same original surface. -/

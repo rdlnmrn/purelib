@@ -79,7 +79,6 @@ theorem evalPolyMatrixList_eval_eq_evalAtT {n : Nat} (uCoeffs : List (PolyMatrix
 @[expose] def PolyMatrixHermitian {n : Nat} (M : PolyMatrix n) : Prop :=
   ∀ row column : Fin n, (M row column).normalize = (Conjugate.polynomial (M column row)).normalize
 
-set_option genInjectivity false in
 /-- Outcome of checking whether a single `PolyMatrix n` is coefficientwise Hermitian. -/
 inductive PolyMatrixHermitianCheck {n : Nat} (M : PolyMatrix n) where
   /-- Exact coordinate mismatch witnessing non-Hermiticity. -/
@@ -107,7 +106,6 @@ constructive_injectivity PolyMatrixHermitianCheck
           rw [ite_eq_right h] at hz
           exact Nat.noConfusion hz)
 
-set_option genInjectivity false in
 /-- List-level coefficientwise Hermiticity check with exact failing coefficient index and coordinates. -/
 inductive PolyMatrixListHermitianCheck {n : Nat} (uCoeffs : List (PolyMatrix n)) where
   /-- Failing coefficient index and matrix coordinates. -/
@@ -205,7 +203,6 @@ theorem evalAtTEntries_coefficientHermitian {n : Nat} (uStart uStop : Rational)
           rw [Gaussian.Basic.conj_add, Gaussian.Basic.conj_mul, Gaussian.Basic.conj_conj, hAcc, hM]
   exact hAux uCoeffs 0 0 allHerm Gaussian.Basic.conj_zero.symm
 
-set_option genInjectivity false in
 /-- One rectangular bivariate Hermitian polynomial matrix cell on `[uStart, uStop] × [tStart, tStop]`. -/
 structure RawDeformationCell (n : Nat) where
   /-- Left deformation-parameter bound. -/
@@ -253,7 +250,6 @@ theorem evalAtT_hermitian {n : Nat} (cell : RawDeformationCell n)
 
 end RawDeformationCell
 
-set_option genInjectivity false in
 /-- One `u`-strip `[uStart, uStop]` partitioned horizontally into `t`-cells. -/
 structure RawDeformationStrip (n : Nat) where
   /-- Left deformation-parameter bound of this strip. -/
@@ -270,7 +266,6 @@ constructive_injectivity RawDeformationStrip
     List (RawPiece n) :=
   strip.cells.map (·.evalSlice u)
 
-set_option genInjectivity false in
 /-- Finite 2D piecewise-polynomial Hermitian deformation presented as a sequence of `u`-strips. -/
 structure RawDeformation (n : Nat) where
   /-- Ordered `u`-strips covering `[u_source, u_target]`. -/
@@ -284,7 +279,6 @@ constructive_injectivity RawDeformation
 
 /-! ## Checked 2D deformation strips, endpoint clearances, and grid certificates -/
 
-set_option genInjectivity false in
 /-- Checked horizontal `t`-chain of Hermitian bivariate cells sharing `[uStart, uStop]`. -/
 inductive StripCellChain {n : Nat} (uStart uStop : Rational) : List (RawDeformationCell n) → Type where
   /-- Single checked cell. -/
@@ -382,7 +376,6 @@ theorem sliceChain_lastPiece {n : Nat} {uStart uStop : Rational} :
 
 end StripCellChain
 
-set_option genInjectivity false in
 /-- One certified `u`-strip with checked `t`-cells and uniform endpoint clearance along BOTH `t = a` and `t = b`.
 Internal slices `u ∈ (uStart, uStop)` need NOT be transverse! -/
 structure CertifiedStrip {n : Nat} (strip : RawDeformationStrip n) where
@@ -454,7 +447,6 @@ theorem right_signCounts_eq {n : Nat} {strip : RawDeformationStrip n} (cs : Cert
 
 end CertifiedStrip
 
-set_option genInjectivity false in
 /-- Multi-strip certified 2D deformation grid retaining original strip owners and checked `u`-joins. -/
 inductive CertifiedDeformationGrid {n : Nat} :
     (head : RawDeformationStrip n) → CertifiedStrip head → List (RawDeformationStrip n) → Type where
@@ -638,7 +630,6 @@ end CertifiedDeformationGrid
 
 /-! ## Executable 2D deformation preparation with typed invalid/inconclusive outcomes -/
 
-set_option genInjectivity false in
 /-- Bounded request parameters for certifying a 2D Hermitian path deformation. -/
 structure DeformationRequest where
   /-- Bisection budget for certifying uniform endpoint clearances on each `u`-strip. -/
@@ -649,7 +640,6 @@ constructive_injectivity DeformationRequest
 /-- Default moderate budget for 2D deformation certification. -/
 @[expose] def DeformationRequest.default : DeformationRequest := ⟨12⟩
 
-set_option genInjectivity false in
 /-- Exact invalidity witness for a failed 2D deformation validation or endpoint singularity. -/
 inductive DeformationInvalidReason (n : Nat) where
   /-- Empty list of `u`-strips. -/
@@ -677,7 +667,6 @@ inductive DeformationInvalidReason (n : Nat) where
 
 constructive_injectivity DeformationInvalidReason
 
-set_option genInjectivity false in
 /-- Unresolved `u`-strip endpoint clearance record retained on an inconclusive attempt. -/
 structure UnresolvedDeformationEnd where
   /-- Index of the `u`-strip. -/
@@ -689,7 +678,6 @@ structure UnresolvedDeformationEnd where
 
 constructive_injectivity UnresolvedDeformationEnd
 
-set_option genInjectivity false in
 /-- Complete certified deformation retaining the original `RawDeformation` owner and its grid certificate. -/
 structure CertifiedDeformation {n : Nat} (raw : RawDeformation n) where
   /-- Leading `u`-strip. -/
@@ -705,7 +693,6 @@ structure CertifiedDeformation {n : Nat} (raw : RawDeformation n) where
 
 constructive_injectivity CertifiedDeformation
 
-set_option genInjectivity false in
 /-- Typed outcome of executable 2D deformation preparation. -/
 inductive DeformationOutcome {n : Nat} (raw : RawDeformation n) (request : DeformationRequest) where
   /-- Proved structural invalidity or endpoint singularity obstruction. -/
@@ -744,7 +731,6 @@ private def decidePolyMatrixNormEq {n : Nat} (A B : PolyMatrix n) :
           rw [ite_eq_right h] at hz
           exact Nat.noConfusion hz)
 
-set_option genInjectivity false in
 private inductive CellChainCheck {n : Nat} (uStart uStop : Rational) (cells : List (RawDeformationCell n)) where
   | invalid (reason : DeformationInvalidReason n)
   | ok (ch : StripCellChain uStart uStop cells)
@@ -783,7 +769,6 @@ private def checkStripCellChain {n : Nat} (stripIndex cellIndex : Nat) (uStart u
         else .invalid (.cellUBoundsMismatch stripIndex cellIndex)
       else .invalid (.cellUBoundsMismatch stripIndex cellIndex)
 
-set_option genInjectivity false in
 private inductive StripOutcome {n : Nat} (strip : RawDeformationStrip n) where
   | invalid (reason : DeformationInvalidReason n)
   | inconclusive (unresolved : List UnresolvedDeformationEnd)
@@ -823,7 +808,6 @@ private def prepareStrip {n : Nat} (stripIndex : Nat) (budget : Nat)
   else
     .invalid (.badUOrder stripIndex strip.uStart strip.uStop hUOrd)
 
-set_option genInjectivity false in
 private inductive GridOutcome {n : Nat} (head : RawDeformationStrip n) (rest : List (RawDeformationStrip n)) where
   | invalid (reason : DeformationInvalidReason n)
   | inconclusive (unresolved : List UnresolvedDeformationEnd)

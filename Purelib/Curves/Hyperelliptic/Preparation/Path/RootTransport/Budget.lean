@@ -36,7 +36,6 @@ open Purelib.RootIsolation.Newton.Restart.Separated.Basic (SeparatedRestartInput
 variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical}
   {interval : Interval.Bounds} {data : Prepared family origin direction interval}
 
-set_option genInjectivity false in
 /-- Positivity, Taylor-quarter, derivative-ceiling and boundary-floor laws for `RootStepBudget`. -/
 public structure RootStepBudgetLaws (bounds : data.RootBounds)
     (radius derivativeBound floor : Rational) : Prop where
@@ -58,7 +57,6 @@ public structure RootStepBudgetLaws (bounds : data.RootBounds)
   /-- The charged restart boundary floor is strictly positive. -/
   floorPositive : 0 < floor
 
-set_option genInjectivity false in
 /-- A shared paid root-step budget on one retained regular affine enclosure.
 
 The common Taylor payment uses a quarter of the derivative margin so

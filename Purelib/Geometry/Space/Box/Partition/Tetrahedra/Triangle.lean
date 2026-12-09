@@ -365,7 +365,6 @@ public def locateTriangle (shared : CommonRefinement first last) (firstProper : 
     Tetrahedra.locateTriangle last lastProper right.val corners
       (fun corner => right.property.contains (inside corner)) lastSide⟩
 
-set_option genInjectivity false in
 /-- The actual common leaf and original tetrahedra either contain the whole triangle or retain a failed test.
 
 The common partition selects the leaf at the triangle's barycenter.

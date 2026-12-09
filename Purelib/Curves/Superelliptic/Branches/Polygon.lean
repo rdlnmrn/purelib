@@ -503,7 +503,6 @@ private theorem joined_row_endpoints (path : ParameterPath overlaps requested) (
     (fun segment : Segment path =>
       (segment, segment.read (fun point index => (point.get index, point.affine index))))).mpr labels)
 
-set_option genInjectivity false in
 /-- The retained joined geometric polygon caches derived from the segment spine and paired readings.
 
 The joined entries consume the retained complete segment spine and paired
@@ -529,7 +528,6 @@ structure JoinedPolygonData (path : ParameterPath overlaps requested)
   /-- The retained successive target vertices of the joined affine polygon. -/
   joinedAffineVerticesData : {vertices : List Canonical // vertices = joinedAffineData.val.map Prod.snd}
 
-set_option genInjectivity false in
 /-- A cached complete original segment spine and both synchronized rational polygon edge banks.
 
 Rows retain every original bounded packet and chord index, including one

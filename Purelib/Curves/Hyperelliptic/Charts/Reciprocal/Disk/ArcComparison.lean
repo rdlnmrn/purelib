@@ -226,7 +226,6 @@ theorem increment_error (sample : Sample comparison capSample) (source :
 
 end Sample
 
-set_option genInjectivity false in
 /-- A computed common model stage paying an original inverse-arc comparison target.
 
 The retained stage respects the caller's floor and caches its exact geometric error; subsequent estimates retain the

@@ -68,7 +68,6 @@ matrix, including an unresolved finite attempt when acquisition is incomplete. -
   Run.attempt Monodromy.infinityMatrix tau
     (State.initial Monodromy.infinityMatrix tau) fuel
 
-set_option genInjectivity false in
 /-- Retain the zero and infinity denominator preparations together.
 
 The two fields keep their respective preparation types and supplied values;

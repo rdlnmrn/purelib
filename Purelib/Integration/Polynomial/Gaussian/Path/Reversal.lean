@@ -26,7 +26,6 @@ namespace Purelib.Integration.Polynomial.Gaussian.Path
 section PathModel
 
 open Purelib.Integration.Polynomial.Gaussian.Cell in
-set_option genInjectivity false in
 /-- An ordered family of reversal certificates indexed by the exact original cell list. -/
 inductive Basic.PathModel.ReversalCells : List Basic.CellModel ->
   Type
@@ -85,7 +84,6 @@ theorem integralSample_reversed :
 end Reversal.PathModel.ReversalCells
 
 open Purelib.Integration.Polynomial.Gaussian.Path in
-set_option genInjectivity false in
 /-- Retained cell-reversal evidence for one exact original polynomial path. -/
 structure Basic.PathModel.Reversal (path : Basic.PathModel) where
   /-- The retained reversal certificates for the original path's exact cell list. -/ cells :

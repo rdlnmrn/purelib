@@ -34,7 +34,6 @@ open Purelib.Geometry.Rational.Box.Rotation
 variable {first last : Rational} {aBox aOuterBox bBox cBox : Box} {a aOuter b c : AlgebraicReading}
   {ab : Crossing first last aBox bBox} {ac : Crossing first last aOuterBox cBox}
 
-set_option genInjectivity false in
 /-- A rational triple representative reading the actual original phase streams at one common stage. -/
 public structure TripleSample (inner : ab.Phase a b) (outer : ac.Phase aOuter c) where
   /-- The paid common stage of both literal phase programs. -/
@@ -177,7 +176,6 @@ universe u
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Fin.Product
 
-set_option genInjectivity false in
 /-- Three specified entries of one simultaneous class, with original labels forming a triangle. -/
 public structure Triangle {count : Nat} {Item : Type u} {source : Item → GeometricApproximation}
     (code : Item → Fin (count * count)) (group : Group source) where

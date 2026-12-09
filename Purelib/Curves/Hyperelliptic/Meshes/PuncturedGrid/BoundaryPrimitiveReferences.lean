@@ -161,7 +161,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {contacts : List (SourceContact
     lifted.mesh.triangulation.faces)}
 
-set_option genInjectivity false in
 /-- A fixed original boundary-reference bank controlling every actual cut-boundary endpoint relative to its retained
 anchor.
 

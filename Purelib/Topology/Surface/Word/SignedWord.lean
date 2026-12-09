@@ -18,7 +18,6 @@ namespace Purelib.Topology.Surface.Word.SignedWord
 open Purelib
 open Purelib.Topology.Surface.Word
 
-set_option genInjectivity false in
 /-- An original finite generator index with an explicit traversal orientation.
 
 The bounded index identifies the retained generator, while the Boolean field

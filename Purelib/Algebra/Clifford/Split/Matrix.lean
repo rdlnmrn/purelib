@@ -183,7 +183,6 @@ def vectorMatrix (vector : Vector3 K) : Matrix2 K :=
   ⟨vector.t, vector.r - vector.s,
     vector.r + vector.s, -vector.t⟩
 
-set_option genInjectivity false in
 /-- Retain the executable split Clifford and two-by-two matrix correspondence.
 
 The forward and backward maps carry inverse identities, multiplication and norm compatibility, conjugation as

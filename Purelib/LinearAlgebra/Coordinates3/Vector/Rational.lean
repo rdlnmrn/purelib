@@ -29,6 +29,13 @@ theorem quadrance_nonneg (vector : Vector Scalar) : 0 ≤ vector.quadrance := by
   change (0 : Scalar) ≤ vector.t * vector.t + vector.r * vector.r + vector.s * vector.s
   simpa only [pow_two] using total
 
+/-- The squared dot product is bounded by the product of the two rational quadrances. -/
+theorem dot_sq_le (left right : Vector Scalar) :
+    left.dot right ^ 2 ≤ left.quadrance * right.quadrance := by
+  rw [← Vector.lagrange]
+  exact (_root_.add_zero _).symm.trans_le (Arithmetic.add_le_add_direct (le_refl _)
+    (quadrance_nonneg (left.cross right)))
+
 /-- Every nonzero rational spatial vector has strictly positive Euclidean quadrance. -/
 theorem quadrance_pos (vector : Vector Scalar) (nonzero : vector ≠ ⟨0, 0, 0⟩) :
     0 < vector.quadrance := by

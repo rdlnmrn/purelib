@@ -896,7 +896,6 @@ variable
     {gluing : Gluing owner} {checked : Incidence gluing} {vertex : Fin vertexCount} {order : LinkOrder owner}
     (link : VertexLink checked vertex order)
 
-set_option genInjectivity false in
 /-- Retained canonical diamond source, output-sum comparison and prepared denominator for one parameter. -/
 structure CanonicalBank (parameter : Rational) where
   /-- The original canonical diamond source for this parameter. -/
@@ -912,7 +911,6 @@ structure CanonicalBank (parameter : Rational) where
   /-- The prepared denominator for dividing by the first comparison sum. -/
   denominator : Division.Prepared comparison.first
 
-set_option genInjectivity false in
 /-- Retained diagonal Gram form, quarter winding comparisons and period programme for one canonical bank. -/
 structure DiagonalBank {parameter : Rational} (bank : CanonicalBank parameter) where
   /-- The retained diagonal Gram form for this parameter. -/
@@ -927,7 +925,6 @@ structure DiagonalBank {parameter : Rational} (bank : CanonicalBank parameter) w
   /-- The exact original equality identifying the period programme with the canonical bank's programme. -/
   periodOriginal : periodProgram = bank.canonical.periodProgram
 
-set_option genInjectivity false in
 /-- Retained half-turn and full-turn reference observations in one canonical bank. -/
 structure ReferenceTurns {parameter : Rational} (bank : CanonicalBank parameter) where
   /-- The retained half-turn observation in this canonical bank. -/
@@ -937,7 +934,6 @@ structure ReferenceTurns {parameter : Rational} (bank : CanonicalBank parameter)
   full : TurnObservation bank.canonical (Lifted.integerTurns bank.canonical.positive 1)
     bank.comparison bank.outputs bank.period bank.denominator
 
-set_option genInjectivity false in
 /-- Retained native and common-chart sector observations and parameter-image caches at one link corner. -/
 structure SectorCorner (common : CanonicalBank (commonData vertex).form.determinant)
     (index : Fin order.corners.length) where
@@ -962,7 +958,6 @@ structure SectorCorner (common : CanonicalBank (commonData vertex).form.determin
   /-- The exact original construction equation of the same prefix word. -/
   prefixWordOriginal : prefixWord = Endpoint.occurrences nativeObserved.source.arc.quadrant
 
-set_option genInjectivity false in
 /-- Retained quarter word, suffix turn observations and normalized link wholes for one vertex link. -/
 structure SectorWholes (common : CanonicalBank (commonData vertex).form.determinant)
     (corners : ∀ index : Fin order.corners.length, SectorCorner cached link common index) where
@@ -986,7 +981,6 @@ structure SectorWholes (common : CanonicalBank (commonData vertex).form.determin
     ((List.ofFn (fun index : Fin order.corners.length => index)).map
       (fun index => (corners index).observed.source.reading))
 
-set_option genInjectivity false in
 /-- Original native and common-chart sector source inputs for one retained vertex link.
 
 The complete original canonical sources, observations, parameter images,
@@ -1004,7 +998,6 @@ structure SectorInputs where
   /-- The retained quarter word, suffix observations and normalized wholes for this link. -/
   wholes : SectorWholes cached link common corners
 
-set_option genInjectivity false in
 /-- Retained pointwise metric frame, parameter map and native-to-physical parameter-image cache at one corner. -/
 structure CornerFrame {form : Gram Rational} {positive : form.Positive} {sector : Metric.Sector form}
     (nativeBank : CanonicalBank form.determinant)
@@ -1024,7 +1017,6 @@ structure CornerFrame {form : Gram Rational} {positive : form.Positive} {sector 
   /-- The retained original prefix-image cache for this physical parameter map. -/
   prefixes : ParameterImages.Prefix images nativeObserved.source.arc
 
-set_option genInjectivity false in
 /-- Retained polynomial exterior edge, winding comparison and positive denominator clearing at one corner. -/
 structure CornerEdge {form : Gram Rational} (sector : Metric.Sector form) (matrix : Matrix2 Rational)
     (physicalParameter : Rational) where
@@ -1048,7 +1040,6 @@ structure CornerEdge {form : Gram Rational} (sector : Metric.Sector form) (matri
     Pair.scale (clearing time)
       ⟨first.x + time * (last.x - first.x), first.y + time * (last.y - first.y)⟩
 
-set_option genInjectivity false in
 /-- Retained initial, motion, composed and transported corner turn observations at one corner. -/
 structure CornerTurns {form : Gram Rational} (positive : form.Positive) (sector : Metric.Sector form)
     {physicalParameter : Rational} (physical : CanonicalBank physicalParameter)
@@ -1071,7 +1062,6 @@ structure CornerTurns {form : Gram Rational} (positive : form.Positive) (sector 
     (Lifted.transport change changePositive physical.canonical.positive (sector.lifted positive))
     physical.comparison physical.outputs physical.period physical.denominator
 
-set_option genInjectivity false in
 /-- Retained exterior programme observation, paid quotient, open reading and corner head at one corner. -/
 structure CornerReading {parameter : Rational} (bank : CanonicalBank parameter)
     (firstEndpoint productEndpoint : CoherentNamed) (crossings : Int) where
@@ -1094,7 +1084,6 @@ structure CornerReading {parameter : Rational} (bank : CanonicalBank parameter)
   /-- The original geometric view of that same per-corner head. -/
   view : GeometricApproximation
 
-set_option genInjectivity false in
 /-- Retained physical frame, exterior edge scan, turn observations and open reading at one link corner. -/
 structure PhysicalCorner {common : CanonicalBank (commonData vertex).form.determinant}
     (sectors : ∀ index : Fin order.corners.length, SectorCorner cached link common index)
@@ -1110,7 +1099,6 @@ structure PhysicalCorner {common : CanonicalBank (commonData vertex).form.determ
   /-- The retained exterior programme observation, paid quotient, open reading and corner head. -/
   reading : CornerReading physical turns.first.endpoint.1 turns.product.endpoint.1 edge.scan.traversal.crossings
 
-set_option genInjectivity false in
 /-- Shared actual native/common and physical exterior source inputs for one original vertex link.
 
 The original Column and VertexLink remain indices. Both canonical banks,
@@ -1172,7 +1160,6 @@ abbrev ObservedTurn (input : PhysicalInputs cached link)
 
 end PhysicalInputs
 
-set_option genInjectivity false in
 /-- Predecessor, positive ray-meeting and unique cut-coverage laws for `ClosedGeometry`. -/
 structure ClosedGeometryLaws (next : Fin order.corners.length → Fin order.corners.length)
     (factors : Fin order.corners.length → Rational) (cut : Point Rational)
@@ -1197,7 +1184,6 @@ structure ClosedGeometryLaws (next : Fin order.corners.length → Fin order.corn
   unique : ∀ index : Fin order.corners.length,
         (cached.sector (order.corners[index.val]'index.isLt) (link.atVertex index)).Contains cut → index = selected
 
-set_option genInjectivity false in
 /-- Retained closed-link predecessor order, positive ray meetings and unique half-open cut coverage. -/
 structure ClosedGeometry where
   /-- The original bounded predecessor permutation indices. -/
@@ -1257,7 +1243,6 @@ theorem unique (geometry : ClosedGeometry cached link) :
 
 end ClosedGeometry
 
-set_option genInjectivity false in
 /-- Actual closed-link geometry and a literal defect head retain one shared physical source input.
 
 Positive meetings and unique half-open cut coverage concern the original
@@ -1280,7 +1265,6 @@ structure ClosedInputs where
   defectOriginal : defectHead = CoherentNamed.add
     (Additive.Multiple.intMultiple 2 halfUnit) (CoherentNamed.neg sources.cornerWhole)
 
-set_option genInjectivity false in
 /-- Retained open-fan word ordering, positive ray meetings and unique half-open coverage. -/
 structure OpenGeometry where
   /-- The retained original count. -/
@@ -1313,7 +1297,6 @@ structure OpenGeometry where
           (cached.sector (order.corners[(items 0).val]'(items 0).isLt) (link.atVertex (items 0))).corner.left →
             index = selected
 
-set_option genInjectivity false in
 /-- Retained common-chart opening, zero, half, full, inverse and boundary turn observations for an open link. -/
 structure OpenBoundaryTurns (sources : PhysicalInputs cached link) where
   /-- The original complete source observation of the actual endpoint opening and correction. -/
@@ -1330,7 +1313,6 @@ structure OpenBoundaryTurns (sources : PhysicalInputs cached link) where
   boundary : sources.ObservedTurn (Lifted.compose (Lifted.halfTurn sources.sectors.common.canonical.positive)
         (cached.opening link).inverse)
 
-set_option genInjectivity false in
 /-- Actual open-fan geometry and signed endpoint source caches retain one shared physical source input.
 
 The reversed original link word retains genuine positive meetings and

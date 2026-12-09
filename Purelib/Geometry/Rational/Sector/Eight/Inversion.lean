@@ -48,6 +48,26 @@ section
 
 namespace Purelib.Geometry.Rational.Sector.Eight.Inversion
 
+/-- The reciprocal of a nonzero gamma-scaled residual satisfies the cleared sector-tail equation. -/
+theorem inverseResidual_equation (sector : Sector) (value : Canonical) (nz : value - sector.rep ≠ 0) :
+    let tail := (Canonical.gamma * (value - sector.rep))⁻¹
+    Canonical.gamma * tail * value = Canonical.gamma * tail * sector.rep + 1 := by
+  let residual := value - sector.rep
+  let tail := (Canonical.gamma * residual)⁻¹
+  have nzProduct := Field.mul_ne_zero_direct (by decide : Canonical.gamma ≠ 0) nz
+  have cancel : Canonical.gamma * tail * residual = 1 := by
+    calc
+      Canonical.gamma * tail * residual = (Canonical.gamma * residual) * tail := by
+        rw [Basic.mul_assoc, Basic.mul_comm tail residual, ← Basic.mul_assoc]
+      _ = 1 := Canonical.mul_inv_cancel _ nzProduct
+  have splitValue : value = sector.rep + residual := by
+    apply Basic.ext <;> simp only [residual, Basic.sub_re, Basic.sub_im, Basic.add_re, Basic.add_im] <;> ring1
+  change Canonical.gamma * tail * value = _
+  calc
+    Canonical.gamma * tail * value = Canonical.gamma * tail * (sector.rep + residual) :=
+      congrArg (fun v => Canonical.gamma * tail * v) splitValue
+    _ = Canonical.gamma * tail * sector.rep + 1 := by rw [Basic.left_distrib, cancel]
+
 /-- Local safety alone gives the strict post-inversion lower norm. The old annulus upper bound was used only to derive
 this local inequality. -/
 theorem postInversion_norm_gt_one {sector :

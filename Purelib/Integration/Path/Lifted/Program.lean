@@ -37,7 +37,6 @@ namespace Purelib.Integration.Path.Lifted.Program
 
 open Purelib.Geometry.Path.Gaussian in
 open Purelib.Integration.Program in
-set_option genInjectivity false in
 /-- An integration program whose original model sequence follows the retained lifted-cycle refinement.
 
 The stagewise following certificates keep the exact cycle path and model cells at the same original refinement index. -/

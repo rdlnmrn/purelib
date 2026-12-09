@@ -79,7 +79,7 @@ finite small-cell separation theorem then derives equality of the original
 charted logarithms, so unit exponential alone is never used as a zero rule.
 -/
 def zero_ofCell {input : CoherentNamed} (source target : AnchoredChart input)
-    (cell : Cell) (radius : cell.radiusSq ≤ 1 / 16)
+    (cell : Cell) (radius : cell.radiusSq ≤ 1 / 4)
     (sourceMember : Cell.CellMember cell source.output) (targetMember : Cell.CellMember cell target.output) :
     NamedEquivalent (transition source target).name (Named.exact 0) := by
   let sourceOutput := source.output
@@ -102,7 +102,7 @@ def zero_ofCellViews {input : CoherentNamed} (source target : AnchoredChart inpu
     (sourceView targetView : CoherentNamed)
     (sourceEquivalent : NamedEquivalent source.output.name sourceView.name)
     (targetEquivalent : NamedEquivalent target.output.name targetView.name)
-    (cell : Cell) (radius : cell.radiusSq ≤ 1 / 16)
+    (cell : Cell) (radius : cell.radiusSq ≤ 1 / 4)
     (sourceMember : Cell.CellMember cell sourceView) (targetMember : Cell.CellMember cell targetView) :
     NamedEquivalent (transition source target).name (Named.exact 0) := by
   let injectivity := LocalInjectivity.LocalExpInjectivity.ofCell sourceView targetView cell radius

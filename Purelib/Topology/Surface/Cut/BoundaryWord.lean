@@ -48,7 +48,6 @@ open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
 variable {source target : Nat} {labels : Fin source → Fin target}
 
-set_option genInjectivity false in
 /-- One original cut-edge occurrence and its signed generator.
 
 The projection equation retains its exact orientation relative to the supplied generator bank. -/
@@ -124,7 +123,6 @@ theorem PairProvenance.mono {first last : List (ProjectedEdgePair labels)}
 end CutWordEntry
 
 open Purelib.Topology.Surface.Cut in
-set_option genInjectivity false in
 /-- An executable generator alphabet and its exact cut-edge occurrences.
 
 The retained generators and orientation flags specify the original occurrence
@@ -306,7 +304,6 @@ theorem mapPermutation {α β : Type} (value : α → β) {first second : List �
   | trans first second ihFirst ihSecond => exact .trans ihFirst ihSecond
 
 open Purelib.Topology.Surface.Cut in
-set_option genInjectivity false in
 /-- A selected original occurrence and the residual occurrence bank.
 
 The exact source-edge equation and permutation identify which occurrence was removed, preserving multiplicity. -/
@@ -341,7 +338,6 @@ A membership witness makes the finite search total; no occurrence is duplicated 
           (List.Perm.cons first tail.ordering).trans (.swap tail.entry first tail.remaining)⟩
 
 open Purelib.Topology.Surface.Cut in
-set_option genInjectivity false in
 /-- Original occurrence entries reordered to an exact requested edge list.
 
 The edge readback and retained permutation preserve the complete original bank and its multiplicities. -/
@@ -455,7 +451,6 @@ theorem generator_projected_mem (alphabet : CutAlphabet labels edges) (index : F
 end CutAlphabet
 
 open Purelib.Topology.Surface.Cut in
-set_option genInjectivity false in
 /-- An actual cyclic cut word with its cached integer alternating area matrix.
 
 The retained alphabet determines the exact cached signed letters and their

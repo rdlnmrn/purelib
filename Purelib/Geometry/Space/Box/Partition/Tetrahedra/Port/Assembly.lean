@@ -24,7 +24,6 @@ open Purelib.Geometry.Space.Tetrahedron.CommonFace (DirectedPort PortBank)
 
 variable {box : Box} {partition : Partition box}
 
-set_option genInjectivity false in
 /-- Every original port retains its exact ownership inspection against the admitted input partition. -/
 public structure PortRouting (faces : CheckedFaces partition) (ports : List (PortOccurrence partition)) where
   /-- One ownership inspection per original input occurrence. -/
@@ -185,7 +184,6 @@ public theorem exists_original (routing : PortRouting faces ports) (pair : CellP
         Map.length_map (fun slot => (ports.get slot).port) (routing.side pair last)
   exact ⟨⟨slot, (congrArg (fun limit => slot < limit) length).symm ▸ bounded⟩, reads⟩
 
-set_option genInjectivity false in
 /-- One scheduled interface retains the original geometric bank and the reciprocal search over it. -/
 public structure InterfaceAssembly (routing : PortRouting faces ports) (pair : CellPair partition)
     (labels : Index partition → Fin 4 → Bool) where

@@ -66,7 +66,6 @@ def reindex {first last leftName rightName : Name.Basic.Named} {left right : Box
 
 end HandoffOutcome
 
-set_option genInjectivity false in
 /-- The finite depth and cached inspected box for one side of a `HandoffAttempt`. -/
 structure HandoffSide (boxAt : Nat → Box) where
   /-- The finite depth used to inspect the original owner. -/
@@ -76,7 +75,6 @@ structure HandoffSide (boxAt : Nat → Box) where
   /-- The cached box comes from its original tail at the retained depth. -/
   box_eq : box = boxAt depth
 
-set_option genInjectivity false in
 /-- The depth and inspected boxes are executable data. Their specifications
 remain abstract during record generation, avoiding elaboration of concrete
 shrinking tracks in the generated dependent projections. -/

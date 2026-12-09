@@ -44,7 +44,6 @@ open Purelib.LinearAlgebra.SpectralFlow.Crossings
 
 /-! ## 1. Isolated collision cluster with certified collar clearances -/
 
-set_option genInjectivity false in
 /-- Parameter ordering, collar-level ordering and cluster-multiplicity laws for a collision cluster. -/
 structure CollisionClusterLaws {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
     (tLeft tColl tRight lamLo lam lamHi : Rational) (clusterMult : Nat) : Prop where
@@ -63,7 +62,6 @@ structure CollisionClusterLaws {n : Nat} (piece : RawPiece n) (hermitian : Coeff
     negInertiaAt (piece.eval tLeft) (piece.eval_hermitian hermitian tLeft) lamHi -
       negInertiaAt (piece.eval tLeft) (piece.eval_hermitian hermitian tLeft) lamLo = clusterMult
 
-set_option genInjectivity false in
 /-- An isolated eigenvalue collision cluster `(lamLo, lamHi)` around `lam` on `[tLeft, tRight]`
 whose upper and lower collar thresholds carry `IntervalClearance`, guaranteeing constant cluster
 multiplicity `m ≥ 1` throughout `[tLeft, tRight]`. -/
@@ -258,7 +256,6 @@ theorem BandMerged.trans {cLo cHi : Rational} {a b c : EigenvalueCandidate}
       | inl eq2 => subst eq2; exact Or.inr in1
       | inr in2 => exact Or.inr ⟨in1.1, in1.2.1, in2.2.2.1, in2.2.2.2⟩
 
-set_option genInjectivity false in
 /-- A strictly positive count of separated cluster sub-windows inside a collision collar. -/
 structure PositiveBandCount : Type where
   /-- Number of separated cluster sub-windows. -/
@@ -268,7 +265,6 @@ structure PositiveBandCount : Type where
 
 constructive_injectivity PositiveBandCount
 
-set_option genInjectivity false in
 /-- Band-count decomposition around an isolated collision collar: outer bands strictly below
 `lamLo` and strictly above `lamHi`, together with positive incoming and outgoing cluster
 sub-window counts inside `[lamLo, lamHi]`. -/
@@ -284,7 +280,6 @@ structure CollisionBandCounts : Type where
 
 constructive_injectivity CollisionBandCounts
 
-set_option genInjectivity false in
 /-- Length decompositions, outer-band equalities, and inner-cluster inclusions witnessing that
 `leftPart`, `midPart`, and `rightPart` match around the isolated collision collar `cl` according
 to `counts`. -/
@@ -328,7 +323,6 @@ structure CollisionBandAgreement {n : Nat} (piece : RawPiece n)
     cl.lamLo ≤ (rightPart.windows[counts.belowOuter + k]'(by omega0)).candidate.lower ∧
       (rightPart.windows[counts.belowOuter + k]'(by omega0)).candidate.upper ≤ cl.lamHi
 
-set_option genInjectivity false in
 /-- Matched spectral partitions at `tLeft`, `tColl`, and `tRight` around an isolated collision collar
 `[lamLo, lamHi]`: outer bands outside the collar match identically, `midPart` merges the colliding
 eigenvalues into one cluster window at index `counts.belowOuter`, and `leftPart`/`rightPart` display
@@ -692,7 +686,6 @@ end CollisionSplitPartitions
 
 /-! ## 3. Local Rellich branch splitting, order/parity law, and label permutation -/
 
-set_option genInjectivity false in
 /-- Local Rellich leading-term descriptor `(order, rising)` for one analytic eigenvalue branch
 `λ_j(t) - λ_* ∼ c_j (t - t_*)^{order}` inside an isolated collision cluster. -/
 structure RellichBranchSpec where
@@ -803,7 +796,6 @@ theorem uniformOrderExchange_even (m order : Nat) (hEven : order % 2 = 0) (i : F
   have hB : (order % 2 == 1) = false := by rw [hEven]; rfl
   rw [hB]; rfl
 
-set_option genInjectivity false in
 /-- Complete constructive Rellich splitting certificate for an isolated collision cluster:
 pairs a `CollisionCluster` with a certified `HigherOrderModel` of `H(t) - λ_* I` on `[tLeft, tRight]`
 and explicit local branch descriptors whose counts match the cluster's exact left/right inertias. -/
@@ -1047,7 +1039,6 @@ end RellichSplit
 
 /-! ## 4. Typed unresolved collision outcome when finite budgets are exhausted -/
 
-set_option genInjectivity false in
 /-- Stopping reason for an inconclusive finite Rellich collision-splitting attempt. -/
 inductive RellichStopReason where
   /-- Collar `IntervalClearance` budget was exhausted before separating the cluster. -/
@@ -1060,7 +1051,6 @@ deriving @[expose] DecidableEq
 
 constructive_injectivity RellichStopReason
 
-set_option genInjectivity false in
 /-- Retained certificate for an inconclusive finite Rellich collision-splitting attempt,
 recording all attempted bounds, cluster multiplicity, budget, and stopping reason. -/
 structure UnresolvedCollision {n : Nat} (piece : RawPiece n)
@@ -1084,7 +1074,6 @@ structure UnresolvedCollision {n : Nat} (piece : RawPiece n)
 
 constructive_injectivity UnresolvedCollision
 
-set_option genInjectivity false in
 /-- Typed public outcome of a finite Rellich collision-splitting attempt: either a fully
 certified `RellichSplit` or a retained `UnresolvedCollision` (never a fake permutation). -/
 inductive RellichOutcome {n : Nat} (piece : RawPiece n)

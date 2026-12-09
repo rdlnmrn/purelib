@@ -298,7 +298,6 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentJoins.Path (Prepa
 
 variable {parents : List (Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)}
 
-set_option genInjectivity false in
 /-- Count, coarse-depth, scale, fine-depth and accuracy laws for `UniformAreaRequest`. -/
 structure UniformAreaRequestLaws (prepared : Preparation regular parents)
     (target : Coordinate) (minimum : Nat) (bounds : Cap.EnergyBounds sample)
@@ -320,7 +319,6 @@ structure UniformAreaRequestLaws (prepared : Preparation regular parents)
   /-- The retained whole-path error fits the requested target. -/
   accurate : error < target
 
-set_option genInjectivity false in
 /-- A finite area request retains the existing polynomial bounds and the
 coarse maximum; later consumers read both instead of scanning the covers again. -/
 structure UniformAreaRequest (prepared : Preparation regular parents)
@@ -408,7 +406,6 @@ theorem accurate (request : UniformAreaRequest prepared sample target minimum) :
     request.error < target :=
   request.laws.accurate
 
-set_option genInjectivity false in
 /-- Only the new uniform subdivision is sampled. The original cap area is
 read from the supplied comparison cache, with no new root preparation. -/
 structure Evaluation (request : UniformAreaRequest prepared

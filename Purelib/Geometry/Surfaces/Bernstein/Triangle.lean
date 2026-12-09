@@ -28,7 +28,6 @@ open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Topology.Surface.Triangulation (Corner)
 
-set_option genInjectivity false in
 /-- Quadratic Bernstein controls for a map from a triangle to rational three-space. -/
 public structure Quadratic where
   /-- The control at each original cyclic vertex. -/

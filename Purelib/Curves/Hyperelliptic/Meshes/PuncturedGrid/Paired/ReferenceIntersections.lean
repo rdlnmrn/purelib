@@ -134,7 +134,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 namespace CutBank
 
-set_option genInjectivity false in
 /-- Reference rows share the existing cut pairing, normal form and retraction. -/
 structure ReferenceReduction (cut : PeriodCoordinates.CutBank prepared) where
   /-- The cached reference-cycle rows sharing the exact original cut pairing, normal form and retraction. -/ rows :

@@ -30,7 +30,6 @@ open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
 open Purelib.RootIsolation
 open Purelib.Riemann.RootContinuation.CoherentRoot
 open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (read read_eq)
-set_option genInjectivity false in
 /-- An original exact or degree-indexed root of one actual returned factor.
 
 The branch equation retains the exact returned factor result. A higher root
@@ -96,7 +95,6 @@ theorem ofFin_toFin {boxed : FTA.Multiplicity.Basic.BoxFactor} (root : FactorRoo
 
 end FactorRoot
 
-set_option genInjectivity false in
 /-- A returned factor index and the original degree index of one of its roots. -/
 structure RootIndex (factors : List FTA.Multiplicity.Basic.BoxFactor) where
   /-- The original returned factor-list position. -/
@@ -372,7 +370,6 @@ theorem transportResultIndex_heq {firstPolynomial secondPolynomial : DensePolyno
   | .constant _ _ => PUnit.unit
   | .positive _ factors _ _ => DependentVector.ofFn fun index => FactorStates.prepare (factors.get index).result
 
-set_option genInjectivity false in
 /-- The exact box isolation of a characteristic specialization.
 
 The result retains the original matrix piece and parameter. The

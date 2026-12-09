@@ -37,7 +37,6 @@ namespace Purelib.Algebra.Quadratic.Ternary.Basic
 
 variable {K : Type*} [ExplicitField K]
 
-set_option genInjectivity false in
 /-- Symmetry, determinant nondegeneracy and adjugate identities for a displayed ternary form. -/
 structure TernaryFormAdjugateLaws (K : Type*) [ExplicitField K]
     (matrix : Matrix3 K) (determinant : K) (adjugate : Matrix3 K) : Prop where
@@ -54,7 +53,6 @@ structure TernaryFormAdjugateLaws (K : Type*) [ExplicitField K]
   /-- The cached adjugate times the matrix is the determinant-scaled identity. -/
   adjugate_mul_matrix : Matrix3.mul adjugate matrix = Matrix3.scale determinant Matrix3.identity
 
-set_option genInjectivity false in
 /-- Specification and two-sided inverse identities for the cached inverse of a ternary form. -/
 structure TernaryFormInverseLaws (K : Type*) [ExplicitField K]
     (matrix : Matrix3 K) (determinant : K) (inverse : Matrix3 K)
@@ -69,7 +67,6 @@ structure TernaryFormInverseLaws (K : Type*) [ExplicitField K]
   /-- The cached inverse is a left inverse of the retained matrix. -/
   inverse_mul_matrix : Matrix3.mul inverse matrix = Matrix3.identity
 
-set_option genInjectivity false in
 /-- A symmetric nondegenerate ternary form with retained matrix computations.
 
 The displayed matrix, determinant, adjugate and inverse are executable data. Specification equalities and both
@@ -357,7 +354,6 @@ theorem quadrance_sub (form : Form K) (left right : Vector3
 end
 
 open _root_.Purelib.Algebra.Quadratic.Ternary.Basic renaming TernaryForm -> Form in
-set_option genInjectivity false in
 /-- A retained vector with nonzero quadrance in the indexed ternary form.
 
 The vector is executable data, and the certificate concerns that exact vector and form. -/
@@ -609,7 +605,6 @@ theorem perpendicularProjection_coordinateExpansion
 end
 
 open _root_.Purelib.Algebra.Quadratic.Ternary.Basic renaming TernaryForm -> Form in
-set_option genInjectivity false in
 /-- A retained non-null vector perpendicular to the indexed axis.
 
 Both the nonzero-quadrance and perpendicularity certificates refer to the original ternary form and displayed axis. -/

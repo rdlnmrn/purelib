@@ -30,7 +30,6 @@ values or quantify over an infinite bitstream.
 
 open Purelib.Approximation
 
-set_option genInjectivity false in
 /-- A progressive law is an operational equivalence equipped, by `request`, with the complete persistent-prefix contract
 above. -/
 structure BitLaw (left right : CoherentNamed) : Type where

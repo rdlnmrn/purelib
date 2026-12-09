@@ -84,7 +84,6 @@ quarter-phase signs. -/
     Path.Components.eval_pathReal, Path.Components.eval_pathImag,
       Affine.Segment.line_segment_one]
 
-set_option genInjectivity false in
 /-- A proof-bearing phase telescope for every edge of an open polygonal
 chain.
 

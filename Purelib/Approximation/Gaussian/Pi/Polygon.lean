@@ -43,6 +43,18 @@ public theorem area_bounds (stage : Nat) :
   rw [upper] at inside
   exact inside
 
+/-- From the eight-edge quarter mesh onwards the polygon areas stay between three and fifty-three sixteenths.
+The two endpoints are bounds on the same retained dyadic frontier for every subsequent sample. -/
+public theorem area_bounds_from_eight {stage : Nat} (later : 3 ≤ stage) :
+    3 ≤ UnitCircle.Polygon.area (Rational.Pi.Polygon.dyadicExtra stage) ∧
+      UnitCircle.Polygon.area (Rational.Pi.Polygon.dyadicExtra stage) ≤ 53 / 16 := by
+  let coarse := integralBound (Rational.Pi.Endpoint.frontier (Rational.Pi.Polygon.dyadicExtra 3)).cells
+  have lower : 3 ≤ coarse.lower := by decide +kernel
+  have upper : coarse.upper ≤ 53 / 16 := by decide +kernel
+  have inside := (Rational.Pi.Polygon.dyadic_frontier_refines later).contains
+    (Rational.Pi.Polygon.area_in_frontier (Rational.Pi.Polygon.dyadicExtra stage))
+  exact ⟨lower.trans inside.1, inside.2.trans upper⟩
+
 /-- The dyadic observation evaluates the original first-quarter geometry and embeds its real area. -/
 @[expose] public def sample (stage : Nat) : Basic.Canonical :=
   RationalEmbedding.realPoint (UnitCircle.Polygon.quarterArea (Rational.Pi.Polygon.dyadicExtra stage))

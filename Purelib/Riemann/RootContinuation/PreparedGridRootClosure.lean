@@ -55,7 +55,6 @@ open Purelib.Approximation in
 open Purelib.Data in
 open Purelib.Polynomial in
 open Purelib.Geometry in
-set_option genInjectivity false in
 /-- Retain a grid walk and its actual root-closed integration preparation.
 
 The original starting owner, traced subdivision, primitive coverage and two operational root names remain linked by the

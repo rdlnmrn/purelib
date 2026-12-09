@@ -151,7 +151,6 @@ expression throughout the tail. -/
       Prop :=
   ∀ first second, ((entries.get first).get second).val ≤ index
 
-set_option genInjectivity false in
 /-- All original differential-pair cut certificates together with their shared paid stage.
 
 The stage also pays the original period request and requested minimum, and each entry retains its physical-hole

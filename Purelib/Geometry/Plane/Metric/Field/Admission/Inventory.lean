@@ -29,7 +29,6 @@ variable {metrics : Fin count → Field}
 variable {inspect : (index : Fin count) →
   Admission.Check (domains index) (boxes index) (pullbacks index) (metrics index) depth}
 
-set_option genInjectivity false in
 /-- The exact finite inventory of original indexed metric checks.
 
 Each bank retains its original domain, parameter box, rational field, and
@@ -156,7 +155,6 @@ theorem mem_unresolved (saved : CheckInventory domains boxes pullbacks metrics d
     refine ⟨bank, OfFn.Basic.mem_ofFn.mpr ⟨bank, rfl⟩, ?_⟩
     rw [unresolvedAt, original]
 
-set_option genInjectivity false in
 /-- The bounded whole-region result identifies the same saved bank of original inspections.
 
 An invalid result carries an actual original witness. A depth-exhausted

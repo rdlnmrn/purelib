@@ -93,7 +93,6 @@ theorem samples_movement (site : Fin 2) (base radicand : GeometricApproximation)
   (congrArg (fun value : Canonical => Norm.Basic.normSq (seed site ^ 2 - value)) (samples index)).trans_le
     ((variation_bound site (inside index)).trans_eq (half_movement site reference paid).symm)
 
-set_option genInjectivity false in
 /-- A patch stream retains the original owner, its actual acquired budget and the complete signed root stream. -/
 structure PatchStream (site : Fin 2) (base radicand : GeometricApproximation)
     (inside : ∀ index, (spatialBox site).Contains (base.sample index))

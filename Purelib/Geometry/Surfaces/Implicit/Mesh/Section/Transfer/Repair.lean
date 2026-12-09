@@ -29,7 +29,6 @@ variable {box : Box} {input nextInput : SectionInput box} {equation : Sparse Rat
   {located : ∀ child, (survey.get child).Located} {direction : Fin stage.faceCount → Fin 3 → Rational}
   {checked : TransferSurvey next survey located direction}
 
-set_option genInjectivity false in
 /-- An actual failed signed right-face row of a successful source child transfer. -/
 public structure RightFacetFailure (checked : TransferSurvey next survey located direction) where
   /-- The source child whose successful whole transfer was checked in a right face. -/
@@ -88,7 +87,6 @@ public theorem fresh (failure : RightFacetFailure checked) : failure.plane ∉ s
 
 end RightFacetFailure
 
-set_option genInjectivity false in
 /-- The requested plane, its actual accepted cut, and its retained endpoint. -/
 public structure CutTransition
     (stage : Stage mesh.owner (AffineFaceCut.oldPosition prepared proposal)) (plane : Plane3 Rational) where
@@ -255,7 +253,6 @@ public def refineTransfers (cut : CutTransition stage plane) (old : TransferSurv
 
 end CutTransition
 
-set_option genInjectivity false in
 /-- The full original location and projection retry of the actual accepted endpoint. -/
 public inductive CutRetry (next : Prepared nextInput equation) {plane : Plane3 Rational}
     (cut : CutTransition stage plane) (directions : Fin cut.after.faceCount → Fin 3 → Rational)
@@ -268,7 +265,6 @@ public inductive CutRetry (next : Prepared nextInput equation) {plane : Plane3 R
       (checks : TransferSurvey next locations located directions)
       (reads : checks = read located)
 
-set_option genInjectivity false in
 /-- The actual geometric cut and retry or an exact obstruction from its original stages. -/
 public inductive CutOutcome (next : Prepared nextInput equation)
     (shared : CommonRefinement input.partition nextInput.partition) (plane : Plane3 Rational)

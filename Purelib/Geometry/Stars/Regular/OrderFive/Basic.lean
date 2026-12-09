@@ -41,7 +41,6 @@ namespace Purelib.Geometry.Stars.Regular.OrderFive.Basic
 
 variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
 
-set_option genInjectivity false in
 /-- The five displayed cyclic lines of a regular star of order five. -/
 structure RegularFiveStarLines (K : Type*) [Algebra.Field.ExplicitField K] where
   /-- The displayed line at cyclic index 0. -/
@@ -74,7 +73,6 @@ abbrev line₄ (lines : RegularFiveStarLines K) : Plane.Line K := lines.fifth
 
 end RegularFiveStarLines
 
-set_option genInjectivity false in
 /-- Non-null direction certificates for the five displayed lines of a regular five-star. -/
 structure RegularFiveStarNonNull (lines : RegularFiveStarLines K) : Prop where
   /-- The line at cyclic index 0 has nonzero direction quadrance. -/
@@ -88,7 +86,6 @@ structure RegularFiveStarNonNull (lines : RegularFiveStarLines K) : Prop where
   /-- The line at cyclic index 4 has nonzero direction quadrance. -/
   line₄NonNull : ¬ lines.line₄.IsNull
 
-set_option genInjectivity false in
 /-- Nonparallel certificates for pairs involving the line at cyclic index 0. -/
 structure RegularFiveStarBaseNonparallel (lines : RegularFiveStarLines K) : Prop where
   /-- The lines at indices 0 and 1 have nonparallel directions. -/
@@ -100,7 +97,6 @@ structure RegularFiveStarBaseNonparallel (lines : RegularFiveStarLines K) : Prop
   /-- The lines at indices 0 and 4 have nonparallel directions. -/
   line₀Line₄Nonparallel : ¬ lines.line₀.Parallel lines.line₄
 
-set_option genInjectivity false in
 /-- Nonparallel certificates for the six remaining pairs among indices 1 through 4. -/
 structure RegularFiveStarTailNonparallel (lines : RegularFiveStarLines K) : Prop where
   /-- The lines at indices 1 and 2 have nonparallel directions. -/
@@ -116,7 +112,6 @@ structure RegularFiveStarTailNonparallel (lines : RegularFiveStarLines K) : Prop
   /-- The lines at indices 3 and 4 have nonparallel directions. -/
   line₃Line₄Nonparallel : ¬ lines.line₃.Parallel lines.line₄
 
-set_option genInjectivity false in
 /-- The five cyclic reflection equivalences of a regular star of order five. -/
 structure RegularFiveStarReflections [DecidableEq K] (lines : RegularFiveStarLines K)
     (nonNull : RegularFiveStarNonNull lines) : Prop where
@@ -162,7 +157,6 @@ theorem reflectAround₄ (reflections : RegularFiveStarReflections lines nonNull
 
 end RegularFiveStarReflections
 
-set_option genInjectivity false in
 /-- A regular star of order five, with the cyclic indexing written out. -/
 structure RegularFiveStar (K : Type*) [Algebra.Field.ExplicitField K] [DecidableEq K] where
   /-- The five displayed cyclic lines of the star. -/

@@ -157,7 +157,6 @@ theorem area_eq (vertices : List (Vertex capSample target)) :
 
 end Vertex
 
-set_option genInjectivity false in
 /-- A finite chart polygon keeps its existing total and area summaries. The closing edge belongs to the area
 specification; root closure is not a precondition of this data. -/
 structure Polygon (capSample : Primitives.Sample cap differential index box) where

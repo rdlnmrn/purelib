@@ -25,7 +25,6 @@ open ArchimedeanOrderedField
 
 public section
 
-set_option genInjectivity false in
 /-- An exact root inside the displayed rational endpoints, with its ordered field retained. -/
 structure RationalOrderedRoot (polynomial : DensePolynomial Rational) (lower upper : Rational) where
   /-- The finite extension degree. -/

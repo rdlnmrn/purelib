@@ -73,7 +73,6 @@ private def reverse_reading (head first last period : CoherentNamed) (count : In
   rewrite [signed]
   exact (coherentNeg_respects _ _ reading).trans (reverseAnchored first last period (count : Canonical))
 
-set_option genInjectivity false in
 /-- The retained phase, source and mapped edges together with their winding scans. -/
 structure PassageScans (parameter : Rational) where
   /-- The retained phase edge. -/
@@ -89,7 +88,6 @@ structure PassageScans (parameter : Rational) where
   /-- The original mapped field scan. -/
   image : Path.Winding.Comparison imageEdge parameter
 
-set_option genInjectivity false in
 /-- The retained phase, source and mapped edges, winding scans and lifted branches of a passage. -/
 structure PassageBranches (parameter : Rational) where
   /-- The retained edges and winding scans of the passage. -/
@@ -131,7 +129,6 @@ abbrev image (branches : PassageBranches parameter) : Path.Winding.Comparison br
 
 end PassageBranches
 
-set_option genInjectivity false in
 /-- The six canonical endpoint observations and native anchor identifications of a passage. -/
 structure PassageEndpoints (reference : Source parameter)
     (period : CoherentNamed × Geometric.GeometricApproximation) (first last : CoherentNamed)
@@ -153,7 +150,6 @@ structure PassageEndpoints (reference : Source parameter)
   /-- The chosen chronological last anchor is the same native observation. -/
   sourceLastOriginal : sourceLast.fold.1 = last
 
-set_option genInjectivity false in
 /-- The entry/exit product readings, moving mapped programme and native reading of a passage. -/
 structure PassageReadings (reference : Source parameter)
     (period : CoherentNamed × Geometric.GeometricApproximation) (first last : CoherentNamed)
@@ -177,7 +173,6 @@ structure PassageReadings (reference : Source parameter)
   /-- The native observation has the independent source scan's actual signed count. -/
   nativeReading : Reading native.output first last period.1 branches.source.traversal.crossings
 
-set_option genInjectivity false in
 /-- The unwrapped entry/exit phase heads and ordered corrected angular head of a passage. -/
 structure PassageHeads (period : CoherentNamed) (phaseInitial phaseFinal : Lifted parameter)
     (phaseFirst phaseLast motionOutput : CoherentNamed) where
@@ -195,7 +190,6 @@ structure PassageHeads (period : CoherentNamed) (phaseInitial phaseFinal : Lifte
   correctedOriginal : corrected =
     CoherentNamed.add entryHead (CoherentNamed.add motionOutput (CoherentNamed.neg exitHead))
 
-set_option genInjectivity false in
 /-- A mapped interval keeps its three original branches and both completed product readings.
 
 The source and image scans use their original phase branch and signed

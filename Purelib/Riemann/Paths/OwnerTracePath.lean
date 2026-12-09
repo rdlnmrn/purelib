@@ -51,7 +51,6 @@ open _root_.Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients renami
 open Purelib.Riemann.RootContinuation.SquareRootTrace
 
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- A retained original owner tail together with one cached reading of that exact tail.
 
 The original tail and its exact approximation index remain attached to the same root owner. The reading retains its
@@ -88,7 +87,6 @@ def inTail (sample : OwnerReading owner) (tail : OwnerTail owner)
 end OwnerReading
 
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- One endpoint tail and its required lower reading index for an `OwnerLink`. -/
 structure OwnerLinkSide {parameter : Basic.Canonical} (owner : Owner parameter) where
   /-- The retained original owner approximation tail. -/
@@ -100,7 +98,6 @@ structure OwnerLinkSide {parameter : Basic.Canonical} (owner : Owner parameter) 
 
 open Purelib.Data.Gaussian in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- A retained link between two original root owners with separate tail thresholds and a certified trace-edge
 realization.
 
@@ -226,7 +223,6 @@ end OwnerLink
 
 open Purelib.Data.Gaussian in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- An ordered chain of retained links between exact original root owners over the base polynomial path.
 
 The original start, intermediate and finish owners remain dependent indices, so concatenation preserves both geometric
@@ -356,7 +352,6 @@ theorem append_assoc {first second third fourth : Basic.Canonical}
   | cons edge tail inductionHypothesis =>
       exact congrArg (OwnerPath.cons edge) (inductionHypothesis middle)
 
-set_option genInjectivity false in
 /-- An exact prefix and suffix of one retained original owner path at their actual shared owner.
 
 The original links and endpoint owners remain indexed by the supplied path.
@@ -492,7 +487,6 @@ theorem terminalTail_cons {start middle finish : Basic.Canonical}
 
 open Purelib.Data.Gaussian in
 open Purelib.Geometry.Rational in
-set_option genInjectivity false in
 /-- A retained sampled root trace realizing the original owner path beyond separate endpoint index floors.
 
 The first and last readings keep their original owners and caches; the paired trace uses the exact original base
@@ -786,7 +780,6 @@ variable {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.Coe
   {firstOwner lastOwner : Owner (polynomial.eval base)}
 
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- A retained closed root trace over the exact original base vertices of a returning owner path.
 
 The original ordered fields retain the same dependent source and target indices. Equality of the retained constructor is

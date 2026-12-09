@@ -40,7 +40,6 @@ section
 -- Generate projections with the original signed axis indices kept opaque.
 attribute [local irreducible] Orientation.boundaryAxis Orientation.boundaryStart Orientation.boundaryFinish
 
-set_option genInjectivity false in
 /-- Retain each original ordinary interval selector on its own boundary axis.
 
 Both orders use their supplied safety owners and both original axes. The
@@ -143,7 +142,6 @@ section
 
 attribute [local irreducible] Orientation.boundaryAxis Orientation.boundaryStart Orientation.boundaryFinish
 
-set_option genInjectivity false in
 /-- Both ordinary Euler caches on their common original rectangle count.
 
 The trailing cache starts at the literal leading endpoint. Their supplied
@@ -217,7 +215,6 @@ def prepare (cached : BoundaryCoarse safe) (count : Nat) (positive : 0 < count)
 
 end BoundaryCoarse
 
-set_option genInjectivity false in
 /-- The original four coarse selections and one computed common dyadic grid.
 
 The base multiplier and the final count are retained before either route

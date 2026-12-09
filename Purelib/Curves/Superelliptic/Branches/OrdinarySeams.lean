@@ -102,7 +102,6 @@ public def atOccurrence {sewing : exteriors.Sewing} {leafCoordinates : Refinemen
 
 end Coordinates
 
-set_option genInjectivity false in
 /-- The same saved canonical seam and both original occurrence caches at their retained bounded positions.
 
 This is a nominal record of existing values. The two occurrence

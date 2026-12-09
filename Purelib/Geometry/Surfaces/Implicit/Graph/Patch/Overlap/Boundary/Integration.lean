@@ -31,7 +31,6 @@ variable {equation : Sparse Rational 3} {sourceBox targetBox : Box} {source targ
   {patch : Patch equation sourceBox source} {triangle : Triangle} {side : Fin 3}
   {edge : Subedge patch triangle side} {ranges : DerivativeRanges equation sourceBox} {residual : Rational}
 
-set_option genInjectivity false in
 /-- An original finite boundary sample retains its own subclock and ambient point.
 
 The same original source-side support and original polynomial residual

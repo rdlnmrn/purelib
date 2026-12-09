@@ -65,7 +65,6 @@ private def rayFinish (corner : Fin 3) : Fin 3 → Rational := cornerPoint corne
 /-- The common negative first-coordinate direction is independent of all three corner clocks. -/
 private def axisDirection (axis : Fin 3) : Rational := if axis = 0 then -1 else 0
 
-set_option genInjectivity false in
 /-- The actual located affine zero of one original sphere ray. -/
 private structure RayRoot {proposal : SectionInput domain} (prepared : SectionInput.Prepared proposal equation)
     (corner : Fin 3) where
@@ -136,7 +135,6 @@ private theorem inLeaf_eq {proposal : SectionInput domain} {point : Fin 3 → Ra
   cases same
   rfl
 
-set_option genInjectivity false in
 /-- The three actual sampled roots agree on an original containing tetrahedron. -/
 private structure CornerBank {proposal : SectionInput domain} (prepared : SectionInput.Prepared proposal equation)
     (rays : (corner : Fin 3) → RayRoot prepared corner) where

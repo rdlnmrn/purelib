@@ -729,7 +729,6 @@ private theorem nat_max_le {a b c : Nat} (ha : a ≤ c) (hb : b ≤ c) : max a b
   · rw [ite_eq_left h]; exact hb
   · rw [ite_eq_right h]; exact ha
 
-set_option genInjectivity false in
 /-- Elements of the prime finite field `ℤ/pℤ`, represented as `Fin p`. -/
 structure ZModPrime (p : Nat) where
   /-- Canonical residue in `Fin p`. -/
@@ -1182,7 +1181,6 @@ private def splitToCoprimeLcm :
             _ = (q ^ k2 * m2) * cs := by ring1
             _ = s * cs := by rw [← hSsEq]⟩)
 
-set_option genInjectivity false in
 private structure ModResidue (p : Nat) where
   val : Nat
   pos : 1 ≤ val

@@ -27,7 +27,6 @@ import Purelib.Approximation.Gaussian.Enclosure.Residual
 import Purelib.System.IO
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Matrix.Arithmetic
@@ -397,28 +396,10 @@ universe u
               let coefficient := scan.unresolvedCoefficients.reverse.tail[0]
               let radius := quarterRadius
                 (eventCoefficient root coefficient).source.errorScale 0
-              have radiusNonnegative : 0 ≤ radius :=
-                quarterRadius_nonneg
-                  (eventCoefficient root coefficient).source.errorScale_nonneg 0
-              have leftPositive : 0 < entry.allowance + 1 :=
-                Purelib.Data.Rat.Fraction.Order.Arithmetic.add_pos_of_nonneg_of_pos_direct
-                  entry.allowance_nonneg (by decide)
-              have rightPositive : 0 < radius + 1 :=
-                Purelib.Data.Rat.Fraction.Order.Arithmetic.add_pos_of_nonneg_of_pos_direct
-                  radiusNonnegative (by decide)
-              have leftPaid : entry.allowance < entry.allowance + 1 := by
-                simpa only [add_zero] using
-                  Purelib.Data.Rat.Fraction.Order.Arithmetic.add_lt_add_left_direct
-                    (show (0 : Rational) < 1 by decide) entry.allowance
-              have rightPaid : radius < radius + 1 := by
-                simpa only [add_zero] using
-                  Purelib.Data.Rat.Fraction.Order.Arithmetic.add_lt_add_left_direct
-                    (show (0 : Rational) < 1 by decide) radius
               have _sampleBound := scan.residualTable_sample_le 0 sourceBound entryBound 0
-                leftPositive rightPositive (show (0 : Rational) < 1 by decide) leftPaid rightPaid
               unless decide (Purelib.Data.Gaussian.Norm.Basic.normSq
                   (entry.value - coefficient.eval (root.geometric.sample 0)) ≤
-                    32 * ((entry.allowance + 1) + (radius + 1)) + 4 * (1 : Rational)) do
+                    32 * (entry.allowance + radius)) do
                 throw (IO.userError "residual state witness lost its original event sample bound")
               if checkRequested then
                 checkRequestedResidual root scan checkRequestedSample

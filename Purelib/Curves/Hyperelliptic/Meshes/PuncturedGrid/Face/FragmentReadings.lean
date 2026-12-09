@@ -163,7 +163,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     geometry}
   {differential : Differential genus}
 
-set_option genInjectivity false in
 /-- One cache per coarse model cell, shared by all fragments and requests. The inverse ceiling is common because
 restriction retains the clearance. -/
 structure FragmentBounds (patch : RectangularPatch models.bounds (models.frame.owners sheet)
@@ -322,7 +321,6 @@ variable {globalBounds : PrimitiveOverlapBounds face.clearance
     InverseRootPolynomial.Gaussian}
   {mesh : PreparedSplitMesh cuts parents extra}
 
-set_option genInjectivity false in
 /-- Cached shared reading and its error against the unchanged parent request, on one of the actual automatically
 assigned fragments. -/
 structure FragmentReading (bounds : FragmentBounds patch

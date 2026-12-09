@@ -44,7 +44,6 @@ vertex bank. This is the unit triangle chart used by the intrinsic Gram metric.
   ∃ first second : Rational, 0 ≤ first ∧ 0 ≤ second ∧ first + second ≤ 1 ∧
     point = trianglePoint positions triangle first second
 
-set_option genInjectivity false in
 /-- An original facet polygon with its outward normal and its cyclic vertex order.
 
 The first three listed vertices ensure that the input has at least one fan
@@ -228,7 +227,6 @@ private theorem triangle_planeValue (facet : Facet vertexCount)
 
 end Facet
 
-set_option genInjectivity false in
 /-- A rational polyhedral description by its original global vertices and oriented polygon facets.
 
 The interior candidate is used to test the additional supporting

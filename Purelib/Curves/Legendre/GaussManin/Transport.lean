@@ -60,7 +60,6 @@ open Purelib.Topology.Surface.CellularHomology.GenusOne
 def fibreDataOfFrame {parameter : Canonical} (frame : Frame parameter) : FibreData frame :=
   ⟨(riemann_period_theorem (frameCurve frame)).analytic.periodData⟩
 
-set_option genInjectivity false in
 /-- Prepared vertex frame, lifted punctured-grid period bank, period theorem certificate, and raw period programs. -/
 structure PolygonalEndpointFibre (parameter : Canonical) where
   /-- Vertex frame in the shared separating chart. -/
@@ -74,7 +73,6 @@ structure PolygonalEndpointFibre (parameter : Canonical) where
 
 constructive_injectivity PolygonalEndpointFibre
 
-set_option genInjectivity false in
 /-- Forward and inverse genus-one symplectic homology transport operators and their certified laws. -/
 structure PolygonalSymplecticTransport where
   /-- Forward symplectic homology transport along the path. -/
@@ -96,7 +94,6 @@ structure PolygonalSymplecticTransport where
 
 constructive_injectivity PolygonalSymplecticTransport
 
-set_option genInjectivity false in
 /-- Complete Stage-3 Gauss–Manin transport package for an intrinsic polygonal Legendre path.
 
 Retains the prepared vertex frames, shared separating chart, signed three-strand

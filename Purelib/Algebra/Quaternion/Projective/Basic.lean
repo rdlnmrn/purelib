@@ -40,7 +40,6 @@ variable {K : Type*} [ExplicitField K]
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Four displayed quaternion coordinates stored as a scalar and three-vector.
 
 The record represents homogeneous coordinates without forming a quotient or choosing a normalization. -/
@@ -636,7 +635,6 @@ theorem rational_proportion_norm_ne_zero (proportion :
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- A quaternion proportion with a retained nonzero norm certificate.
 
 The retained scalar and vector coordinates are preserved, and the certificate supports the divisions used by its

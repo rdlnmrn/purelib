@@ -48,7 +48,6 @@ theorem tailPath_valid {polynomial : CoefficientPolynomial} {k len : Nat}
     graph.adj (tailPath path i.castSucc) (tailPath path i.succ) = true :=
   valid i.succ
 
-set_option genInjectivity false in
 /-- Result of pulling an inner subinterval backward along an admissible path
 `path 0 → path 1 → ... → path len` in a `MarkovGraph`. -/
 structure PathPullback {polynomial : CoefficientPolynomial} {k len : Nat}

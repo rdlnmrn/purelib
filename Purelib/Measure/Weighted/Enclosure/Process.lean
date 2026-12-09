@@ -27,7 +27,6 @@ namespace Purelib.Measure
 
 open Purelib in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Retain requested rational interval enclosures over the exact occurrences of one finite distribution.
 
 Each state supplies payload intervals. Positive requests refine the old intervals and bound their widths on the same

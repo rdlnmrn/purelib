@@ -136,7 +136,6 @@ private theorem sensitivity_le {increment : Canonical} (certificate : Quadratic.
   exact Arithmetic.mul_le_mul_of_nonneg_left_direct
     (Arithmetic.add_le_add_direct slopeBound factorBound) (by decide +kernel)
 
-set_option genInjectivity false in
 /-- A uniform spatial expansion indexed by both original certificate owners and their actual selected observations.
 
 The original curve, primitive, spatial points, finite boxes and signed window

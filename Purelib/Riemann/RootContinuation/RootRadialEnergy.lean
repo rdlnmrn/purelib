@@ -64,7 +64,6 @@ open Purelib.Riemann in
 open Purelib.Curves in
 open Purelib.Data in
 open Purelib.Geometry in
-set_option genInjectivity false in
 /-- Cached polynomial readings and affine energy on one retained root-coordinate fan.
 
 The record keeps every vertex value and face coefficient, the exact affine surface construction, and its nonnegative

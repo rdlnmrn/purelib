@@ -92,7 +92,6 @@ variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {b
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SignedFaceChartRequests
 
-set_option genInjectivity false in
 /-- A coefficient-paid chart request for the actual signed face occurrence list.
 
 Repeated faces and both signs are retained in order, together with their individual triangle requests and one sufficient

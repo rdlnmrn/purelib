@@ -53,7 +53,6 @@ public theorem amplification_nonnegative {radius separation : Rational}
             separationPositive.le)
           inductionHypothesis)).le
 
-set_option genInjectivity false in
 /-- The actual original synthetic divisions at one ordered finite node list.
 
 Each step retains its complete original result and its defining equation.

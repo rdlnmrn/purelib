@@ -10,7 +10,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Plane (Point)
 open Purelib.Geometry.Plane.Metric (Field)
 
-set_option genInjectivity false in
 /-- Original geometry and metric checks on a directed rational loop description.
 
 The ready case keeps the exact bounded metric and geometry checks through

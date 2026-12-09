@@ -68,7 +68,6 @@ open Purelib.Riemann.Normalization
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ComponentSamples
 
-set_option genInjectivity false in
 /-- An exact ordered split of the original values whose mapped readback is the supplied concatenation. -/
 structure MappedSplit {Alpha : Type u} {Beta : Type v} (map : Alpha → Beta)
     (first last : List Beta) (values : List Alpha) where
@@ -111,7 +110,6 @@ variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {b
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ComponentSamples
 
-set_option genInjectivity false in
 /-- One original exterior component with its actual retained occurrence samples and cached cap and surface summaries. -/
 structure SampledComponent (sample : Charts.Reciprocal.Cap.Primitives.Sample cap differential index box)
     (shared : Face.PrimitiveData.FacePrimitiveBank differential index domains) (depth
@@ -169,7 +167,6 @@ end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ComponentSamples.
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior
 
-set_option genInjectivity false in
 /-- Both projections certify an exact partition of the original sample
 list in its original order, including empty components. -/
 structure ComponentSamples (sample : Charts.Reciprocal.Cap.Primitives.Sample cap differential index box)

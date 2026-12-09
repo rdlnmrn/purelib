@@ -157,7 +157,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {count : Nat} {programs : Data.Vector
     (CutCycleProgram lifted source) count}
 
-set_option genInjectivity false in
 /-- A paid weighted cut-boundary defect request on the original common period surface.
 
 The original coarse boundary magnitude determines the weight before the shared fine contact and period stages are

@@ -64,7 +64,6 @@ open Purelib.Dynamics.Interval.RationalMap (weakTrans strict_not_equiv weak_not_
   strict_of_weak_strict strict_of_strict_weak strict_replace_both enclosingSpan residualOfZero)
 open Purelib.RootIsolation.Real (TotalRealBank TotalRealSite isolateTotal)
 
-set_option genInjectivity false in
 /-- One certified algebraic cycle point with its coherent channel and algebraic sidecar. -/
 structure QuadCyclePoint : Type 2 where
   /-- Coherent channel of the cycle point. -/
@@ -72,7 +71,6 @@ structure QuadCyclePoint : Type 2 where
   /-- Algebraic sidecar of the cycle point. -/
   owner : Sidecar point
 
-set_option genInjectivity false in
 /-- Strictly ordered triple of algebraic cycle points with operational realness of the leftmost point. -/
 structure QuadCycleTriple : Type 2 where
   /-- Leftmost point and algebraic sidecar. -/
@@ -88,7 +86,6 @@ structure QuadCycleTriple : Type 2 where
   /-- Strict order `second.point < third.point`. -/
   lt12 : Strict second.point third.point
 
-set_option genInjectivity false in
 /-- Certified algebraic 3-cycle input for a polynomial `F ∈ ℚ(√d)[X]`. -/
 structure QuadInput : Type 2 where
   /-- Certified quadratic field specification `ℚ(√d)`. -/
@@ -207,7 +204,6 @@ def ofThreeCycle (spec : QuadSpec) (F : QuadPoly)
 
 end QuadInput
 
-set_option genInjectivity false in
 /-- Certified algebraic periodic orbit of prime period `n` for a polynomial `F ∈ ℚ(√d)[X]`. -/
 structure QuadPeriodicOrbit (spec : QuadSpec) (F : QuadPoly) (n : Nat) : Type 2 where
   /-- Algebraic initial point `r` of the periodic orbit. -/
@@ -769,7 +765,6 @@ def evalIter_sidecar (spec : QuadSpec) (F : QuadPoly) {x : CoherentNamed} (xOwne
   | 0 => xOwner
   | k + 1 => F.evalSidecar spec.sqrtDOwner (evalIter_sidecar spec F xOwner k)
 
-set_option genInjectivity false in
 /-- A covering chain `iv_0 → iv_1 → ... → iv_m` under `F ∈ ℚ(√d)[X]`. -/
 private inductive QuadChain (spec : QuadSpec) (F : QuadPoly) : OwnedInterval → OwnedInterval → Nat → Type 2 where
   | single (iv : OwnedInterval) : QuadChain spec F iv iv 0

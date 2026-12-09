@@ -114,7 +114,6 @@ theorem separation_lt_of_mem_of_outside_simultaneousExceptionalEvent
     exact Bool.noConfusion eventFalse
   exact Fraction.Order.Arithmetic.lt_of_not_ge_direct notThreshold
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- A common approximation threshold and exceptional-event probability budget.
 

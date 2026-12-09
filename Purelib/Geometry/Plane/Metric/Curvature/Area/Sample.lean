@@ -32,7 +32,6 @@ open Purelib.Integration (IntegrationCell)
 variable {metric : Field} {partials : Field.Expressions metric}
     (expressions : Connection.Expressions metric partials)
 
-set_option genInjectivity false in
 /-- Physical box together with its retained lower-corner point, coordinate content weight and mesh span caches. -/
 structure BoxCorner where
   /-- The same original physical box. -/
@@ -50,7 +49,6 @@ structure BoxCorner where
   /-- The saved span is the sum of the same original box side lengths. -/
   span_eq : span = box.widthX + box.widthY
 
-set_option genInjectivity false in
 /-- Original physical, numeric and scalar caches for one admitted lower-corner area observation.
 
 The structure keeps the actual box and point, the same admitted original metric
@@ -73,7 +71,6 @@ structure Sample where
   /-- The signed scalar cache comes from the exact original curvature and root bracket. -/
   signed_eq : signed = reading values bracket
 
-set_option genInjectivity false in
 /-- One retained child area sample paired with its exact cut-box identity. -/
 structure Sample.ChildEntry (box : Box) where
   /-- The retained child area sample. -/
@@ -81,7 +78,6 @@ structure Sample.ChildEntry (box : Box) where
   /-- The child sample's box matches its cut. -/
   box_eq : sample.corner.box = box
 
-set_option genInjectivity false in
 /-- One horizontal pair of child area samples for a fixed vertical half of a box split. -/
 structure Sample.ChildRow (leftBox rightBox : Box) where
   /-- Left child sample and cut-box identity. -/
@@ -271,7 +267,6 @@ theorem cell_original (sample : Sample expressions) (radius : Rational) (radiusN
   exact Area.cell_original sample.values sample.bracket sample sample.weight radius sample.weight_nonnegative
     radiusNonnegative
 
-set_option genInjectivity false in
 /-- Four original physical child boxes and their actual retained area samples.
 
 The structure retains the original cut cache and the four sample objects in the

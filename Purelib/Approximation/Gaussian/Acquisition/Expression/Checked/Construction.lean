@@ -77,7 +77,6 @@ theorem powerSidecar_succ {channel : CoherentNamed} (sidecar : Algebraic.Sidecar
 
 end Construction
 
-set_option genInjectivity false in
 /-- The actual original construction tree, retaining exact operations and available materialized caches. -/
 inductive Construction (environment : Fin arity → Annotated) : Expr arity → CoherentNamed → Type 1 where
   /-- Retain the original compiler/certificate and its optional once computed selected-generator check. -/
@@ -479,7 +478,6 @@ normalization consumes its original retained compilation only when demanded.
         ⟨coherent.1, coherent.2.1, Or.inr polynomial.property⟩, rfl⟩
   | original, coherent => ⟨original, coherent, rfl⟩
 
-set_option genInjectivity false in
 /-- An exact completion view retains its actual channel/tree and any already stored full output.
 
 The invariants bind all optional child caches and the optional output cache to
@@ -500,7 +498,6 @@ structure Result (environment : Fin arity → Annotated) (expression : Expr arit
 
 end Construction
 
-set_option genInjectivity false in
 /-- A full checked-expression materialization retaining its actual stored Sidecar and original construction equality. -/
 structure Completed (environment : Fin arity → Annotated) (expression : Expr arity) where
   /-- The actual original numerical output channel. -/

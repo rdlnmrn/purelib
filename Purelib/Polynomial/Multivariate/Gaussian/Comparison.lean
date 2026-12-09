@@ -22,7 +22,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
 variable {arity : Nat} {bindings : Fin arity → CoherentNamed} {first second : CoherentNamed}
 
-set_option genInjectivity false in
 /-- Equal retained coefficients with their operational certificate, or precise formal disagreement. -/
 inductive Comparison (left : Normalized bindings first) (right : Normalized bindings second) where
   /-- Retain whole-form equality and the comparison of the two actual original channels. -/

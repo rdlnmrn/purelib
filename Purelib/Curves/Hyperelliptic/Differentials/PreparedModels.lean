@@ -1262,7 +1262,6 @@ def wedgeCoefficientAt_zero {genus : Nat}
       request
       ordered small sheet fraction inside).apart
 
-set_option genInjectivity false in
 /-- A uniform rational bound on owner-backed differential process centers along one edge.
 
 The curve, differential, clear segment, left owner and prepared continuation

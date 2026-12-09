@@ -279,7 +279,6 @@ theorem Evaluation.cap_area_unanchored (evaluated : Evaluation request sample ot
 
 namespace Evaluation
 
-set_option genInjectivity false in
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRibbonFamily.CommonRibbonRequest.Evaluation in
 /-- Specification equalities and paid area accuracy for paired complete source and cap paths. -/
 structure PairedPathsLaws (evaluated : Evaluation request sample otherSample source otherSource depth)
@@ -304,7 +303,6 @@ structure PairedPathsLaws (evaluated : Evaluation request sample otherSample sou
     Data.Gaussian.Norm.Basic.normSq
       (sourcePath.summary.areaValue - capSummary.areaValue - correction) < target
 
-set_option genInjectivity false in
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRibbonFamily.CommonRibbonRequest.Evaluation in
 /-- Both complete increment paths, with shared-sign cap readback and the remaining exact correction. No endpoint
 discrepancy is silently discarded. -/

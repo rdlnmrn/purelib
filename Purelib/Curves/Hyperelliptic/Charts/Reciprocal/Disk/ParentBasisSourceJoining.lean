@@ -293,7 +293,6 @@ variable {edges : List ParameterEdge} {bank :
     Samples numerical plans
     cells evaluated sources planned}
 
-set_option genInjectivity false in
 /-- The complete joining-polygon comparison formed from the retained source and chart cell totals.
 
 Both coarse polygon summaries are cached with every cross term, and their actual area difference carries the original

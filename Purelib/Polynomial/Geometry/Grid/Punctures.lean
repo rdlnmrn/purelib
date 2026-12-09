@@ -24,7 +24,6 @@ open Purelib.Polynomial
 variable {Cell Regular Hole : Type}
   {regularCell : Regular → Cell} {holeCell : Hole → Cell}
 
-set_option genInjectivity false in
 /-- An ordered ordinary-or-hole partition indexed by the exact original grid-cell list.
 
 Each retained payload projects to its original complete cell. The indexed

@@ -60,7 +60,6 @@ variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.Hyperelliptic
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
 open Purelib.Riemann.RootContinuation in
-set_option genInjectivity false in
 /-- Allocated lifted grid with retained raw-energy geometry.
 
 Keeps the actual fine-area request, lift, face domains, all-hole excision and outer preparations, together with

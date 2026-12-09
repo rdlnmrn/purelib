@@ -45,7 +45,6 @@ public theorem jacobian_eq (system : Polynomials) (point : Vector3 Rational) :
       ⟨d system.t 0, d system.r 0, d system.s 0, d system.t 1, d system.r 1, d system.s 1,
         d system.t 2, d system.r 2, d system.s 2⟩ := (rfl)
 
-set_option genInjectivity false in
 /-- The three original finite coordinate secant banks of a polynomial system. -/
 public structure Secants (system : Polynomials) (box : Box) where
   /-- The retained secants of the first equation. -/

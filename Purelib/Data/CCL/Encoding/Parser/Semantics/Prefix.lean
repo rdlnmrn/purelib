@@ -58,33 +58,34 @@ theorem represented_nil (input : Basic.Canonical) :
   Represented [] input :=
   ⟨input, State.initialState_represents input⟩
 
-/-- Every finite initial-low unary prefix represents the native affine zero.
+/-- The complete cylinder of an unfinished low-unary word is exactly its strict radial disk.
+Its decoder is still the identity, so the affine input itself is its unique possible tail. -/
+theorem represented_low_iff (count : Nat) (point : Basic.Canonical) :
+    Represented (false :: List.replicate count true) point ↔
+      Parser.Semantics.Basic.activeHolds (.lowUnary count) point := by
+  constructor
+  · rintro ⟨tail, represented⟩
+    rw [State.parse_lowUnary] at represented
+    have same := represented.2.1.trans (State.initialState_represents tail).2.1.symm
+    exact same.symm ▸ represented.2.2.2
+  · intro active
+    refine ⟨point, ?_⟩
+    rw [State.parse_lowUnary]
+    have initial := State.initialState_represents point
+    refine ⟨initial.1, initial.2.1, ?_, active⟩
+    intro constraint member
+    nomatch member
 
-Its initial false bit is followed by the supplied finite number of true bits.
-The decoder remains the identity and its tail remains zero; this gives finite
-progress without a terminal nonzero-fraction encoding for zero.
--/
+/-- Every finite initial-low unary prefix represents the native affine zero. -/
 theorem represented_zero_low (count : Nat) :
     Represented (false :: List.replicate count true) (0 : Basic.Canonical) := by
-  have parsed : State.parse (false :: List.replicate count true) =
-      ⟨.lowUnary count, LinearAlgebra.Coordinates2.Matrix.identityMatrix, []⟩ := by
-    change (List.replicate count true).foldl State.step
-      ⟨.lowUnary 0, LinearAlgebra.Coordinates2.Matrix.identityMatrix, []⟩ = _
-    exact (State.foldl_true_unary .initialLow count 0 _ []).trans
-      (congrArg (fun value => State.mk (.lowUnary value) _ []) (Nat.zero_add count))
-  refine ⟨0, ?_⟩
-  rewrite [parsed]
-  have initial := State.initialState_represents (0 : Basic.Canonical)
-  refine ⟨initial.1, initial.2.1, ?_, ?_⟩
-  · intro constraint member
-    nomatch member
-  · cases count with
-    | zero => decide
-    | succ count =>
-        change (2 : Rat.Fraction.Rational) ^ count * Basic.Canonical.normSq 0 < 1
-        change (2 : Rat.Fraction.Rational) ^ count * 0 < 1
-        rewrite [Rat.Fraction.Field.mul_zero_direct]
-        decide
+  apply (represented_low_iff _ _).mpr
+  cases count with
+  | zero => decide
+  | succ count =>
+    change (2 : Rat.Fraction.Rational) ^ count * 0 < 1
+    rw [Rat.Fraction.Field.mul_zero_direct]
+    decide
 
 open Purelib.Data.List in
 /-- Every retained prefix of a represented word represents the same original Gaussian input. -/

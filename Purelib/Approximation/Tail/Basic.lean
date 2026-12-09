@@ -31,7 +31,6 @@ budget is a wholly finite conservation calculation.
 
 namespace Purelib.Approximation
 
-set_option genInjectivity false in
 /-- A displayed partial amount with a certified nonnegative uncomputed tail. -/
 structure TailBudget where
   /-- The displayed partial amount already computed. -/ amount : Fraction.Rational

@@ -28,7 +28,6 @@ abbrev Vector := Data.Vector
 
 open Purelib.Data.Vector.Scan (scan scan_zero scan_step propagate propagate_zero propagate_step)
 
-set_option genInjectivity false in
 /-- Boolean transition data with trivial holonomy on each grid square.
 
 Horizontal transitions join successive columns and vertical transitions join successive rows. The square equation
@@ -44,7 +43,6 @@ structure FlatGrid (columns rows : Nat) where
 
 constructive_injectivity FlatGrid
 
-set_option genInjectivity false in
 /-- A retained Boolean value at each cell satisfying the grid transitions.
 
 The horizontal and vertical equations certify differences of adjacent values. Either global initial value is allowed,

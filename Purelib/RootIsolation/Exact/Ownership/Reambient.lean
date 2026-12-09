@@ -7,7 +7,6 @@ public import Purelib.Data.Vector.Dependent
 import Purelib.RootIsolation.State.WindingOne.Comparison
 public import Purelib.RootIsolation.Track.Newton.Build
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-! Exact partition ownership across different winding-one ambients. -/
@@ -21,13 +20,13 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Geometry.Rational
 open Box.Refinement.StrictInterior (refines of_refines)
 open Purelib.RootIsolation
+open Purelib.RootIsolation.State.WindingOne.Comparison (not_separated_inside_winding_one)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.RootIsolation.State.WindingOne.Basic (WindingOneState)
 
 variable {p : CoefficientPolynomial} {ambient target : Box} {count : Nat}
 variable (input : FTA.Squarefree.Input p) (output : Exact.Basic.Output p target count)
 
-set_option genInjectivity false in
 /-- The original target occurrence and an actual winding-one state inside both owners. -/
 structure Assignment (source : Box) where
   /-- The selected occurrence in the retained target partition. -/
@@ -52,7 +51,6 @@ constructive_injectivity Assignment
     of_refines nested (refines selected.refined_strict_source),
     selected.refined_strict⟩
 
-set_option genInjectivity false in
 /-- A bounded fit and assignment attempt on the original source state. -/
 inductive Attempt (source : WindingOneState p ambient) {epsilon : Rational} (positive : 0 < epsilon) where
   /-- The selected Newton band failed the target ambient check. -/
@@ -110,33 +108,13 @@ constructive_injectivity Attempt
   assignFitted input output fitted.val fitted.property ((refines fitted.property).trans supported)
 
 include input in
-/-- Two states strictly inside a common original winding-one owner cannot be separated.
-
-The states may have independent ambient line clearances. Each is restricted by
-a finite Newton band fitting the common ambient before applying the winding bound.
--/
-theorem not_separated {leftAmbient rightAmbient : Box}
-    (common : WindingOneState p ambient) (left : WindingOneState p leftAmbient)
-    (right : WindingOneState p rightAmbient) (leftInside : left.box.StrictInterior common.box)
-    (rightInside : right.box.StrictInterior common.box) : ¬ left.box.Separated right.box := by
-  intro apart
-  let first := fitInside input left ((refines leftInside).trans common.refinesAmbient)
-    (zero_lt_one : (0 : Rational) < 1)
-  let last := fitInside input right ((refines rightInside).trans common.refinesAmbient)
-    (zero_lt_one : (0 : Rational) < 1)
-  exact State.WindingOne.Comparison.not_separated_inside_winding_one input.degreeAtLeastTwo
-    input.squarefree input.elimination common first.val last.val
-    (of_refines leftInside (refines first.property))
-    (of_refines rightInside (refines last.property))
-    (apart.of_refines (refines first.property) (refines last.property))
-
-include input in
 /-- Two shared-state assignments out of one winding-one owner select the same target occurrence. -/
 theorem Assignment.owner_eq {source : WindingOneState p ambient}
     (first last : Assignment output source.box) : first.owner = last.owner := by
   by_cases same : first.owner = last.owner
   · exact same
-  · exact (not_separated input source first.state last.state first.sourceStrict last.sourceStrict
+  · exact (not_separated_inside_winding_one input source first.state last.state
+      (refines first.sourceStrict) (refines last.sourceStrict)
       ((output.tracks_get_separated first.owner last.owner same).of_refines
         (refines first.targetStrict)
         (refines last.targetStrict))).elim
@@ -180,7 +158,6 @@ abbrev AttemptCache (input : FTA.Squarefree.Input p) (source : Exact.Basic.Outpu
     {epsilon : Rational} (positive : 0 < epsilon) : AttemptCache input source output positive :=
   DependentVector.ofFn fun index => attempt input output (source.tracks.get index).initial positive
 
-set_option genInjectivity false in
 /-- A finite table of successful owner readbacks or an original unresolved occurrence. -/
 inductive OwnerMapAttempt {size : Nat} (selected : Fin size → Option (Fin output.tracks.length)) where
   /-- Every original source occurrence has a computed owner. -/
@@ -210,8 +187,8 @@ theorem Assignment.return_owner (input : FTA.Squarefree.Input p) (index : Fin so
     (back : Assignment source (output.tracks.get forward.owner).initial.box) : back.owner = index := by
   by_cases same : index = back.owner
   · exact same.symm
-  · exact (not_separated input (output.tracks.get forward.owner).initial forward.state back.state
-      forward.targetStrict back.sourceStrict
+  · exact (not_separated_inside_winding_one input (output.tracks.get forward.owner).initial forward.state back.state
+      (refines forward.targetStrict) (refines back.sourceStrict)
       ((source.tracks_get_separated index back.owner same).of_refines
         (refines forward.sourceStrict) (refines back.targetStrict))).elim
 
@@ -235,8 +212,10 @@ theorem AttemptCache.owner_injective (attempts : AttemptCache input source outpu
     have rightInside := right.val.targetStrict
     have aligned := right.property.trans (same.symm.trans left.property.symm)
     rw [aligned] at rightInside
-    exact (not_separated input (output.tracks.get left.val.owner).initial left.val.state right.val.state
-      left.val.targetStrict rightInside ((source.tracks_get_separated first last equal).of_refines
+    exact (not_separated_inside_winding_one input (output.tracks.get left.val.owner).initial left.val.state
+      right.val.state
+      (refines left.val.targetStrict) (refines rightInside)
+      ((source.tracks_get_separated first last equal).of_refines
         (refines left.val.sourceStrict) (refines right.val.sourceStrict))).elim
 
 end Family

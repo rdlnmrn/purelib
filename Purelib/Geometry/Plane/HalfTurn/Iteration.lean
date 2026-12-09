@@ -35,7 +35,6 @@ namespace Purelib.Geometry.Plane.HalfTurn.Iteration
 
 variable {K : Type*} [Field.ExplicitField K]
 
-set_option genInjectivity false in
 /-- An adjacent pair in the finite successive-rotation construction. -/
 structure SuccessiveRotationPair (K : Type*) where
   /-- The first point of the adjacent pair. -/ previous : Point K

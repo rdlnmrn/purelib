@@ -48,7 +48,6 @@ public theorem faceBoundary_finite_finish (cells : curve.CellPreparation) (face 
   exact congrArg (fun base => cells.components.vertexAbove cells.positions base (boundary.edgeAt branch.succ).sheet)
     endpoint
 
-set_option genInjectivity false in
 /-- The original coarse edge, the signed anchor walk, its two lifted sheets and its same ordered refinement. -/
 public structure FiniteEdgeCorridor (cells : curve.CellPreparation) (edges : EdgeBank frames)
     (face : Attachment.Face sheets) (branch : Fin curve.polynomial.natDegree)

@@ -147,7 +147,6 @@ where `k = stateCircleCount D s` and `w = popCount mask` is the number of `v_- =
 
 /-! ## Basis enumeration and signed Frobenius differential -/
 
-set_option genInjectivity false in
 /-- Single basis generator `(state, labelMask)` of the Khovanov chain group `C^{i, j}(D)`. -/
 structure ChainBasis where
   /-- Smoothing bitmask `0 ≤ state < 2^c`. -/

@@ -29,7 +29,6 @@ open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
 open Purelib.Curves.Legendre.PicardFuchs
 
-set_option genInjectivity false in
 /-- The actual shared regular-chart sources of the six original certified period programs.
 
 The original frame, lifted cycle and six programs remain indexed. Each

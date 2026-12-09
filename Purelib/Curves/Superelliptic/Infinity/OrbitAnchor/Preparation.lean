@@ -51,7 +51,6 @@ variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
 
 namespace SourcePayments.Radial
 
-set_option genInjectivity false in
 /-- The original radial bank, normalized suffix, paid selection and clocked column.
 
 The requested clocks and the original source payments determine the same

@@ -226,7 +226,6 @@ section
 
 namespace Calibration
 
-set_option genInjectivity false in
 /-- Retained local logarithm-of-two primitive programme, stages and coefficient provenance. -/
 structure LocalProgram where
   /-- The reduced Cayley endpoint coordinate of `2`. -/
@@ -249,7 +248,6 @@ structure LocalProgram where
   thirdOriginal : ∀ time, 0 ≤ time → time ≤ 1 →
     (reduced - 0) * (2 / (1 - (Affine.line 0 (reduced - 0) time) ^ 2)) = third time
 
-set_option genInjectivity false in
 /-- Exact factory-provenance equations for the retained observations and controllers of `localProgram`. -/
 structure LocalObservationsLaws (localProgram : LocalProgram) (head : CoherentNamed)
     (geometric : GeometricApproximation)
@@ -276,7 +274,6 @@ structure LocalObservationsLaws (localProgram : LocalProgram) (head : CoherentNa
     (fun _candidate possible => possible) localProgram.reduced localProgram.reducedOriginal
     localProgram.bound source source_eq
 
-set_option genInjectivity false in
 /-- Retained observations, source stream and two naming controllers of the local primitive programme. -/
 structure LocalObservations (localProgram : LocalProgram) where
   /-- Completed output head of the local programme. -/
@@ -335,7 +332,6 @@ theorem sourceMeaningOriginal {localProgram : LocalProgram} (obs : LocalObservat
 
 end LocalObservations
 
-set_option genInjectivity false in
 /-- Endpoint, range-containment and nonnegativity laws for a C1 reparameterization. -/
 structure ReparameterizationLaws (map : Rational → Rational)
     (initial terminal tangentBound remainderBound : Rational) : Prop where
@@ -350,7 +346,6 @@ structure ReparameterizationLaws (map : Rational → Rational)
   /-- Nonnegativity of `remainderBound`. -/
   remainderNonnegative : 0 ≤ remainderBound
 
-set_option genInjectivity false in
 /-- Retained C1 reparameterization map, endpoints and scalar error budgets on the unit interval. -/
 structure Reparameterization where
   /-- Reparameterization map from the unit interval into the reference interval. -/
@@ -395,7 +390,6 @@ theorem remainderNonnegative (reparam : Reparameterization) : 0 ≤ reparam.rema
 
 end Reparameterization
 
-set_option genInjectivity false in
 /-- Quantitative C1 bounds and coefficient chain laws for a supplied reparameterization. -/
 structure ReparameterizationBounds (first second third : Rational → Canonical)
     (reparam : Reparameterization) where
@@ -416,7 +410,6 @@ structure ReparameterizationBounds (first second third : Rational → Canonical)
   mappedChain : ∀ time, 0 ≤ time → time ≤ 1 →
     third time = first (reparam.map time) * (⟨reparam.tangent time, 0⟩ : Canonical)
 
-set_option genInjectivity false in
 /-- Shared-reference programme, admissions, reparameterization and payment linking unit and local programmes. -/
 structure ReferenceTransfer (unit : RefinementProgram) (localProgram : LocalProgram) where
   /-- Shared enclosing reference refinement programme. -/
@@ -505,7 +498,6 @@ abbrev LocalOriginal (localProgram : LocalProgram) (localObs : LocalObservations
     localObs.primitiveMeaning localObs.primitiveMeaningOriginal localObs.sourceMeaning
     localObs.sourceMeaningOriginal
 
-set_option genInjectivity false in
 /-- Bundled calibration provenance context indexed by the supplied unit programme and its observations. -/
 structure Context (unit : RefinementProgram) (unitHead : CoherentNamed)
     (unitGeometric : GeometricApproximation)

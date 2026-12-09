@@ -157,7 +157,6 @@ abbrev Top := {value : HorizontalLineClearance p ambient
 
 end Lines
 
-set_option genInjectivity false in
 /-- The exact original current-box and fixed-ambient line certificates of a Newton band.
 
 Each side retains both original ambient contexts. Its complete line-clearance

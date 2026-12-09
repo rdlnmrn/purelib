@@ -74,7 +74,6 @@ end PairedOccurrenceArea
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Path in
 open Purelib.Topology.Polygon in
-set_option genInjectivity false in
 /-- Cached offsets, correction and raw area for the exact original primitive values and edge occurrences.
 
 The specification equalities retain the zero-anchor offset list and its sum separately from the original raw edge area.

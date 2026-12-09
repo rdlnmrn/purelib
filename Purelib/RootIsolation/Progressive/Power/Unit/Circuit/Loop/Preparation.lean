@@ -84,7 +84,6 @@ private def prepareSources (degree : RootDegree) (degreeTwo : 2 ≤ degree.value
   | vertex :: remaining =>
     (UnitVertex.prepare vertex degree degreeTwo, prepareSources degree degreeTwo remaining)
 
-set_option genInjectivity false in
 /-- Actual chain, ordered source word, cached occurrence count and original vertex preparations.
 
 The terminal repeat of the first vertex is not materialized. Every stationary
@@ -1125,7 +1124,6 @@ end Programs
 
 end Frames.PhasePreparation
 
-set_option genInjectivity false in
 /-- The actual saved circuit stages and their same complete first-root product action.
 
 The pre-phase frames and edge roots precede one identity, loop permutation
@@ -1218,7 +1216,6 @@ def reading_forward (result : Prepared degree degreeTwo) (index : Fin degree.val
   Frames.PhasePreparation.Programs.reading_forward
     result.frames result.path result.phase result.roots result.programs index
 
-set_option genInjectivity false in
 /-- One original bounded source occurrence, saved prefix labels and cached robust outputs.
 
 The occurrence is bounded by the same retained frame count. One prefix

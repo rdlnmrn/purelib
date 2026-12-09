@@ -22,7 +22,6 @@ variable {box : Box} {input nextInput : SectionInput box} {equation : Sparse Rat
   {mesh : SectionMesh proposal} {next : Prepared nextInput equation}
   {center : Vector3 Rational}
 
-set_option genInjectivity false in
 /-- A rooted spatial subdivision and the planes already conformed on each exact original parent.
 
 A local conformance certificate applies to all current descendants of its
@@ -47,7 +46,6 @@ public def start (mesh : SectionMesh proposal) : State mesh :=
 
 variable {saved : State mesh} {cones : TargetCones next center}
 
-set_option genInjectivity false in
 /-- A real current source triangle that crosses an original target cone facet. -/
 public structure Request (saved : State mesh) (cones : TargetCones next center) where
   /-- The actual current child whose barycenter and corner force the cut. -/
@@ -126,7 +124,6 @@ public def firstPending (saved : State mesh) (cones : TargetCones next center) (
 
 end State
 
-set_option genInjectivity false in
 /-- The actual stopped or finished source subdivision and its remaining centered projection obligations. -/
 public inductive Stop (saved : State mesh) (cones : TargetCones next center) where
   /-- Every current original source child has a retained centered image. -/

@@ -16,7 +16,6 @@ open Bounds.Abs
 open Interval (Bounds)
 open Purelib.RationalFunctions.Multivariate (RationalFunction)
 
-set_option genInjectivity false in
 /-- Common bounds for the actual derivatives of two original graph arcs.
 
 The same ceiling controls the magnitudes of both original slopes. The

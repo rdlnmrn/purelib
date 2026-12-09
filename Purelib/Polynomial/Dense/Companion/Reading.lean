@@ -47,7 +47,6 @@ namespace Reading
 
 end Reading
 
-set_option genInjectivity false in
 /-- A once-mapped original coefficient table and its original Gaussian companion retain exact source matrix ownership.
 
 The source companion, coefficient reading and same supplied inverse image

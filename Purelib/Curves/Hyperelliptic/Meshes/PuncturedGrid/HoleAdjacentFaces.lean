@@ -118,7 +118,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 
 namespace HoleAdjacentFaces.FramedPuncturedGrid
 
-set_option genInjectivity false in
 /-- An actual grid cell adjoining a retained hole on a specified side.
 
 Its membership and side match refer to the original grid and hole box. -/
@@ -269,7 +268,6 @@ The retained axis intervals and endpoint equalities certify original grid member
             ⟨rfl, rfl, found.endpoint_eq.symm⟩⟩
       | .exterior equal => False.elim ((ne_of_lt (base.hole_interior hole).right) equal)
 
-set_option genInjectivity false in
 /-- The original regular face adjoining a retained hole on one specified side. -/
 structure HoleAdjacentFace (base : Meshes.FramedPuncturedGrid curve branches higher)
     (hole : Meshes.PuncturedGridFaces.BranchHole base.bank.toBranchCellBank) (side :
@@ -309,7 +307,6 @@ other hole, and properness excludes the original hole itself. -/
 
 end HoleAdjacentFaces.FramedPuncturedGrid.HoleAdjacentFace
 
-set_option genInjectivity false in
 /-- The four original regular faces adjoining a retained hole.
 
 Each named side retains its actual position and matching relation in the same framed grid. -/

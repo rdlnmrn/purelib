@@ -31,7 +31,6 @@ open Purelib.Polynomial.Dense
 open Basic.DensePolynomial
 open Purelib.Curves.Legendre.PicardFuchs
 
-set_option genInjectivity false in
 /-- The six cached differential polynomial channels computed from one inverse-root model. -/
 structure DifferentialChannels where
   /-- The cached unweighted value differential. -/
@@ -49,7 +48,6 @@ structure DifferentialChannels where
 
 constructive_injectivity DifferentialChannels
 
-set_option genInjectivity false in
 /-- The three cached algebraic primitive coefficient polynomials computed from one inverse-root model. -/
 structure PrimitiveCaches where
   /-- The cached first connection primitive polynomial. -/
@@ -61,7 +59,6 @@ structure PrimitiveCaches where
 
 constructive_injectivity PrimitiveCaches
 
-set_option genInjectivity false in
 /-- Exact defining specification equalities linking retained channels and primitives to one inverse-root model. -/
 structure SharedLaws {parameter : Canonical} {box : Box} (model : Model (Paths.polynomial parameter) box)
     (powers : Power.OddPowers model.value) (channels : DifferentialChannels) (primitives : PrimitiveCaches) : Prop where
@@ -84,7 +81,6 @@ structure SharedLaws {parameter : Canonical} {box : Box} (model : Model (Paths.p
   /-- The scalar Picard–Fuchs primitive consumes the retained cube. -/
   scalarPrimitive_eq : primitives.scalarPrimitive = Polynomials.picardFuchsPrimitivePolynomial * powers.cube
 
-set_option genInjectivity false in
 /-- The original inverse-root model's six differential channels and three primitive coefficient caches.
 
 All odd powers share the same retained multiplication cache. The first and
@@ -244,7 +240,6 @@ theorem scalarPrimitive_eval (models : Shared model) (point : Canonical) :
 
 end Shared
 
-set_option genInjectivity false in
 /-- Cached finite connection and scalar residual coefficient tables consuming the same original six channel models.
 
 Each table is the displayed linear combination of retained channel caches.

@@ -25,7 +25,6 @@ variable {α : Type} {D : Distribution α} {d : Nat}
 /-- Discounted prices of the displayed risky assets evaluated at the retained cells of a trading stage. -/
 abbrev CellPrices (α : Type) (d : Nat) := Fin d → (α → Bool) → Rational
 
-set_option genInjectivity false in
 /-- A discounted market records one price table at each partition of the original finite filtration. -/
 inductive FiniteMarket (D : Distribution α) (d : Nat) : {P : PositiveEventPartition D} → Filtration D P → Type
   /-- Initial prices at the coarsest partition. -/
@@ -78,7 +77,6 @@ theorem zero_gain (M : FiniteMarket D d F) (x : α) : M.terminalGain M.zeroStrat
       sumFin (fun a => 0 * (fine.readCells (prices a) x - past.price a x)) = 0
     rw [ih, (sumFin_congr fun a => Purelib.Data.Rat.Fraction.Field.zero_mul_direct _).trans sumFin_zero, zero_add]
 
-set_option genInjectivity false in
 /-- An executable predictable strategy has no negative gain on positive-mass occurrences and a strict gain on one. -/
 structure Arbitrage (M : FiniteMarket D d F) where
   /-- The actual holdings at every date. -/ strategy : M.TradingStrategy

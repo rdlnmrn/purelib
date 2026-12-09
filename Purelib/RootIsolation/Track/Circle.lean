@@ -34,7 +34,6 @@ open Isolation.Coprime
 open Rat.Fraction (Rational)
 open Rat.Fraction.Order
 
-set_option genInjectivity false in
 /-- Cached Horner bounds, residual threshold, residual radius, Hermitian variation and sign accuracy. -/
 public structure RequestScales where
   /-- The original ambient value/slope fold, shared by every track. -/
@@ -48,7 +47,6 @@ public structure RequestScales where
   /-- The second accuracy request, shared by every track. -/
   accuracy : Rational
 
-set_option genInjectivity false in
 /-- Defining equations and positivity laws for cached circle-tracking request scales. -/
 public structure RequestScaleLaws {polynomial : CoefficientPolynomial} (clearance : Certificate polynomial)
     (ambient : Box) (collar : Collar clearance ambient) (scales : RequestScales) : Prop where
@@ -70,7 +68,6 @@ public structure RequestScaleLaws {polynomial : CoefficientPolynomial} (clearanc
   /-- The retained sign request is strictly positive. -/
   accuracy_positive : 0 < scales.accuracy
 
-set_option genInjectivity false in
 /-- Shared sufficient requests for every original track of one polynomial factor.
 
 The original circle margin and ambient box remain indices. Both original
@@ -234,7 +231,6 @@ public theorem variation_lt {polynomial : CoefficientPolynomial} {clearance : Ce
 
 end Request
 
-set_option genInjectivity false in
 /-- Defining equations tying cached refinement states, sample, retraction, Hermitian certificate and strict sign. -/
 public structure RefinementLaws {polynomial : CoefficientPolynomial} {ambient : Box}
     {clearance : Certificate polynomial} (request : Request clearance ambient)
@@ -256,7 +252,6 @@ public structure RefinementLaws {polynomial : CoefficientPolynomial} {ambient : 
   /-- The sign is the original certificate's exact selection. -/
   side_eq : side = certificate.strictSign
 
-set_option genInjectivity false in
 /-- A radial refinement retaining both actual original track states and their numerical certificates.
 
 The original track, preceding state and shared request remain indices. Both

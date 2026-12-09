@@ -4,7 +4,6 @@ public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.SourceCor
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Payment
 import Purelib.Curves.Superelliptic.Differentials.Reciprocal.Boundary.Restaging
 import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.Host
-import Purelib.Data.Nat.Order
 
 /-! # Restaging an original assembled ordinary source on its retained sheet -/
 
@@ -95,7 +94,6 @@ public theorem source_increment_restaged_le {earlierTolerance laterTolerance : R
   let last := ((later.get cell).get position.1).get position.2.1
   let firstPaid := earlierPaid.get cell position
   let lastPaid := laterPaid.get cell position
-  let observation := Nat.max firstPaid.clock.stage lastPaid.clock.stage
   let origin := vertices.coordinate projected.start
   let finish := vertices.coordinate projected.finish
   let clocks (time : Rational) (unit : 0 ≤ time ∧ time ≤ 1) :
@@ -115,7 +113,7 @@ public theorem source_increment_restaged_le {earlierTolerance laterTolerance : R
       (Coordinates.source_input_sample refined (query time unit) 0)
   have gap := restaged_increment_le first last bounds firstPaid lastPaid
     (earlierPaid.get_le_stage cell position) (laterPaid.get_le_stage cell position)
-    observation (Nat.Order.le_max_left _ _) (Nat.Order.le_max_right _ _) origin finish
+    origin finish
     (models.assembled_corner_inside assembly ordered source.source source.first)
     (models.assembled_corner_inside assembly ordered source.source source.last)
     position.2.2 clocks nearby read

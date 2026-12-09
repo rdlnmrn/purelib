@@ -44,7 +44,6 @@ open Purelib.Polynomial
 
 open Purelib.RootIsolation
 
-set_option genInjectivity false in
 /-- An explicitly finite family of numerical winding-one states.
 
 The retained state list has pairwise positively separated boxes inside the

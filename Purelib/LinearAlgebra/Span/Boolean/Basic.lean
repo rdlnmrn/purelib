@@ -77,7 +77,6 @@ theorem generator_evaluation {width : Nat}
         exact ⟨false :: tailChoices, congrArg Nat.succ tailLength,
           tailEvaluation⟩
 
-set_option genInjectivity false in
 /-- One distinct image vector with a retained Boolean generator word.
 
 The retained selection word has exactly the original generator-list length and evaluates to the exact stored vector at
@@ -144,7 +143,6 @@ theorem trueVectors {width : Nat} {generator : Data.Vector.Boolean width}
       congrArg (List.cons (Basic.xor generator head.vector))
         (Basic.trueVectors tail)
 
-set_option genInjectivity false in
 /-- The distinct finite XOR span with retained generator words and an exact rank count.
 
 The original generator list indexes every entry, and the result certifies completeness, XOR closure and its power-of-two

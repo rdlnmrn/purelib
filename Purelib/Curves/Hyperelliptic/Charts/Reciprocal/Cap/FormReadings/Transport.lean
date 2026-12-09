@@ -382,7 +382,6 @@ variable {parameter : Canonical} {inside : collar.box.Contains (Primitives.point
 
 namespace Preparation
 
-set_option genInjectivity false in
 /-- The original point, signed overlap and affine root retained from one actual numerical preparation.
 
 The complete regular preparation and reciprocal root remain tied to the

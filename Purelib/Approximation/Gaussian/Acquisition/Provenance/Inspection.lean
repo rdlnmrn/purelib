@@ -63,7 +63,6 @@ open Purelib.Data.Gaussian
   | some (.algebraic _), reading => reading.down
   | none, _ => none
 
-set_option genInjectivity false in
 /-- A shallow cache retaining one original source, its actual dependent analysis and exact reading specification. -/
 structure InspectionPayload.{u, v, w} (sourceType : Type u) (dataType : sourceType → Type v)
     (readingType : sourceType → Type w)

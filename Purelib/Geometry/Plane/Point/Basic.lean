@@ -30,7 +30,6 @@ variable {K : Type*}
 
 section
 
-set_option genInjectivity false in
 /-- A Cartesian point is an ordered pair of field elements. -/
 @[ext]
 structure Point (K : Type*) where

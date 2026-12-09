@@ -46,7 +46,6 @@ open Purelib.RootIsolation.SquareRoot.Clearance.QuadraticLineClearance.ExactQuad
 
 open Purelib.Polynomial in
 open Purelib.Riemann.Branches in
-set_option genInjectivity false in
 /-- A finite sequence of prepared square-root continuation steps indexed by the original source owner.
 
 Each step retains its exact request and prepared cache, endpoint ordering, strict variation bound, and continuation from
@@ -179,7 +178,6 @@ preparation is retained in the resulting step. -/
 open Purelib.Polynomial in
 open Purelib.Riemann.Branches in
 open Purelib.RootIsolation in
-set_option genInjectivity false in
 /-- A finite mesh whose original endpoint values equal one fixed radicand and reuse its original root owner.
 
 Each request retains equality at both endpoints, ordering, readiness, and enough clearance for its actual move. -/
@@ -468,7 +466,6 @@ open Purelib.Polynomial in
 
 open Purelib.Polynomial in
 open Purelib.Riemann.RootContinuation in
-set_option genInjectivity false in
 /-- Cached root names and their equivalence for two exact owners at the same segment endpoint.
 
 The two name equalities connect the retained names to their original owners, so the equivalence does not replace either
@@ -657,7 +654,6 @@ certificate. -/
 
 open Purelib.Polynomial in
 open Purelib.Riemann.Branches in
-set_option genInjectivity false in
 /-- A subdivision equipped at every step with agreement to direct continuation of one fixed original source.
 
 The dependent spine retains the actual subdivision, current root equivalence, direct move bounds, and the exact next

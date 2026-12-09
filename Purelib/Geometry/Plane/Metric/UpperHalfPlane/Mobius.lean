@@ -22,7 +22,6 @@ open Purelib.Data.Rat
 open Fraction (Rational)
 open Fraction.Order.Arithmetic (mul_pos_direct)
 
-set_option genInjectivity false in
 /-- A real rational fractional linear transformation with positive determinant. -/
 structure Mobius where
   /-- Upper left coefficient. -/ a : Rational

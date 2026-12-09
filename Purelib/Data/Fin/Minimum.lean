@@ -8,7 +8,6 @@ public section
 
 namespace Purelib.Data.Fin
 
-set_option genInjectivity false in
 /-- An eligible index attaining the minimum, or a proof that every index is ineligible. -/
 inductive Minimum {n : Nat} (eligible : Fin n → Prop) (order : Fin n → Fin n → Prop) where
   /-- No index satisfies the eligibility test. -/
@@ -18,7 +17,6 @@ inductive Minimum {n : Nat} (eligible : Fin n → Prop) (order : Fin n → Fin n
 
 namespace Minimum
 
-set_option genInjectivity false in
 private inductive OnList {α : Type} (eligible : α → Prop) (order : α → α → Prop) (xs : List α) where
   | absent (excluded : ∀ i ∈ xs, ¬ eligible i)
   | found (index : α) (member : index ∈ xs) (admitted : eligible index)

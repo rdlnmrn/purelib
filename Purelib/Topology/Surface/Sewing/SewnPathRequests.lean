@@ -221,7 +221,6 @@ theorem PathSources.cached_bound_le_of_rates {saved : SewnPatch faces}
   apply paid.trans_eq
   rw [mul_comm, quarterRadius_mul, mul_comm]
 
-set_option genInjectivity false in
 /-- A common length bound pays an entire finite family with one local contact tolerance. Numeric fields and geometry are
 retained as data. -/
 structure PathRequest (assembly : CutPatch.Assembly faces patch) (lengthBound : Nat) (target : Rational) where
@@ -311,7 +310,6 @@ theorem cached_accurate {patch : SewnPatch faces} (request : PathRequest patch.a
   exact request.accurate sample.sewn.readings locallyAccurate sources length_le
 
 open Purelib.Topology.Surface.Sewing.SewnPathRequests.PathRequest in
-set_option genInjectivity false in
 /-- A finite path-error floor can be combined with any other scalar budget before numerical construction. Every later
 index remains valid. -/
 structure Refinement {contacts : ContactBank assembly} {family : Nat → Fin faceCount →

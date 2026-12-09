@@ -50,7 +50,6 @@ variable {polynomial : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPol
     (Power.Gaussian.Squarefree.squarefree
       (neighborhood.parameter_nonzero neighborhood.center_inside) degree) ambient
 
-set_option genInjectivity false in
 /-- A positive polynomial-coordinate box paying the original power-root inverse and continuation budgets.
 
 The original neighborhood and source track remain indices. The small

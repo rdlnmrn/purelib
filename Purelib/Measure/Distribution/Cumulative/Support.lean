@@ -81,7 +81,6 @@ theorem right_item_mem_cumulativeSupportGrid
 end
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Retain a strict predecessor cut isolating the specified payload's cumulative jump in the exact distribution.
 
 Every original occurrence lies at or below the retained lower cut, equals the specified payload, or lies strictly above

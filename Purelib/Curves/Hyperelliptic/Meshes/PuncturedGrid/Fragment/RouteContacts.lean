@@ -176,7 +176,6 @@ theorem route_start_reached (piece : RootedWords.LiftedFragment axes domains
     (RouteContacts.route_endpoints_inside piece location).1
   exact (location.endpoints_reached (domains.atRoute location).models).1.append reached
 
-set_option genInjectivity false in
 /-- Cache, sheet and domain identity laws for the left entered path of `RouteContact`. -/
 structure RouteContactLeftLaws (piece : RootedWords.LiftedFragment axes domains mesh source count target)
     {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval piece.first)}
@@ -194,7 +193,6 @@ structure RouteContactLeftLaws (piece : RootedWords.LiftedFragment axes domains 
   /-- The left entry retains the original fragment's domain. -/
   domain_eq : HEq entered.domain piece.assigned.domain
 
-set_option genInjectivity false in
 /-- Cache, sheet and domain identity laws for the right entered path of `RouteContact`. -/
 structure RouteContactRightLaws (piece : RootedWords.LiftedFragment axes domains mesh source count target)
     (location : MeshPathWalks.EdgeRoute mesh piece.occurrence.side.edge)
@@ -211,7 +209,6 @@ structure RouteContactRightLaws (piece : RootedWords.LiftedFragment axes domains
   /-- The right entry retains the actual route occurrence's original domain. -/
   domain_eq : HEq entered.domain ((domains.atRoute location).domain location.sheet)
 
-set_option genInjectivity false in
 /-- Owner-identity and paired side laws for `RouteContact`. -/
 structure RouteContactLaws (piece : RootedWords.LiftedFragment axes domains mesh source count target)
     (location : MeshPathWalks.EdgeRoute mesh piece.occurrence.side.edge)
@@ -230,7 +227,6 @@ structure RouteContactLaws (piece : RootedWords.LiftedFragment axes domains mesh
   /-- Cache, sheet and domain laws for the right entered face path. -/
   rightLaws : RouteContactRightLaws piece location cache right
 
-set_option genInjectivity false in
 /-- The common partial path, owner, and parent cache are retained once.
 Both entries use the existing face domains and the actual lifted edge sheet. -/
 structure RouteContact (piece : RootedWords.LiftedFragment axes domains mesh source count target)

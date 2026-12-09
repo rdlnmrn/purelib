@@ -110,7 +110,6 @@ open Purelib.Data.Rat.Fraction.Compatibility
 
 variable {bounds : ReciprocalPaddedInverse.UniformBounds regular.padded}
 
-set_option genInjectivity false in
 /-- One coordinate request pays every homogeneous primitive connector.
 It reuses the original root owners and the shared uniform basis cache. -/
 structure BasisRequest (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds) (joined

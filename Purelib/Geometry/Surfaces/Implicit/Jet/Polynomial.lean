@@ -50,7 +50,6 @@ private def matrixInAxes {K : Type} (axes : Vector3 (Fin 3)) (entry : Fin 3 → 
     entry axes.r axes.t, entry axes.r axes.r, entry axes.r axes.s,
     entry axes.s axes.t, entry axes.s axes.r, entry axes.s axes.s⟩
 
-set_option genInjectivity false in
 /-- The first and second derivative polynomials and their intervals on the same original patch box.
 
 The first derivatives and intervals are the cache used by the original

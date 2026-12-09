@@ -124,7 +124,6 @@ end RetainedMesh
 variable {cells : EventCells saved time} {firstPhase : RetainedMesh before} {lastPhase : RetainedMesh after}
   (firstCut : firstPhase.ComponentCut cells) (lastCut : lastPhase.ComponentCut cells)
 
-set_option genInjectivity false in
 /-- The exact original directed seam occurrences match, including their actual component successors. -/
 public structure ComponentMatch where
   /-- A complete original correspondence between the directed slot banks. -/
@@ -135,7 +134,6 @@ public structure ComponentMatch where
   next : ∀ index, slots.forward (firstCut.seams.nextIndex index) =
     lastCut.seams.nextIndex (slots.forward index)
 
-set_option genInjectivity false in
 /-- The component match retains a precise unmatched original edge or a complete geometric correspondence. -/
 public inductive ComponentMatchCheck where
   /-- The specified first original directed side has no exact last occurrence. -/
@@ -215,7 +213,6 @@ public def matchComponents : ComponentMatchCheck firstCut lastCut := by
         _ = (lastSide (slots.forward index)).2 := (congrArg Prod.snd (reads index)).symm
         _ = _ := (lastPhase.componentSide_next lastCut (slots.forward index)).symm
 
-set_option genInjectivity false in
 /-- A geometric replacement across one event matches all of its directed interfaces and original exterior. -/
 public structure ComponentReplacement where
   /-- The two originating phase clocks flank only the same actual simultaneous event group. -/
@@ -242,7 +239,6 @@ public theorem ComponentReplacement.euler_eq {firstCut : firstPhase.ComponentCut
   ready.lastChecked.euler_eq.trans
     ((congrArg₂ Int.add ready.regionEuler ready.exteriorEuler).trans ready.firstChecked.euler_eq.symm)
 
-set_option genInjectivity false in
 /-- An exact comparison of two original component cuts retains the first unmatched geometry or count. -/
 public inductive ComponentComparison where
   /-- The first side is absent from the last directed components. -/
@@ -283,7 +279,6 @@ public def compareComponents (window : EventWindow saved early time late)
       else .regionEuler seams regionEuler
     else .exterior seams exterior
 
-set_option genInjectivity false in
 /-- A multi-component event comparison retains each actual original region and any typed refusal. -/
 public inductive ComponentReplacementCheck (cells : EventCells saved time)
     (firstPhase : RetainedMesh before) (lastPhase : RetainedMesh after) where

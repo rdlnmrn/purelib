@@ -70,4 +70,14 @@ theorem samples_sub_of_floor_le (source : GeometricApproximation) (floor first l
   · exact (source.later_close (Nat.le_of_not_ge ordered)).trans
       (quarterRadius_antitone source.errorScale_nonneg lastLater)
 
+/-- A single anchor and its movement allowance bound the quadrance of every later sample from below. -/
+theorem normSq_lower_of_anchor (source : GeometricApproximation) {anchor index : Nat} (later : anchor ≤ index) :
+    Data.Gaussian.Norm.Basic.normSq (source.sample anchor) / 2 - quarterRadius source.errorScale anchor ≤
+      Data.Gaussian.Norm.Basic.normSq (source.sample index) := by
+  apply (Data.Rat.Fraction.Order.Arithmetic.sub_le_iff_le_add_direct).2
+  have triangle := (Data.Rat.Fraction.Order.Arithmetic.sub_le_iff_le_add_direct).1
+    (Data.Gaussian.Norm.Bounds.half_normSq_sub_le_normSq_sub (source.sample anchor) (source.sample index))
+  have movement := source.samples_sub_of_floor_le anchor anchor index (Nat.le_refl _) later
+  exact (triangle.trans (Data.Rat.Fraction.Order.Arithmetic.add_le_add_right_direct movement _)).trans_eq (add_comm _ _)
+
 end Purelib.Approximation.Gaussian.Geometric.GeometricApproximation

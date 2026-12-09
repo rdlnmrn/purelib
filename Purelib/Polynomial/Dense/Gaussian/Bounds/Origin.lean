@@ -29,7 +29,6 @@ open Purelib.Geometry.Rational
 /-- The retained half-unit coordinate square used for the same polynomial's finite Lipschitz scan. -/
 @[expose] def coordinateBox : Box := Box.symmetric (1/2) (by decide)
 
-set_option genInjectivity false in
 /-- Specification equalities and positivity laws for an origin `Neighborhood`. -/
 structure NeighborhoodLaws (polynomial : CoefficientPolynomial)
     (valueNorm lipschitz radiusSq lower : Rational) : Prop where
@@ -50,7 +49,6 @@ structure NeighborhoodLaws (polynomial : CoefficientPolynomial)
   /-- The retained floor is strictly positive. -/
   lower_positive : 0 < lower
 
-set_option genInjectivity false in
 /-- An original polynomial's positive coefficient-derived floor near its nonzero origin value.
 
 The exact evaluation quadrance and coordinate-square Lipschitz bound are computed

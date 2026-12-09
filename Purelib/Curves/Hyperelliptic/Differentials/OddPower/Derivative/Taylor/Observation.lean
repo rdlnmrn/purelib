@@ -137,7 +137,6 @@ abbrev DerivativeReading (specification : Specification polynomial primitive) (c
   Cache.Reading specification.differential first source.value source.apart sourceSample.state
     sourceSample.observation accuracy coefficient floor
 
-set_option genInjectivity false in
 /-- Three actual original arithmetic readings and a spatial Taylor certificate on those independent witnesses.
 
 The original scalar expansion, derivative specification, source evaluator

@@ -105,7 +105,6 @@ def evidenceOfSeparation {denominator :
     (Residual.apartOfCenter
       (denominator.name.process.ball state.source) separated)
 
-set_option genInjectivity false in
 /-- Denominator-only preparation result. This separates acquisition of the apartness certificate from construction of a
 quotient, allowing a dependency scheduler to prepare a denominator before its numerator is available. -/
 inductive PreparationResult (denominator :

@@ -34,7 +34,6 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Polygons.SignedArea.CoordinateFan (coordinate)
 open Purelib.Geometry.Rational.Box.PolynomialBoundary.Tagged (Mesh)
 
-set_option genInjectivity false in
 /-- The exact inverse and source-box decision at the original physical tag. -/
 structure TagReading (inverse : RationalMap) (source : Box) (tag : Canonical) where
   /-- Read the original inverse once. -/
@@ -46,7 +45,6 @@ structure TagReading (inverse : RationalMap) (source : Box) (tag : Canonical) wh
   /-- Retain the exact source-box membership decision of this parameter. -/
   member : Decidable (source.Contains (coordinate parameter))
 
-set_option genInjectivity false in
 /-- Distinguish a valid tag reading from a proved denominator failure at that tag. -/
 inductive TagOutcome (inverse : RationalMap) (source : Box) (tag : Canonical) where
   /-- The original supplied inverse is undefined at the same actual tag. -/
@@ -147,7 +145,6 @@ theorem TagReading.image_member_iff {forward inverse : RationalMap} {source : Bo
   · rintro ⟨parameter, inside, _defined, exactImage⟩
     exact reading.member_iff.mpr (original.mpr ⟨parameter, inside, exactImage⟩)
 
-set_option genInjectivity false in
 /-- The original tag and tube test give a typed result for the whole physical leaf. -/
 inductive LeafOutcome (inverse : RationalMap) (source leaf : Box) (tag : Canonical) (tube : List Box) where
   /-- The supplied inverse fails at the actual tag. -/

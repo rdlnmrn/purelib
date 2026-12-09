@@ -67,7 +67,6 @@ open Purelib.LinearAlgebra
 
 variable {source target : Nat} {labels : Fin source → Fin target}
 
-set_option genInjectivity false in
 /-- A physical boundary edge located in its original cut alphabet.
 
 The retained index carries both its one-sided certificate and exact generator equality. -/

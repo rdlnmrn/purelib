@@ -22,7 +22,6 @@ variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
   {prepared : Prepared input equation} {firstFace lastFace : Fin prepared.flat.faceCount}
   {firstWeights lastWeights : Fin 3 → Rational} {request : NeighborhoodScale equation box}
 
-set_option genInjectivity false in
 /-- Two graph charts share the original finite physical observation of their paired face lifts.
 
 The original bracket and residual are retained only once. The paired

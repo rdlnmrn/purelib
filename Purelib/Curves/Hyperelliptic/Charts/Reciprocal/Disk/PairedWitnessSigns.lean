@@ -68,7 +68,6 @@ open Purelib.Riemann.Integration.PreparedEdgeRecasting (recastCenteredEdge)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentJoins (SideBank)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentJoins.SideBank (Links)
 
-set_option genInjectivity false in
 /-- Cache the common sheet bit, with both signed polynomial identities. -/
 structure PairedPrimitiveSign (first last left right : Polynomial) where
   /-- The actual common reciprocal sheet sign retained for both primitive polynomials. -/ flip : Bool

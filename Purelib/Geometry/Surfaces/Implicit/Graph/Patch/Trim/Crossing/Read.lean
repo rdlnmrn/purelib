@@ -24,7 +24,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 variable {equation trim : Sparse Rational 3} {box : Box} {normal : Fin 3}
   {patch : Patch equation box normal} {fiber : Fiber box}
 
-set_option genInjectivity false in
 /-- An original transverse coordinate line with a checked strict trim slope on the graph.
 
 The third physical coordinate comes from the original fiber. Both
@@ -109,7 +108,6 @@ private theorem slopeFloor {slope : Rational} (inside : (patch.trimSlopeRange sl
 @[expose] public def correctedRange (raw : Bounds) (lower : Rational) : Bounds :=
   add (scale slice.orientationFactor raw) (slice.residualBand lower)
 
-set_option genInjectivity false in
 /-- One actual finite two-polynomial observation at an original transverse clock.
 
 The height bracket is the original graph's bracket at this same clock.

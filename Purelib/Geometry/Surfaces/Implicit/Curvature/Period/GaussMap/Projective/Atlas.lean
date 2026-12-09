@@ -37,7 +37,6 @@ private def argMax (value : Fin 3 → Rational) : {index : Fin 3 // ∀ axis, va
       · exact first.property.2.trans large
       · exact le_rfl⟩
 
-set_option genInjectivity false in
 /-- One of the six signed dominant-coordinate charts of the given original normal.
 
 The selected nonzero coordinate bounds the magnitudes of both retained

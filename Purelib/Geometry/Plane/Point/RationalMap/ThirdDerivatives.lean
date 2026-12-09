@@ -25,7 +25,6 @@ open Purelib.RationalFunctions.Multivariate (RationalFunction)
 open Purelib.LinearAlgebra.Coordinates2 (Matrix)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
-set_option genInjectivity false in
 /-- A third derivative refinement retains the original map expression bank and its Jacobian partials as its parent.
 
 The original bank already stores map first and second partials. This distinct
@@ -107,7 +106,6 @@ theorem inner_commute (third : ThirdDerivatives expressions) (point : Point Rati
     rewrite [expressions.second_original, expressions.second_original, Point.environment_one]
     exact RationalFunction.derivative_eval_commute_after outer 0 1 _ _
 
-set_option genInjectivity false in
 /-- Actual third partial readings retain the same original symbolic refinement and admitted map differential as indices.
 
 The original differential stores the image, Jacobian, inverse and first

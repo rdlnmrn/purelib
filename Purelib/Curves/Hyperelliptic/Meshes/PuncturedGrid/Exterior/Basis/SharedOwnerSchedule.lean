@@ -135,7 +135,6 @@ variable {retained : Preparation.CommonBasisPreparation prepared}
     (ParentIndices.occurrenceAt prepared.occurrences outer)
     junction.budget.tolerance
 
-set_option genInjectivity false in
 /-- Retained physical-piece and junction length budgets together with their numerical owner requests. -/
 structure SharedFragmentOwners (count : Nat) (target : InverseRootPolynomial.Coordinate) where
   /-- The computed length budget for the requested number of physical pieces. -/
@@ -147,7 +146,6 @@ structure SharedFragmentOwners (count : Nat) (target : InverseRootPolynomial.Coo
   /-- The retained numerical owner request for the junction budget. -/
   junctionOwner : JunctionOwner (outer := outer) junction
 
-set_option genInjectivity false in
 /-- Readback, positivity, and common face-stage laws for shared physical-fragment owners. -/
 structure SharedOwnersLaws {count : Nat} {vertices : Fin capacity → Nat}
     (tolerances : List InverseRootPolynomial.Coordinate)
@@ -164,7 +162,6 @@ structure SharedOwnersLaws {count : Nat} {vertices : Fin capacity → Nat}
   /-- The face stage is exactly the maximum of the three retained stage requirements. -/
   face_eq : faceIndex = max parents.faceIndex (max fragments.pieceOwner.index fragments.junctionOwner.index)
 
-set_option genInjectivity false in
 /-- Both physical fragment kinds use one positive cap. Retain the owner requests
 and parent preparations so numerical acquisition consumes their computed stages. -/
 structure SharedOwners (count : Nat) (vertices : Fin capacity → Nat) where

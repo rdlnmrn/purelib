@@ -114,7 +114,6 @@ end
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Paid local energy requests on the original observation meshes with a common retained stage.
 
 The positive per-piece allowance pays the exact flattened occurrence count. Each entry keeps its original preflight and
@@ -284,7 +283,6 @@ theorem positive_energy (request : Request coarse fixed (observations.energy.low
 end Request
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- The complete retained observation-energy construction with its exact shared numerical cache.
 
 The record keeps the original coarse meshes, lazy preflights, positive-energy request, refined-mesh samples and

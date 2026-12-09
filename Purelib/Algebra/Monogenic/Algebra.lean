@@ -24,7 +24,6 @@ open Purelib.Algebra.FiniteSum.Fin
 
 variable {K : Type*} [CommRing K] {dimension : Nat} {generator : SquareMatrix K dimension}
 
-set_option genInjectivity false in
 /-- An actual structural matrix commuting with the same retained cyclic generator.
 
 The original matrix is the executable payload. Its retained equality certifies

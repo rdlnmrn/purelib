@@ -36,7 +36,6 @@ namespace Purelib.Geometry.Stars.Regular.OrderThree.Basic
 
 variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
 
-set_option genInjectivity false in
 /-- Non-nullity and pairwise nonparallelism laws for the three lines of a regular three-star. -/
 structure RegularThreeStarGeometryLaws (K : Type*) [Algebra.Field.ExplicitField K]
     (line₀ line₁ line₂ : Plane.Line K) : Prop where
@@ -53,7 +52,6 @@ structure RegularThreeStarGeometryLaws (K : Type*) [Algebra.Field.ExplicitField 
   /-- The lines at indices 2 and 0 have nonparallel directions. -/
   line₂Line₀Nonparallel : ¬ line₂.Parallel line₀
 
-set_option genInjectivity false in
 /-- Cyclic reflection equivalence laws for the three lines of a regular three-star. -/
 structure RegularThreeStarReflectionLaws (K : Type*) [Algebra.Field.ExplicitField K] [DecidableEq K]
     (line₀ line₁ line₂ : Plane.Line K)
@@ -65,7 +63,6 @@ structure RegularThreeStarReflectionLaws (K : Type*) [Algebra.Field.ExplicitFiel
   /-- Reflecting line 1 in line 2 gives a line equivalent to line 0. -/
   reflectAround₂ : (Line.reflectLine line₂ line₁ line₂NonNull).Equivalent line₀
 
-set_option genInjectivity false in
 /-- A regular star of order three, spelling out the book's cyclic indexing. -/
 structure RegularThreeStar (K : Type*) [Algebra.Field.ExplicitField K] [DecidableEq K] where
   /-- The displayed line at cyclic index 0. -/

@@ -404,71 +404,11 @@ theorem scaledReduced_input_close (factor x y :
           (factor * y - 1) / (factor * y + 1)) ≤
       ((4 * Norm.Basic.normSq factor) / (lowerSq * lowerSq)) *
         Norm.Basic.normSq (x - y) := by
-  have xPositive : 0 < Norm.Basic.normSq (factor * x + 1) :=
-    lowerPositive.trans_le xLower
-  have yPositive : 0 < Norm.Basic.normSq (factor * y + 1) :=
-    lowerPositive.trans_le yLower
-  have xNonzero : factor * x + 1 ≠ 0 := by
-    intro equal
-    rw [equal, Norm.Basic.normSq_zero] at xPositive
-    exact (lt_irrefl _ xPositive).elim
-  have yNonzero : factor * y + 1 ≠ 0 := by
-    intro equal
-    rw [equal, Norm.Basic.normSq_zero] at yPositive
-    exact (lt_irrefl _ yPositive).elim
-  have lowerProductPositive : 0 < lowerSq * lowerSq :=
-    Arithmetic.mul_pos_direct lowerPositive lowerPositive
-  have denominatorLower :
-      lowerSq * lowerSq ≤
-        Norm.Basic.normSq (factor * x + 1) * Norm.Basic.normSq (factor * y
-          + 1) := by
-    exact Arithmetic.mul_le_mul_direct
-      xLower yLower lowerPositive.le (Norm.Basic.normSq_nonneg (factor * x + 1))
-  let numerator := 4 * Norm.Basic.normSq factor * Norm.Basic.normSq (x -
-    y)
-  have numeratorNonnegative : 0 ≤ numerator :=
-    Arithmetic.mul_nonneg_direct
-      (Arithmetic.mul_nonneg_direct (by decide)
-        (Norm.Basic.normSq_nonneg factor))
-      (Norm.Basic.normSq_nonneg (x - y))
-  rw [Basic.scaledReduced_sub_scaledReduced factor x y xNonzero yNonzero,
-    Field.normSq_div _ _
-      (Field.mul_ne_zero_direct
-        xNonzero yNonzero),
-    Scale.normSq_scale, Norm.Basic.normSq_mul, Norm.Basic.normSq_mul]
-  rw [show (2 : Fraction.Rational) ^ 2 = 4 by decide]
-  rw [← ExplicitField.div_eq_mul_inv]
-  calc
-    4 * (Norm.Basic.normSq factor * Norm.Basic.normSq (x - y)) /
-          (Norm.Basic.normSq (factor * x + 1) * Norm.Basic.normSq (factor
-            * y + 1)) =
-        numerator /
-          (Norm.Basic.normSq (factor * x + 1) * Norm.Basic.normSq (factor
-            * y + 1)) := by
-      dsimp only [numerator]
-      congr 1
-      ring1
-    _ ≤ numerator / (lowerSq * lowerSq) :=
-      Field.div_le_div_of_nonneg_left_direct
-        numeratorNonnegative lowerProductPositive denominatorLower
-    _ = ((4 * Norm.Basic.normSq factor) / (lowerSq * lowerSq)) *
-          Norm.Basic.normSq (x - y) := by
-      rw [ExplicitField.div_eq_mul_inv,
-        ExplicitField.div_eq_mul_inv]
-      dsimp only [numerator]
-      calc
-        (4 * Norm.Basic.normSq factor * Norm.Basic.normSq (x - y)) *
-              (lowerSq * lowerSq)⁻¹ =
-            (4 * Norm.Basic.normSq factor) *
-              (Norm.Basic.normSq (x - y) * (lowerSq * lowerSq)⁻¹) :=
-          Fraction.Field.mul_assoc _ _ _
-        _ = (4 * Norm.Basic.normSq factor) *
-              ((lowerSq * lowerSq)⁻¹ * Norm.Basic.normSq (x - y)) := by
-          rw [Fraction.Field.mul_comm
-            (Norm.Basic.normSq (x - y)) ((lowerSq * lowerSq)⁻¹)]
-        _ = ((4 * Norm.Basic.normSq factor) * (lowerSq * lowerSq)⁻¹) *
-              Norm.Basic.normSq (x - y) :=
-          (Fraction.Field.mul_assoc _ _ _).symm
+  have bound := Homography.normSq_homographic_sub_le (Basic.reducedMatrix factor) x y
+    lowerPositive lowerPositive xLower yLower
+  rw [Basic.reducedMatrix_homographic, Basic.reducedMatrix_homographic, Basic.reducedMatrix_determinant,
+    Scale.normSq_scale, show (2 : Fraction.Rational) ^ 2 = 4 by decide] at bound
+  exact bound
 end Purelib.Geometry.Projective.Homography.Cayley.Bounds
 
 end

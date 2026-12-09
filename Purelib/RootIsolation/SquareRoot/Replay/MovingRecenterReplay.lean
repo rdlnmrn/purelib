@@ -69,7 +69,6 @@ private def packetOracle {polynomial : GaussianPolynomial}
     (oracle : (box : Geometry.Rational.Box) → WindingReply polynomial box)
     (box : Geometry.Rational.Box) : WindingPacket polynomial := ⟨box, oracle box⟩
 
-set_option genInjectivity false in
 /-- An executable winding protocol with an exact finite request budget.
 
 The delayed canonical interpretation supplies the result of `run`. Each successful

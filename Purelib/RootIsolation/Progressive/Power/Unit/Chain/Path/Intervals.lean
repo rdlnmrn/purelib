@@ -393,7 +393,6 @@ private theorem retarget_append_heq
   cases finishRead
   exact heq_of_eq (congrArg (fun tail => value.1.path.append tail) (eq_of_heq equal))
 
-set_option genInjectivity false in
 /-- The exact empty-prefix branch over one retained whole endpoint cache.
 
 This private structure matches Prefix at its zero source occurrence. Its whole
@@ -428,7 +427,6 @@ private def emptyPrefix {degree : RootDegree} {degreeTwo : 2 ≤ degree.value}
     ⟨⟨selected, rfl⟩, ⟨segment, rfl⟩, PUnit.unit, saved, ⟨PUnit.unit, rfl, HEq.rfl⟩⟩
   exact Eq.rec (motive := fun endpoint _ => EmptyPrefix endpoint) retained same
 
-set_option genInjectivity false in
 /-- The original prepared prefix with its complete selected endpoint retained as data.
 
 The endpoint stores both its UnitVertex and complete preparation. The actual
@@ -600,7 +598,6 @@ open Purelib.Data
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Geometry.Gaussian.UnitCircle.Basic (UnitVertex)
 
-set_option genInjectivity false in
 /-- The same original prepared interval with its complete selected endpoint retained as data.
 
 The stored vertex and preparation index the actual chain, source product,
@@ -741,7 +738,6 @@ open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Geometry.Gaussian.UnitCircle.Basic (UnitVertex)
 open Purelib.RootIsolation.Power.Unit.Move.Budget (UnitMoveSmall)
 
-set_option genInjectivity false in
 /-- The original prepared suffix retains its actual source tails and its whole original terminal value.
 
 The terminal is the supplied final preparation, rather than an entry of

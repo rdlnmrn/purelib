@@ -493,10 +493,12 @@
                                          :closure (bitset-members ^longs (:bitset best) order)
                                          :uncached (:uncached best)})))))))))))
 
-(defn- umbrella-eligible-root? [m]
-  (let [s (artifacts/spelling m)]
+(defn- umbrella-eligible-root? [modules m]
+  (let [s (artifacts/spelling m)
+        olean-path (second (first (:parts (modules m))))]
     (and (not (str/ends-with? s "Main"))
-         (not (str/starts-with? s "scripts.")))))
+         (not (str/starts-with? s "scripts."))
+         (not (artifacts/defines-top-level-main? olean-path)))))
 
 (defn- plan-umbrella-batches
   "Pack eligible uncached roots into 1+ ephemeral umbrella batches (each <= max-closure) when single-root batches leave many uncached modules."
@@ -506,10 +508,12 @@
     (when (and (>= leftover-count umbrella-min-uncached) (pos? max-closure))
       (let [remaining (long-array words)
             _ (doseq [m uncached-set] (bitset-set! remaining (idx-of m)))
-            eligible (into #{} (filter (fn [m]
-                                         (let [c (aget sizes (idx-of m))]
-                                           (and (pos? c) (<= c max-closure) (umbrella-eligible-root? m)))))
-                           uncached-set)
+            size-eligible (filterv (fn [m]
+                                     (let [c (aget sizes (idx-of m))]
+                                       (and (pos? c) (<= c max-closure))))
+                                   uncached-set)
+            eligible (into #{} (keep identity)
+                           (par-mapv (fn [m] (when (umbrella-eligible-root? modules m) m)) size-eligible))
             eligible-imported (into #{} (comp (mapcat #(:imports (modules %))) (map first) (filter eligible)) eligible)
             all-candidates (vec (remove eligible-imported eligible))
             trial-bs (long-array words)
@@ -612,7 +616,7 @@
                    :closure kept-closure})
                 (let [combined (str (:err result) "\n" (:out result))
                       colliding (into #{} (map second) (re-seq #"error: import ([^\s]+) failed, environment already contains" combined))]
-                  (if (and (< attempts 3) (seq colliding) (> (- (count roots) (count colliding)) 1))
+                  (if (and (< attempts 16) (seq colliding) (> (- (count roots) (count colliding)) 1))
                     (recur (filterv #(not (colliding %)) roots) (inc attempts))
                     (do
                       (binding [*out* *err*]

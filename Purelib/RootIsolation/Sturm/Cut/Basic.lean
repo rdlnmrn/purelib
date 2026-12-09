@@ -23,7 +23,6 @@ open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
 open Purelib.Polynomial.Dense.Rational.CauchyIndex
 open Count.Basic (cellCount2 sturmRootCount2 sturmRootCount2_add)
 
-set_option genInjectivity false in
 /-- A polynomial and a regular rational interval containing one distinct root. -/
 structure SingletonCut where
   /-- Polynomial defining the root. -/
@@ -164,7 +163,6 @@ theorem compareRat_spec (t : Rational) (r : c.Root) :
           rw [empty, ite_eq_right (by decide : ¬ (0 : Int) = 2)]
           exact after
 
-set_option genInjectivity false in
 /-- A finite refinement either finds an exact rational zero or certifies a requested width property. -/
 inductive Refinement (c : SingletonCut) (size : Rational → Prop) where
   /-- An exact rational zero strictly inside the original cut. -/

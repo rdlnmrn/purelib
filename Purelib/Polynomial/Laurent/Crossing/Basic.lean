@@ -451,7 +451,6 @@ theorem multiplicity_pos_of_root (p : CoefficientPolynomial) (z₀ : Canonical)
 
 /-! ## Actual endpoint Toeplitz recurrence ledgers -/
 
-set_option genInjectivity false in
 /-- Retained actual `Toeplitz.Comparison` recurrence ledger at a boundary-clear parameter `t`.
 
 Stores the symbol's normalization, complete circle substitutions, boundary clearance, and the
@@ -569,7 +568,6 @@ inductive CrossingDirection where
   | .insideToOutside => 1
   | .outsideToInside => -1
 
-set_option genInjectivity false in
 /-- A certified boundary-clear subinterval `[lo, hi]` with uniform unit-circle margin.
 
 No unit-circle crossing occurs anywhere in `[lo, hi]`, and the common polynomialization winding
@@ -712,7 +710,6 @@ theorem scalePoly_one_raw_eq {p : CoefficientPolynomial}
     change p.eval (1 * z) = p.eval z
     rw [one_mul])
 
-set_option genInjectivity false in
 /-- Interval ordering, unit-circle vanishing, positivity, and cofactor factorization laws for `CrossingContact`. -/
 structure CrossingContactLaws (path : Laurent.Path) (lo hi time : Rational) (point : Canonical)
     (multiplicity : Nat) (cofactor : CoefficientPolynomial) : Prop where
@@ -735,7 +732,6 @@ structure CrossingContactLaws (path : Laurent.Path) (lo hi time : Rational) (poi
   /-- The cofactor does not vanish at `point`. -/
   cofactor_ne_zero : cofactor.eval point ≠ 0
 
-set_option genInjectivity false in
 /-- Exact unit-circle contact parameter, root, algebraic multiplicity, and cofactor factorization on `[lo, hi]`. -/
 structure CrossingContact (path : Laurent.Path) (lo hi : Rational) where
   /-- Exact crossing parameter `time ∈ (lo, hi)`. -/
@@ -793,7 +789,6 @@ theorem cofactor_ne_zero {path : Laurent.Path} {lo hi : Rational} (c : CrossingC
 
 end CrossingContact
 
-set_option genInjectivity false in
 /-- Uniform annulus and endpoint radial clearances certifying the local winding jump on `[lo, hi]`. -/
 structure CrossingAnnulus (path : Laurent.Path) (lo hi : Rational)
     (direction : CrossingDirection) (multiplicity : Nat) where
@@ -829,7 +824,6 @@ structure CrossingAnnulus (path : Laurent.Path) (lo hi : Rational)
 
 constructive_injectivity CrossingAnnulus
 
-set_option genInjectivity false in
 /-- Certified isolated transverse unit-circle crossing event on `[lo, hi]`.
 
 Retains the exact crossing contact root and factorization, strictly signed radial crossing
@@ -956,7 +950,6 @@ theorem index_jump {path : Laurent.Path} {lo hi : Rational} (ev : CrossingEvent 
 
 end CrossingEvent
 
-set_option genInjectivity false in
 /-- Complete finite partition of `[lo, hi]` into certified clear segments and isolated crossing events. -/
 inductive CrossingInventory (path : Laurent.Path) : Rational → Rational → Type 1 where
   /-- One uniformly clear subinterval `[lo, hi]` with zero index change. -/

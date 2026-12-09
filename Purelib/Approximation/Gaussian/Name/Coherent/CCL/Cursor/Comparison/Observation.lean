@@ -35,7 +35,6 @@ open Purelib.Data.Rat
     (result : ScheduleComparison left right leftSchedule rightSchedule) :=
   Sampling.approximation result.rightExecution.output.channel.name
 
-set_option genInjectivity false in
 /-- Actual cached samples of one finite comparison between the two retained original output channels. -/
 structure Observation {left right : ChannelCursor} {leftSchedule rightSchedule : List RequestStep}
     (result : ScheduleComparison left right leftSchedule rightSchedule)

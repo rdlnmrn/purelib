@@ -211,7 +211,6 @@ attribute [local irreducible]
   Purelib.Riemann.Topology.SquareRootContinuationChain.Owner.certificate
   Primitive.localRequest Requests Handoffs
 
-set_option genInjectivity false in
 /-- Exact local-request and spine-observation factory laws for `RootObservations`. -/
 structure RootObservationsLaws (rootRequest : AccuracyRequest) (accuracy : AccuracyRequest)
     (source : Primitive.Spine (Expression.generator (radicand := curve.polynomial)) accuracy handoffs.sourcePath)
@@ -231,7 +230,6 @@ structure RootObservationsLaws (rootRequest : AccuracyRequest) (accuracy : Accur
   target_eq : target = Primitive.Spine.build (expression := Expression.generator) handoffs.targetPath
     ⟨Expression.defined_generator fragment.last, Expression.defined_generator fragment.last⟩
 
-set_option genInjectivity false in
 /-- One count-derived root-observation request and three whole original observation executions on these exact links.
 
 Only the formal root generator is observed. The analytic primitive caches

@@ -32,7 +32,6 @@ open Purelib.Data.List
 variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
   {gluing : Gluing owner} {orders : VectorData (LinkOrder owner) vertexCount}
 
-set_option genInjectivity false in
 /-- Actual boundary components retain the same original traversal cache and its exhaustive disjoint cycle lists.
 
 The stored permutation is the original surface's actual boundary traversal.

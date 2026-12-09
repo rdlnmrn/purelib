@@ -56,7 +56,6 @@ can be retained outside a family of parameter-indexed interpretations.
   termination_by structural expression
   compute expression
 
-set_option genInjectivity false in
 /-- The actual finite common ball at every node of an original expression.
 
 Each node retains its original children and its complete procedure-computed
@@ -155,7 +154,6 @@ end Expr
 
 namespace Binding
 
-set_option genInjectivity false in
 /-- A geometric realization of one checked occurrence in the original finite binding table.
 
 The retained position and leaf equality authenticate the actual original
@@ -278,7 +276,6 @@ their single original child; unused bindings impose no additional condition.
 
 end Geometry
 
-set_option genInjectivity false in
 /-- Cached geometric child results following an exact original retained construction.
 
 Every constructor retains its actual original annotations, construction and
@@ -384,7 +381,6 @@ retain both source-occurrence lists even when their values happen to coincide.
 
 end Interpretation
 
-set_option genInjectivity false in
 /-- A cached output enclosure and its authenticated original construction traversal. -/
 structure Enclosed {arity : Nat} {environment : Fin arity → Annotated}
     (bindings : List (Binding environment)) {expression : Expr arity} {annotation : Annotated}
@@ -756,7 +752,6 @@ abbrev Geometry {arity : Nat} {environment : Fin arity → Annotated} {expressio
     (compiled : Compiled environment expression) : Type :=
   compiled.construction.Geometry compiled.bindings
 
-set_option genInjectivity false in
 /-- A spatial interpretation retaining the complete original compiled expression and its child caches. -/
 structure Enclosed {arity : Nat} {environment : Fin arity → Annotated} {expression : Expr arity}
     (bindings : List (Binding environment)) (compiled : Compiled environment expression) where

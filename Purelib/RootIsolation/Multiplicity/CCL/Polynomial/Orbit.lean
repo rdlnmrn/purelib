@@ -24,7 +24,6 @@ open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Basic (NonzeroResult)
 open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Index.NonzeroResult (RootIndex)
 
-set_option genInjectivity false in
 /-- A persistent original root cursor and the cached orbit of its admitted channel.
 
 The original result and site index are unchanged. The admission owns the

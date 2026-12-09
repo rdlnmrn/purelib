@@ -74,7 +74,6 @@ abbrev Track {left right : GaussianPolynomial} (bridge : OwnerBridge left right)
     (time : Rational) (inside : Inside time) :=
   WindingOneTrack (bridge.connection.polynomialAt time) (bridge.ownerAt time inside).box
 
-set_option genInjectivity false in
 /-- One prepared point retains its actual original input, complete track and root cache together.
 
 The input and whole track have defining equalities to the original bridge's
@@ -345,7 +344,6 @@ def protectionIndex {left right : GaussianPolynomial} {bridge : OwnerBridge left
   let request := cached.protectionRequest
   cached.root.approximation.refineIndex 0 request.val request.property
 
-set_option genInjectivity false in
 /-- A retained point owner and an actual same-initial numerical program compared with it.
 
 The original complete cache and its canonical-track readback remain intact.
@@ -544,7 +542,6 @@ abbrev Caches {left right : GaussianPolynomial} (bridge : OwnerBridge left right
 
 end InteriorStep
 
-set_option genInjectivity false in
 /-- Prepared interior root programs and genuine same-parameter handoffs for one original trace step.
 
 The selected bridge is cached with its complete original-selector equality.
@@ -644,7 +641,6 @@ private theorem region_refines {left right : GaussianPolynomial} {bridge : Owner
     (congrArg (fun box => box.Refines root.track.initial.box) program.initial_box).mpr nested
   exact original.trans actual
 
-set_option genInjectivity false in
 /-- One cached endpoint, its numerical program, protection region and same-parameter comparison. -/
 structure EndpointHandoff {left right : GaussianPolynomial} {bridge : OwnerBridge left right}
     {inputs : Inputs bridge} (caches : Caches bridge inputs) (time : Rational) (inside : Inside time)
@@ -662,7 +658,6 @@ structure EndpointHandoff {left right : GaussianPolynomial} {bridge : OwnerBridg
 
 constructive_injectivity EndpointHandoff
 
-set_option genInjectivity false in
 /-- Actual endpoint caches and computed same-parameter handoffs for one original interior family.
 
 The original family remains retained. Its two endpoint calls are executed once,
@@ -994,7 +989,6 @@ end InteriorStep
 
 namespace Trace
 
-set_option genInjectivity false in
 /-- Genuine prepared interior families along the exact original numerical trace.
 
 Every cons retains the original trace itself, the exact selected source/target
@@ -1140,7 +1134,6 @@ theorem ofStep_remaining {start middle finish : ChamberFrame} {step : ChamberOve
 
 end Interior
 
-set_option genInjectivity false in
 /-- The exact original trace and starting cache whose supplied interior family is absent.
 
 The absence equation concerns the actual offered prepared family. It establishes
@@ -1162,7 +1155,6 @@ structure InteriorRequest {start finish : ChamberFrame} {path : ChamberPath star
 
 constructive_injectivity InteriorRequest
 
-set_option genInjectivity false in
 /-- An actual supplied interior family or the exact finite request for its absent original contract. -/
 inductive InteriorOutcome {start finish : ChamberFrame} {path : ChamberPath start finish}
     {index : start.Index} {source : Root start index} (trace : Trace path index source)

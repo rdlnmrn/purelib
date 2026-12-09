@@ -72,7 +72,6 @@ theorem triangleStep_bounds {radius remainder tolerance : Fraction.Rational}
     exact Fraction.Field.div_mul_cancel_of_ne _ _ denominatorPositive.ne'
   exact ⟨positive, cap, scaled.trans_eq identity⟩
 
-set_option genInjectivity false in
 /-- Vertex and primitive-evaluation equalities for `TriangleValues`. -/
 structure TriangleValuesLaws (primitive : DensePrimitive polynomial box)
     (center : Canonical) (step : Fraction.Rational)
@@ -88,7 +87,6 @@ structure TriangleValuesLaws (primitive : DensePrimitive polynomial box)
   /-- Exact evaluation identity at the north vertex. -/
   third_eq : third = primitive.value.eval north
 
-set_option genInjectivity false in
 /-- The same east/north points and the three once-evaluated values of the supplied dense primitive. -/
 structure TriangleValues (primitive : DensePrimitive polynomial box)
     (center : Canonical) (step : Fraction.Rational) : Type where

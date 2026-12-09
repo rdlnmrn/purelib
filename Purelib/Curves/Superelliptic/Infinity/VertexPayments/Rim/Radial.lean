@@ -41,7 +41,6 @@ variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
   {depth extra : Nat} {fine : Refinement saved.meshes.cells depth} {fineExteriors : Exteriors fine}
   {intervals : List Subdivision.ParameterEdge}
 
-set_option genInjectivity false in
 /-- The signed native rim observation and both affine comparisons to its supplied fine sample.
 
 The scheduled point keeps the original signed parameter at the selected

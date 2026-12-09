@@ -157,7 +157,6 @@ public theorem appendAt_matching {left : Subdivision.Endpoint}
   cases fibre
   exact append_matching initial suffix index
 
-set_option genInjectivity false in
 /-- Two original trace pieces with their retained shared endpoint, complete fibre and ordered composition laws.
 
 The initial endpoint is the cached middle point, and its typed terminal

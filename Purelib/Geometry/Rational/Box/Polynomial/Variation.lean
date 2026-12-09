@@ -1,8 +1,11 @@
 module
 
+public import Purelib.RationalFunctions.Multivariate.Basic
+public import Purelib.Polynomial.Multivariate.Sparse
+public import Purelib.Polynomial.Bounds.Horner
 public import Purelib.Geometry.Rational.Box.Bounds
 public import Purelib.Geometry.Plane.Point.Basic
-public import Purelib.RationalFunctions.Multivariate.Bounds
+import Purelib.RationalFunctions.Multivariate.Bounds
 import Purelib.RationalFunctions.Multivariate.Reciprocal.Bounds
 import Purelib.Geometry.Plane.Point.BoxBounds
 import Purelib.Data.Rat.Bounds.Abs

@@ -36,7 +36,6 @@ open Purelib.Polynomial.Dense.Roots
 variable {source opposite : CoefficientPolynomial} {input : PositiveSideInput source opposite}
 variable {clearance : Certificate source} {family : PositiveFamily input}
 
-set_option genInjectivity false in
 /-- The original context occurrence and focused-degree coordinate of one retained geometric owner.
 
 An exact observation has its single coordinate. A higher observation uses
@@ -177,7 +176,6 @@ theorem block_multiplicity (prepared : Prepared input) (index : Fin prepared.ban
 
 end Occurrence
 
-set_option genInjectivity false in
 /-- The once-materialized geometric occurrences and original weighted word selected by their cached radial labels.
 
 Both the formal Bank and the geometric inventory retain the identical

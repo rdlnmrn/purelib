@@ -27,7 +27,6 @@ open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 
 variable {strip : GraphStrip} {cuts : List Rational} {depth : Nat}
 
-set_option genInjectivity false in
 /-- The original metric's Green and angular sources at the same auxiliary period grid.
 
 The Green sources live on the original uncut region. The boundary frame

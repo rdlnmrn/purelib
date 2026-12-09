@@ -64,7 +64,6 @@ same band fits there.
   · rw [same]
     exact selectedBandTopClearance elimination target geometry.newton.point geometry.radiusPositive
 
-set_option genInjectivity false in
 /-- The result of checking the same original band against a second ambient.
 
 Successful output retains the actual reambient state and its exact box
@@ -113,7 +112,6 @@ theorem state_box
     (target : Box) (fits : original.box.Refines target) :
     (state degree squarefree elimination current geometry original same target fits).box = original.box := rfl
 
-set_option genInjectivity false in
 /-- The original extraction geometry, band and checked second-ambient outcome.
 
 All retained data use the same original state and positive request. The

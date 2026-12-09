@@ -29,7 +29,6 @@ namespace Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Basic
 universe u
 variable {K : Type*} [CommRing K]
 
-set_option genInjectivity false in
 /-- A retained matrix inverse up to one common scalar on both sides.
 
 The original square matrix determines the dimension and coefficient ring; both product identities refer to the same

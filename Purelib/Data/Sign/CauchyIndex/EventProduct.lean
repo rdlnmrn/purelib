@@ -54,7 +54,6 @@ public theorem localProductEventTable
   rw [leftIdentity, rightIdentity]
   ring1
 
-set_option genInjectivity false in
 /-- One-sided endpoint admissibility for a complex sign product with nonzero factor pairs. -/
 public structure EndpointProductAdmissible
     (Aₑ Bₑ Cₑ Dₑ Eₑ Hₑ Aₜ Bₜ Cₜ Dₜ Eₜ Hₜ : Sign) : Prop where

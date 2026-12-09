@@ -53,7 +53,6 @@ open Purelib.Topology.Surface.Cut.BoundaryWord (CutBoundaryWord)
 variable {vertexCount faceCount : Nat} {faces : Fin faceCount → Stokes.OrientedTriangle vertexCount}
   {patch : SewingTree.SewnPatch faces} {leftLocal rightLocal : Fin faceCount → PrimitiveSewing.PrimitiveValues 3}
 
-set_option genInjectivity false in
 /-- Centered conjugate/value readings from two cached scalar samples on the same cut patch.
 
 The first original sample is conjugated after anchoring; the second is anchored directly, and the complete original

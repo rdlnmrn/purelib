@@ -100,7 +100,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {domains : Face.DomainBanks.FaceDomainBank current.frames grid.faces.regulars}
     {leftDifferential rightDifferential : Differentials.Basic.Differential genus}
 
-set_option genInjectivity false in
 /-- A paid paired comparison between an original branch region and its retained based excursion.
 
 It keeps the original outer annular faces, stem and hole requests, sewing geometry and two differential magnitude banks.
@@ -166,7 +165,6 @@ theorem floor_le (request : PairedBranchRequest bank entry sheet
   leftFixed rightFixed error floor) : floor ≤ request.index :=
   request.sewing.floor_le.trans (Nat.Order.le_max_right _ _)
 
-set_option genInjectivity false in
 /-- The actual paired cut balance and cached based-excursion polygon on the retained shared surface readings. -/
 structure Sample (request : PairedBranchRequest bank entry sheet
   leftFixed rightFixed error floor)

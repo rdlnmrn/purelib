@@ -169,7 +169,6 @@ namespace Collar
 
 end Collar
 
-set_option genInjectivity false in
 /-- Count, width-payment, offset-coordinate, face-table and boundary-reduction laws for a polygon collar. -/
 structure CollarLaws (polygon : Polygon path) (directions : polygon.CornerDirections)
     (count : Nat) (width : Fraction.Rational)
@@ -189,7 +188,6 @@ structure CollarLaws (polygon : Polygon path) (directions : polygon.CornerDirect
   /-- The same actual cancellation leaves no reversed pair in its retained boundary. -/
   boundary_reduced : mesh.boundary.Pairwise (fun first last => first ≠ last.reverse)
 
-set_option genInjectivity false in
 /-- A paid positive-width offset, its stored inner vertices and its actual indexed mesh.
 
 The original polygon and direction bank remain the parents. The cached count

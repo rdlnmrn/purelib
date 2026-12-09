@@ -78,7 +78,6 @@ private theorem firstRay_eq_lastRay_of_empty (ascending : Bool) (empty : cells =
     cases ascending <;> rfl
   | next => cases empty
 
-set_option genInjectivity false in
 /-- The specification equalities retained by a `FrameWord`. -/
 public structure FrameWordLaws (axis : Axis) (forward ascending : Bool)
     (source target : PortRay axis forward) (inside : List (PortRay axis forward))
@@ -92,7 +91,6 @@ public structure FrameWordLaws (axis : Axis) (forward ascending : Bool)
   /-- No original finite interior observation was added or removed. -/
   inside_eq : inside.map Subtype.val = (path.directedInside ascending).map Prod.snd
 
-set_option genInjectivity false in
 /-- A checked directed original angular path in one strict coordinate half-plane. -/
 public structure FrameWord (axis : Axis) (forward ascending : Bool) where
   /-- The source ray is the actual directed cached frame at the original source clock. -/
@@ -192,7 +190,6 @@ public theorem FrameWord.attachedScans_turn {axis : Axis} {forward ascending : B
 
 variable (path)
 
-set_option genInjectivity false in
 /-- The directed original frame word or the original cache entry whose clock sign is unpaid. -/
 public inductive FrameWordOutcome (axis : Axis) (forward ascending : Bool) where
   /-- The original directed first endpoint fails the retained strict coordinate. -/

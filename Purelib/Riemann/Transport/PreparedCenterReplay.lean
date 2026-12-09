@@ -53,7 +53,6 @@ open Purelib.Geometry.Rational (Box) in
 /-- The rational box type of the original root track. -/
 abbrev Box := Purelib.Geometry.Rational.Box
 
-set_option genInjectivity false in
 /-- Finite numerical inputs determining the prepared denominator cursor.
 
 These values encode the original polynomial parameter, boxes and requested bounds; source association is separate
@@ -249,7 +248,6 @@ theorem denominator_eq_anchor (edge : PreparedEdge curve differential) :
     [RootContinuation.CertifiedSquareRoot.approximation_sample, ← readingIndex_eq]
   rfl
 
-set_option genInjectivity false in
 /-- A saved denominator value with equality to the original selected witness.
 
 The equality retains the actual source association required for exact center restoration, including the original sample
@@ -286,7 +284,6 @@ theorem Sample.nonzero {edge : PreparedEdge curve differential} (sample : Sample
   rw [zero, Basic.normSq_zero] at positive
   exact (lt_irrefl _ positive)
 
-set_option genInjectivity false in
 /-- A numerical cursor or quotient check that failed with explicit unequal values. -/
 inductive Invalidity where
   /-- The saved cursor differs from the cursor computed from the retained metadata. -/ | cursor (saved expected : Nat)

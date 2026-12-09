@@ -323,7 +323,6 @@ open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian)
     (ChartRequest.firstPoint (request.plans.get
       i).request).coordinates.coordinate.prepared.denominator.name
 
-set_option genInjectivity false in
 /-- A cross-parent comparison is selected before either retained endpoint is read. Its coefficient cache is the one
 already prepared for the left parent. -/
 structure JunctionRequest (i j : Fin original.plans.length) (joined :

@@ -42,7 +42,6 @@ repeated entries in the displayed splitting spine. -/
   curve differential :=
   parents[index.val]'index.isLt
 
-set_option genInjectivity false in
 /-- A segment split with membership in the original parent-splitting family.
 
 The split keeps the exact queried parent's endpoints; its membership witness identifies the original retained family

@@ -81,7 +81,6 @@ abbrev RotationSign {channel : CoherentNamed}
     (Acquisition.State.initial separation.based) separation.gap separation.positive =>
     Acquisition.Signed.Gap.Decision.Outcome separation.based report.retained separation.gap
 
-set_option genInjectivity false in
 /-- The same paid rotation observations and their computed finite sign inspection. -/
 structure RotationResult {channel : CoherentNamed}
     (real : NamedEquivalent channel.name channel.conj.name) (prepared : Division.Prepared channel) where

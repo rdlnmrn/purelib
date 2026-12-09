@@ -29,7 +29,6 @@ open Purelib.Data.Rat
 open Purelib.Integration.Polynomial.Gaussian
 
 open Purelib.Integration.Polynomial.Gaussian.Segment.Basic (PolynomialSegment)
-set_option genInjectivity false in
 /-- An ordered family of compiled polynomial segments indexed by the exact original source path.
 
 Each retained head compilation belongs to its original source segment, and the dependent tail preserves the remaining

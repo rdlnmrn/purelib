@@ -29,7 +29,6 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
 public abbrev RootWalk (checked : Incidence gluing) (face : Fin faceCount) :=
   (root : Fin faceCount) × MateWalk checked root face
 
-set_option genInjectivity false in
 /-- An exhaustive assignment of original faces to exactly their paired-edge components.
 
 Every face has a retained walk from its root, and every original paired
@@ -150,7 +149,6 @@ end ComponentPartition
 public abbrev PartialComponents (checked : Incidence gluing) :=
   DependentVector fun face => Option (RootWalk checked face)
 
-set_option genInjectivity false in
 /-- The checked original component partition or the exact stopping condition of its finite construction. -/
 public inductive ComponentOutcome (checked : Incidence gluing) where
   /-- One search used its allowance with the displayed original mate walks still pending. -/

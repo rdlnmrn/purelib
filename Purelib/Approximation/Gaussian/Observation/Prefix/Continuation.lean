@@ -76,7 +76,6 @@ end Valid
 
 end Code
 
-set_option genInjectivity false in
 /-- One finite canonical request preserves its reading and prefix, with full payment or an explicit affine terminal. -/
 structure RequestResult (earlier : Code) (request : Cursor.Request) where
   /-- The actual computed or retained next finite code. -/ next : Code
@@ -151,7 +150,6 @@ abbrev State := Query.History.State Code.Valid Step.Valid
 
 namespace State
 
-set_option genInjectivity false in
 /-- An interpreted request retains its complete payment and the same next code's remaining saved chain. -/
 structure Result (earlier : State) (request : Cursor.Request) where
   /-- The actual next finite code and complete prefix or accuracy certificate. -/ result :
@@ -373,7 +371,6 @@ namespace Result
 
 end Result
 
-set_option genInjectivity false in
 /-- Retain an original canonical admission and that same exact finite rational history for numerical continuation. -/
 structure Result (trace : Basic.Trace Cursor.Question Reply) where
   /-- The original source-produced canonical admission and its actual proper-box survivor. -/ admitted : Admitted trace

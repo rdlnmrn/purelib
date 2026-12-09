@@ -41,7 +41,6 @@ surface, an infinite chain, or a global integration object.
 namespace Purelib.Integration.Path.Cancellation
 
 open Purelib.Approximation.Gaussian in
-set_option genInjectivity false in
 /-- Two retained coherent boundary names with a certificate that the reverse is equivalent to the negative forward name.
 -/
 structure BoundaryPair where
@@ -152,7 +151,6 @@ def ofProgramReversal (program : Comparison.RefinementProgram)
 end BoundaryPair
 
 open Purelib.Integration.Program in
-set_option genInjectivity false in
 /-- An original refinement program retained together with its indexed reversal models. -/
 structure ProgramBoundaryPair where
   /-- The retained original forward name or refinement program. -/ forward : Comparison.RefinementProgram

@@ -45,7 +45,6 @@ open Purelib.Approximation.Gaussian.Coherent.Additive
 variable {parameter : Rational} {positive : 0 < parameter} {Item : Type} {turns : Item → Lifted parameter}
   {base : Direction parameter} {entries : List Item}
 
-set_option genInjectivity false in
 /-- The specification equalities retained by a `ChordBank`. -/
 structure ChordBankLaws (original : Realization positive turns base entries) (sources : Sources original)
     (count : Nat) (countOriginal : count = entries.length)
@@ -69,7 +68,6 @@ structure ChordBankLaws (original : Realization positive turns base entries) (so
   /-- The retained cell table agrees with its original construction over the supplied curves and partitions. -/
   cells_eq : cells = cellTable original sources count countOriginal curves curves_eq partitions partitions_eq
 
-set_option genInjectivity false in
 /-- Retained original chord-level curve, preparation, scanner, partition and cell tables. -/
 structure ChordBank (original : Realization positive turns base entries) (sources : Sources original)
     (count : Nat) (countOriginal : count = entries.length) where
@@ -133,7 +131,6 @@ section
 variable {original : Realization positive turns base entries} {sources : Sources original}
   {count : Nat} {countOriginal : count = entries.length}
 
-set_option genInjectivity false in
 /-- Retained radial matrix, restriction and floor rows indexed by a chord bank. -/
 structure CellGeometry (chords : ChordBank original sources count countOriginal) where
   /-- The same retained original radial matrix rows. -/
@@ -149,7 +146,6 @@ structure CellGeometry (chords : ChordBank original sources count countOriginal)
   /-- The retained radial floor rows agree with the cell-table minimum rows. -/
   minimum_eq : minimum = CellPrograms.minimumRows chords.cells
 
-set_option genInjectivity false in
 /-- The specification equalities retained by `CellProgramRows`. -/
 structure CellProgramRowsLaws (chords : ChordBank original sources count countOriginal)
     (geometry : CellGeometry chords)
@@ -175,7 +171,6 @@ structure CellProgramRowsLaws (chords : ChordBank original sources count countOr
   /-- The retained output-head rows agree with the cell-table head rows. -/
   heads_eq : heads = CellPrograms.headRows chords.cells
 
-set_option genInjectivity false in
 /-- Retained physical, projected, source-program and head rows indexed by a chord bank and cell geometry. -/
 structure CellProgramRows (chords : ChordBank original sources count countOriginal)
     (geometry : CellGeometry chords) where
@@ -226,7 +221,6 @@ theorem heads_eq {chords : ChordBank original sources count countOriginal}
 
 end CellProgramRows
 
-set_option genInjectivity false in
 /-- Retained cell-occurrence word and whole output and geometric folds over cell program rows. -/
 structure FoldSummary (chords : ChordBank original sources count countOriginal)
     {geometry : CellGeometry chords} (programRows : CellProgramRows chords geometry) where
@@ -246,7 +240,6 @@ structure FoldSummary (chords : ChordBank original sources count countOriginal)
 
 end
 
-set_option genInjectivity false in
 /-- Saved source observations retain the exact original tables and all already materialized row and whole folds.
 
 The structure contains constructor readbacks for the original preparations,

@@ -18,7 +18,6 @@ open Purelib.Geometry.Plane.Point (environment)
 abbrev FloorOn (domain : Point Rational → Prop) (read : Point Rational → Rational) :=
   {value : Rational // 0 < value ∧ ∀ point, domain point → value ≤ read point}
 
-set_option genInjectivity false in
 /-- The original coefficient domains and positive principal minors of an original rational metric.
 
 The numerical floors concern the actual metric selected by the caller. The

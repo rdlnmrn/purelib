@@ -119,7 +119,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {domains : FaceDomainBank current.frames
     next.faces.regulars} {differential : Differential genus}
 
-set_option genInjectivity false in
 /-- The ordered request bank for branch stems on a retained coordinate inclusion.
 
 Each indexed branch and initial sheet retains its own excursion-to-boundary comparison on the enlarged mesh. -/

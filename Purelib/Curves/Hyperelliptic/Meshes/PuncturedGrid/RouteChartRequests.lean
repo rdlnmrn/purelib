@@ -97,7 +97,6 @@ theorem route_supported {edge : OrientedEdge vertices.count} (route :
 
 end RouteChartRequests
 
-set_option genInjectivity false in
 /-- Ordered chart-change requests indexed by their exact retained route spine.
 
 The empty constructor retains the original empty word. Each nonempty constructor
@@ -268,7 +267,6 @@ end RouteChartRequests
 
 namespace RouteChartRequests
 
-set_option genInjectivity false in
 /-- A count-paid whole-word chart charge with its retained route preparations.
 
 The original per-term allowance pays every signed occurrence. The cached common
@@ -392,7 +390,6 @@ theorem rebudget_requests {previous : Fraction.Rational}
   unfold rebudget
   rfl
 
-set_option genInjectivity false in
 /-- Exact input, post-bank comparison, discrepancy-list and sum laws for `RouteChartRequest.Comparisons`. -/
 structure ComparisonsLaws {polynomial : Option (Ordinary curve.polynomial)}
     (request : RouteChartRequest assigned differential domains target polynomial) {stage : Nat}
@@ -416,7 +413,6 @@ structure ComparisonsLaws {polynomial : Option (Ordinary curve.polynomial)}
   /-- The cached chart residual is the literal sum of its retained ordered changes. -/
   sum_eq : sum = Gaussian.Norm.Sum.Basic.gaussianSum errors
 
-set_option genInjectivity false in
 /-- The actual post-bank contact products together with their once-read ordered discrepancies and sum.
 
 The numerical list retains the literal signed chart changes on the SAME

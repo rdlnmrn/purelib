@@ -48,8 +48,6 @@ open Purelib.Topology.Knot.Spatial.RationalGeometry
 
 public section
 
-set_option genInjectivity false
-
 /-! ## Constructive rational order helpers -/
 
 private theorem rat_lt_trans {a b c : Rational} (h1 : a < b) (h2 : b < c) : a < c :=
@@ -174,7 +172,6 @@ tetrahedron `(a, b, c, d)`, `-1` if strictly inside negatively-oriented `(a, b, 
   else if f0 < 0 ∧ f1 < 0 ∧ f2 < 0 ∧ f3 < 0 then -1
   else 0
 
-set_option genInjectivity false in
 /-- A point `x` avoids all four face planes of tetrahedron `(a, b, c, d)`. -/
 structure PointTetFacesGeneric (a b c d x : Point3) : Prop where
   /-- `x` avoids face `ABC`. -/
@@ -186,7 +183,6 @@ structure PointTetFacesGeneric (a b c d x : Point3) : Prop where
   /-- `x` avoids face `BCD`. -/
   faceBCD : orient3 b c d x ≠ 0
 
-set_option genInjectivity false in
 /-- The line of segment `seg` avoids all six edges of tetrahedron `(a, b, c, d)`. -/
 structure SegmentTetEdgesGeneric (a b c d : Point3) (seg : Segment3) : Prop where
   /-- Segment line avoids edge `AB`. -/
@@ -202,7 +198,6 @@ structure SegmentTetEdgesGeneric (a b c d : Point3) (seg : Segment3) : Prop wher
   /-- Segment line avoids edge `CD`. -/
   eCD : orient3 seg.start seg.finish c d ≠ 0
 
-set_option genInjectivity false in
 /-- Generic position of a segment `seg` relative to a non-degenerate tetrahedron `(a, b, c, d)`:
 non-zero volume, endpoints avoid all 4 face planes, and the segment line avoids all 6 edges. -/
 structure SegmentTetGeneric (a b c d : Point3) (seg : Segment3) : Prop where

@@ -179,7 +179,6 @@ variable {firstPolynomial secondPolynomial : DensePolynomial Canonical}
 variable {first : Dense.Companion firstPolynomial} {second : Dense.Companion secondPolynomial}
 variable {operation : Operation}
 
-set_option genInjectivity false in
 /-- Defining equalities for the result radius, inverse-row folds, and residual multipliers of `Bounds`. -/
 structure BoundsLaws (elimination : Elimination operation first second)
     (firstRadius secondRadius : Fraction.Rational)
@@ -205,7 +204,6 @@ structure BoundsLaws (elimination : Elimination operation first second)
     ((firstPolynomial.natDegree * secondPolynomial.natDegree : Nat) : Fraction.Rational) ^ 2 *
       inverseBound * residual
 
-set_option genInjectivity false in
 /-- Computed disk and inverse-row budgets for one original retained arithmetic elimination.
 
 Both complete original companion-bound caches are retained. The result radius

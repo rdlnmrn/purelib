@@ -77,7 +77,6 @@ public def uncutAngularOfClearances (checked : Prepared strip cuts depth)
     positiveA positiveD mixedNonnegative (fun point inside => bounds point (checked.uncut_contains point inside))
     canonical heads headsOriginal period periodOriginal periodGeometric
 
-set_option genInjectivity false in
 /-- Uniform metric admissions and bounds on the original physical strip. -/
 public structure MetricBounds (strip : GraphStrip) (metric : Field) (density : RationalFunction 2) where
   /-- The metric is defined and positive throughout the original region. -/
@@ -100,7 +99,6 @@ public structure MetricBounds (strip : GraphStrip) (metric : Field) (density : R
       (metric.formAt point).matrix.b ^ 2 ≤ mixedSquared
 
 attribute [local irreducible] Boundary.ofStrip Boundary.cornerCurve Boundary.image GraphStrip.forward Boundary.clock in
-set_option genInjectivity false in
 /-- The native sides, native corners and framed rays of the same checked original uncut strip. -/
 public structure UncutFrame (checked : Prepared strip cuts depth) (metric : Field) (density : RationalFunction 2) where
   /-- The original native vector preparations on each directed side. -/
@@ -119,7 +117,6 @@ public def uncutFrame (checked : Prepared strip cuts depth) (metric : Field) (de
   let corners := DependentVector.ofFn (cornerDirection geometry)
   ⟨sides.get, corners.get, Frame.Bank.prepare metric density geometry sides.get corners.get⟩
 
-set_option genInjectivity false in
 /-- The actual angular observations and paid canonical period for one original uncut frame. -/
 public structure UncutAngular {checked : Prepared strip cuts depth} (saved : UncutFrame checked metric density)
     (parameter : Rational) where
@@ -132,7 +129,6 @@ public structure UncutAngular {checked : Prepared strip cuts depth} (saved : Unc
   /-- The same original period's paid apartness preparation. -/
   paidPeriod : Division.Prepared period.1
 
-set_option genInjectivity false in
 /-- The original canonical source, cached observations and apart denominator used by uncut angular readers. -/
 private structure CanonicalPeriod (parameter : Rational) where
   /-- The original four directed diamond sides. -/
@@ -187,7 +183,6 @@ private structure CanonicalPeriod (parameter : Rational) where
   exact ⟨canonical.source, canonical.period, ⟨scans.1.get, scans.2.1.get, scans.frameAt, actual.1, actual.2⟩,
     canonical.paid⟩
 
-set_option genInjectivity false in
 /-- Positive clearances for the actual native and framed rays of the same geometry. -/
 public structure DirectionClearances {checked : Prepared strip cuts depth}
     (saved : UncutFrame checked metric density) where
@@ -249,7 +244,6 @@ strip. Each finite scan uses the certified positive floor of its own ray.
   let angular := angularFromClearances checked factor metricExpressions bounds saved clearances
   ⟨angular, read saved angular⟩
 
-set_option genInjectivity false in
 /-- A bounded reading of an already retained frame with both actual check banks. -/
 public structure CheckedFrameReading {checked : Prepared strip cuts depth} (saved : UncutFrame checked metric density)
     (parameter : Rational) (rayDepth : Nat) (Result : UncutAngular saved parameter → Type u) where

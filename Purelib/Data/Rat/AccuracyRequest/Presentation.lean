@@ -10,7 +10,6 @@ open Purelib.Data.Rat
 /-- An admissible accuracy tolerance is strictly positive. -/
 @[expose] public def Valid (tolerance : Fraction.Rational) : Prop := 0 < tolerance
 
-set_option genInjectivity false in
 /-- The result of checking a rational accuracy tolerance. -/
 public inductive Check (tolerance : Fraction.Rational) where
   /-- The tolerance is strictly positive. -/ | valid (positive : Valid tolerance)

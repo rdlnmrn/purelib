@@ -90,7 +90,7 @@ def reference_transition_ofCell {input : CoherentNamed} (branch targetBranch : C
     (referenceBranch : Chart.Anchored.AnchoredChart input)
     (reference_eq : referenceBranch =
       reference branch correction seed loop canonical bank bank_eq increment increment_eq)
-    (cell : Cell) (small : cell.radiusSq ≤ 1 / 16)
+    (cell : Cell) (small : cell.radiusSq ≤ 1 / 4)
     (referenceMember : Cell.CellMember cell referenceBranch.output)
     (targetMember : Cell.CellMember cell targetBranch.output) :
     Equivalence.NamedEquivalent (Chart.Transition.transition branch targetBranch).name
@@ -124,7 +124,7 @@ def reference_transition_ofCellViews {input : CoherentNamed} (branch targetBranc
     (referenceView targetView : CoherentNamed)
     (referenceEquivalent : Equivalence.NamedEquivalent referenceBranch.output.name referenceView.name)
     (targetEquivalent : Equivalence.NamedEquivalent targetBranch.output.name targetView.name)
-    (cell : Cell) (small : cell.radiusSq ≤ 1 / 16)
+    (cell : Cell) (small : cell.radiusSq ≤ 1 / 4)
     (referenceMember : Cell.CellMember cell referenceView) (targetMember : Cell.CellMember cell targetView) :
     Equivalence.NamedEquivalent (Chart.Transition.transition branch targetBranch).name
       (intMultiple correction.value loop.2.integralSum).name := by

@@ -27,7 +27,6 @@ namespace Purelib.Data.CCL.Transducer.Replay
 open Purelib.Approximation.Gaussian in
 open Purelib.Data.CCL.Transducer in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Retain the executable replay mode, exact recipe cursor and phase-specific normalization data.
 
 Initial and low modes retain their cursor and count; loop mode also retains its regular kind and domain data. Residual

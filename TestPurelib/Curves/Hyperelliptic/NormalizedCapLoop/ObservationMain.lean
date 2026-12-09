@@ -10,6 +10,7 @@ public def main (arguments : List String) : IO Unit :=
   match arguments with
   | ["--compound-cases"] => do
       Purelib.System.IO.println "fixture-inputs"
+      Purelib.System.IO.println "exterior-prefix"
       Purelib.System.IO.println "origin-preparation"
       Purelib.System.IO.println "origin-attachment"
       Purelib.System.IO.println "origin-anchor"
@@ -27,6 +28,7 @@ public def main (arguments : List String) : IO Unit :=
       Purelib.System.IO.println "normalized-loop"
   | ["--compound-case", "fixture-inputs"] =>
       NormalizedCapLoop.Observation.checkInputs
+  | ["--compound-case", "exterior-prefix"] => NormalizedCapLoop.Observation.checkExteriorPrefix
   | ["--compound-case", "origin-preparation"] =>
       NormalizedCapLoop.Observation.checkOriginPreparation ⟨0, by decide⟩
   | ["--compound-case", "origin-attachment"] =>

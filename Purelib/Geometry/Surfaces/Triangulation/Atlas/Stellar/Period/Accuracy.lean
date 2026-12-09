@@ -33,7 +33,6 @@ variable {rootVertices rootFaces vertices faces depth : Nat} {Ambient : Type u}
   {charts : Charts rootFaces Ambient (fun _ => Field)}
   {mesh : Mesh original charts vertices faces}
 
-set_option genInjectivity false in
 /-- Finite accuracy cutoffs for the original seams and closed vertices of an admitted mesh.
 
 The period depth permits every original determinant comparison, including
@@ -52,7 +51,6 @@ public structure BoundaryCutoffs (prepared : mesh.FacePeriodPreparation depth)
       (∀ vertex ∈ mesh.surface.interiorVertices,
         Fraction.abs (reading.samples.vertexDefect vertex) ≤ PeriodSamples.localAllowance mesh.surface request)}
 
-set_option genInjectivity false in
 /-- The actual shared grids and original observations at one paid atlas request. -/
 public structure PaidReading (prepared : mesh.FacePeriodPreparation depth)
     (ready : ∀ face, prepared.ReadyAt face) (request : Request) where

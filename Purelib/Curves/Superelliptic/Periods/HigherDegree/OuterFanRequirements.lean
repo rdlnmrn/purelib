@@ -517,7 +517,6 @@ public theorem zero_unit : (0 : Rational) ≤ 0 ∧ (0 : Rational) ≤ 1 := ⟨b
   ⟨(allowance / 2) / (8 * max 1 sourceBound),
     Field.div_pos_direct targetPos (Arithmetic.mul_pos_direct (by decide) sSourcePos)⟩
 
-set_option genInjectivity false in
 /-- Uniform scalar ceilings covering every outer-fan mixed contact of one row family. -/
 public structure OuterFanCeilings where
   /-- Uniform upper bound on every outer-fan squared secant width. -/
@@ -531,7 +530,6 @@ public structure OuterFanCeilings where
   /-- Uniform upper bound on `reciprocalVariationBound` at `radBound`. -/
   varBound : Rational
 
-set_option genInjectivity false in
 /-- Uniform pre-stage requirements covering every outer-fan mixed contact of one row family. -/
 public structure OuterFanRequirements where
   /-- Uniform scalar ceilings on secant widths, radii, slopes and variations. -/

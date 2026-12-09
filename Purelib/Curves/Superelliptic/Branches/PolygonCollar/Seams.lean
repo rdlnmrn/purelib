@@ -208,7 +208,6 @@ def prepareEdge (overlaps : BranchOverlaps cycle start) {path : ParameterPath ov
       parameters.property.2.2) prepared.1
   ⟨inside, Cap.Point.transport (targetInside := inside) prepared.2 parameters.property.2.2⟩
 
-set_option genInjectivity false in
 /-- Both retained seam views share the same transported point cache and identical complete curve programs.
 
 The two original face-side positions and reversed rational parameters

@@ -42,7 +42,6 @@ abbrev Charts (owner : Stokes.Triangulation vertexCount faceCount)
     (positions : VectorData (Vector3 Rational) vertexCount) :=
   DependentVector (fun index => Chart (firstEdge owner positions index) (secondEdge owner positions index))
 
-set_option genInjectivity false in
 /-- An ordered finite bank of spatial edges either has all its charts or an indexed degenerate pair. -/
 inductive ChartPreparation {size : Nat} (first second : Fin size → Vector3 Rational) where
   /-- Each chart is retained at its original index. -/

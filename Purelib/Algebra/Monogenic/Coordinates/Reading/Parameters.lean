@@ -95,7 +95,6 @@ theorem sourceFactorValue_nonnegative {factor multiplier powerWeight parentGain 
 
 variable {K : Type*} [CommRing K] {dimension : Nat} {generator : SquareMatrix K dimension}
 
-set_option genInjectivity false in
 /-- Defining specification equalities linking cached cyclic reading scalars to the original caches. -/
 structure ParametersLaws (cyclic : Cyclic generator) (parent : Weight K) (parentGain radius : Rational)
     (weights : Cyclic.Weights cyclic parent) (powers : Power.Radius dimension radius)
@@ -112,7 +111,6 @@ structure ParametersLaws (cyclic : Cyclic generator) (parent : Weight K) (parent
   /-- The source coefficient consumes the same original cached data. -/
   sourceFactor_eq : sourceFactor = sourceFactorValue factor multiplier weights.powerTotal parentGain powers.growthTotal
 
-set_option genInjectivity false in
 /-- Cached original matrix and radius data with the fixed gain and linear error coefficients they determine.
 
 The parent weight, fixed parent gain and fixed squared radius remain indices.

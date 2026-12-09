@@ -309,7 +309,6 @@ public def signedPatches (longGrid profileGrid : QuarterPeriod.Quadrature) : Lis
   quarterOrder.map fun longitude =>
     quarterOrder.map fun profile => signedReading (longitude, profile) longGrid profileGrid
 
-set_option genInjectivity false in
 /-- One complete original torus observation retains the sixteen signed quarter-square readings.
 
 Both original parameter grids remain indices. The retained rows run over

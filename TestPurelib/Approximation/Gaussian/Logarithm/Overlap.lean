@@ -68,10 +68,9 @@ private def chart (lower : Rational) (positive : 0 < lower) (admitted : lower �
       rw [possible]
       exact admitted.trans (by rw [point_eq]; decide))
     (by
-      intro numerator denominator numeratorPossible denominatorPossible
+      intro numerator numeratorPossible
       change numerator = point at numeratorPossible
-      change denominator = point at denominatorPossible
-      rw [numeratorPossible, denominatorPossible, point_eq]
+      rw [numeratorPossible, point_eq]
       decide)
     (Named.exact 0)
 
@@ -110,10 +109,9 @@ private theorem reduced_bound (original : Anchored.AnchoredChart (CoherentNamed.
     normSq candidate ≤ reducedRadius := by
   rcases Reduction.reduced_possible (Named.exact point) original.chart.factor
     original.chart.denominatorApart possible with
-      ⟨numerator, denominator, numeratorPossible, denominatorPossible, valueEq⟩
+      ⟨numerator, numeratorPossible, valueEq⟩
   change numerator = point at numeratorPossible
-  change denominator = point at denominatorPossible
-  rw [valueEq, numeratorPossible, denominatorPossible, factor, point_eq]
+  rw [valueEq, numeratorPossible, factor, point_eq]
   decide
 
 /-- The actual source samples and retained correction admit the original anchored output in the small cell. -/

@@ -1,5 +1,6 @@
 module
 
+import Purelib.Calculus.Analytic.ComplexVal.OperationalEquivalence
 public import Purelib.Calculus.Analytic.ComplexVal
 public import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Rat.Fraction
@@ -102,46 +103,10 @@ private theorem ite_eq_right {p : Prop} [Decidable p] {α : Sort u} {a b : α} (
   | isTrue hp => exact (h hp).elim
   | isFalse _ => rfl
 
-private theorem sub_sub_sub_eqv (a b c d : ComplexVal) :
-    Eqv (ComplexVal.sub (ComplexVal.sub a b) (ComplexVal.sub c d))
-      (ComplexVal.sub (ComplexVal.sub a c) (ComplexVal.sub b d)) := by
-  have h1 : Eqv (ComplexVal.sub (ComplexVal.sub a b) (ComplexVal.sub c d))
-      (ComplexVal.add (ComplexVal.add a (ComplexVal.neg c)) (ComplexVal.add (ComplexVal.neg b) d)) := by
-    apply eqv_trans (sub_eqv_add_neg _ _)
-    apply eqv_trans (add_congr (sub_eqv_add_neg a b) (eqv_trans (neg_sub c d)
-      (eqv_trans (sub_eqv_add_neg d c) (add_comm d (ComplexVal.neg c)))))
-    apply eqv_trans (add_assoc a (ComplexVal.neg b) _)
-    apply eqv_trans (add_congr (eqv_refl a) (eqv_symm (add_assoc (ComplexVal.neg b) (ComplexVal.neg c) d)))
-    apply eqv_trans (add_congr (eqv_refl a) (add_congr (add_comm (ComplexVal.neg b) (ComplexVal.neg c)) (eqv_refl d)))
-    apply eqv_trans (add_congr (eqv_refl a) (add_assoc (ComplexVal.neg c) (ComplexVal.neg b) d))
-    exact eqv_symm (add_assoc a (ComplexVal.neg c) (ComplexVal.add (ComplexVal.neg b) d))
-  have h2 : Eqv (ComplexVal.sub (ComplexVal.sub a c) (ComplexVal.sub b d))
-      (ComplexVal.add (ComplexVal.add a (ComplexVal.neg c)) (ComplexVal.add (ComplexVal.neg b) d)) := by
-    apply eqv_trans (sub_eqv_add_neg _ _)
-    exact add_congr (sub_eqv_add_neg a c)
-      (eqv_trans (neg_sub b d) (eqv_trans (sub_eqv_add_neg d b) (add_comm d (ComplexVal.neg b))))
-  exact eqv_trans h1 (eqv_symm h2)
-
-private theorem right_distrib_sub (a b x : ComplexVal) :
-    Eqv (ComplexVal.mul (ComplexVal.sub a b) x) (ComplexVal.sub (ComplexVal.mul a x) (ComplexVal.mul b x)) :=
-  eqv_trans (mul_congr (sub_eqv_add_neg a b) (eqv_refl x))
-    (eqv_trans (right_distrib a (ComplexVal.neg b) x)
-      (eqv_trans (add_congr (eqv_refl _) (neg_mul b x)) (eqv_symm (sub_eqv_add_neg _ _))))
-
 private theorem mul_sub_mul_split (x y u v : ComplexVal) :
     Eqv (ComplexVal.sub (ComplexVal.mul x y) (ComplexVal.mul u v))
       (ComplexVal.add (ComplexVal.mul x (ComplexVal.sub y v)) (ComplexVal.mul (ComplexVal.sub x u) v)) := by
-  apply eqv_trans _ (eqv_symm (add_congr (ComplexVal.left_distrib_sub x y v) (right_distrib_sub x u v)))
-  apply eqv_trans (sub_eqv_add_neg _ _)
-  apply eqv_trans (eqv_symm (add_zero _))
-  apply eqv_trans (add_congr (eqv_refl _)
-    (eqv_trans (eqv_symm (add_neg_eqv_zero (ComplexVal.mul x v))) (add_comm _ _)))
-  apply eqv_trans (add_assoc (ComplexVal.mul x y) (ComplexVal.neg (ComplexVal.mul u v)) _)
-  apply eqv_trans (add_congr (eqv_refl _) (add_comm (ComplexVal.neg (ComplexVal.mul u v)) _))
-  apply eqv_trans (add_congr (eqv_refl _)
-    (add_assoc (ComplexVal.neg (ComplexVal.mul x v)) (ComplexVal.mul x v) (ComplexVal.neg (ComplexVal.mul u v))))
-  apply eqv_trans (eqv_symm (add_assoc (ComplexVal.mul x y) (ComplexVal.neg (ComplexVal.mul x v)) _))
-  exact add_congr (eqv_symm (sub_eqv_add_neg _ _)) (eqv_symm (sub_eqv_add_neg _ _))
+  ccl_equiv
 
 /-! ### Pure `NormLe`-based nonnegativity predicate (`RealNonneg`) -/
 
@@ -282,13 +247,7 @@ private theorem normGe_of_realNonneg_sub {x : ComplexVal} {a : Rational} (ha : 0
             have hEq2 : Eqv (ComplexVal.sub (ofGaussian ⟨a + r, 0⟩) x)
                 (ComplexVal.neg (ComplexVal.sub (ComplexVal.sub x (ofGaussian ⟨a, 0⟩)) (ofGaussian ⟨r, 0⟩))) := by
               rw [← real_add_real]
-              apply eqv_trans (sub_congr (ofGaussian_add ⟨a, 0⟩ ⟨r, 0⟩) (eqv_refl x))
-              apply eqv_trans (eqv_symm (neg_sub x _))
-              apply neg_congr
-              apply eqv_trans (sub_eqv_add_neg _ _)
-              apply eqv_trans (add_congr (eqv_refl x) (neg_add (ofGaussian ⟨a, 0⟩) (ofGaussian ⟨r, 0⟩)))
-              apply eqv_trans (eqv_symm (add_assoc x (ComplexVal.neg (ofGaussian ⟨a, 0⟩)) _))
-              exact eqv_trans (add_congr (eqv_symm (sub_eqv_add_neg x _)) (eqv_refl _)) (eqv_symm (sub_eqv_add_neg _ _))
+              ccl_equiv [ofGaussian_add ⟨a, 0⟩ ⟨r, 0⟩]
             exact normLe_of_eqv (eqv_symm hEq2) (normLe_neg hr)
           have hSub := normGe_sub_of_normLe_normGe hXSub hAR (by
             have hHalf : δ / 2 ≤ δ := by
@@ -302,12 +261,7 @@ private theorem normGe_of_realNonneg_sub {x : ComplexVal} {a : Rational} (ha : 0
               have hA := add_le_add_left_rat hr0 a; rwa [_root_.add_zero] at hA)))
           have hNegX : Eqv (ComplexVal.sub (ComplexVal.sub (ofGaussian ⟨a + r, 0⟩) x) (ofGaussian ⟨a + r, 0⟩))
               (ComplexVal.neg x) := by
-            apply eqv_trans (sub_eqv_add_neg _ _)
-            apply eqv_trans (add_congr (sub_eqv_add_neg _ _) (eqv_refl _))
-            apply eqv_trans (add_assoc _ (ComplexVal.neg x) _)
-            apply eqv_trans (add_congr (eqv_refl _) (add_comm (ComplexVal.neg x) _))
-            apply eqv_trans (eqv_symm (add_assoc _ _ (ComplexVal.neg x)))
-            exact eqv_trans (add_congr (add_neg_eqv_zero _) (eqv_refl _)) (zero_add _)
+            ccl_equiv
           have hG := normGe_of_eqv hNegX hSub
           exact normGe_of_neg hG
         have hContra := le_of_normGe_normLe hXGe hXLe
@@ -344,42 +298,15 @@ private theorem normLe_of_real_sandwich {x : ComplexVal} {a r : Rational} (hr : 
           (ComplexVal.sub (ComplexVal.sub x (ofGaussian ⟨a, 0⟩)) (ofGaussian ⟨r1, 0⟩))
           (ComplexVal.sub (ComplexVal.sub (ofGaussian ⟨a + r, 0⟩) x) (ofGaussian ⟨r2, 0⟩)))
         (ofGaussian ⟨r - (r1 + r2), 0⟩) := by
-      have hCancelX : Eqv (ComplexVal.add (ComplexVal.sub x (ofGaussian ⟨a, 0⟩))
-          (ComplexVal.sub (ofGaussian ⟨a + r, 0⟩) x)) (ofGaussian ⟨r, 0⟩) := by
-        apply eqv_trans (add_comm _ _)
-        apply eqv_trans (add_congr (sub_eqv_add_neg _ _) (sub_eqv_add_neg _ _))
-        apply eqv_trans (add_assoc (ofGaussian ⟨a + r, 0⟩) (ComplexVal.neg x) _)
-        apply eqv_trans (add_congr (eqv_refl _) (eqv_symm (add_assoc (ComplexVal.neg x) x _)))
-        apply eqv_trans (add_congr (eqv_refl _)
-          (add_congr (eqv_trans (add_comm _ _) (add_neg_eqv_zero x)) (eqv_refl _)))
-        apply eqv_trans (add_congr (eqv_refl _) (zero_add _))
-        apply eqv_trans (add_congr (eqv_refl _) (eqv_symm (ofGaussian_neg _)))
-        apply eqv_trans (eqv_symm (ofGaussian_add _ _))
-        have hAr : (⟨a + r, 0⟩ : Canonical) + -(⟨a, 0⟩ : Canonical) = ⟨r, 0⟩ := by
-          apply ext
-          · change a + r + -a = r; ring1
-          · change (0 : Rational) + -0 = 0; ring1
-        rw [hAr]; exact eqv_refl _
-      have hGroup : ∀ u v c d : ComplexVal,
-          Eqv (ComplexVal.add (ComplexVal.sub u c) (ComplexVal.sub v d))
-            (ComplexVal.sub (ComplexVal.add u v) (ComplexVal.add c d)) := by
-        intro u v c d
-        apply eqv_trans (add_congr (sub_eqv_add_neg u c) (sub_eqv_add_neg v d))
-        apply eqv_trans (add_assoc u (ComplexVal.neg c) (ComplexVal.add v (ComplexVal.neg d)))
-        apply eqv_trans (add_congr (eqv_refl u) (eqv_symm (add_assoc (ComplexVal.neg c) v (ComplexVal.neg d))))
-        apply eqv_trans (add_congr (eqv_refl u) (add_congr (add_comm (ComplexVal.neg c) v) (eqv_refl _)))
-        apply eqv_trans (add_congr (eqv_refl u) (add_assoc v (ComplexVal.neg c) (ComplexVal.neg d)))
-        apply eqv_trans (eqv_symm (add_assoc u v (ComplexVal.add (ComplexVal.neg c) (ComplexVal.neg d))))
-        exact eqv_trans (add_congr (eqv_refl _) (eqv_symm (neg_add c d))) (eqv_symm (sub_eqv_add_neg _ _))
-      apply eqv_trans (hGroup _ _ _ _)
-      apply eqv_trans (sub_congr hCancelX
-        (eqv_trans (eqv_symm (ofGaussian_add _ _)) (by rw [real_add_real]; exact eqv_refl _)))
-      apply eqv_trans (eqv_symm (ofGaussian_sub _ _))
       have hS : (⟨r, 0⟩ : Canonical) - ⟨r1 + r2, 0⟩ = ⟨r - (r1 + r2), 0⟩ := by
         apply ext
         · rfl
         · change (0 : Rational) - 0 = 0; ring1
-      rw [hS]; exact eqv_refl _
+      rw [← hS, ← real_add_real a r]
+      have sum : Eqv (ofGaussian ⟨r1 + r2, 0⟩) (ComplexVal.add (ofGaussian ⟨r1, 0⟩) (ofGaussian ⟨r2, 0⟩)) := by
+        rw [← real_add_real]
+        exact ofGaussian_add _ _
+      ccl_equiv [ofGaussian_add ⟨a, 0⟩ ⟨r, 0⟩, ofGaussian_sub ⟨r, 0⟩ ⟨r1 + r2, 0⟩, sum]
     exact normLe_of_eqv hEq (normLe_add h1 h2)
   have hDiffSq : (r - (r1 + r2)) ^ 2 ≤ (eps / 3 + eps / 3) ^ 2 := by
     have hG := (normLe_ofGaussian_iff _ (rat_add_nonneg hThird.le hThird.le)).mp hSumNorm
@@ -767,20 +694,7 @@ private theorem realNonneg_expVal_ge_one_add_val {v : ComplexVal} (hvNN : RealNo
         (ComplexVal.sub v (ofGaussian ⟨t, 0⟩))) := by
     have h1t : Eqv (ofGaussian ⟨1 + t, 0⟩) (ComplexVal.add ComplexVal.one (ofGaussian ⟨t, 0⟩)) := by
       rw [← real_add_real]; exact ofGaussian_add ⟨1, 0⟩ ⟨t, 0⟩
-    have hSub1 : Eqv (ComplexVal.sub (ComplexVal.add ComplexVal.one v) (ofGaussian ⟨1 + t, 0⟩))
-        (ComplexVal.sub v (ofGaussian ⟨t, 0⟩)) := by
-      apply eqv_trans (sub_congr (eqv_refl _) h1t)
-      apply eqv_trans (sub_eqv_add_neg _ _)
-      apply eqv_trans (add_congr (eqv_refl _) (neg_add ComplexVal.one (ofGaussian ⟨t, 0⟩)))
-      apply eqv_trans (add_assoc ComplexVal.one v _)
-      apply eqv_trans (add_congr (eqv_refl ComplexVal.one) (eqv_symm (add_assoc v (ComplexVal.neg ComplexVal.one) _)))
-      apply eqv_trans (add_congr (eqv_refl ComplexVal.one)
-        (add_congr (add_comm v (ComplexVal.neg ComplexVal.one)) (eqv_refl _)))
-      apply eqv_trans (add_congr (eqv_refl ComplexVal.one) (add_assoc (ComplexVal.neg ComplexVal.one) v _))
-      apply eqv_trans (eqv_symm (add_assoc ComplexVal.one (ComplexVal.neg ComplexVal.one) _))
-      exact eqv_trans (add_congr (add_neg_eqv_zero ComplexVal.one) (eqv_refl _))
-        (eqv_trans (zero_add _) (eqv_symm (sub_eqv_add_neg v (ofGaussian ⟨t, 0⟩))))
-    exact eqv_trans (sub_sub_sub_eqv _ _ _ _) (sub_congr (eqv_refl _) hSub1)
+    ccl_equiv [h1t]
   refine normLe_mono (normLe_of_eqv (eqv_symm hEq) (normLe_sub hLip ht)) ?_
   have hLe : δ ≤ eps / (L + 1) := by rw [hδEq]; exact Basic.min_le_right _ _
   have hM := Arithmetic.mul_le_mul_of_nonneg_right_direct hLe
@@ -904,15 +818,7 @@ private theorem realNonneg_expVal_neg_ge_one_sub_val {v : ComplexVal} (hvNN : Re
         · rfl
         · change (0 : Rational) = 0 - 0; ring1
       rw [hS]; exact ofGaussian_sub ⟨1, 0⟩ ⟨t, 0⟩
-    have hSub1 : Eqv (ComplexVal.sub (ComplexVal.sub ComplexVal.one v) (ofGaussian ⟨1 - t, 0⟩))
-        (ComplexVal.neg (ComplexVal.sub v (ofGaussian ⟨t, 0⟩))) := by
-      apply eqv_trans (sub_congr (eqv_refl _) h1t)
-      apply eqv_trans (sub_sub_sub_eqv ComplexVal.one v ComplexVal.one (ofGaussian ⟨t, 0⟩))
-      apply eqv_trans (sub_congr (sub_self_eqv_zero ComplexVal.one) (eqv_refl _))
-      exact eqv_trans (sub_eqv_add_neg ComplexVal.zero _) (zero_add _)
-    apply eqv_trans (sub_sub_sub_eqv _ _ _ _)
-    apply eqv_trans (sub_congr (eqv_refl _) hSub1)
-    exact eqv_trans (sub_eqv_add_neg _ _) (add_congr (eqv_refl _) (neg_neg_eqv _))
+    ccl_equiv [h1t]
   refine normLe_mono (normLe_of_eqv (eqv_symm hEq) (normLe_add hLip hVT)) ?_
   have hLe : δ ≤ eps / (L + 1) := by rw [hδEq]; exact Basic.min_le_right _ _
   have hDenPos : 0 < L + 1 := Arithmetic.add_pos_of_pos_of_nonneg_direct hLPos (by decide +kernel)
@@ -1336,28 +1242,14 @@ public theorem riemannZeta_simple_pole_residue {σ : Rational} (h1 : 1 < σ) :
               (ComplexVal.sub ru (ofGaussian ⟨r / ((n + 1 : Nat) : Rational), 0⟩)))
             (ComplexVal.sub (ComplexVal.sub (expVal ru) ComplexVal.one)
               (ofGaussian ⟨r / ((n + 1 : Nat) : Rational), 0⟩)) := by
-          apply eqv_trans (add_congr (sub_eqv_add_neg _ _) (sub_eqv_add_neg _ _))
-          apply eqv_trans (add_congr (add_congr (eqv_refl _) (neg_add ComplexVal.one ru)) (eqv_refl _))
-          apply eqv_trans (add_assoc (expVal ru) (ComplexVal.add (ComplexVal.neg ComplexVal.one) (ComplexVal.neg ru)) _)
-          apply eqv_trans (add_congr (eqv_refl (expVal ru)) (by
-            apply eqv_trans (add_assoc (ComplexVal.neg ComplexVal.one) (ComplexVal.neg ru) _)
-            apply eqv_trans (add_congr (eqv_refl _) (eqv_symm (add_assoc (ComplexVal.neg ru) ru _)))
-            apply eqv_trans (add_congr (eqv_refl _)
-              (add_congr (eqv_trans (add_comm _ _) (add_neg_eqv_zero ru)) (eqv_refl _)))
-            exact add_congr (eqv_refl _) (zero_add _)))
-          apply eqv_trans (eqv_symm (add_assoc (expVal ru) (ComplexVal.neg ComplexVal.one) _))
-          exact eqv_trans (add_congr (eqv_symm (sub_eqv_add_neg _ _)) (eqv_refl _)) (eqv_symm (sub_eqv_add_neg _ _))
+          ccl_equiv
         have hExpProd : Eqv (ComplexVal.mul (natPow (n + 1) (Nat.succ_pos n) (ofGaussian ⟨r, 0⟩)) (expVal ru))
             (natPow n hn (ofGaussian ⟨r, 0⟩)) := by
           rw [natPow_eq_expVal, natPow_eq_expVal]
           dsimp only [ru, u]
           apply eqv_trans (eqv_symm (expVal_add _ _))
           apply expVal_congr
-          apply eqv_trans (add_congr (neg_mul _ _) (ComplexVal.left_distrib_sub _ _ _))
-          apply eqv_trans (add_congr (eqv_refl _) (sub_eqv_add_neg _ _))
-          apply eqv_trans (eqv_symm (add_assoc _ _ _))
-          apply eqv_trans (add_congr (eqv_trans (add_comm _ _) (add_neg_eqv_zero _)) (eqv_refl _))
-          exact eqv_trans (zero_add _) (eqv_symm (neg_mul _ _))
+          ccl_equiv
         have hShiftPow : Eqv
             (ComplexVal.mul (natPow (n + 1) (Nat.succ_pos n) (ofGaussian ⟨r, 0⟩))
               (ofGaussian ⟨r / ((n + 1 : Nat) : Rational), 0⟩))
@@ -1402,48 +1294,14 @@ public theorem riemannZeta_simple_pole_residue {σ : Rational} (h1 : 1 < σ) :
               (ComplexVal.sub (ofGaussian ⟨r / ((n : Nat) : Rational), 0⟩) ru))
             (ComplexVal.sub (ofGaussian ⟨r / ((n : Nat) : Rational), 0⟩)
               (ComplexVal.sub ComplexVal.one (expVal (ComplexVal.neg ru)))) := by
-          set E := expVal (ComplexVal.neg ru)
-          set C := ofGaussian ⟨r / ((n : Nat) : Rational), 0⟩
-          have hL : Eqv (ComplexVal.add (ComplexVal.sub E (ComplexVal.sub ComplexVal.one ru)) (ComplexVal.sub C ru))
-              (ComplexVal.add C (ComplexVal.add (ComplexVal.neg ComplexVal.one) E)) := by
-            apply eqv_trans (add_congr (eqv_trans (sub_eqv_add_neg _ _)
-              (add_congr (eqv_refl E) (eqv_trans (neg_sub ComplexVal.one ru) (sub_eqv_add_neg ru ComplexVal.one))))
-              (sub_eqv_add_neg C ru))
-            apply eqv_trans (add_assoc E (ComplexVal.add ru (ComplexVal.neg ComplexVal.one))
-              (ComplexVal.add C (ComplexVal.neg ru)))
-            apply eqv_trans (add_congr (eqv_refl E) (by
-              apply eqv_trans (add_assoc ru (ComplexVal.neg ComplexVal.one) (ComplexVal.add C (ComplexVal.neg ru)))
-              apply eqv_trans (add_congr (eqv_refl ru)
-                (add_comm (ComplexVal.neg ComplexVal.one) (ComplexVal.add C (ComplexVal.neg ru))))
-              apply eqv_trans (add_congr (eqv_refl ru)
-                (add_assoc C (ComplexVal.neg ru) (ComplexVal.neg ComplexVal.one)))
-              apply eqv_trans (add_congr (eqv_refl ru)
-                (add_comm C (ComplexVal.add (ComplexVal.neg ru) (ComplexVal.neg ComplexVal.one))))
-              apply eqv_trans (eqv_symm (add_assoc ru
-                (ComplexVal.add (ComplexVal.neg ru) (ComplexVal.neg ComplexVal.one)) C))
-              apply eqv_trans (add_congr (eqv_trans (eqv_symm (add_assoc ru (ComplexVal.neg ru)
-                (ComplexVal.neg ComplexVal.one)))
-                (eqv_trans (add_congr (add_neg_eqv_zero ru) (eqv_refl _)) (zero_add _))) (eqv_refl C))
-              exact add_comm (ComplexVal.neg ComplexVal.one) C))
-            apply eqv_trans (add_comm E (ComplexVal.add C (ComplexVal.neg ComplexVal.one)))
-            exact add_assoc C (ComplexVal.neg ComplexVal.one) E
-          have hR : Eqv (ComplexVal.sub C (ComplexVal.sub ComplexVal.one E))
-              (ComplexVal.add C (ComplexVal.add (ComplexVal.neg ComplexVal.one) E)) :=
-            eqv_trans (sub_eqv_add_neg _ _)
-              (add_congr (eqv_refl C) (eqv_trans (neg_sub ComplexVal.one E)
-                (eqv_trans (sub_eqv_add_neg E ComplexVal.one) (add_comm E (ComplexVal.neg ComplexVal.one)))))
-          exact eqv_trans hL (eqv_symm hR)
+          ccl_equiv
         have hExpNegProd : Eqv (ComplexVal.mul (natPow n hn (ofGaussian ⟨r, 0⟩)) (expVal (ComplexVal.neg ru)))
             (natPow (n + 1) (Nat.succ_pos n) (ofGaussian ⟨r, 0⟩)) := by
           rw [natPow_eq_expVal, natPow_eq_expVal]
           dsimp only [ru, u]
           apply eqv_trans (eqv_symm (expVal_add _ _))
           apply expVal_congr
-          apply eqv_trans (add_congr (neg_mul _ _) (eqv_trans (neg_congr (ComplexVal.left_distrib_sub _ _ _))
-            (eqv_trans (neg_sub _ _) (sub_eqv_add_neg _ _))))
-          apply eqv_trans (eqv_symm (add_assoc _ _ _))
-          apply eqv_trans (add_congr (eqv_trans (add_comm _ _) (add_neg_eqv_zero _)) (eqv_refl _))
-          exact eqv_trans (zero_add _) (eqv_symm (neg_mul _ _))
+          ccl_equiv
         have hShiftPow : Eqv
             (ComplexVal.mul (natPow n hn (ofGaussian ⟨r, 0⟩)) (ofGaussian ⟨r / ((n : Nat) : Rational), 0⟩))
             (ComplexVal.mul (ofGaussian ⟨r, 0⟩) (natPow n hn (ofGaussian ⟨σ, 0⟩))) := by
@@ -1483,14 +1341,11 @@ public theorem riemannZeta_simple_pole_residue {σ : Rational} (h1 : 1 < σ) :
     | succ k ih =>
         rw [ComplexVal.prefixSum_succ]
         apply eqv_trans (add_congr ih (eqv_refl _))
-        set a := natPow (k + 1) (Nat.succ_pos k) (ofGaussian ⟨r, 0⟩)
-        set b := natPow (k + 2) (Nat.succ_pos _) (ofGaussian ⟨r, 0⟩)
-        apply eqv_trans (add_congr (sub_eqv_add_neg ComplexVal.one a) (sub_eqv_add_neg a b))
-        apply eqv_trans (add_assoc ComplexVal.one (ComplexVal.neg a) (ComplexVal.add a (ComplexVal.neg b)))
-        apply eqv_trans (add_congr (eqv_refl _) (eqv_symm (add_assoc (ComplexVal.neg a) a (ComplexVal.neg b))))
-        apply eqv_trans (add_congr (eqv_refl _)
-          (add_congr (eqv_trans (add_comm _ _) (add_neg_eqv_zero a)) (eqv_refl _)))
-        exact eqv_trans (add_congr (eqv_refl _) (zero_add _)) (eqv_symm (sub_eqv_add_neg _ _))
+        let a := natPow (k + 1) (Nat.succ_pos k) (ofGaussian ⟨r, 0⟩)
+        let b := natPow (k + 2) (Nat.succ_pos _) (ofGaussian ⟨r, 0⟩)
+        change Eqv (ComplexVal.add (ComplexVal.sub ComplexVal.one a) (ComplexVal.sub a b))
+          (ComplexVal.sub ComplexVal.one b)
+        ccl_equiv
   have hLo : RealNonneg (ComplexVal.sub
       (ComplexVal.mul (ofGaussian ⟨r, 0⟩) (riemannZeta ⟨σ, 0⟩ h1)) ComplexVal.one) := by
     apply realNonneg_of_approx
@@ -1541,21 +1396,7 @@ public theorem riemannZeta_simple_pole_residue {σ : Rational} (h1 : 1 < σ) :
         (ComplexVal.sub
           (ComplexVal.mul (ofGaussian ⟨r, 0⟩) (ComplexVal.sub (riemannZeta ⟨σ, 0⟩ h1) (zetaPartialVal N ⟨σ, 0⟩)))
           (natPow (N + 1) (Nat.succ_pos N) (ofGaussian ⟨r, 0⟩))) := by
-      set A := ComplexVal.mul (ofGaussian ⟨r, 0⟩) (riemannZeta ⟨σ, 0⟩ h1)
-      set B := ComplexVal.mul (ofGaussian ⟨r, 0⟩) (zetaPartialVal N ⟨σ, 0⟩)
-      set P := natPow (N + 1) (Nat.succ_pos N) (ofGaussian ⟨r, 0⟩)
-      have h1' : Eqv (ComplexVal.sub (ComplexVal.sub A ComplexVal.one)
-          (ComplexVal.sub B (ComplexVal.sub ComplexVal.one P)))
-          (ComplexVal.sub (ComplexVal.sub A B) P) := by
-        apply eqv_trans (sub_sub_sub_eqv A ComplexVal.one B (ComplexVal.sub ComplexVal.one P))
-        apply sub_congr (eqv_refl _)
-        apply eqv_trans (sub_eqv_add_neg _ _)
-        apply eqv_trans (add_congr (eqv_refl _)
-          (eqv_trans (neg_sub ComplexVal.one P) (sub_eqv_add_neg P ComplexVal.one)))
-        apply eqv_trans (add_congr (eqv_refl _) (add_comm P (ComplexVal.neg ComplexVal.one)))
-        apply eqv_trans (eqv_symm (add_assoc ComplexVal.one (ComplexVal.neg ComplexVal.one) P))
-        exact eqv_trans (add_congr (add_neg_eqv_zero ComplexVal.one) (eqv_refl P)) (zero_add P)
-      exact eqv_trans h1' (sub_congr (eqv_symm (ComplexVal.left_distrib_sub _ _ _)) (eqv_refl _))
+      ccl_equiv
     have hR : NormLe (ofGaussian ⟨r, 0⟩) r := (normLe_ofGaussian_iff _ hrPos.le).mpr (by rw [normSq_real])
     have hM := normLe_mul hR hZetaTail
     have hCancel : r * ((eps / 2) / r) = eps / 2 := by
@@ -1607,15 +1448,7 @@ public theorem riemannZeta_simple_pole_residue {σ : Rational} (h1 : 1 < σ) :
           (ComplexVal.prefixSum (fun j => natPow (j + 2) (Nat.succ_pos _) (ofGaussian ⟨σ, 0⟩)) N)
         have hLHS : Eqv (ComplexVal.add (ComplexVal.sub (ComplexVal.sub ComplexVal.one P) S) P)
             (ComplexVal.sub ComplexVal.one S) := by
-          apply eqv_trans (add_congr (sub_eqv_add_neg _ S) (eqv_refl P))
-          apply eqv_trans (add_congr (add_congr (sub_eqv_add_neg ComplexVal.one P) (eqv_refl _)) (eqv_refl P))
-          apply eqv_trans (add_assoc (ComplexVal.add ComplexVal.one (ComplexVal.neg P)) (ComplexVal.neg S) P)
-          apply eqv_trans (add_assoc ComplexVal.one (ComplexVal.neg P) _)
-          apply eqv_trans (add_congr (eqv_refl ComplexVal.one) (by
-            apply eqv_trans (add_congr (eqv_refl _) (add_comm (ComplexVal.neg S) P))
-            apply eqv_trans (eqv_symm (add_assoc (ComplexVal.neg P) P (ComplexVal.neg S)))
-            exact eqv_trans (add_congr (eqv_trans (add_comm _ _) (add_neg_eqv_zero P)) (eqv_refl _)) (zero_add _)))
-          exact eqv_symm (sub_eqv_add_neg ComplexVal.one S)
+          ccl_equiv
         have hRHS : Eqv (ComplexVal.sub (ofGaussian ⟨1 + r, 0⟩)
               (ComplexVal.mul (ofGaussian ⟨r, 0⟩) (zetaPartialVal (N + 1) ⟨σ, 0⟩)))
             (ComplexVal.sub ComplexVal.one S) := by
@@ -1627,14 +1460,7 @@ public theorem riemannZeta_simple_pole_residue {σ : Rational} (h1 : 1 < σ) :
             (eqv_trans (mul_congr (eqv_refl _) hZetaSplit)
               (eqv_trans (left_distrib _ _ _) (add_congr (mul_one _) (eqv_refl S)))))
           rw [hOneG]
-          apply eqv_trans (sub_eqv_add_neg _ _)
-          apply eqv_trans (add_congr (eqv_refl _) (neg_add (ofGaussian ⟨r, 0⟩) S))
-          apply eqv_trans (add_assoc ComplexVal.one (ofGaussian ⟨r, 0⟩) _)
-          apply eqv_trans (add_congr (eqv_refl ComplexVal.one)
-            (eqv_trans (eqv_symm (add_assoc (ofGaussian ⟨r, 0⟩)
-              (ComplexVal.neg (ofGaussian ⟨r, 0⟩)) (ComplexVal.neg S)))
-              (eqv_trans (add_congr (add_neg_eqv_zero _) (eqv_refl _)) (zero_add _))))
-          exact eqv_symm (sub_eqv_add_neg ComplexVal.one S)
+          ccl_equiv
         exact eqv_trans hLHS (eqv_symm hRHS)
       exact realNonneg_of_eqv hEq hAddPow
     refine ⟨_, hPartNN, ?_⟩
@@ -1644,9 +1470,7 @@ public theorem riemannZeta_simple_pole_residue {σ : Rational} (h1 : 1 < σ) :
           (ComplexVal.sub (ofGaussian ⟨1 + r, 0⟩) (ComplexVal.mul (ofGaussian ⟨r, 0⟩) (zetaPartialVal (N + 1) ⟨σ, 0⟩))))
         (ComplexVal.neg (ComplexVal.mul (ofGaussian ⟨r, 0⟩)
           (ComplexVal.sub (riemannZeta ⟨σ, 0⟩ h1) (zetaPartialVal (N + 1) ⟨σ, 0⟩)))) := by
-      apply eqv_trans (sub_sub_sub_eqv _ _ _ _)
-      apply eqv_trans (sub_congr (sub_self_eqv_zero _) (eqv_symm (ComplexVal.left_distrib_sub _ _ _)))
-      exact eqv_trans (sub_eqv_add_neg ComplexVal.zero _) (zero_add _)
+      ccl_equiv
     have hR : NormLe (ofGaussian ⟨r, 0⟩) r := (normLe_ofGaussian_iff _ hrPos.le).mpr (by rw [normSq_real])
     have hM := normLe_mul hR hZetaTail
     have hCancel : r * (eps / r) = eps := by rw [_root_.mul_comm, div_mul_cancel_of_ne eps r hrPos.ne']

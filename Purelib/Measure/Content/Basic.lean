@@ -23,7 +23,6 @@ rational measurements obey the finite valuation identities.
 
 namespace Purelib.Measure
 
-set_option genInjectivity false in
 /-- Retain a finite content as an exact ordered list of nonnegative weighted payload occurrences.
 
 Total mass is unrestricted. The retained list preserves repeated payloads and zero-weight occurrences and supplies all

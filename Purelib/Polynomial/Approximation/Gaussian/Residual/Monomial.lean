@@ -72,7 +72,6 @@ def zeroOfConstant {polynomial : CoefficientPolynomial} {channel : CoherentNamed
   exact residual.equivalent.trans
     (compared.toNamed.trans (Sequence.Name.Exact.exact_toConstantNamed 0).symm)
 
-set_option genInjectivity false in
 /-- The checked original factorization either yields a constant-cofactor zero certificate or retains its mismatch. -/
 inductive MonomialOutcome {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
     (residual : Residual polynomial channel) (factorization : Factorization.Origin.Decomposition polynomial) where
@@ -99,7 +98,6 @@ def inspectMonomial {polynomial : CoefficientPolynomial} {channel : CoherentName
     else .nonconstant positive same
   else .noPower positive
 
-set_option genInjectivity false in
 /-- A resolved original residual retains its initial observation and the actual deciding construction. -/
 inductive MonomialResolution {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
     (residual : Residual polynomial channel) where
@@ -123,7 +121,6 @@ inductive MonomialResolution {polynomial : CoefficientPolynomial} {channel : Coh
 
 constructive_injectivity MonomialResolution
 
-set_option genInjectivity false in
 /-- A finite inspection retains the original observation and coefficient tests without localization.
 
 The coefficient branch may remain inconclusive; it retains the actual failed
@@ -149,7 +146,6 @@ inductive MonomialInspection {polynomial : CoefficientPolynomial} {channel : Coh
 
 constructive_injectivity MonomialInspection
 
-set_option genInjectivity false in
 /-- Finite geometric retries retain each observation of the same original residual source.
 
 Each advance follows the original refinement state and consumes one retry.

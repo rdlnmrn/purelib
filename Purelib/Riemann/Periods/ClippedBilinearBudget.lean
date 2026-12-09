@@ -27,7 +27,6 @@ open Purelib.Data.Rat
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
 
 open Purelib.Approximation.Rational in
-set_option genInjectivity false in
 /-- A positive reading budget paying the original clipped bilinear error weight.
 
 The retained count and nonnegative magnitude determine the exact weight; a unit-capped weighted allowance supplies the

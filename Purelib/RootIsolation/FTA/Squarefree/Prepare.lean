@@ -89,7 +89,6 @@ theorem isolation_trackAt_refine
         current epsilon positive :=
   Track.Newton.Build.Origin.refine (input.isolation_trackAt_origin request index) current epsilon positive
 
-set_option genInjectivity false in
 /-- The original squarefree input with its once-computed elimination and exact isolation.
 
 Both complete constructor equalities retain the original input and its
@@ -169,7 +168,6 @@ theorem familyCardLe
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
 
-set_option genInjectivity false in
 /-- The original elimination certificate with its actual degree retained as executable data.
 
 The scalar degree equality and complete certificate transport identify the

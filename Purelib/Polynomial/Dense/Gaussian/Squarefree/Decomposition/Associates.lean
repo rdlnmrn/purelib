@@ -376,7 +376,6 @@ end Associates
 
 namespace Associates
 
-set_option genInjectivity false in
 /-- A squarefree factor paired with a natural multiplicity count.
 
 The record stores the factor and count; the constructor from a source list establishes their occurrence interpretation

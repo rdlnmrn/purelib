@@ -51,7 +51,6 @@ public def phaseSchedule
 
 namespace PhaseSchedule
 
-set_option genInjectivity false in
 /-- An original collar and the exact classification of its retained crossings. -/
 public structure ClassCollar (classes : PhaseOrder.Sorted
     (fun item : change.Occurrence names collar => item.2.2.source)

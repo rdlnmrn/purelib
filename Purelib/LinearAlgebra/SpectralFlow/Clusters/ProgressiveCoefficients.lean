@@ -23,7 +23,6 @@ open Purelib.Approximation.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table (CoefficientTable)
 open Purelib.Data.Gaussian.Basic (Canonical)
 
-set_option genInjectivity false in
 /-- An outer-normalized view retaining the original characteristic cache. -/
 structure NormalizedCache {n : Nat} {piece : RawPiece n} (cache : CoefficientCache piece) where
   /-- The computed normalized outer table. -/

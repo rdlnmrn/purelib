@@ -108,7 +108,6 @@ theorem coordinateMatrix_pairing {parameter : Rational} (form : Gram Rational)
 
 end Frame
 
-set_option genInjectivity false in
 /-- A retained rational frame at an original metric ray in the supplied original common parameter.
 
 The original form, parameter map and axis remain indices. The positive cached
@@ -376,7 +375,6 @@ theorem transition_oriented (source : Frame sourceForm sourceChange sourceAxis)
   rewrite [reciprocal]
   exact Arithmetic.mul_pos_direct (Field.inv_pos_direct target.oriented) source.oriented
 
-set_option genInjectivity false in
 /-- An actual original frame transition retaining its inverse, product, quadrance match and metric certificate. -/
 structure Transition (source : Frame sourceForm sourceChange sourceAxis)
     (target : Frame targetForm targetChange targetAxis) where

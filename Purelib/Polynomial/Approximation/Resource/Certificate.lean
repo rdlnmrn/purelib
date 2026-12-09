@@ -71,7 +71,6 @@ open Purelib.Data.GaussianInt
 
 /-! ## One RFAP-II resource certificate -/
 
-set_option genInjectivity false in
 /-- Displayed data consumed by the bounded RFAP-II calculation family.  The
 integral coefficient list is the already cleared list used by homogeneous
 evaluation; constructing RFAP-I eliminants and the supplied Newton band is
@@ -181,7 +180,6 @@ namespace Purelib.Polynomial.Approximation.Resource.Certificate
 open Purelib.Data.Gaussian
 open Purelib.Data.GaussianInt
 
-set_option genInjectivity false in
 /-- Bit-width bounds for the normalized Newton and grid working records in stage two. -/
 structure StageTwoRationalWidthsWithin (input : StageTwoInput) (bits : Nat) : Prop where
   /-- Every original polynomial Horner trace entry fits the retained bit budget. -/
@@ -213,7 +211,6 @@ structure StageTwoRationalWidthsWithin (input : StageTwoInput) (bits : Nat) : Pr
   gridRecord : Fraction.NaturalDenominator.Resource.commonFractionWidth
     (Grid.Basic.gridFraction input.center input.radius) ≤ bits
 
-set_option genInjectivity false in
 /-- Bit-width bounds for the integral homogeneous, Hurwitz and target-denominator records in stage two. -/
 structure StageTwoIntegralWidthsWithin (input : StageTwoInput) (bits : Nat) : Prop where
   /-- Every retained homogeneous suffix evaluation fits the bit budget. -/
@@ -237,7 +234,6 @@ structure StageTwoIntegralWidthsWithin (input : StageTwoInput) (bits : Nat) : Pr
   /-- The returned quadratic-target denominator fits the retained bit budget. -/
   targetDenominator : Data.Nat.BitWidth.natWidth (Basic.targetDenominator input.targetCoefficient input.target) ≤ bits
 
-set_option genInjectivity false in
 /-- The explicit `T`/`B` claim for the fully instrumented RFAP-II
 post-processing family.  Each field names an actual trace or returned record;
 the budgets themselves are computed only from the displayed input. -/

@@ -24,7 +24,6 @@ open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_antitone)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow firstQuarterBelow_accurate)
 
-set_option genInjectivity false in
 /-- Nonnegativity of the fixed source, origin and resampling ceilings for a trace allocation. -/
 structure TraceCeilingBounds (sourceBound originBound resamplingScale : Coordinate) : Prop where
   /-- The fixed source ceiling is nonnegative. -/
@@ -35,7 +34,6 @@ structure TraceCeilingBounds (sourceBound originBound resamplingScale : Coordina
   scale_nonnegative : 0 ≤ resamplingScale
 
 open Purelib.Approximation in
-set_option genInjectivity false in
 /-- Defining equations, positivity and quarter-target payment laws for the model tolerance and half allowance. -/
 structure ModelToleranceLaws (target sourceBound originBound tolerance half : Coordinate) : Prop where
   /-- The tolerance is the minimum of one and the weighted quarter-target allowance. -/
@@ -52,7 +50,6 @@ structure ModelToleranceLaws (target sourceBound originBound tolerance half : Co
   /-- Each model-error allowance is strictly positive. -/
   half_positive : 0 < half
 
-set_option genInjectivity false in
 /-- Retain a pre-acquisition budget for the complete weighted trace error.
 
 Fixed source, origin and resampling ceilings determine a positive model tolerance and a cover floor. Separate

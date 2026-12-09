@@ -15,6 +15,25 @@ open Purelib
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
 
+/-- Enclose deviations of a value from a retained rational center. -/
+@[expose] public def centered (center radius : Fraction.Rational) (nonnegative : 0 ≤ radius) : Bounds :=
+  ⟨center - radius, center + radius, by
+    have lower := Arithmetic.sub_le_sub_left_direct nonnegative center
+    have upper := Arithmetic.add_le_add_direct (show center ≤ center from le_rfl) nonnegative
+    rw [show center - 0 = center by ring1] at lower
+    rw [show center + 0 = center by ring1] at upper
+    exact lower.trans upper⟩
+
+/-- An absolute deviation bound encloses the original reading between the same two endpoints. -/
+public theorem centered_contains {center radius value : Fraction.Rational} (nonnegative : 0 ≤ radius)
+    (bound : Fraction.abs (value - center) ≤ radius) : (centered center radius nonnegative).Contains value := by
+  have lower := Arithmetic.sub_le_sub_left_direct
+    ((Basic.le_max_right (value - center) (-(value - center))).trans bound) center
+  rw [show center - -(value - center) = value by ring1] at lower
+  have upper := (Arithmetic.sub_le_iff_le_add_direct).mp
+    ((Basic.le_max_left (value - center) (-(value - center))).trans bound)
+  exact ⟨lower, upper.trans_eq (show radius + center = center + radius by ring1)⟩
+
 /-- Compute the largest squared displacement of an interval endpoint from a supplied sample.
 
 Take the maximum of the two endpoint displacement squares. Containment then bounds the squared displacement of every

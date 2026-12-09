@@ -60,7 +60,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches : BranchIsol
     (last : EnteredPath lastModels prepared basis parentSheet)
     (differential : OddPowerDifferential curve.polynomial)
 
-set_option genInjectivity false in
 /-- The two genuine P-bound caches and their original common contact budget, each with its whole factory. -/
 structure PolynomialPreparation (target : Rational) (positive : 0 < target) where
   /-- The retained specification is genuinely ordinary, with the original polynomial numerator and scalar. -/
@@ -116,7 +115,6 @@ variable {first last differential} {target : Rational} {positive : 0 < target}
       (numerator := differential.numerator.scale differential.scale))
     (later : retained.budget.index ≤ index)
 
-set_option genInjectivity false in
 /-- Retained primitive bank and entered-mesh scalar readings for one face of a polynomial comparison. -/
 structure PolynomialFaceReading {face : RegularFace bank} {models : FaceModels frames face}
     (entered : EnteredPath models prepared basis parentSheet)
@@ -133,7 +131,6 @@ structure PolynomialFaceReading {face : RegularFace bank} {models : FaceModels f
   /-- The entered-mesh scalar readings consume the supplied face anchors and offsets exactly. -/
   readings_eq : readings = SharedPrimitiveValues.build data.anchors data.offsets entered.mesh.mesh.surface
 
-set_option genInjectivity false in
 /-- The original common P model bank and same-data entered-mesh reading caches, with complete factories. -/
 structure PolynomialComparison where
   /-- The retained first-face primitive cache and entered-mesh scalar readings. -/

@@ -218,7 +218,6 @@ private theorem normSum_append (first last : List InverseRootPolynomial.Gaussian
       rw [ih]
       ring1
 
-set_option genInjectivity false in
 /-- Retain the readings of every piece of one actual request.
 
 Each reading is indexed by the original request and its segment piece. The dependent tail preserves the order of the
@@ -417,7 +416,6 @@ private theorem errors_bounded (entries : FragmentReadings
 
 end FragmentReadings
 
-set_option genInjectivity false in
 /-- The dependent spine retains the original requests and their actual splits, including repeated parent occurrences.
 
 The head couples one retained fragment bank to its original split and request. Its dependent tail keeps the remaining
@@ -644,7 +642,6 @@ theorem accurate (entries : SplitReadings (gridRequest :=
 
 end SplitReadings
 
-set_option genInjectivity false in
 /-- Exact readback and discrepancy-bound laws for a cached fragment sum. -/
 structure FragmentSumLaws (bounds : FragmentBounds patch differential)
     (readings : RectangularSharedPrimitives.SharedPrimitiveValues anchors offsets mesh.mesh.surface)
@@ -667,7 +664,6 @@ structure FragmentSumLaws (bounds : FragmentBounds patch differential)
   /-- The cached aggregate differs from the unchanged original request increment sum by at most its retained bound. -/
   accurate : Basic.normSq (value - Sum.Basic.gaussianSum requests.increments) ≤ bound
 
-set_option genInjectivity false in
 /-- Cached reduction against the original actual requests. Generated summaries may use the same exact data equations and
 accuracy certificate.
 

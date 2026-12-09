@@ -23,7 +23,6 @@ private def finish (edge : Triangle contour) : Vector3 Rational := edge.last.cor
 private def turn (normal a b c : Vector3 Rational) : Rational :=
   normal.dot ((Vector3.displacement a b).cross (Vector3.displacement a c))
 
-set_option genInjectivity false in
 /-- A proposed mesh triangle from the original contour.
 
 A compact triangle uses three original elementary side starts, keeping
@@ -42,7 +41,6 @@ public def MeshTriangle.points : MeshTriangle contour → Fin 3 → Vector3 Rati
     Fin.cases (start first) (Fin.cases (start second) (fun _ => start third))
   | .fan center side => Fin.cases center (Fin.cases (start side) (fun _ => finish side))
 
-set_option genInjectivity false in
 /-- The exact stage at which the compact proposal declined an original contour. -/
 public inductive Refusal (contour : Contour bank boundary) where
   /-- The displayed cyclic word has fewer than three elementary sides. -/
@@ -70,7 +68,6 @@ public inductive Refusal (contour : Contour bank boundary) where
   /-- The bounded ear removal run reached its end with the displayed remaining vertices. -/
   | capacity (remaining : List (Triangle contour))
 
-set_option genInjectivity false in
 /-- The compact proposal or the existing center fan of the same exact original contour. -/
 public inductive Mesh (contour : Contour bank boundary) where
   /-- The proposal uses only the contour's original boundary vertices. -/

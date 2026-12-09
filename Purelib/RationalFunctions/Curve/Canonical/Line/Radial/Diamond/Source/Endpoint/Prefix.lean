@@ -104,7 +104,6 @@ theorem local_endpoint (source : Source parameter) (phase : Direction parameter)
   rewrite [source.curves_eq entry]
   exact gaussian_eq_of_point_eq ((diamondSide entry).point time) ⟨phase.value.re, phase.value.im⟩ actual
 
-set_option genInjectivity false in
 /-- Selection, unit-interval, differential-provenance and admission laws of a canonical prefix. -/
 structure PrefixLaws (source : Source parameter) (phase : Direction parameter) (quadrant : Quadrant) (time : Rational)
     (prepared : Prepared (source.curves quadrant) 0 time) (expression : RationalPolynomial)
@@ -122,7 +121,6 @@ structure PrefixLaws (source : Source parameter) (phase : Direction parameter) (
   /-- The actual original prefix program admits its supplied retained preparation's genuine turning coefficient. -/
   admitted : program.Admits (prepared.turningCoefficient parameter)
 
-set_option genInjectivity false in
 /-- A canonical prefix retains existing original preparation, expression and program owners for the same direction.
 
 The nominal structure adds only their genuine geometric selection,

@@ -304,7 +304,6 @@ theorem restored_first (branch : HyperellipticReciprocal.originOrder curve = 1)
 
 end EnergyData
 
-set_option genInjectivity false in
 /-- Cached restored energy blocks, initial endpoint values, and joined energy connection
 for a `RequestedEnergy`. -/
 structure RestoredConnection {edges : List Subdivision.ParameterEdge}
@@ -347,7 +346,6 @@ structure RestoredConnection {edges : List Subdivision.ParameterEdge}
 
 constructive_injectivity RestoredConnection
 
-set_option genInjectivity false in
 /-- Stage-readiness, joining-allowance nonnegativity and radial-depth bounds for `RequestedEnergy`. -/
 structure RequestedEnergyReady {edges : List Subdivision.ParameterEdge}
     {bank : ParentBank.Bank regular data edges} {owners : ParentOwners.Owners bank}
@@ -368,7 +366,6 @@ structure RequestedEnergyReady {edges : List Subdivision.ParameterEdge}
   /-- The depth meets every original radial request. -/
   depth_ge : prepared.requests.maximum ≤ energyDepth
 
-set_option genInjectivity false in
 /-- The generated energy belongs to the literal existing restored path.
 Only its two shifted exterior endpoint potentials remain for gluing. -/
 structure RequestedEnergy {edges : List Subdivision.ParameterEdge} {bank :

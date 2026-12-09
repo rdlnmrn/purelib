@@ -23,7 +23,6 @@ open Purelib.RootIsolation.Power.Frame (Move)
 open Purelib.RootIsolation.Power.Frame.Preparation (Budget)
 open Purelib.Riemann.RootContinuation
 
-set_option genInjectivity false in
 /-- The two finite endpoint comparisons and residual searches of one native parameter move.
 
 The original endpoints and the source and continued root programs keep

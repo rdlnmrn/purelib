@@ -101,7 +101,6 @@ certifies the retained side position. -/
     ⟨(mesh.partition.x.intervals[(Fin.cast mesh.boundaryColumns_eq (Fin.last mesh.boundaryColumns))]).ordered.le,
       le_rfl⟩
 
-set_option genInjectivity false in
 /-- The four retained dyadic perimeter traces of one original observation mesh.
 
 Each trace keeps its exact self-matched side owner and the original mesh depth, preserving the separate horizontal and

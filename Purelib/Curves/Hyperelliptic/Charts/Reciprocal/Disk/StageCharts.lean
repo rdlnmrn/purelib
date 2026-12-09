@@ -56,7 +56,6 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
   {regular : RegularBounds.Data cap} {cover :
     UniformReciprocalCover.Cover data}
 
-set_option genInjectivity false in
 /-- An original coupled source-area plan and cap-chart request with their common model stage.
 
 Both owners are retained so later preparation reuses their exact samples and bounds. -/
@@ -102,7 +101,6 @@ variable {prepared : ParentComparison.Preparation regular cover} {sourceTarget
   {request : StageChartRequest prepared sourceTarget
     reciprocalTarget coefficientTarget totalTarget areaTarget minimum}
 
-set_option genInjectivity false in
 /-- The original evaluated source request and exact supplied cap sample, with a retained chart plan and its stage
 bounds. -/
 structure Prepared (request : StageChartRequest prepared sourceTarget
@@ -153,7 +151,6 @@ variable {sample : Cap.Primitives.Sample cap differential index box}
 
 end Prepared
 
-set_option genInjectivity false in
 /-- Automatic finite acquisition retains the original controlled request,
 its shared sample and the full certified chart replacement. -/
 structure Acquisition (request : StageChartRequest prepared

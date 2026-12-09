@@ -223,7 +223,6 @@ end Branches
 
 namespace Reversal
 
-set_option genInjectivity false in
 /-- Retained reversed starting vertex and ordered reversed target word of an original turning chain. -/
 structure Word (start : Canonical) (vertices : List Canonical) where
   /-- The cached actual source of the reversed word. -/
@@ -235,7 +234,6 @@ structure Word (start : Canonical) (vertices : List Canonical) where
   /-- The cached targets are the actual reversed original word, including repeated occurrences. -/
   targets_eq : targets = Polygon.Chain.reversedTargets start vertices
 
-set_option genInjectivity false in
 /-- Retained reversed initial and terminal directions read from the original chain's endpoint caches. -/
 structure Endpoints {polynomial : CoefficientPolynomial} {parameter : Rational} {positive : 0 < parameter}
     {start : Canonical} {vertices : List Canonical}
@@ -249,7 +247,6 @@ structure Endpoints {polynomial : CoefficientPolynomial} {parameter : Rational} 
   /-- The terminal direction is the same retained original initial direction. -/
   terminal_eq : terminal = original.initialDirection
 
-set_option genInjectivity false in
 /-- Retained negated crossing count and inverse lifted displacement of an original turning chain. -/
 structure Displacement {polynomial : CoefficientPolynomial} {parameter : Rational} {positive : 0 < parameter}
     {start : Canonical} {vertices : List Canonical}
@@ -265,7 +262,6 @@ structure Displacement {polynomial : CoefficientPolynomial} {parameter : Rationa
 
 end Reversal
 
-set_option genInjectivity false in
 /-- A cached signed reversal retaining its complete original chain and actual reversed vertex word.
 
 The source/target directions come from the original endpoint caches. The

@@ -134,7 +134,6 @@ coefficients nonzero. -/
   | [] => true
   | (e, c) :: rest => decide (c ≠ 0) && isCanonicalFrom e rest
 
-set_option genInjectivity false in
 /-- Canonical bivariate integral Laurent polynomial in `ℤ[v^{±1}, z^{±1}]`, stored as a
 strictly lexicographically sorted list of `((ev, ez), nonzero coeff)` terms. -/
 structure BivLaurentInt where

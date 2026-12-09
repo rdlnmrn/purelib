@@ -20,7 +20,6 @@ variable {box : Box} {first last : box.Partition} {equation : Sparse Rational 3}
   {source : SectionVolume equation first} {target : SectionVolume equation last}
   {shared : CommonRefinement first last}
 
-set_option genInjectivity false in
 /-- A candidate common axial region retains the seed event and the actual original source leaf interval. -/
 public structure RegionCandidate (saved : Samples source target shared) (time : Rational) (axis : Fin 3) where
   /-- The retained common vertex at the nominated simultaneous event. -/
@@ -85,7 +84,6 @@ public instance (candidate : RegionCandidate saved time axis) (cell : Index shar
 
 end RegionCandidate
 
-set_option genInjectivity false in
 /-- One common selectable region aligned with original leaves and containing the entire simultaneous event support. -/
 public structure EventRegion (saved : Samples source target shared) (time : Rational) (axis : Fin 3) where
   /-- The actual selected original interval and its seed event. -/
@@ -97,7 +95,6 @@ public structure EventRegion (saved : Samples source target shared) (time : Rati
   /-- Every original common cell incident to this event is selected. -/
   covers : ∀ cell, candidate.EventCell cell
 
-set_option genInjectivity false in
 /-- A finite regional attempt reports the actual first unaligned leaf, event vertex or incident tetrahedron. -/
 public inductive RegionInspection (saved : Samples source target shared) (time : Rational) (axis : Fin 3) where
   /-- There is no actual isolated event group at the supplied clock. -/

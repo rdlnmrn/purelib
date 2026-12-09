@@ -65,7 +65,6 @@ namespace Purelib.Data.CCL.Encoding.Parser.Next
 open Purelib.Data.Gaussian
 open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2
 
-set_option genInjectivity false in
 /-- Retain the actual unique admissible next bit for one original parser state and represented input.
 
 The original input and parser state index both the existential affine-tail

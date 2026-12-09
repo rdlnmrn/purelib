@@ -470,7 +470,6 @@ theorem FiniteOddFieldPresentation.carrier_length_eq_four_mul_add_three_of_minus
     squareLength]
   ring1
 
-set_option genInjectivity false in
 /-- Classify negative one together with the exact corresponding carrier-size formula.
 
 The square branch retains a root and size four times a quarter plus one; the nonsquare branch retains a no-root proof
@@ -593,7 +592,6 @@ theorem FiniteOddFieldPresentation.minusOne_noRoot_iff_carrier_length_mod_four_e
           (squareModFour.symm.trans cardinalityModFour))
     | nonsquare noRoot => exact noRoot
 
-set_option genInjectivity false in
 /-- A retained scalar with a certificate that no square root exists.
 
 The scalar is executable data and is necessarily nonzero. -/
@@ -755,7 +753,6 @@ theorem FiniteOddFieldPresentation.scaledPreimage?_eq_some_spec
 
 end
 
-set_option genInjectivity false in
 /-- A retained scalar root with its exact indexed square equation. -/
 structure FiniteOddFieldPresentation.SquareRootWitness (value : K) where
   /-- The retained square root. -/ root : K

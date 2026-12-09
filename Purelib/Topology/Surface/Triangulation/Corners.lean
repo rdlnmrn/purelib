@@ -177,7 +177,6 @@ theorem corner_permutation (surface : Manifold gluing orders) :
 
 end Manifold
 
-set_option genInjectivity false in
 /-- A corner enumeration cache retains both original orders and their checked occurrence permutation.
 
 Vertex and face lists are each computed once. The source equations identify

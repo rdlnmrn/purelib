@@ -75,7 +75,6 @@ public theorem centralHalf_covers (middle : slice.Reading (midpoint domain)) {ro
         Arithmetic.sub_nonneg_direct ((Basic.le_max_left _ _).trans near)
       _ = _ := by rw [← centralHalf_upperGap]; ring1
 
-set_option genInjectivity false in
 /-- Oppositely signed original observations at the two transverse endpoints.
 
 Both retain their own original height brackets, trim intervals and
@@ -105,7 +104,6 @@ public theorem in_axis (saved : slice.TransverseBracket domain) : domain.Refines
 
 end TransverseBracket
 
-set_option genInjectivity false in
 /-- A finite test of the two original slice endpoints, stopping at the first unresolved sign. -/
 public inductive Endpoints (slice : Slice patch trim fiber) (domain : Bounds) where
   /-- The original lower observation did not certify the negative sign. -/
@@ -132,7 +130,6 @@ public def inspectEndpoints (slice : Slice patch trim fiber) (domain : Bounds)
   | .upper _ _ _ _ => True
   | .certified _ => False
 
-set_option genInjectivity false in
 /-- A single transverse refinement either halves the span or retains its first unresolved original test. -/
 public inductive Step (slice : Slice patch trim fiber) (domain : Bounds) where
   /-- Both endpoints of the half-width original enclosure carry their actual signed observations. -/
@@ -183,7 +180,6 @@ public def TransverseBracket.step (saved : slice.TransverseBracket domain) (heig
         .centralSigns middle ambiguous paid (.upper lower negative upper unpaid) True.intro
     else .midpointWide middle ambiguous paid
 
-set_option genInjectivity false in
 /-- A bounded refinement of the initial transverse crossing span.
 
 A stopped run retains the last bracket with both original endpoint

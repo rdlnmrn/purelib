@@ -32,7 +32,6 @@ open Purelib.Riemann.Readings.NamedMatrixActionBound (UniformActionBound embedde
   imaginaryQuadraticForm_divide_lower)
 open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
 
-set_option genInjectivity false in
 /-- A strictly positive homogeneous energy coefficient for all late synchronized readings.
 
 The energy is the signed unnormalized A/B pairing of each original

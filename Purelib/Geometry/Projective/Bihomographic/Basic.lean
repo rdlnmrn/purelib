@@ -24,7 +24,6 @@ exceptional values.
 
 namespace Purelib.Geometry.Projective.Bihomographic.Basic
 
-set_option genInjectivity false in
 /-- Eight coefficients for `(a x y + b x + c y + d) / (e x y + f x + g y + h)`. -/
 structure State where
   /-- Coefficient of the product term in the numerator. -/ a : Data.Gaussian.Basic.Canonical

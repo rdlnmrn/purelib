@@ -19,7 +19,6 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Polynomial.Dense.Basic
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 
-set_option genInjectivity false in
 /-- Independent numeric ceilings for the coefficient count and all coefficient quadrances. -/
 public structure Envelope where
   /-- The maximum number of retained coefficients. -/

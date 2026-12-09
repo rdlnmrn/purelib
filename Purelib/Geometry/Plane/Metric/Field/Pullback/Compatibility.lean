@@ -56,7 +56,6 @@ private theorem identity (checks : CoefficientChecks source target) (complete : 
 
 end CoefficientChecks
 
-set_option genInjectivity false in
 /-- A symbolic identity test compares the original coefficient tables.
 
 An inconclusive result keeps all three tests and every failed identity.

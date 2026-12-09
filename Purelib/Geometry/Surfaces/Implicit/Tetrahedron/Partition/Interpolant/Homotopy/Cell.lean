@@ -35,7 +35,6 @@ variable {box : Box} {first last : box.Partition} {equation : Sparse Rational 3}
 @[expose] public def Fits (leaf : Box) (corners : Fin 4 → Vector3 Rational) (index : Fin 6) : Prop :=
   ∀ corner : Fin 4, ∀ slot : Fin 4, 0 ≤ leaf.tetrahedronWeights index (spatialCoordinate (corners corner)) slot
 
-set_option genInjectivity false in
 /-- All four actual spatial corners fit the retained original tetrahedron of the indexed original leaf. -/
 public structure Parent (leaf : Box) (corners : Fin 4 → Vector3 Rational) where
   /-- The selected original tetrahedron. -/
@@ -135,7 +134,6 @@ public theorem cellCorners_eq (saved : Samples source target shared) (cell : Ind
     saved.cellCorners cell slot = vertices shared.partition cell slot :=
   saved.ambient.vertex_eq cell slot
 
-set_option genInjectivity false in
 /-- Both original parent tetrahedra contain the full actual common tetrahedron. -/
 public structure Parents (saved : Samples source target shared) (cell : Index shared.partition) where
   /-- The exact original first parent tetrahedron in the retained first enclosing leaf. -/
@@ -145,7 +143,6 @@ public structure Parents (saved : Samples source target shared) (cell : Index sh
   lastLocation :
     Parent (last.leaves.get (shared.lastParents (divNat cell)).val) (saved.cellCorners cell)
 
-set_option genInjectivity false in
 /-- The actual cell supplies both original parent tetrahedra or retains the first exact parent failure. -/
 public inductive CellOutcome (saved : Samples source target shared) (cell : Index shared.partition) where
   /-- The same original cell geometry has both original sampled parent tetrahedra. -/

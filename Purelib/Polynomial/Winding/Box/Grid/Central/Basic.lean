@@ -28,7 +28,6 @@ namespace Purelib.Polynomial.Winding.Box.Grid.Central.Basic
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- The eight clear complement cells surrounding a strictly interior central box. -/
 structure ComplementCells
     (p : CoefficientPolynomial) (outer center : Box) where
@@ -51,7 +50,6 @@ structure ComplementCells
 
 constructive_injectivity ComplementCells
 
-set_option genInjectivity false in
 /-- Central geometry, winding additivity, pairwise separation, and covering laws for an `Arrangement`. -/
 structure ArrangementLaws
     (p : CoefficientPolynomial) (outer center : Box)
@@ -82,7 +80,6 @@ structure ArrangementLaws
       ∃ cell ∈ [cells.southwest, cells.west, cells.northwest, cells.south, cells.north, cells.southeast, cells.east,
         cells.northeast], cell.box.Contains z
 
-set_option genInjectivity false in
 /-- The eight clear complement cells and exact raw additivity. -/
 structure Arrangement
     (p : CoefficientPolynomial) (outer center : Box) where

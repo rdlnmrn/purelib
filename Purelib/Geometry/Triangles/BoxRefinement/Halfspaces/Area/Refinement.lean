@@ -120,7 +120,6 @@ public theorem refineFaces_area (cuts : List CoordinateBoundary.Edge) (faces : L
       coordinateTriangleArea first.first first.second first.third + CoordinateFan.areaSum tail
     rw [areaSum_append, refinement.area, ih]
 
-set_option genInjectivity false in
 /-- The two actual further refinements and their residual of exact directed coordinate occurrences.
 
 An empty residual provides a signed area equality even when the interior
@@ -183,7 +182,6 @@ public def inspectBoundaries (firstFaces lastFaces : List CoordinateTriangle) :
     let cuts := edges.filter fun edge => decide (edge.1 ≠ edge.2)
     ⟨cuts, AreaAlignment.inspect cuts firstFaces lastFaces⟩
 
-set_option genInjectivity false in
 /-- Compare the original directed boundaries, with the full original face refinement available when needed.
 
 A solved endpoint subdivision keeps its original directed segments.

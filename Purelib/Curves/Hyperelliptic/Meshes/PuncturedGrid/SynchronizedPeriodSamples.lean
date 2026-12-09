@@ -146,7 +146,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     surfaceFloor}
   {minimumStages : Vector Nat count}
 
-set_option genInjectivity false in
 /-- One common-stage sample bank on the original heterogeneous cut-period requests.
 
 The cached earlier stages come from the actual retained requests, and each original component stream is read once at

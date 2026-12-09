@@ -138,7 +138,6 @@ namespace OwnerFrame
 open Purelib.Approximation.Gaussian in
 open Purelib.Curves.Hyperelliptic.Branches in
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- Two original name selections with an opposite-index equation and retained negation attachment.
 
 The same two-name frame and owner-name projection index the exact selections and the negative-channel witness. -/

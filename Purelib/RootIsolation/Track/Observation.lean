@@ -43,7 +43,6 @@ abbrev Handler (m : Type → Type) (track : Basic.WindingOneTrack p ambient) :=
   (current : WindingOneState p ambient) → (epsilon : Fraction.Rational) → (positive : 0 < epsilon) →
     m { state : WindingOneState p ambient // state = track.refine current epsilon positive }
 
-set_option genInjectivity false in
 /-- The actual retained current state and positive radius of an original winding-track refinement. -/
 structure Question (origin : WindingOneState p ambient) where
   /-- The same original current state, with identity rather than a replacement owner or runtime identifier. -/ current :
@@ -81,7 +80,6 @@ instance {origin : WindingOneState p ambient} : DecidableEq (Question origin) :=
 
 end Question
 
-set_option genInjectivity false in
 /-- A cached original refinement output, indexed by the same track and original current state. -/
 structure Reply (track : Basic.WindingOneTrack p ambient) (origin : WindingOneState p ambient) where
   /-- The complete actual request supplied to the refinement callback. -/ question : Question origin
@@ -111,7 +109,6 @@ theorem accurate {track : Basic.WindingOneTrack p ambient} {origin : WindingOneS
 
 end Reply
 
-set_option genInjectivity false in
 /-- The supplied refinement reply belongs to a different original request. -/
 structure Mismatch (origin : WindingOneState p ambient) where
   /-- The complete original request. -/ expected : Question origin
@@ -220,7 +217,6 @@ theorem payload_erasure {Payload : Type} (track : Basic.WindingOneTrack p ambien
   ⟨track.refine current epsilon positive, track.strict current epsilon positive,
     track.accurate current epsilon positive⟩
 
-set_option genInjectivity false in
 /-- One actual complete refinement retained at its exact original state and positive request.
 
 The result equation identifies the whole strict and accurate certificate.

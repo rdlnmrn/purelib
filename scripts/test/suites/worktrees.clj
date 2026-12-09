@@ -100,12 +100,16 @@
       (worktrees/retire! root root (str target) "master")
       (is (= (str target) (get (second (receipt root)) "worktree"))))))
 
-(deftest archive-failures-and-rollback-retain-both-generations
+(deftest ^{:isolated true} archive-failures-and-rollback-retain-both-generations
   (t/with-temp [root "worktree-rollback-"]
     (let [path (str (.resolve (t/root) "scripts/test/maintenance/worktrees_test.clj"))]
       (when-not (find-ns 'purelib.worktrees-test)
         (load-file path))
       (let [out (java.io.StringWriter.)]
-        (binding [*out* out *err* out clojure.test/*test-out* out]
-          ((requiring-resolve 'purelib.worktrees-test/run-suite) (str root)))
+        (try
+          (binding [*out* out *err* out clojure.test/*test-out* out]
+            ((requiring-resolve 'purelib.worktrees-test/run-suite) (str root)))
+          (catch Throwable error
+            (throw (ex-info (str (.getMessage error) "\n" (str out))
+                            (or (ex-data error) {}) error))))
         (is (re-find #"0 failures, 0 errors[.]" (str out)) (str out))))))

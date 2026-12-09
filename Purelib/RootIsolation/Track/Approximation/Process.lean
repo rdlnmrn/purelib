@@ -1,7 +1,8 @@
 module
 public import Purelib.Approximation.Gaussian.Enclosure.Ball.Box
 public import Purelib.Approximation.Gaussian.Process.Basic
-public import Purelib.Data.Rat.Bounds.AccuracyRadius
+public import Purelib.Approximation.Gaussian.Process.Based
+import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
@@ -13,8 +14,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Geometry.Rational.Box.Sample
-
-open Purelib.Data.Rat.Bounds
 
 open Purelib.Approximation.Gaussian
 
@@ -50,10 +49,7 @@ def toProcess {p :
   ball state := Enclosure.Ball.ofBox state.box
   Possible state value := state.box.Contains value
   witness state := ⟨state.box.anchor, state.box.contains_anchor⟩
-  refine state target positive :=
-    track.refine state
-      (AccuracyRadius.accuracyRadius target)
-      (AccuracyRadius.accuracyRadius_pos positive)
+  refine := track.refineSquared
   centerBound := ambient.normSqBound
   laws := by
     exact
@@ -62,16 +58,8 @@ def toProcess {p :
           exact Enclosure.Ball.contains_ofBox inside
         refine_persists := by
           intro state target positive value inside
-          exact (track.nested state
-            (AccuracyRadius.accuracyRadius target)
-            (AccuracyRadius.accuracyRadius_pos positive)).contains
-              inside
-        accurate := by
-          intro state target positive
-          exact (track.accurate state
-            (AccuracyRadius.accuracyRadius target)
-            (AccuracyRadius.accuracyRadius_pos positive)).trans_lt
-              (AccuracyRadius.accuracyRadius_sq_lt positive)
+          exact (track.refineSquared_nested state target positive).contains inside
+        accurate := track.refineSquared_accurate
         centerBound_nonneg := ambient.normSqBound_nonneg
         center_bounded := by
           intro state
@@ -84,6 +72,18 @@ def toProcess {p :
     (track : Basic.WindingOneTrack p ambient) (state : State.WindingOne.Basic.WindingOneState p ambient) :
     (toProcess track).ball state =
       Enclosure.Ball.ofBox state.box := rfl
+
+variable {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
+
+/-- The original track process restricted to states whose possible points persist to its initial box. -/
+def toRefiningProcess (track : Basic.WindingOneTrack p ambient) : Purelib.Approximation.Gaussian.Process :=
+  Process.Based.based (toProcess track) track.initial
+
+/-- Every based state's entire box refines the original initial box. -/
+theorem refines_initial (track : Basic.WindingOneTrack p ambient) (state : (toRefiningProcess track).State) :
+    state.source.box.Refines track.initial.box :=
+  Box.Refines.of_contains fun inside => state.persists inside
+
 end Purelib.RootIsolation.Track.Approximation.Process
 
 end

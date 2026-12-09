@@ -27,7 +27,6 @@ variable {checked : Prepared strip cuts depth} {metric : Field} {grid : QuarterP
 /-- Pay the normalized Euler residual from the original Green and winding readings. -/
 public abbrev paidPeriodEuler := Plane.Metric.Turning.Period.Budget.paidPeriodEuler
 
-set_option genInjectivity false in
 /-- The original curvature, boundary, and corner samples before Euclidean period normalization.
 
 The chart reading keeps its actual area observation. Each signed boundary

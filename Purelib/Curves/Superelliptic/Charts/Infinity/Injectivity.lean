@@ -39,8 +39,8 @@ variable {sheets : Nat}
 
 /-- Equal original affine base programs identify the prepared parameter powers used by that same chart.
 
-Each parameter retains its own original division preparation. The exact
-unit numerator cancels after both original repeated quotients are cleared.
+Chordal inversion recovers the two original power streams at independent stages. Their
+geometric power laws then identify the powers of the two prepared parameters.
 -/
 private def base_power_equivalent (curve : Curve sheets) (first second : GeometricApproximation)
     (firstApart : Process.Apart.Possible.PossibleApart
@@ -50,13 +50,30 @@ private def base_power_equivalent (curve : Curve sheets) (first second : Geometr
     (bases : NamedEquivalent (progressiveBase curve first firstApart).name
       (progressiveBase curve second secondApart).name) :
     NamedEquivalent (Power.namedPower (first.prepared firstApart) curve.infinityBasePower).name
-      (Power.namedPower (second.prepared secondApart) curve.infinityBasePower).name :=
-  CoherentNamed.divPower.denominators_of_equivalent
-    (CoherentNamed.Coherence.exact 1) (CoherentNamed.Coherence.exact 1)
-    (first.prepared firstApart) (second.prepared secondApart)
-    (Name.Apart.Exact.exactApart 1 (by decide))
-    (first.preparedApart firstApart) (second.preparedApart secondApart)
-    curve.infinityBasePower (NamedEquivalent.refl _) bases
+      (Power.namedPower (second.prepared secondApart) curve.infinityBasePower).name := by
+  let m := curve.infinityBasePower
+  let firstBase := progressiveBaseSamples curve first firstApart
+  let secondBase := progressiveBaseSamples curve second secondApart
+  have power_nonzero (source : GeometricApproximation) (apart : Process.Apart.Possible.PossibleApart
+      (CoherentNamed.ofApproximation source.toApproximation).name.process) (i : Nat) :
+      (source.power m).sample i ≠ 0 := by
+    rw [source.power_sample]
+    exact Algebra.Field.ExplicitField.pow_ne_zero_of_ne_zero (source.sample_nonzero apart i) m
+  have inverse (source : GeometricApproximation) (apart : Process.Apart.Possible.PossibleApart
+      (CoherentNamed.ofApproximation source.toApproximation).name.process) (i : Nat) :
+      (progressiveBaseSamples curve source apart).sample i = ((source.power m).sample i)⁻¹ := by
+    rw [progressiveBaseSamples_sample, source.power_sample]
+  have powers := GeometricApproximation.equivalentOfReciprocalReadings
+    (first.power m) (second.power m) firstBase secondBase (power_nonzero first firstApart)
+    (power_nonzero second secondApart) (inverse first firstApart) (inverse second secondApart)
+    (firstBase.equivalent_of_named secondBase bases)
+  have prepared (source : GeometricApproximation) (apart : Process.Apart.Possible.PossibleApart
+      (CoherentNamed.ofApproximation source.toApproximation).name.process) :=
+    (source.power_equivalent_namedPower m).trans (Power.namedPower_respects
+      (CoherentNamed.ofApproximation source.toApproximation) (source.prepared apart)
+      (source.preparedEquivalent apart) m)
+  exact (prepared first firstApart).symm.trans
+    ((Sequence.Name.Equivalence.approximationEquivalent_toNamed powers).trans (prepared second secondApart))
 
 /-- Equal prepared base powers identify the original inverse-unit programs in the same infinity chart.
 
@@ -235,7 +252,9 @@ def parameters_equivalent_of_affine (curve : Curve sheets) (sheet : Fin sheets)
       (progressiveValue curve sheet second secondInside secondCoordinate secondApart).name) :
     Equivalent first.toApproximation second.toApproximation := by
   exact parameters_equivalent_of_values curve (curve.infinityInverseCoordinates sheet) first second
-    firstCoordinate secondCoordinate firstApart secondApart bases values
+    firstCoordinate secondCoordinate firstApart secondApart bases
+    ((valueSamples_equivalent curve first firstApart firstCoordinate.geometric).trans
+      (values.trans (valueSamples_equivalent curve second secondApart secondCoordinate.geometric).symm))
 
 /-- Equivalent actual affine sample streams identify the original parameters in the divided-power infinity chart.
 
@@ -260,11 +279,7 @@ def parameters_equivalent_of_samples (curve : Curve sheets) (sheet : Fin sheets)
       (progressiveValueSamples curve sheet second secondInside secondCoordinate secondApart).toApproximation) :
     Equivalent first.toApproximation second.toApproximation :=
   parameters_equivalent_of_affine curve sheet first second firstCoordinate secondCoordinate firstApart secondApart
-    ((progressiveBase_equivalent curve first firstApart).trans
-      ((Sequence.Name.Equivalence.approximationEquivalent_toNamed bases).trans
-        (progressiveBase_equivalent curve second secondApart).symm))
-    ((progressiveValue_equivalent curve sheet first firstInside firstCoordinate firstApart).trans
-      ((Sequence.Name.Equivalence.approximationEquivalent_toNamed values).trans
-        (progressiveValue_equivalent curve sheet second secondInside secondCoordinate secondApart).symm))
+    (Sequence.Name.Equivalence.approximationEquivalent_toNamed bases)
+    (Sequence.Name.Equivalence.approximationEquivalent_toNamed values)
 
 end Purelib.Curves.Superelliptic.Charts.Infinity

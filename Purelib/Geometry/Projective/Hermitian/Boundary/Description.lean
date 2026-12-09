@@ -38,7 +38,6 @@ coefficients by an unbounded search.
 
 namespace Purelib.Geometry.Projective.Hermitian.Boundary
 
-set_option genInjectivity false in
 /-- Constructive zero-boundary provenance. -/
 inductive BoundaryDescription (reference :
   GaussianMatrix) (form : HermitianForm) where

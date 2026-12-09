@@ -32,7 +32,6 @@ theorem source_defined (inner : RationalMap) (source : Source (Point.environment
     (point : Point Rational) (defined : inner.Defined point) : source.Defined (Point.environment point) :=
   ⟨defined.1, defined.2⟩
 
-set_option genInjectivity false in
 /-- Actual coordinate-construction provenance indexed by both original maps and the same original output point.
 
 Both scalar realizations consume the identical supplied source clearing

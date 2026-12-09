@@ -86,7 +86,6 @@ open Purelib.Data.Gaussian.Basic.Canonical
 
 variable {depth : Nat} {allowance : Coordinate}
 
-set_option genInjectivity false in
 /-- The ordered chart-budget requests on the retained common-interval spine. -/
 inductive BasisCommonChartRequests (regular : RegularBounds.Data cap)
     (depth : Nat) (target allowance : Coordinate) (floor sourceFloor : Nat) :

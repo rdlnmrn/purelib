@@ -39,7 +39,6 @@ does not certify global coherence of its replies.
 
 namespace Purelib.Approximation.Gaussian.Process.Normalization.Data
 
-set_option genInjectivity false in
 /-- Finite numerical data for the normalization domain.
 
 The record retains the displayed lower quadrance and its rational weight; semantic positivity and safety certificates

@@ -98,7 +98,6 @@ theorem sameUnitKernelCoset_respects_equivalent
       (SquareClassRepresentative.equivalent_trans sameClass
         (SquareClassRepresentative.equivalent_symm rightClass))
 
-set_option genInjectivity false in
 /-- One retained rotation representative of a separated kernel coset. -/
 structure KernelCosetEntry where
   /-- The original positive square-class entry and its cached preimage. -/ squareClassEntry :
@@ -147,7 +146,6 @@ theorem kernelCosetEntries_separated
   rw [← left.quadranceClass_value, ← right.quadranceClass_value]
   exact equation
 
-set_option genInjectivity false in
 /-- The complete finite response to one kernel-index request. -/
 structure SeparatedKernelCosetPack (count : Nat) where
   /-- The list of retained rotation representatives. -/ entries : List

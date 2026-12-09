@@ -159,7 +159,6 @@ theorem witness_paid (request : BilinearRequest prepared domains first second ta
 
 end SynchronizedZeroRequest
 
-set_option genInjectivity false in
 /-- The retained geometric preparation, complete witness-offset schedule and actual small pairing sample.
 
 The sample uses the exact chosen offset stage and preserves the original period data and external minimum. -/

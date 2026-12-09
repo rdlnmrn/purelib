@@ -31,7 +31,6 @@ open Purelib.Data.CCL.Encoding
 open Purelib.Data.Gaussian
 open Purelib.Geometry.Projective
 
-set_option genInjectivity false in
 /-- Retain the original cursor's exact mode realization and its cached replacement machine. -/
 structure Result (original : Machine) where
   /-- The selected original possible tail and its exact counterpart with unchanged phase and bounds. -/ realization :
@@ -99,7 +98,6 @@ theorem exactCursor {original : Machine} (result : Result original)
     change (Cursor.Image.Machine.image result.machine result.realization.value).Equivalent _
     exact result.imageEq.symm ▸ represented
 
-set_option genInjectivity false in
 /-- A selected rational cursor image with proved affine denominator and the same fixed future reading.
 
 The cached homogeneous image is computed from the original committed parser

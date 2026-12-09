@@ -34,7 +34,6 @@ open Purelib.Approximation.Gaussian in
 open Purelib.Data.CCL.Transducer in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Retain a replay failure with the exact offending reply, observation or empty emission and its violated condition.
 
 The alternatives distinguish source validation, an inaccurate radius, a missing normalization lower bound, a low-state

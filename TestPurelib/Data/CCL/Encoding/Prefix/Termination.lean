@@ -1,5 +1,10 @@
 module
 
+import Purelib.Geometry.CCL.Prefix.Box
+import Purelib.Geometry.CCL.Prefix.RealInterval
+import Purelib.Data.CCL.Name.Boxed.Low
+import Purelib.Measure.CCL.BoxedName.Area
+
 import Purelib.Data.CCL.Encoding.Prefix.Completion
 import Purelib.Geometry.Rational.Box.Subdivision
 import Purelib.Data.GaussianInt.Fraction.Basic
@@ -27,9 +32,21 @@ open Purelib.Data.CCL.Encoding
 open Purelib.Data.Gaussian
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Projective
+open Purelib.Geometry.CCL.Prefix (RealInterval)
 
 /-- Check zero's native finite unary behavior and the separate projective-infinity domain. -/
 private def checkNativeDomains : IO Unit := do
+  let boxed := CCL.Name.Boxed.Low.zero
+  let state := boxed.request boxed.initial 1 (by decide)
+  let certificate := boxed.certificate state
+  let raw := Prefix.Cursor.zero.request Prefix.Cursor.zero_valid certificate.word.length
+  unless raw.suffix == certificate.word && decide (certificate.box.diagonalSq ≤ 1) &&
+      decide (certificate.witness ≠ 0) do
+    throw (IO.userError "the boxed zero did not reproduce the canonical raw prefix at the requested diameter")
+  let area := Measure.CCL.BoxedName.ProgressiveName.toAreaProcess boxed
+  let cover := area.bound (area.request area.initial 1 (by decide))
+  unless decide (cover.Contains 0) && decide (cover.width < 1) do
+    throw (IO.userError "the canonical zero cover did not pay its area request")
   for count in [1, 5, 17] do
     let result := Prefix.Cursor.zero.request Prefix.Cursor.zero_valid count
     have paid : result.suffix.length = count :=
@@ -102,6 +119,87 @@ private def check (point : Basic.Canonical) (inside : (Box.symmetric 4 (by decid
     have checked : full.word = scaledFull.word := sameWord
     let _ := checked
 
+/-- Check a non-unary shared prefix, a failed interval test, a resumed refinement and an exact affine terminal. -/
+private def checkRealInterval : IO Unit := do
+  let wide : Rat.Interval.Bounds := ⟨1, 2, by decide⟩
+  let start := RealInterval.initial wide
+  let attempted := start.request 3
+  match attempted.outcome with
+  | .inr (.boundary ..) => pure ()
+  | _ => throw (IO.userError "the interval crossing the first header boundary issued a common bit")
+  let narrow : Rat.Interval.Bounds := ⟨5 / 4, 5 / 4 + 1 / (32 * 32), by decide +kernel⟩
+  let retry := attempted.last.restrict narrow (by exact ⟨by decide +kernel, by decide +kernel⟩)
+  let first := retry.request 4
+  unless first.suffix == [false, false, false, false] do
+    throw (IO.userError "the positive-width interval did not certify the first two east sector bits")
+  let second := first.last.request 1
+  unless second.suffix == [false] && second.last.sample.word == first.suffix ++ second.suffix do
+    throw (IO.userError "the continued request did not cross the first complete chart")
+  let unit := RealInterval.initial ⟨1, 1, le_rfl⟩
+  let terminal := unit.request 8
+  match terminal.outcome with
+  | .inr (.terminal _) =>
+    unless terminal.suffix == [false, false, false, false] do
+      throw (IO.userError "the unit interval reported the wrong affine terminal precursor")
+  | _ => throw (IO.userError "the exact unit did not stop at its affine terminal")
+
+/-- The same target distinguishes a paid unary tail near one, a spent budget and the exact terminal at one. -/
+private def checkBoxSearch : IO Unit := do
+  let target : Box := ⟨-1, 3, -2, 2, by decide, by decide⟩
+  let near : Rat.Fraction.Rational := 1 + 1 / 256
+  let start := RealInterval.initial ⟨near, near, le_rfl⟩
+  have inside : target.StrictContains (Gaussian.RationalEmbedding.realPoint near) :=
+    ⟨by decide +kernel, by decide +kernel, by decide, by decide⟩
+  let first := start.acquireBox target inside 4
+  match first.outcome with
+  | .exhausted .. => pure ()
+  | _ => throw (IO.userError "the first four east-sector bits did not exhaust the box request")
+  let paid := first.last.acquireBox target inside 32
+  match paid.outcome with
+  | .enclosed cover =>
+    let certificate := cover.certificate
+    unless certificate.word == first.suffix ++ paid.suffix do
+      throw (IO.userError "the boxed certificate lost its original common prefix")
+    let again := paid.last.acquireBox target inside 0
+    match again.outcome with
+    | .enclosed _ => pure ()
+    | _ => throw (IO.userError "an already enclosed word needed another bit")
+  | _ => throw (IO.userError "the long east unary tail did not enclose the requested box")
+  let unit := RealInterval.initial ⟨1, 1, le_rfl⟩
+  let stopped := unit.acquireBox target ⟨by decide, by decide, by decide, by decide⟩ 32
+  match stopped.outcome with
+  | .stopped _ (.terminal _) => pure ()
+  | _ => throw (IO.userError "the unit box search lost the terminal endpoint")
+
+/-- At zero the saved low counter can exhaust its budget and then pay the box at the very next bit. -/
+private def checkLowBoxSearch : IO Unit := do
+  let start := RealInterval.initial ⟨0, 0, le_rfl⟩
+  let target := Box.symmetric (3 / 4) (by decide)
+  have inside : target.StrictContains (Gaussian.RationalEmbedding.realPoint 0) :=
+    ⟨by decide, by decide, by decide, by decide⟩
+  let offset := RealInterval.initial ⟨1 / 2, 1 / 2, le_rfl⟩
+  let positive : Box := ⟨1 / 4, 1, -1, 1, by decide, by decide⟩
+  let excluded := offset.acquireBox positive ⟨by decide, by decide, by decide, by decide⟩ 1
+  match excluded.outcome with
+  | .exhausted (.center 0 ..) _ => pure ()
+  | _ => throw (IO.userError "a positive target accepted the low disk containing zero")
+  let first := start.acquireBox target inside 2
+  match first.outcome with
+  | .exhausted (.radius 1 ..) _ => pure ()
+  | _ => throw (IO.userError "the zero prefix lost its unpaid unit squared radius")
+  let paid := first.last.acquireBox target inside 1
+  match paid.outcome with
+  | .enclosed cover =>
+    unless paid.suffix == [true] && cover.certificate.word == [false, true, true] &&
+        cover.witness != 0 do
+      throw (IO.userError "an unpaired low bit failed to preserve the word and its nonzero witness")
+  | _ => throw (IO.userError "the squared radius one half did not fit the three-quarter box")
+  let tight := Box.symmetric (1 / 2) (by decide)
+  let equal := paid.last.acquireBox tight ⟨by decide, by decide, by decide, by decide⟩ 1
+  match equal.outcome with
+  | .enclosed _ => pure ()
+  | _ => throw (IO.userError "the open low disk did not pay the exact closed side at equality")
+
 /-- Check every actual partial phase and large unreduced presentations of the same original rational readings.
 
 The multiplier one million makes denominator norms far larger than the
@@ -110,6 +208,9 @@ without walking the discarded norm budget or reducing the displayed input.
 -/
 public def run : IO Unit := do
   checkNativeDomains
+  checkRealInterval
+  checkBoxSearch
+  checkLowBoxSearch
   check (⟨13 / 5, 0⟩ : Basic.Canonical) ⟨by decide, by decide, by decide, by decide⟩ (by decide)
   check (⟨3 / 5, 4 / 5⟩ : Basic.Canonical) ⟨by decide, by decide, by decide, by decide⟩ (by decide)
   check (⟨1 / 16, 0⟩ : Basic.Canonical) ⟨by decide, by decide, by decide, by decide⟩ (by decide)

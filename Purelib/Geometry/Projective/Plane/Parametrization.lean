@@ -522,7 +522,6 @@ locus is parametrized by `[u₀² : u₀ u₁ : u₁²]`. -/
 theorem stdConicJ_det {K : Type*} [ExplicitField K] : (stdConicJ K).det = -2 := by
   unfold stdConicJ Sym3.det; ring1
 
-set_option genInjectivity false in
 /-- A normalized rational parametrization `M_P = [p₀, p₁, p₂]` of a smooth conic `C` anchored at
 `p₀ = P₀ ∈ C`, satisfying `M_Pᵀ A M_P = α · J` with `α ≠ 0` and `det M_P ≠ 0`. -/
 structure ConicParam {K : Type*} [ExplicitField K] (C : SmoothConic K) where

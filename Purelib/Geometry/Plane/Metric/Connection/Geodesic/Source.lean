@@ -29,7 +29,6 @@ open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 
-set_option genInjectivity false in
 /-- Retained pointwise conformal metric and connection differential caches along an original curve.
 
 The conformal metric expressions, original curve and curve differential
@@ -221,7 +220,6 @@ abbrev TangentEquation {metric : Field} {point : Point Rational} {admitted : met
   let last := transform frame.map.matrix derivative
   image.tangent parameter time = (⟨first.x + last.x, first.y + last.y⟩ : Pair Rational parameter)
 
-set_option genInjectivity false in
 /-- Retained pointwise metric and connection differential caches along a signed curve interval.
 
 The metric, partial bank, connection expressions, curve differential and
@@ -254,7 +252,6 @@ structure PointContext {metric : Field} {partials : Field.Expressions metric}
   differentials : ∀ unit lower upper, Differential expressions (data unit lower upper)
     (retained unit lower upper) (connections unit lower upper)
 
-set_option genInjectivity false in
 /-- Retained moving-frame parameter maps, frames and image jet equations over pointwise metric caches.
 
 The quadratic parameter, density, acceleration, turning preparation and
@@ -286,7 +283,6 @@ structure FrameContext {metric : Field} {partials : Field.Expressions metric}
     TangentEquation source acceleration image (pointData.connections unit lower upper)
       (frames unit lower upper) unit
 
-set_option genInjectivity false in
 /-- Combined pointwise metric and moving-frame context for a framed geodesic source addition. -/
 structure CurveContext {metric : Field} {partials : Field.Expressions metric}
     (expressions : Expressions metric partials) (parameter : Rational) (density : RationalFunction 2)
@@ -466,7 +462,6 @@ open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 
-set_option genInjectivity false in
 /-- Retained chart transition map, its partial bank and its pulled-back metric and density owners. -/
 structure ChartedPullback (metric : Field) (parameter : Rational) where
   /-- The original chart transition along the paired physical curves. -/
@@ -484,7 +479,6 @@ structure ChartedPullback (metric : Field) (parameter : Rational) where
   /-- The original pullback determinant factorization. -/
   pullbackFactor : Field.DeterminantFactor.Factorization pullback.source parameter pullbackDensity
 
-set_option genInjectivity false in
 /-- Parameterized curve times, physical base points and orientation-preserving pointwise chart differentials. -/
 structure ChartedMapPoints {metric : Field} {parameter : Rational}
     (chart : ChartedPullback metric parameter) (sourceStart sourceStop targetStart targetStop : Rational)
@@ -507,7 +501,6 @@ structure ChartedMapPoints {metric : Field} {parameter : Rational}
   /-- The actual retained transition preserves orientation. -/
   orientation : ∀ unit lower upper, 0 < (mapData unit lower upper).factor
 
-set_option genInjectivity false in
 /-- Pointwise metric admission, differential, connection and retained partial caches along a unit-interval family. -/
 structure MetricPointBank {metric : Field} (partials : Field.Expressions metric)
     (points : ∀ unit : Rational, 0 ≤ unit → unit ≤ 1 → Point Rational) where
@@ -520,7 +513,6 @@ structure MetricPointBank {metric : Field} (partials : Field.Expressions metric)
   /-- Each pointwise metric differential retains the original partial expression bank. -/
   retained : ∀ unit lower upper, (data unit lower upper).expressions = partials
 
-set_option genInjectivity false in
 /-- Pointwise target, native and pullback metric caches together with native-to-pullback first-jet agreement. -/
 structure ChartedMetricData {metric nativeMetric : Field} {parameter : Rational}
     (chart : ChartedPullback metric parameter)
@@ -539,7 +531,6 @@ structure ChartedMetricData {metric nativeMetric : Field} {parameter : Rational}
   sourceFirsts : ∀ unit lower upper direction,
     (source.data unit lower upper).first.get direction = (pullback.data unit lower upper).first.get direction
 
-set_option genInjectivity false in
 /-- Definedness and positivity of the target, native and pullback determinant densities along the unit interval. -/
 structure ChartedDensityData {metric : Field} {parameter : Rational}
     (chart : ChartedPullback metric parameter)
@@ -569,7 +560,6 @@ section
 variable {metric : Field} {parameter : Rational} {chart : ChartedPullback metric parameter}
   {sourceCurve targetCurve : RationalCurve}
 
-set_option genInjectivity false in
 /-- Speed reparameterization, curve domains, point readbacks and first and second charted jet chain rules. -/
 structure ChartedCurveJets
     (sourceDifferential : sourceCurve.Differential) (targetDifferential : targetCurve.Differential)
@@ -629,7 +619,6 @@ variable {metric nativeMetric : Field} (parameter : Rational)
   (targetDensity sourceDensity : RationalFunction 2)
   (targetPartials : Field.Expressions metric) (sourcePartials : Field.Expressions nativeMetric)
 
-set_option genInjectivity false in
 /-- Retained chart pullback, pointwise metric caches, positive densities and curve jets for two arcs.
 
 The original metric, partial bank, density, curve, acceleration, interval
@@ -669,7 +658,6 @@ variable {metric nativeMetric : Field} {parameter : Rational}
   (targetFactor : Field.DeterminantFactor.Factorization metric parameter targetDensity)
   (sourceFactor : Field.DeterminantFactor.Factorization nativeMetric parameter sourceDensity)
 
-set_option genInjectivity false in
 /-- Retained charted reverse jets and admissions for two original intrinsic source programmes.
 
 The original programme, curve, acceleration, metric and density owners are

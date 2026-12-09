@@ -59,7 +59,6 @@ theorem gcdNonzero
 
 end Nontrivial
 
-set_option genInjectivity false in
 /-- Total finite outcome of the cleared-coordinate gcd calculation.
 
 The three outcomes retain the original coordinate zero tests, constant-gcd exclusion certificate, or nontrivial

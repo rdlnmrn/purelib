@@ -21,7 +21,6 @@ unresolved weight is exactly the width of the returned rational enclosure.
 namespace Purelib.Measure
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Retain one payload with its exact nonnegative rational weight.
 
 The record keeps the original payload and a proof for the stored weight. Lists of these records retain ordered

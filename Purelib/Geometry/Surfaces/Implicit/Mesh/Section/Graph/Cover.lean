@@ -20,7 +20,6 @@ open Graph.Patch.NeighborhoodScale (PartitionAttempt PartitionCover ofBoundary i
 
 variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
 
-set_option genInjectivity false in
 /-- A bounded attempt to select a covering graph for every active original tetrahedron.
 
 An unresolved volume retains its exact inspected leaf bank. An unmet

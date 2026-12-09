@@ -34,7 +34,6 @@ half-plane theorem makes their product contribution telescope on a box.
 
 namespace Purelib.Polynomial.Clearance.Box.Dominance.Basic
 
-set_option genInjectivity false in
 /-- One positive rational margin for strict squared-norm dominance on every
 point of a finite box boundary. -/
 structure BoundaryNormDominance

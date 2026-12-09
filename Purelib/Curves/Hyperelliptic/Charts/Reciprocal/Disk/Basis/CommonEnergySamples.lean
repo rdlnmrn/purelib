@@ -227,7 +227,6 @@ variable {intervals : List (CommonCover.BasisCommonInterval cover covers)}
     CommonChartReadings.BasisCommonChartRequests.Plans.Readings anchorBank
     bank stage requests plans}
 
-set_option genInjectivity false in
 /-- A cached parent fan area with its actual interval samples and coefficient-weighted lower bound. -/
 structure SampledEnergy (energies : CommonChartEnergy.Energies energyTarget
   energyFloor energyDepth requests plans readings)

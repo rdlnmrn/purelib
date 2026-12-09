@@ -2459,7 +2459,6 @@ private theorem chain (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1
   (Cell.Oriented.angularCoefficient_logarithmic prepared middleOriented time lower upper).symm.trans
     (middleKernelChain time lower upper)
 
-set_option genInjectivity false in
 /-- One genuine kernel model, original singleton cell and primitive are shared at this requested stage. -/
 private structure ReferenceStage (stage : Nat) : Type where
   /-- The retained source path model at the requested stage. -/

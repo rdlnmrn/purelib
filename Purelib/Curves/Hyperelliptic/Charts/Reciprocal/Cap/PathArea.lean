@@ -202,7 +202,6 @@ theorem areaBlocks_bounds : {parents : List (Parent curve differential)} → {ba
 
 end Bank
 
-set_option genInjectivity false in
 /-- The cached count scale pays both the square and fourth power arising from the full concatenation formula. -/
 structure SideAreaBudget (slope : InverseRootPolynomial.Coordinate) (count : Nat) (totalTarget areaTarget :
   InverseRootPolynomial.Coordinate) where
@@ -297,7 +296,6 @@ variable {first last : InverseRootPolynomial.Gaussian}
   {owner : Riemann.Topology.SquareRootContinuationChain.Owner
     ((HyperellipticReciprocal.polynomial curve).eval first)}
 
-set_option genInjectivity false in
 /-- A complete cap-side polynomial request retaining the original parent bank and common stage.
 
 The cached maximum slope and exact parent count determine one tolerance paying both total and full-area discrepancies.
@@ -405,7 +403,6 @@ theorem total_accurate (request : PolynomialRequest data totalTarget
     4 * (data.parentCount : InverseRootPolynomial.Coordinate) ^ 2 * request.budget.tolerance) ▸
       request.budget.total_paid)
 
-set_option genInjectivity false in
 /-- Specification equalities and paid total and area bounds for a polynomial evaluation. -/
 structure PolynomialEvaluationLaws (request : PolynomialRequest data totalTarget areaTarget floor)
     {index : Nat} {box : Rational.Box}
@@ -433,7 +430,6 @@ structure PolynomialEvaluationLaws (request : PolynomialRequest data totalTarget
   /-- The cached complete areas differ by less than the original area target. -/
   area_close : Basic.normSq (left.area - right.area) < areaTarget
 
-set_option genInjectivity false in
 /-- The two literal paths, their cached summaries and the complete actual refinement share the same sample bank. Open
 total errors remain explicit. -/
 structure PolynomialEvaluation (request : PolynomialRequest data

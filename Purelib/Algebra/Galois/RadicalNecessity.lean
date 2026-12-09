@@ -193,7 +193,6 @@ private theorem mapDensePoly_props_of_inj {F1 F2 : Type*} [ExplicitField F1] [De
 
 /-! ## Section 1: Prime-degree `FieldRadicalTower` and solvable Galois closure -/
 
-set_option genInjectivity false in
 /-- A finite tower of prime-degree radical field extensions over a `CharZeroField K`,
 starting from `baseFieldExt K` and adjoining at each stage an irreducible factor `m`
 dividing `X^p - r` (`p` prime, `r ≠ 0`). -/
@@ -213,7 +212,6 @@ inductive FieldRadicalTower {K : Type u} [ExplicitField K] [DecidableEq K]
       FieldRadicalTower hK (h + 1) (m.natDegree * d)
         (towerFieldExt F (monogenicFieldExt (charZero_finFieldExt hK F) m hmNz hmDeg hmIrred))
 
-set_option genInjectivity false in
 /-- Solvable Galois closure witnessing an embedding `F ↪ M` into a solvable Galois `(M, G_M)`. -/
 structure SolvableGaloisClosure {K : Type u} [ExplicitField K] [DecidableEq K]
     {dF : Nat} (F : FinFieldExt K dF) where
@@ -402,7 +400,6 @@ theorem solvable_of_fieldRadicalTower {K : Type u} [ExplicitField K] [DecidableE
 
 /-! ## Section 2: Algebra-to-field descent from `PureRadicalTower` to `FieldRadicalTower` -/
 
-set_option genInjectivity false in
 /-- Extension of a `FieldRadicalTower` `F` adjoining an arbitrary `deg`-th root of `c ∈ F`. -/
 structure RootAdjunction {K : Type u} [ExplicitField K] [DecidableEq K]
     (hK : CharZeroField K) {dF : Nat} (F : FinFieldExt K dF) (deg : Nat) (c : AlgElem F.toFinAlgebra) where
@@ -535,7 +532,6 @@ def adjoinAnyRoot {K : Type u} [ExplicitField K] [DecidableEq K]
             root_pow := by
               rw [← hMulEq, pow_mul, hAlphaPowP, ← incl.toAlgHom.map_pow, step1.root_pow]; rfl }
 
-set_option genInjectivity false in
 /-- Homomorphism from a finite `K`-algebra `A` into a `FieldRadicalTower`. -/
 structure FieldRadicalHom {K : Type u} [ExplicitField K] [DecidableEq K]
     (hK : CharZeroField K) {r : Nat} (A : FinAlgebra K r) where

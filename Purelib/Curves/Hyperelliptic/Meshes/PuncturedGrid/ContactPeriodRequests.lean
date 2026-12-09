@@ -167,7 +167,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {pairing : ProjectedEdgePairing patch.cut.vertexLabels
     patch.cut.boundary}
 
-set_option genInjectivity false in
 /-- Positivity, pair-count, per-pair allocation and common-tolerance laws for `ContactBudget`. -/
 structure ContactBudgetLaws {lengthBound : Nat} {pathTarget : Coordinate}
     (boundaryTarget : Coordinate)
@@ -184,7 +183,6 @@ structure ContactBudgetLaws {lengthBound : Nat} {pathTarget : Coordinate}
   /-- The tolerance is exactly the minimum of the original path and exposed-boundary tolerances. -/
   tolerance_eq : tolerance = min path.tolerance boundary.tolerance
 
-set_option genInjectivity false in
 /-- Geometry preparation is reusable across positive requests. Both the contact scalar caches and the cycle scalar
 caches precede one shared sample. -/
 structure ContactBudget (family : PrimitiveFamily programs domains differential)

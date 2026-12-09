@@ -72,7 +72,6 @@ attribute [local irreducible] admitBranches
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- Both actual common-refinement caches and the existing admission of the identical retained original cell.
 
 The real bank lookups and independently derived owner comparisons remain

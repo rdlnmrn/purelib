@@ -109,7 +109,6 @@ namespace Purelib.Riemann.Normalization.InverseModelDerivativeBounds
 open Purelib.Data.Rat in
 open Purelib.Polynomial in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- Pointwise derivative, box-majorant, and uniform refinement-bound equations for `DerivativeBounds`. -/
 structure DerivativeBoundsLaws {polynomial : Polynomial} {box : Box} {degree : RootDegree}
     (clearance : RegionClearance polynomial box) (initial : Model polynomial box degree)
@@ -131,7 +130,6 @@ structure DerivativeBoundsLaws {polynomial : Polynomial} {box : Box} {degree : R
       polynomialUpper * inverseUpper ^ (degree.value + 1)
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Cached polynomial and initial-model derivatives with a uniform squared-norm bound for every inverse-root refinement
 derivative.
 

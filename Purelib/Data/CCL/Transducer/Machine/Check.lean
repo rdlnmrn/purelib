@@ -23,7 +23,6 @@ open Purelib.Data.CCL.Progressive
 open Purelib.Data.CCL.Encoding
 open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2
 
-set_option genInjectivity false in
 /-- A finite cursor description violates one identified phase, grammar or cache condition. -/
 inductive Invalid (code : Code) where
   /-- The proposed local tail fails a retained numerical phase payment. -/ | mode (failed : ¬ code.mode.Valid)

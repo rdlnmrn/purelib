@@ -117,7 +117,6 @@ variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.Hyperelliptic
   {faces : Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces bank} {mesh :
     Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh vertices edges faces}
 
-set_option genInjectivity false in
 /-- The indices refer to the contact's actual source edge and its reversal. Generated locations satisfy the same
 semantic source equations. -/
 structure LocatedContact (contact : SewnPrimitiveContacts.SourceContact mesh.triangulation.faces) where

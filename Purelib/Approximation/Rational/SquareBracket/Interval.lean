@@ -44,7 +44,6 @@ object is used.
 
 namespace Purelib.Approximation.Rational.SquareBracket.Interval
 
-set_option genInjectivity false in
 /-- A positive rational interval bracketing the positive square root of a displayed target.
 
 The two retained endpoints are ordered and carry both square comparisons.

@@ -70,7 +70,6 @@ abbrev Reduction := Basic.Reduction
 open Purelib.Polynomial.Dense.Basic.DensePolynomial
 open Purelib.Data.Gaussian.Basic.Canonical
 
-set_option genInjectivity false in
 /-- The coordinate in which the requested differential has numerator `x^k`. Both constructors allow every finite
 exponent, including genus-zero curves. -/
 inductive Request where
@@ -167,7 +166,6 @@ def coordinateSpec {polynomial : GaussianPolynomial} (reduction : Reduction poly
     Expression reduction.radicand :=
   ⟨⟨0, reduction.squareFactor⟩, DensePolynomial.constant 1⟩
 
-set_option genInjectivity false in
 /-- One retained Euclidean cancellation, consumed by all downstream tests and coefficient evaluations instead of
 recalculating the gcd. -/
 structure Weight {polynomial : GaussianPolynomial}
@@ -492,7 +490,6 @@ def checkPoint
 
 end Weight
 
-set_option genInjectivity false in
 /-- Raw coefficients prepare both the reduction and the cancelled weight. Nonzero constants and square-times-constant
 inputs are retained here: this is the separate differential interface, not a standard period-basis API. -/
 structure Prepared (polynomial : GaussianPolynomial) (request :

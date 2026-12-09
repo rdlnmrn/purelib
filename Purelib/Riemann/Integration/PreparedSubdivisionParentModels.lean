@@ -52,7 +52,6 @@ open Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 open Purelib.Riemann.Curves.AlgebraicDifferentials
 open Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 
-set_option genInjectivity false in
 open Purelib in
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Riemann.Branches in
@@ -185,7 +184,6 @@ def parentPositionsOfEndpointEq {genus : Nat}
   parentPositionsOfBounds parent proper parent.left parent.owner subdivision
     (le_refl _) (by rw [endpoint_eq])
 
-set_option genInjectivity false in
 open Purelib in
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Riemann.Branches in
@@ -355,7 +353,6 @@ def parentDyadicPositions {genus : Nat}
 
 end
 
-set_option genInjectivity false in
 open Purelib in
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Riemann.Branches in

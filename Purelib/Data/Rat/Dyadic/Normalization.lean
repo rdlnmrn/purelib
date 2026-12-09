@@ -33,7 +33,6 @@ namespace Purelib.Data.Rat.Dyadic
 open Purelib.Data.Rat
 
 -- Preserve this original duplicated nominal/API name; the source formerly suppressed the linter module-wide.
-set_option genInjectivity false in
 /-- Retain a dyadic direction and exponent that place the original value between three quarters and three halves.
 
 The lower and upper fields certify the scaled value using this same retained direction and exponent. The record keeps

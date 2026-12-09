@@ -638,7 +638,6 @@ theorem normalize_kernel (numerator denominator numeratorDerivative denominatorD
 
 namespace Values
 
-set_option genInjectivity false in
 /-- Provenance equalities for one polynomial's Horner, derivative-Horner, and Taylor caches on an interval. -/
 structure ComponentLaws (polynomial derivative : CoordinatePolynomial) (interval : Interval.Bounds)
     (horner derivativeHorner : Bounds.Horner) (taylor : Rational) : Prop where
@@ -649,7 +648,6 @@ structure ComponentLaws (polynomial derivative : CoordinatePolynomial) (interval
   /-- The retained Taylor scalar equals the original finite Taylor remainder bound on the interval. -/
   taylor_eq : taylor = Taylor.taylorRemainderBound polynomial interval
 
-set_option genInjectivity false in
 /-- Retained Horner, derivative-Horner, and Taylor bound caches for one quotient polynomial on an interval. -/
 structure Component (polynomial derivative : CoordinatePolynomial) (interval : Interval.Bounds) where
   /-- The retained original polynomial Horner object. -/
@@ -663,7 +661,6 @@ structure Component (polynomial derivative : CoordinatePolynomial) (interval : I
 
 end Values
 
-set_option genInjectivity false in
 /-- Six original quotient bound objects retain their actual polynomial and interval provenance.
 
 The record pairs the retained numerator and denominator bound components,

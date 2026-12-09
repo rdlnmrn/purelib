@@ -3,6 +3,7 @@ import Purelib.Algebra.FiniteSum.Rational.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Membership
 import Purelib.Algebra.FiniteSum.Fin
+import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Approximation.Rational.Budget.Weighted
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -12,7 +13,6 @@ import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Bounds
 
@@ -95,6 +95,7 @@ open Purelib.Data.Rat.Fraction.Order
 public section
 
 open Purelib.Approximation
+open Purelib.Approximation.Rational.Budget
 open Purelib.Curves
 open Purelib.Data
 open Purelib.Data.Rat
@@ -134,7 +135,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {plan : PairedSourceReferences.PairedSourcePlan occurrence other target
     minimum}
 
-set_option genInjectivity false in
 /-- Source entry, geometric fragment, sampled parameters, and traversal-orientation data for `OwnedFragment`. -/
 structure OwnedFragmentGeometry (evaluated :
     PairedSourceReferences.PairedSourcePlan.ParentEvaluation plan sample otherSample fine) where
@@ -156,7 +156,6 @@ structure OwnedFragmentGeometry (evaluated :
   ordered : ∀ edge : Fin count, if forward then parameters edge.castSucc ≤ parameters edge.succ
     else parameters edge.succ ≤ parameters edge.castSucc
 
-set_option genInjectivity false in
 /-- Length-error budget, point-owner requests, and face-stage domination for `OwnedFragment`. -/
 structure OwnedFragmentBudget
     (occurrence : SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfaceOccurrence
@@ -171,7 +170,6 @@ structure OwnedFragmentBudget
   /-- The shared face stage pays both retained owner requests. -/
   later : owners.index ≤ index
 
-set_option genInjectivity false in
 /-- Paired point-owner readings and cached bilinear path samples for `OwnedFragment`. -/
 structure OwnedFragmentReadings
     {evaluated : PairedSourceReferences.PairedSourcePlan.ParentEvaluation plan sample otherSample fine}
@@ -187,7 +185,6 @@ structure OwnedFragmentReadings
   source : Periods.CenteredBilinearPath.Sample
     (fun vertex => PairedFragmentValues.sourceValues geometry.entry (geometry.parameters vertex))
 
-set_option genInjectivity false in
 /-- Geometry and cached readings of one retained fragment. No analytic
 area or total estimate is requested from the caller. Counts may differ. -/
 structure OwnedFragment (evaluated :
@@ -202,7 +199,6 @@ structure OwnedFragment (evaluated :
 
 constructive_injectivity OwnedFragment
 
-set_option genInjectivity false in
 /-- A shared positive cap for the owner and trace-error terms of the
 fragment area rate. The density bound is fixed before either cap is used. -/
 structure FragmentAreaBudget (density target : Coordinate) where
@@ -210,7 +206,7 @@ structure FragmentAreaBudget (density target : Coordinate) where
   /-- The cached common local owner and trace-error allowance. -/ tolerance :
     Coordinate
   /-- The cached allowance is the weighted allocation for the full scalar area-rate coefficient. -/ tolerance_eq :
-    tolerance = Rational.Budget.Weighted.allowance target (320 * (4 * density + 3) + 80 * density)
+    tolerance = Weighted.allowance target (320 * (4 * density + 3) + 80 * density)
   /-- The retained local allowance is strictly positive. -/ tolerance_positive : 0 < tolerance
   /-- The displayed owner and trace-error contributions fit the requested area target. -/ paid : 320 * tolerance * (4 *
     density + 3) + 80 * tolerance * density ≤ target
@@ -228,9 +224,9 @@ constructive_injectivity FragmentAreaBudget
       (add_nonneg (Arithmetic.mul_nonneg_direct (by decide) nonnegative) (by decide)))
     (Arithmetic.mul_nonneg_direct (by
         decide +kernel : (0 : Coordinate) ≤ 80) nonnegative)
-  let tolerance := Rational.Budget.Weighted.allowance target weight
-  refine ⟨nonnegative, tolerance, rfl, Rational.Budget.Weighted.allowance_positive positive weightNonnegative, ?_⟩
-  have paid := Rational.Budget.Weighted.mul_allowance_le positive.le weightNonnegative
+  let tolerance := Weighted.allowance target weight
+  refine ⟨nonnegative, tolerance, rfl, Weighted.allowance_positive positive weightNonnegative, ?_⟩
+  have paid := Weighted.mul_allowance_le positive.le weightNonnegative
   exact (show 320 * tolerance * (4 * density + 3) + 80 * tolerance * density = weight * tolerance by
       dsimp [weight];
       ring1).trans_le paid
@@ -899,26 +895,20 @@ counts except through the retained local owner budgets. -/
 count. -/
 @[expose] def fragmentLocalTolerance (count : Nat) (totalBound target : Coordinate)
   : Coordinate :=
-  target / (2 * ((count : Coordinate) ^ 2 + 16 * (count :
-    Coordinate) ^ 4 * totalBound) + 1)
+  Weighted.allowance target (Aggregate.powerPairWeight count 2 4 2 16 totalBound)
 
 /-- The complete count-dependent fragment comparison coefficient is nonnegative for a nonnegative total bound. -/
-private theorem fragmentCoefficient_nonnegative (count : Nat) {bound : Coordinate}
+theorem fragmentCoefficient_nonnegative (count : Nat) {bound : Coordinate}
   (nonnegative : 0 ≤ bound) :
     0 ≤ 2 * ((count : Coordinate) ^ 2 + 16 * (count :
       Coordinate) ^ 4 * bound) :=
-  Arithmetic.mul_nonneg_direct (by decide) (add_nonneg (Arithmetic.sq_nonneg_direct _)
-    (Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct (by decide)
-      (Arithmetic.pow_nonneg_direct (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le count)) 4))
-      nonnegative))
+  Aggregate.powerPairWeight_nonnegative count 2 4 (by decide) (by decide) nonnegative
 
 /-- A positive global target and nonnegative total bound give a strictly positive local fragment tolerance. -/
 theorem fragmentLocalTolerance_positive (count : Nat) {bound target : Coordinate}
     (nonnegative : 0 ≤ bound) (positive : 0 < target) : 0 <
       PairedFragmentBlocks.fragmentLocalTolerance count bound target :=
-  Field.div_pos_direct positive (Arithmetic.add_pos_of_nonneg_of_pos_direct
-    (PairedFragmentBlocks.fragmentCoefficient_nonnegative count nonnegative)
-    (by decide))
+  Weighted.allowance_positive positive (fragmentCoefficient_nonnegative count nonnegative)
 
 /-- Pays the complete cross-fragment polygon using the actual fragment count.
 The local obligations concern the existing computed errors, not new samples. -/
@@ -952,42 +942,8 @@ theorem fragmentBlockError_lt {evaluated :
   have totalMax := PairedFragmentBlocks.maximum_le
     OwnedFragment.totalBound fragments nonnegative
     totals
-  have fourth : 0 ≤ 16 * (fragments.length : Coordinate) ^ 4 :=
-    Arithmetic.mul_nonneg_direct (by decide) (Arithmetic.pow_nonneg_direct
-      (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le _)) 4)
-  have cross := (Arithmetic.mul_le_mul_of_nonneg_right_direct
-    (Arithmetic.mul_le_mul_of_nonneg_left_direct errorMax fourth)
-      (PairedFragmentBlocks.maximum_nonnegative
-      OwnedFragment.totalBound fragments)).trans
-      (Arithmetic.mul_le_mul_of_nonneg_left_direct totalMax (Arithmetic.mul_nonneg_direct
-        fourth tolerancePositive.le))
-  have estimate := Arithmetic.mul_le_mul_of_nonneg_left_direct
-    (Arithmetic.add_le_add_direct (Arithmetic.mul_le_mul_of_nonneg_left_direct areaMax
-      (Arithmetic.sq_nonneg_direct (fragments.length : Coordinate)))
-      cross)
-      (by decide : (0 : Coordinate) ≤ 2)
-  have bounded : PairedFragmentBlocks.fragmentBlockError fragments ≤
-      (2 * ((fragments.length : Coordinate) ^ 2 + 16 * (fragments.length :
-        Coordinate) ^ 4 * bound)) * tolerance :=
-    estimate.trans_eq (by ring1)
-  have denominatorPositive : 0 < 2 * ((fragments.length : Coordinate) ^ 2 + 16 *
-    (fragments.length : Coordinate) ^ 4 * bound) + 1 :=
-    Arithmetic.add_pos_of_nonneg_of_pos_direct
-      (PairedFragmentBlocks.fragmentCoefficient_nonnegative _ nonnegative)
-      (by decide)
-  have paid : (2 * ((fragments.length : Coordinate) ^ 2 + 16 * (fragments.length :
-    Coordinate) ^ 4 * bound) + 1) * tolerance = target := by
-    rw [Fraction.Field.mul_comm]
-    exact Fraction.Field.div_mul_cancel_of_ne _ _ denominatorPositive.ne'
-  have strict := Arithmetic.add_lt_add_left_direct tolerancePositive
-    (2 * ((fragments.length : Coordinate) ^ 2 + 16 * (fragments.length :
-      Coordinate) ^ 4 * bound) * tolerance)
-  rewrite [AddZeroClass.add_zero] at strict
-  exact bounded.trans_lt (strict.trans_eq ((by ring1 :
-    2 * ((fragments.length : Coordinate) ^ 2 + 16 * (fragments.length :
-      Coordinate) ^ 4 * bound) * tolerance + tolerance =
-      (2 * ((fragments.length : Coordinate) ^ 2 + 16 * (fragments.length :
-        Coordinate) ^ 4 * bound) + 1) * tolerance).trans paid))
+  exact Aggregate.powerPair_paid fragments.length 2 4 (by decide) (by decide)
+    (PairedFragmentBlocks.maximum_nonnegative OwnedFragment.totalBound fragments) totalMax positive areaMax errorMax
 
 /-- Full flattened path comparison, including its cross-fragment polygon.
 The finite maxima are computed from the proved local bounds; no analytic

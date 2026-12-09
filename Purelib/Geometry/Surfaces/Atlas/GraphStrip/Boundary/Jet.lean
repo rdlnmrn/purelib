@@ -29,7 +29,6 @@ open Purelib.Polynomial.Multivariate
 
 variable {strip : GraphStrip} {side : Index}
 
-set_option genInjectivity false in
 /-- Absolute coordinate bounds on the actual velocity and acceleration of a directed side.
 
 The bounds concern the same original saved tangent curve and any retained

@@ -56,7 +56,6 @@ theorem transportBudget_paid (gap : Rational) :
     _ = transportBudget gap * transportCost := by unfold transportCost; ring1
     _ = (gap / 4) ^ 2 := Fraction.Field.div_mul_cancel_of_ne _ _ transportCost_positive.ne'
 
-set_option genInjectivity false in
 /-- The two actual requests and operational comparison for replacing one retained endpoint.
 
 The source request starts from the original selected source state. The target
@@ -194,6 +193,34 @@ def replaceSecond {first second target : CoherentNamed} (original : Strict first
       _ = y.re - x.re := by ring1
   exact ⟨aligned, ⟨result, rfl, rfl, rfl⟩⟩
 
+/-- Replace the lower channel when every new candidate has an old candidate within the stated upward displacement.
+
+The original upper state persists and the certified one-sided displacement is subtracted from the gap. -/
+def replaceFirstWithin {first second target : CoherentNamed} (original : Strict first second)
+    (state : target.name.process.State)
+    (persists : ∀ {z}, target.name.process.Possible state z → target.name.process.Possible target.name.state z)
+    {error : Rational} (paid : error < original.gap)
+    (near : ∀ {z}, target.name.process.Possible state z →
+      ∃ x, first.name.process.Possible original.firstState x ∧ z.re - x.re ≤ error) : Strict target second := by
+  refine ⟨state, persists, original.secondState, original.secondPersists, original.gap - error,
+    Arithmetic.sub_pos_direct paid, ?_⟩
+  intro z y hz hy
+  obtain ⟨x, hx, move⟩ := near hz
+  exact (Arithmetic.sub_le_sub_direct (original.lower hx hy) move).trans_eq (by ring1)
+
+/-- Replace the upper channel when each new candidate has an old candidate within the stated downward displacement. -/
+def replaceSecondWithin {first second target : CoherentNamed} (original : Strict first second)
+    (state : target.name.process.State)
+    (persists : ∀ {z}, target.name.process.Possible state z → target.name.process.Possible target.name.state z)
+    {error : Rational} (paid : error < original.gap)
+    (near : ∀ {z}, target.name.process.Possible state z →
+      ∃ y, second.name.process.Possible original.secondState y ∧ y.re - z.re ≤ error) : Strict first target := by
+  refine ⟨original.firstState, original.firstPersists, state, persists, original.gap - error,
+    Arithmetic.sub_pos_direct paid, ?_⟩
+  intro x z hx hz
+  obtain ⟨y, hy, move⟩ := near hz
+  exact (Arithmetic.sub_le_sub_direct (original.lower hx hy) move).trans_eq (by ring1)
+
 end Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Strict
 
 namespace Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Strict
@@ -220,7 +247,6 @@ namespace Purelib.Approximation.Gaussian.Name.Coherent.RealOrder
 
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
-set_option genInjectivity false in
 /-- Compose a weak lower bound with a strict bound on the same original middle channel. -/
 inductive WeakThenStrict {lower middle upper : CoherentNamed} (after : Strict middle upper) :
     (Strict lower middle ⊕ NamedEquivalent lower.name middle.name) → Type 1 where
@@ -233,7 +259,6 @@ inductive WeakThenStrict {lower middle upper : CoherentNamed} (after : Strict mi
 
 constructive_injectivity WeakThenStrict
 
-set_option genInjectivity false in
 /-- Compose a strict bound with a weak upper bound on the same original middle channel. -/
 inductive StrictThenWeak {lower middle upper : CoherentNamed} (before : Strict lower middle) :
     (Strict middle upper ⊕ NamedEquivalent middle.name upper.name) → Type 1 where
@@ -288,7 +313,6 @@ namespace Purelib.Approximation.Gaussian.Name.Coherent.RealOrder
 
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
-set_option genInjectivity false in
 /-- Compose two witnessed weak bounds on the same original middle channel. -/
 inductive WeakThenWeak {first middle last : CoherentNamed} :
     (Strict first middle ⊕ NamedEquivalent first.name middle.name) →

@@ -57,7 +57,6 @@ variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial
   {prepared : FaceEvaluation rows nonzero budget mesh coordinates} {polynomial : CoefficientPolynomial}
   {current : Nat} {sampled : Sampling prepared polynomial current}
 
-set_option genInjectivity false in
 /-- Four retained numerical bounds from the same selected original leaf and inverse source box.
 
 Each scalar is computed once before the residual search. The base slope,
@@ -118,7 +117,6 @@ private def prepareSpatialBounds (prepared : FaceEvaluation rows nonzero budget 
     ⟨rowsScale, rfl, rows.xVariationBound_nonneg _ _⟩,
     ⟨numeratorSlope, rfl, Bounds.Box.denseLipschitzBound_pos _ _⟩⟩
 
-set_option genInjectivity false in
 /-- Original bounds, one paid radius/stage and the same original query's later Y/H anchor readings.
 
 The original selected H-tail lower quadrance pays both bivariate terms.

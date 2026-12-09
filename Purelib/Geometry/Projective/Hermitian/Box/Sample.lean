@@ -26,7 +26,6 @@ open Purelib.Geometry
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Rational.Nonzero
 
-set_option genInjectivity false in
 /-- Retained parabolic arc, guarded polynomial restrictions, product and finite interior scan. -/
 structure SampleSearch (outer : Rational.Box) where
   /-- The actual retained parabolic sampling arc. -/
@@ -40,7 +39,6 @@ structure SampleSearch (outer : Rational.Box) where
   /-- The actual original candidate scan and every polynomial value it computed. -/
   search : Search.List.Scan product candidates
 
-set_option genInjectivity false in
 /-- Defining equations and scan-success certificates for `SampleSearch` and the selected parameter. -/
 structure SampleSearchLaws (forms : List HermitianForm) {outer : Rational.Box}
     (scan : SampleSearch outer) (parameter : Fraction.Rational) : Prop where
@@ -59,7 +57,6 @@ structure SampleSearchLaws (forms : List HermitianForm) {outer : Rational.Box}
   /-- The parameter is projected from this retained scan, without another polynomial evaluation. -/
   parameterSpec : parameter = scan.search.result.get searchSuccess
 
-set_option genInjectivity false in
 /-- Interior-parameter, point-evaluation and regularity certificates for `Sample`. -/
 structure SamplePointLaws (forms : List HermitianForm) {outer : Rational.Box}
     (scan : SampleSearch outer) (parameter : Fraction.Rational)
@@ -77,7 +74,6 @@ structure SamplePointLaws (forms : List HermitianForm) {outer : Rational.Box}
   /-- Every non-universal original form is nonzero at this same sample. -/
   regular : ∀ form ∈ forms, ¬form.IsZero → form.eval point ≠ 0
 
-set_option genInjectivity false in
 /-- Retain an interior rational sample avoiding every non-universal form in one original finite family.
 
 The original arc, guarded polynomial restrictions, product and selected

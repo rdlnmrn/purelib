@@ -22,7 +22,6 @@ namespace Purelib.Integration.Budget.WeightedPair
 variable {count : Nat} {firstWeights lastWeights : Data.Vector Int count}
 
 open Purelib.Riemann.Periods in
-set_option genInjectivity false in
 /-- Two retained coefficient-family targets and a shared positive component budget for an original positive target.
 
 Each family keeps its own per-component quarter-target allocation. The shared component is one sixteenth of their
@@ -90,18 +89,16 @@ open Purelib.Data.Rat
 /-- The first retained coefficient family's charge at the shared component cost is below one quarter of the original
 target. -/
 theorem first_paid (budget : Integration.Budget.WeightedPair.TwoPeriodBudget first last target) :
-    first.charge (fun _ => 2 * (4 * budget.component + budget.component)) < target / 4 := by
-  rw [first.charge_constant]
-  exact (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct budget.first_bound first.mass_nonnegative).trans_lt
-    (first.mass_mul_perComponent_lt (Fraction.Order.Field.div_pos_direct budget.positive (by decide)))
+    first.charge (fun _ => 2 * (4 * budget.component + budget.component)) < target / 4 :=
+  first.charge_lt_of_le_perComponent _ (Fraction.Order.Field.div_pos_direct budget.positive (by decide))
+    (fun _ => budget.first_bound)
 
 /-- The last retained coefficient family's charge at the shared component cost is below one quarter of the original
 target. -/
 theorem last_paid (budget : Integration.Budget.WeightedPair.TwoPeriodBudget first last target) :
-    last.charge (fun _ => 2 * (4 * budget.component + budget.component)) < target / 4 := by
-  rw [last.charge_constant]
-  exact (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct budget.last_bound last.mass_nonnegative).trans_lt
-    (last.mass_mul_perComponent_lt (Fraction.Order.Field.div_pos_direct budget.positive (by decide)))
+    last.charge (fun _ => 2 * (4 * budget.component + budget.component)) < target / 4 :=
+  last.charge_lt_of_le_perComponent _ (Fraction.Order.Field.div_pos_direct budget.positive (by decide))
+    (fun _ => budget.last_bound)
 
 end TwoPeriodBudget
 end Purelib.Integration.Budget.WeightedPair

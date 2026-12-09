@@ -51,7 +51,6 @@ anchor of `source`.
 
 namespace Purelib.RootIsolation.Newton.Restart
 
-set_option genInjectivity false in
 /-- All finite inequalities needed to turn the rational anchor of `source`
 into an eliminant-safe winding-four band strictly inside `current`. -/
 structure Seed

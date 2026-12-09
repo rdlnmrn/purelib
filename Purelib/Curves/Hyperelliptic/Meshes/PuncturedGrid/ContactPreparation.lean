@@ -89,7 +89,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     bank.grid} {edges : SquareRoot.Grid.RootEdgeBank frames}
   {faces : Meshes.PuncturedGridFaces.PuncturedFaces bank} {mesh : Meshes.GridLiftedMesh.LiftedMesh vertices edges faces}
 
-set_option genInjectivity false in
 /-- The two constructors retain the actual geometric reason for accuracy:
 exact cancellation, or one common prepared path with checked face entries. -/
 inductive ContactPreparation (contact : Topology.Surface.Sewing.SewnPrimitiveContacts.SourceContact

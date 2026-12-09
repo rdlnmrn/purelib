@@ -34,7 +34,6 @@ open Purelib Purelib.Data.Rat
 
 namespace PositiveEventPartition
 
-set_option genInjectivity false in
 /-- Retain one rational value for every event cell, certifying agreement with the exact observable on selected original
 atoms.
 

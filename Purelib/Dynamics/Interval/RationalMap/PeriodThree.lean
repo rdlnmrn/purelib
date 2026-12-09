@@ -59,7 +59,6 @@ open Purelib.Approximation.Gaussian.Provenance.Rational.Basic (RationalSidecar)
 open Purelib.Dynamics.Interval.EndpointCover (Weak OwnedInterval IntervalWithin)
 open Purelib.RootIsolation.Real (TotalRealBank TotalRealSite isolateTotal)
 
-set_option genInjectivity false in
 /-- Forward 3-cycle witness `p0 → p1 → p2 → p0` propagating operational realness along the cycle. -/
 structure ForwardCycleWitness (map : Map) (p0 p1 p2 : CoherentNamed)
     (p0Real : NamedEquivalent p0.name p0.conj.name) (lt01 : Strict p0 p1) (lt12 : Strict p1 p2)
@@ -85,7 +84,6 @@ structure ForwardCycleWitness (map : Map) (p0 p1 p2 : CoherentNamed)
 
 constructive_injectivity ForwardCycleWitness
 
-set_option genInjectivity false in
 /-- Backward 3-cycle witness `p0 → p2 → p1 → p0` propagating operational realness along the cycle. -/
 structure BackwardCycleWitness (map : Map) (p0 p1 p2 : CoherentNamed)
     (p0Real : NamedEquivalent p0.name p0.conj.name) (lt01 : Strict p0 p1) (lt12 : Strict p1 p2)
@@ -111,7 +109,6 @@ structure BackwardCycleWitness (map : Map) (p0 p1 p2 : CoherentNamed)
 
 constructive_injectivity BackwardCycleWitness
 
-set_option genInjectivity false in
 /-- One certified algebraic cycle point with its coherent channel and algebraic sidecar. -/
 structure RationalCyclePoint : Type 2 where
   /-- Coherent channel of the cycle point. -/
@@ -119,7 +116,6 @@ structure RationalCyclePoint : Type 2 where
   /-- Algebraic sidecar of the cycle point. -/
   owner : Sidecar point
 
-set_option genInjectivity false in
 /-- Strictly ordered triple of algebraic cycle points with operational realness of the leftmost point. -/
 structure RationalCycleTriple : Type 2 where
   /-- Leftmost point and algebraic sidecar. -/
@@ -135,7 +131,6 @@ structure RationalCycleTriple : Type 2 where
   /-- Strict order `second.point < third.point`. -/
   lt12 : Strict second.point third.point
 
-set_option genInjectivity false in
 /-- Certified algebraic 3-cycle input for a pole-clear rational map `f(x) = P(x) / Q(x)`
 whose denominator `Q` is strictly positive on the entire orbit hull `[p0, p2]`. -/
 structure RationalInput : Type 2 where
@@ -216,7 +211,6 @@ def p2Real (input : RationalInput) : NamedEquivalent input.p2.name input.p2.conj
 
 end RationalInput
 
-set_option genInjectivity false in
 /-- Certified algebraic periodic orbit of prime period `n` for a pole-clear rational map `f`. -/
 structure RationalPeriodicOrbit (f : Map) (n : Nat) : Type 2 where
   /-- Algebraic initial point `r` of the periodic orbit. -/
@@ -706,7 +700,6 @@ private def evalSidecar (f : Map) {x : CoherentNamed} (xOwner : Sidecar x)
 
 /-! ### Multi-step pullback chain for rational maps -/
 
-set_option genInjectivity false in
 /-- Certified `k`-step endpoint trajectory `j ↦ f^[j](start)` for a rational map `f`. -/
 structure EndpointTrajectory (f : Map) (k : Nat) (start : CoherentNamed) : Type 2 where
   /-- Exact trajectory `j ↦ f^[j](start)`. -/
@@ -722,7 +715,6 @@ structure EndpointTrajectory (f : Map) (k : Nat) (start : CoherentNamed) : Type 
 
 constructive_injectivity EndpointTrajectory
 
-set_option genInjectivity false in
 /-- Certified `k`-step backward pullback chain along a finite region sequence
 `regs 0 → regs 1 → ... → regs k` inside `[lo, hi]`. -/
 structure RationalChain (f : Map) (lo hi : CoherentNamed) (pos : PositiveOn f.den lo hi)

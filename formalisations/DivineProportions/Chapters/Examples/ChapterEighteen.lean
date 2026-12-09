@@ -29,7 +29,6 @@ abbrev F₁₇ := Fin 17
 /-- Seventeen is nonzero, enabling residue arithmetic. -/
 instance instNeZeroSeventeen : @NeZero Nat (@Zero.ofOfNat0 Nat (instOfNatNat 0)) 17 := ⟨by decide⟩
 
-set_option genInjectivity false in
 /-- A coordinate pair for the closed `F₁₇` certificate. -/
 structure Point17 where
   /-- The horizontal residue coordinate. -/ x : F₁₇
@@ -38,7 +37,6 @@ deriving @[expose] DecidableEq
 
 constructive_injectivity Point17
 
-set_option genInjectivity false in
 /-- A displayed coefficient triple for the closed `F₁₇` certificate. -/
 structure Line17 where
   /-- The horizontal coefficient in the line equation. -/ a : F₁₇

@@ -30,7 +30,6 @@ variable {box : Box} {partition : box.Partition} {equation : Sparse Rational 3}
   {interval : ClockCell} {volume : SectionVolume equation partition}
   {split : SegmentSplit partition first last domain} {proper : box.Proper}
 
-set_option genInjectivity false in
 /-- Retained affine endpoint readings and sign change on one bracketing piece of a segment split. -/
 public structure SegmentBracket (volume : SectionVolume equation partition)
     (split : SegmentSplit partition first last domain) (proper : box.Proper)
@@ -50,7 +49,6 @@ public structure SegmentBracket (volume : SectionVolume equation partition)
   /-- The upper endpoint is nonnegative. -/
   nonnegative : 0 ≤ upperValue
 
-set_option genInjectivity false in
 /-- An exact interpolant zero on the first bracketing occurrence of a retained segment split.
 
 The endpoint observations and the root location use the original indexed

@@ -140,7 +140,6 @@ theorem action (matrix : SquareMatrix K n) (value : K) (vector : Data.Vector K n
       rewrite [sumFin_ite_eq, SquareMatrix.Multiplication.matrixVector_apply]
       rfl
 
-set_option genInjectivity false in
 /-- The actual checked or original construction of retained polynomial data on the same pencil coefficients.
 
 Checked data retains both computed coefficient products. A rejected proposal
@@ -178,7 +177,6 @@ def checked? {coefficients : PolynomialMatrix.Basic.Matrix K n}
 
 end Construction
 
-set_option genInjectivity false in
 /-- The original matrix pencil with its actual retained inverse data, two-sided laws and monic scalar degree.
 
 The original structural matrix indexes both retained caches. Their defining

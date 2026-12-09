@@ -52,8 +52,6 @@ open Purelib.Topology.Knot.Spatial.RationalGeometry
 
 public section
 
-set_option genInjectivity false
-
 /-! ## Rational viewing axes and 2D screen projection -/
 
 /-- A right-handed rational viewing frame `(axisU, axisV, view)` in `ℚ³` (no unit-length

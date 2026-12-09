@@ -27,7 +27,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Norm
 open Purelib.Approximation.Gaussian.Division.Obstruction
 
-set_option genInjectivity false in
 /-- Once-computed denominator inspection paired with its exact defining equation for one interior piece. -/
 structure ComputedInspection {start middle : ChamberFrame} {step : ChamberOverlap start middle}
     {index : start.Index} {source : Root start index} {target : Root middle (step.matching.forward index)}
@@ -39,7 +38,6 @@ structure ComputedInspection {start middle : ChamberFrame} {step : ChamberOverla
 
 constructive_injectivity ComputedInspection
 
-set_option genInjectivity false in
 /-- Once computed inspections along every piece of the exact original prepared family.
 
 Each cons retains the original trace, actual piece, complete remaining family,
@@ -113,7 +111,6 @@ No numeric occurrence identifier or newly selected branch is introduced.
       | .apart _ => tail
       | .inconclusive contained => Sum.inl ⟨contained, same⟩ :: tail
 
-set_option genInjectivity false in
 /-- Complete sufficient clearance or the first actual unresolved original occurrence.
 
 The indexed inspection tree retains every successful margin and all other
@@ -227,7 +224,6 @@ theorem Ready.prepareFirst_result
 
 end
 
-set_option genInjectivity false in
 /-- An exact pole at a retained actual rational parameter of one original prepared piece. -/
 structure PointPole {start middle : ChamberFrame} {step : ChamberOverlap start middle} {index : start.Index}
     {source : Root start index} {target : Root middle (step.matching.forward index)}
@@ -268,7 +264,6 @@ theorem Ready.noPole {kind : Kind} : {start finish : ChamberFrame} → {path : C
 
 end Pieces
 
-set_option genInjectivity false in
 /-- Identity and factory readback equalities for `Assessment`. -/
 structure AssessmentLaws {start finish : ChamberFrame} {path : ChamberPath start finish}
     {index : start.Index} {source : Root start index} {trace : Trace path index source}
@@ -286,7 +281,6 @@ structure AssessmentLaws {start finish : ChamberFrame} {path : ChamberPath start
   /-- The cached decision is exactly the original finite read of this tree. -/
   decision_eq : decision = pieces.decide
 
-set_option genInjectivity false in
 /-- An original complete prepared family and its once computed whole-trace denominator assessment.
 
 The original trace, family and denominator kind remain actual retained values.
@@ -368,7 +362,6 @@ theorem assess_denominator {start finish : ChamberFrame} {path : ChamberPath sta
     {index : start.Index} {source : Root start index} {trace : Trace path index source}
     (family : Interior trace) (kind : Kind) : (assess family kind).denominator = kind := rfl
 
-set_option genInjectivity false in
 /-- Whole-trace sufficient clearance, an exact finite unresolved condition or a missing interior family.
 
 A positive branch is conditional on the genuinely supplied original interior

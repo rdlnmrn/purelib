@@ -42,7 +42,6 @@ Their actual used-leaf geometry remains a separate authenticated obligation.
   | .atom _ => rootBall
   | .root parameter sheet => displayed parameter sheet
 
-set_option genInjectivity false in
 /-- The once computed expression programme on one exact original prepared path piece.
 
 The original root corridor determines its cached root ball. Arithmetic bounds
@@ -134,7 +133,6 @@ theorem encloseRoot_source (program : Program piece expression) {time : Rational
     (point : Point piece time inside) : (program.encloseRoot point).source = point.root.geometric :=
   encloseRoot_source_readback program point
 
-set_option genInjectivity false in
 /-- One genuine same-parameter original point, admission and optional used-leaf geometry.
 
 Only actual used geometry is an obligation. No successful inverse attempt,
@@ -156,7 +154,6 @@ constructive_injectivity Input
     (offered : Option (Bounds.Inputs program.balls admitted)) : program.Input time inside :=
   ⟨point, admitted, offered⟩
 
-set_option genInjectivity false in
 /-- A parameter specialization physically retaining both complete original parents.
 
 The original programme contains every structural bound and unresolved domain
@@ -262,7 +259,6 @@ end Program
 
 namespace Program
 
-set_option genInjectivity false in
 /-- Genuine original parameter inputs for one retained common programme.
 
 Every point is indexed by the same original prepared interior piece and its

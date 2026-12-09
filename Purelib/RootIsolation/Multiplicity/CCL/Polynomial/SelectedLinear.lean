@@ -86,15 +86,8 @@ def selectedLinear {source opposite : CoefficientPolynomial} {channel : Coherent
     exact degree
   let reading := selectedLinearReading input residual selection selectedDegree
   let linearData := Dense.Gaussian.Roots.Linear.rootData selectedDegree
-  have evaluatedZero : selection.factorPolynomial.eval reading.value = 0 := by
-    have respects := Horner.horner_respects selection.channel (Coherence.exact reading.value)
-      (Coherence.exact 0) (Coherence.exact 0) reading.equivalent (NamedEquivalent.refl _)
-      selection.factorPolynomial.coeffs
-    have zero := selection.residualCertificate.equation
-    have atExact := respects.symm.trans zero
-    have exactValue := Horner.polynomialEval_exact selection.factorPolynomial reading.value
-    have constantZero := exactValue.symm.trans atExact
-    exact constantZero.constant_samples_eq _ 0 (fun _ => rfl) (fun _ => rfl)
+  have evaluatedZero : selection.factorPolynomial.eval reading.value = 0 :=
+    selection.residualCertificate.eval_eq_zero_of_exact reading.equivalent
   have observedZero : selection.factorPolynomial.eval observed.point = 0 := by
     rewrite [← factorEq]
     exact observed.root

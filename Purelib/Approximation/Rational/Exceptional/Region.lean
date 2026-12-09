@@ -18,7 +18,6 @@ namespace Purelib.Approximation.Rational.Exceptional.Region
 open Purelib.Data.Rat
 open Purelib.Integration.Partition
 
-set_option genInjectivity false in
 /-- A bounded source with computable small exceptional regions and variation away from them.
 
 Every positive length request selects finite closed unit regions whose summed

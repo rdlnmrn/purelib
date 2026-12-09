@@ -45,7 +45,6 @@ open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_succ)
 
 namespace Purelib.Riemann.Readings.RectangularObservationOwners
 
-set_option genInjectivity false in
 /-- A rectangular model-cell owner with the exact refinement certificate for the original box.
 
 The bounded column and row identify the retained model cell. Its refinement

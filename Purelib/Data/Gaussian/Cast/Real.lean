@@ -35,7 +35,6 @@ theorem ofCoordinate_neg (value : Rational) :
 theorem ofCoordinate_injective : Function.Injective CoordinateTaylor.ofCoordinate :=
   fun _ _ equal => congrArg Basic.re equal
 
-set_option genInjectivity false in
 /-- An exact real-axis reading or the original coefficient's proved nonzero imaginary coordinate. -/
 inductive RealView (value : Canonical) where
   /-- Retain the rational coordinate and its exact equality to the original Gaussian coefficient. -/
@@ -61,7 +60,6 @@ instance RealView.completeDecidable {value : Canonical} (view : RealView value) 
   | .real _ _ => isTrue True.intro
   | .complex _ => isFalse (fun impossible => impossible)
 
-set_option genInjectivity false in
 /-- Every exact coefficient inspection in a finite original keyed list. -/
 inductive RealListView {I : Type} : List (I × Canonical) → Type where
   /-- The empty original list has no nonreal coefficient. -/

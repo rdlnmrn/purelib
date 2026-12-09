@@ -39,7 +39,6 @@ open Purelib.Topology.Surface.Triangulation (Gluing LinkOrder Manifold)
 
 namespace GridCell
 
-set_option genInjectivity false in
 /-- Evidence that the original census gives the signed Euler count of the original mesh.
 
 The physical route identifies the original vertex stars and regular links.
@@ -71,7 +70,6 @@ public theorem CountEvidence.euler {vertexCount faceCount : Nat} {owner : Stokes
 
 end GridCell
 
-set_option genInjectivity false in
 /-- The original signed inverse census for one rectangle and one fixed physical triangulation.
 
 Local directions may vary across rectangles. Every cell still uses the

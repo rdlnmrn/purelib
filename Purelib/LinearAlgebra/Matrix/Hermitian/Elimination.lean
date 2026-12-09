@@ -150,7 +150,6 @@ theorem clearingTail_hermitian {n : Nat} (matrix : SquareMatrix Canonical (n + 1
   rw [Blocks.diagonal_succ_succ, Blocks.diagonal_succ_succ] at entry
   exact entry
 
-set_option genInjectivity false in
 /-- Reciprocal, basis, unit-scalar, Schur-tail and adjoint-congruence laws for a Hermitian leading reduction. -/
 structure LeadingReductionLaws {n : Nat} (matrix : SquareMatrix Canonical (n + 1))
     (inverse : Canonical) (column : Data.Vector Canonical n)
@@ -171,7 +170,6 @@ structure LeadingReductionLaws {n : Nat} (matrix : SquareMatrix Canonical (n + 1
   /-- The actual adjoint congruence has the original pivot and cached tail. -/
   congruence : mul (mul (adjoint basis) matrix) basis = Blocks.diagonal (matrix 0 0) tail
 
-set_option genInjectivity false in
 /-- One Hermitian leading-pivot reduction retains its original matrix and computed factors.
 
 The reciprocal, basis, inverse certificate and Schur tail are tied to the same

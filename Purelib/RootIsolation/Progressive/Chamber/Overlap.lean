@@ -35,7 +35,6 @@ certificates, and functions between displayed finite index types.
 
 namespace Purelib.RootIsolation.Progressive.Chamber.Overlap
 
-set_option genInjectivity false in
 /-- A complete finite overlap between two certified chamber frames.  Every
 source owner is represented on a common rational bridge box and matched to
 one target owner; the stored inverse proves that no owner is lost or

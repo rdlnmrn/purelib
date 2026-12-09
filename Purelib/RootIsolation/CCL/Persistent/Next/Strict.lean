@@ -54,7 +54,6 @@ must handle precisely those cases.
 
 namespace Purelib.RootIsolation.CCL.Persistent.Next.Strict
 
-set_option genInjectivity false in
 /-- All finite evidence needed for a strict-sign one-bit persistent step. -/
 structure StableNext
     {p : CoefficientPolynomial} {ambient : Box}
@@ -103,7 +102,6 @@ structure LocalTerminal
     ¬Semantics.Prefix.CanStep
     (State.parse current.word) current.currentSample.point bit
 
-set_option genInjectivity false in
 /-- A nonterminal child whose structural box inspection stopped at one
 concrete unresolved Hermitian atom. -/
 structure BoundaryNext
@@ -124,7 +122,6 @@ structure BoundaryNext
 
 constructive_injectivity BoundaryNext
 
-set_option genInjectivity false in
 /-- Total structural decomposition of one displayed next-bit decision. -/
 inductive NextInspection
     {p : CoefficientPolynomial} {ambient : Box}

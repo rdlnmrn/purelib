@@ -59,7 +59,6 @@ namespace Sources
   | false => Endpoint.Reading output first last period cuts
   | true => Endpoint.Reading output last first period (-cuts)
 
-set_option genInjectivity false in
 /-- An original leaf retains its genuine observed source, and only a negative leaf needs the backward source cache.
 
 The original realization, source parent, retained finite count and complete
@@ -220,7 +219,6 @@ source, turn, count or Euler comparison is supplied as data.
 
 end Sources
 
-set_option genInjectivity false in
 /-- Retained signed source data belongs to the exact original refinement and complete endpoint observations.
 
 The one-field envelope keeps the original source cache tree. Joins retain
@@ -483,7 +481,6 @@ private def ofCrossings {first last : Direction parameter} {vertices : List Cano
 
 namespace Observation
 
-set_option genInjectivity false in
 /-- Complete source observations retain the actual signed word, output fold and derived anchored reading.
 
 The occurrence word is constructed once from the original source tree.
@@ -510,7 +507,6 @@ structure Data {first last : Direction parameter} {vertices : List Canonical}
 
 end Observation
 
-set_option genInjectivity false in
 /-- The completed source interpretation retains its exact word, output, original cuts and derived anchored reading.
 
 Its one-field envelope preserves the assembled observations while keeping
@@ -1006,7 +1002,6 @@ def difference_ofFolds {first last : Direction parameter} {leftVertices rightVer
 
 end Observation
 
-set_option genInjectivity false in
 /-- Two original refinements retain their genuine source trees and completed observations at the same endpoint anchors.
 
 This exact dependent structure shares one first and one last complete endpoint
@@ -1976,7 +1971,6 @@ theorem boundaryLeaf_reversed {first last : Direction parameter}
 
 namespace Observation
 
-set_option genInjectivity false in
 /-- The supplied whole output, both complete anchors, source tree and observation retain their exact cached equation. -/
 structure WithSources {first last : Direction parameter} {vertices : List Canonical}
     (path : Refinement positive first last vertices) where

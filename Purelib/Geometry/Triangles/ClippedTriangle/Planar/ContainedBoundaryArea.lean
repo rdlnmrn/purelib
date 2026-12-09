@@ -46,7 +46,6 @@ abbrev boundaryCoordinates (box : Box) (face : CoordinateTriangle) :=
     ((boundaryCoordinates box face e.start).im, (boundaryCoordinates box face e.finish).im)))
 
 attribute [local irreducible] boxLineSequence LineSequence.build LineSequence.leaves in
-set_option genInjectivity false in
 /-- Four side banks of the actual surviving original occurrences.
 
 The permutation is on original face-side indices before coordinate readback.

@@ -62,7 +62,6 @@ private abbrev ActualProgram := Cached.Basic.CachedProgram
 
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 
-set_option genInjectivity false in
 /-- The reference finite path model with cached integral sample and aggregate allowance readbacks.
 
 Both cached readings remain linked to the same finite path model by
@@ -77,7 +76,6 @@ private structure RetainedModel where
 
 constructive_injectivity RetainedModel
 
-set_option genInjectivity false in
 /-- The reference cached stage sequence with geometric error, cross-stage closeness and sample magnitude certificates.
 
 The reference stage sequence supplies each retained model and cache.

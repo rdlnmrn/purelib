@@ -131,6 +131,11 @@ private def check : IO Unit := do
       unless 0 < middle.point ∧ middle.point < 1 ∧ 0 < middle.left.gap ∧ 0 < middle.right.gap ∧
           observed.val = 0 ∧ left.val = 0 ∧ right.val = 1 do
         throw (IO.userError "rational interpolation lost its strict gaps or retained endpoint observations")
+      let bracket := strict.interiorBracket (leftRadius := 1 / 8) (rightRadius := 2) (by decide +kernel) (by decide)
+      unless 0 < bracket.span.lower ∧ bracket.span.lower ≤ 1 / 8 ∧
+          bracket.span.lower < bracket.span.upper ∧ bracket.span.upper < 1 ∧
+          bracket.span.upper = 1 - strict.gap / 4 / 2 do
+        throw (IO.userError "asymmetric interior bracket lost its endpoint distance or reversed the right endpoint")
       let firstTransport := strict.replaceFirst zeroSumEquivalent
       let secondTransport := strict.replaceSecond oneSumEquivalent
       let firstReading := zeroSum.name.process.witness firstTransport.2.val.firstState

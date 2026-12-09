@@ -164,7 +164,6 @@ theorem PrimitiveDenotation.imaginary_norm {sample : Point patch point} {pairs :
   rewrite [denotation.imaginary_readback bounds, Norm.Basic.normSq_mul, Power.normSq_pow, ← bounds.inverseNorm_eq]
   rfl
 
-set_option genInjectivity false in
 /-- Compilation and cached-reading equalities for one actual spatial primitive value. -/
 structure PrimitiveValueLaws {discriminant : Canonical} (coord : Canonical)
     (numerator source spatial : Coefficients) (pair : Algebra.Quadratic.Pair Canonical discriminant)
@@ -182,7 +181,6 @@ structure PrimitiveValueLaws {discriminant : Canonical} (coord : Canonical)
   /-- The retained residual belongs to these exact two cached readings. -/
   residual_eq : residual = value - linear
 
-set_option genInjectivity false in
 /-- One actual spatial primitive reading compared with its original cached quadratic denotation.
 
 The original primitive polynomial retains its exact compilation equation in

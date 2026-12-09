@@ -59,7 +59,6 @@ variable {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} 
   (current : State.Raw.RawWindingState p ambient) (epsilon : Fraction.Rational)
   (center : Gaussian.Basic.Canonical) (clearances : Clearance.Box.Line.Elimination.Provider.AxisClearances elimination)
 
-set_option genInjectivity false in
 /-- A retained center candidate passing radius, containment and accuracy checks.
 
 The band is exactly the original eliminant-selected band; its winding check is still pending. -/
@@ -75,7 +74,6 @@ structure Pending where
 
 constructive_injectivity Pending
 
-set_option genInjectivity false in
 /-- A displayed failed condition of the original finite center check.
 
 Each outcome retains the attempted radius or selected band and the precise failed positivity, containment, accuracy or
@@ -101,7 +99,6 @@ inductive Rejection where
 
 constructive_injectivity Rejection
 
-set_option genInjectivity false in
 /-- The result of the geometric portion of a finite center check.
 
 Rejection retains the original checker equation; a pending value retains the exact band awaiting winding evaluation. -/
@@ -114,7 +111,6 @@ inductive Preparation where
 
 constructive_injectivity Preparation
 
-set_option genInjectivity false in
 /-- A failed candidate identifies its violated finite condition. It makes
 no claim about a pole, the total extractor or later proposals. -/
 inductive Outcome where
@@ -154,7 +150,6 @@ def prepare : Preparation
     change (if h : 0 < Box.Budget.Center.radius current.box epsilon center then _ else _) = _
     exact dite_eq_right positive)
 
-set_option genInjectivity false in
 /-- Provider-equality laws for `Lines`. -/
 structure LinesLaws (pending : Pending elimination current epsilon center)
     (left : VerticalLineClearance p ambient pending.band.box.xLower)
@@ -174,7 +169,6 @@ structure LinesLaws (pending : Pending elimination current epsilon center)
   top_eq : top = clearances.horizontal ambient pending.band.box.yUpper (by
     rw [pending.band_eq]; exact Elimination.Axis.Band.selectedBand_top_nonzero elimination center pending.positive)
 
-set_option genInjectivity false in
 /-- The four cached ambient line clearances for one retained pending band.
 
 Each cache is identified with the original clearance provider at the band's exact selected coordinate. -/

@@ -39,7 +39,6 @@ certified, distinct candidates remain in one explicit unresolved cluster.
 namespace Purelib.Approximation.Gaussian.Logarithm.Relation.Basic
 universe u
 
-set_option genInjectivity false in
 /-- One local logarithm branch with a persistent caller-defined identity. -/
 structure Candidate (Owner : Type u) : Type (max u 2)
   where

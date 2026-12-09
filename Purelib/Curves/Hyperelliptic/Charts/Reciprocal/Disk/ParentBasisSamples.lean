@@ -183,7 +183,6 @@ variable {edges : List ParameterEdge} {bank :
     readingIndex plans cells}
   {energyTarget : Coordinate} {energyFloor energyDepth : Nat}
 
-set_option genInjectivity false in
 /-- The computed cell areas and their total are retained for parent joins. -/
 structure Sample (preparation : ParentBasisEnergy.BasisEnergyPreparation plans cells evaluated polynomials energyTarget
   energyFloor)

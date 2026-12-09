@@ -196,7 +196,6 @@ private theorem variationMatrix_le_any {n : Nat} (piece : RawPiece n)
   exact (piece.variationMatrix_le_displacement anchorBox valueBox).trans
     (mul_le_mul_of_nonneg_left_direct (any_displacement_le anchorIn valueIn) (piece.variationSlope_nonneg box))
 
-set_option genInjectivity false in
 /-- A finite recursive tree certifying that a Hermitian polynomial piece is clear throughout `[lower, upper]`. -/
 inductive IntervalClearance {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece) :
     (lower upper : Rational) → lower ≤ upper → Type where
@@ -681,7 +680,6 @@ theorem uniformActionGap {n : Nat} {piece : RawPiece n} {hermitian : Coefficient
 
 end IntervalClearance
 
-set_option genInjectivity false in
 /-- Typed outcome of attempting to certify constant inertia on `[lower, upper]` within a finite bisection budget. -/
 inductive IntervalClearanceOutcome {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
     (lower upper : Rational) (ordered : lower ≤ upper) (budget : Nat) where
@@ -814,7 +812,6 @@ theorem certifyIntervalClearance_eq_direct_left {n : Nat} (piece : RawPiece n)
       unfold certifyIntervalClearance
       rw [hAnchor]
 
-set_option genInjectivity false in
 /-- Certified constant strict sign of a real-valued Gaussian polynomial on `[lower, upper]`. -/
 inductive RealPolyPos (p : DensePolynomial Canonical) : (lower upper : Rational) → lower ≤ upper → Type where
   /-- One cell whose left evaluation is positive and whose Lipschitz variation stays strictly smaller. -/

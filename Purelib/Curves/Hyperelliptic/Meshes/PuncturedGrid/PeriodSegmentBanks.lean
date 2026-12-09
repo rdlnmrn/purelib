@@ -88,7 +88,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {ambient :
   {base : Data.Gaussian.Basic.Canonical} {owner : Riemann.Topology.SquareRootContinuationChain.Owner
     (curve.polynomial.eval base)} {source : Differential genus}
 
-set_option genInjectivity false in
 /-- A cached segment decomposition of the original prepared period walk.
 
 The retained pieces share its exact prepared path, and cached segment and parent counts are certified against that

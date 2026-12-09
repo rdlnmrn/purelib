@@ -36,7 +36,6 @@ abbrev Selection (parents : List (OwnedCells.Cell safe)) (diameter : Coordinate)
     (positive : 0 < diameter) (minimum : Nat) :=
   {selected : SelectedMeshes parents diameter minimum // selected = selectMeshes parents diameter positive minimum}
 
-set_option genInjectivity false in
 /-- Original mesh selection or a cell request on the actual returned selected mesh bank. -/
 inductive Question (parents : List (OwnedCells.Cell safe)) (diameter : Coordinate)
     (positive : 0 < diameter) (minimum : Nat) where
@@ -59,7 +58,6 @@ instance {parents : List (OwnedCells.Cell safe)} {diameter : Coordinate} {positi
   | .select, .cell _ _ => .isFalse (fun equal => by cases equal)
   | .cell _ _, .select => .isFalse (fun equal => by cases equal)
 
-set_option genInjectivity false in
 /-- The original selected bank or a complete owned cell reply from that same actual retained selection. -/
 inductive Reply (parents : List (OwnedCells.Cell safe)) (diameter : Coordinate)
     (positive : 0 < diameter) (minimum : Nat) where
@@ -69,7 +67,6 @@ inductive Reply (parents : List (OwnedCells.Cell safe)) (diameter : Coordinate)
       (selected : Selection parents diameter positive minimum)
       (reply : OwnedCells.Compilation.Reply selected.val.meshes.edges)
 
-set_option genInjectivity false in
 /-- A reply has the wrong selection/cell stage or violates the original ordered cell checking boundary. -/
 inductive Invalidity where
   /-- Original mesh selection received a cell reading. -/ | expectedSelection

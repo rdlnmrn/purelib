@@ -71,7 +71,6 @@ namespace Classification
 
 end Classification
 
-set_option genInjectivity false in
 /-- Executable finite classification of a chart list: either every entry is
 constant-gcd clear, or the first identically-zero/event entry is retained. -/
 inductive Classification

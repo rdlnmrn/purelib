@@ -28,7 +28,6 @@ variable {depth : Nat} {target cell : RayBox}
 
 namespace GridCell
 
-set_option genInjectivity false in
 /-- The outcome of checking one original rectangle with its submitted ray and inverse request.
 
 A failure identifies the first obstructed stage. Stages with unresolved
@@ -66,7 +65,6 @@ public inductive Outcome (equation : Sparse Rational 3) (partition : ambient.Par
       (count : CountEvidence census orders points) (continued : Continuation census)
       (positive : 0 < request) (bank : CellBank continued cell request)
 
-set_option genInjectivity false in
 /-- One retained target rectangle attempt with its exact ray, tolerance, and checked result. -/
 public structure Inspection (equation : Sparse Rational 3) (partition : ambient.Partition)
     (orders : VectorData (LinkOrder owner) vertexCount) (points : Fin vertexCount → Vector3 Rational)

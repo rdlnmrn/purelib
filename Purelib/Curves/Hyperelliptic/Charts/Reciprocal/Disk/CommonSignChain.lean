@@ -206,7 +206,6 @@ theorem Evaluation.shared_signs (evaluated : Evaluation request sample otherSamp
 
 namespace Evaluation
 
-set_option genInjectivity false in
 /-- One common retained sign choice and its exact two signed polynomial primitives.
 
 The bit is read from the first actual entry; every retained interval uses these same polynomial owners. -/

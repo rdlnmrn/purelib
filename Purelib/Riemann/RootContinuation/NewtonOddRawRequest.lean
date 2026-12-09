@@ -138,7 +138,6 @@ floors. -/
 end OddRawRequestTypes
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- Degree and reciprocal-origin ramification certificates for an odd-degree curve. -/
 structure OddCurveDegree (curve : Curves.Hyperelliptic.Basic.HyperellipticCurve genus) : Prop where
   /-- The original polynomial has degree twice the genus plus one. -/
@@ -146,7 +145,6 @@ structure OddCurveDegree (curve : Curves.Hyperelliptic.Basic.HyperellipticCurve 
   /-- The reciprocal origin has ramification order one. -/
   branch : Charts.Reciprocal.HyperellipticReciprocal.originOrder curve = 1
 
-set_option genInjectivity false in
 /-- Retained raw-energy grid, odd surface geometry, source preparation and sewing schedule. -/
 structure OddRawGeometry (first : Fin genus) (floor : Nat) where
   /-- Actual retained raw-energy grid. -/
@@ -158,7 +156,6 @@ structure OddRawGeometry (first : Fin genus) (floor : Nat) where
   /-- Sewing and annular requests for the retained grid. -/
   sewing : SewingSchedule grid floor
 
-set_option genInjectivity false in
 /-- Selected period sheet together with period, joining, coercivity and original-energy schedules. -/
 structure OddRawSchedules {first : Fin genus} {floor : Nat}
     (core : OddRawGeometry observations preparation radius regular first floor) where
@@ -176,7 +173,6 @@ structure OddRawSchedules {first : Fin genus} {floor : Nat}
   comparison : OriginalEnergyComparison prepared (periodGeometry core.grid)
     (surfaceLowerConstant observations / 2) floor
 
-set_option genInjectivity false in
 /-- Synchronized raw-energy request for an odd-degree curve.
 
 Retains the degree and ramification certificates, actual grid, geometry and source, sewing and period requests, selected

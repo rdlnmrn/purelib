@@ -71,7 +71,6 @@ private def rootBox {polynomial : CoefficientPolynomial}
     (admission : CCL.Polynomial.Admission result index) (stage : Nat) : Option Box :=
   sideBox result.rfap.numeratorSites result.numeratorCCL index admission.site stage
 
-set_option genInjectivity false in
 /-- One original indexed admission and its once read retained region at the finite requested stage. -/
 private structure Candidate {polynomial : CoefficientPolynomial}
     (result : CCL.Polynomial.Basic.NonzeroResult polynomial)
@@ -104,7 +103,6 @@ private def positiveRegion (lower : Rational) (box : Box) : Prop :=
 private instance positiveRegionDecidable (lower : Rational) (box : Box) : Decidable (positiveRegion lower box) :=
   inferInstanceAs (Decidable (lower < box.xLower ∧ box.yLower < 0 ∧ 0 < box.yUpper))
 
-set_option genInjectivity false in
 /-- A checked branch selection at an original dependent source index and finite cache stage. -/
 private structure Selected {polynomial : CoefficientPolynomial}
     (result : CCL.Polynomial.Basic.NonzeroResult polynomial) (stage : Nat) (lower : Rational) where
@@ -126,7 +124,6 @@ private abbrev CandidateList {polynomial : CoefficientPolynomial}
     (result : CCL.Polynomial.Basic.NonzeroResult polynomial) (stage : Nat) :=
   List ((index : RootIndex result) × Candidate result index stage)
 
-set_option genInjectivity false in
 /-- A typed current-stage reason that this exact original candidate has no matching branch-region certificate. -/
 private inductive Miss {polynomial : CoefficientPolynomial}
     {result : CCL.Polynomial.Basic.NonzeroResult polynomial} {stage : Nat}
@@ -139,7 +136,6 @@ private inductive Miss {polynomial : CoefficientPolynomial}
 
 constructive_injectivity Miss
 
-set_option genInjectivity false in
 /-- Every original attempted candidate's retained current-stage missing-region or failed-region explanation. -/
 private inductive Misses {polynomial : CoefficientPolynomial}
     {result : CCL.Polynomial.Basic.NonzeroResult polynomial} {stage : Nat}
@@ -152,7 +148,6 @@ private inductive Misses {polynomial : CoefficientPolynomial}
 
 constructive_injectivity Misses
 
-set_option genInjectivity false in
 /-- A checked actual-region selection or all retained current-stage unresolved branch obligations. -/
 private inductive Selection {polynomial : CoefficientPolynomial}
     {result : CCL.Polynomial.Basic.NonzeroResult polynomial} {stage : Nat}
@@ -225,7 +220,6 @@ private def rootReal? {polynomial : CoefficientPolynomial}
     Option (Equivalence.NamedEquivalent admission.channel.name (CoherentNamed.conj admission.channel).name) :=
   sideReal? result.rfap.numeratorSites result.numeratorCCL index admission.site stage
 
-set_option genInjectivity false in
 /-- The original selected positive region together with actual original-channel conjugacy. -/
 private structure RealSelected {polynomial : CoefficientPolynomial}
     (result : CCL.Polynomial.Basic.NonzeroResult polynomial) (stage : Nat) where

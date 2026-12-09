@@ -127,7 +127,6 @@ private theorem mul_div_mul_left_ne {c a b : Rational} (hc : c ≠ 0) (hb : b �
 
 /-! ### Rational maps and homogeneous cleared-denominator iteration -/
 
-set_option genInjectivity false in
 /-- A univariate rational map `R(x) = num(x) / den(x)` over `ℚ`. -/
 structure RatMap where
   /-- Numerator polynomial `P ∈ ℚ[X]`. -/
@@ -540,7 +539,6 @@ private def absDiff_eval_ratMap_le (R : RatMap) (D : Interval.Bounds) (hPos : R.
 
 /-! ### Rational-map finite-grid pullback -/
 
-set_option genInjectivity false in
 /-- Output of pulling back an interior subinterval `K ⊂ J` along `RatMapCover R orient I J`. -/
 structure RatMapPullback (R : RatMap) (orient : Orientation) (I J K : Interval.Bounds) where
   /-- The pulled-back rational subinterval `I' ⊆ I`. -/
@@ -1315,7 +1313,6 @@ def ratMapPullbackStep (R : RatMap) (orient : Orientation) (D I J K : Interval.B
 
 /-! ### Certified periodic-orbit brackets and Period-Three Theorem for rational maps -/
 
-set_option genInjectivity false in
 /-- A certified purely rational periodic-orbit bracket for a rational map `R = P / Q`.
 
 Retains a rational interval `bracket` where `R.den` remains strictly positive along
@@ -1337,7 +1334,6 @@ structure RatMapPeriodicBracket (R : RatMap) (n : Nat) where
 
 constructive_injectivity RatMapPeriodicBracket
 
-set_option genInjectivity false in
 /-- Result of bisecting a `RatMapPeriodicBracket R n` `k` times while preserving denominator
 positivity, the cleared return-polynomial sign change, and minimal period. -/
 structure RatMapOrbitRefinement (R : RatMap) (n : Nat)
@@ -1416,7 +1412,6 @@ private def clearedSignChangeOfEndpoints {R : RatMap} {n : Nat} {I : Interval.Bo
         have h0 : (iterRatMap R n).den.eval I.upper * (0 : Rational) = 0 := by ring1
         rw [h0] at hm; exact hm)
 
-set_option genInjectivity false in
 /-- Rational-map period-three covering data `a < b < c` with `R.den > 0` certified on `[a, c]`,
 `R(a) ≤ b`, `c ≤ R(b)`, and `R(c) ≤ a`. -/
 structure RatMapThreeCover (R : RatMap) where
@@ -1511,7 +1506,6 @@ private theorem absDiff_iterateMap_le {R : RatMap} {D : Interval.Bounds} {M : Ra
       have hr : M * (M ^ n * absDiff x y) = M ^ (n + 1) * absDiff x y := by ring1
       rw [hr] at h2; exact h2
 
-set_option genInjectivity false in
 /-- Multi-step pullback along a chain `reg_0 → reg_1 → … → reg_n` inside `D = [a, c]`. -/
 private inductive RatMapChain (R : RatMap) (D : Interval.Bounds) :
     Nat → Interval.Bounds → Interval.Bounds → Orientation → Type where
@@ -1538,7 +1532,6 @@ private theorem RatMapChain.region_refines {R : RatMap} {D : Interval.Bounds} :
   | _, _, _, _, .cons hI _ _, 0 => hI
   | _, _, _, _, .cons _ _ tail, s + 1 => tail.region_refines s
 
-set_option genInjectivity false in
 /-- Output of pulling back an interior subinterval `K ⊂ J` along a `RatMapChain`. -/
 private structure RatMapChainPullback {R : RatMap} {D : Interval.Bounds} {n : Nat}
     {I J : Interval.Bounds} {o : Orientation} (c : RatMapChain R D n I J o) (K : Interval.Bounds) where

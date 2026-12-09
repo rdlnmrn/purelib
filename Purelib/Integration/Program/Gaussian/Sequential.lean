@@ -45,7 +45,6 @@ set_option backward.match.sparseCases false
 
 /-! ## Consecutive compatible refinements -/
 
-set_option genInjectivity false in
 /-- A sequence of exact path models with retained consecutive refinements and geometric comparison bounds.
 
 The nonnegative step scale controls every retained comparison allowance, and the initial model allowance is bounded by

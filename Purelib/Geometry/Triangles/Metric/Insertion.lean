@@ -75,7 +75,6 @@ theorem lifted_split (positive : form.Positive) (original : Corner form a b c)
 
 end Corner
 
-set_option genInjectivity false in
 /-- The cached metric triangles of an insertion into one retained original triangle.
 
 Each target uses the original Gram form and the same retained interior point.

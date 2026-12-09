@@ -91,7 +91,6 @@ theorem PrimitiveModel.increment_mismatch_le {pairs : Nat}
     have scalarZero : (1 : Fraction.Rational) - 0 = 1 := by ring1
     rw [scalarZero, one_pow, Fraction.Field.mul_one_direct])
 
-set_option genInjectivity false in
 open Purelib.Riemann.Readings in
 /-- The retained overlap bounds and cached initial mismatch scale for two original primitive models.
 
@@ -226,7 +225,6 @@ end
 
 end PrimitivePairBudget
 
-set_option genInjectivity false in
 /-- Both original continued patches contain the exact edge endpoints and retain their common primitive comparison
 budget.
 

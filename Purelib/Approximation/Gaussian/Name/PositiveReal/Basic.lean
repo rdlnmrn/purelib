@@ -3,6 +3,8 @@ module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Gaussian.Name.Basic
+public import Purelib.Approximation.Gaussian.Name.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Init.Prelude
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Approximation.Gaussian.Process.Basic
@@ -43,7 +45,6 @@ names.
 
 namespace Purelib.Approximation.Gaussian.Name
 
-set_option genInjectivity false in
 /-- Finite positive-real branch information at one displayed input state. -/
 structure PositiveReal (input : Gaussian.Name.Basic.Named)
   where
@@ -73,6 +74,22 @@ def exact (value : Fraction.Rational)
     change candidate = ⟨value, 0⟩ at possible
     rw [possible]
     exact ⟨rfl, le_rfl⟩
+
+/-- Multiply the original positive names with the product of their supplied real-coordinate lower bounds. -/
+def mul {a b : Named} (left : PositiveReal a) (right : PositiveReal b) : PositiveReal (a.mul b) where
+  lower := left.lower * right.lower
+  lowerPositive := Fraction.Order.Arithmetic.mul_pos_direct left.lowerPositive right.lowerPositive
+  possible_real_lower := by
+    intro value possible
+    obtain ⟨x, y, hx, hy, rfl⟩ := possible
+    obtain ⟨xi, xr⟩ := left.possible_real_lower hx
+    obtain ⟨yi, yr⟩ := right.possible_real_lower hy
+    rw [Data.Gaussian.Basic.mul_re, Data.Gaussian.Basic.mul_im, xi, yi,
+      Fraction.Field.mul_zero_direct, Fraction.Field.zero_mul_direct, Fraction.Field.zero_add,
+      show (0 : Fraction.Rational) * 0 = 0 by decide, Fraction.Arithmetic.sub_eq_add_neg_direct,
+      show -(0 : Fraction.Rational) = 0 by decide, _root_.add_zero]
+    exact ⟨rfl, Fraction.Order.Arithmetic.mul_le_mul_direct xr yr right.lowerPositive.le
+      (left.lowerPositive.le.trans xr)⟩
 
 end PositiveReal
 end Purelib.Approximation.Gaussian.Name

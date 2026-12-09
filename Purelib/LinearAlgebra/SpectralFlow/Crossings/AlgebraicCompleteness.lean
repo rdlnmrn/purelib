@@ -276,7 +276,6 @@ theorem scalarDeterminant_ne_zero_of_complex_perturbation {n : Nat}
   rw [detZero, Gaussian.Norm.Basic.normSq_zero] at detLower
   exact not_lt_of_ge detLower (pow_pos_direct cPos n)
 
-set_option genInjectivity false in
 /-- Complex-strip clearance tree certifying `det(H(z)) ≠ 0` throughout a complex strip around `[lower, upper]`. -/
 inductive StripClearance {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece) :
     (lower upper : Rational) → lower ≤ upper → Type where
@@ -1556,7 +1555,6 @@ private theorem affineFactorEdge_evalAt (q : Poly) (origin direction : Canonical
   rw [hLine] at hEval
   exact hEval
 
-set_option genInjectivity false in
 /-- One certified clear boundary edge of `[event.lower, event.upper] × [-η, η]` with its readback laws. -/
 private structure EnclosingEdge (q : Poly) (lo hi : Rational) (point : Rational → Canonical)
     (startPt stopPt : Canonical) where
@@ -1573,7 +1571,6 @@ private structure EnclosingEdge (q : Poly) (lo hi : Rational) (point : Rational 
   /-- Stopping corner value matches `q` at `stopPt`. -/
   stop_eq : edge.stopVal = q.eval stopPt
 
-set_option genInjectivity false in
 /-- Four certified clear boundary edges of `[event.lower, event.upper] × [-η, η]`. -/
 private structure EnclosingEdges {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
     (event : InteriorCrossing piece hermitian) where
@@ -1988,7 +1985,6 @@ end InteriorCrossing
 
 /-! ## 4. Piece-level complex-strip algebraic completeness -/
 
-set_option genInjectivity false in
 /-- Complete complex-strip refinement of a `PieceSegment` retaining `StripClearance` on every clear cell
 and `InteriorCrossing` (with enclosing box winding `1`) on every crossing cell. -/
 inductive PieceStripSegment {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece) :

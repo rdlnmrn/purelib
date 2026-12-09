@@ -58,7 +58,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 namespace LiftedFaces
 
 open Purelib in
-set_option genInjectivity false in
 /-- A retained sheet lift at an original regular-face position with its exact triangle-list occurrence.
 
 The bounded position indexes the original face list, and the quadrilateral occurrence identifies both triangles in the
@@ -143,7 +142,6 @@ open Purelib.Data.Nat
 variable {faces : PuncturedFaces bank}
 
 open Purelib in
-set_option genInjectivity false in
 /-- A retained original sheet lift together with its exact occurrence in the mesh triangulation.
 
 The retained quadrilateral is the lift selected from the original face list and sheet. Its occurrence uses the same
@@ -178,7 +176,6 @@ theorem locateFace_indices (mesh : LiftedMesh vertices edges faces) (position : 
       (mesh.locateFace position sheet).occurrence.second.val = 4 * position.val + 2 * sheet.val + 1 :=
   mesh.lifts.locate_indices position sheet
 
-set_option genInjectivity false in
 /-- An original triangle index resolved to its retained face position, sheet and half-quadrilateral.
 
 The stored located face and selector retain an exact equation identifying the requested original triangle index. -/

@@ -21,7 +21,6 @@ open Purelib.Topology.Surface.Sewing
 
 variable {Key : Type} {faces : Nat}
 
-set_option genInjectivity false in
 /-- The distinct vertex index of an ordered bank of original oriented corners.
 
 The vertex list keeps actual original keys in first occurrence order.

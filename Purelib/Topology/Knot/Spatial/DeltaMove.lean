@@ -39,8 +39,6 @@ open Purelib.Topology.Knot.Spatial.Moves
 
 public section
 
-set_option genInjectivity false
-
 /-! ## Constructive list insertion and replacement helpers -/
 
 /-- Insert `x` into `xs` immediately after position `k` (i.e. at index `k + 1` when `k < xs.length`). -/
@@ -357,7 +355,6 @@ theorem insertVertex_edge_gt (loop : PolygonalLoop) (idx : Fin loop.edgeCount) (
   let e := (L.componentAt comp).edge edgeIdx
   ⟨e.start, e.finish, apex⟩
 
-set_option genInjectivity false in
 /-- Disjointness and separating-plane certificates for the triangle and new edges of `DeltaStep`. -/
 structure DeltaStepCertificates (source : SpatialLink) (comp : Fin source.componentCount)
     (edgeIdx : Fin (source.componentAt comp).edgeCount) (apex : Point3) where
@@ -400,7 +397,6 @@ structure DeltaStepCertificates (source : SpatialLink) (comp : Fin source.compon
       PlaneSeparation ⟨apex, ((source.componentAt comp).edge edgeIdx).finish⟩
         ((source.componentAt c₂).edge j)
 
-set_option genInjectivity false in
 /-- Constructive elementary rational `Δ`-move replacing edge `A → B` (`edgeIdx` on `comp`)
 in `source` by the two edges `A → apex → B` in `target`, certified disjoint from all
 non-incident edges and preserving `SpatialLink.EmbeddingCertificate`. -/

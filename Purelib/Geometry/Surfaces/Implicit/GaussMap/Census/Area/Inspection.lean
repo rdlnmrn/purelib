@@ -38,7 +38,6 @@ public inductive AnchorGaps (lower upper : Prop) where
 
 namespace CellLeaf
 
-set_option genInjectivity false in
 /-- Inspect a leaf once and retain its two inverse triangles even when an anchor misses the continuation. -/
 public inductive Inspection (continued : Continuation census) (index : Fin partition.leaves.length)
     (cell : RayBox) (request : Rational) where
@@ -125,7 +124,6 @@ namespace CellBank
 public abbrev Inspections (continued : Continuation census) (cell : RayBox) (request : Rational) :=
   DependentVector fun index : Fin partition.leaves.length => CellLeaf.Inspection continued index cell request
 
-set_option genInjectivity false in
 /-- Inspect the same retained inverse anchors on the whole original census. -/
 public inductive Inspection (continued : Continuation census) (cell : RayBox) (request : Rational) where
   /-- Every original named leaf has both of its checked anchors. -/

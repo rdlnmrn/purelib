@@ -1,5 +1,11 @@
 module
 
+import Purelib.Geometry.Surfaces.Implicit.PolynomialSystem.Contraction.Coordinate
+
+import Purelib.Geometry.Surfaces.Implicit.GaussMap.Census.Chart.Projective
+import Purelib.Approximation.Gaussian.Observation.Cursor.Source
+import Purelib.Approximation.CCL.Prefix.HalfPlane
+import Purelib.Data.CCL.Encoding.Encoder.Blocks
 import Purelib.Geometry.Surfaces.Implicit.GaussMap.Degree
 import Purelib.Geometry.Surfaces.Implicit.PolynomialSystem.Contraction.Center
 import Purelib.Geometry.Surfaces.Implicit.GaussMap.Contraction.Continuation
@@ -53,6 +59,13 @@ private theorem seedInside : box.Contains (spatialCoordinate seed) := by
 /-- Precondition the original normal equation with the chosen rational inverse approximation. -/
 private def attempt := Contraction.Attempt.build normal.rows box
   ⟨5 / 14, 0, 5 / 14, 1 / 4, 0, -1 / 4, 0, 1 / 2, 0⟩ ⟨seed, seedInside⟩
+
+/-- An independent seed in the same sphere box gives the same finite-prefix coordinate as the signed preimage. -/
+private def coordinateSeedAgreement (saved : NamedPreimage normal box) (requested : Rational)
+    (seed : {point : Vector3 Rational // box.Contains (spatialCoordinate point)}) (axis : Fin 3) :
+    Purelib.Approximation.Gaussian.Name.Coherent.Law.Basic.BitLaw ((saved.reading requested).channel axis)
+      ((saved.certificate.toMap.start seed).channel axis) :=
+  (saved.reading requested).coordinateLaw _ axis
 
 /-- Check all original residuals at the requested rational tolerance. -/
 private def pays (saved : NamedPreimage normal box) (requested : Rational) : Bool :=
@@ -247,7 +260,17 @@ private def checkContinuation (saved : NamedPreimage normal box) : IO Unit := do
   for query in queries do
     if member : target.Contains ⟨query.x, query.y⟩ then
       let requested : Rational := 1 / 32
-      let point := (continued.read member requested).val
+      let reading := continued.reading member requested
+      let repeated := reading.request requested
+      unless repeated.depth == reading.depth && repeated.point.val == reading.point.val do
+        throw (IO.userError "repeating a paid sphere request changed the retained depth or point")
+      match repeated.checkLow 1 2, repeated.checkLow 2 2 with
+      | .common _, .outside .. => pure ()
+      | _, _ => throw (IO.userError "the raw quarter-radius prefix classified a sphere coordinate incorrectly")
+      let raw := repeated.canonicalPrefix 1 1
+      unless raw.suffix == [false] do
+        throw (IO.userError "the continued transverse sphere coordinate lost its canonical low header")
+      let point := repeated.point.val
       let equations := continued.equations query
       let residual := evaluate equations.rows point
       let pivot := equations.pivot.eval (spatialCoordinate point)
@@ -539,6 +562,42 @@ private def transitionCensus (axis : Fin 3) :
   | .valid complete => return ⟨scan, complete⟩
   | .invalid _ _ => none
 
+open Purelib.Geometry.Projective
+open Purelib.Data.CCL.Encoding.Encoder.Blocks (encodeBlocks)
+open Purelib.Geometry.Surfaces.Implicit.GaussMap.Census.Named.Chart (Window)
+
+/-- A rational chordal ball tested on every valid point within its stated radius. -/
+private def disk (p : Line.GaussianLine) (hp : Line.Gaussian.Proj.HasNonzeroCoordinate p)
+    (r : Rational) (hr : 0 ≤ r) : Chordal.Enclosure (fun q =>
+      Line.Gaussian.Proj.HasNonzeroCoordinate q ∧ Chordal.Basic.chordalSq p q ≤ r) :=
+  ⟨p, r, hp, hr, fun h => h.1, fun h => h.2⟩
+
+/-- Both poles and the equator admit signed cyclic charts. An unpaid wall retains its original index. -/
+private def checkProjectiveWindows : IO Unit := do
+  let target : Purelib.Geometry.Rational.Box := ⟨-1, 1, -1, 1, by decide, by decide⟩
+  let north := disk Line.Proj.omega Line.Gaussian.Proj.omega_hasNonzeroCoordinate (1/16) (by decide)
+  let south := disk (Line.Proj.affine 0) (Line.Gaussian.Proj.affine_hasNonzeroCoordinate _) (1/16) (by decide)
+  let east := disk (Line.Proj.affine 1) (Line.Gaussian.Proj.affine_hasNonzeroCoordinate _) (1/16) (by decide)
+  let z : Window := ⟨2, true, target⟩
+  let x : Window := ⟨0, true, target⟩
+  match z.inspect north, ({z with positive := false} : Window).inspect south, x.inspect east, z.inspect east with
+  | .inside _, .inside _, .inside _, .unresolved edge _ =>
+    unless edge.val == 1 do throw (IO.userError "the rejected equatorial ray lost its right wall")
+  | _, _, _, _ => throw (IO.userError "the polar or equatorial window chose the wrong oriented pivot")
+  let fraction : Purelib.Data.GaussianInt.Fraction := ⟨⟨355, 0⟩, ⟨113, 0⟩, by decide⟩
+  let encoded := encodeBlocks fraction (by decide)
+  let enclosure := Purelib.Approximation.CCL.Prefix.chordalEnclosure encoded.realizes
+  let broad : Purelib.Geometry.Rational.Box := ⟨-4, 4, -4, 4, by decide, by decide⟩
+  let wideX := {x with target := broad}
+  let wideZ := {z with target := broad}
+  match wideX.inspect enclosure, wideZ.inspect enclosure with
+  | .inside _, .inside _ => pure ()
+  | _, _ => throw (IO.userError "the six-block cylinder lost its common first- and third-pivot window")
+
+open Purelib.Approximation.Gaussian (Process)
+open Purelib.Approximation.Gaussian.Observation
+open Purelib.Data.CCL.Transducer (Machine)
+
 /-- Read the same positive degree after a cyclic pivot change that reverses the pivot sign. -/
 private def checkChartTransition : IO Unit := do
   let some source := transitionCensus 2
@@ -547,12 +606,26 @@ private def checkChartTransition : IO Unit := do
     | throw (IO.userError "the sphere preimage did not contract in the first-axis chart")
   let first := Census.Named.Chart.prepare 2 (Census.Named.Chart.project 2 transitionDirection) true source
   let last := Census.Named.Chart.prepare 0 (Census.Named.Chart.project 0 transitionDirection) false target
-  let overlap : Census.Named.Chart.Overlap first last :=
-    ⟨transitionDirection, by change (chartPoint 2 transitionDirection).s ≠ 0; decide +kernel,
-      by change (chartPoint 0 transitionDirection).s ≠ 0; decide +kernel,
-      by change decide (0 < (chartPoint 2 transitionDirection).s) = true; decide +kernel,
-      by change decide (0 < (chartPoint 0 transitionDirection).s) = false; decide +kernel,
-      first.continued.center_inside, last.continued.center_inside⟩
+  let source := Process.exact (-3)
+  let machine := Machine.initial source ()
+  let initial := Machine.Snapshot.ofFrame (Purelib.Data.CCL.Progressive.Cursor.Image.Machine.Frame.ofMachine machine)
+    (Machine.Grammar.initial_invariant _ _)
+  let original := Cursor.Source.State.ofHistory (Machine.History.start initial)
+  let target := min (first.window.requestRadius transitionDirection) (last.window.requestRadius transitionDirection)
+  let .isTrue positive := (inferInstance : Decidable (0 < target))
+    | throw (IO.userError "interior chart overlap has no positive chordal accuracy target")
+  let refined := (Cursor.Source.request original (.enclosure target positive)).next
+  unless refined.sourceCalls == original.sourceCalls + 3 &&
+      decide (refined.reply.cursor.emitted = original.reply.cursor.emitted) do
+    throw (IO.userError "the shared normal request changed its prefix or source-call count")
+  let recording := Cursor.Source.Recording.start refined
+  let .admitted shared := Census.Named.Chart.Overlap.inspectEnclosure first last recording.current.chordalEnclosure
+    | throw (IO.userError "the productive sphere reading failed a window of the original continued census")
+  let exactCursor := Machine.Semantics.Basic.ExactCursor.initial source ()
+  let admission := recording.admission exactCursor
+  have current : admission.current = recording.current.reply := recording.admit_current exactCursor
+  let overlap := (shared (point := Line.Proj.affine admission.point)
+    ⟨current ▸ admission.currentCandidate, Line.Gaussian.Proj.affine_hasNonzeroCoordinate _⟩).val
   let leafChecks := overlap.inspect (1 / 128)
   match overlap.verify leafChecks with
   | .invalid _ _ => throw (IO.userError "the actual cyclic chart comparison was unresolved")
@@ -580,6 +653,7 @@ public def check : IO Unit := do
       | _ => throw (IO.userError "The paid diagonal near-center changed its named positive height index.")
     | none => throw (IO.userError "The actual rational fan did not pay the nonrational diagonal sphere preimage.")
     Axial.checkCounts
+    checkProjectiveWindows
     checkChartTransition
     Axial.checkIndexMatch
     unless Axial.reportsMissing && Axial.reportsUnresolved do

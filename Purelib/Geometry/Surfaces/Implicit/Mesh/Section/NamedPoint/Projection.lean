@@ -48,7 +48,6 @@ open SectionVolume (ObservationComparison)
 variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
   {prepared : Prepared input equation} {proposal : MeshProposal prepared.flat.source}
 
-set_option genInjectivity false in
 /-- A named original point projected into the checked linear section of the same mesh.
 
 Each stage locates an actual later sample of the original name. The

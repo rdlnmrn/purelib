@@ -17,7 +17,6 @@ open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 variable {ambient : Space.Box} {input : SectionInput ambient} {equation : Sparse Rational 3}
   {prepared : Prepared input equation} {spatialDepth extraDepth : Nat} {quarter : QuarterPeriod.Quadrature}
 
-set_option genInjectivity false in
 /-- Both finite atlases and the results of their signed comparison on one original surface.
 
 Inverse proposals use the actual original box and target midpoints. The

@@ -94,7 +94,6 @@ variable {other : box.Partition} {volume : SectionVolume equation partition} {ne
   {source : TriangleLocation partition sourceLeaf corners} {leaf : Fin other.leaves.length} {index : Fin 6}
   {direction : Fin 3 → Rational}
 
-set_option genInjectivity false in
 /-- An actual negative target facet weight retained by a stopped original whole-triangle projection. -/
 public structure FacetFailure (inspection : Inspection volume next proper source leaf index direction) where
   /-- The original rejected source triangle corner. -/
@@ -141,7 +140,6 @@ public theorem level_eq (failure : FacetFailure inspection) : failure.level fail
 public theorem level_negative (failure : FacetFailure inspection) : failure.level failure.corner < 0 :=
   failure.level_eq.symm ▸ failure.negative
 
-set_option genInjectivity false in
 /-- The exact source triangle either remains on the exterior side or straddles the pulled-back target facet. -/
 public inductive Sides (failure : FacetFailure inspection) where
   /-- Every source corner is on the exterior weak side of the rejected target facet. -/

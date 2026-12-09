@@ -20,7 +20,6 @@ open Purelib.Data.Rat
 open Fraction (Rational)
 open Fraction.Order
 
-set_option genInjectivity false in
 /-- The signs of a triangular section, with the isolated negative vertex first. -/
 public structure TriangleSection (values : Fin 4 → Rational) : Prop where
   /-- The original value at the isolated vertex is negative. -/

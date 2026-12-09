@@ -29,7 +29,6 @@ open Purelib.Integration.Program.Gaussian
 open Purelib.Integration.SourceFrontier.Continuous
 open Purelib.Integration.SourceFrontier
 
-set_option genInjectivity false in
 /-- One original exponential stage request with its actual shared selection and model caches. -/
 structure Request (policy : Geometry.Policy) (schedule : PositiveStride) (extraDepth : Nat) where
   /-- The original policy-controlled selection and model prefixes. -/ retained :
@@ -103,7 +102,6 @@ variable (left : Request leftPolicy leftSchedule leftExtra) (right : Request rig
 section
 attribute [local irreducible] Request.Entry
 
-set_option genInjectivity false in
 /-- A source request for an original left stage, right stage or common comparison. -/
 inductive Question where
   /-- A source point of the original retained left stage. -/ | left
@@ -152,7 +150,6 @@ instance : DecidableEq (Question left right) := by
         exact isTrue rfl
       · exact isFalse (fun equal => same (by cases equal; rfl))
 
-set_option genInjectivity false in
 /-- A reply retains the original stage or common-comparison source owner. -/
 inductive Reply where
   /-- An exact reading of the retained left Taylor source. -/ | left (point : SourcePoint left.source)
@@ -160,7 +157,6 @@ inductive Reply where
   /-- An owner-specific reading for the common comparison. -/ | common
       (reply : Comparison.Observation.Reply left.source right.source)
 
-set_option genInjectivity false in
 /-- An invalid operation or original source-point tag at one of the three boundaries. -/
 inductive Failure where
   /-- A reply belongs to a different source operation. -/ | operation (requested : Question left right)
@@ -197,7 +193,6 @@ theorem retainedFrontier_contains {policy : Geometry.Policy} {schedule : Positiv
   transport_contains (Request.source_eq request) result.sourceResult.frontier result.stage.sample.re
     result.sample_inside
 
-set_option genInjectivity false in
 /-- Two returned original stages and their actual certified common-point comparison. -/
 structure Compared where
   /-- The returned stage of the original retained left program. -/ leftStage :

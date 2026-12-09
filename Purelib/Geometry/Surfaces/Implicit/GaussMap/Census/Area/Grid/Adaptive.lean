@@ -65,7 +65,6 @@ public def CellMidpoint.entry
     let same := focused.targetCell.box_eq.trans (zero_occurrence box focused.targetCell.index)
     same ▸ focused.entry
 
-set_option genInjectivity false in
 /-- The checked search on one original chart, indexed by its remaining subdivision depth.
 
 Accepted rectangles terminate the branch. A rejected attempted
@@ -142,7 +141,6 @@ public theorem cover_depth_le {depth : Nat}
 
 end AdaptiveScan
 
-set_option genInjectivity false in
 /-- An original target scan and the exact work capacity still unused. -/
 public structure AdaptiveInspection (equation : Sparse Rational 3) (partition : ambient.Partition)
     (orders : VectorData (LinkOrder owner) vertexCount) (points : Fin vertexCount → Vector3 Rational)

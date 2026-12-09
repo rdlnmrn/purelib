@@ -28,7 +28,6 @@ def coefficientSpec (radicand numerator : Coefficients) (pairs : Nat)
 
 /-! ## Odd-power algebraic integrands -/
 
-set_option genInjectivity false in
 /-- A displayed differential `scale * numerator(x) * dx / y^(2*denominatorPairs+1)`. -/
 structure OddPowerDifferential (radicand : Coefficients) where
   /-- The explicit Gaussian polynomial numerator of the differential. -/

@@ -814,7 +814,6 @@ and displacement certificates. -/
         (directBlockRefinement rootDiameter rootDiameterPositive remaining
           proper.2)
 
-set_option genInjectivity false in
 open Purelib in
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Riemann.Integration in

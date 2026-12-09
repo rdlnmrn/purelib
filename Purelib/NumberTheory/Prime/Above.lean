@@ -25,7 +25,6 @@ open Purelib.Data.Nat.Factorial.Basic (factorial factorial_zero factorial_succ f
 
 public section
 
-set_option genInjectivity false in
 /-- A prime strictly greater than the displayed natural threshold. -/
 structure PrimeAbove (threshold : Nat) where
   /-- The retained natural prime value. -/

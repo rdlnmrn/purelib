@@ -46,7 +46,6 @@ inductive ResultKind
   /-- The supplied finite refinement budget is exhausted. -/ | exhausted
   deriving DecidableEq
 
-set_option genInjectivity false in
 /-- The payload which is specific to one terminal kind and exact retained state. Only this field is dependent; ordinary
 scheduling observations remain cheap projections. -/
 inductive RunPayload
@@ -68,7 +67,6 @@ inductive RunPayload
 
 constructive_injectivity RunPayload
 
-set_option genInjectivity false in
 /-- Terminal result of a caller-bounded automatic run. Kind and state are first-class fields; the exact branch or
 requirement remains indexed by both. -/
 structure RunResult

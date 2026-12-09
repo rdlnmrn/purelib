@@ -41,7 +41,6 @@ variable {equation : Sparse Rational 3} {ray : Point Rational} {box cell : Box}
     owner.heightIndex (fun v => system.height (points v)) vertex =
       name.contribution true + name.contribution false
 
-set_option genInjectivity false in
 /-- The original per-leaf height inspection retains the exact name and any located rational representative. -/
 public inductive LeafHeight (owner : Stokes.Triangulation vertexCount faceCount)
     (points : Fin vertexCount → Vector3 Rational) (leaf : NamedLeaf system cell) where
@@ -205,7 +204,6 @@ public abbrev LeafHeights (census : Named system partition) (owner : Stokes.Tria
     (points : Fin vertexCount → Vector3 Rational) :=
   DependentVector fun index => LeafHeight owner points (census.leaf index)
 
-set_option genInjectivity false in
 /-- The height inspection of an original checked mesh vertex retains its owner or its actual link transitions. -/
 public inductive VertexHeight {census : Named system partition} {points : Fin vertexCount → Vector3 Rational}
     (leaves : LeafHeights census owner points) (order : LinkOrder owner) (vertex : Fin vertexCount) where
@@ -270,7 +268,6 @@ public abbrev VertexHeights {census : Named system partition} {points : Fin vert
     (leaves : LeafHeights census owner points) (orders : VectorData (LinkOrder owner) vertexCount) :=
   DependentVector fun vertex => VertexHeight leaves (orders vertex) vertex
 
-set_option genInjectivity false in
 /-- The complete physical height census keeps both original tables and their acceptance evidence. -/
 public structure HeightReceipt (census : Named system partition) (orders : VectorData (LinkOrder owner) vertexCount)
     (points : Fin vertexCount → Vector3 Rational) where
@@ -307,7 +304,6 @@ public theorem HeightReceipt.euler {census : Named system partition} {points : F
     rw [read] at retained
     exact False.elim retained
 
-set_option genInjectivity false in
 /-- A height-census inspection certifies the original tables or identifies the first failed obligation. -/
 public inductive HeightInspection (census : Named system partition)
     (orders : VectorData (LinkOrder owner) vertexCount) (points : Fin vertexCount → Vector3 Rational) where
@@ -433,7 +429,6 @@ variable {equation : Sparse Rational 3} {ray : Point Rational} {box : Box}
   {system : NormalEquations equation ray} {partition : box.Partition}
   {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
 
-set_option genInjectivity false in
 /-- Attempt to prepare a height census from the same retained normal-preimage leaf scan. -/
 public inductive HeightInspection (scan : NamedScan system partition)
     (orders : VectorData (LinkOrder owner) vertexCount) (points : Fin vertexCount → Vector3 Rational) where

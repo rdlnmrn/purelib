@@ -115,7 +115,6 @@ open Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation (boxTriangles
 variable {columns rows : Nat} {geometry : Purelib.Riemann.Normalization.RectangularInverseModels.Geometry columns rows}
   {points : List Purelib.Data.Gaussian.Basic.Canonical}
 
-set_option genInjectivity false in
 /-- All new geometry for one cell is retained separately from its fixed coarse inverse model. Generated triangulations
 use the same readback law.
 
@@ -186,7 +185,6 @@ theorem point_mem (cell : CutCell geometry
 
 end CutCell
 
-set_option genInjectivity false in
 /-- The spine preserves the selected coarse-cell order, including a possibly empty or disconnected selection. All
 computations are cached.
 
@@ -336,7 +334,6 @@ theorem positive (cells : CutCells geometry
 
 end CutCells
 
-set_option genInjectivity false in
 /-- The indexed mesh and its full cut geometry are retained independently of the primitive values that will later be
 evaluated on it.
 

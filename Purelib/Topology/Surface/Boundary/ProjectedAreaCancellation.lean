@@ -138,7 +138,6 @@ theorem boundary_empty_of_projected_area_zero (pairing : ProjectedEdgePairing
           List.mem_cons_self)] at total
       omega
 
-set_option genInjectivity false in
 /-- The pairing and its completeness proof belong to the same scan.
 
 The certificate retains the actual projected pairing, including repeated source occurrences, and the proof that its own

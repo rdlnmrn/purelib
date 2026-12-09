@@ -42,7 +42,6 @@ open Purelib.Polynomial.Laurent.Circle.Deformation (Uniform)
 
 /-! ## Request configuration and typed outcome types -/
 
-set_option genInjectivity false in
 /-- Explicit finite budgets controlling scalar Laurent boundary-crossing preparation. -/
 structure CrossingRequest where
   /-- Maximum recursive parameter-subdivision depth. -/
@@ -55,7 +54,6 @@ constructive_injectivity CrossingRequest
 /-- Default finite budgets suitable for standard Laurent crossing families. -/
 @[expose] def CrossingRequest.default : CrossingRequest := ⟨6, 6⟩
 
-set_option genInjectivity false in
 /-- An unresolved parameter subinterval retained when finite budgets are exhausted. -/
 structure UnresolvedCell where
   /-- Left endpoint of the unresolved subinterval. -/
@@ -67,7 +65,6 @@ structure UnresolvedCell where
 
 constructive_injectivity UnresolvedCell
 
-set_option genInjectivity false in
 /-- Typed outcome of preparing a certified boundary-crossing inventory for `path` on `[0, 1]`.
 
 Every failure branch carries an exact witness: endpoint boundary contact, a tangential unit-circle
@@ -237,7 +234,6 @@ private theorem quarter_margin_of_variation {margin x y d : Rational}
   rw [eqL, eqR] at hScaled
   exact hScaled.le
 
-set_option genInjectivity false in
 /-- Uniform positive whole-circle margin on a subinterval `[a, b] ⊆ [0, 1]` of `p`. -/
 private structure SubUniform (p : Laurent.Path) (a b : Rational) where
   /-- Positive uniform quadrance lower bound on `[a, b]`. -/
@@ -358,7 +354,6 @@ def certifyUniform (p : Laurent.Path) (circleDepth : Nat) (splitDepth : Nat := 1
   | some su => some su.toUniform
   | none => none
 
-set_option genInjectivity false in
 /-- Internal result of checking one parameter endpoint `t`. -/
 private inductive EndpointCheck (path : Laurent.Path) (t : Rational) : Type 1 where
   /-- Endpoint is boundary-clear with retained actual `Toeplitz.Comparison` ledger. -/
@@ -450,7 +445,6 @@ private def findCircleZero (path : Laurent.Path) (t : Rational) :
     Option { z : Canonical // z.normSq = 1 ∧ (path.symbol t).eval z = 0 } :=
   findCandidateZero path t unitCircleCandidates
 
-set_option genInjectivity false in
 /-- Outcome of attempting to certify a candidate crossing at `(mid, z₀)` on `[lo, hi]`. -/
 private inductive CrossingTry (path : Laurent.Path) (lo hi : Rational) where
   /-- Certified isolated transverse crossing event on `[lo, hi]`. -/
@@ -592,7 +586,6 @@ private def tryCertifyCrossing (path : Laurent.Path) (lo hi mid : Rational)
 
 /-! ## Recursive parameter-subdivision resolver and public `prepare` -/
 
-set_option genInjectivity false in
 /-- Internal outcome of resolving a parameter subinterval `[lo, hi]`. -/
 private inductive SegmentResult (path : Laurent.Path) (lo hi : Rational) : Type 1 where
   /-- Subinterval completely resolved into a certified `CrossingInventory`. -/
@@ -714,7 +707,6 @@ def prepareOnInterval (path : Laurent.Path) (a b : Rational) (req : CrossingRequ
 
 /-! ## Isolated higher-order crossing and tangency preparation (`prepareIsolated`) -/
 
-set_option genInjectivity false in
 /-- Typed outcome of `prepareIsolated` allowing arbitrary finite-order isolated unit-circle
 crossings and even-order tangencies. -/
 inductive IsolatedCrossingOutcome (path : Laurent.Path) : Type 1 where
@@ -931,7 +923,6 @@ private def tryCertifyIsolated (path : Laurent.Path) (lo hi mid : Rational)
     else none
   else none
 
-set_option genInjectivity false in
 /-- Internal outcome of resolving a parameter subinterval `[lo, hi]` with higher-order peeling. -/
 private inductive IsolatedSegmentResult (path : Laurent.Path) (lo hi : Rational) : Type 1 where
   /-- Subinterval completely resolved into an `IsolatedCrossingInventory`. -/

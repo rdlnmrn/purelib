@@ -11,6 +11,7 @@ public import Purelib.Data.Gaussian.Constants
 public import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.Gaussian.RationalEmbedding
 public import Purelib.Data.Rat.Fraction
+import Purelib.Geometry.Gaussian.UnitCircle.Stereographic.Cayley
 import Purelib.Algebra.NatCast
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Approximation.Gaussian.Exponential.Horner.Bounds
@@ -187,101 +188,26 @@ theorem cayley_zero : cayley 0 = 1 := by decide +kernel
 /-- At `t = 1`, the Cayley curve reaches `i`. -/
 theorem cayley_one : cayley 1 = imaginaryUnit := by decide +kernel
 
+open Purelib.Geometry.Gaussian.UnitCircle.Stereographic
+
+private theorem cayley_eq_unitQuarterPoint (t : Rational) : cayley t = unitQuarterPoint t := by
+  apply Basic.Canonical.ext
+  · rw [unitQuarterPoint_re]
+    change (1 - t ^ 2) / (1 + t ^ 2) = _
+    rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.add_comm 1]
+  · rw [unitQuarterPoint_im]
+    change (2 * t) / (1 + t ^ 2) = _
+    rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.add_comm 1]
+
 /-- Every point on the rational Cayley curve lies on the unit circle. -/
 theorem normSq_cayley (t : Rational) : normSq (cayley t) = 1 := by
-  have hd : 1 + t ^ 2 ≠ 0 := (one_add_sq_pos t).ne'
-  change ((1 - t ^ 2) / (1 + t ^ 2)) ^ 2 + ((2 * t) / (1 + t ^ 2)) ^ 2 = 1
-  rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]
-  have hinv := Fraction.Field.mul_inv_cancel (1 + t ^ 2) hd
-  calc
-    ((1 - t ^ 2) * (1 + t ^ 2)⁻¹) ^ 2 + ((2 * t) * (1 + t ^ 2)⁻¹) ^ 2
-        = ((1 + t ^ 2) * (1 + t ^ 2)⁻¹) ^ 2 := by ring1
-    _ = 1 ^ 2 := by rw [hinv]
-    _ = 1 := by decide +kernel
+  rw [cayley_eq_unitQuarterPoint, unitQuarterPoint_unit]
 
-/-- Exact multiplicative step law on the rational Cayley curve for nonnegative parameters. -/
-theorem cayley_step {t0 t1 : Rational} (h0 : 0 ≤ t0) (h1 : 0 ≤ t1) :
+/-- The affine step law holds whenever the relative parameter has a nonzero denominator. -/
+theorem cayley_step {t0 t1 : Rational} (den : 1 + t0 * t1 ≠ 0) :
     cayley t1 = cayley t0 * cayley ((t1 - t0) / (1 + t0 * t1)) := by
-  have hden0 : 1 + t0 ^ 2 ≠ 0 := (one_add_sq_pos t0).ne'
-  have hden1 : 1 + t1 ^ 2 ≠ 0 := (one_add_sq_pos t1).ne'
-  have hprodNonneg : 0 ≤ t0 * t1 := Arithmetic.mul_nonneg_direct h0 h1
-  have hden01Pos : 0 < 1 + t0 * t1 :=
-    Arithmetic.add_pos_of_pos_of_nonneg_direct (by decide +kernel) hprodNonneg
-  have hden01 : 1 + t0 * t1 ≠ 0 := hden01Pos.ne'
-  let s : Rational := (t1 - t0) / (1 + t0 * t1)
-  have h1s : 1 + s ^ 2 = ((1 + t0 ^ 2) * (1 + t1 ^ 2)) / (1 + t0 * t1) ^ 2 := by
-    dsimp only [s]
-    rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]
-    have hinv := Fraction.Field.mul_inv_cancel (1 + t0 * t1) hden01
-    calc
-      1 + ((t1 - t0) * (1 + t0 * t1)⁻¹) ^ 2
-          = ((1 + t0 * t1) * (1 + t0 * t1)⁻¹) ^ 2 + (t1 - t0) ^ 2 * ((1 + t0 * t1)⁻¹) ^ 2 := by
-              rw [hinv]; ring1
-      _ = ((1 + t0 * t1) ^ 2 + (t1 - t0) ^ 2) * ((1 + t0 * t1)⁻¹) ^ 2 := by ring1
-      _ = ((1 + t0 ^ 2) * (1 + t1 ^ 2)) * ((1 + t0 * t1) ^ 2)⁻¹ := by
-              rw [Fraction.Field.inv_pow_direct]; ring1
-  have h1sInv : (1 + s ^ 2)⁻¹ = (1 + t0 * t1) ^ 2 * ((1 + t0 ^ 2)⁻¹ * (1 + t1 ^ 2)⁻¹) := by
-    have hden01SqNe : (1 + t0 * t1) ^ 2 ≠ 0 := (Arithmetic.pow_pos_direct hden01Pos 2).ne'
-    rw [h1s, Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.inv_mul_direct,
-      rat_inv_inv hden01SqNe, Fraction.Field.inv_mul_direct]
-    ring1
-  have hinv0 := Fraction.Field.mul_inv_cancel (1 + t0 ^ 2) hden0
-  have hinv01 := Fraction.Field.mul_inv_cancel (1 + t0 * t1) hden01
-  have hcsRe : (cayley s).re =
-      (((1 + t0 * t1) ^ 2 - (t1 - t0) ^ 2) * (1 + t0 ^ 2)⁻¹) * (1 + t1 ^ 2)⁻¹ := by
-    change (1 - s ^ 2) / (1 + s ^ 2) = _
-    rw [Fraction.Field.div_eq_mul_inv_direct, h1sInv]
-    dsimp only [s]
-    rw [Fraction.Field.div_eq_mul_inv_direct]
-    calc
-      (1 - ((t1 - t0) * (1 + t0 * t1)⁻¹) ^ 2) *
-          ((1 + t0 * t1) ^ 2 * ((1 + t0 ^ 2)⁻¹ * (1 + t1 ^ 2)⁻¹))
-          = ((1 + t0 * t1) ^ 2 - (t1 - t0) ^ 2 * ((1 + t0 * t1) * (1 + t0 * t1)⁻¹) ^ 2) *
-              ((1 + t0 ^ 2)⁻¹ * (1 + t1 ^ 2)⁻¹) := by ring1
-      _ = ((1 + t0 * t1) ^ 2 - (t1 - t0) ^ 2 * 1 ^ 2) * ((1 + t0 ^ 2)⁻¹ * (1 + t1 ^ 2)⁻¹) := by
-              rw [hinv01]
-      _ = (((1 + t0 * t1) ^ 2 - (t1 - t0) ^ 2) * (1 + t0 ^ 2)⁻¹) * (1 + t1 ^ 2)⁻¹ := by ring1
-  have hcsIm : (cayley s).im =
-      ((2 * (t1 - t0) * (1 + t0 * t1)) * (1 + t0 ^ 2)⁻¹) * (1 + t1 ^ 2)⁻¹ := by
-    change (2 * s) / (1 + s ^ 2) = _
-    rw [Fraction.Field.div_eq_mul_inv_direct, h1sInv]
-    dsimp only [s]
-    rw [Fraction.Field.div_eq_mul_inv_direct]
-    calc
-      (2 * ((t1 - t0) * (1 + t0 * t1)⁻¹)) *
-          ((1 + t0 * t1) ^ 2 * ((1 + t0 ^ 2)⁻¹ * (1 + t1 ^ 2)⁻¹))
-          = (2 * (t1 - t0) * (1 + t0 * t1) * ((1 + t0 * t1) * (1 + t0 * t1)⁻¹)) *
-              ((1 + t0 ^ 2)⁻¹ * (1 + t1 ^ 2)⁻¹) := by ring1
-      _ = (2 * (t1 - t0) * (1 + t0 * t1) * 1) * ((1 + t0 ^ 2)⁻¹ * (1 + t1 ^ 2)⁻¹) := by
-              rw [hinv01]
-      _ = ((2 * (t1 - t0) * (1 + t0 * t1)) * (1 + t0 ^ 2)⁻¹) * (1 + t1 ^ 2)⁻¹ := by ring1
-  apply Basic.Canonical.ext
-  · change (1 - t1 ^ 2) / (1 + t1 ^ 2) =
-      (cayley t0).re * (cayley s).re - (cayley t0).im * (cayley s).im
-    rw [hcsRe, hcsIm]
-    change (1 - t1 ^ 2) / (1 + t1 ^ 2) =
-      ((1 - t0 ^ 2) / (1 + t0 ^ 2)) * ((((1 + t0 * t1) ^ 2 - (t1 - t0) ^ 2) * (1 + t0 ^ 2)⁻¹) * (1 + t1 ^ 2)⁻¹) -
-      ((2 * t0) / (1 + t0 ^ 2)) * (((2 * (t1 - t0) * (1 + t0 * t1)) * (1 + t0 ^ 2)⁻¹) * (1 + t1 ^ 2)⁻¹)
-    rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct,
-      Fraction.Field.div_eq_mul_inv_direct]
-    calc
-      (1 - t1 ^ 2) * (1 + t1 ^ 2)⁻¹
-          = ((1 - t1 ^ 2) * ((1 + t0 ^ 2) * (1 + t0 ^ 2)⁻¹) ^ 2) * (1 + t1 ^ 2)⁻¹ := by
-              rw [hinv0]; ring1
-      _ = _ := by ring1
-  · change (2 * t1) / (1 + t1 ^ 2) =
-      (cayley t0).re * (cayley s).im + (cayley t0).im * (cayley s).re
-    rw [hcsRe, hcsIm]
-    change (2 * t1) / (1 + t1 ^ 2) =
-      ((1 - t0 ^ 2) / (1 + t0 ^ 2)) * (((2 * (t1 - t0) * (1 + t0 * t1)) * (1 + t0 ^ 2)⁻¹) * (1 + t1 ^ 2)⁻¹) +
-      ((2 * t0) / (1 + t0 ^ 2)) * ((((1 + t0 * t1) ^ 2 - (t1 - t0) ^ 2) * (1 + t0 ^ 2)⁻¹) * (1 + t1 ^ 2)⁻¹)
-    rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct,
-      Fraction.Field.div_eq_mul_inv_direct]
-    calc
-      (2 * t1) * (1 + t1 ^ 2)⁻¹
-          = ((2 * t1) * ((1 + t0 ^ 2) * (1 + t0 ^ 2)⁻¹) ^ 2) * (1 + t1 ^ 2)⁻¹ := by
-              rw [hinv0]; ring1
-      _ = _ := by ring1
+  rw [cayley_eq_unitQuarterPoint, cayley_eq_unitQuarterPoint, cayley_eq_unitQuarterPoint]
+  exact Cayley.relative_affine den
 
 /-- First-order approximation error of the Cayley point:
 `‖cayley s - (1 + 2 i s)‖² ≤ 4 s⁴`. -/
@@ -736,7 +662,9 @@ theorem stepExpProduct_possible_close_cayley (M : Nat) (hM : 16 ≤ M) :
           (Arithmetic.add_pos_of_pos_of_nonneg_direct (by decide +kernel) h16jNonneg).le
         exact hcomb.trans (Arithmetic.pow_le_pow_direct hnonnegSum hle2 2)
       -- Split p * f - cayley t1 = p * (f - cayley s) + (p - cayley t0) * cayley s
-      have hcstep : cayley t1 = cayley t0 * cayley s := cayley_step ht0Nonneg ht1Nonneg
+      have hcstep : cayley t1 = cayley t0 * cayley s :=
+        cayley_step (Arithmetic.add_pos_of_pos_of_nonneg_direct
+          (by decide +kernel : (0 : Rational) < 1) (Arithmetic.mul_nonneg_direct ht0Nonneg ht1Nonneg)).ne'
       have hsplitProd : p * Horner.Sample.sample (stepInput M j) d - cayley t1 =
           p * (Horner.Sample.sample (stepInput M j) d - cayley s) +
           (p - cayley t0) * cayley s := by

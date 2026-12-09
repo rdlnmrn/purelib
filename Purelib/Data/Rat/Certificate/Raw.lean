@@ -30,7 +30,6 @@ namespace Purelib.Data.Rat.Certificate.Raw
 /-- The natural schema version of the retained raw rational certificate representation. -/
 @[expose] public def schemaVersion : Nat := 1
 
-set_option genInjectivity false in
 /-- Retain an integer numerator, a natural denominator and evidence that the denominator is positive.
 
 The display need not be reduced. Arithmetic preserves an explicit positive denominator, while equality and ordering are

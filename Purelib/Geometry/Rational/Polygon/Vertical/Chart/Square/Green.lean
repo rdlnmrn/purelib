@@ -36,7 +36,6 @@ variable {loops : List (List (Point Rational))} {saved : Prepared loops} {triang
 
 variable {metric : Field} {partials : Field.Expressions metric} {connection : Connection.Expressions metric partials}
 
-set_option genInjectivity false in
 /-- Original cell Green error rates on separate auxiliary period and native clocks.
 
 The period rate uses the exact original metric determinant and physical

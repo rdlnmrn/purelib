@@ -530,7 +530,6 @@ theorem raw_eq_four_mul (comparisons : Comparisons traces) : traces.raw = 4 * co
   rewrite [comparisons.wholeRaw_eq, comparisons.wholeCrossings_eq]
   decide
 
-set_option genInjectivity false in
 /-- A walk along the four retained quotient scans, starting from one supplied lift.
 
 Each branch retains the complete original traversal and starts from the exact

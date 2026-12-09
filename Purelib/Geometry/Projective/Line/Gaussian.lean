@@ -243,6 +243,10 @@ theorem affineReading_eq_of_equivalent {point : GaussianLine} {value : Gaussian.
     Gaussian.Basic.Canonical.mul_inv_cancel point.q denominatorNonzero, Gaussian.Basic.mul_one]
   rfl
 
+/-- The standard affine representative reads back its original Gaussian rational. -/
+theorem affineReading_affine (value : Gaussian.Basic.Canonical) : affineReading (Proj.affine value) = value :=
+  affineReading_eq_of_equivalent (by decide : (1 : Gaussian.Basic.Canonical) ≠ 0) rfl
+
 /-- A finite pair with nonzero denominator is projectively equivalent to its explicit affine reading. -/
 theorem equivalent_affineReading (point : GaussianLine) (denominatorNonzero : point.q ≠ 0) :
     point.Equivalent (Proj.affine (affineReading point)) := by

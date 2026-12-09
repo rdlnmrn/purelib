@@ -97,7 +97,6 @@ theorem allowance_nonnegative (data : Data site parameter differential)
     (Arithmetic.mul_nonneg_direct slopes.1 (Arithmetic.sq_nonneg_direct _))
     (Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct (by decide +kernel) slopes.2) accuracy.positive.le)
 
-set_option genInjectivity false in
 /-- One paid scalar chart cell on an identical actual requested-time source of the original prepared parallel quarter.
 
 The differential budget, complete source query and accuracy request remain
@@ -582,7 +581,6 @@ theorem comparison_bound_le (model : Model data source accuracy)
       (by decide +kernel : (0 : Fraction.Rational) ≤ 16))
     (Fraction.Order.Basic.le_refl _)).trans_eq (by unfold comparisonAllowance; ring1)
 
-set_option genInjectivity false in
 /-- The exact original root, shared reading and comparison of a paid scalar coefficient request.
 
 This nominal structure retains the complete original indices, numerical

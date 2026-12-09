@@ -24,7 +24,6 @@ namespace Purelib.Data.Relation
 
 universe u v w x y
 
-set_option genInjectivity false in
 /-- A finite displayed relation fibre. `Witness` certifies each local candidate. Every distinct pair is either visibly
 separated or belongs to one explicit unresolved cluster. -/
 structure Fibre

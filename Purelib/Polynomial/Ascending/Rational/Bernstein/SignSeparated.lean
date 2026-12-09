@@ -20,7 +20,6 @@ open Interval (Bounds)
 
 variable {degree : Nat}
 
-set_option genInjectivity false in
 /-- Strict endpoint signs and weak separated signs in the original coefficient order.
 
 The group at the supplied pivot is unrestricted. The coefficients use

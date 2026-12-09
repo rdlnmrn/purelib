@@ -597,7 +597,6 @@ private def motionPaid (reading : Reading)
       (imageLast reading).fold.1 Canonical.canonicalFolds.1 count)
     reanchored image_crossings.symm
 
-set_option genInjectivity false in
 /-- The paid sector passage retains both certified native anchors around the original kernel observation. -/
 public structure PaidPassage (reading : Reading) where
   /-- The retained initial native anchor head. -/
@@ -1090,7 +1089,6 @@ private theorem return_original : returnBranch.final =
       (Lifted.transport_compose meridianChange (by decide) returnReference.positive _ _).symm
     _ = transport originalLift := congrArg transport (returningBranch.final_eq.symm.trans returning_original)
 
-set_option genInjectivity false in
 /-- Arriving period, transition anchors, signed cut count and chronological join reading for a mixed return. -/
 public structure MixedReturnJoin where
   /-- The independently integrated returning canonical period. -/
@@ -1106,7 +1104,6 @@ public structure MixedReturnJoin where
   /-- The chronological chart join pays the original two anchor observations. -/
   join : Endpoint.Reading head depart arrive period.1 count
 
-set_option genInjectivity false in
 /-- The actual equatorial passage continues at the returning meridian in its own period units.
 
 The chronological payment preserves the signed cut change. The signed arc

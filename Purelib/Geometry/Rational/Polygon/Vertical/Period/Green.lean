@@ -24,7 +24,6 @@ open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod
 
 variable {loops : List (List (Point Rational))} {region : Region loops} {metric : Field} {metricDepth : Nat}
 
-set_option genInjectivity false in
 /-- The original cell Green rates cached in the retained polygon square order.
 
 Each row keeps its exact original cell, map, curvature expression and

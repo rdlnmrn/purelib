@@ -117,7 +117,6 @@ theorem findPreimage?_isSome_of_surjective
   obtain ⟨source, equal⟩ := surjective target
   exact ⟨source, OfFn.Basic.mem_ofFn.mpr ⟨source, rfl⟩, decide_eq_true equal⟩
 
-set_option genInjectivity false in
 /-- Retain a selected finite source together with its equation to the target.
 
 The map and target are parameters of the record. The retained equality certifies that

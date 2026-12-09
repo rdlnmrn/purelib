@@ -25,7 +25,6 @@ variable {rootVertices rootFaces vertices faces depth : Nat} {Ambient : Type u}
   {mesh : Mesh original charts vertices faces}
   {prepared : mesh.FacePeriodPreparation depth} {ready : ∀ face, prepared.ReadyAt face}
 
-set_option genInjectivity false in
 /-- The sufficient period depth and native cutoff of one retained original observation condition. -/
 public structure ResidualCutoffs
     (holds : ∀ {grid clock}, Reading prepared ready grid clock → Prop) where

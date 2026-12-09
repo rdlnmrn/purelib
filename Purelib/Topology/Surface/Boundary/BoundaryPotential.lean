@@ -129,7 +129,6 @@ theorem prefix_increment (value : Stokes.OrientedEdge count → Gaussian.Basic.C
 
 end BoundaryPotential
 
-set_option genInjectivity false in
 /-- Retain a potential vector with exact boundary edge increments.
 
 The original vertex indices address the cached Gaussian values. Each displayed

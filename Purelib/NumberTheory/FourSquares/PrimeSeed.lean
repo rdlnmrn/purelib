@@ -328,7 +328,6 @@ end PrimeSeed
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Retain two bounded roots and a certified cached square-sum quotient.
 
 Both selected roots come from the original ordered bounded pair scan.
@@ -534,7 +533,6 @@ end PrimeSeed
 
 namespace PrimeSeed
 
-set_option genInjectivity false in
 /-- Retain a positive bounded multiplier and its indexed four-square representation.
 
 The multiplier and its original indexed representation are retained

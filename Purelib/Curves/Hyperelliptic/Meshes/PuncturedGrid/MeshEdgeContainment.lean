@@ -184,7 +184,6 @@ end
 
 namespace Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh
 
-set_option genInjectivity false in
 /-- A stored lifted occurrence locates the original segment. No path or root-owner preparation is contained in this
 geometric cache. -/
 structure SegmentFace (mesh : LiftedMesh vertices edges faces)
@@ -242,7 +241,6 @@ end
 
 namespace Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh
 
-set_option genInjectivity false in
 /-- One selected face per original segment, preserving every repetition. -/
 inductive PathFaces (mesh : LiftedMesh vertices edges faces)
   {ambient : Rational.Box} :

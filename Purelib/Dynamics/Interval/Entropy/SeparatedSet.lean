@@ -200,7 +200,6 @@ private def leftEndpoint {lo hi : CoherentNamed} (iv : IntervalWithin lo hi) :
 
 /-! ### Constructive `(n, ε)`-separated family -/
 
-set_option genInjectivity false in
 /-- A certified finite `(n, eps)`-separated set of `count` real algebraic points in
 `[hullLower, hullUpper]` under `polynomial`: every distinct pair `i < j` separates by at
 least the uniform positive rational `eps` at some iterate `0 ≤ step < n`. -/
@@ -329,7 +328,6 @@ private def strictOfWeakNe {a b : CoherentNamed}
   | .inl lt => lt
   | .inr eq => False.elim (hNe ⟨eq⟩)
 
-set_option genInjectivity false in
 /-- Refined 3-region partition extracted from any three-cycle `Input`:
 inserts an interior preimage `q` of the middle point `p_1` (`P(q) ≃ p_1`) inside the covering
 region `B`, producing non-adjacent regions `0` and `2` separated by a uniform positive gap. -/
@@ -982,7 +980,6 @@ private theorem noAdjA_step : (w : List Bool) → noAdjA w = true →
   | true :: b :: rest, hNo, i + 1, hi, hF =>
     noAdjA_step (b :: rest) (by cases b <;> exact hNo) i (by dsimp only [List.length] at hi ⊢; omega0) hF
 
-set_option genInjectivity false in
 /-- Realization of all `fib (n + 2)` distinct admissible length-`n` `{A, B}`-itineraries on a
 validated three-cycle `Input`, with exponential growth bound `3 ^ n ≤ 2 ^ n * fib (n + 2)`. -/
 structure FibonacciItineraryFamily (input : Input) (n : Nat) : Type 2 where

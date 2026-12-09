@@ -77,7 +77,6 @@ private theorem oriented_gap_abs (forward : Bool) (source target : Rational) :
 
 namespace ConnectionChord
 
-set_option genInjectivity false in
 /-- An original connection chord retagged on the common area patch at the exact same projected endpoints. -/
 public structure ParentReading (original : ConnectionChord first last)
     (parent : Patch equation ambient normal) (derivatives : DerivativeRanges equation ambient) (depth : Nat) where

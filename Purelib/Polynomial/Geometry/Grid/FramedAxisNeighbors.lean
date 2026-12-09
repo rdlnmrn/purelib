@@ -27,7 +27,6 @@ universe u
 variable {Alpha : Type u} {key : Alpha → Fraction.Rational}
   {entries : List Alpha} {ordered : entries.Pairwise (fun first second => key first < key second)}
 
-set_option genInjectivity false in
 /-- A retained next axis interval or exact evidence that the current upper endpoint is the frame boundary.
 
 The next interval belongs to the original adjacent-interval bank and starts at the current interval's upper coordinate.
@@ -43,7 +42,6 @@ inductive Successor (entries : List Alpha)
 
 constructive_injectivity Successor
 
-set_option genInjectivity false in
 /-- A retained previous axis interval or exact evidence that the current lower endpoint is the frame boundary.
 
 The previous interval belongs to the original adjacent-interval bank and ends at the current interval's lower

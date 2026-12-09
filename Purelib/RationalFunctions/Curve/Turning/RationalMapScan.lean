@@ -177,7 +177,6 @@ def clearedEdge (tables : RationalPolynomial × RationalPolynomial) (common : Ba
   ⟨Dense.toDense (Basic.mul (Basic.mul tables.1.numerator tables.2.denominator) common),
     Dense.toDense (Basic.mul (Basic.mul tables.2.numerator tables.1.denominator) common), 0, 1⟩
 
-set_option genInjectivity false in
 /-- Retain one original reduction, both substitutions, and their common-cleared edge.
 
 Every cache is bound to the same original cell and prepared edge. The floor is
@@ -1115,7 +1114,6 @@ theorem RestrictionBank.mapped_readings
   exact (bank.sortedClearing index).entry_readings whole (strict index) (sourceInside index)
     (bank.originalComparison index) (bank.mappedComparison index) (bank.entries.get index)
 
-set_option genInjectivity false in
 /-- One original occurrence with its cached clearance, sorted scans and original bank entry.
 
 The index and bank identify the original word and its whole clearance. The

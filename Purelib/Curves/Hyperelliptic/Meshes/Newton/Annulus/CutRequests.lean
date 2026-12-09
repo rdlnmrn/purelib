@@ -138,7 +138,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     lifted.mesh} {surface : CachedSample lifted.cutPolygon.patch
     readings.values}
 
-set_option genInjectivity false in
 /-- The actual sewn annular area sample with all retained boundary and occurrence corrections.
 
 The original inner-hole area, paired jumps, defects and Newton occurrence offsets remain explicit in the cached

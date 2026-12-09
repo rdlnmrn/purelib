@@ -33,7 +33,6 @@ section
 
 namespace Purelib.Polynomial.Dense.Rational.Sign
 
-set_option genInjectivity false in
 /-- One rational-polynomial sign atom obtained from a Hermitian atom. -/
 structure PolynomialAtom where
   /-- The retained rational polynomial whose value is tested. -/ polynomial : Dense.Basic.RationalPolynomial

@@ -32,7 +32,6 @@ open Purelib.Polynomial.Dense.Rational.Sign.Interval.Basic (Certificate)
 open Purelib.Polynomial.Dense.Rational.Bounds
 open Purelib.Polynomial.Dense.Rational.Pair.Path.Basic (PolynomialEdge)
 
-set_option genInjectivity false in
 /-- A sampled sign certificate or a direct coordinate bound for one original axis.
 
 Both alternatives retain their original evidence and provide a positive

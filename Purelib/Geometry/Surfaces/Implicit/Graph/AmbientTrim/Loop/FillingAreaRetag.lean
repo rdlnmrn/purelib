@@ -25,7 +25,6 @@ open ContactPiece.Clock (afterExit exitAreaMesh)
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod (Quadrature)
 
-set_option genInjectivity false in
 /-- Compare one original cached area tag with its three independently retagged physical submeshes. -/
 public structure AreaRetagRow where
   /-- The cached signed contribution of the original untouched area tag. -/
@@ -74,7 +73,6 @@ public theorem areaRow_total_eq (spatial : Nat) (index : Fin cycle.word.length)
           graphGaussianPeriodSource height grid tag else 0) :=
   (periodContactLeafArea_eq_windows _ _ height grid (clockDepth + spatial) spatial spatial).symm
 
-set_option genInjectivity false in
 /-- The measured original area and its independent physical contact submeshes on the same retained filling.
 
 Each row keeps all three original intervals and is tied to the checked
@@ -128,7 +126,6 @@ public theorem sub_original_le : Fraction.abs (read.total - maskedArea height no
 
 end AreaRetag
 
-set_option genInjectivity false in
 /-- The finite independent area read retains the original unresolved support or clock. -/
 public inductive AreaRetagResult (spatial : Nat)
   | supportUnresolved (index : Fin bank.rows.length) (missing : index ∉ cycle.order)

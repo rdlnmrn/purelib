@@ -32,7 +32,6 @@ open ClearSheetContinuation (midpoint midpoint_inside)
 open ClearSheetContinuation.Subdivision (dyadicTargets dyadicTargets_length)
 open PreparedSheetContinuation.Subdivision (requestsAtDiameter requestsAtDiameter_length)
 
-set_option genInjectivity false in
 /-- A retained subdivision depth and two exact continuation endpoint owners. -/
 structure Frame where
   /-- The retained subdivision depth of this pending frame. -/ depth : Nat
@@ -75,7 +74,6 @@ theorem requests_length (diameter : Coordinate) (positive : 0 < diameter) (curso
         Data.Nat.Multiplication.twoPow_eq, ih, -eq_self]
       rfl
 
-set_option genInjectivity false in
 /-- One retained next request and remaining cursor with an exact original request-list decomposition. -/
 structure Head (diameter : Coordinate) (positive : 0 < diameter) (cursor :
   Cursor) where

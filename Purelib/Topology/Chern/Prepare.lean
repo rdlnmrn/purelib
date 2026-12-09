@@ -344,7 +344,6 @@ theorem linkDet_directSumFrame {n₁ r₁ n₂ r₂ : Nat}
 
 /-! ## Certified torus meshes, frame preparation, and Chern certificates -/
 
-set_option genInjectivity false in
 /-- A rational torus mesh on `S¹_ℚ × S¹_ℚ` indexed by a finite periodic `Grid`. -/
 structure TorusMesh (g : Grid) where
   /-- Rational unit-circle coordinates along axis 1. -/ zX : Fin g.nx → Canonical
@@ -354,7 +353,6 @@ structure TorusMesh (g : Grid) where
 
 constructive_injectivity TorusMesh
 
-set_option genInjectivity false in
 /-- Certified rational Chern bundle on a periodic torus grid: retains the exact rational frames,
 positive-definiteness of every vertex Gram matrix, the induced `LinkConfig`, and positivity of
 every plaquette holonomy real part `0 < (holonomy i j).re`. -/
@@ -385,7 +383,6 @@ namespace ChernCertificate
 
 end ChernCertificate
 
-set_option genInjectivity false in
 /-- Diagnostic reason when a candidate torus frame table fails certification. -/
 inductive InvalidReason (g : Grid) where
   /-- Vertex Gram matrix `V_p^* V_p` failed strict positive-definiteness at `(i, j)`. -/
@@ -399,7 +396,6 @@ inductive InvalidReason (g : Grid) where
 
 constructive_injectivity InvalidReason
 
-set_option genInjectivity false in
 /-- Typed outcome of `Chern.prepare`: certified bundle, explicit invalidity witness, or
 inconclusive finite attempt. -/
 inductive PrepareOutcome (g : Grid) (n r : Nat) where
@@ -688,7 +684,6 @@ theorem chern_independent_of_depth {g : Grid} {n r : Nat}
     chern_eq_of_links_eq cert₂.links (cert₁.links.perturb dX dY hdXnz hdYnz) hXeq hYeq
   rw [hEq, chern_perturbation_invariant cert₁.links dX dY hdX hdY cert₁.plaquette_re_pos]
 
-set_option genInjectivity false in
 /-- Single certified mesh-refinement step preserving `discreteChern` (row split, column split,
 cyclic shift, or small-sector link perturbation). -/
 inductive MeshEquiv : {g₁ g₂ : Grid} → LinkConfig g₁ → LinkConfig g₂ → Prop where

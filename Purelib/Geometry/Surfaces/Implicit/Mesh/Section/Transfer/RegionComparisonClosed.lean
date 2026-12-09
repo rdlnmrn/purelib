@@ -18,7 +18,6 @@ variable {box : Box} {input nextInput : SectionInput box} {equation : Sparse Rat
   {prepared : Prepared input equation} {proposal : MeshProposal prepared.flat.source}
   {next : Prepared nextInput equation} {nextProposal : MeshProposal next.flat.source}
 
-set_option genInjectivity false in
 /-- The actual common source refinement and bounded repair trace over the original target mesh subdivision.
 
 The initial projection bank has the exact common-cut endpoint. The

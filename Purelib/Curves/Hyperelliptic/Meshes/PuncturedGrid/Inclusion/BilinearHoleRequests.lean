@@ -206,7 +206,6 @@ theorem magnitude_nonnegative (leftFixed : FaceMagnitudeBank domains leftDiffere
 
 end BilinearHoleRequest
 
-set_option genInjectivity false in
 /-- A paid paired-area comparison of twice either original-cell lap with its actual doubled contour.
 
 The same retained boundary placement carries both differential increment requests and the polygon request, including

@@ -55,7 +55,6 @@ abbrev CoversRegion (strips : Fin bankCount → GraphStrip) (region : Point Rati
   strip.horizontal.lower < point.x ∧ point.x < strip.horizontal.upper ∧
     strip.lowerAt point.x < point.y ∧ point.y < strip.upperAt point.x
 
-set_option genInjectivity false in
 /-- An accepted sewing of graph strips with an exact common region and disjoint interiors.
 
 Coverage concerns the independently supplied physical region. The strip banks
@@ -135,7 +134,6 @@ theorem boundary_join (result : layout.Preparation identifications) (accepted : 
 
 end Preparation
 
-set_option genInjectivity false in
 /-- An independently prescribed, already segmented exterior uses the same ordered clocks as the actual sewing.
 
 The original boundary slots form a checked bijection with that separate

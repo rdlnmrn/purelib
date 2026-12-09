@@ -140,7 +140,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {covered : ContactPreparations contacts
     (PeriodMatrix.standardDifferential differential) comparison.domains}
 
-set_option genInjectivity false in
 /-- A paid complete boundary-area comparison on the original shared primitive bank.
 
 The original coarse reference supplies the magnitude and assembly profile, while one retained contact request pays all

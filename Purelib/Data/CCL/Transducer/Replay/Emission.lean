@@ -22,7 +22,6 @@ does not certify global coherence of its replies.
 namespace Purelib.Data.CCL.Transducer.Replay
 
 open Purelib.Data.CCL.Transducer in
-set_option genInjectivity false in
 /-- Retain an executable replay bit chunk and its exact next replay mode.
 
 The next mode keeps its recipe cursor and phase data. This replay record stores the emitted word directly; certified

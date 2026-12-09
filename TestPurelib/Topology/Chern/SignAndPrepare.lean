@@ -10,7 +10,7 @@ import Purelib.LinearAlgebra.Gaussian.Norm
 import Purelib.LinearAlgebra.Matrix.Arithmetic
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Hermitian
-import Purelib.LinearAlgebra.Matrix.Hermitian.SignIteration
+import Purelib.LinearAlgebra.Matrix.Hermitian.SignIteration.Channel
 import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.LinearAlgebra.Matrix.Rectangular
 import Purelib.Tactic.Ring
@@ -139,6 +139,20 @@ example : iter0.errorBound = 3 / 4 := by decide +kernel
 example : iter1.errorBound = 9 / 112 := by decide +kernel
 example : iter0.matrix 0 0 = ⟨5 / 4, 0⟩ ∧ iter0.matrix 1 1 = ⟨-1, 0⟩ := by decide +kernel
 example : iter1.matrix 0 0 = ⟨41 / 40, 0⟩ ∧ iter1.matrix 1 1 = ⟨-1, 0⟩ := by decide +kernel
+
+/-- Two readings of the same projected entry follow its changing rational iterates. -/
+example : (iter0.projectionSource 0 0).sample 0 = ⟨-1 / 8, 0⟩ ∧
+    (iter0.projectionSource 0 0).sample 1 = ⟨-1 / 80, 0⟩ := by
+  rw [iter0.projectionSource_sample, iter0.projectionSource_sample]
+  decide +kernel
+
+/-- The saved matrix supplies different projected readings before and after the next Roberts step. -/
+example :
+    let it := iter0.projectionIteration 0 0
+    let first := it.atDepth 0
+    let second := it.seek first 1 (Nat.zero_le 1)
+    (it.process.ball first).center = ⟨-1 / 8, 0⟩ ∧ (it.process.ball second).center = ⟨-1 / 80, 0⟩ := by
+  decide +kernel
 
 /-- Verify low-height Hermitian rounding preserves Hermiticity and exact error bound. -/
 example : IsHermitian (roundHermitian 10 (by decide) iter1.matrix) :=

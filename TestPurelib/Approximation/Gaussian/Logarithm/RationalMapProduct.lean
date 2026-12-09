@@ -1,5 +1,8 @@
 module
 
+import Purelib.RationalFunctions.Curve.Canonical.Line.Logarithm.Product
+import Purelib.Approximation.Gaussian.Name.Coherent.CCL.Request
+
 import Purelib.RationalFunctions.Curve.Turning.RationalMapProduct
 import Purelib.RationalFunctions.Curve.Turning.Clearance
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Turning
@@ -157,5 +160,20 @@ theorem actual_product :
           rightScan.traversal.initial.direction := by
   exact Prepared.product_readings left right product leftScan rightScan productScan
     right_interval product_interval proper (fun time _ => factor_defined time) (fun time _ => factor_defined time)
+
+open Purelib.Approximation.Gaussian
+open Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Positive.Coherent (exact)
+open Purelib.Approximation.Gaussian.Name.Coherent.CCL.Cursor.Basic (ChannelCursor)
+open Purelib.Approximation.Gaussian.Name.Coherent.CCL.Request (CompatibleRequests)
+
+/-- Opposite positive dyadic factors give compatible native requests for log one and the sum, at any bit count. -/
+def reciprocalFactorRequests (target : Rational) (positive : 0 < target) (bits : Nat) :
+    CompatibleRequests (ChannelCursor.initial (exact 1 (by decide)))
+      (ChannelCursor.initial ((exact 2 (by decide)).add (exact (1 / 2) (by decide))))
+      [] [] target positive bits := by
+  have law := Approximation.Gaussian.Logarithm.Positive.exact_mul 2 (1 / 2) (by decide) (by decide)
+  have unit : exact (2 * (1 / 2)) (Arithmetic.mul_pos_direct (by decide) (by decide)) = exact 1 (by decide) := rfl
+  rw [unit] at law
+  exact law.request [] [] target positive bits
 
 end TestPurelib.Approximation.Gaussian.Logarithm.RationalMapProduct

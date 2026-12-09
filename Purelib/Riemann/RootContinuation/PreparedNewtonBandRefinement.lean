@@ -69,7 +69,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
     DifferentialProfile profile differential.exponent}
   {target : Purelib.Data.Rat.Fraction.Rational}
 
-set_option genInjectivity false in
 open Purelib.Riemann.Integration in
 open Purelib.Riemann.RootContinuation in
 /-- An original boundary parent with a retained accuracy profile and its exact prepared refinement request.

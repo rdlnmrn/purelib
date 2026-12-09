@@ -412,7 +412,6 @@ theorem signatureVector_eq_iff_equivalent_of_subsets
       finiteSupport
       leftSignature.primes rightSignature.primes sameMembers
 
-set_option genInjectivity false in
 /-- Cached normalizer for one rational projective proportion. Scaling by this explicit inverse square factor changes its
 norm to the computed natural kernel, whether or not that kernel is one. -/
 structure KernelNormalization (proportion : NonNullProportion
@@ -672,7 +671,6 @@ theorem signedWords_sameRotation_iff_equivalent
       (RotationProfiles.signedWordProduct profile right) :=
   NonNullProportion.rotationMatrix_eq_iff_equivalent _ _ (by decide)
 
-set_option genInjectivity false in
 /-- A retained member of the exact finite `chi` image locating one supplied word. -/
 structure LocatedClass
     {rotations : List (Rotation
@@ -708,7 +706,6 @@ def locateClass
         exact notFound entry member vectorEq.symm
       exact False.elim impossible
 
-set_option genInjectivity false in
 /-- Cached proportion, rotation, matrix, norm target, prime signature and Boolean parity vector for one word. -/
 structure WordEvaluationValues
     {rotations : List (Rotation Scalar)}
@@ -726,7 +723,6 @@ structure WordEvaluationValues
   /-- The cached Boolean signature on the profile's original finite support. -/
   vector : Boolean profile.targetProfile.finiteSupport.length
 
-set_option genInjectivity false in
 /-- Defining equalities certifying all six cached word-evaluation values. -/
 structure WordEvaluationLaws
     {rotations : List (Rotation Scalar)}
@@ -746,7 +742,6 @@ structure WordEvaluationLaws
   /-- The cached vector is exactly the XOR evaluation of the supplied word. -/
   vector_eq : values.vector = RotationProfiles.signedWordVector profile word
 
-set_option genInjectivity false in
 /-- Cached result of one arbitrary finite-word query. -/
 structure WordEvaluation
     {rotations : List (Rotation Scalar)}
@@ -874,7 +869,6 @@ def evaluate
 
 end Classification.GeneratedSubgroups
 
-set_option genInjectivity false in
 /-- Profile-identity, word-homomorphism and parity-signature laws for `Classification`. -/
 structure ClassificationWordLaws (rotations : List (Rotation Classification.GeneratedSubgroups.Scalar))
     (profile : RotationProfiles.VisibleRotationProfile rotations) : Prop where
@@ -909,7 +903,6 @@ structure ClassificationWordLaws (rotations : List (Rotation Classification.Gene
     RotationProfiles.signedWordVector profile (Classification.GeneratedSubgroups.inverseWord word) =
       RotationProfiles.signedWordVector profile word
 
-set_option genInjectivity false in
 /-- Finite-image, realization, kernel and coset laws for `Classification`. -/
 structure ClassificationQuotientLaws {rotations : List (Rotation Classification.GeneratedSubgroups.Scalar)}
     (profile : RotationProfiles.VisibleRotationProfile rotations) : Prop where
@@ -942,7 +935,6 @@ structure ClassificationQuotientLaws {rotations : List (Rotation Classification.
       RotationProfiles.signedWordVector profile left =
         RotationProfiles.signedWordVector profile right
 
-set_option genInjectivity false in
 /-- The complete finite quotient statement for a supplied generator list. There are exactly `2^rank` visible kernel
 cosets; every finite word has one, every retained class has a realizing word, and kernel and coset equality are the
 exact zero/equality tests above. -/

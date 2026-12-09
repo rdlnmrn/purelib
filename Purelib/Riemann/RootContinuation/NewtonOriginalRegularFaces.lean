@@ -64,7 +64,6 @@ private theorem regular_excludes_hole (grid : NewtonGrid preparation target radi
     (original.cell_mem hole.index) face.member originalInside (inside.contains anchor)).symm
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- The Newton subdivision of one original regular cell.
 
 The record retains the filtered regular face list and exact coordinate window; no shrunken branch hole belongs to this

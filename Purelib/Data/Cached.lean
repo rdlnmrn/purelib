@@ -14,7 +14,6 @@ namespace Purelib.Data
 
 universe u v
 
-set_option genInjectivity false in
 /-- One retained executable value paired with its defining specification equality. -/
 structure Cached {α : Type u} (spec : α) : Type u where
   /-- The retained executable value, evaluated once. -/

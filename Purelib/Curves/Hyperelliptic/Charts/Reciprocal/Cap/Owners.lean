@@ -59,7 +59,6 @@ open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian)
 variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {collar :
   Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar.Data curve}
 
-set_option genInjectivity false in
 /-- The retained regular-factor root channel at one original reciprocal cap coordinate.
 
 Its nominal parent is the cached inverse-root model on the original collar box. -/
@@ -300,7 +299,6 @@ def Result.scale (certificate : Certificate (cap.polynomial.eval point)) (origin
 
 end JetRemainder
 
-set_option genInjectivity false in
 /-- The retained quotient chain and operational identity of one actual inverse-root jet remainder.
 
 The same original Point, stored certificate, origin, H/E readings and factor

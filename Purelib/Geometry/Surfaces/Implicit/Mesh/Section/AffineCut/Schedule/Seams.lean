@@ -34,7 +34,6 @@ public abbrev InsertedCrossing (run : bank.Run) (crossing : EdgeCrossing mesh pl
 public def locateCrossing (bank : PlaneEdgeBank mesh plane) (run : bank.Run) (crossing : EdgeCrossing mesh plane) :
     InsertedCrossing run crossing := run.locateInserted crossing.pair crossing.point (bank.sample_eq crossing)
 
-set_option genInjectivity false in
 /-- Final positions and the exact paired occurrence of a transverse original face chord. -/
 public structure TransverseSeam (run : bank.Run) (cut : AffineFaceCut mesh face plane) where
   /-- The original entry crossing's appended target vertex. -/
@@ -67,7 +66,6 @@ public theorem TransverseSeam.trace {run : bank.Run} {cut : AffineFaceCut mesh f
   rw [edge.endpoint_points.1, edge.endpoint_points.2, saved.points.1, saved.points.2]
   exact (cut.point_segment time).symm
 
-set_option genInjectivity false in
 /-- Final positions and the exact paired occurrence of an original vertex chord. -/
 public structure VertexSeam (run : bank.Run) {vertex : Fin 3} (cut : AffineVertexChord mesh face plane vertex) where
   /-- The particular original opposite-edge crossing's appended target vertex. -/
@@ -105,7 +103,6 @@ public theorem VertexSeam.trace {run : bank.Run} {vertex : Fin 3} {cut : AffineV
   rw [edge.endpoint_points.1, edge.endpoint_points.2, saved.points.1, saved.points.2, cut.point_start, terminal]
   exact (cut.point_segment time).symm
 
-set_option genInjectivity false in
 /-- A plane-coincident original edge keeps both original directed sides and the same original endpoint labels. -/
 public structure ExistingSeam (run : bank.Run) (cut : AffineExistingEdge mesh face plane) where
   /-- The actual final paired edge retained from the original plane-coincident cell. -/

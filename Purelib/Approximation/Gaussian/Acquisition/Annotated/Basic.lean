@@ -38,7 +38,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Provenance.Rational.Basic (RationalSidecar)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
-set_option genInjectivity false in
 /-- An original coherent numerical channel with optional finite provenance.
 
 The provenance remains indexed by that exact channel; absence of a sidecar does not alter the numerical program. -/

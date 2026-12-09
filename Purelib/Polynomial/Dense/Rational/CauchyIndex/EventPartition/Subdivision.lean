@@ -27,7 +27,6 @@ open Purelib.Polynomial.Dense.Rational
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Finite binary subdivision syntax.  Cells and cut certificates are stored
 explicitly instead of in dependent indices, keeping elaboration inexpensive.
 

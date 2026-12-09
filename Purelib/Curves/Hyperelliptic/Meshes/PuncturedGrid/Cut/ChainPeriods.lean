@@ -118,7 +118,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     (lifted.cutPolygon.patch.cut.boundary.map (OrientedEdge.map
       lifted.cutPolygon.patch.cut.vertexLabels))) count}
 
-set_option genInjectivity false in
 /-- Cached geometric streams for the original component period programs.
 
 Every stream sample is tied to the actual integral sample of its retained component model at the same stage. -/
@@ -157,7 +156,6 @@ program bank. -/
 
 end ComponentSamples
 
-set_option genInjectivity false in
 /-- A weighted stream whose samples remain tied to the original certified component models. Alternative checked scales
 and cached streams are allowed. -/
 structure ChainPeriod {bank : CutCycleProgramBank lifted source cycles} {differential : Fin genus}

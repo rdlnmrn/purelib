@@ -39,7 +39,6 @@ coefficients by an unbounded search.
 
 namespace Purelib.Geometry.Projective.Hermitian.Chart
 
-set_option genInjectivity false in
 /-- Exact geometric source of a parameterized zero boundary. Retaining the matrix and the circle/line constructor makes
 bounded chart generation a finite computation rather than reverse-engineering bare form coefficients. -/
 inductive CurveSource (reference : GaussianMatrix) (form : Hermitian.HermitianForm) where

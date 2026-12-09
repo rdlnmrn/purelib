@@ -146,7 +146,6 @@ open Purelib.Data.Rat in
   ∀ stage, threshold ≤ stage → normSq
     (BilinearRequest.determinant prepared first second stage) < error
 
-set_option genInjectivity false in
 /-- The numerical cache, cut readings, and annular comparisons at a refined boundary threshold. -/
 structure OriginalDeterminantReadings
     (refined : OriginalRequestedBoundary preparation first second error radius minimum)
@@ -158,7 +157,6 @@ structure OriginalDeterminantReadings
   /-- The actual annular comparisons for those original readings. -/
   annuli : OriginalRequestedAnnuli refined readings
 
-set_option genInjectivity false in
 /-- Refinement identity, threshold floor, and determinant-accuracy laws for an original determinant request. -/
 structure OriginalDeterminantLaws (prepared : Prepared paired)
     (boundary : OriginalRequestedBoundary preparation first second error radius minimum)
@@ -172,7 +170,6 @@ structure OriginalDeterminantLaws (prepared : Prepared paired)
   /-- Every later original period stage satisfies the requested determinant error. -/
   accurate : OriginalDeterminantSmall prepared first second error threshold
 
-set_option genInjectivity false in
 /-- A complete original determinant request with retained geometric and numerical preparations.
 
 The original boundary and exterior, exact refined identity, canonical comparison, cache, cut readings and annuli jointly

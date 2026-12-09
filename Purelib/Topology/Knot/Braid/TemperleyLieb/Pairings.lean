@@ -33,7 +33,6 @@ public section
 
 /-! ## Canonical fixed-point-free pairings on `2n` endpoints -/
 
-set_option genInjectivity false in
 /-- A canonical fixed-point-free involution on `2n` endpoints (`2k` = bottom of strand `k`,
 `2k + 1` = top of strand `k`), stored as a `List Nat` of length `2n`. -/
 structure Pairing (n : Nat) where

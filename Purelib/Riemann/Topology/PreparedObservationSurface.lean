@@ -158,7 +158,6 @@ theorem surfaceCells_separated (boxes : ObservationBoxes curve.polynomial genus)
 end ObservationBoxes
 
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- The original observation boxes with their common area and energy lower coefficient.
 
 Both scalars are cached with defining equations: area is four times the radius squared, and the lower coefficient is

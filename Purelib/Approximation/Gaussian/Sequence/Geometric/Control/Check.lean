@@ -43,7 +43,6 @@ theorem controlView_injective (first second : Control)
   cases centerEq
   rfl
 
-set_option genInjectivity false in
 /-- An exact mismatch between a restored control and its claimed source.
 
 Both finite views and their readback equalities are retained together with a proof that they differ. -/

@@ -45,7 +45,6 @@ finite-word period theorem.
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.State
 open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic (fractionalDenominator fractionalLinear)
 
-set_option genInjectivity false in
 /-- The four stages of dependent fractional-word acquisition.
 
 A cursor retains either the head search, a prepared head with a suffix cursor, the combined-matrix search after the
@@ -64,7 +63,6 @@ section
 
 attribute [local irreducible] fractionalDenominator fractionalLinear Word.matrixProduct
 
-set_option genInjectivity false in
 /-- The prepared head, completed suffix and combined search retained in a combined cursor. -/
 structure CombinedPayload (tau : Coherent.CoherentNamed) (matrix : IntegralMatrix)
     (remaining : List IntegralMatrix) : Type 1 where

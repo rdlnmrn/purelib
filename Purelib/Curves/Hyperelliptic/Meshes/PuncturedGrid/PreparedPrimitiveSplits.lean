@@ -89,7 +89,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {source :
   {ambient : Geometry.Rational.Box} {grid : ClearGrid
     curve.polynomial ambient}
 
-set_option genInjectivity false in
 /-- Extract the actual retained axes once for the whole parent bank. -/
 structure PrimitiveAxes (grid : ClearGrid curve.polynomial ambient) where
   /-- The retained coordinates of the actual vertical grid lines. -/ vertical : List Rational
@@ -169,7 +168,6 @@ theorem horizontal_outside (axes : PrimitiveAxes grid)
 
 end PrimitiveAxes
 
-set_option genInjectivity false in
 /-- An ordered splitting spine indexed by the exact original parents. -/
 inductive PrimitiveSplits (axes : PrimitiveAxes grid)
   : List (CenteredEdge curve source) → Type
@@ -290,7 +288,6 @@ theorem endpoints_inside {parent : CenteredEdge curve source} {cuts : List Ratio
 
 end PrimitiveSplits
 
-set_option genInjectivity false in
 /-- Cache the original primitive evaluations on actual grid fragments. There is no new integrator or numerical root
 selection in this construction. -/
 structure SplitPrimitiveRequest (axes : PrimitiveAxes

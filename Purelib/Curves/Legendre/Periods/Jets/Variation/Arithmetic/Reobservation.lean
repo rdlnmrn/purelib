@@ -38,7 +38,6 @@ variable {parameter increment point : Canonical}
     {unit : Norm.Basic.normSq increment ≤ 1}
     {jet : Sampling.SampledJet parameter increment point source target unit}
 
-set_option genInjectivity false in
 /-- Five materialized two-entry banks with new independent payments on each original evaluator cache.
 
 Every entry retains its complete old arithmetic reading, the genuinely new

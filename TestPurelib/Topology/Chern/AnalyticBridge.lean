@@ -4,7 +4,12 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Constants
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
+import Purelib.Topology.Chern.Analytic.PeriodicHolonomy
+import Purelib.Topology.Chern.Analytic.PrincipalLogarithm.SlopeBounds
+import Purelib.Topology.Chern.Analytic.PrincipalLogarithm.Reflection
 import Purelib.Topology.Chern.Analytic.BerryHolonomy
+import Purelib.Topology.Chern.Analytic.PrincipalLogarithm.Imaginary
+import Purelib.Topology.Chern.Analytic.PrincipalLogarithm.Antipodal
 import Purelib.Topology.Chern.Analytic.LogarithmBridge
 import Purelib.Topology.Chern.DiscreteChern
 import Purelib.Topology.Chern.RayCocycle
@@ -29,6 +34,96 @@ open Purelib.Topology.Chern.Analytic.LogarithmBridge
 open Purelib.Topology.Chern.DiscreteChern
 open Purelib.Topology.Chern.RayCocycle
 open Purelib.Topology.Chern.TorusGrid
+
+open Purelib.Topology.Chern.Analytic.PrincipalLogarithm in
+/-- The negative real ray and its two neighboring diagonal rays select the signed principal half-turns. -/
+private theorem signed_half_turns :
+    (coordinates (-1) (by decide)).axis = .half ∧
+    (coordinates ⟨-1, 1⟩ (by decide)).axis = .half ∧
+    (coordinates ⟨-1, -1⟩ (by decide)).axis = .negHalf := by
+  simp only [coordinates_axis]
+  decide +kernel
+
+open Purelib.Topology.Chern.Analytic.PrincipalLogarithm
+open Purelib.Approximation.Gaussian.Name.Coherent.Law.Basic (BitLaw)
+open Purelib.Data.Gaussian.RationalEmbedding (realPoint)
+
+/-- Arbitrary nonzero oblique factors receive the signed product law on their original charts. -/
+private def signedProduct (u v : Canonical) (hu : u ≠ 0) (hv : v ≠ 0) : ProductLaw u v hu hv :=
+  multiplication hu hv
+
+/-- A negative rational on the right adds a full positive turn on the upper diagonal tie. -/
+private def upper_diagonal_product :
+    BitLaw ((chart ⟨-1, 1⟩ (by decide)).output.add (chart (realPoint (-2)) (by decide)).output)
+      ((chart ((⟨-1, 1⟩ : Canonical) * realPoint (-2)) (by decide)).output.add
+        (AxisAngle.half.phase.add AxisAngle.half.phase)) := by
+  have law := (real_mul (-2) (by decide) ⟨-1, 1⟩ (by decide)).comm
+  unfold ProductLaw sheetOutput at law
+  dsimp only at law
+  rw [ite_eq_left (show rayCocycle ⟨-1, 1⟩ (realPoint (-2)) = 1 by decide)] at law
+  exact law
+
+/-- The lower diagonal incurs no shift under the same multiplier. -/
+private def lower_diagonal_product :
+    BitLaw ((chart ⟨-1, -1⟩ (by decide)).output.add (chart (realPoint (-2)) (by decide)).output)
+      (chart ((⟨-1, -1⟩ : Canonical) * realPoint (-2)) (by decide)).output := by
+  have law := (real_mul (-2) (by decide) ⟨-1, -1⟩ (by decide)).comm
+  unfold ProductLaw sheetOutput at law
+  dsimp only at law
+  rw [show rayCocycle ⟨-1, -1⟩ (realPoint (-2)) = 0 by decide, ite_eq_right (by decide : ¬ (0 : Int) = 1),
+    ite_eq_right (by decide : ¬ (0 : Int) = -1)] at law
+  exact law
+
+/-- A scaled quarter-turn carries an oblique upper-left ray across the principal cut. -/
+private def obliqueQuarterTurn :
+    TurnLaw ((chart ⟨0, 2⟩ (by decide)).output.add (chart ⟨-2, 1⟩ (by decide)).output)
+      (chart ⟨-2, -4⟩ (by decide)).output 1 := by
+  have law := (imaginary_mul 2 (by decide) ⟨-2, 1⟩ (by decide)).turns
+  rw [show rayCocycle ⟨0, 2⟩ ⟨-2, 1⟩ = 1 by decide,
+    output_congr (show (⟨0, 2⟩ : Canonical) * ⟨-2, 1⟩ = ⟨-2, -4⟩ by decide) _ (by decide)] at law
+  exact law
+
+/-- Two downward imaginary factors land on the cut with a negative full-turn adjustment. -/
+private def lower_imaginary_product :
+    BitLaw ((chart ⟨0, -2⟩ (by decide)).output.add (chart ⟨0, -3⟩ (by decide)).output)
+      ((chart (realPoint (-6)) (by decide)).output.add (AxisAngle.half.phase.add AxisAngle.half.phase).neg) := by
+  have law := imaginary_mul (-2) (by decide) ⟨0, -3⟩ (by decide)
+  unfold ProductLaw sheetOutput at law
+  dsimp only at law
+  rw [show rayCocycle ⟨0, -2⟩ ⟨0, -3⟩ = -1 by decide, ite_eq_right (by decide : ¬ (-1 : Int) = 1),
+    ite_eq_left (rfl : (-1 : Int) = -1),
+    output_congr (show (⟨0, -2⟩ : Canonical) * ⟨0, -3⟩ = realPoint (-6) by decide) _ (by decide)] at law
+  exact law
+
+/-- The two oblique conjugate links across the negative real ray sum to the native real logarithm of thirteen. -/
+private def obliqueConjugateLogarithms :
+    BitLaw ((chart ⟨-3, 2⟩ (by decide)).output.add (chart ⟨-3, -2⟩ (by decide)).output)
+      (Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Positive.Coherent.exact 13 (by decide)) := by
+  let z : Canonical := ⟨-3, 2⟩
+  have law := conjugate_mul z (by decide)
+  unfold ProductLaw at law
+  rw [show rayCocycle z z.conj = 0 by decide] at law
+  have radial := positive_output 13 (by decide) (by decide)
+  rw [← output_congr (show z * z.conj = realPoint 13 by decide) (by decide) (by decide)] at radial
+  exact BitLaw.ofEquivalent (law.equivalent.trans radial)
+
+/-- Unequal oblique factors on the lower semicircle land on the negative cut with one negative full turn. -/
+private def obliqueNegativeProduct :
+    TurnLaw ((chart ⟨2, -3⟩ (by decide)).output.add (chart ⟨-4, -6⟩ (by decide)).output)
+      (chart (realPoint (-26)) (by decide)).output (-1) := by
+  let u : Canonical := ⟨2, -3⟩
+  let v : Canonical := ⟨-4, -6⟩
+  have law := (of_real_product (u := u) (v := v) (by decide) (by decide) (by decide)).turns
+  rw [show rayCocycle u v = -1 by decide,
+    output_congr (show u * v = realPoint (-26) by decide) _ (by decide)] at law
+  exact law
+
+/-- The cached rational enclosure accepts the negative-sheet example independently of its retained inspection proof. -/
+private theorem lower_imaginary_reading
+    {threshold : Rational} {positive : 0 < threshold} (bounded : threshold ≤ 1)
+    (reading : ProductReading ⟨0, -2⟩ ⟨0, -3⟩ (by decide) (by decide) threshold positive) :
+    Purelib.Approximation.Gaussian.Enclosure.Residual.SmallBall reading.ball threshold :=
+  (productLaw_iff_small reading bounded).mp ⟨imaginary_mul (-2) (by decide) ⟨0, -3⟩ (by decide)⟩
 
 /-- `piApprox 4` brackets `π` inside `[3, 7/2]`. -/
 private theorem piApprox_four_bounds :
@@ -83,6 +178,35 @@ private def cfgPlusOne : LinkConfig grid2 where
     · split
       · decide +kernel
       · split <;> decide +kernel
+
+/-- The original periodic grid supplies all nonzero link evidence, including for oblique, non-unit links. -/
+private def gridLogarithms {g : Grid} (cfg : LinkConfig g) :
+    TurnLaw (Purelib.Topology.Chern.Analytic.Plaquette.holonomySum cfg)
+      (Purelib.Topology.Chern.Analytic.Plaquette.radialSum cfg) (discreteChern cfg) :=
+  Purelib.Topology.Chern.Analytic.Plaquette.chern cfg
+
+/-- A cell whose four oriented links lie on the negative cut accumulates two full turns. -/
+private def doubleTurnCell : LinkConfig grid2 where
+  linkX _ _ := -1
+  linkY _ _ := -1
+  linkX_ne_zero _ _ := by decide
+  linkY_ne_zero _ _ := by decide
+
+open Purelib.Topology.Chern.Analytic.Plaquette in
+private def doubleTurnLogarithms (i : Fin grid2.nx) (j : Fin grid2.ny) :
+    TurnLaw (linkLogSum doubleTurnCell i j) (chart _ (doubleTurnCell.holonomy_ne_zero i j)).output 2 := by
+  have law := logarithms doubleTurnCell i j
+  change TurnLaw _ _ (plaquetteInt doubleTurnCell i j) at law
+  rw [show plaquetteInt doubleTurnCell i j = 2 by rfl] at law
+  exact law
+
+open Purelib.Topology.Chern.Analytic.Plaquette in
+/-- The native sum of the four holonomy logarithms has one full positive turn on the same grid as the FHS test. -/
+private def unitChernLogarithms : BitLaw (holonomySum cfgPlusOne) fullTurn := by
+  have units := unitHolonomy cfgPlusOne (by decide +kernel) (by decide +kernel)
+  rw [show discreteChern cfgPlusOne = 1 by decide +kernel] at units
+  exact BitLaw.ofEquivalent (units.equivalent.trans
+    (Purelib.Approximation.Gaussian.Arithmetic.Add.coherentAdd_zero_right fullTurn))
 
 /-- On `cfgPlusOne`, the rational Chern number is `0` or `+1` and matches `fhsSum cfgPlusOne 4`
 exactly (since every holonomy is a power of `i`). -/

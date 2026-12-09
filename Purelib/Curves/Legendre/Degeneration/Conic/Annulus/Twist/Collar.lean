@@ -179,7 +179,6 @@ theorem phase_sample {height : GeometricApproximation}
   rewrite [same, Interval.Unit.clamp_eq scaledInside]
   rfl
 
-set_option genInjectivity false in
 /-- Two actual named phase channels retain their original operational unit-product comparison. -/
 structure UnitPair where
   /-- The forward named unit phase channel. -/
@@ -251,7 +250,6 @@ section
 attribute [local irreducible] Collar.phaseNames CoherentNamed.mul smoothing
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- The actual rotated plus/minus programs retain one phase cache and the original smoothing-product relation. -/
 structure Sweep (profile : Profile channels bound) (time : Fraction.Rational) where
   /-- The retained paired phase cache at this sweep time on the original collar profile. -/

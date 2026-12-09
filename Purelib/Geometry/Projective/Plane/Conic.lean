@@ -34,7 +34,6 @@ public section
 
 /-! ## Symmetric `3 × 3` matrices and quadratic forms -/
 
-set_option genInjectivity false in
 /-- An explicit symmetric `3 × 3` matrix over `K`, stored by its diagonal and upper off-diagonal entries. -/
 structure Sym3 (K : Type*) where
   /-- Diagonal entries `(a00, a11, a22)`. -/
@@ -362,7 +361,6 @@ end Sym3
 
 /-! ## Smooth projective conics, duality, tangency, and bridges -/
 
-set_option genInjectivity false in
 /-- A smooth (nondegenerate) projective conic `vᵀ A v = 0` in `ℙ²(K)`. -/
 @[ext]
 structure SmoothConic (K : Type*) [ExplicitField K] where

@@ -22,7 +22,6 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction
 
-set_option genInjectivity false in
 /-- A retained generator-refinement target computed from a coefficient-quadrance ceiling and local allowance.
 
 The target is shared by all quadratic channels paid by the same ceiling.

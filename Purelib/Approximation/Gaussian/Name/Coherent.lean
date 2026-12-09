@@ -40,7 +40,6 @@ namespace Purelib.Approximation.Gaussian.Name.Coherent
 
 /-! ## Coherent names as an arithmetic interface -/
 
-set_option genInjectivity false in
 /-- A progressive process name with a certificate comparing its independent finite branches.
 
 The original process and state are retained; coherence provides rational semantic allowances and a terminating finite

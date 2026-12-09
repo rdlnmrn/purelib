@@ -34,7 +34,6 @@ open Purelib.Riemann.Readings
 open Purelib.Riemann.Paths.PreparedClearPathModels (zeroEndpoint oneEndpoint ownerAtStart CompleteSegment PreparedPath)
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- The exact stopping point and accepted prefix of a bounded segment scan.
 
 Each accepted prefix node retains its cached source and checker equation; the final node records either unordered
@@ -75,7 +74,6 @@ constructive_injectivity StepFailure
 end
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A retained segment subdivision accepted by the original step checker.
 
 The success equation identifies this exact subdivision, including its cached owners, for the displayed request list. -/
@@ -196,7 +194,6 @@ segment retains that exact head, initial owner and finish owner. -/
   CompleteSegment.ofTryDyadic head within owner depth diameter positive accepted.success
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- The accepted segment prefix and exact unresolved tail of a bounded path scan.
 
 Each successful head retains its checker result and finish owner; the terminal head retains the original segment
@@ -229,7 +226,6 @@ inductive PathFailure {polynomial : GaussianPolynomial} {ambient : Box}
 constructive_injectivity PathFailure
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A prepared path returned by the original dyadic checker.
 
 The retained equation certifies the same path, initial owner, depth and requested diameter. -/
@@ -344,7 +340,6 @@ theorem PathFailure.path_error {polynomial : GaussianPolynomial} {ambient : Box}
 end
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A bounded path attempt's displayed budget and exact unresolved obligation.
 
 The report retains the attempted depth, requested diameter and accepted prefix, with equations tying them to this

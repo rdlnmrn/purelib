@@ -123,7 +123,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {regular : Disk.RegularBounds.Data cap} {domains :
     Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars}
 
-set_option genInjectivity false in
 /-- Count, slope, error-coefficient and allowance-payment laws for `PairedCapRequest`. -/
 structure PairedCapRequestLaws (first : ExteriorProgram.AllSurfacePreparation regular domains differential)
     (last : ExteriorProgram.AllSurfacePreparation regular domains other)
@@ -145,7 +144,6 @@ structure PairedCapRequestLaws (first : ExteriorProgram.AllSurfacePreparation re
   /-- The retained error coefficient times the allocated accuracy is strictly below the target. -/
   paid : coefficient * allowance < target
 
-set_option genInjectivity false in
 /-- A paid comparison request for the complete original two-differential cap-total polygons.
 
 The retained occurrence count and two source slopes determine one positive allowance. Both original cap requests retain
@@ -311,7 +309,6 @@ theorem accurate (allocated : PairedCapRequest first last
   exact estimate.trans_lt ((rearrange.trans_le payment).trans_lt allocated.paid)
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedCapRequest in
-set_option genInjectivity false in
 /-- Both requests evaluate against supplied banks at one stage. -/
 structure Evaluation (allocated : PairedCapRequest first
   last target floor)

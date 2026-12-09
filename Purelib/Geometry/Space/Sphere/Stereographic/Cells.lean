@@ -1278,7 +1278,6 @@ theorem box_not_disk (axis : Quadrant) : ¬ (∀ point : Point Rational, Domain 
   rewrite [reading, actual] at disk
   exact (by decide : ¬ ((5 / 4 : Rational) * (5 / 4) + 0 * 0 ≤ 1)) disk
 
-set_option genInjectivity false in
 /-- A localized query retains both complete original coverage caches and its same original incident index. -/
 structure Query (axis : Quadrant) (ambient : Vector3 Rational) where
   /-- The complete original hemisphere-chart coverage cache. -/

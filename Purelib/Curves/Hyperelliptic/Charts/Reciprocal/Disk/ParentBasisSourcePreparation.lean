@@ -196,7 +196,6 @@ variable {edges : List ParameterEdge} {bank :
   Bank regular data edges} {owners :
   Owners bank}
 
-set_option genInjectivity false in
 /-- Cache the common tolerance and prepare every source vertex with it. The cell budgets remain available to pay the
 later polygon comparisons. -/
 structure ParentBasisSourcePreparation (covers : BasisSourceCovers parent)

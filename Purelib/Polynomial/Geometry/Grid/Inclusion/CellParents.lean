@@ -73,7 +73,6 @@ public theorem refines_of_interior (included : Geometry.Grid.Extension.Coordinat
       (included.horizontal _ (Data.List.Map.mem_map_of_mem y.2)))
   exact ⟨xBounds.1, xBounds.2, yBounds.1, yBounds.2⟩
 
-set_option genInjectivity false in
 /-- A retained coarse-grid parent containing the entire fine cell.
 
 The certificate keeps the original coarse cell, its membership and the exact

@@ -99,7 +99,6 @@ public theorem fullIn_edges (intervals : List (ClearGrid.Interval key)) (first :
   | nil => rfl
   | cons next rest ih => exact congrArg (List.cons _) (ih next _ _)
 
-set_option genInjectivity false in
 /-- Cached first/last payloads are read from the actual ordered axis.
 
 The record retains its exact nonempty list decomposition and the two requested endpoint equalities. Complete axis

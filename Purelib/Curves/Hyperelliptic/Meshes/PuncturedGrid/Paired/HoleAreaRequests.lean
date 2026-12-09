@@ -162,7 +162,6 @@ private theorem lap_magnitude (fixed : Face.MagnitudeBank.FaceMagnitudeBank doma
   rw [← Gaussian.Norm.Basic.normSq_eq_canonical]
   exact cached
 
-set_option genInjectivity false in
 /-- A paid area and total-increment request on the original paired inward hole walk.
 
 It retains the same paired observations for the area and total comparisons, the original lap magnitude and a common

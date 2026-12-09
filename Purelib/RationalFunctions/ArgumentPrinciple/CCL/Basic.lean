@@ -20,7 +20,6 @@ namespace Purelib.RationalFunctions.ArgumentPrinciple.CCL.Basic
 open Purelib.Polynomial in
 open Purelib.RootIsolation in
 open Purelib.RationalFunctions in
-set_option genInjectivity false in
 /-- A retained rational-function argument-principle result with CCL observations for both site families.
 
 The original result owns all zero/pole sites, multiplicities, separation and winding evidence. Each added CCL family is
@@ -37,7 +36,6 @@ structure NonzeroResult
 constructive_injectivity NonzeroResult
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A total rational-function result with CCL observations on every nonzero outcome.
 
 The zero-numerator case retains its explicit proof and denominator nonzeroness. A nonzero outcome retains the original

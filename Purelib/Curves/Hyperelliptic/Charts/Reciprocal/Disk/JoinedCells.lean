@@ -171,7 +171,6 @@ variable {tolerance : Coordinate}
 end JoinedCells
 
 -- Preserve the original JoinedCells.JoinedCells nominal path.
-set_option genInjectivity false in
 /-- A cached complete cap path with the original endpoint-reading connectors retained.
 
 Every corrected block keeps its full fine path; the summary includes all internal and cross terms and telescopes to the

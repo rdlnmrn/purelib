@@ -175,7 +175,6 @@ theorem identity_signature_zero (finiteSupport : List Nat) :
         false :: List.replicate tail.length false
       exact congrArg (List.cons false) inductionHypothesis
 
-set_option genInjectivity false in
 /-- One supplied rotation together with the canonical inverse representative and positive square-class target used by
 the finite profile. -/
 structure GeneratorEntry where
@@ -223,7 +222,6 @@ theorem generatorEntries_rotations (rotations : List (Rotations.Basic.Rotation S
       simp only [generatorEntries, List.map_cons, generatorEntry]
       exact congrArg (List.cons rotation) inductionHypothesis
 
-set_option genInjectivity false in
 /-- The complete finite part of a supplied rational generator system visible through the quadrance-class map. -/
 structure VisibleRotationProfile (rotations : List (Rotations.Basic.Rotation Scalar)) where
   /-- The retained ordered list of cached generator entries. -/ generators : List GeneratorEntry
@@ -265,7 +263,6 @@ theorem visibleRotationProfile_image_nodup
       Entry.vector)).Nodup :=
   (visibleRotationProfile rotations).targetProfile.span.vectors_nodup
 
-set_option genInjectivity false in
 /-- One occurrence in an arbitrary finite signed word over a supplied rotation profile. Membership is retained as a
 certificate; `inverse = true` selects quaternion conjugation. -/
 structure SignedLetter {rotations : List (Rotations.Basic.Rotation Scalar)}
@@ -423,7 +420,6 @@ theorem classifySignedWord
     (signedWordVectors profile word)
     (signedWordVectors_mem profile word)
 
-set_option genInjectivity false in
 /-- A compact signed word aligned with the supplied generator list. A false choice omits that generator; a true choice
 uses it once in the displayed direction. This finite normal form is sufficient for every element of the Boolean
 chi-image. -/

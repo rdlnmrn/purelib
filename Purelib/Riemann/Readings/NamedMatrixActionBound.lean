@@ -47,7 +47,6 @@ private theorem norm_entry_le {count : Nat} (coefficients : LinearAlgebra.Gaussi
 open Purelib.Algebra in
 open Purelib.Approximation in
 open Purelib.LinearAlgebra in
-set_option genInjectivity false in
 /-- A cached bound for every sampled action of one named matrix.
 
 The entries retain the names' center bounds; the scale is the matrix size times their sum, plus one, independently of

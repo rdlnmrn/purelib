@@ -306,99 +306,13 @@ theorem normSq_cross_le
     Gaussian.Norm.Basic.normSq (Projective.Line.Hermitian.Proj.cross
       (projective curve left) (projective curve right)) ≤
       crossVariationCoefficient curve interval * (left - right) ^ 2 := by
-  let leftNumerator := curve.numeratorAt left
-  let rightNumerator := curve.numeratorAt right
-  let leftDenominator := curve.denominatorAt left
-  let rightDenominator := curve.denominatorAt right
-  have crossIdentity :
-      leftNumerator * rightDenominator - rightNumerator * leftDenominator =
-        (leftNumerator - rightNumerator) * rightDenominator +
-          rightNumerator * (rightDenominator - leftDenominator) := by
-    symm
-    calc
-      (leftNumerator - rightNumerator) * rightDenominator +
-            rightNumerator * (rightDenominator - leftDenominator) =
-          (leftNumerator * rightDenominator +
-              -(rightNumerator * rightDenominator)) +
-            (rightNumerator * rightDenominator +
-              -(rightNumerator * leftDenominator)) := by
-        rw [Gaussian.Basic.sub_eq_add_neg,
-          Gaussian.Basic.sub_eq_add_neg,
-          Gaussian.Basic.right_distrib,
-          Gaussian.Basic.left_distrib,
-          _root_.neg_mul, _root_.mul_neg]
-      _ = leftNumerator * rightDenominator +
-          (-(rightNumerator * rightDenominator) +
-            (rightNumerator * rightDenominator +
-              -(rightNumerator * leftDenominator))) :=
-        Gaussian.Basic.add_assoc _ _ _
-      _ = leftNumerator * rightDenominator +
-          ((-(rightNumerator * rightDenominator) +
-              rightNumerator * rightDenominator) +
-            -(rightNumerator * leftDenominator)) := by
-        rw [Gaussian.Basic.add_assoc]
-      _ = leftNumerator * rightDenominator +
-          (0 + -(rightNumerator * leftDenominator)) := by
-        rw [neg_add_cancel]
-      _ = leftNumerator * rightDenominator +
-          -(rightNumerator * leftDenominator) := by
-        rw [Gaussian.Basic.zero_add]
-      _ = leftNumerator * rightDenominator -
-          rightNumerator * leftDenominator :=
-        (Gaussian.Basic.sub_eq_add_neg _ _).symm
-  have firstBound :
-      Gaussian.Norm.Basic.normSq ((leftNumerator - rightNumerator) * rightDenominator) ≤
-        (numeratorLipschitzBound curve interval * (left - right) ^ 2) *
-          denominatorValueBound curve interval := by
-    rw [Gaussian.Norm.Basic.normSq_mul]
-    exact Arithmetic.mul_le_mul_direct
-      (normSq_numeratorAt_sub_le curve interval leftInside rightInside)
-      (normSq_denominatorAt_le curve interval rightInside)
-      (Gaussian.Norm.Basic.normSq_nonneg rightDenominator)
-      (Arithmetic.mul_nonneg_direct
-        (numeratorLipschitzBound_nonneg curve interval)
-        (Arithmetic.sq_nonneg_direct (left - right)))
-  have secondBound :
-      Gaussian.Norm.Basic.normSq (rightNumerator * (rightDenominator - leftDenominator)) ≤
-        numeratorValueBound curve interval *
-          (denominatorLipschitzBound curve interval * (left - right) ^ 2) := by
-    rw [Gaussian.Norm.Basic.normSq_mul]
-    exact Arithmetic.mul_le_mul_direct
-      (normSq_numeratorAt_le curve interval rightInside)
-      (by
-        have reversed := normSq_denominatorAt_sub_le curve interval
-          leftInside rightInside
-        have differenceIdentity :
-            rightDenominator - leftDenominator =
-              -(leftDenominator - rightDenominator) := by
-          simp only [Gaussian.Basic.sub_eq_add_neg,
-            _root_.neg_add_rev, neg_neg, -eq_self, -iff_self]
-          rfl
-        rw [differenceIdentity, Gaussian.Norm.Basic.normSq_neg]
-        exact reversed)
-      (Gaussian.Norm.Basic.normSq_nonneg (rightDenominator - leftDenominator))
-      (numeratorValueBound_nonneg curve interval)
-  change Gaussian.Norm.Basic.normSq
-    (leftNumerator * rightDenominator - rightNumerator * leftDenominator) ≤ _
-  rw [crossIdentity]
-  calc
-    Gaussian.Norm.Basic.normSq ((leftNumerator - rightNumerator) * rightDenominator +
-        rightNumerator * (rightDenominator - leftDenominator)) ≤
-      2 * (Gaussian.Norm.Basic.normSq ((leftNumerator - rightNumerator) * rightDenominator) +
-        Gaussian.Norm.Basic.normSq (rightNumerator *
-          (rightDenominator - leftDenominator))) :=
-      Gaussian.Norm.Bounds.normSq_add_le_two _ _
-    _ ≤ 2 *
-        ((numeratorLipschitzBound curve interval * (left - right) ^ 2) *
-            denominatorValueBound curve interval +
-          numeratorValueBound curve interval *
-            (denominatorLipschitzBound curve interval *
-              (left - right) ^ 2)) :=
-      Arithmetic.mul_le_mul_of_nonneg_left_direct
-        (add_le_add firstBound secondBound) (by decide)
-    _ = crossVariationCoefficient curve interval * (left - right) ^ 2 := by
-      dsimp only [crossVariationCoefficient]
-      ring1
+  have den := normSq_denominatorAt_sub_le curve interval leftInside rightInside
+  rw [Gaussian.Norm.Bounds.normSq_sub_symm] at den
+  have cross := Projective.Line.Hermitian.Proj.normSq_cross_le (projective curve left) (projective curve right)
+    (normSq_numeratorAt_sub_le curve interval leftInside rightInside) den
+    (normSq_numeratorAt_le curve interval rightInside) (normSq_denominatorAt_le curve interval rightInside)
+  exact cross.trans_eq (by unfold crossVariationCoefficient; ring1)
+
 end
 
 end Purelib.RationalFunctions.Curve.Projective

@@ -19,7 +19,6 @@ namespace Purelib.Approximation.Gaussian.Acquisition.Expression.Basic
 open Purelib.Approximation.Gaussian.Acquisition (Annotated)
 open Purelib.Polynomial
 
-set_option genInjectivity false in
 /-- Two original cached normalizations and their checked rebasing over a common original binding table. -/
 structure Comparison {arity : Nat} (environment : Fin arity → Annotated) (first second : Expr arity) where
   /-- The actual first original compilation, bindings, coefficients and comparison. -/

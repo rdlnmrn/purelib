@@ -35,7 +35,6 @@ open Purelib.Algebra.FiniteSum.Rational
 
 namespace Path
 
-set_option genInjectivity false in
 /-- One original signed exponent with a finite Gaussian-polynomial coefficient path. -/
 public structure Term where
   /-- The original finite coefficient polynomial in the rational parameter. -/
@@ -80,7 +79,6 @@ public theorem reparameterize_specialize (term : Term) (left right u : Rational)
 @[expose] public def horner (term : Term) : Polynomial.Bounds.Horner :=
   term.coefficient.coeffs.foldl (Dense.Gaussian.Bounds.Horner.step 1) ⟨0, 0⟩
 
-set_option genInjectivity false in
 /-- A cached original coefficient-path Horner fold with its exact constructor equation. -/
 public structure Prepared (term : Term) where
   /-- The once-computed original value/slope pair. -/
@@ -136,7 +134,6 @@ public theorem Prepared.variation {term : Term} (prepared : Prepared term)
 end Term
 end Path
 
-set_option genInjectivity false in
 /-- An ordered finite Laurent coefficient path on one rational parameter cell.
 
 Repeated signed exponents and zero coefficient occurrences remain in the same
@@ -211,7 +208,6 @@ public abbrev BoundsBank (terms : List Term) :=
 @[expose] public def slopes (terms : List Term) (entries : BoundsBank terms) : List Rational :=
   List.ofFn (fun index => (List.DependentProduct.get terms entries index).bounds.slope)
 
-set_option genInjectivity false in
 /-- Exact construction equalities for a prepared Laurent coefficient path. -/
 public structure PreparedLaws (path : Path) (shift : Nat) (entries : BoundsBank path.terms)
     (slopeTable : List Rational) (slopeSum coefficient : Rational) : Prop where
@@ -226,7 +222,6 @@ public structure PreparedLaws (path : Path) (shift : Nat) (entries : BoundsBank 
   /-- Finite Cauchy--Schwarz pays the original term count times the slope sum. -/
   coefficient_eq : coefficient = (path.terms.length : Rational) * slopeSum
 
-set_option genInjectivity false in
 /-- A prepared coefficient path retaining the original folds and a common finite variation coefficient. -/
 public structure Prepared (path : Path) where
   /-- The same displayed exponent syntax determines the common polynomializing shift. -/

@@ -16,7 +16,6 @@ variable {box : Box} {first last : box.Partition} {equation : Sparse Rational 3}
   {shared : CommonRefinement first last} {saved : Samples source target shared}
   {time : Rational} {sample : AtTime saved time} {proper : box.Proper}
 
-set_option genInjectivity false in
 /-- A successful read of the same retained original phase-mesh attempt. -/
 public structure RetainedMesh (attempt : MeshCheck sample proper) where
   /-- Every actual original vertex of this phase has nonzero level. -/

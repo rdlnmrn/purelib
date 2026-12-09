@@ -26,7 +26,6 @@ open Purelib.Data.Gaussian
 open Purelib.Geometry.Projective
 open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2
 
-set_option genInjectivity false in
 /-- Finite canonical data retain one affine reading and its exact word, parser, inverse chart and current tail. -/
 structure Cursor where
   /-- The fixed Gaussian-rational reading of this same cursor. -/ point : Basic.Canonical
@@ -37,7 +36,6 @@ structure Cursor where
 
 namespace Cursor
 
-set_option genInjectivity false in
 /-- A finite canonical cursor owns its exact parser, inverse chart and complete affine representation. -/
 structure Valid (cursor : Cursor) : Prop where
   /-- The supplied parser belongs to this exact original word. -/ stateSpec :
@@ -119,7 +117,6 @@ theorem canStep_zero (cursor : Cursor) (valid : cursor.Valid) (pointZero : curso
       rewrite [Parser.State.parse_append_singleton] at represented
       exact pointZero.symm ▸ (valid.stateSpec.symm ▸ represented)
 
-set_option genInjectivity false in
 /-- One exact canonical advance retains the actual new bit and its same next parser and rational cursor. -/
 structure Advance (earlier : Cursor) where
   /-- The actual next bit selected by the original local parser decision. -/ bit : Bool
@@ -171,7 +168,6 @@ private def advance (earlier : Cursor) (valid : earlier.Valid) (bit : Bool)
   let next : Cursor := ⟨earlier.point, word, state, chart.1, chart.2⟩
   exact ⟨bit, next, ⟨stateSpec, determinant, inverseSpec, tailSpec, represents⟩, rfl, rfl, rfl, unique⟩
 
-set_option genInjectivity false in
 /-- Exact canonical stepping either advances an admissible affine bit or proves the current prefix terminal. -/
 inductive Step (cursor : Cursor) where
   /-- The actual canonical parser selected this certified next bit. -/ | advanced (result : Advance cursor)
@@ -184,7 +180,6 @@ def nextBit (cursor : Cursor) (valid : cursor.Valid) : Step cursor :=
   | .next bit possible unique => .advanced (advance cursor valid bit possible unique)
   | .terminal noStep => .terminal noStep
 
-set_option genInjectivity false in
 /-- A finite canonical bit request retains its exact suffix and either pays the count or reports an affine terminal. -/
 structure Result (earlier : Cursor) (count : Nat) where
   /-- The actual returned finite canonical cursor. -/ next : Cursor

@@ -35,7 +35,6 @@ variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical
   {firstChart : Projection.Selection (fun index : Fin count => startFibre.track (source.atIndex index).val)}
   {nextChart : Projection.Selection (fun index : Fin count => middleFibre.track (firstStep.target.atIndex index).val)}
 
-set_option genInjectivity false in
 /-- One finite same-fibre change of chart retaining the two original prepared cells.
 
 The two direction slopes are the ones already selected in the cells.

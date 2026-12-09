@@ -37,7 +37,6 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 
 universe u
 
-set_option genInjectivity false in
 /-- Finite zero and pole sites for a nonzero reduced rational function.
 
 Retain the exact cancellation input, both multiplicity-bearing site families, their degree balances and cross
@@ -117,7 +116,6 @@ theorem outerBoxWinding
 
 end NonzeroResult
 
-set_option genInjectivity false in
 /-- A total finite argument-principle outcome for a polynomial quotient.
 
 An identically zero numerator retains the denominator nonzeroness proof separately. Otherwise the outcome carries the

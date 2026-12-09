@@ -53,7 +53,6 @@ abbrev Interval := Data.Rat.Interval.Bounds
 @[expose] def unitInterval : Interval := ⟨0, 1, by decide⟩
 
 open Purelib.Curves.Hyperelliptic.Differentials in
-set_option genInjectivity false in
 /-- An oriented Gaussian segment specified by its original starting and finishing points. -/
 structure Segment where
   /-- The original oriented segment start. -/ start : Gaussian
@@ -104,7 +103,6 @@ abbrev Bounds (polynomial : GaussianPolynomial) (segment :
 open Purelib in
 open Purelib.Approximation.Rational in
 open Purelib.Curves.Hyperelliptic.Differentials in
-set_option genInjectivity false in
 /-- Retained numerator, denominator, radicand and square-factor bounds along one prepared segment.
 
 The root norm floor is cached with its exact maximum formula, keeping the three radicand lower estimates distinct. -/
@@ -266,7 +264,6 @@ certificate. -/
 end
 
 open Purelib in
-set_option genInjectivity false in
 /-- An inconclusive denominator or radicand margin certificate indexed by the retained path data.
 
 A radicand failure also retains the already established positive denominator margin. -/
@@ -280,7 +277,6 @@ inductive MarginFailure (data : Data prepared segment) : Type where
 constructive_injectivity MarginFailure
 
 open Purelib in
-set_option genInjectivity false in
 /-- A certified safe path, an explicit endpoint obstruction, or an inconclusive retained margin check. -/
 inductive Outcome (data : Data prepared segment) : Type where
   /-- The retained denominator and radicand margins certify safety. -/ | accepted (safe : data.Safe)
@@ -340,7 +336,6 @@ end Data
 
 open Purelib in
 open Purelib.Curves.Hyperelliptic.Differentials in
-set_option genInjectivity false in
 /-- The exact square-factor preparation, its retained segment bounds and the outcome of checking those bounds. -/
 structure PreparedPath (polynomial : GaussianPolynomial) (request : Request) (segment :
   Segment) where

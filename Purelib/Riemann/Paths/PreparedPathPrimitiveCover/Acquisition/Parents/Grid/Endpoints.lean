@@ -62,7 +62,6 @@ theorem endpoint_member (high : Bool) :
   | false => exact (cached.splits.partitionAt index).lower_mem
   | true => exact (cached.splits.partitionAt index).upper_mem
 
-set_option genInjectivity false in
 /-- The original endpoint scan and the same whole located/classified fragment at its bounded occurrence.
 
 The endpoint bit concerns parameter zero or one, even for a physically

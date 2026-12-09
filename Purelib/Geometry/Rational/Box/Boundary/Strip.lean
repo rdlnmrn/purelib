@@ -57,7 +57,6 @@ public inductive BoundaryStripSide
   /-- Evidence that the point lies no farther than the given width below the top side. -/ | top (inside : ambient.yUpper
     - width ≤ z.im)
 
-set_option genInjectivity false in
 /-- A supplied finite point of the small box and the side it places in the parent strip.
 
 The original point carries its membership in the supplied small box. Its
@@ -72,7 +71,6 @@ public structure BoundaryStripWitness
 
 constructive_injectivity BoundaryStripWitness
 
-set_option genInjectivity false in
 /-- Parent-boundary projection with an explicit anchor-distance estimate.
 
 The original ambient and small boxes and radius index the certificate.

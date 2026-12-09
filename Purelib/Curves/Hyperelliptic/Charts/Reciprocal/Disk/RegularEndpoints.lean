@@ -91,7 +91,6 @@ variable {genus count index depth : Nat} {curve : HyperellipticCurve genus}
     RootModel cell} {parameter :
     Coordinate}
 
-set_option genInjectivity false in
 /-- The retained cell alignment exhibiting the shared regular primitive at an actual parent endpoint owner. -/
 structure RegularEndpoint (regular : RegularBounds.Data cap)
     (capSample : Primitives.Sample cap differential index box)

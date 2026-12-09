@@ -96,7 +96,6 @@ public def fixedSmooth (left : Cut first) (right : Cut last) (depth : Nat) : Rat
 
 namespace BracketComparison
 
-set_option genInjectivity false in
 /-- Retained shared exterior smooth reading and central line and parabola bridge readings. -/
 public structure Smooth (left : Cut first) (right : Cut last) where
   /-- Both unchanged original arcs and walls are read once on this subdivision depth. -/
@@ -114,7 +113,6 @@ public structure Smooth (left : Cut first) (right : Cut last) where
   /-- The parabola uses the same full interval between the original marker positions. -/
   parabolaSpan_eq : parabolaBridge.span = left.markerSpan right
 
-set_option genInjectivity false in
 /-- Retained moving corner readings of both original switched exteriors on a shared angle clock. -/
 public structure Corners (left : Cut first) (right : Cut last) where
   /-- The actual common corner clock for both original affine connectors. -/
@@ -130,7 +128,6 @@ public structure Corners (left : Cut first) (right : Cut last) where
 
 end BracketComparison
 
-set_option genInjectivity false in
 /-- The actual signed readings of two original bracket masks and their matched original boundary clocks.
 
 The common physical mesh and original line and parabola retain separate
@@ -328,7 +325,6 @@ public theorem paid (saved : BracketComparison left right positive) (request : R
   rw [abs_sq_direct] at squared
   exact (show _ = (a + b + c) ^ 2 by dsimp only [a, b, c]; ring1).trans_lt (squared.trans_lt within)
 
-set_option genInjectivity false in
 /-- A bounded bracket comparison keeps both original observations in either finite outcome. -/
 public inductive Outcome (left : Cut first) (right : Cut last) {extra : Rational}
     (positive : 0 < extra) (request : Request) where

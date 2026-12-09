@@ -54,7 +54,6 @@ attribute [local irreducible]
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.div
   operations Stage.ofReadings
 
-set_option genInjectivity false in
 /-- A retained source model, actual signed bank comparisons and original target stage, with its whole constructor law.
 
 This nominal record preserves both original model owners and the actual

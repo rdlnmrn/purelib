@@ -143,7 +143,6 @@ theorem not_collinear_of_endpoint_determinant_ne_zero {first last direction : Ca
   exact nonzero (Gaussian.Basic.ext (realZero.trans Gaussian.Basic.zero_re.symm)
     (imaginaryZero.trans Gaussian.Basic.zero_im.symm))
 
-set_option genInjectivity false in
 /-- The rational intersection outcome for one exact ordered segment and ray direction.
 
 The transverse case keeps its sole supporting-line clock even if the

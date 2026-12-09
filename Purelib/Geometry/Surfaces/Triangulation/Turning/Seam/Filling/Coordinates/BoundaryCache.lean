@@ -35,7 +35,6 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
   {realization : Realization surface inputs} {parameter : Rational}
   {common : CommonParameter realization.bank parameter} {bank : Bank common}
 
-set_option genInjectivity false in
 /-- The complete original open link retains its same corner list and independently scanned realization. -/
 structure BoundaryCorners (vertex : Fin vertexCount)
     (path : Incidence.Path surface.incidence (surface.links vertex).first (surface.links vertex).last) where
@@ -47,7 +46,6 @@ structure BoundaryCorners (vertex : Fin vertexCount)
   corners : Polygon.Turning.Realization common.positive common.corner
     (Direction.one : Direction parameter) entries
 
-set_option genInjectivity false in
 /-- One retained face's same three original corners independently realize the positive boundary half-unit. -/
 structure BoundaryHalf (vertex : Fin vertexCount) where
   /-- The retained three-corner list of the link's first face. -/
@@ -59,7 +57,6 @@ structure BoundaryHalf (vertex : Fin vertexCount) where
   half : Polygon.Turning.Realization common.positive common.corner
     (Direction.one : Direction parameter) entries
 
-set_option genInjectivity false in
 /-- An original open-link cache retains its actual path, transport, full corner scan, reversal and face half-period.
 
 The checked nonempty link and its original endpoint indices remain parents.
@@ -380,7 +377,6 @@ open Purelib.Data.Fin.Bijection (Component)
 open Purelib.Data.List (Path)
 open Purelib.Topology.Surface.Triangulation (BoundaryComponents)
 
-set_option genInjectivity false in
 /-- Rebased open-link geometry retains its independently scanned corner, reverse and half-period caches.
 
 The same original boundary cache and its exact corner lists remain indices.

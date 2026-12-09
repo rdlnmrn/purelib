@@ -83,7 +83,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   ReciprocalExteriorCollar.Data curve}
   {point : Gaussian}
 
-set_option genInjectivity false in
 /-- A cap comparison patch retains its source occurrence, including patches prepared by the complete uniform mesh rather
 than a single collar fiber. -/
 structure Terminal (cap : ReciprocalInnerInverse.Data curve collar)

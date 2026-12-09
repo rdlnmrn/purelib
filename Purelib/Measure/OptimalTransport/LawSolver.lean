@@ -118,7 +118,6 @@ theorem DualPotentials.law_bound (d : DualPotentials (indexedProblem L R c)) (w 
     rw [← hi, ← hj, L.extend_label, R.extend_label]
     exact d.feasible i j
 
-set_option genInjectivity false in
 /-- A realized optimal law coupling with its two finite support tables and its exact primal-dual certificate. -/
 structure OptimalLawCoupling (μ : Distribution α) (ν : Distribution β) (c : α → β → Rational) where
   /-- Consolidated coordinates for the source law. -/ source : μ.IndexedSupport

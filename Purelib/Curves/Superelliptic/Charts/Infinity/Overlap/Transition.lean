@@ -180,7 +180,7 @@ def base_equivalent {input : GeometricApproximation}
     (prepared : PreparedCoordinates curve coordinates anchor input inside) :
     NamedEquivalent (Infinity.progressiveBase curve input prepared.apart).name
       (prepared.baseSamples.tail prepared.overlap.1).toApproximation.toNamed :=
-  ((Infinity.progressiveBase_equivalent curve input prepared.apart).transport rfl
+  ((NamedEquivalent.refl (Infinity.progressiveBase curve input prepared.apart).name).transport rfl
     (congrArg (fun stream : GeometricApproximation => stream.toApproximation.toNamed)
       prepared.baseSamples_eq).symm).trans
     (Sequence.Name.Equivalence.approximationEquivalent_toNamed

@@ -41,7 +41,6 @@ These certificates are aligned cell-by-cell with the sheet-aware lifted path.
 
 namespace Purelib.Curves.Hyperelliptic.Integration.Algebraic.Path.Basis
 
-set_option genInjectivity false in
 /-- Cell-for-cell uniform algebraic certification of an integration model. Unlike `PathCertificates`, this relation
 rules out the one-point and empty-list loopholes on every nonstationary segment. -/
 inductive UniformPathCertificates {genus : Nat}
@@ -157,7 +156,6 @@ same displayed lifted cycle and exposed through one finite request table.
 
 namespace Purelib.Curves.Hyperelliptic.Integration.Algebraic.Path.Jets
 
-set_option genInjectivity false in
 /-- Cell-for-cell uniform certification against one displayed lifted path. -/
 inductive UniformPathCertificates {genus : Nat}
     (curve : Basic.HyperellipticCurve genus)

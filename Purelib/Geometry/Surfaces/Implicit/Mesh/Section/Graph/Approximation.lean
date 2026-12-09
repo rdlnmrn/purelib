@@ -246,7 +246,6 @@ public theorem pointRead_gap_le (patch : Patch equation box normal) (point : Poi
       patch.liftAtAllowance (ratAbs (point.residual stage)) depth axis :=
   patch.liftAtAllowance_covers inside (congrArg ratAbs (point.residual_eq stage).symm).le depth axis
 
-set_option genInjectivity false in
 /-- Two depth floors pay the original-point readback through one checked graph.
 
 The input containment belongs to one fixed graph. The original point

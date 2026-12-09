@@ -90,7 +90,6 @@ open Purelib.Data in
 @[expose] def SheetSurfaceRequests :=
   Vector.DependentVector (fun sheet : Fin 2 => SurfaceRequest partitions (coarse sheet) (fixed sheet) error)
 
-set_option genInjectivity false in
 /-- Retain both sheet occurrences at one spatial depth and certified numerical threshold.
 
 The dependent entry vector preserves each sheet's original piece owners and preflights, with exact common-depth and

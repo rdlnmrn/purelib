@@ -53,7 +53,6 @@ namespace Expressions
 
 end Expressions
 
-set_option genInjectivity false in
 /-- The specification equalities retained by `Expressions`. -/
 structure ExpressionsLaws (metric : Field) (partials : Field.Expressions metric)
     (determinant : RationalFunction 2) (inverse : Field) (lowered : Data.Vector Field 2)
@@ -71,7 +70,6 @@ structure ExpressionsLaws (metric : Field) (partials : Field.Expressions metric)
   derivativesCache_eq : ∀ direction component,
     (derivativesCache.get.get direction).get component = (coefficientsCache.get.get component).differentiate direction
 
-set_option genInjectivity false in
 /-- Original rational connection coefficients with their retained coordinate derivative bank.
 
 The original metric and its actual partial bank index every expression cache.

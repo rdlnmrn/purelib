@@ -101,7 +101,6 @@ section Grid
 
 variable {polynomial : ClearPath.GaussianPolynomial} {ambient : Box}
 
-set_option genInjectivity false in
 /-- A rectangular window retains checked axis walks, line lookups and selected cells.
 
 The supplied caches use the same grid and physical box. Their cell readback

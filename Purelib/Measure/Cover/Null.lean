@@ -25,7 +25,6 @@ namespace Purelib.Measure
 namespace Cover
 end Cover
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- A finite cover protocol for every positive rational budget.
 
@@ -111,7 +110,6 @@ def or {α Cell : Type} {scheme : CoverScheme α Cell}
 
 end EffectiveNull
 
-set_option genInjectivity false in
 /-- A predicate paired with its finite cover protocol.
 
 The retained protocol covers this exact predicate below every positive rational budget, using the fixed cell scheme. -/

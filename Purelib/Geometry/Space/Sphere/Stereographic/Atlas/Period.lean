@@ -1,10 +1,12 @@
 module
 
+import Purelib.Tactic.OperationalEquivalence
+
+public import Purelib.Data.Cached
+public import Purelib.Approximation.Gaussian.Name.Coherent.Law.Basic
 public import Purelib.Geometry.Space.Sphere.Stereographic.Atlas
 public import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm.Source
 import Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Approximation.Gaussian.Arithmetic.Add
 
 /-!
 # Sphere curvature sources in the original canonical period
@@ -33,24 +35,20 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
 
+open Purelib.Data (Cached)
+open Name.Coherent.Law.Basic (BitLaw)
+
 variable (canonical : DiamondSource 1) (kernel : RefinementProgram)
     (admitted : kernel.Admits (fun time => Circle.kernel.eval (Cast.Path.ofCoordinate time)))
-    (kernels : List RefinementProgram)
-    (kernels_original : kernels = [kernel, kernel, kernel, kernel])
-    (canonicalHeads : VectorData CoherentNamed 4)
-    (kernelHeads : VectorData CoherentNamed kernels.length)
-    (circleHeads : VectorData CoherentNamed Integral.realPeriodPrograms.length)
-    (canonicalHeads_original : ∀ index : Quadrant, canonicalHeads index = (canonical.programs index).output)
-    (kernelHeads_original : ∀ index : Fin kernels.length,
-      kernelHeads index = (kernels[index.val]'index.isLt).output)
-    (circleHeads_original : ∀ index : Fin Integral.realPeriodPrograms.length,
-      circleHeads index = (Integral.realPeriodPrograms[index.val]'index.isLt).output)
-    (canonicalOutput kernelOutput : CoherentNamed)
-    (kernelGeometric circleGeometric : GeometricApproximation)
-    (canonicalOutput_original : canonicalOutput = RefinementProgram.outputSum canonical.word)
-    (kernelOutput_original : kernelOutput = RefinementProgram.outputSum kernels)
-    (kernelGeometric_original : kernelGeometric = RefinementProgram.geometricSum kernels)
-    (circleGeometric_original : circleGeometric = RefinementProgram.geometricSum Integral.realPeriodPrograms)
+    (kernels : Cached [kernel, kernel, kernel, kernel])
+    (canonicalHeads : {h : VectorData CoherentNamed 4 // ∀ i, h i = (canonical.programs i).output})
+    (kernelHeads : {h : VectorData CoherentNamed kernels.value.length // ∀ i, h i = (kernels.value.get i).output})
+    (circleHeads : {h : VectorData CoherentNamed Integral.realPeriodPrograms.length //
+      ∀ i, h i = (Integral.realPeriodPrograms.get i).output})
+    (canonicalOutput : Cached (RefinementProgram.outputSum canonical.word))
+    (kernelOutput : Cached (RefinementProgram.outputSum kernels.value))
+    (kernelGeometric : Cached (RefinementProgram.geometricSum kernels.value))
+    (circleGeometric : Cached (RefinementProgram.geometricSum Integral.realPeriodPrograms))
 
 /-- The atlas period bank retains the same exact original continued loop construction. -/
 private theorem programs_original : Integral.realPeriodPrograms =
@@ -67,32 +65,16 @@ views adopt the original prepared arcs. Rational change of parameter and
 finite primitive estimates derive this comparison without a source,
 period, scan or integral equality premise.
 -/
-def compare : RefinementProgram.OutputSumComparison Integral.realPeriodPrograms canonical.word :=
-  Circle.Logarithm.unitLoop_diamond_compare canonical Integral.seed
+def compare :
+    {saved : RefinementProgram.OutputSumComparison Integral.realPeriodPrograms canonical.word //
+      saved.first = circleOutput ∧ saved.last = canonicalOutput.value} := by
+  let saved := Circle.Logarithm.unitLoop_diamond_compare canonical Integral.seed
     (circleDifferentials 0) (circleDifferentials 1) (circleDifferentials 2) (circleDifferentials 3)
-    kernel admitted kernels Integral.realPeriodPrograms kernels_original
-    programs_original
-    canonicalHeads kernelHeads circleHeads canonicalHeads_original kernelHeads_original circleHeads_original
-    canonicalOutput kernelOutput circleOutput kernelGeometric circleGeometric
-    canonicalOutput_original kernelOutput_original circleOutput_eq kernelGeometric_original circleGeometric_original
-
-/-- The genuine canonical comparison retains both original supplied output observations exactly. -/
-theorem compare_original :
-    (compare canonical kernel admitted kernels kernels_original canonicalHeads kernelHeads circleHeads
-      canonicalHeads_original kernelHeads_original circleHeads_original canonicalOutput kernelOutput
-      kernelGeometric circleGeometric canonicalOutput_original kernelOutput_original
-      kernelGeometric_original circleGeometric_original).first = circleOutput ∧
-    (compare canonical kernel admitted kernels kernels_original canonicalHeads kernelHeads circleHeads
-      canonicalHeads_original kernelHeads_original circleHeads_original canonicalOutput kernelOutput
-      kernelGeometric circleGeometric canonicalOutput_original kernelOutput_original
-      kernelGeometric_original circleGeometric_original).last = canonicalOutput :=
-  Circle.Logarithm.unitLoop_diamond_compare_original canonical Integral.seed
-    (circleDifferentials 0) (circleDifferentials 1) (circleDifferentials 2) (circleDifferentials 3)
-    kernel admitted kernels Integral.realPeriodPrograms kernels_original
-    programs_original
-    canonicalHeads kernelHeads circleHeads canonicalHeads_original kernelHeads_original circleHeads_original
-    canonicalOutput kernelOutput circleOutput kernelGeometric circleGeometric
-    canonicalOutput_original kernelOutput_original circleOutput_eq kernelGeometric_original circleGeometric_original
+    kernel admitted kernels.value Integral.realPeriodPrograms kernels.eq programs_original
+    canonicalHeads.val kernelHeads.val circleHeads.val canonicalHeads.property kernelHeads.property circleHeads.property
+    canonicalOutput.value kernelOutput.value circleOutput kernelGeometric.value circleGeometric.value
+    canonicalOutput.eq kernelOutput.eq circleOutput_eq kernelGeometric.eq circleGeometric.eq
+  exact ⟨saved, saved.source_eq.trans circleOutput_eq.symm, saved.target_eq.trans canonicalOutput.eq.symm⟩
 
 /-- The original sphere curvature output is twice the independently admitted canonical D1 period.
 
@@ -102,20 +84,11 @@ canonical source admissions supply its independent period interpretation.
 The sphere's induced metric, map coverage, source programs and Euler count
 are retained unchanged; no desired balance or integer equality is an input.
 -/
-def curvature_period : Equivalence.NamedEquivalent densityOutput.name (intMultiple 2 canonicalOutput).name :=
-  let retained := compare canonical kernel admitted kernels kernels_original canonicalHeads kernelHeads circleHeads
-    canonicalHeads_original kernelHeads_original circleHeads_original canonicalOutput kernelOutput
-    kernelGeometric circleGeometric canonicalOutput_original kernelOutput_original
-    kernelGeometric_original circleGeometric_original
-  have original := compare_original canonical kernel admitted kernels kernels_original
-    canonicalHeads kernelHeads circleHeads canonicalHeads_original kernelHeads_original circleHeads_original
-    canonicalOutput kernelOutput kernelGeometric circleGeometric canonicalOutput_original kernelOutput_original
-    kernelGeometric_original circleGeometric_original
-  let last := Eq.ndrec (motive := fun name => Equivalence.NamedEquivalent retained.first.name name)
-    retained.equivalent (congrArg CoherentNamed.name original.2)
-  let first := Eq.ndrec (motive := fun name => Equivalence.NamedEquivalent name canonicalOutput.name)
-    last (congrArg CoherentNamed.name original.1)
-  density_multiple.trans (natMultiple_respects circleOutput canonicalOutput first 2)
+def curvature_period : BitLaw densityOutput (intMultiple 2 canonicalOutput.value) := by
+  let period := compare canonical kernel admitted kernels canonicalHeads kernelHeads circleHeads
+    canonicalOutput kernelOutput kernelGeometric circleGeometric
+  let same := period.val.onOutputs circleOutput canonicalOutput.value period.property.1 period.property.2
+  exact BitLaw.ofEquivalent (density_multiple.trans (natMultiple_respects _ _ same 2))
 
 end Purelib.Geometry.Space.Sphere.Stereographic.Atlas.Period
 
@@ -148,6 +121,14 @@ open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.RationalFunctions.Curve.Canonical
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond renaming Source → DiamondSource
 open Purelib.Topology.Surface.Triangulation
+
+/-- Replacing the observed circle period in its doubled sum preserves the finite multiplicity. -/
+private def doubleComparison (circle period : CoherentNamed)
+    (same : Equivalence.NamedEquivalent circle.name period.name) :
+    Equivalence.NamedEquivalent (CoherentNamed.add circle circle).name (intMultiple 2 period).name := by
+  change Equivalence.NamedEquivalent (CoherentNamed.add circle circle).name
+    (CoherentNamed.add period (CoherentNamed.add period (CoherentNamed.Coherence.exact 0))).name
+  ccl_equiv [same]
 
 section
 
@@ -261,10 +242,8 @@ def ofObservations :
     circleOriginal firstOriginal lastOriginal
   have firstHead : surface.val.first = first := (congrArg (fun actual => actual.first) surfaceValue).trans sourceHeads.1
   have lastHead : surface.val.last = last := (congrArg (fun actual => actual.last) surfaceValue).trans sourceHeads.2
-  let surfaceEnd := Eq.ndrec (motive := fun actual =>
-    Equivalence.NamedEquivalent surface.val.first.name actual.name) surface.val.comparison lastHead
-  let surfaceReading := Eq.ndrec (motive := fun actual =>
-    Equivalence.NamedEquivalent actual.name last.name) surfaceEnd firstHead
+  let surfaceReading := Equivalence.NamedEquivalent.transport (congrArg CoherentNamed.name firstHead)
+    (congrArg CoherentNamed.name lastHead) surface.val.comparison
   have periodHeads := Circle.Logarithm.unitLoop_diamond_compare_original diamond seed
     firstDifferential secondDifferential thirdDifferential fourthDifferential kernelProgram kernelAdmitted
     kernels programs kernelsOriginal programsOriginal diamondHeads kernelHeads programHeads
@@ -275,23 +254,12 @@ def ofObservations :
     (congrArg (fun actual => actual.first) comparedOriginal).trans periodHeads.1
   have lastPeriod : compared.last = diamondOutput :=
     (congrArg (fun actual => actual.last) comparedOriginal).trans periodHeads.2
-  let canonicalEnd := Eq.ndrec (motive := fun actual =>
-    Equivalence.NamedEquivalent compared.first.name actual.name) compared.equivalent lastPeriod
-  let canonicalReading := Eq.ndrec (motive := fun actual =>
-    Equivalence.NamedEquivalent actual.name diamondOutput.name) canonicalEnd firstPeriod
-  let doubledReading := Eq.ndrec (motive := fun actual =>
-    Equivalence.NamedEquivalent last.name (CoherentNamed.add circle circle).name)
-    doubled doubledOriginal
-  let twoPeriods := Congruence.coherentAdd_respects circle diamondOutput circle diamondOutput
-    canonicalReading canonicalReading
-  let normalization := Congruence.coherentAdd_respects diamondOutput diamondOutput diamondOutput
-    (CoherentNamed.add diamondOutput (CoherentNamed.Coherence.exact 0))
-    (Equivalence.NamedEquivalent.refl _) (Arithmetic.Add.coherentAdd_zero_right diamondOutput).symm
-  let twice : Equivalence.NamedEquivalent first.name (intMultiple 2 diamondOutput).name :=
-    (surfaceReading.trans doubledReading).trans (twoPeriods.trans normalization)
-  have euler : (2 : Int) = Octahedron.owner.eulerCharacteristic := Octahedron.euler.symm
-  let reading := Eq.ndrec (motive := fun count => Equivalence.NamedEquivalent first.name
-    (intMultiple count diamondOutput).name) twice euler
+  let canonicalReading := compared.onOutputs circle diamondOutput firstPeriod lastPeriod
+  let doubledReading : { reading : Equivalence.NamedEquivalent last.name (CoherentNamed.add circle circle).name //
+      reading = _ } := ⟨doubled, doubledOriginal⟩
+  let twice := (surfaceReading.trans doubledReading.val).trans (doubleComparison circle diamondOutput canonicalReading)
+  let reading := Equivalence.NamedEquivalent.transport rfl
+    (congrArg (fun count => (intMultiple count diamondOutput).name) Octahedron.euler.symm) twice
   exact ⟨surface, compared, ⟨reading, rfl, rfl, targetWord⟩⟩
 
 /-- The canonical-period adopter retains both completed original observations as complete values. -/

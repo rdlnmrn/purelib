@@ -5,12 +5,14 @@ import Purelib.Geometry.Plane.PolynomialForm
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Integration.CertifiedProgram
 import Purelib.Approximation.Gaussian.Equivalence
+import Purelib.Approximation.Gaussian.Name.Coherent.CCL.Request
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Geometry.Space.Sphere.Stereographic.Atlas.Period
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Projection
 import Purelib.RationalFunctions.Curve.Turning
+import Purelib.Data.CCL.Encoding.Cylinder.Regular
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
@@ -53,6 +55,30 @@ open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Polynomial.Ascending.Gaussian
 open Purelib.RationalFunctions.Curve.Canonical
 open Purelib.Topology.Surface.Triangulation
+
+/-- A rescaled pole and an affine equator point retain their distinct sphere readings. -/
+example : projectivePosition (⟨⟨0, 2⟩, 0⟩ : Projective.Line.GaussianLine) = ⟨0, 0, 1⟩ ∧
+    projectivePosition (⟨⟨0, 2⟩, ⟨2, 0⟩⟩ : Projective.Line.GaussianLine) = ⟨0, 1, 0⟩ := by
+  decide +kernel
+
+open Purelib.Data.CCL.Encoding.Cylinder (CompletedProjectivePrefixCertificate)
+
+/-- Two readings of the first east block lie in independently chosen disk charts.
+The first is the equator at primary coordinate one. The second has opposite coordinate four fifths. -/
+example : ((position ⟨1, 0⟩).sub (Opposite.position ⟨4/5, 0⟩)).quadrance ≤ 4 * (1 / 2 : Rational) ^ 1 := by
+  let first := CompletedProjectivePrefixCertificate.ofRegular 0 .east 1 (by decide) (by decide)
+  let last := CompletedProjectivePrefixCertificate.ofRegular 0 .east ⟨5/4, 0⟩ (by decide) (by decide)
+  let primary := Coverage.ofPosition ⟨1, 0⟩ (by decide +kernel)
+  let opposite := Coverage.ofOppositePosition ⟨4/5, 0⟩ (by decide +kernel)
+  have left := first.val.witnessRealizes
+  have right := last.val.witnessRealizes
+  rw [first.property.1] at left
+  rw [last.property.1] at right
+  apply Atlas.prefix_coverage_quadrance left right primary opposite
+  · exact Projective.Line.Gaussian.Proj.equivalent_trans first.property.2 (by decide +kernel)
+      (Projective.Line.Gaussian.Proj.affine_hasNonzeroCoordinate _) primary.homogeneousCoordinates_valid
+  · exact Projective.Line.Gaussian.Proj.equivalent_trans last.property.2 (by decide +kernel)
+      (Projective.Line.Gaussian.Proj.affine_hasNonzeroCoordinate _) opposite.homogeneousCoordinates_valid
 
 /-- Complete only the missing numeric area-point chain from the original atlas's retained symbolic owners. -/
 private def areaValues (point : Point Rational) :=
@@ -289,36 +315,20 @@ private def circleHeads := vectorOfFn fun index : Fin Integral.realPeriodProgram
 private theorem circleHeads_original (index : Fin Integral.realPeriodPrograms.length) :
     circleHeads index = (Integral.realPeriodPrograms[index.val]'index.isLt).output := vectorOfFn_apply _ index
 
-/-- The actual canonical comparison adopts both original whole output objects without reconstructing them. -/
-example :
-    (Atlas.Period.compare canonical kernel Circle.Source.admitted kernels rfl
-    canonicalHeads kernelHeads circleHeads
-      canonicalHeads_original kernelHeads_original circleHeads_original canonicalOutput kernelOutput
-      kernelGeometric Integral.periodSource canonicalOutput_original kernelOutput_original rfl
-      Integral.periodSource_eq).first = Atlas.circleOutput ∧
-    (Atlas.Period.compare canonical kernel Circle.Source.admitted kernels rfl
-    canonicalHeads kernelHeads circleHeads
-      canonicalHeads_original kernelHeads_original circleHeads_original canonicalOutput kernelOutput
-      kernelGeometric Integral.periodSource canonicalOutput_original kernelOutput_original rfl
-      Integral.periodSource_eq).last = canonicalOutput :=
-  Atlas.Period.compare_original canonical kernel Circle.Source.admitted kernels rfl
-    canonicalHeads kernelHeads circleHeads
-    canonicalHeads_original kernelHeads_original circleHeads_original canonicalOutput kernelOutput
-    kernelGeometric Integral.periodSource canonicalOutput_original kernelOutput_original rfl Integral.periodSource_eq
+/-- The canonical comparison adopts the original whole outputs on both sides. -/
+private def compared := Atlas.Period.compare canonical kernel Circle.Source.admitted ⟨kernels, rfl⟩
+  ⟨canonicalHeads, canonicalHeads_original⟩ ⟨kernelHeads, kernelHeads_original⟩ ⟨circleHeads, circleHeads_original⟩
+  ⟨canonicalOutput, canonicalOutput_original⟩ ⟨kernelOutput, kernelOutput_original⟩
+  ⟨kernelGeometric, rfl⟩ ⟨Integral.periodSource, Integral.periodSource_eq⟩
 
-/-- The same original sphere density programs realize two actual independent canonical D1 source periods.
+example : compared.val.first = Atlas.circleOutput ∧ compared.val.last = canonicalOutput := compared.property
 
-Original triangle/cap integrand certificates above still interpret these
-same curvature outputs. The canonical bank is constructed independently;
-whole-cell source admissions and finite change of parameter supply its
-period meaning without an assigned curvature value or a winding premise.
--/
-private def curvaturePeriod : Equivalence.NamedEquivalent Atlas.densityOutput.name
-    (intMultiple 2 canonicalOutput).name :=
-  Atlas.Period.curvature_period canonical kernel Circle.Source.admitted kernels rfl
-    canonicalHeads kernelHeads circleHeads
-    canonicalHeads_original kernelHeads_original circleHeads_original canonicalOutput kernelOutput
-    kernelGeometric Integral.periodSource canonicalOutput_original kernelOutput_original rfl Integral.periodSource_eq
+/-- The actual sixteen density sources realize two periods of the independently admitted canonical source. -/
+private def curvaturePeriod : Name.Coherent.Law.Basic.BitLaw Atlas.densityOutput (intMultiple 2 canonicalOutput) :=
+  Atlas.Period.curvature_period canonical kernel Circle.Source.admitted ⟨kernels, rfl⟩
+    ⟨canonicalHeads, canonicalHeads_original⟩ ⟨kernelHeads, kernelHeads_original⟩ ⟨circleHeads, circleHeads_original⟩
+    ⟨canonicalOutput, canonicalOutput_original⟩ ⟨kernelOutput, kernelOutput_original⟩
+    ⟨kernelGeometric, rfl⟩ ⟨Integral.periodSource, Integral.periodSource_eq⟩
 
 /-- The same saved canonical-period controller pays arbitrary whole-output starts and positive squared targets.
 
@@ -332,7 +342,16 @@ private def curvaturePeriodAt (leftStart rightStart : Nat) (target : Rational) (
       (Name.Sampling.approximation Atlas.densityOutput.name)
       (Name.Sampling.approximation (intMultiple 2 canonicalOutput).name)
       leftStart rightStart target :=
-  curvaturePeriod.compare leftStart rightStart target positive
+  curvaturePeriod.equivalent.compare leftStart rightStart target positive
+
+open Name.Coherent.CCL Name.Coherent.CCL.Cursor.Basic in
+/-- The original curvature and doubled canonical outputs retain their own parser and chordal bounds
+after independent bit schedules and a common accuracy request. -/
+private def curvaturePrefixes (left right : List ChannelCursor.RequestStep) (target : Rational)
+    (positive : 0 < target) (bits : Nat) :
+    Request.CompatibleRequests (ChannelCursor.initial Atlas.densityOutput)
+      (ChannelCursor.initial (intMultiple 2 canonicalOutput)) left right target positive bits :=
+  curvaturePeriod.request left right target positive bits
 
 end CanonicalPeriod
 

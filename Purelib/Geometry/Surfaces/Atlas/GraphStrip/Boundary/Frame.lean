@@ -129,7 +129,6 @@ public theorem along_original (metric : Field) (density : RationalFunction 2) (p
   unfold along
   rfl
 
-set_option genInjectivity false in
 /-- The retained action of the original rational canonical frame on a saved original unit direction.
 
 Both original curve and position are indices. The guarded matrix action
@@ -362,7 +361,6 @@ public theorem occurrence_ordinal (item : Sum Index Index) : occurrence (ordinal
   | .inr side => corners side
 
 attribute [local irreducible] Boundary.ofStrip Boundary.cornerCurve Boundary.image GraphStrip.forward Boundary.clock in
-set_option genInjectivity false in
 /-- The eight canonical-frame actions retain their exact original positions and direction preparations.
 
 Separate indexed vectors keep every side and adjacent corner available

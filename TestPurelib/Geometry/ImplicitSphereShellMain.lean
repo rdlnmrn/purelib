@@ -334,7 +334,6 @@ private def checkRootArcs (saved : SectionInput.Prepared input equation)
         throw (IO.userError "The original sphere facet arc did not return to its own directed slot.")
   else throw (IO.userError "The sphere shell has no original triangle.")
 
-set_option genInjectivity false in
 /-- Retained prepared sphere mesh and baseline curvature reading. -/
 private structure OverlaySeed {box : Box} (src : SectionInput box) (quarter : QuarterPeriod.Quadrature) where
   prepared : SectionInput.Prepared src equation

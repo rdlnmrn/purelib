@@ -29,7 +29,6 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Gaussian.Path.Bounds.Basic (Data)
 
-set_option genInjectivity false in
 /-- The original leading and derivative-resultant bounds over one oriented affine interval.
 
 Each cache is indexed by its exact source coefficient table, the same origin
@@ -68,7 +67,6 @@ namespace Prepared
 variable {family : Bivariate.Basic.DenseBivariate Canonical} {origin direction : Canonical}
   {interval : Interval.Bounds}
 
-set_option genInjectivity false in
 /-- Positive floors for both original scalars on the retained affine interval. -/
 structure Regular (data : Prepared family origin direction interval) : Prop where
   /-- The original leading coefficient quadrance has a positive uniform floor. -/
@@ -76,7 +74,6 @@ structure Regular (data : Prepared family origin direction interval) : Prop wher
   /-- The original derivative-resultant quadrance has a positive uniform floor. -/
   resultantPositive : 0 < data.resultant.lowerBound
 
-set_option genInjectivity false in
 /-- The original retained diagnostics for each scalar whose floor remains unresolved. -/
 inductive Unresolved (data : Prepared family origin direction interval) where
   /-- Only the leading coefficient floor remains unresolved. -/
@@ -88,7 +85,6 @@ inductive Unresolved (data : Prepared family origin direction interval) where
 
 constructive_injectivity Unresolved
 
-set_option genInjectivity false in
 /-- Checked whole-interval regularity, an exact endpoint zero or all unresolved margin attempts. -/
 inductive Outcome (data : Prepared family origin direction interval) where
   /-- Both original scalars are uniformly nonzero on the interval. -/

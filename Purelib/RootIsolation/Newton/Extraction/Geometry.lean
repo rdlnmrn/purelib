@@ -18,7 +18,6 @@ open Purelib.Data
 open Purelib.Geometry.Rational
 open Purelib.Polynomial
 
-set_option genInjectivity false in
 /-- Retained source, radius and Newton point of a local extraction.
 
 The original current state and accuracy index the geometric data needed by

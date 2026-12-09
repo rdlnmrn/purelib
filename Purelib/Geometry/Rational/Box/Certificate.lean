@@ -39,7 +39,6 @@ section
 
 namespace Purelib.Geometry.Rational.Box.Certificate
 
-set_option genInjectivity false in
 /-- Exact rational box data, including its two finite ordering checks.
 
 The four displayed endpoint fractions retain their original rational-data

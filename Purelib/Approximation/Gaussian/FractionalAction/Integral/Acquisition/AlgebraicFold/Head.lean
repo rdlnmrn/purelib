@@ -83,7 +83,6 @@ attribute [local irreducible] Run.HeadRequest.create Run.HeadRequest.preflight
   Purelib.Approximation.Matrix.Operational.Integral.Basic.integralGeometricMatrix
   Purelib.Approximation.Matrix.Operational.Integral.Basic.integralNamedMatrix
 
-set_option genInjectivity false in
 /-- The retained original preflight and work at its exact selected branch. -/
 structure PreflightEntry {tau : CoherentNamed} {input : Provenance.Algebraic.Sidecar tau}
     {matrix : IntegralMatrix} {remaining : List IntegralMatrix}
@@ -96,7 +95,6 @@ structure PreflightEntry {tau : CoherentNamed} {input : Provenance.Algebraic.Sid
   /-- The work state constructed from the selected preflight outcome. -/
   work : Work.PreflightWork advanced.1.val advanced.2
 
-set_option genInjectivity false in
 /-- The original head request, its actual preflight and the selected retained work. -/
 structure HeadEntry {tau : CoherentNamed} {input : Provenance.Algebraic.Sidecar tau}
     {matrix : IntegralMatrix} {remaining : List IntegralMatrix}

@@ -42,7 +42,6 @@ namespace Purelib.RootIsolation.Progressive.Owner.Transfer
 
 open Purelib.Data.Gaussian
 
-set_option genInjectivity false in
 /-- A complete family-level Rouché transfer between two sufficiently
 accurate readings of the same progressive coefficient channels. -/
 structure GuardedFamilyTransfer

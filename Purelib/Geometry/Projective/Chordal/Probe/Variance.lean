@@ -32,7 +32,6 @@ finite weighted sums.
 
 namespace Purelib.Geometry.Projective.Chordal.Probe
 
-set_option genInjectivity false in
 /-- The finite sensitivity data needed to enclose the variance of one rational probe from CCL prefixes. -/
 structure ProbeVarianceData (probe :
   Line.GaussianLine → Fraction.Rational) where

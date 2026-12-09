@@ -45,7 +45,6 @@ namespace ChannelCursor
 
 /-! ## Finite request schedules -/
 
-set_option genInjectivity false in
 /-- One visible accuracy-and-growth instruction. Positivity is stored in the instruction, so executing a schedule has no
 hidden side condition. -/
 structure RequestStep where
@@ -123,7 +122,6 @@ theorem run_exact (state :
         step.epsilonSq step.positive step.count)
         remaining
 
-set_option genInjectivity false in
 /-- Compatibility of two schedules means precisely that both finite raw prefixes retain exact parser semantics for the
 same certified origin.
 

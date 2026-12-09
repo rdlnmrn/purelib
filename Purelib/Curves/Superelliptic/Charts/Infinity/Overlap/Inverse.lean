@@ -150,10 +150,11 @@ def base_equivalent (result : Result inverse input apart inside) :
       (CoherentNamed.mul inputName (Name.Coherent.Power.namedPower prepared curve.toCurve.infinityBasePower)).name
       (CoherentNamed.Coherence.exact 1).name :=
     Eq.mpr (congrArg (fun name => NamedEquivalent name (CoherentNamed.Coherence.exact 1).name) powerSame) products
-  exact Division.Cancellation.coherentMul_cancel_namedPower_right prepared
-    (Infinity.progressiveBase curve.toCurve parameter result.charts.apart) inputName
+  have restored := Division.Cancellation.coherentMul_cancel_namedPower_right prepared
+    (Infinity.baseOfParameter curve.toCurve prepared (parameter.preparedApart result.charts.apart)) inputName
     (parameter.preparedApart result.charts.apart) curve.toCurve.infinityBasePower
     (cancellation.trans productsAtBase.symm)
+  exact (Infinity.preparedBase_equivalent curve.toCurve parameter result.charts.apart).symm.trans restored
 
 /-- The inverse of an original parameter's affine x program recovers that same original coherent parameter.
 
@@ -416,7 +417,7 @@ def base_equivalent (result : inverse.Input input apart inside) :
       (CoherentNamed.ofApproximation input.toApproximation).name := by
   cases inverse with
   | inl same =>
-    apply Infinity.base_equivalent_of_reciprocal curve same.down input apart
+    apply Infinity.base_equivalent_of_reciprocal curve same.down input
       result.parameter result.charts.apart
     intro index
     have retained := congrArg (fun stream : GeometricApproximation => stream.sample index)
@@ -471,10 +472,11 @@ def base_equivalent (result : inverse.Input input apart inside) :
         (pointwise.trans (Sequence.Name.Exact.exact_toConstantNamed 1).symm)
     have cancellation := CoherentNamed.divPower.mul_cancel (CoherentNamed.Coherence.exact 1) prepared
       (parameter.preparedApart result.charts.apart) curve.infinityBasePower
-    exact Division.Cancellation.coherentMul_cancel_namedPower_right prepared
-      (Infinity.progressiveBase curve parameter result.charts.apart) inputName
+    have restored := Division.Cancellation.coherentMul_cancel_namedPower_right prepared
+      (Infinity.baseOfParameter curve prepared (parameter.preparedApart result.charts.apart)) inputName
       (parameter.preparedApart result.charts.apart) curve.infinityBasePower
       (cancellation.trans products.symm)
+    exact (Infinity.preparedBase_equivalent curve parameter result.charts.apart).symm.trans restored
 
 /-- Forward x agreement recovers the same original parameter through its retained component and ordinary banks. -/
 def parameter_equivalent (result : inverse.Input input apart inside) (original : GeometricApproximation)

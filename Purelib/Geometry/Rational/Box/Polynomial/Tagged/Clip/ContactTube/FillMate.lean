@@ -121,7 +121,6 @@ public theorem sharedPortFlux_cancel (same : (piece.port true).key = (mate.port 
     simp only [-eq_self, orientedValue, Bool.not, ite_eq_left (rfl : true = true),
       ite_eq_right (by decide +kernel : ¬ (false : Bool) = true)] <;> ring1
 
-set_option genInjectivity false in
 /-- Split an original kept port at the two endpoints of one retained shared part.
 
 The unmatched before and after keep their original endpoints. Either may

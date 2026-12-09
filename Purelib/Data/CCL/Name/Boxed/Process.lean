@@ -27,7 +27,6 @@ namespace Purelib.Data.CCL.Name.Boxed.Process
 
 open Purelib.Data.CCL.Name in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Retain an executable family of boxed names with requested refinement and quantitative accuracy.
 
 Each state owns its exact boxed certificate. A positive rational request returns another state refining that same
@@ -53,6 +52,22 @@ structure ProgressiveName where
 constructive_injectivity ProgressiveName
 
 namespace ProgressiveName
+
+open Purelib.Data.CCL.Name in
+open Purelib.Data.Rat in
+/-- Rebase a boxed name at a retained certificate.
+
+Each state keeps its original state and the proof that its word and box
+refine the new base. Requests call the original name exactly once. -/
+def fromState (name : ProgressiveName) (base : name.State) : ProgressiveName where
+  State := {state : name.State // Boxed.Refinement.Refines (name.certificate state) (name.certificate base)}
+  certificate state := name.certificate state.val
+  initial := ⟨base, Boxed.Refinement.Refines.refl _⟩
+  request state epsilon positive := ⟨name.request state.val epsilon positive,
+    (name.request_refines state.val epsilon positive).trans state.property⟩
+  request_refines state := name.request_refines state.val
+  accurate state := name.accurate state.val
+  refinesInitial state := state.property
 
 open Purelib.Data.CCL.Name in
 open Purelib.Data.Rat in

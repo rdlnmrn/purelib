@@ -231,7 +231,6 @@ theorem residual_paid (parents : Nat) {localChart allowance delta : Coordinate}
     _ ≤ _ := scaled
     _ = _ := by ring1
 
-set_option genInjectivity false in
 /-- The coefficient and chosen allowance are cached before acquiring samples. -/
 structure Budget (parents count : Nat) (slope target : Coordinate) where
   /-- The cached whole-surface coefficient determined by the original finite counts and slope. -/ coefficient :
@@ -429,7 +428,6 @@ theorem
 
 end OddRootEnergy.Request.ChartRequest.RootEnergyAcquisition
 
-set_option genInjectivity false in
 /-- An actual acquired exterior, with every numerical budget chosen from the requested tolerance and the original finite
 preparation. -/
 structure EnergyTolerance.AllSurfacePreparation.RequestedOddEnergy (prepared : ExteriorProgram.AllSurfacePreparation
@@ -460,7 +458,6 @@ constructive_injectivity EnergyTolerance.AllSurfacePreparation.RequestedOddEnerg
 
 namespace EnergyTolerance.AllSurfacePreparation.RequestedOddEnergy
 
-set_option genInjectivity false in
 /-- Retain all exterior accuracy requirements before choosing the common bank. -/
 structure Preparation (prepared : ExteriorProgram.AllSurfacePreparation regular domains differential)
     (component : SurfaceComponent regular domains differential) (target :

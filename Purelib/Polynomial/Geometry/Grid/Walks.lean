@@ -37,7 +37,6 @@ public section
 
 variable {polynomial : ClearPath.GaussianPolynomial} {ambient : Box}
 
-set_option genInjectivity false in
 /-- One oriented adjacent grid edge, with the line payload retained. -/
 inductive Edge (grid : ClearGrid polynomial ambient) : Gaussian.Basic.Canonical →
   Gaussian.Basic.Canonical → Type
@@ -99,7 +98,6 @@ theorem vertices : {start finish : Gaussian.Basic.Canonical} → (edge : Edge gr
 
 end Edge
 
-set_option genInjectivity false in
 /-- An endpoint-indexed finite walk through actual retained grid edges.
 
 Each step keeps its adjacency witness and original clear-line payload; the empty walk preserves its endpoint. -/

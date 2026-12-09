@@ -160,7 +160,6 @@ attribute [local irreducible]
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.div
   evenNegativeOperations
 
-set_option genInjectivity false in
 /-- The signed programme, its whole saved-preparation quotient and the original normalized comparison.
 
 This nominal record retains the original programme and quotient types. Its

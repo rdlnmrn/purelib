@@ -123,7 +123,6 @@ theorem proper_member {parents : List (PreparedSubdivisionModelCore.CenteredEdge
     · subst parent; exact proper.1
     · exact ih proper.2 member
 
-set_option genInjectivity false in
 /-- One differential's controlled request, primitive polynomial readback, and cached endpoint increment. -/
 structure ControlledSide {diff : Differential genus} (edgeParent : CenteredEdge curve diff)
     (allowance : Coordinate) (minStage : Nat) (expectedPrimitive : CoefficientPolynomial) where
@@ -136,7 +135,6 @@ structure ControlledSide {diff : Differential genus} (edgeParent : CenteredEdge 
   /-- The increment cache equals the actual retained local request increment. -/
   increment_eq : increment = LocalRequest.increment sourceRequest.localRequest
 
-set_option genInjectivity false in
 /-- Both original controlled differential requests on one retained chart parent.
 
 The exact acquired primitive polynomials are reused and both endpoint increments are cached with readback equalities. -/
@@ -350,7 +348,6 @@ payment. -/
       parents).symm)
     original.source_paid
 
-set_option genInjectivity false in
 /-- The complete retained controlled request bank and both certified original cached source sums. -/
 structure Sources where
   /-- The actual original per-parent controlled requests and cached increments. -/ entries :

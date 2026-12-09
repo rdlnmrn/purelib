@@ -34,7 +34,6 @@ variable {site : Fin 2} {parameter : Canonical} {point : Canonical}
 variable {unit : Owner ((unitPolynomial site).eval point)}
 variable {normal : Owner (Clearance.normalizedRadicand site parameter point)}
 
-set_option genInjectivity false in
 /-- Both paid observations and their single paired-product Reading on the same actual factor values. -/
 structure Samples (values : Values site parameter point unit normal)
     (unitAccuracy normalAccuracy : AccuracyRequest) where

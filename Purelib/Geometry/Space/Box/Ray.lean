@@ -17,7 +17,6 @@ open Purelib.Data.List
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 
-set_option genInjectivity false in
 /-- The forward boundary intersection of a ray from the interior of the original box.
 
 The first exit retains its positive clock and an actual limiting original
@@ -107,7 +106,6 @@ private theorem wall_iff (box : Box) (origin direction : Fin 3 → Rational) (cl
   · intro wall axis
     exact ⟨(equivalence axis).1.mpr (wall ⟨axis, false⟩), (equivalence axis).2.mpr (wall ⟨axis, true⟩)⟩
 
-set_option genInjectivity false in
 /-- One actual forward hit of an original coordinate wall. -/
 private structure WallHit (box : Box) (origin direction : Fin 3 → Rational) where
   /-- The selected actual lower or upper face. -/
@@ -204,7 +202,6 @@ private def exitFromHit {box : Box} {origin direction : Fin 3 → Rational} (ins
     exact (wall_iff box origin direction time).mpr fun wall =>
       checked.property.2 wall (wall_mem wall) time nonnegative bound
 
-set_option genInjectivity false in
 /-- A direction is stationary or reaches a checked first original box wall. -/
 public inductive RayExitCheck (box : Box) (origin direction : Fin 3 → Rational) where
   /-- All actual direction coordinates are zero. -/

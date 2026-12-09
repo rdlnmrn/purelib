@@ -36,7 +36,6 @@ open Purelib.Data.Gaussian
 open Purelib.LinearAlgebra.Matrix
 open Purelib.LinearAlgebra.Matrix.Integral
 
-set_option genInjectivity false in
 /-- Complete ordered rational execution or a first zero denominator following the exact retained prepared prefix. -/
 inductive Execution : {tau : CoherentNamed} → RationalSidecar tau → List IntegralMatrix → Type 1 where
   /-- The empty suffix retains the exact current input and needs no division. -/
@@ -389,7 +388,6 @@ def Execution.reversal {tau : CoherentNamed} {input : RationalSidecar tau}
   rewrite [Execution.append_output execution completed next] at result
   exact result
 
-set_option genInjectivity false in
 /-- The first actual undefined step after a retained prepared prefix, with its original row and exact zero reading. -/
 structure Stopped {tau : CoherentNamed} {input : RationalSidecar tau} {matrices : List IntegralMatrix}
     (execution : Execution input matrices) (index : Nat) where

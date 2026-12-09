@@ -18,8 +18,6 @@ namespace Purelib.Data.List
 
 namespace PositionTrace.Basic
 
-set_option genInjectivity false in
-
 /-- Retain either an empty position summary or its first and last positions.
 
 The nonempty case stores natural endpoints directly; validity as endpoints of an
@@ -37,7 +35,6 @@ end PositionTrace.Basic
 
 open PositionTrace.Basic
 
-set_option genInjectivity false in
 /-- Summarize the count, endpoints and adjacency failures of finite positions.
 
 The summary composes by append. An adjacency failure occurs when successive positions

@@ -232,7 +232,6 @@ theorem seamDisposition_spec (selected : List (CoordinateTriangle × Nat))
     exact ⟨rfl, rfl⟩
 
 attribute [local irreducible] boxLineSequence LineSequence.build LineSequence.leaves in
-set_option genInjectivity false in
 /-- The selected occurrences and original incidence work used by one classification.
 
 The cached selection and the original work are shared by every side, seam and

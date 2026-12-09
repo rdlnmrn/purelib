@@ -16,7 +16,6 @@ open Interval (Bounds)
 open Interval.Arithmetic
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod (Quadrature)
 
-set_option genInjectivity false in
 /-- An actual rational interval and its retained magnitude and linear-width coefficients. -/
 public structure Budget (inputWidth : Rational) where
   /-- The exact interval read by the underlying expression. -/

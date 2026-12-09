@@ -19,7 +19,6 @@ open Purelib.Topology.Polygon
 variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
   {gluing : Gluing owner}
 
-set_option genInjectivity false in
 /-- The link check retains success or an exact violation in the submitted order. -/
 inductive LinkPreparation (checked : OccurrenceIncidence gluing) (vertex : Fin vertexCount)
     (order : LinkOrder owner) where

@@ -6477,8 +6477,7 @@ private def factorFirstLogZero : Equivalence.NamedEquivalent factorFirstLog.name
 /-- The actual unit anchor output is zero by its own local programme. -/
 private def factorUnitSeedZero : Equivalence.NamedEquivalent Chart.Anchor.Unit.exactOneAnchor.output.name
     (CoherentNamed.Coherence.exact 0).name :=
-  (Arithmetic.Add.coherentAdd_zero_right _).trans
-    (Chart.Primitive.localOutput_zero 1 Chart.Anchor.Unit.exactOneAnchor.chart (of_decide_eq_true rfl))
+  Chart.Primitive.unitOutput_zero
 
 /-- The original potential uses the same two completed zero comparisons. -/
 private def factorFirstPotentialZero : Equivalence.NamedEquivalent factorFirstPotential.name

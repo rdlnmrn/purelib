@@ -209,7 +209,6 @@ private theorem rectangles_area (horizontal vertical : List Interval) :
 
 end Partition.PreparedRectangleCuts
 
-set_option genInjectivity false in
 /-- A cached rectangular partition containing the requested coordinate cuts.
 
 The two axis partitions retain the original point bank; the exact Cartesian box
@@ -325,7 +324,6 @@ public theorem area_eq (partition : CutPartition box points) : sumCells
   rw [partition.boxes_eq, PreparedRectangleCuts.rectangles_area, partition.x.widthSum_eq, partition.y.widthSum_eq]
   rfl
 
-set_option genInjectivity false in
 /-- An actual cached rectangle containing the specified point.
 
 The record retains the actual selected box, its membership in the cached
@@ -372,7 +370,6 @@ namespace CutPartition
 variable {box : Box} {points : List
   Gaussian}
 
-set_option genInjectivity false in
 /-- An actual cached rectangle whose selected corner equals the requested point. -/
 public structure Corner (partition : CutPartition box points) (point :
   Gaussian) where

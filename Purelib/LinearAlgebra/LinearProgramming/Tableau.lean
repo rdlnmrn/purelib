@@ -17,7 +17,6 @@ namespace Purelib.LinearAlgebra.LinearProgramming
 open Purelib.Data.Rat.Fraction
 open Purelib.Algebra.FiniteSum.Fin
 
-set_option genInjectivity false in
 /-- A rational dictionary with its ordered basic columns and the multipliers of the original equations.
 The original row count can exceed the current row count after a redundant Phase-I equation is removed. -/
 structure Tableau (m n : Nat) (originalRows : Nat := m) where

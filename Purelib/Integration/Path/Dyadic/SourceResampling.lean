@@ -151,7 +151,6 @@ theorem terminal {first : Coordinate} {points : List Coordinate}
 
 end Refinement
 
-set_option genInjectivity false in
 open Purelib.Integration.Path in
 /-- One retained parameter list with separate refinement witnesses from both exact original lists.
 

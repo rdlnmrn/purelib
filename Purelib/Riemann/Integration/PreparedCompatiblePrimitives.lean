@@ -152,7 +152,6 @@ theorem block_integral_error_lt {parent : CenteredEdge curve differential} (patc
   rw [parent.edge.point_one, parent.edge.point_zero]
   exact pathBound.trans_lt (PreparedPrimitiveErrorBudget.Request.operational_bound_lt request positive)
 
-set_option genInjectivity false in
 /-- A positive error request with its exact compatible patch and one-eighth-target approximation.
 
 The patch is indexed by the original centered parent, while the approximation retains that neighborhood and the divided

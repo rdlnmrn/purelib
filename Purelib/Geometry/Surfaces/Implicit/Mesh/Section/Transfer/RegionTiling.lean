@@ -42,7 +42,6 @@ variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
 public def orient (span : Rational × Rational) (reversed : Bool) : Cell :=
   if reversed then ⟨1 - span.2, 1 - span.1⟩ else ⟨span.1, span.2⟩
 
-set_option genInjectivity false in
 /-- The same checked projected interval in its actual original right edge's positive stored clock. -/
 public structure Stored (interval : Interval mesh firstFace lastFace firstOpen firstClose lastOpen lastClose) where
   /-- The exact original right internal-edge index. -/
@@ -112,7 +111,6 @@ public abbrev MatchedInterval (pair : Fin stage.owner.internalEdges.length) :=
     (bank.cornerRow ready first).val.val (bank.cornerRow ready first.next).val.val
     (bank.cornerRow ready last).val.val (bank.cornerRow ready last.next).val.val
 
-set_option genInjectivity false in
 /-- One original crossing pair and its cached span on the actual right edge. -/
 public structure Piece (seams : PairBank bank ready rightMesh) where
   /-- The original source pair is retained once in its stored forward orientation. -/
@@ -285,7 +283,6 @@ public def unitClock : Cell := ⟨0, 1⟩
 /-- Read the two outer parameters of the original stored right-edge clock. -/
 public theorem unitClock_eq : unitClock = ⟨0, 1⟩ := (rfl)
 
-set_option genInjectivity false in
 /-- The actual right-edge bucket and its typed finite endpoint tiling attempt. -/
 public structure EdgeAttempt (projected : Projected seams resolved)
     (edge : Fin rightMesh.owner.internalEdges.length) where

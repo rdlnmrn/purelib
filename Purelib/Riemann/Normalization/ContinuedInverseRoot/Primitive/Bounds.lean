@@ -35,7 +35,6 @@ open Purelib.Riemann.Normalization.InverseRootPolynomial (Model)
 variable {polynomial : Coefficients} {count : Nat}
     {patch : ContinuedNeighborhood polynomial count} {point : Canonical}
 
-set_option genInjectivity false in
 /-- Value-ceiling and odd-power scale equalities for `PrimitiveScales`. -/
 structure PrimitiveScalesLaws (sample : Point patch point) (inverseNorm : Fraction.Rational)
     (lowerInverse valueCeiling inverseScale cubeScale fifthScale : Fraction.Rational) : Prop where
@@ -52,7 +51,6 @@ structure PrimitiveScalesLaws (sample : Point patch point) (inverseNorm : Fracti
   fifthScale_eq : fifthScale =
     2 * (inverseScale + valueCeiling * ((8 + 2 * patch.base.model.bound) * patch.base.model.bound)) * inverseNorm ^ 2
 
-set_option genInjectivity false in
 /-- Cached uniform value ceiling and odd-power geometric error scales at one continued point.
 
 All ceilings consume the original root floor, initial model residual and
@@ -110,7 +108,6 @@ theorem fifthScale_eq {sample : Point patch point} {inverseNorm : Fraction.Ratio
 
 end PrimitiveScales
 
-set_option genInjectivity false in
 /-- Cached exact scalar factors and uniform odd-reading scales at one original continued point.
 
 The parameter reciprocal retains the source polynomial and point. All

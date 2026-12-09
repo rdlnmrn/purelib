@@ -29,7 +29,6 @@ variable {box : Box} {equation : Sparse Rational 3}
 /-- A rational clock value in the closed unit interval of an original level-set path. -/
 public abbrev Path.Clock := { value : Rational // 0 ≤ value ∧ value ≤ 1 }
 
-set_option genInjectivity false in
 /-- An original level-set path given by productive names at rational clocks.
 
 One effective sampling request selects a dyadic clock mesh and a common

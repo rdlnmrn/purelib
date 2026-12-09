@@ -72,7 +72,6 @@ theorem variationSqBound_lt_of_signDistanceSq (form : HermitianForm)
     (point : Gaussian.Basic.Canonical) : Fraction.Rational :=
   if form.IsZero then 1 else signDistanceSq form bounding point
 
-set_option genInjectivity false in
 /-- Clearance, minimum-distance, box-construction and strict-nesting laws for a signed neighbourhood. -/
 structure SignNeighborhoodLaws (forms : List HermitianForm) (outer : Rational.Box)
     (sample : Sample forms outer) (clearances : List Fraction.Rational)
@@ -92,7 +91,6 @@ structure SignNeighborhoodLaws (forms : List HermitianForm) (outer : Rational.Bo
   /-- The original sample remains strictly inside the returned box. -/
   sampleInside : box.StrictContains sample.point
 
-set_option genInjectivity false in
 /-- Retain one proper neighbourhood with simultaneous certified signs for an original finite form family.
 
 The original sample owner, form-clearance cache and its minimum determine

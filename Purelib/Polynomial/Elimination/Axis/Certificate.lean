@@ -34,7 +34,6 @@ namespace AxisSafeCuts
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Retained vertical and horizontal eliminants with indexed finite Bézout certificates.
 
 Each original rational eliminant is nonzero with degree at most the supplied

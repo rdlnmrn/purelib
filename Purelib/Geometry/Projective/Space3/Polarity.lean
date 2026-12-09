@@ -39,7 +39,6 @@ open Purelib.LinearAlgebra.Coordinates3
 
 variable {K : Type*} [ExplicitField K]
 
-set_option genInjectivity false in
 /-- A projective point represented by a displayed nonzero vector. -/
 @[ext]
 structure ProjectivePoint (K : Type*) [Algebra.Field.ExplicitField K]
@@ -49,7 +48,6 @@ structure ProjectivePoint (K : Type*) [Algebra.Field.ExplicitField K]
 
 constructive_injectivity ProjectivePoint
 
-set_option genInjectivity false in
 /-- A projective plane through the origin, represented by a displayed nonzero normal covector. -/
 @[ext]
 structure PlaneNormal (K : Type*) [Algebra.Field.ExplicitField K]

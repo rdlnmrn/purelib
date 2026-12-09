@@ -33,7 +33,6 @@ keeps the final support, exact track count and zero-winding remainder.
 
 namespace Purelib.RootIsolation.Exact.Run
 
-set_option genInjectivity false in
 /-- The final state after consuming the displayed exact remaining winding count.
 
 The result retains the original support, zero total winding in the remaining regions and the exact increase in the

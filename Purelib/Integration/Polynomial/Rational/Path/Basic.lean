@@ -25,7 +25,6 @@ supplied finite program.
 namespace Purelib.Integration.Polynomial.Rational.Path.Basic
 
 open Purelib.Integration.Polynomial in
-set_option genInjectivity false in
 /-- An ordered finite list of rational polynomial integration cells.
 
 The list retains its original orientations and observations; this record alone imposes no endpoint-joining condition. -/

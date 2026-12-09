@@ -531,7 +531,6 @@ def findMatchingRoot {m : Nat} (c : Fin m → BallValue) (r : Fin m → BallValu
 
 /-! ## Complete `d`-th root table for any nonzero `BallValue` -/
 
-set_option genInjectivity false in
 /-- Complete constructive table of all `d` roots of `z ^ d = v` for a nonzero `BallValue` `v`. -/
 structure DthRootTable (d : Nat) (v : BallValue) where
   /-- The `d` distinct `d`-th roots of `v`. -/

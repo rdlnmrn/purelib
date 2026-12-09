@@ -105,7 +105,6 @@ private theorem anchorSample_residual {readings : VertexReadings equation cell i
 
 variable (request : NeighborhoodScale equation outer)
 
-set_option genInjectivity false in
 /-- A checked graph anchor on the original barycentric tetrahedron, using one selected original derivative. -/
 public structure Anchor (cell : Box) (index : Fin 6) where
   /-- The original tetrahedral coordinates of the finite sample. -/
@@ -314,7 +313,6 @@ public def ofAdmitted (wallSecants : SecantRanges equation outer) {boundary deri
   exact ⟨sample, normal.val, room, normal.property, chartLimit,
     request.transverseDepth, le_rfl, chart, request.patch_tests inside regular room normal.property chartLimit⟩
 
-set_option genInjectivity false in
 /-- A retained original tetrahedron has a whole-cell graph or its original signed exclusion. -/
 public inductive CellCover (request : NeighborhoodScale equation outer)
     (inspection : Inspection equation cell index) where
@@ -476,7 +474,6 @@ public def coverCell (wallSecants : SecantRanges equation outer) {boundary deriv
   coverCellIfNeeded wallSecants boundaryPositive derivativePositive excluded regular
     refines inspection ready (fun _ => widths)
 
-set_option genInjectivity false in
 /-- The result of checking the exact chart endpoints of one original resolved section. -/
 public inductive CellCover.Attempt (request : NeighborhoodScale equation outer)
     (inspection : Inspection equation cell index) where

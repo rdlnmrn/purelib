@@ -31,7 +31,6 @@ open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Integration.Path in
 open Purelib.LinearAlgebra.Gaussian in
 open Purelib.Riemann.Readings in
-set_option genInjectivity false in
 /-- A retained increment summary and corrected trace with a coefficient-homogeneous lower energy bound.
 
 The exact path, endpoint potentials and coefficient vector remain indexed; the retained total equals the endpoint

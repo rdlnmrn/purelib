@@ -29,7 +29,6 @@ variable {box : Box} {first last : box.Partition} {equation : Sparse Rational 3}
   let entry := saved.readings.get (saved.ambient.proposal.corner cell slot)
   value entry.firstValue entry.lastValue time
 
-set_option genInjectivity false in
 /-- Exactly one original corner is nonzero, so the actual affine zero set is its opposite facet. -/
 public structure ZeroFacet (saved : Samples source target shared) (cell : Index shared.partition)
     (time : Rational) where
@@ -40,7 +39,6 @@ public structure ZeroFacet (saved : Samples source target shared) (cell : Index 
   /-- Every other actual corner is identically zero at the selected event clock. -/
   vanishes : ∀ slot, slot ≠ opposite → saved.cornerValue cell time slot = 0
 
-set_option genInjectivity false in
 /-- The actual zero-facet test keeps either the facet or exact reasons it has a different zero support. -/
 public inductive ZeroFacetOutcome (saved : Samples source target shared) (cell : Index shared.partition)
     (time : Rational) where

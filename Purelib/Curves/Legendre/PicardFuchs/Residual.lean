@@ -83,7 +83,6 @@ theorem picardFuchsResidual_cleared (parameter point :
     Polynomials.spatialDerivativeValue
   ring1
 
-set_option genInjectivity false in
 /-- The full finite symbolic certificate for the scalar equation. Its identity is between evaluations of explicit dense
 polynomials and their finite automatic derivatives. -/
 structure PicardFuchsReduction (parameter :

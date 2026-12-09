@@ -251,7 +251,6 @@ public theorem crossingSlope_read (candidate : Cut crossing) (value : Rational) 
     _ = -(1 + value ^ 2)⁻¹ * ((candidate.marker + 1 / 2) * (candidate.marker + 1 / 2)⁻¹) := by ring1
     _ = _ := by rw [Fraction.Field.mul_inv_cancel _ duration.ne']; ring1
 
-set_option genInjectivity false in
 /-- A recorded corner reading has the original five signed exterior contributions and the same period grid.
 
 The two outer top corners use their genuine intermediate left ray:

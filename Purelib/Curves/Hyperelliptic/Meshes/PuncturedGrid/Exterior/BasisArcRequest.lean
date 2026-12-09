@@ -133,7 +133,6 @@ variable {preparations : BasisArcPreparations
 
 end BasisArcRequest.BasisArcRequests
 
-set_option genInjectivity false in
 /-- One finite numerical stage and one spatial lower bound for every basis pair, retaining all original row preparations
 and pair requests. -/
 structure BasisArcRequest (regular : RegularBounds.Data cap)

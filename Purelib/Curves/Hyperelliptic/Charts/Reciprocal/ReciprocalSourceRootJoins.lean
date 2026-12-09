@@ -126,7 +126,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
 
 universe u
 
-set_option genInjectivity false in
 /-- A retained source sample, geometric location witnesses and exact error scale.
 
 The sample and its original point, interval and containment propositions remain indexed by the caller-supplied
@@ -238,7 +237,6 @@ variable {otherCount : Nat} {otherDifferential : Differential genus}
 
 universe v
 
-set_option genInjectivity false in
 /-- Two retained source samples with their operational root comparison and exact common scalar weight.
 
 The source samples retain their separate types and naming maps; the weight and its squared norm are cached with defining

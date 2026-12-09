@@ -24,7 +24,6 @@ open Purelib.Computation.Query
 
 universe u v w x
 
-set_option genInjectivity false in
 /-- A finite control frame retains its actual block or bounded iteration body.
 
 Iteration keeps the supplied instruction body and its remaining natural count.
@@ -40,7 +39,6 @@ inductive Frame (Instruction : Type u) where
   /-- Recheck the numerical condition before each iteration of the same retained body. -/ | condition
       (expression : Expr) (body : List Instruction)
 
-set_option genInjectivity false in
 /-- Source-independent observer state retains finite registers, its actual mixed path and ordered saved exchanges.
 
 The request path and exchange list preserve order and repetitions. Numerical
@@ -104,7 +102,6 @@ original caller frame; absence of a counter is a concrete numerical failure.
 
 end Frame
 
-set_option genInjectivity false in
 /-- A displayed mixed query is a new request or the same original saved path question.
 
 A recall retains both its original coordinate and complete exchange. Legality
@@ -149,7 +146,6 @@ question and complete received reply to the saved trace.
 
 end Query
 
-set_option genInjectivity false in
 /-- One pure numerical control step stops, continues or issues a certified displayed mixed query.
 
 A pure continuation certifies that its request path and saved exchanges remain
@@ -164,7 +160,6 @@ inductive Action {Request : Type v} {Reply : Type w} (Instruction : Type u) (sta
   /-- Issue the legal displayed query and retain the finite continuation frames. -/ | ask
       (query : Query Request Reply) (control : List (Frame Instruction)) (legal : query.Legal state)
 
-set_option genInjectivity false in
 /-- The common finite control operations of an original numerical instruction.
 
 A command view retains the original branch and iteration bodies. Backend

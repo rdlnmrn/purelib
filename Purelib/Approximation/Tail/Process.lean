@@ -38,7 +38,6 @@ namespace Purelib.Approximation
 
 namespace TailBudget
 
-set_option genInjectivity false in
 /-- A later partial amount obtained by consuming a displayed nonnegative piece of the earlier remainder. -/
 structure Refines (inner outer : Approximation.TailBudget) : Type where
   /-- The retained amount consumed from the older tail budget. -/ added : Fraction.Rational
@@ -108,7 +107,6 @@ end Refines
 
 end TailBudget
 
-set_option genInjectivity false in
 /-- Executable arbitrary-accuracy controller for finite nonnegative partial amounts with explicit remainder budgets. -/
 structure TailProcess where
   /-- The retained type of finite tail-budget states. -/ State : Type

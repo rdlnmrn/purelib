@@ -22,7 +22,6 @@ infimum, or limit.
 
 namespace Purelib.Data.Rat
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- Retain the lower and upper endpoints of a closed rational interval with their order witness.
 
@@ -451,7 +450,6 @@ namespace Purelib.Data.Rat.Interval
 
 @[expose] public section
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- Retain the lower and upper endpoints of a closed rational interval with their order witness.
 

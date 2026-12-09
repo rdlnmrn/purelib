@@ -572,7 +572,6 @@ theorem combinedProfileRequest_not_spanning
     (combinedProfileRequestWidth_le_family entry boxes pairwise) left right
       different
 
-set_option genInjectivity false in
 /-- Explicit meeting of the family-wide profile request with one finite
 winding region. -/
 structure ProfileFamilyRequestMeeting
@@ -618,7 +617,6 @@ theorem ProfileFamilyRequestMeeting.index_unique
       left.denominatorNonzero right.denominatorNonzero left.pointInside
       right.pointInside).elim
 
-set_option genInjectivity false in
 /-- Explicit meeting at the single request width that supports both exact
 profile classification and separated-region ownership. -/
 structure CombinedProfileRequestMeeting

@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Refinement
+public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Data.Rat.Interval.Bisection
 public import Purelib.Integration.Polynomial.Gaussian.Path.CompatibleRefinement
@@ -58,7 +59,6 @@ section RetainedCofactorFields
 -- Keep the original cofactor coordinate abstract while comparing the child field types.
 attribute [local irreducible] Conic.Point.base
 
-set_option genInjectivity false in
 /-- The actual ordered midpoint children of one retained original waist cell.
 
 The parent remains an index. The left child keeps its same complete starting

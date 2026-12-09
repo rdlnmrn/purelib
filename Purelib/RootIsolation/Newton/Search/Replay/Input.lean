@@ -38,7 +38,6 @@ All imports are already audited finite dependencies of checked shrinking.
 
 namespace Purelib.RootIsolation.Newton.Search.Replay.Input
 
-set_option genInjectivity false in
 /-- Evidence identifying a failed finite rounding or Newton replay condition.
 
 Each case retains the actual scalar or Gaussian inputs and a proof of the violated comparison or update identity. -/

@@ -64,7 +64,6 @@ theorem reindex_triangles {faces other : List (RegularFace bank)} (lifts : Lifte
   rfl
 
 open Purelib.RootIsolation in
-set_option genInjectivity false in
 /-- A predicate partition of original lifted faces retaining both selected and rejected lifts.
 
 The cached face lists equal the original positive and negative filters, and both sides reuse the exact original sheet

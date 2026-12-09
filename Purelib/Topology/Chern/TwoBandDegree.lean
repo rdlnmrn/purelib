@@ -51,7 +51,6 @@ public section
 
 /-! ## Unnormalized rational stereographic spinor frames and exact transition law -/
 
-set_option genInjectivity false in
 /-- Unnormalized rational Bloch vector `d = (d_x, d_y, d_z) ∈ ℚ³`. -/
 structure BlochVec where
   /-- First component `d_x`. -/ dx : Rational
@@ -152,7 +151,6 @@ end BlochVec
 @[expose] def jacobian2D (dx1 dy1 dx2 dy2 : Rational) : Rational :=
   dx1 * dy2 - dx2 * dy1
 
-set_option genInjectivity false in
 /-- An isolated regular preimage of the south-pole ray `(0, 0, -1)` on `T²_ℚ`, recording
 the point `(z₁, z₂) ∈ S¹_ℚ × S¹_ℚ`, the third Bloch component `d_z`, and the
 2D rational Jacobian entries `(∂₁ d_x, ∂₁ d_y, ∂₂ d_x, ∂₂ d_y)`. -/

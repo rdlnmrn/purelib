@@ -123,7 +123,6 @@ namespace Radial
 
 end Radial
 
-set_option genInjectivity false in
 /-- The radial caches derived from the same complete original source-payment bank.
 
 The exact record retains all eight original data values. The

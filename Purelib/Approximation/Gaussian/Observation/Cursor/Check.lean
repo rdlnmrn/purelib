@@ -29,7 +29,6 @@ open Purelib.Computation
 open Purelib.Computation.Query
 open Continuation (Code History)
 
-set_option genInjectivity false in
 /-- A supplied finite rational cursor code violates an identified phase, cache, numerical or chart condition. -/
 inductive CodeInvalid (code : Code) where
   /-- The finite cursor certificate fails its identified intrinsic condition. -/ | cursor
@@ -44,7 +43,6 @@ inductive CodeInvalid (code : Code) where
       (failed : ¬ (Line.Proj.affine code.point).Equivalent
         (Line.Matrix.act code.reply.cursor.matrix (Line.Proj.affine code.tail)))
 
-set_option genInjectivity false in
 /-- A finite code has passed its exact phase, cache and chart checks before candidate ball containment. -/
 structure PreparedCode (code : Code) : Prop where
   /-- The exact supplied intrinsic cursor data are valid at its supplied tail. -/ cursor :

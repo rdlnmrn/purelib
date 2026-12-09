@@ -38,7 +38,6 @@ open Purelib.Algebra.Quadratic (Pair)
 open Purelib.Data (Sign)
 open Purelib.Data.Sign.Pair
 
-set_option genInjectivity false in
 /-- A whole original polynomial cell retained inside an open coordinate half-plane. -/
 inductive HalfPlane (edge : PolynomialEdge) (interval : Interval.Bounds) where
   /-- The original imaginary coordinate has one strict sign throughout this cell. -/
@@ -79,7 +78,6 @@ theorem eval_ne_zero {edge : PolynomialEdge} {interval : Interval.Bounds}
 
 end HalfPlane
 
-set_option genInjectivity false in
 /-- An ordered finite whole-cell half-plane cover of one original polynomial path interval.
 
 Every split retains its actual rational interior parameter. Its children
@@ -168,7 +166,6 @@ theorem value_ne_zero {edge : PolynomialEdge} {interval : Interval.Bounds}
   · exact real (congrArg Pair.re zero)
   · exact imaginary (congrArg Pair.im zero)
 
-set_option genInjectivity false in
 /-- One cached direction sample retains its original parameter, polynomial value and normalization factor. -/
 structure Sample (edge : PolynomialEdge) (parameter time : Rational) where
   /-- The original polynomial value is nonzero. -/
@@ -427,7 +424,6 @@ theorem withParameter_self {edge : PolynomialEdge} {source time : Rational} (sam
 
 end Sample
 
-set_option genInjectivity false in
 /-- A lifted traversal of an original covered polynomial path with its endpoint normalization caches.
 
 The cover supplies the whole-path winding information; the two endpoint

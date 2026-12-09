@@ -61,7 +61,6 @@ open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
 open Purelib.Data.Rat in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- A retained polynomial primitive with its exact derivative and nonnegative remainder bound.
 
 The cached coefficient and value polynomial keep their original derivative readback, while the scalar ceiling retains
@@ -76,7 +75,6 @@ structure PrimitiveCell where
 
 constructive_injectivity PrimitiveCell
 
-set_option genInjectivity false in
 open Purelib.Data in
 /-- An indexed primitive bank for the original inverse-root models and numerator polynomial.
 

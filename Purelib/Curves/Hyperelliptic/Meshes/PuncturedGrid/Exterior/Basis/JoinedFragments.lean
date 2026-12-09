@@ -117,7 +117,6 @@ variable {acquired :
 variable {faceIndex : Nat} {data : FragmentQueries.RowData occurrence
   faceIndex}
 
-set_option genInjectivity false in
 /-- A common-basis owned fragment with an exact cached sample readback on the supplied vertex values.
 
 Equality of the complete increment lists preserves the original fragment path and coefficient-weighted point readings.

@@ -41,7 +41,6 @@ variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.Hyperelliptic
 
 open Purelib.Riemann.Meshes in
 open Purelib.RootIsolation in
-set_option genInjectivity false in
 /-- A lift of the original framed punctured grid retaining its vertex bank, root frames, edge bank and triangulated
 mesh.
 

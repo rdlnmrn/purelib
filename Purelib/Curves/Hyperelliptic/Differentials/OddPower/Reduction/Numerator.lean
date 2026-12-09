@@ -544,7 +544,6 @@ theorem run_small {polynomial polynomialDerivative : CoefficientPolynomial} {deg
         (GCD.derivative data.1).eval point * polynomial.eval point +
           (1 / 2 : Canonical) * data.1.eval point * preparation.polynomialDerivative.eval point
 
-set_option genInjectivity false in
 /-- Retained original sheet primitive, derivative specification and strictly reduced polynomial numerator.
 
 The leading coefficient and degree are cached once, while the original

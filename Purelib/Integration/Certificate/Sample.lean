@@ -27,7 +27,6 @@ rational implementation merely to check an inequality.
 namespace Purelib.Integration.Certificate.Sample
 
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- An exact raw Gaussian sample whose product with the retained candidate is the supplied displacement.
 
 The certificate stores executable raw data and a checked equality for that exact product, before requiring the candidate

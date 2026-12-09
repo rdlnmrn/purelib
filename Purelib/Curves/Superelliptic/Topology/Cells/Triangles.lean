@@ -2535,7 +2535,6 @@ theorem equatorVertex_injective (prepared : curve.CellPreparation) (one : curve.
   exact (locateEquator_owner prepared one first firstSlot).symm.trans
     ((congrArg (locateEquator prepared one) owners).trans (locateEquator_owner prepared one last lastSlot))
 
-set_option genInjectivity false in
 /-- An actual pole or an original equator vertex in a degree-one sector. -/
 inductive BoundaryVertex (prepared : curve.CellPreparation) where
   /-- The original finite branch pole. -/

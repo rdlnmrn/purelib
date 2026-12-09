@@ -108,7 +108,6 @@ section
 
 attribute [local irreducible] Sides.Radial.scans Lifted.positiveTurn Lifted.inverse Lifted.compose
 
-set_option genInjectivity false in
 /-- The exact original cache retains its same one-segment realization, radial source and complete fourteen tables. -/
 public structure Input (entry : Fin 2) where
   /-- The retained original one-segment turning realization. -/

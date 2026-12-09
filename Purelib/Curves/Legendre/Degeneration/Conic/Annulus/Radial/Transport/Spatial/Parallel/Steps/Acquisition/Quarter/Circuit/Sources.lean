@@ -51,7 +51,6 @@ attribute [local irreducible]
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
-set_option genInjectivity false in
 /-- Four complete original source families follow the SAME actual old-or-fine paid quarter realizations.
 
 This structure retains each original mathematical parent's source family.

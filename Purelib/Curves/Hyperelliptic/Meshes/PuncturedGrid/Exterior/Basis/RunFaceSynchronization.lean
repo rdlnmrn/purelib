@@ -119,7 +119,6 @@ variable {schedules} {counts : Fin prepared.occurrences.length → Nat}
   schedules vertices) : Prop :=
   ∀ outer, parents.get outer = (owners.get outer).parents
 
-set_option genInjectivity false in
 /-- Include the surface's existing stage and every owner stage in one finite
 maximum. The parent preparations are cached from these very shared owners. -/
 structure FaceStage (floor : Nat) where

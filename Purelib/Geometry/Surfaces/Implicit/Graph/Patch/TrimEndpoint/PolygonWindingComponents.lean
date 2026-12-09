@@ -69,7 +69,6 @@ private def chordReady {start : Fin count} {orbit : Orbit closed.permutation sta
   | .ready .. => true
   | .unresolved .. => false
 
-set_option genInjectivity false in
 /-- An original component's exact accepted chord bank, actual wall observations and normalized tangent lift. -/
 public structure TangentComponent {start : Fin count} {orbit : Orbit closed.permutation start}
     (depth : Nat) (attempt : closed.ChordOutcome orbit) where
@@ -137,7 +136,6 @@ public theorem tangentComponents_eq_euler {depth : Nat} {chords : closed.Compone
           (closed.polygonTurn orbit observed.chords observed.forward index.val).symm))
   exact matching.trans original
 
-set_option genInjectivity false in
 /-- An exact all-component tangent winding with its actual complete chord and polygon fan observations. -/
 public structure TangentBank (region : Region (closed.keptPolygons saved)) (depth : Nat)
     (chords : closed.ComponentChords saved) where
@@ -155,7 +153,6 @@ public structure TangentBank (region : Region (closed.keptPolygons saved)) (dept
   /-- The same fold agrees exactly with the combined polygon region's independent Euler count. -/
   euler_eq : turn = Lifted.integerTurns unitPositive region.triangles.mesh.triangulation.eulerCharacteristic
 
-set_option genInjectivity false in
 /-- A finite tangent winding attempt retains the actual first chord or polygon fan obstruction. -/
 public inductive TangentBankOutcome (region : Region (closed.keptPolygons saved)) (depth : Nat)
     (chords : closed.ComponentChords saved) where

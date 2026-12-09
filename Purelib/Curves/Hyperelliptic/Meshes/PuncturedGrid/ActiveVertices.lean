@@ -381,7 +381,6 @@ theorem active_iff_readback
 
 end ActiveVertices.BranchCellBank.LiftedMesh
 
-set_option genInjectivity false in
 /-- A certified enumeration of the vertices used by a retained lifted mesh.
 
 The duplicate-free list contains exactly the original mesh triangle vertices.

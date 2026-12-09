@@ -96,7 +96,6 @@ namespace Crossing
 
 variable {left right : Trace} {interval : Bounds}
 
-set_option genInjectivity false in
 /-- The finite checks either admit a simple graph crossing or retain the first unfulfilled condition. -/
 public inductive Inspection (left right : Trace) (interval : Bounds) where
   /-- The two original traces satisfy the complete sufficient crossing check. -/

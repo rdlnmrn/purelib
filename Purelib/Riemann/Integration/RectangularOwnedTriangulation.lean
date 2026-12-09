@@ -41,7 +41,6 @@ open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- A geometric vertex retaining its cell index and containment certificate.
 
 The column and row identify one cell of the supplied geometry. The stored
@@ -56,7 +55,6 @@ structure OwnedVertex {columns rows : Nat} (geometry : Geometry columns rows) wh
 constructive_injectivity OwnedVertex
 
 open Purelib in
-set_option genInjectivity false in
 /-- A coordinate triangle with a cell owner containing all three vertices.
 
 The retained column and row identify one rectangle of the supplied geometry.
@@ -129,7 +127,6 @@ end ModelTriangle
 
 open Purelib in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- A coordinate triangulation with retained cell owners consistent at equal vertex coordinates.
 
 The owner vector has exactly the mesh vertex count, preserves every original coordinate and chooses the same cell

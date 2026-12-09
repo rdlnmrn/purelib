@@ -33,7 +33,6 @@ namespace Purelib.NumberTheory.Prime.Factor
 
 open Purelib.Data.Nat
 
-set_option genInjectivity false in
 /-- A retained prime divisor of one displayed natural number.
 
 The original natural factor carries its prime witness and divisibility

@@ -127,7 +127,6 @@ variable {preparation : SidePreparation.MatchedSidePreparation trace}
   floor) (index : Nat) : Prop :=
   ∀ i j, ((entries.get i).get j).index ≤ index
 
-set_option genInjectivity false in
 /-- A coefficient-independent common request for all basis pairs on the original matched horizontal side.
 
 The retained maximum stage also meets the requested floor. -/

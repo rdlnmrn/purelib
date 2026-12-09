@@ -118,7 +118,6 @@ end ContainedObservationEnergy
 
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- Bank identity and defining scalar equations for a contained observation energy record. -/
 structure ContainedObservationEnergyLaws
     (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial) (region : Box) (count : Nat)
@@ -139,7 +138,6 @@ structure ContainedObservationEnergyLaws
 
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- Retained observation energy restricted to one original containing region.
 
 The record preserves the exact observation bank, original energy owner and their identity, then caches a common

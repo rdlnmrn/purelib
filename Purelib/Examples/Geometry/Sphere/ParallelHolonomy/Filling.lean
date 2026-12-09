@@ -328,7 +328,6 @@ def refinedArea : CoherentNamed := refinedAreaRelation.1
 def refinedArea_equivalent : NamedEquivalent refinedArea.name nativeArea.name :=
   refinedAreaRelation.2
 
-set_option genInjectivity false in
 /-- The same mixed-period walk with finite paid observations from both actual fillings. -/
 structure MixedFilling (target : Rational) (refinedStart endpointStart : Nat) where
   /-- The original native paid reading. -/

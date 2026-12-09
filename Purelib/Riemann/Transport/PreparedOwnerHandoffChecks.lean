@@ -95,7 +95,6 @@ open Purelib.Approximation in
 open Purelib.Approximation.Gaussian.Name in
 open Purelib.Geometry.Rational (Box) in
 open Purelib.Geometry.Rational (Box) in
-set_option genInjectivity false in
 /-- Certified agreement, distinctness or an unresolved finite handoff attempt.
 
 Containment retains a deferred operational comparison. Distinctness retains a positive box gap and proof against
@@ -115,7 +114,6 @@ constructive_injectivity HandoffOutcome
 
 open Purelib.Approximation.Gaussian.Name in
 open Purelib.Geometry.Rational (Box) in
-set_option genInjectivity false in
 /-- A checked handoff retaining the actual compared endpoint boxes.
 
 Exact equations tie the cached boxes to the original owners, and the outcome concerns those same retained observations.
@@ -211,7 +209,6 @@ open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 
 variable {genus : Nat} {curve : HyperellipticCurve genus}
 
-set_option genInjectivity false in
 /-- A handoff report retaining its original terminal owner.
 
 The exact owner equation keeps the checked occurrence tied to the supplied path endpoint while the abstract check family
@@ -237,7 +234,6 @@ def checkOwnerHandoff {parameter : Gaussian.Basic.Canonical} (original next : Ow
 
 end
 
-set_option genInjectivity false in
 /-- The two separately retained handoff reports of a doubled path. -/
 structure TwoHandoffs (AtFinish AtStart : Type) where
   /-- The handoff report at the forward path's finish. -/ atFinish : AtFinish
@@ -245,7 +241,6 @@ structure TwoHandoffs (AtFinish AtStart : Type) where
 
 constructive_injectivity TwoHandoffs
 
-set_option genInjectivity false in
 /-- The four ordered handoff reports of a boundary doubled path. -/
 structure FourHandoffs (AfterForward AfterRight AfterBackward AfterLeft : Type) where
   /-- The handoff from the forward connector to the right boundary. -/ afterForward : AfterForward

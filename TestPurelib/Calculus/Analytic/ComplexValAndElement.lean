@@ -1,6 +1,7 @@
 module
 
 import Purelib.Calculus.Analytic.ComplexVal
+import Purelib.Calculus.Analytic.ComplexVal.CCL
 import Purelib.Calculus.Analytic.Element
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -53,6 +54,13 @@ theorem regression_complexVal_inv :
     Eqv (ComplexVal.mul x (ComplexVal.inv x 5 (by decide +kernel) hGe)) one := by
   intro x hGe
   exact mul_inv_eqv_one (by decide +kernel) hGe
+
+/-- The value 3 + 4i retains both sharp modulus-five bounds for every finite prefix length. -/
+theorem cursor_modulus_five (bits : Nat) :
+    let x := ofGaussian (⟨3, 4⟩ : Canonical)
+    NormLe (ofChannel x.toChannel bits) 5 ∧ NormGe (ofChannel x.toChannel bits) 5 :=
+  ⟨(normLe_ofChannel_toChannel_iff _ _ _).mpr ((normLe_ofGaussian_iff _ (by decide)).mpr (by decide)),
+    (normGe_ofChannel_toChannel_iff _ _ _).mpr ((normGe_ofGaussian_iff _ (by decide)).mpr (by decide))⟩
 
 /-- `ofCauchySeq` of a constant sequence equals that constant. -/
 theorem regression_ofCauchySeq_const :

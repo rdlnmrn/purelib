@@ -96,7 +96,6 @@ abbrev StepChecked {start finish : Gaussian}
 end
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A successor owner tied to the original initial owner and accepted source.
 
 The record retains each actual value with its exact identity and certifies that the successor is the result of advancing

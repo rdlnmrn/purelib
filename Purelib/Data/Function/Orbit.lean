@@ -16,7 +16,6 @@ namespace Purelib.Data.Function
 
 universe u
 
-set_option genInjectivity false in
 /-- A finite function orbit retaining every original value and successor equation. -/
 inductive Orbit {α : Type u} (map : α → α) : α → Nat → Type u where
   /-- Retain the original starting value when no steps remain. -/

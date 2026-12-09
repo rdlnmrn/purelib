@@ -107,7 +107,6 @@ public theorem cornerCoefficient_negative {first second : RationalFunction 2} {x
   exact Arithmetic.mul_neg_of_neg_of_pos_direct (Arithmetic.sub_neg_direct transverse)
     (Field.inv_pos_direct denominator)
 
-set_option genInjectivity false in
 /-- The original corner at each retained stage has a strictly isolated transverse incidence.
 
 Every possible candidate lies in the original sign bracket. The actual

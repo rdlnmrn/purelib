@@ -5,6 +5,8 @@ public import Purelib.Curves.Superelliptic.Charts.Infinity.Boundary.Collar
 public import Purelib.Approximation.Gaussian.Process.Apart.Possible
 import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.ExactPoint
 import Purelib.RootIsolation.Power.Track.Neighborhood.Coordinates.Progressive.SharedInput
+import Purelib.Approximation.Gaussian.Sequence.Equivalence
+import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Approximation.Gaussian.Geometric.Apart
 import Purelib.Approximation.Gaussian.Name.Coherent.Division.Power
 
@@ -15,6 +17,8 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Division.Power
 namespace Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts.ComponentCoordinates
 
 open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Approximation.Gaussian.Sequence.Equivalence (approximationEquivalentOfSamplesEq)
+open Purelib.Approximation.Gaussian.Sequence.Name.Equivalence (approximationEquivalent_toNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
@@ -65,17 +69,21 @@ private def collarImages_of_unit (charts : ComponentCoordinates prepared)
   let second := input.prepared collarUnit.apart
   let firstApart := input.preparedApart componentApart
   let secondApart := input.preparedApart collarUnit.apart
-  let one := CoherentNamed.Coherence.exact 1
   have parameter : NamedEquivalent first.name second.name :=
     (input.preparedEquivalent componentApart).symm.trans (input.preparedEquivalent collarUnit.apart)
   have unitValue : collarUnit.coordinate.value = collarUnit.1.value :=
     Progressive.castCoordinates_value boundary.bank_eq collarUnit.1
   have unit : NamedEquivalent componentUnit.value.name collarUnit.coordinate.value.name :=
     compared.transport rfl (congrArg CoherentNamed.name unitValue.symm)
-  exact ⟨CoherentNamed.divPower.respects one one first second firstApart secondApart
-      (NamedEquivalent.refl _) parameter curve.infinityBasePower,
-    CoherentNamed.divPower.respects componentUnit.value collarUnit.coordinate.value first second firstApart secondApart
-      unit parameter curve.infinityRootPower⟩
+  let componentBase := progressiveBaseSamples curve input componentApart
+  let collarBase := progressiveBaseSamples curve input collarUnit.apart
+  have samples := approximationEquivalentOfSamplesEq
+    componentBase.toApproximation collarBase.toApproximation (fun _ => rfl)
+  exact ⟨(preparedBase_equivalent curve input componentApart).trans
+      (approximationEquivalent_toNamed samples),
+    (CoherentNamed.divPower.respects componentUnit.value collarUnit.coordinate.value first second firstApart secondApart
+      unit parameter curve.infinityRootPower).trans
+      (valueSamples_equivalent curve input collarUnit.apart collarUnit.coordinate.geometric)⟩
 
 /-- Both retained affine images agree at their common exact parameter in the original collar.
 

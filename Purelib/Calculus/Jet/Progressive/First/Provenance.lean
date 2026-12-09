@@ -123,7 +123,6 @@ The result uses that chart's output and multiplies the slope by the reciprocal v
 
 open Purelib.Approximation.Gaussian in
 open Purelib.Calculus.Jet.Progressive.First.Provenance in
-set_option genInjectivity false in
 /-- A progressive value and slope pair carrying a derivation for those exact channels.
 
 The indexed Program field relates the retained values through the available finite construction rules. It prevents

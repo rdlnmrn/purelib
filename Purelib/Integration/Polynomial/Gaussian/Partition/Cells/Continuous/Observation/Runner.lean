@@ -32,7 +32,6 @@ open Purelib.Integration.SourceFrontier.Continuous
 
 variable {source : Source.PolynomialPath} {policy : PartitionPolicy source}
 
-set_option genInjectivity false in
 /-- An actual compiled partition and its original policy-selected stage index. -/
 structure StageReceipt (retained : Retained source policy) where
   /-- The original reported stage. -/ index : Nat
@@ -58,7 +57,6 @@ structure StageReceipt (retained : Retained source policy) where
 @[expose] def modelSource (retained : Retained source policy) :
     Receipt.Source retained.program (StageReceipt retained) := ⟨receiptSource retained, rfl⟩
 
-set_option genInjectivity false in
 /-- The original polynomial program request and saved ordered path states. -/
 structure Input (source : Source.PolynomialPath) (policy : PartitionPolicy source) where
   /-- The original compiler and its shared stage-program closure. -/ retained : Retained source policy
@@ -121,7 +119,6 @@ theorem completedSelection_model (completed : Completed input) (observation : Re
   Replay.Observation.Receipt.selected_model input.retained.program (modelSource input.retained)
     input.request input.count completed.execution observation success
 
-set_option genInjectivity false in
 /-- The first wrong operation, indexed-stage receipt, original runner error or path failure. -/
 inductive Failure where
   /-- The original model request received a wrong operation or index, retaining its bank. -/ | modelFailure
@@ -140,7 +137,6 @@ inductive Failure where
       (success : completed.execution.val.value = .ok observation)
       (failure : Observation.Failure source input.realRequest input.imaginaryRequest)
 
-set_option genInjectivity false in
 /-- The returned runner record, its actual selected partition receipt and both returned path states. -/
 structure Result where
   /-- The actual original model transcript and successful observation. -/ recorded : Recorded input

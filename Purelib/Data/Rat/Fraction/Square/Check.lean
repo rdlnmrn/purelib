@@ -114,7 +114,6 @@ theorem candidate_square (value : Rational) (nonnegative : 0 ≤ value.num)
       rewrite [numeratorDisplay, _root_.Int.natCast_mul]
       ring1
 
-set_option genInjectivity false in
 /-- An exact cached rational root or a specific canonical-coordinate obstruction excluding every root. -/
 inductive Outcome (value : Rational) where
   /-- Retain both computed natural floors, the canonical root and its exact recipe and square equation. -/
@@ -139,7 +138,6 @@ inductive Outcome (value : Rational) where
 
 constructive_injectivity Outcome
 
-set_option genInjectivity false in
 /-- A complete rational-square inspection retaining the original canonical rational as executable data. -/
 structure Inspection (original : Rational) where
   /-- The actual canonical rational inspected by the procedure. -/

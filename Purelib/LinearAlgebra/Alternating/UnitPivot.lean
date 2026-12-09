@@ -30,7 +30,6 @@ open Purelib.LinearAlgebra renaming Matrix -> SquareMatrix
 
 variable {n : Nat}
 
-set_option genInjectivity false in
 /-- Retain two oriented coordinates with positive unit entry in the original matrix.
 
 The bounded first and last coordinates belong to the supplied integral matrix.

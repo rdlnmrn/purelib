@@ -4,7 +4,6 @@ namespace Purelib.Data
 
 universe u
 
-set_option genInjectivity false in
 /-- An explicit recognition and equality contract for presentations of an object.
 
 The code carrier and its finite representation are supplied by the caller. Valid

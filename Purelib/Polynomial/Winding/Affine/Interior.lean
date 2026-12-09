@@ -1,10 +1,11 @@
 module
 
-public import Purelib.Polynomial.Winding.Affine.HalfPlane
-import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Polynomial.Clearance.Box.Boundary.Basic
-import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
-import Purelib.Data.Gaussian.Basic
+import Purelib.Polynomial.Winding.Affine.HalfPlane
+public import Purelib.Geometry.Rational.Box.Basic
+public import Purelib.Polynomial.Clearance.Box.Boundary.Basic
+public import Purelib.Polynomial.Winding.Box.Basic
+public import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
+public import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 

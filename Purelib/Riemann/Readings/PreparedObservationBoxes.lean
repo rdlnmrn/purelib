@@ -82,7 +82,6 @@ private theorem entry_le_sum {count : Nat} (values : Fin count -> Coordinate)
 
 end
 
-set_option genInjectivity false in
 /-- Cached variation, radius, denominator-scale and density constants for separated observation boxes. -/
 structure ObservationBoxScales where
   /-- The cached sum of the original neighborhoods' variation scales. -/
@@ -102,7 +101,6 @@ open Purelib.Algebra in
 open Purelib.Data in
 open Purelib.Polynomial.Dense.Gaussian in
 open Purelib.Riemann.Readings in
-set_option genInjectivity false in
 /-- Exact aggregate equations tying cached observation-box scales to the retained coercivity and sites. -/
 structure ObservationBoxScaleLaws
     {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {count : Nat}
@@ -128,7 +126,6 @@ structure ObservationBoxScaleLaws
 
 open Purelib.Data in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- Separated observation boxes with common coercivity, variation and denominator bounds.
 
 The record retains the exact interpolation points and their neighborhoods, caches the common minimum

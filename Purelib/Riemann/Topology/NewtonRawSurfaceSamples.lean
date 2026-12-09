@@ -119,7 +119,6 @@ variable {boundaryFloor stage : Nat}
   (cache : Numerics gridData.domains stage)
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Numerical surface and physical readings on one retained cache.
 
 Keeps both sheet requests' readings, the actual physical readings and their basis-pair face-perimeter bank. -/
@@ -172,7 +171,6 @@ end
 
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.ExteriorRequest
   Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.FaceAssembly in
-set_option genInjectivity false in
 /-- Retained piece and whole energy samples for a raw boundary schedule.
 
 Keeps sheet assemblies, perimeters and faces, the actual remaining perimeter samples, and the whole-face

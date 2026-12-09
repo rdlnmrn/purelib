@@ -164,7 +164,6 @@ private theorem corner_exists (grid : ClearGrid polynomial ambient) (proper : am
 
 end Existence
 
-set_option genInjectivity false in
 /-- One pure cell-list materialization, whole first occurrence, corner choice and original prefix.
 
 The cell list is newly computed once, rather than treated as a stored grid

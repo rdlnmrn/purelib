@@ -36,7 +36,6 @@ abbrev Observations {source opposite : Basic.CanonicalCoefficients.CoefficientPo
     (input : PositiveSideInput source opposite) (contexts : List (Context.Basic.PositiveContext input.entries)) :=
   List.DependentProduct contexts (fun index => FactorObservation input (contexts.get index))
 
-set_option genInjectivity false in
 /-- The observations of every retained positive multiplicity context in the original coprime side. -/
 structure PositiveFamily
     {source opposite : Basic.CanonicalCoefficients.CoefficientPolynomial}

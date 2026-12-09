@@ -81,7 +81,6 @@ public theorem total {polynomial : CoefficientPolynomial} {clearance : Certifica
 
 end ExactLocation
 
-set_option genInjectivity false in
 /-- Stored radial refinements of every original ordered winding-one owner.
 
 The original complete squarefree isolation remains the index. A single

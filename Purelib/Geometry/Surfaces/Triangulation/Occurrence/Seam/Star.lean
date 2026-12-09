@@ -74,7 +74,6 @@ theorem facePeriod_turn (matching : Matching incidence inputs) (positive : 0 < p
   exact (facePeriod matching positive maps factorPositive face base).chain_turn.trans
     (doubled.trans ((congrArg₂ Lifted.compose half half).trans (Lifted.halfTurn_compose positive)))
 
-set_option genInjectivity false in
 /-- Retained coordinate and transport caches for one original closed occurrence link.
 
 The period begins at the terminal ray of the original corner scan. The reverse

@@ -19,7 +19,6 @@ open Purelib.Data.Vector.Basic (vectorOfFn)
 
 variable {vertexCount faceCount : Nat}
 
-set_option genInjectivity false in
 /-- Exact validation of the original faces and the vertex links derived from their occurrence correspondence.
 
 The original triangulation determines the complete incidence inventory. Its

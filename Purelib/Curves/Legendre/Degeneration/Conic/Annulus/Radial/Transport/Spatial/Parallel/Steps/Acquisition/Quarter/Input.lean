@@ -50,7 +50,6 @@ attribute [local irreducible]
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
-set_option genInjectivity false in
 /-- The complete original depth-seven quarter together with its same original source indices and unit-start proof. -/
 structure Original where
   /-- The unchanged source endpoint of the complete retained original Steps quarter. -/
@@ -82,7 +81,6 @@ cached inputs; none is reconstructed from this proposition.
   layer = initial.layerAt depth ∧ 7 ≤ depth ∧ initial.Queried ∧
     initial.span.lower = 0 ∧ initial.span.upper = 1
 
-set_option genInjectivity false in
 /-- One complete actual numerical Layer and its original decomposition and final query caches.
 
 The original initial piece retains its differential, accuracy, scalar Model
@@ -282,7 +280,6 @@ end Numerical
 
 end NumericallyIndexed
 
-set_option genInjectivity false in
 /-- A numerical quarter input keeps its original indexed differential/data Owner with the SAME retained Layer caches. -/
 structure Fine where
   /-- The original retained differential's polynomial index. -/

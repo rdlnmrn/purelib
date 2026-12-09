@@ -27,7 +27,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Riemann.RootContinuation
 open Purelib.RootIsolation
 
-set_option genInjectivity false in
 /-- An original factor track and its cached root, linked to a supplied numerical channel. -/
 structure TrackMatch (polynomial : CoefficientPolynomial) (channel : CoherentNamed) where
   /-- The retained winding-one track on the polynomial's large square box. -/

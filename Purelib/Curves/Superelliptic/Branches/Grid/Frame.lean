@@ -66,7 +66,6 @@ def framedLocation (bank : BranchGrid neighborhoods higher)
     (extension.statesIncluded.vertical _ horizontal.1) (extension.statesIncluded.vertical _ horizontal.2)
     (extension.statesIncluded.horizontal _ vertical.1) (extension.statesIncluded.horizontal _ vertical.2)
 
-set_option genInjectivity false in
 /-- A framed refinement retaining the original branch bank and strictly smaller removed cells.
 
 The original bank remains the index. The refined bank keeps the same

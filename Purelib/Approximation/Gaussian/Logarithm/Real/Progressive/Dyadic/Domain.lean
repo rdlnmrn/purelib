@@ -34,7 +34,6 @@ equation appears in the construction.
 
 namespace Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Dyadic.Domain
 
-set_option genInjectivity false in
 /-- All data needed to select one finite branch-safe logarithm chart. -/
 structure DyadicChart (input :
   Gaussian.Name.Basic.Named) where

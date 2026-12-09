@@ -24,7 +24,6 @@ open Purelib.Data.CCL.Encoding
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- A finite numerical description of one exact rational mode, retaining its original phase data and payments. -/
 inductive Code where
   /-- An exact initial tail before normalization. -/ | initial (value : Basic.Canonical)

@@ -173,7 +173,6 @@ private theorem clockJets (jet : EdgeJet layout corner) (time : Rational)
   exact ⟨(congrArg Canonical.re first).symm, (congrArg Canonical.im first).symm,
     congrArg Point.x second, congrArg Point.y second⟩
 
-set_option genInjectivity false in
 /-- Certified upper bounds on both actual quotient jets, with a positive original tangent floor. -/
 public structure JetBounds (jet : EdgeJet layout corner) where
   /-- The common magnitude bound on both original velocity coordinates. -/

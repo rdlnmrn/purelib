@@ -51,7 +51,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {source :
   Differential genus} {root : Named}
   {target : Coordinate}
 
-set_option genInjectivity false in
 /-- Retain a computed comparison budget and a certified tail of the original period schedule.
 
 The chosen stage meets the requested minimum and pays the spatial half-target before numerical sampling, so a finite
@@ -71,7 +70,6 @@ structure PeriodTail (initial : RootClosedState curve source root) (targets : Li
 
 constructive_injectivity PeriodTail
 
-set_option genInjectivity false in
 /-- Retain one actual period sample together with its certified tail budget.
 
 The numerical value has an exact readback to the original flat model and a strict comparison with the same controlled

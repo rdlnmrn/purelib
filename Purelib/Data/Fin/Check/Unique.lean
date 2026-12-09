@@ -6,7 +6,6 @@ public import Purelib.Data.Fin.Check
 
 namespace Purelib.Data.Fin.Check
 
-set_option genInjectivity false in
 /-- Classify the satisfying indices of a finite predicate as empty, unique, or ambiguous. -/
 public inductive Unique {size : Nat} (predicate : Fin size → Prop) where
   /-- Every original index fails the given predicate. -/
@@ -44,7 +43,6 @@ public def inspect {size : Nat} (predicate : Fin size → Prop) [DecidablePred p
 
 end Unique
 
-set_option genInjectivity false in
 /-- The original index's exact incidence in a finite feasible-pair relation. -/
 public inductive Reciprocal {size targets : Nat} (feasible : Fin size → Fin targets → Prop)
     (index : Fin size) where

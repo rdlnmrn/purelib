@@ -37,7 +37,6 @@ open BoundaryGrid
 open BoundaryGrid.SourcePayments
 open Periods.HigherDegree
 
-set_option genInjectivity false in
 /-- Normalized period matrix `Ω = A⁻¹ B`, synchronized quotient and Riemann bilinear relations. -/
 public structure HigherDegreePeriodsNormalized {g : Nat} (aMatrix bMatrix : NamedMatrix g)
     (scalarFloor : ScalarTailLowerCertificate aMatrix) where
@@ -55,7 +54,6 @@ public structure HigherDegreePeriodsNormalized {g : Nat} (aMatrix bMatrix : Name
   /-- Symmetry `Ω = Ωᵀ` of the normalized period matrix. -/
   symmetry : MatrixEquivalent omega (transpose omega)
 
-set_option genInjectivity false in
 /-- Complete curve-only period theorem data for a higher-degree superelliptic curve `y^m = f(x)`. -/
 public structure HigherDegreePeriods {sheets : Nat} (curve : Curve sheets) where
   /-- The retained named A-period matrix over the curve's holomorphic differential basis. -/

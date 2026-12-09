@@ -34,7 +34,6 @@ abbrev Invalid (source : Source program Item) :=
   | .operation _ bank => bank
   | .index _ _ bank _ => bank
 
-set_option genInjectivity false in
 /-- An actual indexed model receipt and the bank retained after acquiring it.
 
 The receipt belongs to the original cached program and requested index. The
@@ -83,7 +82,6 @@ theorem acquireRecordedUsing_hit
   rw [hit]
   exact ⟨rfl, rfl⟩
 
-set_option genInjectivity false in
 /-- The actual bank, model occurrences and forwarded exchanges of an adaptive replay.
 
 The initial bank remains a tail of the current bank. Every successful
@@ -187,7 +185,6 @@ theorem ReadState.Extends.exchanges
     (extension : first.Extends last) : ∃ added, last.exchanges = first.exchanges ++ added :=
   extension.2.2
 
-set_option genInjectivity false in
 /-- An adaptive model read failure with the state retained at that boundary. -/
 inductive ReadFailure
     (source : Source program Item) (initial : List Item)

@@ -54,7 +54,6 @@ public theorem value_level (ready : LeafParents saved leaf) (proper : box.Proper
   dsimp only [initial, final]
   ring1
 
-set_option genInjectivity false in
 /-- The exact root of the axial restriction of an original blended plane. -/
 public structure AxialRoot (ready : LeafParents saved leaf) (time : Rational) (axis : Fin 3) where
   /-- The actual rational height of every original transverse point of the section. -/
@@ -66,14 +65,12 @@ public structure AxialRoot (ready : LeafParents saved leaf) (time : Rational) (a
   /-- The retained height is a zero of the actual normalized plane. -/
   reads : spatialCoordinate (ready.normal time) axis * height + ready.offset time = 0
 
-set_option genInjectivity false in
 /-- A whole rectangular transverse zero section at one clock in one common box leaf. -/
 public structure AxialSection (ready : LeafParents saved leaf) (time : Rational) (axis : Fin 3)
     extends AxialRoot ready time axis where
   /-- The retained root height belongs to the original chart domain. -/
   inside : ((shared.partition.leaves.get leaf).axis axis).Contains height
 
-set_option genInjectivity false in
 /-- The exact axial-section check keeps the actual first transverse, constant-axis or height failure. -/
 public inductive AxialOutcome (ready : LeafParents saved leaf) (time : Rational) (axis : Fin 3) where
   /-- A nonzero transverse coordinate is present in this actual original blended plane. -/

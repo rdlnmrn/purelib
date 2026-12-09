@@ -55,7 +55,6 @@ end Faces
 
 namespace Mesh.Coordinates
 
-set_option genInjectivity false in
 /-- The original indexed whole-face query and both of its unit clocks at a point in the actual leaf. -/
 public structure PointQuery (coordinates : Coordinates mesh)
     (row : Fin coordinates.count) (sheet : Fin degree.value) (point : Canonical) : Type 1 where

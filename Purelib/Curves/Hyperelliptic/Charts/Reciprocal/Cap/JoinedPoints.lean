@@ -99,7 +99,6 @@ open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.TerminalModels (Terminal)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathCover (Parent ParentData)
 
-set_option genInjectivity false in
 /-- Both evaluated occurrences and the certified discrepancy of their selected values are retained. The two local
 request types may differ. -/
 structure JoinedPoints (First : Type u) (Last : Type v) (firstValue : First → Gaussian)

@@ -114,7 +114,7 @@ theorem controlledChild_inside_owner
       (Budget.windingTarget_pos (boundary := boundary) squarefree family)
       classified.entry state.box
       state.clearance.residualInteriorRadius_pos owner.parameter
-      owner.parameterInside owner.denominatorNonzero pointInside margins.1
+      owner.parameterInside owner.denominatorNonzero margins.1
       margins.2.1 margins.2.2.1 margins.2.2.2
       ((Budget.windingTarget_le_interiorGap
           (boundary := boundary) squarefree family).trans

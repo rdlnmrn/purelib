@@ -16,7 +16,6 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Substitution.QuarterTurn
 
-set_option genInjectivity false in
 /-- The two retained checked Sylvester preparations of the same original source polynomial.
 
 Each axis keeps its actual scaled inverse, nonzero scalar and acceptance or

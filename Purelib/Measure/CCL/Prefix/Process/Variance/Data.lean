@@ -35,7 +35,6 @@ open Purelib.Data.CCL.Encoding in
 open Purelib.Data.Rat in
 open Purelib.Geometry.Projective in
 open Purelib.Measure in
-set_option genInjectivity false in
 /-- Sensitivity data for a probe and its squared deviation about the process's fixed witness mean.
 
 The certificate is indexed by the exact original prefix process, finite distribution and probe, with separate positive

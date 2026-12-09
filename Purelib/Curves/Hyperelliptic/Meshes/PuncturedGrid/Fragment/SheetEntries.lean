@@ -255,7 +255,6 @@ section
 
 attribute [local irreducible] SheetEntry.OriginalComparison
 
-set_option genInjectivity false in
 /-- The selected face occurrence names the original request root at the actual fragment start, including nonvertex and
 reversed-edge starts. -/
 structure SheetEntry (fragment : RegularFaces.RegularPrimitiveFragment axes parent partition interval)
@@ -336,7 +335,6 @@ variable {partition : Partition 0 1 (axes.parameters parent)}
 
 section RegularPrimitiveFragments
 
-set_option genInjectivity false in
 /-- Every interval of this original parent has an assigned cached face occurrence; the dependent spine cannot omit a
 difficult fragment. -/
 inductive FragmentSheets (domains : DomainBanks.FaceDomainBank frames base.faces.regulars)
@@ -420,7 +418,6 @@ end RegularPrimitiveFragments
 
 section RegularPrimitiveSplits
 
-set_option genInjectivity false in
 /-- Complete sheet assignments for the exact original request and splitting spines. The shared domain bank is an input,
 so no per-fragment bank is rebuilt. -/
 inductive SplitSheets (domains : DomainBanks.FaceDomainBank frames base.faces.regulars) :

@@ -33,7 +33,6 @@ open Prepared (UncutFrame MetricBounds UncutAngular CheckedFrameReading)
 variable {strip : GraphStrip} {cuts : List Rational} {depth : Nat}
 variable {checked : Prepared strip cuts depth} {metric : Field}
 
-set_option genInjectivity false in
 /-- A frame using the same retained finite quarter-period scale on the original metric.
 
 The symbolic density is used by the frame scanner. The original samples

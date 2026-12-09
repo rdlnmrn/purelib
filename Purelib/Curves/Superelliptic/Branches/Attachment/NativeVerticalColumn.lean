@@ -144,7 +144,6 @@ attribute [local irreducible] LiftedMeshes.VertexPreparation LiftedMeshes.Vertex
   Framed.BranchFramePath NativeVerticalColumn.SourceData NativeVerticalColumn.Prefixes
   NativeVerticalColumn.Rows NativeVerticalColumn.WordData
 
-set_option genInjectivity false in
 set_option cleanup.letToHave false in
 /-- The actual original column rows and strict-prefix table with their concatenated native edge path.
 

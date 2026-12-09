@@ -190,7 +190,6 @@ def locate {sheet : Fin 2} (domain : Periods.PeriodDomain models sheet) (point :
 
 end PeriodDomain
 
-set_option genInjectivity false in
 /-- The cached split-mesh vertex indices of the original path endpoints. -/
 structure EnteredEndpoints (vertexCount : Nat) where
   /-- The cached index of the original starting point in the retained split mesh. -/
@@ -198,7 +197,6 @@ structure EnteredEndpoints (vertexCount : Nat) where
   /-- The cached index of the original finishing point in the retained split mesh. -/
   last : Fin vertexCount
 
-set_option genInjectivity false in
 /-- Parent reachability and endpoint-coordinate readback laws for an entered path. -/
 structure EnteredPathLaws (models : BranchCellBank.FaceModels frames face)
     (prepared : CoveredTracedPath path owner) (differential : Differential genus) (parentSheet : Fin 2)
@@ -213,7 +211,6 @@ structure EnteredPathLaws (models : BranchCellBank.FaceModels frames face)
   /-- The cached last mesh vertex is exactly the original path finish. -/
   last_eq : mesh.mesh.surface.mesh.coordinate endpoints.last = finish
 
-set_option genInjectivity false in
 /-- All expensive finite data are explicit caches. The source owner is the one in the supplied preparation, not an
 independently prepared substitute. -/
 structure EnteredPath (models : BranchCellBank.FaceModels frames face) (prepared :

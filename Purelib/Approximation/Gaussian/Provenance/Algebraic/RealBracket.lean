@@ -6,6 +6,7 @@ public import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Provenance.PolynomialRoot
 public import Purelib.Data.Rat.Interval.SignBracket
 public import Purelib.Polynomial.Dense.Rational.Map.Gaussian
+import Purelib.Data.CCL.Name.RealBracket
 import Purelib.Approximation.Gaussian.Geometric.SignBracket
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
@@ -361,7 +362,6 @@ private def lazyEquivalentInBox {channel : CoherentNamed} (view : CertifiedName.
     (equivInBox view degGe2 w res margin marginPos tailStart insideStrict).compare
       leftStart rightStart target targetPos
 
-set_option genInjectivity false in
 /-- A real-polynomial winding-one root equipped with a pure rational sign bracket inside its initial box. -/
 structure RealRootData {channel : CoherentNamed} (view : CertifiedName.View channel) where
   /-- The defining polynomial has degree at least two. -/
@@ -486,47 +486,40 @@ def ofView? {channel : CoherentNamed} (view : CertifiedName.View channel) : Opti
       else none
   else none
 
+/-- The retained sign orientation determines one contracting sequence of real intervals. -/
+private def tower {channel : CoherentNamed} {view : CertifiedName.View channel}
+    (data : RealRootData view) : Data.CCL.Name.RealBracket :=
+  match data.bracket with
+  | .inl b => SignBracket.realBracket b
+  | .inr b => SignBracket.realBracket b
+
+private theorem tower_initial {channel : CoherentNamed} {view : CertifiedName.View channel}
+    (data : RealRootData view) : data.tower.initial = data.interval := by
+  unfold tower interval
+  cases data.bracket <;> rfl
+
 /-- The lazy bisection channel associated with this bracket. -/
 def bracketChannel {channel : CoherentNamed} {view : CertifiedName.View channel}
-    (data : RealRootData view) : CoherentNamed :=
-  match data.bracket with
-  | .inl b => SignBracket.channel b
-  | .inr b => SignBracket.channel b
+    (data : RealRootData view) : CoherentNamed := data.tower.channel
 
-/-- The underlying geometric sample stream of this bracket. -/
+/-- The original lower endpoints embedded on the real axis. -/
 private def bracketSource {channel : CoherentNamed} {view : CertifiedName.View channel}
-    (data : RealRootData view) : GeometricApproximation :=
-  match data.bracket with
-  | .inl b => SignBracket.source b
-  | .inr b => SignBracket.source b
+    (data : RealRootData view) : GeometricApproximation := data.tower.source
 
 private theorem bracketChannel_name {channel : CoherentNamed} {view : CertifiedName.View channel}
     (data : RealRootData view) :
-    data.bracketChannel.name = data.bracketSource.toApproximation.toNamed := by
-  unfold bracketChannel bracketSource
-  cases data.bracket with
-  | inl b => exact SignBracket.channel_name b
-  | inr b => exact SignBracket.channel_name b
+    data.bracketChannel.name = data.bracketSource.toApproximation.toNamed := rfl
 
 private theorem bracketSource_sample_inside {channel : CoherentNamed} {view : CertifiedName.View channel}
     (data : RealRootData view) (index : Nat) :
     data.interval.Contains (data.bracketSource.sample index).re := by
-  unfold bracketSource interval
-  cases data.bracket with
-  | inl b =>
-    rw [SignBracket.source_sample]
-    exact SignBracket.sample_inside b index
-  | inr b =>
-    rw [SignBracket.source_sample]
-    exact SignBracket.sample_inside b index
+  rw [← data.tower_initial]
+  have inside := data.tower.sample_inside (Nat.zero_le index)
+  exact ⟨data.tower.startsInside.1.trans inside.1, inside.2.trans data.tower.startsInside.2⟩
 
 private theorem bracketSource_sample_im {channel : CoherentNamed} {view : CertifiedName.View channel}
     (data : RealRootData view) (index : Nat) :
-    (data.bracketSource.sample index).im = 0 := by
-  unfold bracketSource
-  cases data.bracket with
-  | inl b => rw [SignBracket.source_sample]; rfl
-  | inr b => rw [SignBracket.source_sample]; rfl
+    (data.bracketSource.sample index).im = 0 := rfl
 
 /-- Squared lower-endpoint polynomial residual for a forward or reversed sign bracket. -/
 private theorem bracket_eval_sq_le {f : Rational → Rational} (b : Bracket f) :
@@ -554,70 +547,26 @@ private def directBracketResidual {channel : CoherentNamed} {view : CertifiedNam
   have scaleNonneg : 0 ≤ scale := mul_nonneg_direct slopeNonneg (sq_nonneg_direct _)
   refine ⟨scale, ⟨scaleNonneg, ?_⟩⟩
   intro k
-  unfold bracketSource
-  cases hB : data.bracket with
-  | inl b =>
-    have intEq : data.interval = b.interval := by unfold interval; rw [hB]
-    let cur := b.iterate k
-    have ref := b.iterate_refines k
-    have loIn : b.interval.Contains cur.interval.lower := ⟨ref.1, cur.interval.valid.trans ref.2⟩
-    have hiIn : b.interval.Contains cur.interval.upper := ⟨ref.1.trans cur.interval.valid, ref.2⟩
-    have lip := eval_sub_sq_le data.realPoly b.interval loIn hiIn
-    rw [SignBracket.source_sample, data.polyEq]
-    change normSq ((gaussianPolynomial data.realPoly).eval
-      (Data.Gaussian.Cast.CoordinateTaylor.ofCoordinate (SignBracket.sample b k))) ≤ quarterRadius scale k
-    rw [eval_gaussianPolynomial]
-    change normSq (realPoint (data.realPoly.eval (SignBracket.sample b k))) ≤ quarterRadius scale k
-    rw [normSq_realPoint]
-    change data.realPoly.eval cur.interval.lower ^ 2 ≤ quarterRadius scale k
-    have h1 := bracket_eval_sq_le cur
-    have h2 : (data.realPoly.eval cur.interval.upper - data.realPoly.eval cur.interval.lower) ^ 2 =
-        (data.realPoly.eval cur.interval.lower - data.realPoly.eval cur.interval.upper) ^ 2 := by ring1
-    rw [h2] at h1
-    have h3 : (cur.interval.lower - cur.interval.upper) ^ 2 = cur.interval.width ^ 2 := by
-      change (cur.interval.lower - cur.interval.upper) ^ 2 = (cur.interval.upper - cur.interval.lower) ^ 2
-      ring1
-    calc data.realPoly.eval cur.interval.lower ^ 2
-        ≤ denseEvalSqLipschitzBound data.realPoly b.interval * (cur.interval.lower - cur.interval.upper) ^ 2 :=
-          h1.trans lip
-      _ = denseEvalSqLipschitzBound data.realPoly b.interval * quarterRadius (b.interval.width ^ 2) k := by
-          rw [h3, b.iterate_width_sq]
-      _ = quarterRadius (denseEvalSqLipschitzBound data.realPoly b.interval * b.interval.width ^ 2) k := by
-          rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]; ring1
-      _ = quarterRadius scale k := by
-          dsimp only [scale, slope]; rw [intEq]
+  rw [data.polyEq]
+  change normSq ((gaussianPolynomial data.realPoly).eval
+    (Data.Gaussian.Cast.CoordinateTaylor.ofCoordinate (data.tower.interval k).lower)) ≤ quarterRadius scale k
+  rw [eval_gaussianPolynomial]
+  change normSq (realPoint (data.realPoly.eval (data.tower.interval k).lower)) ≤ quarterRadius scale k
+  rw [normSq_realPoint]
+  dsimp only [scale, slope]
+  rw [← data.tower_initial]
+  apply data.tower.eval_sq_le data.realPoly.eval (denseHornerSqBounds_nonneg _ _).2 (eval_sub_sq_le _ _) k
+  unfold tower
+  cases data.bracket with
+  | inl b => exact bracket_eval_sq_le (b.iterate k)
   | inr b =>
-    have intEq : data.interval = b.interval := by unfold interval; rw [hB]
     let cur := b.iterate k
-    have ref := b.iterate_refines k
-    have loIn : b.interval.Contains cur.interval.lower := ⟨ref.1, cur.interval.valid.trans ref.2⟩
-    have hiIn : b.interval.Contains cur.interval.upper := ⟨ref.1.trans cur.interval.valid, ref.2⟩
-    have lip := eval_sub_sq_le data.realPoly b.interval loIn hiIn
-    rw [SignBracket.source_sample, data.polyEq]
-    change normSq ((gaussianPolynomial data.realPoly).eval
-      (Data.Gaussian.Cast.CoordinateTaylor.ofCoordinate (SignBracket.sample b k))) ≤ quarterRadius scale k
-    rw [eval_gaussianPolynomial]
-    change normSq (realPoint (data.realPoly.eval (SignBracket.sample b k))) ≤ quarterRadius scale k
-    rw [normSq_realPoint]
-    change data.realPoly.eval cur.interval.lower ^ 2 ≤ quarterRadius scale k
-    have h1 := bracket_eval_sq_le cur
-    rw [DensePolynomial.eval_neg, DensePolynomial.eval_neg] at h1
-    have hEq1 : (-data.realPoly.eval cur.interval.lower) ^ 2 = data.realPoly.eval cur.interval.lower ^ 2 := by ring1
-    have hEq2 : (-data.realPoly.eval cur.interval.upper - -data.realPoly.eval cur.interval.lower) ^ 2 =
-        (data.realPoly.eval cur.interval.lower - data.realPoly.eval cur.interval.upper) ^ 2 := by ring1
-    rw [hEq1, hEq2] at h1
-    have h3 : (cur.interval.lower - cur.interval.upper) ^ 2 = cur.interval.width ^ 2 := by
-      change (cur.interval.lower - cur.interval.upper) ^ 2 = (cur.interval.upper - cur.interval.lower) ^ 2
-      ring1
-    calc data.realPoly.eval cur.interval.lower ^ 2
-        ≤ denseEvalSqLipschitzBound data.realPoly b.interval * (cur.interval.lower - cur.interval.upper) ^ 2 :=
-          h1.trans lip
-      _ = denseEvalSqLipschitzBound data.realPoly b.interval * quarterRadius (b.interval.width ^ 2) k := by
-          rw [h3, b.iterate_width_sq]
-      _ = quarterRadius (denseEvalSqLipschitzBound data.realPoly b.interval * b.interval.width ^ 2) k := by
-          rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]; ring1
-      _ = quarterRadius scale k := by
-          dsimp only [scale, slope]; rw [intEq]
+    have bound := bracket_eval_sq_le cur
+    rw [DensePolynomial.eval_neg, DensePolynomial.eval_neg] at bound
+    have lhs : (-data.realPoly.eval cur.interval.lower) ^ 2 = data.realPoly.eval cur.interval.lower ^ 2 := by ring1
+    have rhs : (-data.realPoly.eval cur.interval.upper - -data.realPoly.eval cur.interval.lower) ^ 2 =
+        (data.realPoly.eval cur.interval.upper - data.realPoly.eval cur.interval.lower) ^ 2 := by ring1
+    rwa [lhs, rhs] at bound
 
 /-- Lipschitz margin keeping all sufficiently small-residual points strictly away from a nonzero endpoint. -/
 private theorem away_from_endpoint {p : CoordinatePolynomial} {span : Interval.Bounds}
@@ -829,60 +778,20 @@ def equivalentOfRealResidual {channel : CoherentNamed} {view : CertifiedName.Vie
 def equivalentBracket {channel : CoherentNamed} {view : CertifiedName.View channel}
     (data : RealRootData view) :
     NamedEquivalent channel.name data.bracketChannel.name := by
-  let b0 := view.track.initial.box
-  let span : Interval.Bounds := ⟨b0.xLower, b0.xUpper, b0.x_valid⟩
   let ⟨scaleB, ⟨scaleBNonneg, boundB⟩⟩ := data.directBracketResidual
   let res : Residual view.polynomial data.bracketChannel :=
     Residual.ofGeometric view.input.degreePositive data.bracketSource
       (data.bracketChannel_name ▸ NamedEquivalent.refl _) scaleB scaleBNonneg boundB
   exact data.equivalentOfRealResidual data.bracketChannel res (fun k => by
-    have hLo : span.lower ≤ data.interval.lower := by
-      change view.track.initial.box.xLower ≤ data.interval.lower
-      unfold interval
-      cases hB : data.bracket with
-      | inl b =>
-        have r := data.refines
-        rw [hB] at r
-        exact r.1
-      | inr b =>
-        have r := data.refines
-        rw [hB] at r
-        exact r.1
-    have hHi : data.interval.upper ≤ span.upper := by
-      change data.interval.upper ≤ view.track.initial.box.xUpper
-      unfold interval
-      cases hB : data.bracket with
-      | inl b =>
-        have r := data.refines
-        rw [hB] at r
-        exact r.2
-      | inr b =>
-        have r := data.refines
-        rw [hB] at r
-        exact r.2
-    have hIn := data.bracketSource_sample_inside k
-    have hIm : (data.bracketSource.sample k).im = 0 := by
-      unfold bracketSource
-      cases data.bracket <;> (rw [SignBracket.source_sample]; rfl)
-    have hEq : data.bracketSource.sample k = realPoint (data.bracketSource.sample k).re := by
-      cases hS : data.bracketSource.sample k with
-      | mk re im =>
-        rw [hS] at hIm
-        dsimp only at hIm
-        cases hIm
-        rfl
-    exact ⟨(data.bracketSource.sample k).re, hEq, ⟨hLo.trans hIn.1, hIn.2.trans hHi⟩⟩)
+    have inside := data.bracketSource_sample_inside k
+    exact ⟨(data.bracketSource.sample k).re, rfl,
+      data.refines_lower.trans inside.1, inside.2.trans data.refines_upper⟩)
 
 /-- Certify operational realness of this real-polynomial winding-one root without `stateAt 1`. -/
 def real {channel : CoherentNamed} {view : CertifiedName.View channel} (data : RealRootData view) :
     NamedEquivalent channel.name channel.conj.name := by
   have eqB := data.equivalentBracket
-  have bReal : NamedEquivalent data.bracketChannel.name data.bracketChannel.conj.name := by
-    unfold bracketChannel
-    cases data.bracket with
-    | inl b => exact SignBracket.real b
-    | inr b => exact SignBracket.real b
-  exact eqB.trans (bReal.trans (CoherentNamed.conj_respects eqB.symm))
+  exact eqB.trans (data.tower.isReal.trans (CoherentNamed.conj_respects eqB.symm))
 
 /-- Certify equality when a rational point inside the initial box is an exact root of `data.realPoly`. -/
 def equalOfExactRoot {channel : CoherentNamed} {view : CertifiedName.View channel}

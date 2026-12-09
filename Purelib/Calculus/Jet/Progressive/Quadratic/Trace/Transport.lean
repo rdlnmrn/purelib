@@ -38,7 +38,6 @@ section Trace
 
 open Purelib.Data in
 open Purelib.Calculus.Jet.Quadratic.Basic in
-set_option genInjectivity false in
 /-- Geometric closeness and quadrance bounds for a fixed sequence of certificates.
 
 The increment and certificate sequence are parameters, preserving their identity. The retained scale and center bound

@@ -135,7 +135,6 @@ end Word
 
 namespace Filling
 
-set_option genInjectivity false in
 /-- The original star payload can be indexed by its supplied actual closed corner path. -/
 structure StarCache.At (bank : Bank common) (vertex : Fin vertexCount)
     (path : Incidence.Path surface.incidence (surface.links vertex).first (surface.links vertex).first) where
@@ -329,7 +328,6 @@ transport. The recursive tail is indexed by the same original next stage.
       (Filling.StarCache bank vertex closed × Transport bank (rotationLast vertex closed reversed rotation)) ×
         (Transport bank (Word.ofSignedPath before enter) × Caches.Data bank remaining)
 
-set_option genInjectivity false in
 /-- Materialized original caches indexed by the same unchanged finite contraction stage and seam bank.
 
 The payload retains each original star and route cache exactly. This owner
@@ -531,7 +529,6 @@ section
 attribute [local irreducible] Purelib.Geometry.Plane.Metric.Gram.turn
   Purelib.Geometry.Plane.Metric.Gram.pairing Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add
 
-set_option genInjectivity false in
 /-- A closed-link reading retains its actual original star, completed realizer and one saved coordinate result. -/
 structure ClosedLinkCache (bank : Bank common) (vertex : Fin vertexCount) where
   /-- The checked closed-link evidence for the original vertex. -/
@@ -554,7 +551,6 @@ structure ClosedLinkCache (bank : Bank common) (vertex : Fin vertexCount) where
   canonicalWord : {word : Word common (surface.links vertex).first.face (surface.links vertex).first.face //
     word = (Word.ofPath ((surface.links vertex).closedPath closed)).reverse}
 
-set_option genInjectivity false in
 /-- An open-link reading retains its actual original corner caches and the same once-joined coordinate refinement. -/
 structure OpenLinkCache (bank : Bank common) (vertex : Fin vertexCount) where
   /-- The checked open-link evidence for the original vertex. -/

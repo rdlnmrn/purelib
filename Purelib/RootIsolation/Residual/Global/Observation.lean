@@ -41,7 +41,6 @@ classifier never constructs or quantifies over a completed root.
 
 namespace Purelib.RootIsolation.Residual.Global
 
-set_option genInjectivity false in
 /-- Total result of inspecting an arbitrary displayed Gaussian-rational
 sample.  The failure constructor records the explicit rational inequality
 that prevented localization. -/

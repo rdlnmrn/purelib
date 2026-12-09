@@ -87,7 +87,6 @@ open Purelib.Curves.Hyperelliptic in
     fineMask excision position = true → fineMask excision next = false → False
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- A certified absent interface or its exact selected-to-discarded neighbor and allocated request.
 
 The retained original face, side, mask and neighbor index distinguish the negative certificate from the concrete request

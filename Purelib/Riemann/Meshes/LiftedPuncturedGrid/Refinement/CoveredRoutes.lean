@@ -76,7 +76,6 @@ theorem covered_separated (index : Data.Index branches)
 
 end ClearanceRefinement
 
-set_option genInjectivity false in
 /-- The retained original grid, covered parents, and closed centered chain inputs of a covered route. -/
 structure CoveredRouteInputs : Type _ where
   /-- The retained original lifted punctured grid input. -/
@@ -86,7 +85,6 @@ structure CoveredRouteInputs : Type _ where
   /-- The retained original closed centered path chain. -/
   storedChain : Cached chain
 
-set_option genInjectivity false in
 /-- The primitive-axis partition, located splits, cell classifications, and regularity witnesses of a covered route. -/
 structure CoveredRoutePartition (chosen : CoveredClearance (base := base) covered)
     (retained : Cached (original.refineClearance chosen.val.2)) : Type _ where
@@ -103,7 +101,6 @@ structure CoveredRoutePartition (chosen : CoveredClearance (base := base) covere
     retained.value.fineBase.faces classified.value
     (retained.value.covered_separated (chosen := chosen)))
 
-set_option genInjectivity false in
 /-- The retained original grid/source/chain inputs and every actual new finite geometry cache.
 
 All caches are existing mathematical owners with whole original factories.

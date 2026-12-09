@@ -367,7 +367,6 @@ theorem maxRootDisplacementSq_nonneg {n : Nat} (p : Fin n → Coefficient) (perm
       · rw [dite_eq_right h]
         exact maxRootDisplacementSq_nonneg p perm m
 
-set_option genInjectivity false in
 /-- A certified Vieta root-space loop realizing `perm` at basepoint `p` while avoiding `E(vieta(r)) = 0`. -/
 structure VietaLoop {n : Nat} (p : Fin n → Coefficient) (perm : Bijection n n)
     (E : Sparse Coefficient n) where
@@ -396,7 +395,6 @@ def buildVietaLoop {n : Nat} (p : Fin n → Coefficient) (perm : Bijection n n)
     (combinedPullback_eval_zero_ne perm distinct excNe)
     (combinedPullback_eval_one_ne perm distinct excNe)⟩
 
-set_option genInjectivity false in
 /-- A certified finite chain of root-space steps from `0` to `1` with uniform step,
 root-separation, and exceptional-clearance bounds. -/
 structure SubdividedTrace {n : Nat} (p : Fin n → Coefficient) (perm : Bijection n n)

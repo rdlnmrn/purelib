@@ -35,7 +35,6 @@ variable {polynomial : SquareFactor.GaussianPolynomial} {request : SquareFactor.
 abbrev Realization (start : IntegrationLayers.Layer safe 0) (index : Nat) :=
   {layer : IntegrationLayers.Layer safe index // layer = layerFrom start index}
 
-set_option genInjectivity false in
 /-- A next-layer request retaining the actual returned parent and its one computed original accuracy resolution. -/
 structure Request (start : IntegrationLayers.Layer safe 0) (index : Nat) where
   /-- The actual chronological parent with its original construction identity. -/ parent : Realization start index
@@ -72,7 +71,6 @@ theorem eq {start : IntegrationLayers.Layer safe 0} {index : Nat} (first second 
 
 end Request
 
-set_option genInjectivity false in
 /-- A displayed source request on the actual retained parent and resolution at its original chronological index. -/
 inductive Question (start : IntegrationLayers.Layer safe 0) where
   /-- Request one original next-layer source operation at this same retained chronological position. -/ | next
@@ -91,14 +89,12 @@ inductive Question (start : IntegrationLayers.Layer safe 0) where
         else .isFalse (fun same => by cases same; exact equal rfl)
       else .isFalse (fun equal => by cases equal; exact same rfl)
 
-set_option genInjectivity false in
 /-- The original next-layer source reply with its actual parent, request and chronological position. -/
 inductive Reply (start : IntegrationLayers.Layer safe 0) where
   /-- Retain the complete original selected-bank or cell reply at the same original parent and index. -/ | next
       (index : Nat) (request : Request start index)
       (reply : IntegrationLayers.Observation.NextReply request.parent.val request.resolution)
 
-set_option genInjectivity false in
 /-- A reply belongs to a different chronological index or violates the original next-refinement checking boundary. -/
 inductive Invalidity : Type 1 where
   /-- Retain the exact requested and reported chronological indices with their proved disagreement. -/ | index

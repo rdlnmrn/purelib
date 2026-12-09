@@ -105,11 +105,9 @@ private def chart (index : Fin 4) : Chart (Name.Basic.Named.exact (vertex index)
       cases possible
       exact denominator_lower index)
     (by
-      intro numerator denominator first last
+      intro numerator first
       change numerator = vertex index at first
-      change denominator = vertex index at last
       cases first
-      cases last
       exact reduced_bound index)
     (Name.Basic.Named.exact 0)
 
@@ -1847,11 +1845,9 @@ private theorem anchor_possible {candidate : Canonical}
         (charts.get (0 : Fin 4)).chart.factor (charts.get (0 : Fin 4)).chart.denominatorApart).state value →
       Norm.Basic.normSq value ≤ 0 := by
     intro value retained
-    obtain ⟨numerator, denominator, first, last, reading⟩ := Chart.Reduction.reduced_possible _ _ _ retained
+    obtain ⟨numerator, first, reading⟩ := Chart.Reduction.reduced_possible _ _ _ retained
     change numerator = vertex 0 at first
-    change denominator = vertex 0 at last
     cases first
-    cases last
     rewrite [factor, (by decide : vertex 0 = (1 : Canonical))] at reading
     have zero : ((1 * 1 - 1) / (1 * 1 + 1) : Canonical) = 0 := by decide
     rewrite [zero] at reading

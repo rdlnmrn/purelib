@@ -7,7 +7,6 @@ import Purelib.Polynomial.Power.Gaussian
 public import Purelib.RootIsolation.Power.Isolation.Track
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Apart
-import Purelib.Approximation.Gaussian.Name.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Name.Coherent.Apart
@@ -16,9 +15,9 @@ public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Co
 import Purelib.Approximation.Gaussian.Process.Apart.Possible
 import Purelib.Approximation.Gaussian.Process.Apart.Preparation
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
+public import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Square
+import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Constant
-import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 public import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 public import Purelib.Approximation.Gaussian.Sequence.Tail
 import Purelib.Data.Rat.Geometric.QuarterRadius
@@ -570,112 +569,13 @@ The original sample bound and geometric root-error scale give an explicit square
 center bound. -/
 @[expose] public def squareApproximation {parameter : Gaussian}
     (parameterNonzero : parameter ≠ 0) (sheet : Fin 2) : Approximation :=
-  let source := approximation parameterNonzero sheet
-  let scale := 4 * source.centerBound *
-    RootContinuation.CoherentRoot.scale (track parameterNonzero sheet)
-  { sample := fun index => source.sample index * source.sample index
-    radiusSq := quarterRadius scale
-    radiusSq_nonneg := quarterRadius_nonneg
-      (Arithmetic.mul_nonneg_direct
-        (Arithmetic.mul_nonneg_direct (by decide)
-          source.centerBound_nonneg)
-        (RootContinuation.CoherentRoot.scale_positive
-          (track parameterNonzero sheet)).le)
-    later_close := by
-      intro earlier later order
-      have movement := source.later_close order
-      have sourceRadiusLe : source.radiusSq earlier <=
-          quarterRadius
-            (RootContinuation.CoherentRoot.scale
-              (track parameterNonzero sheet)) earlier :=
-        quarterRadius_antitone
-          (RootContinuation.CoherentRoot.scale_positive
-            (track parameterNonzero sheet)).le
-          ((Order.max_eq_natMax (baseIndex parameterNonzero sheet) earlier).symm ▸ Order.le_max_right (baseIndex
-            parameterNonzero sheet) earlier)
-      have firstTerm :
-          Gaussian.Norm.Basic.normSq ((source.sample later - source.sample earlier) *
-              source.sample later) <=
-            quarterRadius
-                (RootContinuation.CoherentRoot.scale
-                  (track parameterNonzero sheet)) earlier *
-              source.centerBound := by
-        rw [Gaussian.Norm.Basic.normSq_mul]
-        exact Arithmetic.mul_le_mul_direct
-          (movement.trans sourceRadiusLe) (source.sample_bounded later)
-          (Gaussian.Norm.Basic.normSq_nonneg _) (quarterRadius_nonneg
-            (RootContinuation.CoherentRoot.scale_positive
-              (track parameterNonzero sheet)).le earlier)
-      have secondTerm :
-          Gaussian.Norm.Basic.normSq (source.sample earlier *
-              (source.sample later - source.sample earlier)) <=
-            source.centerBound *
-              quarterRadius
-                (RootContinuation.CoherentRoot.scale
-                  (track parameterNonzero sheet)) earlier := by
-        rw [Gaussian.Norm.Basic.normSq_mul]
-        exact Arithmetic.mul_le_mul_direct
-          (source.sample_bounded earlier) (movement.trans sourceRadiusLe)
-          (Gaussian.Norm.Basic.normSq_nonneg _) source.centerBound_nonneg
-      have identity :
-          source.sample later * source.sample later -
-              source.sample earlier * source.sample earlier =
-            (source.sample later - source.sample earlier) *
-                source.sample later +
-              source.sample earlier *
-                (source.sample later - source.sample earlier) := by
-        apply Gaussian.Basic.ext <;>
-          simp only [Gaussian.Basic.sub_re, Gaussian.Basic.sub_im, Gaussian.Basic.add_re, Gaussian.Basic.add_im,
-            Gaussian.Basic.mul_re, Gaussian.Basic.mul_im] <;> ring1
-      rw [identity]
-      calc
-        Gaussian.Norm.Basic.normSq
-            ((source.sample later - source.sample earlier) *
-                source.sample later +
-              source.sample earlier *
-                (source.sample later - source.sample earlier)) <=
-          2 *
-            (Gaussian.Norm.Basic.normSq ((source.sample later - source.sample earlier) *
-                source.sample later) +
-              Gaussian.Norm.Basic.normSq (source.sample earlier *
-                (source.sample later - source.sample earlier))) :=
-          Gaussian.Norm.Bounds.normSq_add_le_two _ _
-        _ <= 2 *
-            (quarterRadius
-                (RootContinuation.CoherentRoot.scale
-                  (track parameterNonzero sheet)) earlier *
-                source.centerBound +
-              source.centerBound *
-                quarterRadius
-                  (RootContinuation.CoherentRoot.scale
-                    (track parameterNonzero sheet)) earlier) :=
-          Arithmetic.mul_le_mul_of_nonneg_left_direct
-            (add_le_add firstTerm secondTerm) (by decide)
-        _ = quarterRadius scale earlier := by
-          rw [quarterRadius_eq_mul_pow,
-            quarterRadius_eq_mul_pow]
-          dsimp only [scale]
-          ring1
-    refineIndex current target _ :=
-      Search.firstQuarterBelow scale current target
-    refineIndex_ge current target _ :=
-      Search.firstQuarterBelow_ge scale current target
-    refineIndex_accurate :=
-      Search.firstQuarterBelow_accurate scale
-        (Arithmetic.mul_nonneg_direct
-          (Arithmetic.mul_nonneg_direct (by decide)
-            source.centerBound_nonneg)
-          (RootContinuation.CoherentRoot.scale_positive
-            (track parameterNonzero sheet)).le)
-    centerBound := source.centerBound * source.centerBound
-    centerBound_nonneg := Arithmetic.mul_nonneg_direct
-      source.centerBound_nonneg source.centerBound_nonneg
-    sample_bounded := by
-      intro index
-      rw [Gaussian.Norm.Basic.normSq_mul]
-      exact Arithmetic.mul_le_mul_direct
-        (source.sample_bounded index) (source.sample_bounded index)
-        (Gaussian.Norm.Basic.normSq_nonneg _) source.centerBound_nonneg }
+  Purelib.Approximation.Gaussian.Sequence.Arithmetic.Square.squareOfRadiusBound
+    (approximation parameterNonzero sheet) (RootContinuation.CoherentRoot.scale (track parameterNonzero sheet))
+    (RootContinuation.CoherentRoot.scale_positive (track parameterNonzero sheet)).le fun index =>
+      quarterRadius_antitone (RootContinuation.CoherentRoot.scale_positive (track parameterNonzero sheet)).le
+        (show index ≤ max (baseIndex parameterNonzero sheet) index from by
+          rw [Order.max_eq_natMax]
+          exact Order.le_max_right _ _)
 
 /-- Each squared-approximation sample is the product of the corresponding retained root sample with itself.
 
@@ -702,49 +602,11 @@ controls every later pair of samples. -/
     (parameterNonzero : parameter ≠ 0) (sheet : Fin 2) :
     Equivalence.Equivalent
       (squareApproximation parameterNonzero sheet)
-      (Sequence.Constant.constantApproximation parameter) where
-  compare := by
-    intro leftStart rightStart target positive
-    let start := max leftStart rightStart
-    let scale := RootContinuation.CoherentRoot.residualScale
-      (Power.Gaussian.rootPolynomial parameter degreeTwo)
-      (Box.largeSquareBox
-        (Power.Gaussian.rootPolynomial parameter degreeTwo))
-      (track parameterNonzero sheet)
-    let index := Search.firstQuarterBelow scale start target
-    have radiusSmall : quarterRadius scale index < target :=
-      Search.firstQuarterBelow_accurate scale
-        (RootContinuation.CoherentRoot.residualScale_nonneg
-          (Power.Gaussian.rootPolynomial parameter degreeTwo)
-          (Box.largeSquareBox
-            (Power.Gaussian.rootPolynomial parameter degreeTwo))
-          (track parameterNonzero sheet)) start target positive
-    exact
-      { leftIndex := index
-        rightIndex := index
-        left_ge := by
-          apply Nat.le_trans _ (Search.firstQuarterBelow_ge scale start target)
-          change leftStart ≤ max leftStart rightStart
-          rewrite [Order.max_eq_natMax]
-          exact Order.le_max_left leftStart rightStart
-        right_ge := by
-          apply Nat.le_trans _ (Search.firstQuarterBelow_ge scale start target)
-          change rightStart ≤ max leftStart rightStart
-          rewrite [Order.max_eq_natMax]
-          exact Order.le_max_right leftStart rightStart
-        close := by
-          intro leftLater rightLater leftOrder _rightOrder
-          have residualBound := sample_residual_le parameterNonzero sheet
-            leftLater
-          have radiusLater := quarterRadius_antitone
-            (RootContinuation.CoherentRoot.residualScale_nonneg
-              (Power.Gaussian.rootPolynomial parameter degreeTwo)
-              (Box.largeSquareBox
-                (Power.Gaussian.rootPolynomial parameter degreeTwo))
-              (track parameterNonzero sheet)) leftOrder
-          simpa only [squareApproximation_sample,
-            Sequence.Constant.constantApproximation, Gaussian.Norm.Basic.normSq_eq_canonical] using
-              residualBound.trans_lt (radiusLater.trans_lt radiusSmall) }
+      (Sequence.Constant.constantApproximation parameter) :=
+  Equivalence.Equivalent.of_geometric_residual_common _ parameter _
+    (RootContinuation.CoherentRoot.residualScale_nonneg _ _ (track parameterNonzero sheet)) fun index => by
+      simpa only [squareApproximation_sample, Purelib.Data.Gaussian.Norm.Basic.normSq_eq_canonical]
+        using sample_residual_le parameterNonzero sheet index
 
 section
 open Purelib.Approximation
@@ -758,26 +620,10 @@ approximation. -/
       (CoherentNamed.mul
         (rawRoot parameterNonzero sheet)
         (rawRoot parameterNonzero sheet)).name
-      (Name.Basic.Named.exact parameter) := by
-  let source := approximation parameterNonzero sheet
-  let product := squareApproximation parameterNonzero sheet
-  have actualToProduct : NamedEquivalent
-      (Name.Basic.Named.mul source.toNamed source.toNamed)
-      product.toNamed :=
-    Sequence.Arithmetic.Multiplication.Bridge.mulToNamed_equivalent_pointwise
-      source source product (by intro index; rfl)
-  have productToConstant : NamedEquivalent product.toNamed
-      (Sequence.Constant.constantApproximation parameter).toNamed :=
-    Sequence.Name.Equivalence.approximationEquivalent_toNamed
-      (squareApproximation_equivalent_parameter parameterNonzero sheet)
-  exact Equivalence.NamedEquivalent.trans
-    (by simpa only [rawRoot,
-      CoherentNamed.mul,
-      CoherentNamed.ofApproximation, source, product]
-      using actualToProduct)
-    (Equivalence.NamedEquivalent.trans productToConstant
-      (Equivalence.NamedEquivalent.symm
-        (Sequence.Name.Exact.exact_toConstantNamed parameter)))
+      (Name.Basic.Named.exact parameter) :=
+  Sequence.Arithmetic.Square.namedSquare_equivalent_exact (approximation parameterNonzero sheet)
+    (squareApproximation parameterNonzero sheet) parameter (squareApproximation_sample parameterNonzero sheet)
+    (squareApproximation_equivalent_parameter parameterNonzero sheet)
 
 /-- The division-ready root still squares operationally to the exact radicand.
 
@@ -807,7 +653,6 @@ square certificate. -/
 end
 
 open Purelib.Approximation in
-set_option genInjectivity false in
 /-- One explicitly indexed coherent square-root sheet with apartness and square certificates.
 
 The retained persistent name is safe for division and its actual multiplication is operationally equivalent to the

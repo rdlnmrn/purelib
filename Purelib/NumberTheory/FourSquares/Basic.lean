@@ -20,7 +20,6 @@ namespace Purelib.NumberTheory.FourSquares.Basic
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Four displayed natural square roots represent the indexed natural value.
 
 The retained roots use the original natural power operation. Their defining

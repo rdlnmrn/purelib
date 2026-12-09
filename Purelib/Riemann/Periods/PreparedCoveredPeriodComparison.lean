@@ -130,7 +130,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {source :
   Differential genus}
   {root : Purelib.Riemann.Topology.PreparedRefinementRootChains.Named}
 
-set_option genInjectivity false in
 /-- A covered ancestor, primitive request and certified tail of the original period schedule.
 
 The retained cover supplies the primitive bank, while the original schedule's decay scale and cached budget bound every

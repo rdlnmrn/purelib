@@ -68,7 +68,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
     PreparedPatch parent} {data :
     Data patch count}
 
-set_option genInjectivity false in
 /-- The original controlled integral, reciprocal primitive and complete area requests sharing one source cache.
 
 Exact stage, primitive and total identities retain the common original computation while keeping the five error targets
@@ -94,7 +93,6 @@ structure CoupledLocalAreaRequest (cover : Cover data) (sourceTarget reciprocalT
 
 constructive_injectivity CoupledLocalAreaRequest
 
-set_option genInjectivity false in
 /-- A numerical plan paying original controlled primitive, complete area and total-discrepancy targets before sampling.
 
 The selected common stage extends the retained primitive plan and preserves its original minimum floor. -/

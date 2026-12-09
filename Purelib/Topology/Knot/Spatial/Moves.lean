@@ -54,8 +54,6 @@ open Purelib.Topology.Knot.Torus.Basic
 
 public section
 
-set_option genInjectivity false
-
 /-! ## Finite-support local spatial moves with positive clearance -/
 
 /-- A point lies strictly outside `box` with margin `≥ 1` along at least one coordinate axis. -/

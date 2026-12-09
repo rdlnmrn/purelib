@@ -39,7 +39,6 @@ open Purelib.LinearAlgebra.SpectralFlow.Crossings
 
 /-! ## 1. Zero-shift identification and zero-separated spectral partitions -/
 
-set_option genInjectivity false in
 /-- A `SpectralPartition A hA` in which every window lies cleanly on one side of `0`
 (`upper ≤ 0` or `0 ≤ lower`), guaranteeing `zeroInertiaAt A hA 0 = 0` and exact branch-level
 sign classification. -/

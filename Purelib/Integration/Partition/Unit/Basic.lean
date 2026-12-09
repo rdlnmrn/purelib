@@ -51,7 +51,6 @@ theorem intervalsBetween_valid {finish : Fraction.Rational} (upper : finish ≤ 
 
 end Basic
 
-set_option genInjectivity false in
 /-- A normalized unit partition retaining its sorted cuts and exact derived interval list.
 
 Every cut lies strictly between zero and one, and the interval cache is certified equal to the chain between those exact

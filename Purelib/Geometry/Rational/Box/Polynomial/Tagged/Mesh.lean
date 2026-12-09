@@ -26,7 +26,6 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Multivariate (Sparse)
 
-set_option genInjectivity false in
 /-- A finite tree of genuine coordinate cuts with an original tag at every leaf. -/
 inductive Mesh : Box → Type where
   /-- A single retained tagged box. -/

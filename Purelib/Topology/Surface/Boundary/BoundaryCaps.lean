@@ -326,7 +326,6 @@ theorem fans_incidence {target : Nat} (vertex : Fin count → Fin target)
 
 end
 
-set_option genInjectivity false in
 /-- Indexed faces and their automatically checked incidence are retained. Subsequent area computations do not rerun edge
 cancellation. -/
 structure Indexed (triangles : List (Stokes.OrientedTriangle count)) where

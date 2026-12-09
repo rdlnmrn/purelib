@@ -50,15 +50,16 @@
     (require! (empty? violations) (str "mathematical sources depend on regression modules: " (str/join "; " violations)))))
 (defn missing! [message required covered]
   (let [missing (set/difference required covered)] (require! (empty? missing) (str message (str/join ", " (sort missing))))))
-(def max-import-depth 186)
+(def max-import-depth 185)
 (def max-public-import-depth 149)
 (def subtree-depth-limits
   "Internal import-depth ceilings for deep subtrees (prevents silent re-serialization)."
-  {"Purelib.Curves.Superelliptic."          {:all 95 :public 82}
-   "Purelib.Curves.Superelliptic.Infinity." {:all 77 :public 69}
-   "Purelib.Curves.Hyperelliptic."          {:all 80 :public 68}
+  {"Purelib.Curves.Superelliptic."          {:all 78 :public 66}
+   "Purelib.Curves.Superelliptic.Infinity." {:all 59 :public 56}
+   "Purelib.Curves.Superelliptic.Branches." {:all 61 :public 53}
+   "Purelib.Curves.Hyperelliptic."          {:all 77 :public 65}
    "Purelib.Curves.Legendre."               {:all 56 :public 53}
-   "Purelib.Examples.Geometry.Sphere."      {:all 28 :public 22}
+   "Purelib.Examples.Geometry.Sphere."      {:all 27 :public 22}
    "Purelib.Geometry.Surfaces.Implicit."    {:all 48 :public 46}})
 (def max-test-public-imports
   "Ceiling on `public import` edges in non-facade `TestPurelib.*` modules."

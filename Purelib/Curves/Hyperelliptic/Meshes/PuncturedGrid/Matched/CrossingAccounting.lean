@@ -226,7 +226,6 @@ theorem
       FiniteSum.Fin.sumFin_sub]
   ring1
 
-set_option genInjectivity false in
 /-- Cached complete crossing-area and endpoint accounting on one retained sample bank.
 
 The corrected total retains its exact signed decomposition into area minus endpoints. -/

@@ -39,7 +39,6 @@ variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
 
 section
 
-set_option genInjectivity false in
 /-- A null triangle with exactly the first opposite side null. The other two sides are retained as explicit nonzero
 quadrances, so the spread at the first vertex is the sole vertex spread defined by the book. -/
 structure SinglyNullAtFirst where

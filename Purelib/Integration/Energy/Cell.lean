@@ -30,7 +30,6 @@ is not accepted as a direct positivity assertion about a completed matrix.
 namespace Purelib.Integration.Energy
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Retained nonnegative rational lower bounds for a cell's area and density. -/
 structure Cell where
   /-- The retained rational lower bound for cell area. -/ areaLower : Fraction.Rational

@@ -1,6 +1,10 @@
 module
 
-public import Purelib.Polynomial.Winding.Polygon.Triangle
+public import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
+public import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
+public import Purelib.Polynomial.Dense.Gaussian.Path.Segment
+public import Purelib.Polynomial.Winding.Polygon.Basic
+import Purelib.Polynomial.Winding.Polygon.Triangle
 public import Purelib.Polynomial.Dense.Gaussian.Constants
 public import Purelib.Polynomial.Dense.Multiplication.Basic
 import Purelib.Topology.Chain.PathBoundary.Cyclic

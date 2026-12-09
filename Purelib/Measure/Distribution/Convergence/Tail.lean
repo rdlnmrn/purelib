@@ -114,7 +114,6 @@ end
 
 open Purelib in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Retain one nonnegative second-moment ceiling for every observable in an exact finite list.
 
 Each membership-indexed bound uses the same original distribution and the retained common rational ceiling. -/

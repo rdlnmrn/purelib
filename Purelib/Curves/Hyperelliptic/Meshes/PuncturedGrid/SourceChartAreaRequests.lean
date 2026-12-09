@@ -109,7 +109,6 @@ variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.Hyperelliptic
   {domains : Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks.FaceDomainBank frames
     base.faces.regulars} {differential : Purelib.Curves.Hyperelliptic.Differentials.Basic.Differential genus}
 
-set_option genInjectivity false in
 /-- A paid transfer of an ordered source polygon to its original antisymmetric chart-edge valuation.
 
 Every signed occurrence retains its own source/chart request, while one magnitude reference and common stage pay the
@@ -176,7 +175,6 @@ magnitude reference. -/
   SourceChartComparison.Comparison
     sample.values sources source request.allowance (8 * fixed.bound + 2)
 
-set_option genInjectivity false in
 /-- A source/chart realization retaining the exact original request, sample and supplied source observation.
 
 Its comparison reuses that source summary and the original chart valuation at a paid common stage. -/

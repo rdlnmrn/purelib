@@ -30,7 +30,6 @@ open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Curves.Legendre.PicardFuchs
 
-set_option genInjectivity false in
 /-- The retained continued inverse-root chart, budget cache and source selection for a lifted cell. -/
 structure CellSource (parameter : Canonical) where
   /-- The original continued-chart observation count. -/
@@ -46,7 +45,6 @@ structure CellSource (parameter : Canonical) where
   /-- The original finite source selection and all six polynomial caches constructed at its chosen depth. -/
   request : Request cache floor target
 
-set_option genInjectivity false in
 /-- One original lifted cell with its actual shared source request and internally controlled relation primitives.
 
 The original continued chart and lifted-cell index are retained. Endpoint
@@ -129,7 +127,6 @@ abbrev request {parameter : Canonical} {start finish : LiftedPoint 2}
 
 end Cell
 
-set_option genInjectivity false in
 /-- An ordered source chain on an exact original lifted path.
 
 Each original cell retains its original regular chart, chosen depth,

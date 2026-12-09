@@ -38,7 +38,6 @@ open Fraction.Order
 @[expose] def conjugateDifference (original : CoherentNamed) : CoherentNamed :=
   original.add (original.conj.neg)
 
-set_option genInjectivity false in
 /-- The original requests and comparison used to transfer one prepared difference floor.
 
 The sum request retains both original operand readings and their exact sum.

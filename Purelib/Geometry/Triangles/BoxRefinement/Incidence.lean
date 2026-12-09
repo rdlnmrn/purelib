@@ -52,7 +52,6 @@ open Purelib.Topology.Surface.Sewing
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Projective.Hermitian (HermitianForm distanceSqForm)
 
-set_option genInjectivity false in
 /-- The exact retained one-cut transport of an ordered list of original opposite-edge pairs.
 
 Each entry keeps the original pair and the same once-computed cut, pairing,
@@ -286,7 +285,6 @@ theorem IndexedSeamPair.transportBatch_readback {first last : Canonical} {faces 
         rw [Map.map_append, Map.map_append, first.1, first.2, later.1, later.2]
         exact ⟨rfl, rfl⟩
 
-set_option genInjectivity false in
 /-- The exact retained one-cut transport of an ordered list of original loops. -/
 inductive LineCuts.LoopBatch {first last : Canonical} {faces : List CoordinateTriangle}
     (work : LineCuts first last faces) : List (LoopCandidate faces) → Type where
@@ -419,7 +417,6 @@ theorem IndexedLoop.transportBatch_candidates {first last : Canonical} {faces : 
           ⟨loop.vertex, step.val.result⟩ :: tail.childLoops
         rw [loop.transportRetained_candidate work step, ih tail]
 
-set_option genInjectivity false in
 /-- Cached propagation of supplied pairs and endpoint loops through a finite line sequence.
 
 Each stage retains both ordered input batches, their exact computed work, and
@@ -1098,7 +1095,6 @@ theorem LineSequence.PairTransport.singleIndexedOutputs_withFresh_sideBank_nodup
           exact cut.indexedPairStep_withFresh_sideBank_nodup pairs loops pairWork.val loopWork.val
             seams indexedLoops pairsRead loopsRead distinct
 
-set_option genInjectivity false in
 /-- Retained pair transport augmented with the fresh indexed seams from every actual cut.
 
 Each stage consumes the existing one-cut `PairTransport`, retains its exact
@@ -1193,7 +1189,6 @@ termination_by structural transport
   let retained := work.transportSeamPairs [] []
   (retained.indexedOutputs [] [] rfl rfl).val
 
-set_option genInjectivity false in
 /-- The exact ordered side-selection batches retained through a finite line sequence. -/
 inductive LineSequence.SideTransport :
     {lines : List (Canonical × Canonical)} → {faces : List CoordinateTriangle} →
@@ -1491,7 +1486,6 @@ separate owners of their ordered descendant lists.
     (work : LineSequence lines [triangle]) (side : Fin 3) : List (IndexedSide work.leaves) :=
   (work.originalBoundaryTransport side).sources
 
-set_option genInjectivity false in
 /-- Retained boundary and fresh-seam work rooted at one original triangle.
 
 The three boundary traces keep their original `Fin 3` owner. The seam work

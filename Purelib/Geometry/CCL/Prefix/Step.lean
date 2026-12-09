@@ -46,7 +46,6 @@ its own squared-distance guard.
 
 end ChildForms
 
-set_option genInjectivity false in
 /-- Retain both exact incremental child formulas and their finite input-guard family for one original prefix enclosure.
 
 The original inverse-matrix cache is used directly in both pullbacks. The
@@ -156,7 +155,6 @@ def stableAt {previous : Encoding.Prefix.Enclosure} (children : ChildForms previ
 
 end ChildForms
 
-set_option genInjectivity false in
 /-- Sample-tail, admissibility and extension specification laws for a retained raw CCL prefix step. -/
 structure StepLaws (previous : Encoding.Prefix.Enclosure) (children : ChildForms previous)
     (signs : Hermitian.Box.SignNeighborhood children.forms previous.box)
@@ -176,7 +174,6 @@ structure StepLaws (previous : Encoding.Prefix.Enclosure) (children : ChildForms
   extensionSpec :
     extension = previous.appendWithBox choice.bit signs.box signs.proper signs.nested uniformStep
 
-set_option genInjectivity false in
 /-- Retain one computed proper-box extension of an exact original raw CCL prefix.
 
 The original child formulas, regular sample, sign clearances and affine tail

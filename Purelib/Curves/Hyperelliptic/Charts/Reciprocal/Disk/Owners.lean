@@ -3,6 +3,8 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
+public import Purelib.Geometry.Projective.Chordal.Enclosure.Infinity
+public import Purelib.Data.Cached
 import Purelib.Geometry.Rational.Box.Boundary
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal.Bounds
 
@@ -64,7 +66,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {collar :
   Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar.Data curve}
 
-set_option genInjectivity false in
 /-- The retained regular cap-model root channel at an original point of the full reciprocal disk.
 
 Its pointwise model view reuses the original cached polynomial and retains its exact disk containment evidence. -/
@@ -100,6 +101,50 @@ def innerEquivalent {data : ReciprocalInnerInverse.Data curve collar} {point : I
   InverseModelRootAgreement.equivalent_of_value outer.channel inner.channel rfl
 
 end DiskPoint
+
+open Purelib.Geometry.Projective
+
+/-- A finite reciprocal coordinate paid by the original coefficient radius.
+The coordinate is retained before any request for a square-root channel. -/
+structure ExteriorReading (curve : HyperellipticCurve genus) (x : Line.GaussianLine) where
+  /-- The decoded reciprocal, retained for later root and differential requests. -/
+  coordinate : Purelib.Data.Cached (x.q / x.p)
+  /-- This representative has a nonzero reciprocal denominator. -/
+  numerator : x.p ≠ 0
+  /-- The retained coordinate lies in the original coefficient disk. -/
+  inside : Reciprocal.Bounds.InDisk curve.polynomial coordinate.value
+
+constructive_injectivity ExteriorReading
+
+namespace ExteriorReading
+
+/-- Decode an admitted projective source once, including the zero reciprocal at infinity. -/
+def build (curve : HyperellipticCurve genus) {x : Line.GaussianLine} (valid : Line.Gaussian.Proj.HasNonzeroCoordinate x)
+    (outside : ReciprocalExteriorCollar.Exterior curve x) : ExteriorReading curve x :=
+  let domain := (ReciprocalExteriorCollar.exterior_iff_inDisk curve valid).mp outside
+  ⟨Purelib.Data.Cached.of _, domain.1, domain.2⟩
+
+/-- The retained disk reading also certifies the original representative's projective exterior condition. -/
+theorem outside {x : Line.GaussianLine} (reading : ExteriorReading curve x) :
+    ReciprocalExteriorCollar.Exterior curve x :=
+  (ReciprocalExteriorCollar.exterior_iff_inDisk curve (Or.inl reading.numerator)).mpr
+    ⟨reading.numerator, reading.coordinate.eq ▸ reading.inside⟩
+
+/-- Inspect the whole saved enclosure before requesting any cap or winding owner.
+The admitted branch decodes an original candidate on demand. An unresolved margin retains both failed tests. -/
+def inspect (curve : HyperellipticCurve genus) {Candidate : Line.GaussianLine → Sort u}
+    (enclosure : Chordal.Enclosure Candidate) :
+    Chordal.Enclosure.InfinityDecision Candidate id enclosure.center enclosure.radiusSq
+      (1 / (1 + ReciprocalExteriorCollar.radius curve ^ 2)) (∀ {x}, Candidate x → ExteriorReading curve x) :=
+  (enclosure.inspectInfinity _).mapWithin fun admitted {_} candidate =>
+    build curve (enclosure.valid candidate) (admitted candidate)
+
+/-- Prepare the regular channel of the supplied cap at the same cached reciprocal coordinate. -/
+def atCap {x : Line.GaussianLine} (reading : ExteriorReading curve x) (cap : ReciprocalInnerInverse.Data curve collar) :
+    DiskPoint cap reading.coordinate.value :=
+  DiskPoint.build cap reading.coordinate.value reading.inside
+
+end ExteriorReading
 
 /-- The actual inverse of the fixed affine boundary lies in the certified disk. The cached cap model therefore supplies
 its regular-factor root. -/

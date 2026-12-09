@@ -294,7 +294,6 @@ namespace Purelib.Curves.Superelliptic
 open Charts.Infinity
 open Purelib.Topology.BranchedCover
 
-set_option genInjectivity false in
 /-- The original components, cached label positions and lower powers, and materialized polygon cells.
 
 The cell complex is retained alongside its exact construction identity

@@ -56,7 +56,6 @@ evaluation, and at most one call to the already-total winding refinement.
 
 namespace Purelib.RootIsolation.Track.Exclusion.Homography
 
-set_option genInjectivity false in
 /-- A refined winding state carrying a uniform positive lower bound for one
 decoder denominator. -/
 structure SeparationOutput
@@ -169,7 +168,6 @@ positive uniform denominator margin. -/
   exact Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct distance
     (Gaussian.Norm.Basic.normSq_nonneg matrix.c)
 
-set_option genInjectivity false in
 /-- Exact finite outcome: either the decoder pole is a displayed root in the
 current box, or a refined state has a positive uniform denominator margin. -/
 inductive Decision

@@ -184,7 +184,6 @@ theorem magnitude_nonnegative (leftFixed : FaceMagnitudeBank domains leftDiffere
 
 end ExteriorLapRequest
 
-set_option genInjectivity false in
 /-- A paid comparison between either exterior lap and the actual closed exterior component list.
 
 One retained paired placement carries both polygon and differential increment requests, including the explicit lap-total

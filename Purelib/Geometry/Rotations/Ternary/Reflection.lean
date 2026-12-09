@@ -48,7 +48,6 @@ namespace Purelib.Algebra.Quadratic.Ternary.Basic.TernaryForm
 variable {K : Type*} [Field.ExplicitField K]
 section
 
-set_option genInjectivity false in
 /-- Cached first Cartan--Dieudonne reduction for a displayed rotation. A supplied non-null seed with non-null
 displacement determines a reflection which sends its image back to the seed; composing on the right therefore produces
 an orientation-reversing isometry fixing that seed. -/

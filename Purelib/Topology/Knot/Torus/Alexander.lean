@@ -91,7 +91,6 @@ def alexanderNumerator (p q : Nat) :
   TorusInvariants.mul (Products.oneSubPower (p * q))
     (Products.oneSubPower 1)
 
-set_option genInjectivity false in
 open Purelib.Topology.Knot.Torus in
 /-- Exact finite validation of a normalized torus Alexander polynomial. -/
 structure AlexanderCertificate (p q : Nat) where

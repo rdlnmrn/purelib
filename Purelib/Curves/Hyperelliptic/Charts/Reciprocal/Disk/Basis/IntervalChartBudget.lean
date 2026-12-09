@@ -375,7 +375,6 @@ open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
 
-set_option genInjectivity false in
 /-- A source-reading budget paying both the complete interval polygon and its endpoint discrepancy.
 
 The weight uses the selected dyadic depth and retained source slope before sampling. -/

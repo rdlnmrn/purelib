@@ -88,7 +88,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   {initial : Model
     (HyperellipticReciprocal.polynomial curve) box}
 
-set_option genInjectivity false in
 /-- A local reciprocal derivative-comparison preparation sharing the original regular cap bounds.
 
 The local residual polynomial and inverse ceiling are cached before refinement, with an exact common geometric error

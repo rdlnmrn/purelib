@@ -100,7 +100,6 @@ section Constructor
 
 attribute [local irreducible] Cut.Forest Cut.Polygon Cut.Pairing Cut.Word
 
-set_option genInjectivity false in
 /-- One retained canonical geometric cut of the exact original lifted mesh.
 
 The stored forest, selected polygon, occurrence-sensitive pairing and cut

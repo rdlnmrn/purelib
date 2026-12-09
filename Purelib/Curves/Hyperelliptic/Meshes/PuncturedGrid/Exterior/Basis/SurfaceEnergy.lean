@@ -99,7 +99,6 @@ variable {prepared :
   {request : SurfaceRequest.Request prepared basis target
     coefficientTarget coverFloor floor}
 
-set_option genInjectivity false in
 /-- The cached common numerical acquisition for every original surface component.
 
 Original plans, root readings and radial fans retain their exact shared stages and one common radial parameter bank. -/
@@ -176,7 +175,6 @@ def Traces {coefficients : GaussianVector genus} (samples : acquired.Samples
   Samples.PreparedTraces request.entries
     acquired.plans acquired.readings acquired.fans samples comparisons
 
-set_option genInjectivity false in
 /-- The cached component samples, prepared comparisons, traces and complete Gaussian total.
 
 Exact readback equalities retain all intermediate values, and the original surface budget bounds the total's imaginary

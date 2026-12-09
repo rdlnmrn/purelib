@@ -935,7 +935,6 @@ public theorem bWalk_eq_prepared {genus : Nat} {curve : HyperellipticCurve genus
 
 /-! ## Part 4: Full equivalence package to `PeriodTheorem.Result` and `riemann_period_theorem` -/
 
-set_option genInjectivity false in
 /-- Complete equivalence certificate tying fast period matrices `(fastA, fastB)` and their
 invertibility witness `fastInv` to any `PeriodTheorem.Result curve` (preserving the exact cycles
 and period ownership). -/

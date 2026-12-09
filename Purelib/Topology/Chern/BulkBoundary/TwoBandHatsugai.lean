@@ -50,7 +50,6 @@ public section
 
 /-! ## Half-plane truncated Toeplitz recurrence for 2-band nearest-neighbor symbols -/
 
-set_option genInjectivity false in
 /-- A 2-band nearest-neighbor Bloch symbol decomposed along axis 1:
 `H(z₁, z₂) = adjoint(A₁(z₂)) z₁⁻¹ + A₀(z₂) + A₁(z₂) z₁` for `z₂ ∈ S¹_ℚ`. -/
 structure TwoBandNN where

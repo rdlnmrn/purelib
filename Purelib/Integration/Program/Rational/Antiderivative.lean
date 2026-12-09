@@ -29,7 +29,6 @@ section RefinementProgram
 
 open Purelib.Integration.Polynomial in
 open Purelib.Integration.Program.Rational in
-set_option genInjectivity false in
 /-- A retained antiderivative certificate at each exact original program stage.
 
 The path equality ties every certificate to the original stage model, preserving the polynomial path used for

@@ -243,7 +243,6 @@ variable {genus count otherCount depth floor index : Nat} {curve : Basic.Hyperel
     4 * coordinateTolerance (request :=
       request) i)
 
-set_option genInjectivity false in
 /-- One original interval's coordinate polynomial and bounds with a certified ceiling for every actual retained edge.
 
 The polynomial retains its original slope identity and is compared against the same sampled source coordinates. -/
@@ -323,7 +322,6 @@ theorem CoordinateControl.arc_edge_bound {i : Fin common.intervals.length}
 @[expose] def PreparedIntervalArcBounds := Data.Vector Coordinate
   common.intervals.length
 
-set_option genInjectivity false in
 /-- Cached original interval controls and arc ceilings with a certified bound on the actual shared arc comparison.
 
 The interval values and their total retain exact readback equations, so the proof uses the same computed bounds. -/

@@ -24,7 +24,6 @@ variable {box : Box} {partition : box.Partition} {equation : Sparse Rational 3}
   {volume : SectionVolume equation partition} {center : Vector3 Rational} {direction : Fin 3 → Rational}
   {proper : box.Proper}
 
-set_option genInjectivity false in
 /-- The retained original sampled reading at a strictly interior centre. -/
 public structure CenterReading (volume : SectionVolume equation partition) (center : Vector3 Rational) where
   /-- The original centre lies in the strict interior of the common box. -/
@@ -46,7 +45,6 @@ public def read (volume : SectionVolume equation partition) (proper : box.Proper
 
 end CenterReading
 
-set_option genInjectivity false in
 /-- The original sampled readings at a ray's centre and its first forward boundary point. -/
 public structure RayEndpoints (volume : SectionVolume equation partition) (center : Vector3 Rational)
     (direction : Fin 3 → Rational) where
@@ -101,7 +99,6 @@ private theorem finish (ends : RayEndpoints volume center direction) (axis : Fin
 
 end RayEndpoints
 
-set_option genInjectivity false in
 /-- The exact original sampled root on a ray with strict opposing endpoint readings.
 
 The retained segment split and root are the existing finite tetrahedral
@@ -176,7 +173,6 @@ public theorem before_exit (saved : RayRoot ends proper) (faces : CheckedFaces p
 
 end RayRoot
 
-set_option genInjectivity false in
 /-- A checked exact ray root, or the precise original failure of the forward bracket. -/
 public inductive RaySearch (volume : SectionVolume equation partition) (center : Vector3 Rational)
     (direction : Fin 3 → Rational) (proper : box.Proper) where

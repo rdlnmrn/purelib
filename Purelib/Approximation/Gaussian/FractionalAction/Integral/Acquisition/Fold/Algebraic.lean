@@ -118,7 +118,6 @@ section
 
 attribute [local irreducible] SearchPreparation Cached.CachedSearch
 
-set_option genInjectivity false in
 /-- A retained combined search paired with its raw denominator preparation. -/
 structure ReadySearch (tau : CoherentNamed) (matrix : IntegralMatrix) : Type 1 where
   /-- The cached combined search at `matrix`. -/
@@ -150,7 +149,6 @@ attribute [local irreducible] HeadPreparation RetainedHead headAction PreparedAc
   actionCombined actionReady
   SearchPreparation searchPreparation State.Cursor originalTail FoldPreparations Cached.CachedSearch
 
-set_option genInjectivity false in
 /-- Optional retained algebraic head and suffix evidence for one original fold cursor.
 
 `pending` retains no algebraic history and makes no claim about the original
@@ -244,7 +242,6 @@ constructive_injectivity Cache
 
 end
 
-set_option genInjectivity false in
 /-- An original input, its original fold cursor and the evidence retained for that exact cursor. -/
 structure Cursor {tau : CoherentNamed} (input : Provenance.Algebraic.Sidecar tau)
     (matrices : List IntegralMatrix) where

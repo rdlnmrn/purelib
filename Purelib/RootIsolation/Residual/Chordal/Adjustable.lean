@@ -96,7 +96,6 @@ theorem adjustableLinearResidualThreshold_pos
         (Arithmetic.pow_pos_direct safePositive 2))
       ((show (0 : Fraction.Rational) < 1 by decide).trans factorGreater))
 
-set_option genInjectivity false in
 /-- Output of the residual-linear converse at a displayed requested factor. -/
 structure AdjustableLinearResidualChordalResult
     {p : CoefficientPolynomial} {ambient : Box} {degreeBound : Nat}
@@ -133,14 +132,13 @@ structure AdjustableLinearResidualChordalResult
 
 constructive_injectivity AdjustableLinearResidualChordalResult
 
-set_option genInjectivity false in
 /-- Exact displayed zeros remain a separate finite terminal. -/
 inductive AdjustableLinearResidualChordalObservation
     {p : CoefficientPolynomial} {ambient : Box} {degreeBound : Nat}
     (squarefree : SquarefreeCertificate p)
     (elimination : AxisEliminationCertificate p degreeBound)
     (current : WindingOneState p ambient)
-    (sample : Canonical) (factor : Fraction.Rational) : Type where
+    (sample : Canonical) (factor : Fraction.Rational) : Type 1 where
   /-- The displayed Gaussian sample evaluates exactly to zero. -/ | exact (evaluation : p.eval sample = 0)
   /-- Retain the actual factor-controlled bracket, track and residual-linear bounds. -/ | band
       (result : AdjustableLinearResidualChordalResult squarefree elimination

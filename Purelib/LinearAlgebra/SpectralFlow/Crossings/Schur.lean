@@ -967,7 +967,6 @@ theorem eval_determinant_factor {n k d : Nat} (bijection : Bijection (k + d) n) 
     _ = ((q.eval z) ^ k * Laplace.scalarDeterminant k (Evaluation.evalMatrix z reduced)) *
           Laplace.scalarDeterminant d (Evaluation.evalMatrix z (blockBB perm)) := by rw [detEq]
 
-set_option genInjectivity false in
 /-- Multiplicity positivity, dimension-partition and real-scalar endpoint positivity laws for a Schur complement. -/
 structure SchurComplementLaws (n : Nat) (lower upper : Rational) (multiplicity complement : Nat)
     (invData : Basic.ScaledInverseData Canonical complement) : Prop where
@@ -982,7 +981,6 @@ structure SchurComplementLaws (n : Nat) (lower upper : Rational) (multiplicity c
   /-- Positive `δ` at `upper`. -/
   scalarPosUpper : 0 < (invData.scalar.eval ⟨upper, 0⟩).re
 
-set_option genInjectivity false in
 /-- Block permutation `(k, d)`, certified scaled inverse `(δ, M)` of the complementary block `D`,
 positive endpoint signs of `δ`, and constant-inertia clearance of `D` on `[lower, upper]`. -/
 structure SchurComplement {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
@@ -1043,7 +1041,6 @@ theorem scalarPosUpper {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHe
 
 end SchurComplement
 
-set_option genInjectivity false in
 /-- Squarefree real crossing factor `q` together with its opposite endpoint signs across `[lower, upper]`. -/
 structure CrossingFactor (lower upper : Rational) where
   /-- Squarefree real factor `q` whose sign changes across `[lower, upper]`. -/
@@ -1059,7 +1056,6 @@ structure CrossingFactor (lower upper : Rational) where
 
 constructive_injectivity CrossingFactor
 
-set_option genInjectivity false in
 /-- Certified local principal-block transverse crossing model on `[lower, upper]` for a Hermitian piece.
 
 The model retains the complementary block Schur data `(k, d, δ, M)`, the sign-changing real factor `q`

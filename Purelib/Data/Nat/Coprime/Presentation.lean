@@ -14,7 +14,6 @@ public abbrev Code := Int × Int
 @[expose] public def Valid (leftInput rightInput : Nat) (code : Code) : Prop :=
   code.1 * (leftInput : Int) + code.2 * (rightInput : Int) = 1
 
-set_option genInjectivity false in
 /-- The result of checking the Bézout equation for the specified inputs. -/
 public inductive Check (leftInput rightInput : Nat) (code : Code) where
   /-- The proposed coefficients satisfy the equation. -/

@@ -26,7 +26,6 @@ variable {sheets : Nat}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchGrid neighborhoods higher}
 
-set_option genInjectivity false in
 /-- The original bounded regular-face or branch-hole occurrence of a retained grid cell.
 
 Both alternatives retain exact indexed cell readback in the same original

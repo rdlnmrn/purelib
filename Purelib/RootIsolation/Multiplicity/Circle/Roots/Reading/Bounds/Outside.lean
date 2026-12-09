@@ -35,7 +35,6 @@ variable {clearance : Certificate source} {family : PositiveFamily input}
 variable {prepared : Prepared input} {inventory : PositiveInventory clearance input family}
 variable {argument : PositiveArgument inventory}
 
-set_option genInjectivity false in
 /-- Label, floor, excess and common-floor laws for `Outside`. -/
 structure OutsideLaws (bounds : Family argument) (owners : Owners prepared inventory)
     (selected : Vec Bool prepared.bank.blocks.length)
@@ -52,7 +51,6 @@ structure OutsideLaws (bounds : Family argument) (owners : Owners prepared inven
   /-- Adding one transports the positive excess back to root quadrance. -/
   commonFloor_eq : commonFloor = 1 + minimum
 
-set_option genInjectivity false in
 /-- Cached outside labels, original physical floors and their common strict lower endpoint.
 
 Only original outside labels use their floor minus one in the finite

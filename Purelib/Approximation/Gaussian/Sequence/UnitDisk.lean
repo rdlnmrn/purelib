@@ -35,7 +35,6 @@ CCL prefix for the calculated exponential enclosure.
 
 namespace Purelib.Approximation.Gaussian.Sequence.UnitDisk
 
-set_option genInjectivity false in
 /-- Gaussian rational samples with a unit-disk bound and explicit quarter-power movement certificate.
 
 Every stage retains an actual finite sample, and later-stage movement is bounded using scale four at the earlier index.

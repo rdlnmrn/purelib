@@ -24,7 +24,6 @@ public theorem tetrahedronVertexCoordinates_read (box : Box) (index : Fin 6) (ve
     (⟨point 0, point 1, point 2⟩ : Vector3 Rational) = box.tetrahedronVertices index vertex :=
   (box.tetrahedronVertices_eq index vertex).symm
 
-set_option genInjectivity false in
 /-- The scanned smaller tetrahedron is contained or gives the original failing vertex and weight slot. -/
 public inductive SubsimplexCheck (parent child : Box) (parentIndex childIndex : Fin 6) where
   /-- The indicated exact original smaller vertex fails this original parent coordinate test. -/

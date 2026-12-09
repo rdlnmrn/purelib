@@ -28,7 +28,6 @@ open Purelib.Polynomial.Dense.Bivariate.Basic (GaussianBivariate)
 open Purelib.Riemann.RootContinuation
 open Purelib.RootIsolation.FTA.Positive.Input (PositiveInput)
 
-set_option genInjectivity false in
 /-- Actual coefficient sections through one original exact spatial point.
 
 The first two spatial derivatives specialize their original outer
@@ -88,7 +87,6 @@ theorem smoothing_eval {family : GaussianBivariate} {point : Canonical}
 
 end Sections
 
-set_option genInjectivity false in
 /-- Exact local order-two conditions at the original named parameter and exact spatial point.
 
 The first two spatial readings vanish and the second derivative has an
@@ -106,7 +104,6 @@ structure LocalNode {parameter : CoherentNamed} (source : Sidecar parameter)
 
 constructive_injectivity LocalNode
 
-set_option genInjectivity false in
 /-- Exact local decisions on the retained sections and their one original named parameter. -/
 inductive Outcome {parameter : CoherentNamed} (source : Sidecar parameter)
     {family : GaussianBivariate} {point : Canonical} (sections : Sections family point) where

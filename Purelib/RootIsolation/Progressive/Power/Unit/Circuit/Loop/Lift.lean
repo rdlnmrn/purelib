@@ -397,7 +397,6 @@ theorem coordinate_lower_scaled (saved : NormalizedOutput actual index lifted co
   exact Affine.Segment.normSq_line_mul_inv_lower edge.1 edge.2 reference (saved.source_nonzero stage)
     time (1 / 4) (lifted.coordinate_lower edge member inside)
 
-set_option genInjectivity false in
 /-- One actual normalized open reference chain at a retained quotient observation.
 
 The original source and terminal streams, their independent decoded

@@ -282,7 +282,6 @@ theorem resolveOwnedChildPersistent
     laterRefines point contains residualUniform
   exact .retained strict residualUniform laterContains
 
-set_option genInjectivity false in
 /-- Boundary-wide result at the selected owner's point-independent Newton
 target.  The retained branch contains the computed rational sample in the
 provider's actual later state; the other branch records that the initial

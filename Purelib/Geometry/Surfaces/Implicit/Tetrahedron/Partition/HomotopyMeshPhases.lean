@@ -36,7 +36,6 @@ public theorem sampleTime_inside (interval : Interval) :
 
 end PhaseMeshes
 
-set_option genInjectivity false in
 /-- Retain the midpoint mesh attempt of every original open phase in clock order.
 
 The clock bank is the complete original sampled event partition. Both ready

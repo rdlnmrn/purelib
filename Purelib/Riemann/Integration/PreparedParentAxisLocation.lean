@@ -79,7 +79,6 @@ private theorem chain_crosses (project : Basic.Canonical → Fraction.Rational) 
       obtain ⟨index, bounds⟩ := ih next upper
       exact ⟨index.succ, bounds⟩
 
-set_option genInjectivity false in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 /-- A finite original parent index with certified projected crossing bounds.

@@ -20,7 +20,6 @@ open Boundary (ReadingRequest TurningTerms)
 
 variable {equation trim : Sparse Rational 3} {count : Nat} {bank : Fin count → ChartArc equation trim}
 
-set_option genInjectivity false in
 /-- The original reading of one arc with its actual weighted totals and terminal allowances. -/
 public structure Observation (arc : ChartArc equation trim) (request : ReadingRequest arc.patch trim) where
   /-- The exact bounded attempt on the source chart's original clock. -/
@@ -63,7 +62,6 @@ variable {request : ∀ position : Fin orbit.length, ReadingRequest (bank (orbit
 public abbrev Complete (observed : BoundaryObservation orbit request) : Prop :=
   ∀ position, (observed.get position).terms.isSome = true
 
-set_option genInjectivity false in
 /-- The signed totals and terminal allowances of the original complete closed orbit. -/
 public structure BoundaryTotal (observed : BoundaryObservation orbit request) where
   /-- Every original position contributes an actual completed reading. -/
@@ -85,7 +83,6 @@ public structure BoundaryTotal (observed : BoundaryObservation orbit request) wh
   /-- The connection allowance is accumulated from the exact same row bank. -/
   terminalConnection_eq : terminalConnection = sumFin fun position => (observed.get position).allowance.2
 
-set_option genInjectivity false in
 /-- A finite closed boundary read returns its full signed total or a retained unresolved arc. -/
 public inductive BoundaryOutcome (observed : BoundaryObservation orbit request) where
   /-- An original position has a typed unresolved quadrature sample in the retained row bank. -/

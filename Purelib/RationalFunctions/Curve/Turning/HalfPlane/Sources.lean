@@ -56,7 +56,6 @@ variable
 
 namespace SlopeSources
 
-set_option genInjectivity false in
 /-- Exact provenance equations for retained slope-kernel input tables and computed stage caches. -/
 structure Laws
     (values : DependentVector fun index : Fin count => DependentVector fun side : Fin 2 =>
@@ -92,7 +91,6 @@ structure Laws
 
 end SlopeSources
 
-set_option genInjectivity false in
 /-- Original slope tables own one ordered bank of genuine quotient bounds and common kernel sources.
 
 The structure retains five computed stages together with their exact provenance
@@ -340,7 +338,6 @@ variable
   (blocks : Fin count → Nat)
   (blockOriginal : ∀ index, blocks index = Contraction.block (minima index) (ceilings index))
 
-set_option genInjectivity false in
 /-- The original ordered whole-chord programs, source views and completed heads share their actual provenance.
 
 This structure retains the original program vector, its genuine physical

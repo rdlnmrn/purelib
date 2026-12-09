@@ -47,7 +47,6 @@ assembled. -/
 
 end Basis.Build
 
-set_option genInjectivity false in
 /-- Pairwise-coprime squarefree basis of a finite squarefree occurrence list.
 
 The original entries retain their multiplicities, pointwise product identity

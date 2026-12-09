@@ -410,7 +410,6 @@ def connectionBudget {parameter : Data.Gaussian.Basic.Canonical} {frame : Paths.
       (Budget.JetErrorBudget.synchronizationScale_nonnegative one.leftCarrier.errorScale_nonneg
         one.rightCarrier.errorScale_nonneg))
 
-set_option genInjectivity false in
 /-- Complete finite evidence for both rows of the fraction-free connection. The canonical polynomial reductions are
 fixed by `connectionReduction`; this certificate supplies their closed primitive realizations and one common finite
 schedule/error allocation for comparing the actual period programs. -/

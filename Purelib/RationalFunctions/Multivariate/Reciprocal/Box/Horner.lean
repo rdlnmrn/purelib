@@ -29,7 +29,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Data renaming Vector → VectorData
 
-set_option genInjectivity false in
 /-- Exact coefficient-fold equalities for retained multivariate reciprocal Horner bounds. -/
 structure HornersLaws (input : RationalFunction 2) (box : Box)
     (numerator denominator : Horner)
@@ -45,7 +44,6 @@ structure HornersLaws (input : RationalFunction 2) (box : Box)
   denominatorPartials_eq : ∀ direction, denominatorPartials.get direction =
     Sparse.Bounds.bounds (input.denominator.derivative direction) box.coordinateSqBound
 
-set_option genInjectivity false in
 /-- Six retained original Horner folds and their exact coefficient/box provenance.
 
 The numerator, denominator and two pairs of partials remain the supplied

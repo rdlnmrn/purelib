@@ -29,7 +29,6 @@ open Dense.Bivariate.Basic (GaussianBivariate)
 open Dense.Gaussian
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 
-set_option genInjectivity false in
 /-- Global coefficient conditions and original local derivative decisions on the retained scalar fibre. -/
 inductive FibreOutcome {parameter : CoherentNamed} (source : Sidecar parameter) {family : GaussianBivariate}
     (genus : Nat) (fibre : FibreReduction.Specialization source.polynomial family) where
@@ -82,7 +81,6 @@ private def inspectScalarFibre {parameter : CoherentNamed} (source : Sidecar par
       exact inspectFibreShape source genus fibre zero (.even even)
     else exact .wrongDegree odd even
 
-set_option genInjectivity false in
 /-- Report the original scalar test, with a global inspection when that test is complete. -/
 inductive FibreResult {parameter : CoherentNamed} (source : Sidecar parameter)
     (family : GaussianBivariate) (genus : Nat)
@@ -98,7 +96,6 @@ inductive FibreResult {parameter : CoherentNamed} (source : Sidecar parameter)
 
 constructive_injectivity FibreResult
 
-set_option genInjectivity false in
 /-- Retain the original parameter divisions, their scalar test and the resulting finite fibre inspection. -/
 structure FibreInspection (family : GaussianBivariate) (genus : Nat)
     {parameter : CoherentNamed} (source : Sidecar parameter) where

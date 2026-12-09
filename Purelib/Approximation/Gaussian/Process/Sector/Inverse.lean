@@ -4,10 +4,9 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Apart
 import Purelib.Approximation.Gaussian.Enclosure.Sector.Safe
 import Purelib.Approximation.Gaussian.Process.Apart.Possible
-import Purelib.Approximation.Gaussian.Process.Apart.Preparation
 import Purelib.Approximation.Gaussian.Process.Based
 import Purelib.Approximation.Gaussian.Process.Basic
-public import Purelib.Approximation.Gaussian.Process.Division
+public import Purelib.Approximation.Gaussian.Process.Homography.Affine
 public import Purelib.Approximation.Gaussian.Process.Normalization.Basic
 public import Purelib.Approximation.Gaussian.Process.Sector.Residual
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
@@ -49,6 +48,7 @@ open Purelib.Approximation.Gaussian.Process.Sector
 
 open Purelib.Data.ComplexContinuedFraction.Encoding
 
+open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Constants
 
 open Purelib.Data.Rat
@@ -80,13 +80,7 @@ def inverseTailProcess
     (residualBase : (Residual.residualProcess source base sector).State)
     (certificate : Ball.Apart
       ((Residual.residualProcess source base sector).ball residualBase)) : Approximation.Gaussian.Process :=
-  let denominator :=
-    Residual.apartResidualFuture source base sector residualBase certificate
-  Approximation.Gaussian.Process.div
-    (Approximation.Gaussian.Process.exact Canonical.gamma⁻¹)
-    denominator
-    (Preparation.apartifyApart
-      (Residual.residualFuturePossibleApart source base sector residualBase certificate))
+  (Process.Homography.DenominatorFloor.ofApartInversion _ residualBase Canonical.gamma (by decide) certificate).affine
 
 /-- Explicit initial state of the inverse-tail process. -/
 def inverseTailInitial
@@ -97,10 +91,7 @@ def inverseTailInitial
       ((Residual.residualProcess source base sector).ball residualBase)) :
     (inverseTailProcess source base sector residualBase certificate).State
       :=
-  let possibleApart :=
-    Residual.residualFuturePossibleApart source base sector residualBase certificate
-  ((), Preparation.prepareApartState possibleApart
-    (BasedState.initial (Residual.residualProcess source base sector) residualBase))
+  BasedState.initial _ residualBase
 
 /-- Uniform lower norm of every affine inverse-tail candidate. -/
 def inverseTailLower
@@ -164,10 +155,6 @@ def inverseTailPossibleApart
     Possible.PossibleApart
       (inverseTailProcess source base sector residualBase certificate) :=
         by
-  let residualFuture :=
-    Residual.apartResidualFuture source base sector residualBase certificate
-  let residualApart :=
-    Residual.residualFuturePossibleApart source base sector residualBase certificate
   exact
     { lowerSq := inverseTailLower source base sector
       positive := inverseTailLower_pos source base sector safe
@@ -175,30 +162,21 @@ def inverseTailPossibleApart
         certificate
       lower := by
         intro state value possible
-        rcases possible with
-          ⟨numerator, residual, numeratorPossible, residualPossible, valueEqual⟩
-        have numeratorEqual : numerator = Canonical.gamma⁻¹ := numeratorPossible
-        have residualUpper : Data.Gaussian.Norm.Basic.normSq residual ≤
-            Residual.safeResidualUpper sector (source.ball base) :=
-          Residual.apartResidualFuture_norm_le_upper source base sector safe
-            residualBase certificate residualPossible
-        have residualLower := residualApart.lower state.2.source residualPossible
-        have residualNormPositive : 0 < Data.Gaussian.Norm.Basic.normSq residual :=
-          residualApart.positive.trans_le residualLower
-        have residualNonzero : residual ≠ 0 := by
-          intro residualZero
-          rw [residualZero, Data.Gaussian.Norm.Basic.normSq_zero] at residualNormPositive
-          exact (lt_irrefl _ residualNormPositive).elim
-        have halfInverse (value : Fraction.Rational) :
-            (1 / 2 : Fraction.Rational) * value⁻¹ = 1 / (2 * value) := by
-          have oneDiv : (1 / value : Fraction.Rational) = value⁻¹ := by
-            change 1 * value⁻¹ = value⁻¹
-            exact Fraction.Field.one_mul _
-          rw [← oneDiv, Fraction.Field.div_mul_div_direct,
-            Fraction.Field.mul_one_direct]
-        rw [valueEqual, numeratorEqual,
-          Data.Gaussian.Field.normSq_div _ _ residualNonzero, Inverse.normSq_gamma_inv,
-          halfInverse]
+        obtain ⟨residual, residualPossible, rfl⟩ := possible
+        have atBase := state.persists residualPossible
+        have residualUpper := Residual.translated_based_norm_le_safeResidualUpper source base sector safe atBase
+        have residualLower := certificate.lower ((Residual.residualProcess source base sector).possible_inside atBase)
+        have residualNormPositive := certificate.positive.trans_le residualLower
+        have nonzero : residual ≠ 0 := by
+          intro zero
+          rw [zero, Norm.Basic.normSq_zero] at residualNormPositive
+          exact (lt_irrefl _ residualNormPositive)
+        change _ ≤ Norm.Basic.normSq ((0 * residual + 1) * (Canonical.gamma * residual + 0)⁻¹)
+        rw [Data.Gaussian.Basic.zero_mul, Data.Gaussian.Basic.zero_add, Data.Gaussian.Basic.add_zero,
+          Data.Gaussian.Basic.one_mul, Data.Gaussian.Field.inv_eq, Data.Gaussian.Field.normSq_inv _
+            (Data.Gaussian.Field.mul_ne_zero_direct (by decide) nonzero),
+          Norm.Basic.normSq_mul, normSq_gamma]
+        rw [← Fraction.Field.one_mul ((2 * Norm.Basic.normSq residual)⁻¹)]
         apply Fraction.Order.Field.div_le_div_of_nonneg_left_direct
           (by decide : (0 : Fraction.Rational) ≤ 1)
           (Fraction.Order.Arithmetic.mul_pos_direct (by decide)
@@ -237,26 +215,16 @@ theorem inverseTail_candidate_semantics
     ∃ residual : Canonical,
       (Residual.residualProcess source base sector).Possible residualBase residual ∧
       residual ≠ 0 ∧ tail = (Canonical.gamma * residual)⁻¹ := by
-  let residualApart :=
-    Residual.residualFuturePossibleApart source base sector residualBase certificate
-  rcases possible with
-    ⟨numerator, residual, numeratorPossible, residualPossible, tailEqual⟩
-  have residualAtBase :
-      (Residual.residualProcess source base sector).Possible residualBase residual :=
-    state.2.source.persists residualPossible
-  have residualLower := residualApart.lower state.2.source residualPossible
-  have residualNormPositive : 0 < Data.Gaussian.Norm.Basic.normSq residual :=
-    residualApart.positive.trans_le residualLower
-  have residualNonzero : residual ≠ 0 := by
-    intro residualZero
-    rw [residualZero, Data.Gaussian.Norm.Basic.normSq_zero] at residualNormPositive
-    exact (lt_irrefl _ residualNormPositive).elim
-  refine ⟨residual, residualAtBase, residualNonzero, ?_⟩
-  calc
-    tail = numerator / residual := tailEqual
-    _ = Canonical.gamma⁻¹ / residual := by rw [numeratorPossible]
-    _ = (Canonical.gamma * residual)⁻¹ :=
-      Inverse.gamma_inv_div_eq_inverse residual residualNonzero
+  obtain ⟨residual, residualPossible, rfl⟩ := possible
+  have atBase := state.persists residualPossible
+  have lower := certificate.lower ((Residual.residualProcess source base sector).possible_inside atBase)
+  refine ⟨residual, atBase, ?_, ?_⟩
+  · intro zero
+    rw [zero, Norm.Basic.normSq_zero] at lower
+    exact certificate.positive.not_ge lower
+  · change (0 * residual + 1) * (Canonical.gamma * residual + 0)⁻¹ = _
+    rw [Data.Gaussian.Basic.zero_mul, Data.Gaussian.Basic.zero_add, Data.Gaussian.Basic.add_zero,
+      Data.Gaussian.Basic.one_mul]
 end Purelib.Approximation.Gaussian.Process.Sector.Inverse
 
 end

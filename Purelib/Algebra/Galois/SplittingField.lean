@@ -678,7 +678,6 @@ def autoGroupOfCompleteHoms {K : Type*} [ExplicitField K] [DecidableEq K]
 
 /-! ## Section 2: Splitting field tower construction (`SplitStep` and `splittingFieldOfSquarefree`) -/
 
-set_option genInjectivity false in
 /-- Degree, cofactor, factorization and homomorphism-uniqueness laws for an intermediate splitting step. -/
 private structure SplitStepLaws {K : Type u} [ExplicitField K] [DecidableEq K]
     (f : DensePolynomial K) (k : Nat) (dim : Nat) (field : FinFieldExt K dim)
@@ -702,7 +701,6 @@ private structure SplitStepLaws {K : Type u} [ExplicitField K] [DecidableEq K]
     (∀ i : Fin k, ψ1.toFun (roots i) = ψ2.toFun (roots i)) →
     ∀ x : AlgElem field.toFinAlgebra, ψ1.toFun x = ψ2.toFun x
 
-set_option genInjectivity false in
 /-- Nominal intermediate stage after splitting off `k` roots of a squarefree polynomial `f ∈ K[X]`. -/
 private structure SplitStep {K : Type u} [ExplicitField K] [DecidableEq K]
     (f : DensePolynomial K) (k : Nat) where
@@ -773,7 +771,6 @@ private theorem gen_unique {K : Type u} [ExplicitField K] [DecidableEq K]
 
 end SplitStep
 
-set_option genInjectivity false in
 /-- Packaged splitting field and Galois group for a polynomial `f ∈ K[X]`. -/
 structure SplittingFieldData {K : Type u} [ExplicitField K] [DecidableEq K]
     (f : DensePolynomial K) where

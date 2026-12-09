@@ -28,7 +28,6 @@ open Purelib.Data Purelib.Data.Int
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- The natural gcd and two integer coefficients computed by extended Euclid.
 
 The scalar field is accompanied by the left and right coefficients. Correctness

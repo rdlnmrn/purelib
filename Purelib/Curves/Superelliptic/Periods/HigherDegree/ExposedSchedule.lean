@@ -5,13 +5,9 @@ import Purelib.Curves.Superelliptic.Branches.Closure.CutExtend.ContactsRim.Payme
 import Purelib.Curves.Superelliptic.Branches.Closure.Cut.ExposedContacts.FixedSlope
 public import Purelib.Topology.Surface.Boundary.BoundaryContactSources
 public import Purelib.Curves.Superelliptic.Branches.Closure.CutExtend.ContactsRimPayment.Assembly
-import Purelib.Curves.Superelliptic.Periods.HigherDegree.ClockHelpers
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.ContactClocks
 public import Purelib.Curves.Superelliptic.Periods.HigherDegree.ContactSchedule
-import Purelib.Curves.Superelliptic.Periods.HigherDegree.OuterFanPaid
 import Purelib.Data.Rat.Geometric.QuarterRadius
-import Purelib.Data.Nat.Order
-import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 
 /-! # Exposed cut-pair contact-mismatch payment for the higher-degree basis clocks -/
 
@@ -26,7 +22,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
-open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseLipschitzBound)
 open Purelib.Riemann.Normalization
 open Purelib.RootIsolation
 open Purelib.Topology.Surface.Boundary.BoundaryCaps (Disk)
@@ -43,14 +38,13 @@ open BranchGrid.Framed (FixedSlopeFrame)
 open BranchGrid.LiftedMeshes.VertexPreparation (Collars)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars (Caps)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps
-  (FixedSlopeSupportRadii FixedSlopeTables FrameAttachment OuterFanBudget)
+  (FixedSlopeSupportRadii FixedSlopeTables FrameAttachment)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps.FrameAttachment.Perimeter
 open BranchGrid.PuncturedFaces.CellMeshes (InverseSources)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement (Coordinates Exteriors)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Coordinates
   (LeafModels LeafRefinements OrdinaryCutPayment prepareLeafPrimitives prepareOrdinarySeamRequest)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary.Continuations.Lift.Cycle
-open BranchOverlaps.ParameterPath.Polygon.Collar.SeparatedBalancedPreparation (FaceQuery)
 
 section Exposed
 
@@ -145,60 +139,8 @@ public theorem basisValuesAt_exposed_le
       rows models internal exterior (al s) := ⟨ordReq, paid s, ordPrim⟩
   let capEntries := prepareFixedSlopeRowsOnBanks frame caps banks radiusBound rows (capSample s) (capDepth s)
   let capTbl : FixedSlopeTables frame caps rows (capSample s) (capDepth s) := ⟨banks, capEntries⟩
-  have hCapSampleRaw := raw_le_makeMonotone (fun k =>
-    max annularStage (max (capDepth k) (finMaxNat k fun i : Fin curve.differentialDimension =>
-      let r := basisRows curve i
-      let p := prepareLeafPrimitives (degree := ⟨sheets, neighborhoods.sheetsPositive⟩) r models (paid k).stage
-      let fanStage := prepareOuterFanSampleStage radiusBound attached.1.val ordered r banks (al k) (alPos k)
-        (paid k) (tolPos k) p (capDepth k)
-      let rowStage := finMaxNat 0 fun hole : Fin prepared.faces.holes.length =>
-        FaceQuery.CornerBank.FixedSlopeOuterPayments.stage (collars.2.2.get hole).geometry (caps.get hole)
-          (capHoleOuterPayments banks r (capDepth k) (al k) (alPos k) hole) 0
-      max fanStage rowStage))) s
-  have hCapDepthLeSample : capDepth s ≤ capSample s :=
-    ((Nat.Order.le_max_left _ _).trans (Nat.Order.le_max_right _ _)).trans hCapSampleRaw
-  have hBasisCapLe :
-      max (prepareOuterFanSampleStage radiusBound attached.1.val ordered rows banks (al s) (alPos s)
-            (paid s) (tolPos s) ordPrim (capDepth s))
-          (finMaxNat 0 fun hole : Fin prepared.faces.holes.length =>
-            FaceQuery.CornerBank.FixedSlopeOuterPayments.stage (collars.2.2.get hole).geometry (caps.get hole)
-              (capHoleOuterPayments banks rows (capDepth s) (al s) (alPos s) hole) 0) ≤ capSample s :=
-    ((le_finMaxNat s _ j).trans ((Nat.Order.le_max_right _ _).trans (Nat.Order.le_max_right _ _))).trans hCapSampleRaw
-  have hOuterPaid : ∀ hole : Fin prepared.faces.holes.length, capTbl.OuterRowsPaid hole (al s) := by
-    intro hole index
-    let outerPay := capHoleOuterPayments banks rows (capDepth s) (al s) (alPos s) hole
-    have hHoleGe :
-        FaceQuery.CornerBank.FixedSlopeOuterPayments.stage (collars.2.2.get hole).geometry (caps.get hole)
-          outerPay 0 ≤ capSample s :=
-      ((le_finMaxNat 0 _ hole).trans (Nat.Order.le_max_right _ _)).trans hBasisCapLe
-    have hSample := FaceQuery.CornerBank.FixedSlopeOuterPayments.samples_lt
-      (collars.2.2.get hole).geometry (caps.get hole) outerPay 0 (capSample s) hHoleGe index
-    have hPrimEq := prepareFixedSlopeRowsOnBanks_primitive frame caps banks radiusBound rows
-      (capSample s) (capDepth s) hole
-    have hValEq : (capTbl.get hole).2.primitive.value = outerPay.1.1.value :=
-      congrArg (·.value) hPrimEq
-    have hGoalEq :
-        al s / denseLipschitzBound (capTbl.get hole).2.primitive.value
-            (frame.get (prepared.faces.holes[hole.val]'hole.isLt).index).support.cap.box =
-          al s / denseLipschitzBound outerPay.1.1.value
-            (frame.get (prepared.faces.holes[hole.val]'hole.isLt).index).support.cap.box :=
-      congrArg (fun poly : CoefficientPolynomial => al s / denseLipschitzBound poly
-        (frame.get (prepared.faces.holes[hole.val]'hole.isLt).index).support.cap.box) hValEq
-    exact hSample.trans_eq hGoalEq.symm
-  have hMixedCap :
-      ∀ (row : Fin caps.counts.count)
-        (index : let hole := Fin.cast caps.counts.count_eq row
-          Fin (collars.2.2.get hole).geometry.collar.count)
-        (fan : Fin ((caps.get (Fin.cast caps.counts.count_eq row)).interior + 1)),
-        OuterFanBudget attached.1.val (ordCut.cornerValues attached.1.val.assembly)
-          (fun r f => capTbl.primitiveTables.get r f) row index fan (al s) := by
-    intro row index fan
-    exact outerFanSampleStage_paid radiusBound attached.1.val ordered rows banks (al s) (alPos s) (paid s) (tolPos s)
-      ordLeFan ordPrim (capDepth s) capDepthGe (capSample s)
-      ((Nat.Order.le_max_left _ _).trans hBasisCapLe)
-      hCapDepthLeSample capEntries
-      (prepareFixedSlopeRowsOnBanks_primitive frame caps banks radiusBound rows (capSample s) (capDepth s))
-      row index fan
+  obtain ⟨hOuterPaid, hMixedCap⟩ := basisCapSampleClock_payments radiusBound attached models ordered banks
+    al alPos tol tolPos paid capDepth annularStage s j ordLeFan capDepthGe (capSample s) (Nat.le_refl _)
   exact perimeter.fixedSlope_exposed_contact_mismatches_le closed coordinates
     (perimeter.prepareClosedCut closed coordinates finite).2.patch.cut pairing contacts originalContacts
     rimVec diskVals diskRead capTbl (alPos s) ordCut ordered hOuterPaid hMixedCap fun index mixed =>

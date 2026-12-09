@@ -190,7 +190,6 @@ theorem
   rw [lifted.edges.indexedEdges_append, SewingRetraction.wordValue_append] at bound
   exact bound
 
-set_option genInjectivity false in
 /-- A paid removal of a corrected branch stem retaining the complete single-lap hole area.
 
 The area and endpoint defects use the same later face bank, with the latter weighted by the stem-plus-hole magnitude. -/

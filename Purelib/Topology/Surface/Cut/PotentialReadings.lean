@@ -104,7 +104,6 @@ variable {vertices facesCount : Nat} {faces : Fin facesCount → Stokes.Oriented
   (potential : Boundary.BoundaryPotential patch.boundary (fun edge => sourceValue (OrientedEdge.map
     patch.vertexLabels edge)))
 
-set_option genInjectivity false in
 /-- Cached primitive increments on the retained triangle incidences.
 
 Each entry retains its oriented edge key and the increment computed for that

@@ -225,7 +225,6 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Projective
 open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2
 
-set_option genInjectivity false in
 /-- Parser, normalization, matrix, adjugate and nonsingularity laws for `Frame`. -/
 structure FrameLaws (machine : Transducer.Machine) (parser : Parser.State)
     (normalization matrix adjugate : Matrix2.GaussianMatrix) : Prop where
@@ -242,7 +241,6 @@ structure FrameLaws (machine : Transducer.Machine) (parser : Parser.State)
   /-- This actual retained image chart is nonsingular. -/
   determinantNonzero : Matrix2.Matrix2.determinant matrix ≠ 0
 
-set_option genInjectivity false in
 /-- Retain one cursor's actual parser, normalization matrix, combined image matrix and adjugate caches. -/
 structure Frame (machine : Transducer.Machine) where
   /-- The original finite parser state cached for this same committed word. -/
@@ -430,7 +428,6 @@ private theorem followingParser_correct {machine : Transducer.Machine} (frame : 
             exact original
           exact congrArg (fun parser => emission.bits.foldl Parser.State.step parser) parsed
 
-set_option genInjectivity false in
 /-- One actual cached bit transition, retaining its original result and incrementally prepared next frame. -/
 structure Step {machine : Transducer.Machine} (frame : Frame machine) where
   /-- The actual returned bit and same next machine, computed once. -/ result : Bool × Transducer.Machine
@@ -495,7 +492,6 @@ def nextBit {machine : Transducer.Machine} (frame : Frame machine) : Step frame 
   let result := Transducer.Machine.Step.nextBit machine
   frame.ofResult result rfl
 
-set_option genInjectivity false in
 /-- One actual mode refinement retaining the original parser, normalization, image and adjugate caches. -/
 structure Refinement {original : Transducer.Machine} (frame : Frame original)
     (target : Fraction.Rational) (positive : 0 < target) where

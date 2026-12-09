@@ -23,7 +23,6 @@ open Purelib.Polynomial.Dense.Rational.Bounds
 open Purelib.Polynomial.Ascending.Rational
 open Purelib.Polynomial.Dense.Rational
 
-set_option genInjectivity false in
 /-- A finite original-expression attempt with its tables, Horner caches and actual classifier outcome.
 
 The two branches retain either the original returned sign certificate or the original failed strict margin.

@@ -115,7 +115,6 @@ theorem completeRequestCell_countNonzero_of_zero
       orientationWidth (Basic.completeRequestResolution leaf epsilon cell member)
       parameter inside zero
 
-set_option genInjectivity false in
 /-- A supplied displayed rational profile zero, located in one retained
 member of the complete requested family. -/
 structure LocatedCompleteRequestZero

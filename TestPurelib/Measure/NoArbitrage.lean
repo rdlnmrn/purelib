@@ -68,7 +68,6 @@ private def refineCells {n : Nat} {D : Distribution (Fin n)} (P Q : PositiveEven
 private def rows (n b : Nat) := List.ofFn fun i : Fin b => fun x : Fin n => x.val / b == i.val
 private def leaves (n : Nat) := List.ofFn fun i : Fin n => fun x : Fin n => x.val == i.val
 
-set_option genInjectivity false in
 private structure Tree (n : Nat) where
   law : Distribution (Fin n)
   root : PositiveEventPartition law

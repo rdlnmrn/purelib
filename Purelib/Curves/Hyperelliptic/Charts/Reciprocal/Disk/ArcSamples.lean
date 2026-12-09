@@ -86,7 +86,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
     Cell data edge}
   {regular : RegularBounds.Data cap}
 
-set_option genInjectivity false in
 /-- Cached derivative-comparison bounds for one original reciprocal boundary cell and shared regular cap.
 
 The source and disk error scales are retained before choosing a common polynomial stage. -/
@@ -138,7 +137,6 @@ variable {comparison : Data regular cell} {index : Nat}
   {box : Geometry.Rational.Box}
   {capSample : Primitives.Sample cap differential index box}
 
-set_option genInjectivity false in
 /-- The original reciprocal primitive paired with a shared cap pullback and cached inverse-endpoint values.
 
 Exact cell and inverse-model identities ensure the pullback consumes the retained polynomial cache. -/

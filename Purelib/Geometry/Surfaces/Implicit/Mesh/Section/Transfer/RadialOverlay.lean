@@ -58,7 +58,6 @@ public def verify {bank : List (BoundaryKnots.Corner (Occurrence polygons))}
     (saved : Refinements polygons bank) : Check (fun index => usable (saved.get index) = true) :=
   Check.check (fun index => usable (saved.get index) = true)
 
-set_option genInjectivity false in
 /-- One overlap triangle with the actual original refined contour and its retained triangulation. -/
 public structure OverlapTriangle (polygons : List (OverlapBoundary.Polygon first last center))
     (bank : List (BoundaryKnots.Corner (Occurrence polygons))) where
@@ -106,7 +105,6 @@ public def Projection.image {input : SectionInput box} {mesh : Prepared input eq
   | .ok ⟨_, .ray _⟩ => none
   | .ok ⟨_, .projected accepted⟩ => some accepted.targetImage
 
-set_option genInjectivity false in
 /-- The actual projections of one elementary triangle into the paired original faces. -/
 public structure Reading {bank : List (BoundaryKnots.Corner (Occurrence polygons))}
     (face : OverlapTriangle polygons bank) where

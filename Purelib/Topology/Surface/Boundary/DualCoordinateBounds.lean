@@ -217,7 +217,6 @@ end DualCoefficients
 
 open Purelib.Topology.Surface.Boundary in
 open Purelib.Topology.Surface.Boundary.DualCoordinateBounds in
-set_option genInjectivity false in
 /-- Cached coefficient evidence and total magnitude amplification for one exact reduction.
 
 The factor equation binds the retained scalar to the same per-shear coefficient banks used by its bound. -/

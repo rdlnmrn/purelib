@@ -28,7 +28,6 @@ open Purelib.Computation
 open Purelib.Computation.Query
 open Continuation (Code History)
 
-set_option genInjectivity false in
 /-- A supplied canonical code violates its exact cursor, reply cache or reported affine-terminal condition. -/
 inductive CodeInvalid (code : Code) where
   /-- The exact supplied affine cursor has the identified intrinsic defect. -/ | cursor
@@ -43,7 +42,6 @@ inductive CodeInvalid (code : Code) where
       (flag : code.reply.terminal = true) (bit : Bool)
       (possible : Parser.Semantics.Prefix.CanStep code.cursor.state code.point bit)
 
-set_option genInjectivity false in
 /-- Supplied canonical cursor and reply data have passed every check except candidate ball containment. -/
 structure PreparedCode (code : Code) : Prop where
   /-- The original exact affine cursor is valid. -/ cursor : code.cursor.Valid

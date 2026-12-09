@@ -125,7 +125,6 @@ private theorem packaged_attachSpines_last (first : Vertex expression start oute
   unfold attachSpines
   exact append_last _ _ _
 
-set_option genInjectivity false in
 /-- Two new outer observations, their genuine join comparisons and the complete original append execution. -/
 structure WithJoins where
   /-- The independent new outer source observation at its original Point Owner. -/

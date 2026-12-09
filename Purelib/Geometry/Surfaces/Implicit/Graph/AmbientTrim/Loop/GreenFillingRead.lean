@@ -35,7 +35,6 @@ variable {clip : ClipObservation original (ambientTrimPolynomial height normal a
 variable {bank : PieceBank clip contactDepth} {cycle : OrderedContact bank}
 variable {clockDepth rootDepth : Nat} {saved : Filling cycle clockDepth rootDepth}
 
-set_option genInjectivity false in
 /-- One independently measured original arc's area, boundary and actual terminal connector terms. -/
 public structure GreenRow where
   /-- The cached whole, independently tagged central, terminal and far masked areas. -/
@@ -84,7 +83,6 @@ public theorem readRow_curve (area : AreaRetag saved spatial.depth) (index : Fin
     (readRow area index arc).curve = arc.geodesic grid - arc.angular grid + arc.connector grid spatial := by
   rfl
 
-set_option genInjectivity false in
 /-- Exact readback laws for the cached rows, sides, overlay and fluxes of `GreenReading`. -/
 public structure GreenReadingLaws (saved : Filling cycle clockDepth rootDepth) (spatial : Quadrature)
     (overlayDepth : Nat) (area : AreaRetag saved spatial.depth)
@@ -102,7 +100,6 @@ public structure GreenReadingLaws (saved : Filling cycle clockDepth rootDepth) (
   /-- The cached exposed term uses exactly the output occurrences of the checked overlay. -/
   exposedFlux_eq : exposedFlux = FillingSide.fluxSum sewn.exposed overlayDepth (axisConnection height grid)
 
-set_option genInjectivity false in
 /-- One whole finite Green observation keeps both original area and actual refined exposed side readings.
 
 All fields are computed from the actual retained filling. The original

@@ -28,7 +28,6 @@ open Purelib.LinearAlgebra.Matrix
 
 variable {K : Type*} [CommRing K] [DecidableEq K]
 
-set_option genInjectivity false in
 /-- A complete constant source recurrence and its original cached empty-column boundary.
 
 The original source is normalized, nonzero and degree zero. A retained unit

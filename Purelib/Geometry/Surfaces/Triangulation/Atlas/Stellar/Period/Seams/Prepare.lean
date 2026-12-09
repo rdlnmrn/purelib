@@ -43,7 +43,6 @@ public abbrev BoundaryAdmissions (prepared : mesh.FacePeriodPreparation depth) (
     let source := prepared.sources face (ready face)
     (mesh.triangles face).boundaryAdmission source.1 source.2
 
-set_option genInjectivity false in
 /-- One original side's metric admission and uniform weighted geodesic bounds. -/
 public structure SideBounds (prepared : mesh.FacePeriodPreparation depth) (ready : ∀ face, prepared.ReadyAt face)
     (corner : Corner mesh.owner) where

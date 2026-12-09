@@ -161,7 +161,6 @@ open IntegrationCheckpoint
 open Purelib.Polynomial.Dense.Basic.DensePolynomial
 open Purelib.Polynomial.Dense.Rational.Basic renaming CoordinatePolynomial -> Dense
 
-set_option genInjectivity false in
 /-- Serialized operands and quotient/remainder witness for one original winding-chain division.
 
 All four polynomial encodings retain their original coefficient order.
@@ -233,7 +232,6 @@ theorem decodePolynomial_expected_eq_default (data : List FractionData) (expecte
   ⟨polynomialData p, polynomialData q, polynomialData witness.quotient,
     polynomialData witness.remainder⟩
 
-set_option genInjectivity false in
 /-- A scalar, operand-identity or division-certificate failure for the original chain step. -/
 inductive Failure (p q : Dense) where
   /-- An invalid exact scalar encoding. -/ | field (failure : InvalidData)
@@ -282,7 +280,6 @@ coefficient cache. Each scalar still checks its parsed coordinates before reuse.
         | .identity _ _ _ => "polynomial division identity failed"
       Json.mkObj [("kind", toJson kind), ("operands", toJson (encode p q saved))]
 
-set_option genInjectivity false in
 /-- One original edge-input manifest shared by its ordered winding divisions.
 
 The original starting operands, recursion fuel and first division index are
@@ -304,7 +301,6 @@ deriving Json.ToJson, Json.FromJson
 
 constructive_injectivity RawInput
 
-set_option genInjectivity false in
 /-- Winding replay policy with required operations supplying proposed shared-input data.
 
 The reader, parser and digest operation return the actual text, raw record and
@@ -383,7 +379,6 @@ condition. -/
   control.afterSave
   return step
 
-set_option genInjectivity false in
 /-- Checked identities of a shared manifest with its original edge input. -/
 structure InputCertificate (p q : Dense) (fuel firstIndex : Nat) (raw : RawInput) : Type where
   /-- The manifest uses the exact compact-input protocol. -/
@@ -399,7 +394,6 @@ structure InputCertificate (p q : Dense) (fuel firstIndex : Nat) (raw : RawInput
 
 constructive_injectivity InputCertificate
 
-set_option genInjectivity false in
 /-- A protocol, request or exact-operand failure of a retained shared input. -/
 inductive InputFailure (p q : Dense) (fuel firstIndex : Nat) (raw : RawInput) where
   /-- The retained format protocol is different. -/
@@ -460,7 +454,6 @@ equations used by the returned input certificate. -/
   | .operand failure => Json.mkObj [("kind", toJson "original winding input operands differ"),
       ("failure", failure.report), ("saved", toJson raw)]
 
-set_option genInjectivity false in
 /-- Actual retained manifest bytes and fingerprint, with checked original input identities.
 
 The byte fingerprint identifies the shared file referenced by compact witnesses.
@@ -578,7 +571,6 @@ def retainInput (control : Control m) (directory : System.FilePath) (p q : Dense
   saveJson path raw
   readInput control directory p q fuel firstIndex
 
-set_option genInjectivity false in
 /-- Compact original division witness referring to one retained shared edge input.
 
 Only the ordered quotient and remainder coefficients are repeated. The manifest
@@ -600,7 +592,6 @@ deriving Json.ToJson, Json.FromJson
 
 constructive_injectivity RawWitness
 
-set_option genInjectivity false in
 /-- Exact compact protocol, reference, index or mathematical division failure. -/
 inductive WitnessFailure (p q : Dense) (sha256 : String) (index : Nat) (raw : RawWitness) where
   /-- The retained witness protocol is different. -/
@@ -788,7 +779,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 /-- Finite vectors with the supplied carrier and retained dimension. -/
 abbrev Vector (K : Type*) (n : Nat) := Data.Vector K n
 
-set_option genInjectivity false in
 /-- Serialized polynomial, axis parameter and proposed separated-Sylvester column.
 
 The polynomial, parameter and ordered column values remain separate retained
@@ -801,7 +791,6 @@ deriving Json.ToJson, Json.FromJson
 
 constructive_injectivity RawColumn
 
-set_option genInjectivity false in
 /-- Controls for saved-only clearance replay and completed atomic saves. -/
 structure Control (m : Type → Type := IO) [Monad m] where
   /-- Forbid generating a missing clearance column. -/ savedOnly : Bool := false
@@ -816,7 +805,6 @@ constructive_injectivity Control
   ⟨p.coeffs.map gaussianData, fractionData parameter,
     (List.ofFn fun index => column.values index).map gaussianData⟩
 
-set_option genInjectivity false in
 /-- A scalar, polynomial-identity, dimension or matrix-equation failure for a saved column. -/
 inductive Failure (p : GaussianPolynomial) (positive : 0 <
   p.natDegree) (parameter
@@ -994,7 +982,6 @@ open _root_.Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients renami
 
 open IntegrationCheckpoint
 
-set_option genInjectivity false in
 /-- Serialized integer floors for one rounded Gaussian proposal.
 
 The two signed integer floors retain their exact decimal representations.
@@ -1036,7 +1023,6 @@ constructive_injectivity RawWitness
        ("center", toJson (gaussianData center)), ("next", toJson (gaussianData next)),
        ("derivative", toJson (gaussianData derivative)), ("value", toJson (gaussianData value))]
 
-set_option genInjectivity false in
 /-- Counts of newly generated and reused rounding and Newton proposal stages.
 
 The counters retain separate generated and reused outcomes. Constructor
@@ -1051,7 +1037,6 @@ deriving Json.ToJson, Json.FromJson
 
 constructive_injectivity Counts
 
-set_option genInjectivity false in
 /-- Replay policy and interruption hook for the exact finite proposal stages.
 
 Counter state is threaded separately through `Execution`, retaining updated
@@ -1107,7 +1092,6 @@ no reference and selects no runtime input implementation.
     (savedOnly : Bool := false) (killAfterWrites : Option Nat := none) : IO Control :=
   pure ⟨savedOnly, killAfterWrites, none, inputControl⟩
 
-set_option genInjectivity false in
 /-- Loaders returning the exact original vertical and horizontal line clearances.
 
 Each result keeps equality to the supplied source clearance, preserving the elimination certificate and ambient box. -/
@@ -1620,7 +1604,6 @@ open Purelib.RootIsolation.SquareRoot.Replay.QuadraticSampleReplay (Coordinate G
 variable {parameter : Gaussian} {ambient : Box} (current :
   State parameter ambient)
 
-set_option genInjectivity false in
 /-- A retained strict-inset attempt with original input, winding and decision equations. -/
 structure Attempt (expected : Inset current) where
   /-- The exact inset supplied to the replayed check. -/ input : Inset current
@@ -1675,7 +1658,6 @@ theorem Attempt.selected_winding {expected : Inset current} (attempt : Attempt
   return ⟨input, rfl, winding.val, winding.property, decision, rfl⟩
 
 open Purelib.RootIsolation.SquareRoot.Replay.QuadraticFallbackReplay in
-set_option genInjectivity false in
 /-- The precise unresolved obligation in finite replay of the original quadratic fallback.
 
 Retain the original subdivision depths, attempted insets and failed promotion rather than claiming global failure. -/

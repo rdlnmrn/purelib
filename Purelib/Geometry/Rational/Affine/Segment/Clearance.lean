@@ -21,7 +21,6 @@ open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 
-set_option genInjectivity false in
 /-- A minimizing parameter and its exact squared distance to the excluded point.
 
 The lower bound holds on the whole closed rational unit interval, including

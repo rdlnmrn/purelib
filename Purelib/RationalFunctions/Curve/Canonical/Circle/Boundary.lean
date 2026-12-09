@@ -152,7 +152,6 @@ public theorem covers (point : Gaussian.Basic.Canonical)
   · have covered := reciprocalUnitCircle_covers point norm (le_of_lt (lt_of_not_ge nonnegative))
     exact Or.inr ⟨_, ⟨covered.1, covered.2.1⟩, covered.2.2⟩
 
-set_option genInjectivity false in
 /-- The two once-computed original substitutions on the complete circle charts. -/
 public structure Substitutions (polynomial : CoefficientPolynomial) where
   /-- The retained primary-chart substitution. -/ primary : Substitution.Retained polynomial (circle 1)
@@ -198,7 +197,6 @@ public theorem endpoint_imaginary_eq {polynomial : CoefficientPolynomial} (paths
 
 end Substitutions
 
-set_option genInjectivity false in
 /-- Uniform positive clearance on both complete chart cells.
 
 The polynomial and the exact retained substitution tables remain indexed;
@@ -232,7 +230,6 @@ public theorem nonzero {polynomial : CoefficientPolynomial} {paths : Substitutio
 
 end Clearance
 
-set_option genInjectivity false in
 /-- A bounded whole-boundary attempt retaining both original refinement trees.
 
 The exact construction equations bind the original tables, budget and all
@@ -264,7 +261,6 @@ namespace Attempt
 
 end Attempt
 
-set_option genInjectivity false in
 /-- An explained result of checking the actual cached whole-boundary attempt.
 
 An inconclusive result identifies every unresolved terminal leaf through the

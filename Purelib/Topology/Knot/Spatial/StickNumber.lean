@@ -53,8 +53,6 @@ open Purelib.Topology.Knot.Spatial.RationalGeometry
 
 public section
 
-set_option genInjectivity false
-
 /-! ## Local constructive rational helpers -/
 
 private theorem rat_neg_pos {a : Rational} (ha : a < 0) : 0 < -a := by

@@ -34,7 +34,6 @@ private theorem firstClockOf_eq {cells : List ClockCell} (chain : ClockCell.Chai
     firstClockOf finish cells = start := by
   cases chain <;> rfl
 
-set_option genInjectivity false in
 /-- One original joint sample with a retained frame shared by both adjacent chords. -/
 public structure AngularNode (direction : SolveDirection patch trim firstClock) (request : ReadingRequest patch trim)
     (solve : Bounds) (time : Rational) where
@@ -56,7 +55,6 @@ public def AngularNode.ofSample {inside : (box.axis (clockAxis normal firstClock
 public theorem AngularNode.ofSample_sample {inside : (box.axis (clockAxis normal firstClock)).Contains start}
     (sample : Sample direction request solve start inside) : (AngularNode.ofSample sample).sample = sample := (rfl)
 
-set_option genInjectivity false in
 /-- The exact angular chord attempts on the original ordered clock intervals.
 
 A shared node occurs once in the certificate and is both the previous

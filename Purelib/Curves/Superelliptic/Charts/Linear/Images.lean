@@ -244,7 +244,6 @@ def sheet_equivalent_inverse (names : InverseImageNames saved sourceApart produc
 
 end InverseImageNames
 
-set_option genInjectivity false in
 /-- The saved reciprocal streams, original affine base samples and unrestricted linear terminal.
 
 Each geometric operation is materialized once before its returned view.
@@ -284,14 +283,14 @@ def prepareImageSamples (saved : InverseSamples charts component data input sour
     InverseImageSamples saved sourceApart productApart :=
   let reciprocal := input.reciprocal sourceApart
   let parameterReciprocal := saved.parameter.reciprocal productApart
-  let base := parameterReciprocal.power curve.infinityBasePower
+  let base := parameterReciprocal.samplePower curve.infinityBasePower
   let terminal := Progressive.Terminal.ofInput data data.point sheets reciprocal
   { reciprocal := reciprocal
     reciprocal_eq := rfl
     parameterReciprocal := parameterReciprocal
     parameterReciprocal_eq := rfl
     base := base
-    base_power_eq := rfl
+    base_power_eq := parameterReciprocal.samplePower_eq_power _
     terminal := terminal }
 
 end InverseSamples
@@ -333,8 +332,9 @@ theorem base_sample (samples : InverseImageSamples saved sourceApart productApar
 /-- The saved base is exactly the original reciprocal-power sample program. -/
 theorem base_eq (samples : InverseImageSamples saved sourceApart productApart) :
     samples.base = progressiveBaseSamples curve saved.parameter productApart :=
-  samples.base_power_eq.trans (congrArg
-    (fun value : GeometricApproximation => value.power curve.infinityBasePower) samples.parameterReciprocal_eq)
+  samples.base_power_eq.trans ((congrArg (fun value : GeometricApproximation =>
+    value.power curve.infinityBasePower) samples.parameterReciprocal_eq).trans
+      ((saved.parameter.reciprocal productApart).samplePower_eq_power _).symm)
 
 /-- Each saved affine base sample is the inverse sheet-count power of the actual product parameter. -/
 theorem base_sample_inverse (samples : InverseImageSamples saved sourceApart productApart)

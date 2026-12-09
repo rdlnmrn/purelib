@@ -41,7 +41,6 @@ private def decidePositive : (terms : List (Term Rational arity)) → Decidable 
 @[expose] public def scaled (row : Term Rational arity × Rational) : Term Rational arity :=
   ⟨row.1.monomial, row.1.coefficient * row.2⟩
 
-set_option genInjectivity false in
 /-- Retain the original basis terms, the ratios attempted on them, and the resulting reconstruction. -/
 public structure Candidate (basis : Sparse Rational arity) where
   /-- Base term and its proposed scalar value in the original basis order. -/
@@ -53,7 +52,6 @@ public structure Candidate (basis : Sparse Rational arity) where
   /-- The reconstruction uses the same cached ratios. -/
   reconstruction : reconstructed = Sparse.ofTerms (rows.map scaled)
 
-set_option genInjectivity false in
 /-- A finite coefficient partition reconstructs the source with positive original weight coefficients. -/
 public structure Checked (source basis : Sparse Rational arity) where
   /-- The actual retained rows and reconstructed table. -/
@@ -63,7 +61,6 @@ public structure Checked (source basis : Sparse Rational arity) where
   /-- The reconstructed and source term lists match exactly. -/
   sameTerms : candidate.reconstructed.terms = source.terms
 
-set_option genInjectivity false in
 /-- Retain the actual attempted coefficient table whether or not its checks succeed. -/
 public inductive Inspection (source basis : Sparse Rational arity) where
   /-- The checked nonnegative weight decomposition. -/

@@ -27,7 +27,6 @@ open Purelib.Polynomial in
 open Purelib.Riemann.Paths in
 open Purelib.Riemann.Paths.PreparedClearPathModels in
 open Purelib.Riemann.Branches in
-set_option genInjectivity false in
 /-- A completed adaptive subdivision with its actual terminal owner retained. -/
 public structure AdaptiveResult {polynomial : Geometry.ClearPath.GaussianPolynomial}
     {ambient : Geometry.Rational.Box} {start finish : Canonical}
@@ -233,7 +232,6 @@ open Purelib.Riemann.Branches in
 open Purelib.Riemann.RootContinuation in
 open Purelib.Riemann.Paths.PreparedClearPathModels in
 open Purelib.RootIsolation.SquareRoot.Clearance in
-set_option genInjectivity false in
 /-- Hold the owner preparations shared by the candidate endpoints at a single adaptive step.
 
 Each delayed preparation has the original source, current parameter and diameter. The readiness decisions

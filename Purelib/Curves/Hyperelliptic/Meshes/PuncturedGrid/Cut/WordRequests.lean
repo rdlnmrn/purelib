@@ -140,7 +140,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {pairing : ProjectedEdgePairing patch.cut.vertexLabels
     patch.cut.boundary}
 
-set_option genInjectivity false in
 /-- A cached positive budget for every original boundary-word letter, prefix and chord.
 
 The complete retained word count determines one per-entry allowance; the contact allocation cancels its own pair-count

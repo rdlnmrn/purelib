@@ -19,7 +19,6 @@ numerator.  If the residual is nonzero, its integral norm is at least one.
 
 namespace Purelib.Polynomial.Dense.Gaussian.Denominator.Clearing.Basic
 
-set_option genInjectivity false in
 /-- Gaussian-integer coefficients together with the positive real scale by
 which the original finite Gaussian-rational list was multiplied. -/
 structure ClearedCoefficients where

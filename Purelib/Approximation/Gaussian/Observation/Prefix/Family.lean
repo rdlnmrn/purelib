@@ -27,7 +27,6 @@ open Purelib.Geometry.Projective
 open Purelib.Computation.Query
 open Purelib.Geometry.Rational.Box
 
-set_option genInjectivity false in
 /-- One retained tree address owns a rational admission of the same original canonical recording. -/
 structure Leaf {origin : Snapshot} (recording : Recording origin) {depth : Nat}
     (tree : Tree recording.current.enclosure.box depth) where
@@ -127,7 +126,6 @@ theorem terminal_distinct {origin : Snapshot} {recording : Recording origin} {de
 
 end Leaf
 
-set_option genInjectivity false in
 /-- A finite depth request retains its actual separated box tree and every original rational continuation leaf. -/
 structure Family {origin : Snapshot} (recording : Recording origin) (depth : Nat) where
   /-- The actual finite tree cached inside the same final uniform box. -/ tree :

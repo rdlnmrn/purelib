@@ -316,7 +316,6 @@ theorem unnormalizedEnergyForm_eq_zero_of_aPeriods_zero {size : Nat}
 
 /-! ## Positive energy before normalization -/
 
-set_option genInjectivity false in
 /-- A displayed nonzero Gaussian-rational coefficient identifies a nonzero
 finite linear combination of the algebraic differential basis. -/
 structure NonzeroGaussianVector {size : Nat}

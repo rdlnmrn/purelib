@@ -110,7 +110,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Curves.Hyperelliptic.Branches in
-set_option genInjectivity false in
 /-- An original annular area request with its exact cut comparison and paid sewing request.
 
 The sewing error is one quarter of the original target and retains the same differential, domains and requested stage

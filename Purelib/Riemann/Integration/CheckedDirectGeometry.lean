@@ -73,7 +73,6 @@ fraction and its bounds. -/
   rw [← position.parameter_eq]
   exact parent.directQueryOwner position.fraction position.inside
 
-set_option genInjectivity false in
 open Purelib in
 open Purelib.Curves.Hyperelliptic.Differentials in
 /-- A certified direct child interval retaining its actual parent query owner and prepared source cache.
@@ -221,7 +220,6 @@ theorem midpoint_lt_right {left right : Coordinate} (proper : left < right) :
 
 end
 
-set_option genInjectivity false in
 open Purelib in
 open Purelib.Curves.Hyperelliptic.Differentials in
 /-- A complete dyadic mesh of certified direct child leaves at the retained depth and endpoints.
@@ -243,7 +241,6 @@ inductive Mesh {genus : Nat} {curve : HyperellipticCurve genus}
 
 constructive_injectivity Mesh
 
-set_option genInjectivity false in
 open Purelib in
 open Purelib.Curves.Hyperelliptic.Differentials in
 /-- The precise unresolved branch of the finite direct mesh check.
@@ -357,7 +354,6 @@ along with the unresolved branch. -/
 
 end
 
-set_option genInjectivity false in
 /-- Request-binding equalities for `MeshInconclusive`. -/
 structure MeshInconclusiveLaws (diameter : Coordinate) (depth : Nat)
     (left right : Endpoint) (attemptedDepth : Nat) (requestedDiameter : Coordinate)
@@ -371,7 +367,6 @@ structure MeshInconclusiveLaws (diameter : Coordinate) (depth : Nat)
   /-- The retained finish is exactly the original right endpoint. -/
   finish_eq : finish = right
 
-set_option genInjectivity false in
 open Purelib in
 open Purelib.Curves.Hyperelliptic.Differentials in
 /-- An unresolved mesh attempt bound to its exact depth, diameter and endpoint inputs.

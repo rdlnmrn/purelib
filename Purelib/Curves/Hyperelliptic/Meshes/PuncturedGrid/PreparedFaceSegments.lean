@@ -77,7 +77,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
   {faces : PuncturedFaces bank}
 
-set_option genInjectivity false in
 /-- Face placements indexed by the actual retained preparation segments.
 
 Each original segment keeps its cached preparation and owner handoff, together with its original lifted-face occurrence.

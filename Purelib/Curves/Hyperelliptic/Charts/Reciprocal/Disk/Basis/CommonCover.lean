@@ -84,7 +84,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   {patch : PreparedPatch parent}
   {data : UniformReciprocalModels.Data patch count}
 
-set_option genInjectivity false in
 /-- A common parameter interval retaining one original cell owner for the anchor and every basis row.
 
 All source ownership bounds cover the whole interval, so endpoint readings reuse the same cell identities. -/
@@ -138,7 +137,6 @@ theorem entries_edges (cover : Cover data) (covers : BasisSourceCovers parent)
   | nil => rfl
   | cons edge rest ih => exact congrArg (List.cons edge) (ih _)
 
-set_option genInjectivity false in
 /-- The full ordered mesh refines the anchor, every basis cover and a supplied minimum depth. It retains original cells
 instead of preparing replacement models. -/
 structure BasisCommonCover (cover : Cover data) (covers : BasisSourceCovers

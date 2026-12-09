@@ -125,7 +125,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {higher : 1 < curve.polynomial.natDegree} {base : FramedPuncturedGrid curve branches higher}
   {lifted : LiftedPuncturedGrid base}
 
-set_option genInjectivity false in
 /-- The actual retained cut-boundary word projecting to an original physical boundary word.
 
 Every selected cut edge remains physical and retains its original triangle source occurrence. -/

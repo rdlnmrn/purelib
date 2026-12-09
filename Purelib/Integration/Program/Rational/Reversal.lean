@@ -35,7 +35,6 @@ section RefinementProgram
 
 open Purelib.Integration.Polynomial.Rational.Path in
 open Purelib.Integration.Program.Rational in
-set_option genInjectivity false in
 /-- A retained rational path-model sequence realizing negatives of the original program samples.
 
 The exact sample identities and allowance certificates retain the original program and its unchanged geometric error

@@ -63,7 +63,6 @@ and Sturm event classifier.
 
 namespace Purelib.RootIsolation.Curve.Chart
 
-set_option genInjectivity false in
 /-- One squarefree occurrence of the curve-gcd parameter polynomial, paired
 with its aligned root/box event partition. -/
 structure SquarefreeFactorAnalysis
@@ -117,7 +116,6 @@ partition on the same chart cell. -/
             entry.1.polynomial entry.1.nonzero entry.1.squarefree
             chart.parameterization.curve box chart.cell }
 
-set_option genInjectivity false in
 /-- One fully condition-profiled squarefree divisor of an original curve-gcd
 factor, paired with a fresh aligned event partition for that divisor. -/
 structure ConditionProfileAnalysis
@@ -167,7 +165,6 @@ profile of one original squarefree curve factor. -/
             entry.1.factor.squarefree chart.parameterization.curve box
               chart.cell }
 
-set_option genInjectivity false in
 /-- Executed finite curve analysis, including a concrete Sturm event
 partition on the chart cell in the nonconstant-gcd case. -/
 inductive BoundedAnalysis
@@ -200,7 +197,6 @@ inductive BoundedAnalysis
 
 constructive_injectivity BoundedAnalysis
 
-set_option genInjectivity false in
 /-- A displayed curve root located in the aligned partition of one
 squarefree parameter factor.  This is the repeated-factor-safe event
 interface used by the owner layer. -/

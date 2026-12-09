@@ -50,7 +50,6 @@ end Purelib.Data.ComplexContinuedFraction.Encoding.Sector
 
 namespace Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Code
 
-set_option genInjectivity false in
 /-- Retain zero, one or two leading bits of an unfinished three-bit sector code.
 
 Each constructor stores exactly the bits already read, so finite candidate enumeration preserves the prefix and its

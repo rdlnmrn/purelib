@@ -25,7 +25,6 @@ namespace Purelib.Riemann.RootContinuation.NewtonPathBudget
 
 open Purelib.Data.Rat.Fraction (Rational)
 
-set_option genInjectivity false in
 open Purelib.Data in
 /-- A positive path target with cached occurrence weight and a common bounded scale.
 

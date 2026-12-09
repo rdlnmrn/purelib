@@ -40,7 +40,6 @@ open Purelib.Geometry.Rational
 open Purelib.Approximation.Gaussian
 open Purelib.Data.Nat
 
-set_option genInjectivity false in
 /-- A retained Euclidean union and root partition for two original squarefree inputs and finite ambient boxes.
 
 The original ordered polynomial inputs index the union. Its nonzero squarefree
@@ -109,7 +108,6 @@ theorem ofUnionWithPartition_eq {firstPolynomial secondPolynomial : GaussianPoly
   cases same
   rfl
 
-set_option genInjectivity false in
 /-- Both original root assignments and their checked comparison in one retained common source.
 
 Each original root keeps its own protected factor region, paid stage and
@@ -264,7 +262,6 @@ variable (firstInput : FTA.Positive.Input.PositiveInput firstPolynomial)
 variable (secondInput : FTA.Positive.Input.PositiveInput secondPolynomial)
 variable (first : CertifiedName firstTrack) (second : CertifiedName secondTrack) (firstStart secondStart : Nat)
 
-set_option genInjectivity false in
 /-- Original-channel equality or quantitative original-sample separation for two admitted root tracks. -/
 inductive Outcome : Type 1 where
   /-- A checked operational comparison between the two original numerical channels. -/
@@ -352,7 +349,6 @@ def enclosingComparison (algebra : Squarefree.Union firstPolynomial secondPolyno
 
 end Preparation
 
-set_option genInjectivity false in
 /-- Exact linear data, checked original nesting or the nonlinear source partition for one retained Euclidean union.
 
 The linear case retains both original exact-root tables and their common point.
@@ -655,7 +651,6 @@ returns to the original local/fallback procedure without changing its floors.
 
 end Preparation
 
-set_option genInjectivity false in
 /-- One retained request, Euclidean union, actual preparation and checked comparison at both original roots. -/
 structure PreparedComparison where
   /-- Whether this actual request asks for internally checked initial-cache nesting before partition preparation. -/

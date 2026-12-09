@@ -82,7 +82,6 @@ open Purelib.Geometry.Rational in
 open Purelib.Polynomial in
 open Purelib.Polynomial.Dense.Gaussian in
 open Purelib.Riemann.Branches in
-set_option genInjectivity false in
 /-- Factory equalities for the cached polynomial, source, initial leaf and cover of `PreparedTraceClearance`. -/
 structure PreparedTraceClearanceLaws {polynomial : GaussianPolynomial} {ambient : Box}
     {start finish : Basic.Canonical} (segment : ClearSegment polynomial ambient start finish)
@@ -105,7 +104,6 @@ open Purelib.Geometry.Rational in
 open Purelib.Polynomial in
 open Purelib.Polynomial.Dense.Gaussian in
 open Purelib.Riemann.Branches in
-set_option genInjectivity false in
 /-- Cached clearance data for the polynomial restricted to an original cleared segment.
 
 Exact equations retain the composed polynomial, prepared real/imaginary source, initial unit-interval leaf and the

@@ -33,7 +33,6 @@ open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint)
 
 namespace Endpoint
 
-set_option genInjectivity false in
 /-- The cached geometric sampler of one original algebraic endpoint channel.
 
 The entire original endpoint remains indexed and retained. The sampler realizes

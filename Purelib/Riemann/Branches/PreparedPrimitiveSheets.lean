@@ -119,7 +119,6 @@ public def ownersEquivalent_in_transportedBox {source target : Gaussian}
 variable {genus count : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {differential :
   Purelib.Curves.Hyperelliptic.Differentials.Basic.Differential genus}
 
-set_option genInjectivity false in
 /-- An original continued primitive neighborhood aligned with a retained prepared edge's start and root owner.
 
 Its center equals the original edge start, and its seed-owner box refines the exact cached prepared-owner box, retaining

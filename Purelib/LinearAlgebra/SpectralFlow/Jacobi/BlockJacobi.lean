@@ -40,7 +40,6 @@ open Purelib.RootIsolation.Sturm.Cut
 
 /-! ## 1. Block Jacobi operator data and matrix realization -/
 
-set_option genInjectivity false in
 /-- A finite `m`-site block Jacobi operator with `d × d` Hermitian diagonal blocks and
 explicitly invertible `d × d` off-diagonal coupling blocks. -/
 structure BlockJacobi (d m : Nat) where

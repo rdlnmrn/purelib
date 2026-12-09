@@ -24,7 +24,6 @@ open Purelib.RationalFunctions.Multivariate (RationalFunction)
 
 variable {extent : Bounds} {first second : RationalFunction 2}
 
-set_option genInjectivity false in
 /-- A rational switch marker retains the original bracket stage it resolves provisionally. -/
 public structure Cut (crossing : UpperCrossing extent first second) where
   /-- The depth in the original finite bisection sequence. -/

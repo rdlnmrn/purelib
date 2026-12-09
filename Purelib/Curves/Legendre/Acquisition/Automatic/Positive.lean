@@ -1,5 +1,5 @@
 module
-import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Projective
 import Purelib.Topology.Knot.Braid.ThreeStrand.Word
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Positive
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -40,7 +40,7 @@ state. The transport proof is shared by both construction routes.
 -/
 
 namespace Purelib.Curves.Legendre.Acquisition.Automatic.Positive
-open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic (fractionalLinear)
+open Purelib.Approximation.Gaussian.FractionalAction.Integral
 
 /-- Total construction from the single reusable positive enclosure. -/
 def guaranteed {tau : Coherent.CoherentNamed} (certificate
@@ -53,7 +53,7 @@ def guaranteed {tau : Coherent.CoherentNamed} (certificate
   { matrix := matrix
     matrix_eq := rfl
     preparation := preparation
-    output := fractionalLinear matrix tau preparation
+    output := (Projective.chart matrix tau preparation).output
     output_eq := rfl }
 end Purelib.Curves.Legendre.Acquisition.Automatic.Positive
 

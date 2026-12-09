@@ -26,7 +26,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Dense.Rational.Pair.Path.Basic (PolynomialEdge)
 open Purelib.Algebra.Quadratic (Pair)
 
-set_option genInjectivity false in
 /-- A descending original polynomial edge retaining the exact forward comparison of its reversed owner. -/
 structure Reversal (edge : PolynomialEdge) (parameter : Rational) where
   /-- The whole original path certificates and normalization caches are retained in their original forward owner. -/

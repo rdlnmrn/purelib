@@ -23,7 +23,6 @@ absolute-value compatibility layer.
 
 namespace Purelib.Geometry.Rational
 
-set_option genInjectivity false in
 /-- An axis-aligned box with ordered constructive-rational endpoints.
 
 The four original rational endpoints determine its closed coordinate

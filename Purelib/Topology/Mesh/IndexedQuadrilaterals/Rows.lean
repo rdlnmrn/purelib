@@ -136,7 +136,6 @@ theorem sideAt_row (sizes : Sizes rows length)
   dsimp only [sideAt]
   exact dite_eq_left row.isLt
 
-set_option genInjectivity false in
 /-- Readback, boundary and local-to-global face laws for `Triangulation`. -/
 structure TriangulationLaws
     (length : Row → Fin count → Nat)
@@ -163,7 +162,6 @@ structure TriangulationLaws
   /-- Exact correspondence between local strip faces and global faces in the retained mesh. -/
   rowFaces : RowFaces (sideAt sizes sides first) (count - 1) faceCount faceCount_eq mesh
 
-set_option genInjectivity false in
 /-- One retained row value, its full vertex payloads, original sides and actual sewn strip triangulation.
 
 The fields preserve preparation order and exact node labels.

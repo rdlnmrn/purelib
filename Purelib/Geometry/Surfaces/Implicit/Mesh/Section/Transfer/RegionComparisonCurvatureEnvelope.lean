@@ -32,7 +32,6 @@ variable {firstCorner firstVertex lastCorner lastVertex : Nat}
   {firstSource : ProjectionAttempts first firstCorner} {firstSamples : AtlasVertices first firstVertex}
   {lastSource : ProjectionAttempts last lastCorner} {lastSamples : AtlasVertices last lastVertex}
 
-set_option genInjectivity false in
 /-- A two-mesh curvature allowance retains the actual two signed envelope observations.
 
 The exact combined allowance bounds the difference in the original curved totals
@@ -87,7 +86,6 @@ public def read (meshAgreement : Comparison bank ready last.mesh)
     (lastTransport : AdaptiveTransport lastSource lastSamples) : CurvatureEnvelopes firstTransport lastTransport :=
   readOfEulerEq meshAgreement.euler_eq firstTransport lastTransport
 
-set_option genInjectivity false in
 /-- The finite comparison either pays the original request or retains the original combined allowance. -/
 public inductive Outcome (saved : CurvatureEnvelopes firstTransport lastTransport) (request : Request) where
   /-- The combined bound pays the exact original squared-error request. -/

@@ -36,7 +36,6 @@ open Purelib.Riemann.RootContinuation
 open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
 open Purelib.RootIsolation
 
-set_option genInjectivity false in
 /-- The two consecutive quarters of the bank from the moving branch to the fixed branch. -/
 inductive Half
   /-- The original first quarter, from the moving branch to the collision midpoint. -/ | first
@@ -251,7 +250,6 @@ section RetainedBankReading
 -- Keep the original cofactor index at its named conic-coordinate boundary.
 attribute [local irreducible] Conic.Point.base
 
-set_option genInjectivity false in
 /-- Both geometric bank lifts at one retained direction, constructed with the identical cached cofactor certificate.
 
 The full original forward lift remains an input. The return owner is its exact

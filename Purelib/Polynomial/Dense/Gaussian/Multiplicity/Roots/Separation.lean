@@ -72,7 +72,6 @@ complete multiplicity preprocessing is not replayed by a root-pair request.
 
 end Stages.Prepared
 
-set_option genInjectivity false in
 /-- The same original context occurrence or its actual original cross-factor separation cache. -/
 inductive FactorPair (prepared : Stages.Prepared input) (images : Stages.Images prepared.stages)
     (first second : Fin prepared.indices.length) where
@@ -83,7 +82,6 @@ inductive FactorPair (prepared : Stages.Prepared input) (images : Stages.Images 
 
 constructive_injectivity FactorPair
 
-set_option genInjectivity false in
 /-- Complete actual original factor towers, images and separation caches for one original positive side input. -/
 structure Separation (input : PositiveSideInput source opposite) where
   /-- The same complete original contexts and once-per-factor adjunction towers. -/

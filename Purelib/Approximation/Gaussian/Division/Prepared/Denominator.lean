@@ -27,7 +27,6 @@ namespace Purelib.Approximation.Gaussian.Division.Prepared
 
 /-! ## Apartness-certified fractional-linear output -/
 
-set_option genInjectivity false in
 /-- Exact typed preparation needed before dividing by the transformed `A`-coordinate. The prepared denominator may be a
 certified based refinement of the original process; operational equivalence records that provenance without requiring
 whole-process apartness at the original state. -/

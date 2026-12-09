@@ -146,7 +146,6 @@ theorem completeRequestCell_width_le
           leaf.cell member).trans (by
             simpa only [completeRequestDepth] using geometric)
 
-set_option genInjectivity false in
 /-- A nonzero-count child of the original complete requested subdivision.
 
 The record retains the actual cell, its membership in that subdivision and the nonzero original Sturm count. -/

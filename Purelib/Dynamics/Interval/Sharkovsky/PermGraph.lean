@@ -196,7 +196,6 @@ def leastTrue (p : Nat → Bool) : (bound : Nat) →
           nomatch hp
       ⟨bound + 1, Nat.le_refl _, hTop, hFalseAll⟩
 
-set_option genInjectivity false in
 /-- A shortest non-trivial return cycle `c = v_0 → v_1 → ... → v_{len-1} → c` in a finite graph. -/
 structure ShortestReturnCycle {k : Nat} (adj : Fin k → Fin k → Bool) (c : Fin k) where
   /-- Length `L` of the return cycle. -/
@@ -569,7 +568,6 @@ theorem odd_has_sameSide {m : Nat} (hm : 2 ≤ m) (hOdd : m % 2 = 1)
       rw [hMod] at hOdd
       nomatch hOdd
 
-set_option genInjectivity false in
 /-- An attained value of `f` on `[lo, lo + len]` together with an attaining argument. -/
 private structure RangeAttained (f : Nat → Nat) (lo len : Nat) where
   val : Nat
@@ -578,7 +576,6 @@ private structure RangeAttained (f : Nat → Nat) (lo len : Nat) where
   arg_hi : arg ≤ lo + len
   arg_eq : f arg = val
 
-set_option genInjectivity false in
 /-- Concrete min/max values and attaining arguments of `f` on `[lo, lo + len]`. -/
 private structure RangeMinMax (f : Nat → Nat) (lo len : Nat) where
   min : RangeAttained f lo len

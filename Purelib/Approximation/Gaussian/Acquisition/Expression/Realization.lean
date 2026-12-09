@@ -29,7 +29,6 @@ open Purelib.Data.List (DependentProduct)
 
 variable {arity : Nat} {environment : Fin arity → Annotated}
 
-set_option genInjectivity false in
 /-- An actual original occurrence's coordinate evidence or retained unmet scalar or source-link conditions. -/
 inductive RealizationOutcome (realization : Realization Rational) (basis target : Binding environment)
     (inspection : Provenance.Inspection target.annotation) where
@@ -196,7 +195,6 @@ instance realizationSupportedDecidable (normalized : Normalized environment expr
     Decidable (RealizationSupported normalized realization basis checks) :=
   Terms.supportedDecidable _ normalized.polynomial.form.terms
 
-set_option genInjectivity false in
 /-- Exact source evidence or remaining coefficient and original-binding conditions at the same finite attempt. -/
 inductive RealizationResult (normalized : Normalized environment expression)
     (realization : Realization Rational)
@@ -216,7 +214,6 @@ inductive RealizationResult (normalized : Normalized environment expression)
 
 constructive_injectivity RealizationResult
 
-set_option genInjectivity false in
 /-- Retained original normalization, realization owner, basis occurrence and basis certificate. -/
 structure RealizationCheckInputs (realization : Realization Rational) (originalBasis : Binding environment) where
   /-- The entire actual original expression normalization. -/
@@ -228,7 +225,6 @@ structure RealizationCheckInputs (realization : Realization Rational) (originalB
   /-- The original supplied basis certificate used by automatic key inspection. -/
   basisEvidence : Realization.Sidecar realization originalBasis.channel
 
-set_option genInjectivity false in
 /-- Original-owner and binding-evaluation laws for one realization check. -/
 structure RealizationCheckLaws (normalized : Normalized environment expression)
     (realization : Realization Rational)
@@ -248,7 +244,6 @@ structure RealizationCheckLaws (normalized : Normalized environment expression)
   bindings_eq : bindings = Binding.realizeBindingsWith realization coefficient_eq originalBasis inputs.basisEvidence
     normalized.bindings normalized.inspections links
 
-set_option genInjectivity false in
 /-- A complete original-form interpretation attempt with its actual owners, inspections and cached outcome. -/
 structure RealizationCheck (normalized : Normalized environment expression)
     (realization : Realization Rational)

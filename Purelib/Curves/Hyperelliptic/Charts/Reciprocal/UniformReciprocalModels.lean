@@ -117,7 +117,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}
   {parent : CenteredEdge curve differential}
 
-set_option genInjectivity false in
 /-- Cached uniform reciprocal ceilings, ambient square, Lipschitz slope and cut radius. -/
 structure UniformBounds where
   /-- The cached common ceiling for the original source inverse polynomial values. -/
@@ -131,7 +130,6 @@ structure UniformBounds where
   /-- The retained positive common radius for every original reciprocal cut. -/
   radius : Coordinate
 
-set_option genInjectivity false in
 /-- Defining factory equations for the refined source model and uniform reciprocal bounds. -/
 structure DataEquationLaws (patch : PreparedPatch parent) (count : Nat)
     (source : Model curve.polynomial (patch.neighborhood count).base.box)
@@ -151,7 +149,6 @@ structure DataEquationLaws (patch : PreparedPatch parent) (count : Nat)
   radius_eq : bounds.radius = SquaredVariationRadius.squaredVariationRadius (1 / 64)
     (bounds.slope * bounds.seedUpper ^ 2)
 
-set_option genInjectivity false in
 /-- Containment, residual and positivity laws for one uniform reciprocal model cache. -/
 structure DataBoundLaws (patch : PreparedPatch parent) (count : Nat)
     (source : Model curve.polynomial (patch.neighborhood count).base.box)
@@ -169,7 +166,6 @@ structure DataBoundLaws (patch : PreparedPatch parent) (count : Nat)
   /-- The retained common reciprocal cut radius is strictly positive. -/
   radius_positive : 0 < bounds.radius
 
-set_option genInjectivity false in
 /-- Everything used by every reciprocal cut is computed once per retained parent. The fixed source inverse polynomial is
 shared by all those cuts.
 

@@ -101,7 +101,6 @@ attribute [local irreducible] Leg.Preparation Leg.endpointPoint
   Lift.RootEquation Lift.ValueEquation Lift.SquareComparison
   Lift.CoordinateRootEquation Lift.PlusComparison Lift.MinusComparison
 
-set_option genInjectivity false in
 /-- One retained curved-quarter endpoint cofactor owner, cubic lift and signed channel comparison. -/
 structure Leg.Endpoint (site : Fin 2) (parameter : Canonical) (quarter : UnitCircuitQuarter)
     (regular : parameter ≠ criticalValue site)
@@ -119,7 +118,6 @@ structure Leg.Endpoint (site : Fin 2) (parameter : Canonical) (quarter : UnitCir
 
 constructive_injectivity Leg.Endpoint
 
-set_option genInjectivity false in
 /-- One original curved quarter with its actual cofactor trace and cached original cubic endpoint lifts.
 
 The independent signed patch channels remain comparison inputs at both ends.
@@ -241,7 +239,6 @@ attribute [local irreducible] Circuit.QuarterLeg Circuit.Seam
   Lift.RootEquation Lift.ValueEquation Lift.SquareComparison
   Lift.CoordinateRootEquation Lift.PlusComparison Lift.MinusComparison
 
-set_option genInjectivity false in
 /-- The four original curved quarters in geometric order, retaining actual cofactor traces and operational cubic seams.
 
 This owner is independent of a homology action or matrix. Its two opposite

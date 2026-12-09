@@ -34,7 +34,6 @@ public def areaDepth : Nat :=
   let margin := Mesh.coverMargin (plan.stage.enclosures plan.verticalDepth) plan.extra
   firstQuarterBelow Box.unit.diagonalSq 0 (margin ^ 2)
 
-set_option genInjectivity false in
 /-- The actual two independently computed readings at the plan's exact cap.
 
 The native reading retains its original period, occurrence and area

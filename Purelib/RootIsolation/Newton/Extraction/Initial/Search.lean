@@ -47,7 +47,6 @@ namespace Purelib.RootIsolation.Newton.Extraction.Initial.Search
     (current : State.Raw.RawWindingState p ambient) : Data.Rat.Interval.Proper.Cell :=
   ⟨⟨current.box.xLower, current.box.xUpper, current.box.x_valid⟩, current.proper.1⟩
 
-set_option genInjectivity false in
 /-- The typed outcome of a finite real-axis Sturm proposal on one cached projection. -/
 public inductive SturmOutcome
     {p : CoefficientPolynomial} {ambient : Box}
@@ -69,7 +68,6 @@ public inductive SturmOutcome
       (refined : Sturm.Track.Interface.ZeroEventTrack projected)
       (refined_eq : refined = event.request width)
 
-set_option genInjectivity false in
 /-- A finite real-axis event proposal with its actual coefficient and interval caches.
 
 Zero projection and zero count are typed inconclusive outcomes. A nonzero

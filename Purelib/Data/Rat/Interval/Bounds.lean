@@ -1,6 +1,7 @@
 module
 public import Purelib.Data.Rat.Fraction.Square
 import Purelib.Data.Rat.Fraction
+import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Interval.Basic
@@ -107,6 +108,27 @@ public theorem parameter_sub_sq_le_width_sq
   have negSquare : (-width) ^ 2 = width ^ 2 := by ring1
   rw [negSquare, Basic.max_self] at square
   exact square
+
+/-- Opposite endpoint signs bound every squared residual by the squared Lipschitz factor times the squared width.
+
+Only the two endpoint-to-reading differences need estimates. The reading and the endpoint
+on the opposite side of zero are at least the reading's magnitude apart. -/
+public theorem residual_sq_le_of_endpoint_signs (interval : Bounds) (f : Fraction.Rational → Fraction.Rational)
+    {x factor : Fraction.Rational} (inside : interval.Contains x) (nonnegative : 0 ≤ factor)
+    (lip : ∀ {y}, interval.Contains y → (f y - f x) ^ 2 ≤ factor * (y - x) ^ 2)
+    (signs : (f interval.lower ≤ 0 ∧ 0 ≤ f interval.upper) ∨ (f interval.upper ≤ 0 ∧ 0 ≤ f interval.lower)) :
+    (f x) ^ 2 ≤ factor * interval.width ^ 2 := by
+  have bound {y} (hy : interval.Contains y) (opposite : f y * f x ≤ 0) :=
+    (Rat.Bounds.Square.right_sq_le_sub_sq_of_mul_nonpos opposite).trans ((lip hy).trans
+      (Arithmetic.mul_le_mul_of_nonneg_left_direct (parameter_sub_sq_le_width_sq interval hy inside) nonnegative))
+  have straddle {a b} (ha : interval.Contains a) (hb : interval.Contains b) (lo : f a ≤ 0) (hi : 0 ≤ f b) :
+      (f x) ^ 2 ≤ factor * interval.width ^ 2 := by
+    rcases le_total 0 (f x) with hx | hx
+    · exact bound ha ((Arithmetic.mul_le_mul_of_nonneg_right_direct lo hx).trans_eq (Fraction.Field.zero_mul_direct _))
+    · exact bound hb ((Arithmetic.mul_le_mul_of_nonneg_left_direct hx hi).trans_eq (Fraction.Field.mul_zero_direct _))
+  have lo : interval.Contains interval.lower := ⟨le_rfl, interval.valid⟩
+  have hi : interval.Contains interval.upper := ⟨interval.valid, le_rfl⟩
+  exact signs.elim (fun h => straddle lo hi h.1 h.2) (fun h => straddle hi lo h.1 h.2)
 
 end Purelib.Data.Rat.Interval
 

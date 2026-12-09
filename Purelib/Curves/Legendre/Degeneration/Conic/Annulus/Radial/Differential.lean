@@ -100,7 +100,6 @@ section BankFormation
 
 attribute [local irreducible] unitPolynomial
 
-set_option genInjectivity false in
 /-- A materialized differential bank on one original parallel lift, sharing its actual cofactor reciprocal.
 
 The original finite specification table and complete lift remain indices.

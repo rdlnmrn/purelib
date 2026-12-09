@@ -21,7 +21,6 @@ namespace Purelib.Topology.Mesh.DualWalks
 
 open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle)
 
-set_option genInjectivity false in
 /-- A finite walk between triangle indices using actual shared oriented edges.
 
 Every step retains an edge in the first face boundary and its reversal in the next, together with the remaining walk. -/
@@ -83,7 +82,6 @@ theorem preserves (predicate : Fin faceCount → Prop)
 end DualWalk
 
 open Purelib.Topology.Mesh in
-set_option genInjectivity false in
 /-- One retained root and finite root-to-face walks suffice; arbitrary face-to-face walks concatenate a reversed root
 walk with another root walk. -/
 structure DualConnection {vertexCount faceCount : Nat} (faces : Fin faceCount → Stokes.OrientedTriangle vertexCount)

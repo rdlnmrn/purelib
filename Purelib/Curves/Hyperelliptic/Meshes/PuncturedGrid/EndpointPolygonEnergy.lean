@@ -158,7 +158,6 @@ variable {preparation : EndpointPolygonPreparation
   target floor) (index : Nat) : Prop :=
   ∀ i j, ((entries.get i).get j).index ≤ index
 
-set_option genInjectivity false in
 /-- One coefficient-independent common tail for all original endpoint-polygon energy pairs.
 
 The dependent request matrix retains the distinct original left and right endpoint owners and the supplied minimum

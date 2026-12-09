@@ -131,7 +131,6 @@ public theorem samplePrimitive_eq (indices : index = otherIndex) (same : HEq sam
   cases eq_of_heq same
   rfl
 
-set_option genInjectivity false in
 /-- The path is an index: extraction does not evaluate or flatten another primitive path merely to recover its
 explanatory certificates. -/
 structure RegularWitness (prepared : Preparation regular cover)
@@ -156,7 +155,6 @@ end RegularWitnesses
 
 section SideBank
 
-set_option genInjectivity false in
 /-- The ordered bank of actual regular primitive witnesses indexed by the original side bank and literal retained paths.
 -/
 inductive RegularWitnesses (sample : Primitives.Sample cap differential index box) (depth : Nat) :

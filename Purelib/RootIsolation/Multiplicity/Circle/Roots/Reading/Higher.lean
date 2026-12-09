@@ -80,7 +80,6 @@ variable
   {formal : DensePolynomial K} {tower : Tower K ring equality formal} {parent : Weight K}
   {gain radius target tolerance : Rational} {parameters : Parameters tower parent gain radius}
 
-set_option genInjectivity false in
 /-- An original higher owner family and its same source-paid formal root reading.
 
 The original argument, tower budget and initial reading remain indices. The

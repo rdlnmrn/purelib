@@ -47,7 +47,6 @@ primitive increments, without analytic limits or infinite series.
 
 namespace Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 
-set_option genInjectivity false in
 /-- A retained dense primitive with its exact derivative and quadratic remainder ceiling.
 
 The original polynomial and box index the derivative readback and every contained endpoint increment; the ceiling is

@@ -60,7 +60,6 @@ open Purelib.Data.Gaussian.Norm.Sum.Basic.DividedDifference
 @[expose] public def productTerms (left right : List LaurentTerm) : List LaurentTerm :=
   left.flatMap (fun term => right.map term.mul)
 
-set_option genInjectivity false in
 /-- A finite product retaining both original inputs and the computed combined coefficient expression.
 
 The symbol combines exponent pairs algebraically, while the original product

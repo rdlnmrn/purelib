@@ -90,7 +90,6 @@ theorem EventCandidateSource.normSq_coefficientError_le {n : Nat} {piece : RawPi
   rw [source.coefficientError_eq]
   exact normSq_companionCoefficientError_le _ _ _ radius nonnegative parameter inside row
 
-set_option genInjectivity false in
 /-- Cached disk bounds for every original coefficient-error coordinate. -/
 structure CandidateErrorBounds {n : Nat} {piece : RawPiece n} {cache : CoefficientCache piece}
     {q : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack q ambient}
@@ -169,7 +168,6 @@ theorem CandidateErrorBounds.normSq_entry_le {n : Nat} {piece : RawPiece n} {cac
     exact ordered
   exact reading.trans (retained.trans floor)
 
-set_option genInjectivity false in
 /-- Cached disk bounds for the retained candidate pencil inverse row at its unit coordinate. -/
 structure CandidateInverseBounds {n : Nat} {piece : RawPiece n} {cache : CoefficientCache piece}
     {q : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack q ambient}

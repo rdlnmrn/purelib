@@ -47,7 +47,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 
-set_option genInjectivity false in
 /-- The positivity, nonnegativity, and allocation equalities retained by a `HandleAreaBudget`. -/
 structure HandleAreaBudgetLaws (magnitude : AreaCoordinate) (handles : Nat) (target : AreaCoordinate)
     (boundaryTarget handleTarget weight rowTarget : AreaCoordinate) : Prop where
@@ -64,7 +63,6 @@ structure HandleAreaBudgetLaws (magnitude : AreaCoordinate) (handles : Nat) (tar
   /-- The row tolerance is the minimum of one and the paid per-handle weighted allowance. -/
   rowTarget_eq : rowTarget = min 1 (Aggregate.perTerm (Weighted.allowance handleTarget weight) handles)
 
-set_option genInjectivity false in
 /-- Cached scalar requests for boundary error and perturbed handle areas.
 
 A positive total target and nonnegative magnitude determine separate boundary and handle targets, an area weight, and a

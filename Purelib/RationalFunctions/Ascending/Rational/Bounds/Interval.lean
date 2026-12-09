@@ -83,7 +83,6 @@ theorem reduced_eval (expression : RationalPolynomial) (time : Rational)
     Dense.Rational.Bezout.Basic.CoprimeCertificate result.pFactor result.qFactor :=
   ⟨result.factorLeft, result.factorRight, result.factorIdentity⟩
 
-set_option genInjectivity false in
 /-- A reduced denominator floor retaining the original Euclidean result.
 
 The floor applies to the right factor of that result throughout the original

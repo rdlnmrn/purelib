@@ -50,7 +50,6 @@ public theorem orderedPair_strict {first last : Index partition} (different : fi
   · rename_i reverse
     exact Nat.lt_of_not_ge reverse
 
-set_option genInjectivity false in
 /-- A directed port occurrence retains the original packed cell that produced its weights. -/
 public structure PortOccurrence (partition : Partition box) where
   /-- The original tetrahedron occurrence in the admitted partition. -/

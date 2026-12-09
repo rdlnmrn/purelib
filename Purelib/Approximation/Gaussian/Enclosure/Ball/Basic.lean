@@ -30,7 +30,6 @@ namespace Purelib.Approximation.Gaussian.Enclosure
 
 open Purelib.Data.Gaussian
 
-set_option genInjectivity false in
 /-- A finite rational centre with a nonnegative squared-error allowance. -/
 structure Ball where
   /-- The retained Gaussian rational centre. -/ center : Data.Gaussian.Basic.Canonical

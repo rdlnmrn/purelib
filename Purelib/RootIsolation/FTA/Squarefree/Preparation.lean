@@ -26,7 +26,6 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.RootIsolation
 
-set_option genInjectivity false in
 /-- The same original squarefree input with its retained alternate axis certificate and complete root family.
 
 The actual axis preparation supplies the same certificate used for isolation,

@@ -114,7 +114,6 @@ variable {acquired :
 variable {faceIndex : Nat} {data : FragmentQueries.RowData occurrence
   faceIndex}
 
-set_option genInjectivity false in
 /-- A complete physical run retains the exact source parameter chain.
 No area estimate or analytic closeness is supplied by the caller. -/
 structure SourceRun (acquired :

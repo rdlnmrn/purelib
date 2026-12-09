@@ -37,7 +37,6 @@ open Purelib.Geometry.Rational
 variable {polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial} {origin direction : Canonical} {interval :
   Data.Rat.Interval.Bounds}
 
-set_option genInjectivity false in
 /-- Retained evidence that a path-bound attempt has no positive lower bound.
 
 The record retains the actual finite attempt, its complete snapshot list and exactly the nonpositive-floor filter. Exact

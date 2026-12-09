@@ -28,7 +28,6 @@ variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical
 
 namespace RootFamilyTrace
 
-set_option genInjectivity false in
 /-- A separating projection chart together with its cell readings and pair payments on one moving step. -/
 public structure PaidProjection {budget : RootStepBudget bounds} {start middle : Rational} {count : Nat}
     {source : budget.Family start count} {middleInside : interval.Contains middle}
@@ -42,7 +41,6 @@ public structure PaidProjection {budget : RootStepBudget bounds} {start middle :
   /-- Pairwise payment proof for every ordered pair of distinct roots. -/
   payment : ∀ pair, cell.PairPaid pair
 
-set_option genInjectivity false in
 /-- A paid separating chart for each exact moving step of an original root trace.
 
 Each constructor retains the chart, exact enclosing readings, and all

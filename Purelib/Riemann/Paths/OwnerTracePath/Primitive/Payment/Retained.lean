@@ -30,7 +30,6 @@ variable {polynomial : Coefficients} {expression : Expression polynomial} {accur
 variable {start finish : Canonical} {left : Owner (polynomial.eval start)} {right : Owner (polynomial.eval finish)}
 variable {path : OwnerPath polynomial start left finish right}
 
-set_option genInjectivity false in
 /-- A checked allocation retains the whole old spine, both requests, actual count, computed budgets and decision.
 
 The original Decidable carries either the sufficient allocation proof or

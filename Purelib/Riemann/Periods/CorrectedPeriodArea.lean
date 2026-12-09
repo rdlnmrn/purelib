@@ -75,7 +75,6 @@ variable {source target : Nat} {labels : Fin source → Fin target} {edges : Lis
 open Purelib.Integration in
 open Purelib.Topology in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Cached period points after physical-boundary correction, with their ordered handle area.
 
 Subtract the same retained physical coordinate from each input row once. Each handle consumes minus its q row followed

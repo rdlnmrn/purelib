@@ -266,7 +266,6 @@ end BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank
 
 namespace BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank
 
-set_option genInjectivity false in
 /-- This cache joins the existing exterior, original branch bank and shared mesh. Every label occurs exactly once, in
 the proved geometric order. -/
 structure

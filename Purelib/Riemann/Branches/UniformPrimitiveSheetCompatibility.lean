@@ -147,7 +147,6 @@ end Bounds.PreparedSeed
 variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {differential :
   Purelib.Curves.Hyperelliptic.Differentials.Basic.Differential genus}
 
-set_option genInjectivity false in
 /-- An original centered parent's shared segment bounds and exact uniformly prepared seed.
 
 The seed retains the same parameter, containment evidence and cached prepared owner, so changing the differential count

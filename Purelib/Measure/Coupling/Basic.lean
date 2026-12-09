@@ -30,7 +30,6 @@ completed sample space, or appeal to existence of an optimal coupling.
 
 namespace Purelib.Measure
 
-set_option genInjectivity false in
 /-- Retain a finite joint distribution on two payload types.
 
 Both marginals are obtained from this exact weighted occurrence list by coordinate projection; no marginal laws are

@@ -63,7 +63,6 @@ abbrev PoweredJetExpansion {prepared : Preparation cap parameter inside} (cached
   (correction : CoherentNamed) ×
     NamedEquivalent cached.channel.name ((poweredPrincipal input order jet origin parameter).add correction).name
 
-set_option genInjectivity false in
 /-- One uniform square and the retained coefficient bounds of an original powered cap expansion.
 
 The existing inverse-jet holder pays the unscaled remainder. The two

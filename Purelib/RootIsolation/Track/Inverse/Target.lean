@@ -134,7 +134,6 @@ theorem sample_target_remainder_le
       unfold targetFactor factor
       ring1
 
-set_option genInjectivity false in
 /-- A progressive inverse jet at the displayed target difference, retaining both original coordinates.
 
 The stored common sampling floor advances the original input caches. Every

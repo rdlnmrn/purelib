@@ -164,7 +164,6 @@ theorem nextBestApproximation?_eq_none_iff
 
 /-! ## Exact finite observations -/
 
-set_option genInjectivity false in
 /-- Best-approximation arithmetic attached to one exact rational observation,
 such as the degree-one branch of the finite FTA or a linear RFAP site. -/
 structure PointBestResponse (point :
@@ -425,7 +424,6 @@ theorem trackNextBestApproximation_or_exactTerminal
   rw [trackResponseSample_value] at result
   exact result
 
-set_option genInjectivity false in
 /-- Refinement, accuracy, sample-anchor and polynomial-residual laws for a track best-approximation response. -/
 structure TrackBestRefinementLaws
     {p : CoefficientPolynomial} {ambient : Geometry.Rational.Box}
@@ -445,7 +443,6 @@ structure TrackBestRefinementLaws
   residualLe : Gaussian.Norm.Basic.normSq (p.eval sample.value) ≤
     Dense.Gaussian.Bounds.Box.Residual.anchorResidualBound p ambient refined.box
 
-set_option genInjectivity false in
 /-- Best-approximant table and consecutive-successor laws for a track best-approximation response. -/
 structure TrackBestApproximationLaws (sample : NaturalDenominator)
     (approximants : List GaussianInt.Pair.Basic.ConvergentPair)
@@ -464,7 +461,6 @@ structure TrackBestApproximationLaws (sample : NaturalDenominator)
       Consecutive.Basic.AreConsecutiveBest sample.value lower next) ∨
       Error.errorQuadrance sample.value lower = 0
 
-set_option genInjectivity false in
 /-- One finite response of any RFAP-I root-approximation track, packaged with
 its refinement, residual, complete all-best table, and total next-best step. -/
 structure TrackBestResponse

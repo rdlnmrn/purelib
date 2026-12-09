@@ -78,7 +78,6 @@ theorem trackAreaState_content_lt
     (Square.radius_pos positive)).trans_lt
       (Square.radius_sq_lt positive)
 
-set_option genInjectivity false in
 /-- One displayed RFAP track state together with its finite refinement
 certificate back to the track's distinguished initial box. -/
 structure TrackAreaProcessState

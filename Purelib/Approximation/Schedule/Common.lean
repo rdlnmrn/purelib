@@ -19,7 +19,6 @@ that stronger statement to changing-fibre continuation.
 
 namespace Purelib.Approximation.Schedule.Common
 
-set_option genInjectivity false in
 /-- A deterministic monotone stage stream meeting every requested floor. -/
 structure ScheduleStream where
   /-- The stage selected for each request. -/ index : Nat → Nat
@@ -27,7 +26,6 @@ structure ScheduleStream where
   /-- Selected stages increase monotonically with requests. -/ mono :
     ∀ {first second}, first ≤ second → index first ≤ index second
 
-set_option genInjectivity false in
 /-- A deterministic common finite schedule. Every request is advanced to explicit source, target, and comparison
 indices, and each index stream is monotone. -/
 structure CommonSchedule where

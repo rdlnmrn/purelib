@@ -191,7 +191,6 @@ public theorem angularMotion_nonneg (full : Axis) {width : Rational} (nonnegativ
   Field.div_nonneg_direct (Arithmetic.mul_nonneg_direct nonnegative (saved.angularCeiling_nonneg full))
     (saved.radialFloor_pos full).le
 
-set_option genInjectivity false in
 /-- A sector band retains the two actual original endpoint brackets on one original angular interval. -/
 public structure SectorBand (full : Axis) (angular : Bounds) where
   /-- The retained angular cell starts inside the unit interval. -/
@@ -282,7 +281,6 @@ private theorem first_refines : band.first.interval.Refines band.radial :=
 private theorem last_refines : band.last.interval.Refines band.radial :=
   ⟨Basic.min_le_right _ _, Basic.le_max_right _ _⟩
 
-set_option genInjectivity false in
 /-- Two angular children retain a single shared original middle bracket and both nested radial hulls. -/
 public structure Split where
   /-- The actual first angular half. -/

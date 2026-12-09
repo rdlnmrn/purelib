@@ -22,7 +22,6 @@ open Purelib.Data.List.Bool
 open Purelib.Data.List
 
 -- Preserve the nominal Purelib.Data.Vector.Boolean.Basic.Vector carrier and its generated field API.
-set_option genInjectivity false in
 /-- Retain a Boolean list with a certificate of its exact displayed width.
 
 The original ordered bits are executable data; the length equality binds all

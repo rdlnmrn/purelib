@@ -154,7 +154,6 @@ theorem proper_member {parents : List (CenteredEdge curve differential)}
     · subst parent; exact proper.1
     · exact ih proper.2 member
 
-set_option genInjectivity false in
 /-- Specification equalities for controlled source requests, endpoint caches and increments on one parent. -/
 structure ControlledEntryLaws (i : Fin original.plans.length)
     (first : SourceRequest (ChartParent original i).parent original.allowance minimum)
@@ -183,7 +182,6 @@ structure ControlledEntryLaws (i : Fin original.plans.length)
   /-- The second increment cache is exactly the actual original recast request increment. -/
   secondIncrement_eq : secondIncrement = increment second.localRequest
 
-set_option genInjectivity false in
 /-- The two controlled original source requests and their cached endpoint data on one retained parent.
 
 Both requests reuse the exact acquired primitive polynomials and preserve their original point and increment readbacks.
@@ -472,7 +470,6 @@ payment. -/
       parents).symm)
     original.source_paid
 
-set_option genInjectivity false in
 /-- The complete original controlled source bank and cached full path summary.
 
 Both certified source sums, the polygon of parent totals and every actual endpoint chord correction are retained. -/
@@ -536,7 +533,6 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq_nonneg)
   PairedIncrementArea.Summary (VertexTrace.increments (Evaluation.chartTrace (evaluated.entries.get i)) id))
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.BoundarySourceRequests in
-set_option genInjectivity false in
 /-- The paid comparison between the original full source path and complete parent chart paths.
 
 Both original polygons, cached totals, per-parent magnitude bounds and the actual complete area discrepancy remain

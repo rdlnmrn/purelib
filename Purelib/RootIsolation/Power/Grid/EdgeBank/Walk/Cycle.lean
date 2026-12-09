@@ -41,7 +41,6 @@ variable {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Box}
 
 namespace Lift
 
-set_option genInjectivity false in
 /-- The first positive returned sampled lift of one original nonempty grid loop at a retained sheet.
 
 The matching keeps its original value and pointwise agreement with the

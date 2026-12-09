@@ -167,7 +167,6 @@ theorem positiveMinimum_le (values : List Coordinate) (value : Coordinate)
           (positiveMinimum rest)
       · exact (Basic.min_le_right _ _).trans (ih member)
 
-set_option genInjectivity false in
 /-- Positivity, area-scale, resampling and interval-budget laws for a regular parent request. -/
 structure RegularParentRequestLaws (original : Request regular other parents target minimum)
     (error : Coordinate) (depth : Nat) (requested : Coordinate)
@@ -191,7 +190,6 @@ structure RegularParentRequestLaws (original : Request regular other parents tar
       Aggregate.perTerm (Aggregate.perTerm error original.plans.length)
         (ChartParent original p).common.intervals.length
 
-set_option genInjectivity false in
 /-- The existing parent bank with all regular interval budgets paid. The shared depth and sample index remain those of
 `ChartBankRequest`. -/
 structure RegularParentRequest (original : Request regular other parents target minimum) (error :

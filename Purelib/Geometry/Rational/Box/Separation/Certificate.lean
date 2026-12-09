@@ -2,6 +2,9 @@ module
 public import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Geometry.Rational.Box.Basic
+public import Purelib.Geometry.Rational.Box.Bounds
+import Purelib.Data.Rat.Bounds.Quarter
+import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -32,7 +35,30 @@ squared-distance certificate concerns the same original boxes and points.
 
 namespace Purelib.Geometry.Rational.Box
 
-set_option genInjectivity false in
+/-- Two readings in overlapping boxes differ by at most twice the sum of their squared diagonals.
+
+The coordinatewise overlap point belongs to both original boxes, including when they meet at a single corner.
+-/
+public theorem normSq_sub_le_of_not_separated {left right : Box}
+    (overlap : ¬ left.Separated right) {x y : Data.Gaussian.Basic.Canonical}
+    (hx : left.Contains x) (hy : right.Contains y) :
+    Basic.normSq (x - y) ≤ 2 * (left.diagonalSq + right.diagonalSq) := by
+  have common := contains_overlapPoint_of_not_separated overlap
+  exact (Data.Gaussian.Norm.Bounds.normSq_sub_le_via x (overlapPoint left right) y).trans
+    (Arithmetic.mul_le_mul_of_nonneg_left_direct (Arithmetic.add_le_add_direct
+      (left.normSq_sub_le_diagonalSq hx common.1) (right.normSq_sub_le_diagonalSq common.2 hy)) (by decide))
+
+/-- Two overlapping boxes with squared diagonals below a quarter of the target compare all their points. -/
+public theorem normSq_sub_lt_of_paid_overlap {left right : Box}
+    (overlap : ¬ left.Separated right) {x y : Data.Gaussian.Basic.Canonical}
+    (hx : left.Contains x) (hy : right.Contains y) {target : Fraction.Rational}
+    (hl : left.diagonalSq < target / 4) (hr : right.diagonalSq < target / 4) :
+    Basic.normSq (x - y) < target :=
+  (normSq_sub_le_of_not_separated overlap hx hy).trans_lt
+    ((Arithmetic.mul_lt_mul_of_pos_left_direct (by decide) (Arithmetic.add_lt_add_direct hl hr)).trans_eq (by
+      rw [Data.Rat.Bounds.Quarter.two_quarters target, Fraction.Field.mul_comm]
+      exact Data.Rat.Bounds.Quarter.half_mul_two target))
+
 /-- A positive coordinate gap with a uniform squared-distance certificate.
 
 The original two boxes index the gap and its lower bound. Every displayed

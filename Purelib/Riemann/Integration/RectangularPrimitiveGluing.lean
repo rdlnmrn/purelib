@@ -44,7 +44,6 @@ open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
 open Purelib in
-set_option genInjectivity false in
 /-- The four ordered Gaussian corner values of an original rectangular cell. -/
 structure CornerValues where
   /-- The original lower-left corner value. -/ lowerLeft : Gaussian
@@ -55,7 +54,6 @@ structure CornerValues where
 constructive_injectivity CornerValues
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Cached primitive values at all four original corners of each retained cell.
 
 Each readback equation refers to the same original primitive and exact geometric column and row indices. -/
@@ -95,7 +93,6 @@ def build (primitives : Primitives models numerator pairs) : PrimitiveCorners pr
 end PrimitiveCorners
 
 open Purelib in
-set_option genInjectivity false in
 /-- Retained corner caches and exact adjacent-cell primitive offsets at common edge starts.
 
 Both offset vectors are computed from those exact cached values and retain their original horizontal and vertical

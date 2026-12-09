@@ -56,7 +56,6 @@ abbrev QuarterCell (data : WaistBounds site parameter differential)
     (accuracy : AccuracyRequest) :=
   Differential.Cells.Model (span := span) data leg.source accuracy
 
-set_option genInjectivity false in
 /-- Four cached actual differential cells on the same original geometric circuit's source lifts.
 
 The differential and geometric circuit remain indices. Each field retains the
@@ -169,7 +168,6 @@ theorem program_sample (cells : Cells data circuit accuracy) (index : Nat) :
 
 end Cells
 
-set_option genInjectivity false in
 /-- The actual original curved-circuit integral, retaining the original sampled cells and its constructed program cache.
 
 The same geometric circuit and original differential remain indices. The

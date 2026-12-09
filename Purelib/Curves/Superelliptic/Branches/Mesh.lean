@@ -1115,7 +1115,6 @@ end CellMeshes
 
 end PuncturedFaces
 
-set_option genInjectivity false in
 /-- The original punctured-face bank, shared grid transports and all retained uniformly refined cell meshes.
 
 The exact dependent view retains the original face, frame and edge owners.

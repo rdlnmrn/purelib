@@ -38,7 +38,6 @@ open Purelib.Data.Gaussian.Norm.Nonzero (nonzero_of_normSq_eq_one)
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Polynomial.Dense.Gaussian.Bounds
 
-set_option genInjectivity false in
 /-- The actual robust frame and one canonical root-cache family at the same original unit vertex.
 
 Both preparations retain their original frame identities. The supplied

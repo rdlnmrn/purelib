@@ -28,7 +28,6 @@ open Purelib.Integration.Exponential.Selection
 open Purelib.Integration.Partition
 open Purelib.Integration.Polynomial
 
-set_option genInjectivity false in
 /-- A retained stage index and lazy selection cache certified against the original policy and schedule.
 
 Forcing the stored thunk returns the exact canonical selection at its retained index, preserving the original geometry

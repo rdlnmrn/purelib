@@ -202,7 +202,6 @@ theorem fanClocks_point (saved : LinearCharts curve degree) (time : UnitParamete
   change scale (ContactSlide.interpolate one half time).val (Affine.ReciprocalRadial.source corner previous 0)⁻¹ = _
   exact congrArg (fun point : Canonical => scale (ContactSlide.interpolate one half time).val point⁻¹) source
 
-set_option genInjectivity false in
 /-- The two retained pieces carry the original physical route and both actual rim channels. -/
 structure Prepared (saved : LinearCharts curve degree) where
   /-- The retained finite chord piece from the starting midpoint to the rim corner. -/

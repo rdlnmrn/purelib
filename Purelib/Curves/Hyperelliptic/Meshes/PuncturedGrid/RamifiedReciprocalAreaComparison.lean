@@ -121,7 +121,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {compared : SegmentComparison placement piece
     differential parentSheet}
 
-set_option genInjectivity false in
 /-- A scalar and area request on the original ramified cap preparation.
 
 Retain the entered face and parents, fragment budget and connected request with their original independent targets. -/
@@ -175,7 +174,6 @@ variable {prepared : CapPreparation
 variable {index depth readingIndex : Nat} {box : Rational.Box}
   {sample : Charts.Reciprocal.Cap.Primitives.Sample cap differential index box}
 
-set_option genInjectivity false in
 /-- The actual original cap evaluation and its same-source reference.
 
 Retain budget, source-request and value identities so the reference uses the exact evaluated source cache. -/

@@ -109,7 +109,6 @@ uses that same channel as its coordinate for the cached primitive polynomial. -/
       (polynomialEval sample.primitive.value (exact point))
   else polynomialEval sample.primitive.value overlap.coordinate.prepared.denominator
 
-set_option genInjectivity false in
 /-- Cache a cap endpoint value and its exact coefficient provenance.
 
 The factor, parity-dependent coefficient and operational value retain the

@@ -40,7 +40,6 @@ variable {K : Type*}
 
 section
 
-set_option genInjectivity false in
 /-- A line is a displayed coefficient triple with a nonzero direction pair. The proof field prevents the invalid triple
 `⟨0 : 0 : c⟩`. -/
 structure Line (K : Type*) [Zero K] where

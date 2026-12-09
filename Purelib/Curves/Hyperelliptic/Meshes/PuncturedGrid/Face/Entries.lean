@@ -149,7 +149,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {base : Purelib.Data.Gaussian.Basic.Canonical} {owner : Owner
     (curve.polynomial.eval base)}
 
-set_option genInjectivity false in
 /-- The computed sheet and its actual-owner reachability contract.
 
 The retained sheet selects an original face-frame occurrence. The reachability certificate connects that exact

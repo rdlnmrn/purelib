@@ -28,7 +28,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Coherent
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 
-set_option genInjectivity false in
 /-- The original annotated output and actual children of a finite compilation node.
 
 Every node retains its actual source annotations. Equality fields authenticate
@@ -82,7 +81,6 @@ inductive Construction {arity : Nat} (environment : Fin arity → Annotated) : E
 
 constructive_injectivity Construction
 
-set_option genInjectivity false in
 /-- An original expression's actual annotated result and its retained compilation construction. -/
 structure Compiled {arity : Nat} (environment : Fin arity → Annotated) (expression : Expr arity) where
   /-- The actual annotated output produced once by this compilation node. -/

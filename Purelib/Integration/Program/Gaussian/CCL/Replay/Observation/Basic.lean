@@ -29,7 +29,6 @@ open Purelib.Approximation.Gaussian
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- The original selected integration reading together with its retained replay machine.
 
 Both fields are the actual successful observation data, retaining the

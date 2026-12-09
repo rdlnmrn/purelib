@@ -785,7 +785,6 @@ attribute [local irreducible]
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- Complete original preparation caches and the retained certified path at the same original axis endpoints.
 
 The dependent packet retains the shared midpoint samples, cell endpoint

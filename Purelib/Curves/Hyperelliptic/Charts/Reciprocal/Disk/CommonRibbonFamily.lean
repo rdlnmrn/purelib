@@ -89,7 +89,6 @@ variable {genus count otherCount : Nat} {curve : HyperellipticCurve genus}
     Cover otherData}
   {regular : RegularBounds.Data cap}
 
-set_option genInjectivity false in
 /-- One original common interval with its two retained cell comparisons and paid paired ribbon request. -/
 structure CommonRibbonPlan (regular : RegularBounds.Data cap)
     (firstCover : Cover data) (secondCover : Cover otherData) (allowance :
@@ -141,7 +140,6 @@ theorem index_le {plans : List (CommonRibbonPlan regular
 
 end CommonRibbonPlan
 
-set_option genInjectivity false in
 /-- One cached stage request for the complete original common reciprocal cover.
 
 The retained per-interval budget pays both finite sum factors, and the exact interval readback ties every plan to the
@@ -205,7 +203,6 @@ variable {stage depth : Nat} {box otherBox : Geometry.Rational.Box}
   {request : CommonRibbonRequest regular common
     target minimum}
 
-set_option genInjectivity false in
 /-- Each entry retains its actual samples, signs and ribbon certificate. -/
 structure Entry (request : CommonRibbonRequest regular
   common target minimum)
@@ -289,7 +286,6 @@ theorem evaluateEntries_plans (request :
   | nil => rfl
   | cons head tail ih => exact congrArg (List.cons head) (ih _)
 
-set_option genInjectivity false in
 /-- Plan-readback, area-sum and remainder accuracy laws for a common-ribbon evaluation. -/
 structure EvaluationLaws (request : CommonRibbonRequest regular common target minimum)
     (sample : Primitives.Sample cap differential stage box)
@@ -311,7 +307,6 @@ structure EvaluationLaws (request : CommonRibbonRequest regular common target mi
   /-- The actual retained full-cover remainder satisfies the original requested target. -/
   accurate : normSq remainder < target
 
-set_option genInjectivity false in
 /-- Cached complete source and cap areas with the original open endpoint correction sum.
 
 Every entry retains its actual samples and signs, and the summed remainder is certified against the shared requested

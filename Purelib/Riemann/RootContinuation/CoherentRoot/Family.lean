@@ -16,7 +16,6 @@ public section
 
 namespace Purelib.Riemann.RootContinuation.CoherentRoot
 
-set_option genInjectivity false in
 /-- A structural cache of coherent root certificates indexed by the original ordered track list. -/
 inductive Family {polynomial : GaussianPolynomial} {ambient : Box} :
     List (WindingOneTrack polynomial ambient) → Type 1 where

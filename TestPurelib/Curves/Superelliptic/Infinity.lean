@@ -110,6 +110,14 @@ section
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric
 
+/-- The affine sheet name reads the single reciprocal-parameter power and the selected unit at the same stage. -/
+example {sheets : Nat} (curve : Curve sheets) (sheet : Fin sheets) (input : GeometricApproximation)
+    (inside : ∀ i, (curve.infinityInverseCoordinates sheet).box.Contains (input.sample i))
+    (coordinate : (curve.infinityInverseCoordinates sheet).Progressive input inside)
+    (apart : Process.Apart.Possible.PossibleApart (CoherentNamed.ofApproximation input.toApproximation).name.process) :
+    progressiveValue curve sheet input inside coordinate apart = CoherentNamed.ofApproximation
+      (((input.reciprocal apart).samplePower curve.infinityRootPower).mul coordinate.geometric).toApproximation := rfl
+
 /-- The quartic residue retains both actual affine comparisons through its original cache pair and input floor. -/
 private def quartic_affine_deck_agreement (sheet : Fin 3)
     (input : GeometricApproximation)
@@ -169,6 +177,16 @@ private def linear_infinity_progressive_exact (sheet : Fin 3) (point : Gaussian.
         (fun _ => inside) samples apart).name
       (Charts.Infinity.value linearCurve.toCurve sheet point inside coordinate).name :=
   Charts.Infinity.progressiveValue_exact linearCurve.toCurve sheet point inside samples coordinate nonzero apart
+
+/-- The varying affine base is the channel of the geometric samples. Its sampler powers one source
+reading even when the ramification degree is supplied by the caller. -/
+private theorem progressive_base_reading (curve : Curve sheets) (input : GeometricApproximation)
+    (apart : Process.Apart.Possible.PossibleApart (CoherentNamed.ofApproximation input.toApproximation).name.process)
+    (i : Nat) :
+    let samples := Charts.Infinity.progressiveBaseSamples curve input apart
+    Charts.Infinity.progressiveBase curve input apart = CoherentNamed.ofApproximation samples.toApproximation ∧
+      samples.sample i = (1 / input.sample i) ^ curve.infinityBasePower :=
+  ⟨rfl, rfl⟩
 
 /-- The quartic affine programs satisfy the original curve equation on the same retained varying parameter stream. -/
 private def quartic_progressive_affine_equation (sheet : Fin 3) (input : GeometricApproximation)

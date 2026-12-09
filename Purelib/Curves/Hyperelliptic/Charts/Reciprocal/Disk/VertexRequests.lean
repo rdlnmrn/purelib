@@ -108,7 +108,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
     UniformReciprocalRootChannels.RootModel cell}
   {parameter target : Coordinate} {floor : Nat}
 
-set_option genInjectivity false in
 /-- An original reciprocal arc vertex with its retained owner, endpoint bounds and pre-polynomial comparison request. -/
 structure Prepared (regular : RegularBounds.Data cap) (model : UniformReciprocalRootChannels.RootModel cell)
     (parameter target : Coordinate) (floor : Nat) where
@@ -149,7 +148,6 @@ variable {index : Nat} {box : Geometry.Rational.Box}
   {capSample : Primitives.Sample cap differential index box}
   {comparison : ArcSamples.Data regular cell}
 
-set_option genInjectivity false in
 /-- A retained chart evaluation request on one supplied cap polynomial.
 
 The independent reading stage pays both the original coordinate comparison and the root-square tolerance. -/
@@ -193,7 +191,6 @@ reading floor. -/
 
 end Chart
 
-set_option genInjectivity false in
 /-- Coordinate, source-pullback, chart-value, accuracy, square-residual and nonzeroness laws for `Reading`. -/
 structure ReadingLaws (sample : ArcSamples.Sample comparison capSample)
     {prepared : Prepared regular model parameter target floor} {minimum stage : Nat}
@@ -222,7 +219,6 @@ structure ReadingLaws (sample : ArcSamples.Sample comparison capSample)
   /-- The retained original root-coordinate reading is nonzero. -/
   nonzero : root.coordinate ≠ 0
 
-set_option genInjectivity false in
 /-- The coordinate, both primitive values, and all original requests remain available to the finite polygon and its
 later orientation proof. -/
 structure Reading (regular : RegularBounds.Data cap) (model : UniformReciprocalRootChannels.RootModel cell)

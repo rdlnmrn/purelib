@@ -41,7 +41,6 @@ distinct positive-degree basis factor and attach its exact occurrence count.
 
 namespace Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Insert
 
-set_option genInjectivity false in
 /-- Result of inserting one squarefree occurrence into an already pairwise-
 coprime basis.  The external-preservation field is the induction invariant
 that lets later gcd splits retain pairwise coprimality.

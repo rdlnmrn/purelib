@@ -183,7 +183,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {edges : RootIsolation.SquareRoot.Grid.RootEdgeBank frames} {mesh :
     LiftedMesh vertices edges base.faces}
 
-set_option genInjectivity false in
 /-- The selected shared-frame index certifies the original owner. Face lookups and later analytic requests reuse this
 one materialized selection. -/
 structure OwnerWalkFaces (mesh : LiftedMesh vertices edges base.faces)
@@ -581,7 +580,6 @@ public theorem frameNames_eq {first last : Canonical} (frames :
   rfl
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces.StandardTours in
-set_option genInjectivity false in
 /-- Grid-vertex containment, cached split walk and face assignments for one retained tour of `Pair`. -/
 structure PairTour (lifted : LiftedPuncturedGrid base) (tour : ClosedBoundaryDoublePath curve) where
   /-- Every actual vertex of the retained tour lies in the framed grid. -/
@@ -594,7 +592,6 @@ structure PairTour (lifted : LiftedPuncturedGrid base) (tour : ClosedBoundaryDou
   faces : OwnerWalkFaces lifted.mesh walk tour.joined.data.forwardOwner
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces.StandardTours in
-set_option genInjectivity false in
 /-- One retained source pair, both split walks, and their actual face assignments. Reading A and B never prepares their
 source tours again. -/
 structure Pair (lifted : LiftedPuncturedGrid base) (index : Fin genus) where

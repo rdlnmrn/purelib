@@ -36,7 +36,6 @@ public section
 
 namespace Purelib.Polynomial.Dense.Gaussian.Coprime.CoordinatePower
 
-set_option genInjectivity false in
 /-- Explicit coefficient witnesses for coprimality with a coordinate power.
 The recursion retains its coefficients instead of rerunning extended Euclid
 at every exponent. -/

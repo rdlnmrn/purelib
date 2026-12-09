@@ -47,7 +47,6 @@ namespace Purelib.Polynomial.Clearance.Box.Grid.Four.Replay
 open Purelib.RootIsolation.Isolation.AxisSafeCuts
 open Purelib.Polynomial.Clearance.Pair.Bezout (bezoutSqMajorant bezoutSqMajorant_pos)
 
-set_option genInjectivity false in
 /-- Saved coordinates and scalar clearance bounds of a canonical four-cell grid.
 
 The record contains proposed replay data; the checker must establish exact equality with the original safe cuts and
@@ -60,7 +59,6 @@ structure Data where
 
 constructive_injectivity Data
 
-set_option genInjectivity false in
 /-- A witnessed failure to reproduce a canonical grid coordinate or reciprocal clearance bound.
 
 Every case retains the unequal operands and a proof of the failed equality. -/

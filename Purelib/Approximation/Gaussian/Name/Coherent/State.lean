@@ -67,7 +67,6 @@ open Purelib.Data.Gaussian
 
 /-! ## Finite simultaneous coefficient readings -/
 
-set_option genInjectivity false in
 /-- One coherent coefficient at one explicitly displayed finite process state. The state is dependent on the coefficient
 channel and is stored with it rather than selected from a completed value. -/
 structure CoefficientState where

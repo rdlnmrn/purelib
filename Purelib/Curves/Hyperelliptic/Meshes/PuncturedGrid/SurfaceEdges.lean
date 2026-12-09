@@ -77,7 +77,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SurfaceEdges.PolygonStokes
 
-set_option genInjectivity false in
 /-- One displayed orientation of every edge in the occurrence list, with literal duplicates and reverse duplicates
 excluded. This certificate counts actual finite incidence rather than relying on a particular cancellation schedule.
 
@@ -415,7 +414,6 @@ theorem edgeRepresentatives_cover (mesh :
   · exact Or.inl (Membership.mem_append.mpr (Or.inr diagonal))
   · exact Or.inr (Membership.mem_append.mpr (Or.inr reversed))
 
-set_option genInjectivity false in
 /-- Cached representatives count each actual unoriented mesh edge once.
 
 No successful edge-matching check is supplied by the caller. -/

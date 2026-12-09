@@ -204,7 +204,6 @@ def childRequest (parent : Cell safe) (right : Endpoint) (diameter : Coordinate)
 open Purelib.Integration.Algebraic.SquareFactor in
 open Purelib.Riemann.Branches in
 open Purelib.Riemann.Topology in
-set_option genInjectivity false in
 /-- The original parent-derived root owner and cached source for an ordered child interval.
 
 The owner equation retains the exact parent transport at the left fraction, and the cache is indexed by the same child
@@ -227,7 +226,6 @@ constructive_injectivity Preparation
 
 open Purelib.Integration.Algebraic.SquareFactor in
 open Purelib.Riemann.Branches in
-set_option genInjectivity false in
 /-- A prepared child interval whose movement fits the exact cached prepared owner's clearance. -/
 structure Leaf (parent : Cell safe) (left right : Endpoint) (diameter : Coordinate)
     extends Preparation parent left right diameter where

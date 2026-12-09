@@ -65,7 +65,6 @@ count is converted into a root-existence statement.
 
 namespace Purelib.RootIsolation.Curve.Boundary.Profile
 
-set_option genInjectivity false in
 /-- One condition-profile event with its exact parent in the complete
 unsplit boundary-event family. -/
 structure BoundaryProfileEventEntry

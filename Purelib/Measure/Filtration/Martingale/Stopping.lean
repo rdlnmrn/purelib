@@ -98,7 +98,6 @@ theorem isStoppingStrategy_continueStrategy
           past.lastActiveStake past.continueStrategy atom.item
         rw [past.lastActiveStake_continueStrategy_eq_one]
 
-set_option genInjectivity false in
 /-- Retain an exact predictable strategy with its occurrence-wise stopping certificate.
 
 The certificate refers to the same finite martingale and the exact retained stakes used to compute terminal wealth. -/

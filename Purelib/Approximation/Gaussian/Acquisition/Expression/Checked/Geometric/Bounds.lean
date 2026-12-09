@@ -19,7 +19,6 @@ open Purelib.Approximation.Gaussian.Enclosure
 
 variable {arity : Nat} {leafBalls : Basic.Leaf arity → Ball}
 
-set_option genInjectivity false in
 /-- Original finite expression bounds retaining every child and each once-computed operation ball.
 
 The tree keeps the original syntax, including every child of exponent zero.
@@ -59,7 +58,6 @@ inductive Tree (leafBalls : Basic.Leaf arity → Ball) : Expr arity → Ball →
 
 constructive_injectivity Tree
 
-set_option genInjectivity false in
 /-- A retained original common ball and its complete structural bound programme. -/
 structure Common (leafBalls : Basic.Leaf arity → Ball) (expression : Expr arity) where
   /-- The actual common ball computed for this original expression. -/
@@ -103,7 +101,6 @@ namespace Common
 
 end Common
 
-set_option genInjectivity false in
 /-- An original bound context retaining earlier common programmes and every unvisited right expression. -/
 inductive Frame (leafBalls : Basic.Leaf arity → Ball) : Expr arity → Expr arity → Type where
   /-- Retain the original unfinished negative child. -/
@@ -156,7 +153,6 @@ constructive_injectivity Frame
   | .sub => .subRight left first right
   | .mul => .mulRight left first right
 
-set_option genInjectivity false in
 /-- A finite insufficient denominator bound with the original prefix and all surrounding syntax.
 
 Failure of this sufficient spatial condition proves no operational zero or
@@ -212,7 +208,6 @@ constructive_injectivity Request
   | .subRight _ first _ => .subRight first remaining
   | .mulRight _ first _ => .mulRight first remaining
 
-set_option genInjectivity false in
 /-- The exact original denominator programme and proof of its actual failed finite ball test. -/
 structure Failure (leafBalls : Basic.Leaf arity → Ball) where
   /-- The original first unresolved denominator syntax. -/
@@ -247,7 +242,6 @@ constructive_injectivity Failure
   | .neg first | .pow _ first | .conj first | .outerInverse first |
       .addRight _ first | .subRight _ first | .mulRight _ first => first.unvisited
 
-set_option genInjectivity false in
 /-- A complete computed common bound or its first insufficient spatial condition with every original context. -/
 inductive Outcome (leafBalls : Basic.Leaf arity → Ball) (expression : Expr arity) where
   /-- Every original domain obligation has a positive finite common-ball certificate. -/

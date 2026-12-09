@@ -93,7 +93,6 @@ open Purelib.Topology.Surface.Triangulation
 open Purelib.LinearAlgebra.Coordinates2 (Matrix)
 open Purelib.RationalFunctions.Multivariate (RationalFunction)
 
-set_option genInjectivity false in
 /-- One retained quadrant keeps the same map, expression bank, varying pullback and genuine determinant density.
 
 The coframe matrix consumes this same source field and signed density.

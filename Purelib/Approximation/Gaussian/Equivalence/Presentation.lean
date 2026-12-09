@@ -44,7 +44,6 @@ the universal all-later bound. -/
     else .isFalse (fun equal => rightEq (congrArg Comparison.rightIndex equal))
   else .isFalse (fun equal => leftEq (congrArg Comparison.leftIndex equal))
 
-set_option genInjectivity false in
 /-- The result of checking the stage floors of a supplied tail certificate.
 
 An accepted result retains the original comparison owner and both proposed

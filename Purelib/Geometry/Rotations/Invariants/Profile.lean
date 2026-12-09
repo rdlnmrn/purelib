@@ -46,7 +46,6 @@ namespace Purelib.Geometry.Rotations.Invariants.Profile
 
 variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
 
-set_option genInjectivity false in
 /-- Cached local invariants of one rotation. The global finite solution in `FiniteFieldCounting` complements this
 pointwise profile with executable carriers, classifications, and closed counts. -/
 structure RotationInvariantProfile [DecidableEq K]

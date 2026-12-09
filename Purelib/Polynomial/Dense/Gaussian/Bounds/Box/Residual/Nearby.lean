@@ -44,7 +44,6 @@ namespace Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Residual.Nearby
 
 /-! ## Nearby clear points -/
 
-set_option genInjectivity false in
 /-- Finite quantitative data saying that a displayed clear point is close
 enough to the fixed anchor of a nonzero-winding box to force constant
 dominance. -/

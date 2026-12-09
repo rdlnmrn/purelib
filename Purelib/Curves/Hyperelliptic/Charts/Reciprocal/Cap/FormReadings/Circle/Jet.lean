@@ -141,7 +141,6 @@ def powerJetAt (stored : Readings differential cap base unitBound collarBound ac
   exact ⟨expansion, observed.1, observed.2,
     Comparison.build reading.request.reading observed.1.reading expansion.2 accuracy positive⟩
 
-set_option genInjectivity false in
 /-- The paid expansion and both actual operand observations of one original cap reading. -/
 structure PoweredJet {parameter : Canonical} {inside : collar.box.Contains (Primitives.point curve parameter)}
     (reading : Reading differential cap parameter inside target) (order : Nat)
@@ -160,7 +159,6 @@ structure PoweredJet {parameter : Canonical} {inside : collar.box.Contains (Prim
   /-- The paid comparison between the original reading and the expanded sum observation. -/
   comparison : Comparison reading.request.reading requested.reading accuracy
 
-set_option genInjectivity false in
 /-- The original powered expansion and both sum observations over a retained coefficient.
 
 The same coefficient supplies the principal-plus-correction equivalence.
@@ -482,7 +480,6 @@ variable {stored : Readings differential cap base unitBound collarBound actual d
   {primitive : Antiderivative.ReciprocalPrimitive retained.val genus}
   {expandedTarget accuracy : Fraction.Rational}
 
-set_option genInjectivity false in
 /-- The original guarded root-error setup and one retained Horner cache for the original padded numerator.
 
 Both components keep the same curve, origin, jet and residual parents. The

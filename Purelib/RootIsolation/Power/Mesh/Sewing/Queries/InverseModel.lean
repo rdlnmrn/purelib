@@ -86,7 +86,6 @@ private theorem signedPoint_eq_scalar {origin target center finish direction poi
   have original := Affine.line_between origin target time endpoint parameter
   exact point_eq.trans (endpoints.trans original).symm
 
-set_option genInjectivity false in
 /-- Purely scalar direction, quadrance, local step, endpoint clock and physical finish data. -/
 structure LocalSegmentData (origin target : Canonical) (time : Fraction.Rational)
     (radius : Fraction.Rational) (box : Box) : Type where

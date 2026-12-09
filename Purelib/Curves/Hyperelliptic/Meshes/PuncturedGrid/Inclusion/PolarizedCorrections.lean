@@ -97,7 +97,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     ordered.prepared.partition newSheet)
   {firstIndex secondIndex : Fin genus}
 
-set_option genInjectivity false in
 /-- The original reference, exterior and connector requests paid together on one retained compiler.
 
 Each receives one sixteenth of the target, preserving the actual physical exterior and connector terms for the combined

@@ -38,7 +38,6 @@ limit, or ergodic theorem is introduced here.
 
 namespace Purelib.NumberTheory.Approximation.Dirichlet.Sharpness
 
-set_option genInjectivity false in
 /-- Fully displayed counterexample to one proposed sharper Dirichlet-window
 threshold beyond one supplied natural scale. -/
 structure BadWindow (threshold :

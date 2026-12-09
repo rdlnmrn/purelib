@@ -48,7 +48,6 @@ open Purelib.Approximation.Rational.Geometric
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat.Fraction
 
-set_option genInjectivity false in
 /-- An actual source presentation, comparison, retained state and certified cached enclosure of one original channel.
 
 This nominal record retains the original owners directly. It performs no
@@ -150,7 +149,6 @@ abbrev Result {left right : CoherentNamed} (sources : Source left × Source righ
     ∃ separated : ball.Separated, prepared = fromBalls sources ball readback separated}
     (PLift (¬ ball.Separated))
 
-set_option genInjectivity false in
 /-- Both original source/cache parents, the once-combined ball and the actual finite sum-preparation result. -/
 structure Attempt (left right : CoherentNamed) where
   /-- The same complete original input source/cache pair retained by this finite attempt. -/
@@ -209,7 +207,6 @@ theorem inspect_inconclusive {left right : CoherentNamed} (sources : Source left
   rewrite [dite_eq_right failed]
   rfl
 
-set_option genInjectivity false in
 /-- Retained original summands, exact comparison point, and supplied sum identity. -/
 structure Inputs (left right : CoherentNamed) (point : Basic.Canonical) where
   /-- The entire original first summand. -/
@@ -227,7 +224,6 @@ structure Inputs (left right : CoherentNamed) (point : Basic.Canonical) where
   /-- The original sum's supplied operational identity. -/
   identity : NamedEquivalent (CoherentNamed.add left right).name (Coherence.exact point).name
 
-set_option genInjectivity false in
 /-- Cached positive norm, comparison tolerance, and common summand radius budgets. -/
 structure Budgets (point : Basic.Canonical) where
   /-- The cached squared norm of the original point. -/
@@ -249,7 +245,6 @@ structure Budgets (point : Basic.Canonical) where
   /-- The original operand radius request is positive. -/
   precision_positive : 0 < precision
 
-set_option genInjectivity false in
 /-- Cached sampled sum approximation, finite comparison, and refined common sample stage. -/
 structure ComparisonStage (left right : CoherentNamed) (point : Basic.Canonical)
     (target precision : Rational) where
@@ -266,7 +261,6 @@ structure ComparisonStage (left right : CoherentNamed) (point : Basic.Canonical)
   /-- The stage meets the retained comparison's original request. -/
   index_ge : comparison.leftIndex ≤ index
 
-set_option genInjectivity false in
 /-- Cached sampling state, witness, and radius accuracy for one original summand at the common stage. -/
 structure SummandSample (operand : CoherentNamed) (index : Nat) (precision : Rational) where
   /-- The actual summand's cached original sampling state. -/
@@ -284,7 +278,6 @@ structure SummandSample (operand : CoherentNamed) (index : Nat) (precision : Rat
   /-- The original enclosure meets the computed common radius request. -/
   radius_lt : (operand.name.process.ball source.source).radiusSq < precision
 
-set_option genInjectivity false in
 /-- Original sum observations and explicit budgets certifying at least one apart summand. -/
 structure Observation (left right : CoherentNamed) (point : Basic.Canonical) where
   /-- Retained original summands, comparison point, and supplied sum identity. -/
@@ -524,7 +517,6 @@ private def prepareSummand (channel : CoherentNamed) (source : Refinement.State 
       (Eq.mp (congrArg (fun bound => (right.name.process.ball secondSample.source.source).radiusSq < bound)
         budgets.precision_eq) secondSample.radius_lt))
 
-set_option genInjectivity false in
 /-- A selected original summand retaining its complete common observation and the exact cached preparation outcome. -/
 structure Selection (left right : CoherentNamed) (point : Basic.Canonical) where
   /-- The complete original sum observation, including both states and computed budgets. -/

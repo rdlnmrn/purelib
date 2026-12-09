@@ -1,7 +1,8 @@
 module
 
 public import Purelib.Geometry.Rational.Polygon.Ear.Filling
-public import Purelib.Topology.Mesh.CornerWalks.Map
+public import Purelib.Topology.Mesh.CornerWalks
+import Purelib.Topology.Mesh.CornerWalks.Map
 import Purelib.Geometry.Rational.Polygon.Boundary
 import Purelib.Data.Fin.Remove
 import Purelib.Data.Gaussian.Basic

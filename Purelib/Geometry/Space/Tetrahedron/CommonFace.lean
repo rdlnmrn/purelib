@@ -20,7 +20,6 @@ open Purelib.Data.Fin (Bijection Check)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 
-set_option genInjectivity false in
 /-- Matching vertices and supporting-plane witnesses for the intersection of two tetrahedra. -/
 public structure CommonFace (first last : Fin 4 → Vector3 Rational) where
   /-- Match the original first indices to the original last indices. -/

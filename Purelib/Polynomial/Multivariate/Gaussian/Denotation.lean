@@ -39,7 +39,6 @@ open Purelib.Polynomial.Approximation
 
 namespace Monomial
 
-set_option genInjectivity false in
 /-- The actual power and suffix-product channels of an original monomial interpretation. -/
 inductive Products : {arity : Nat} → Monomial arity → (Fin arity → CoherentNamed) → CoherentNamed → Type 1
   /-- The empty original exponent vector retains its exact unit channel. -/
@@ -64,7 +63,6 @@ theorem Products.channel_eq {arity : Nat} {monomial : Monomial arity}
   | cons exponent remaining environment power power_eq tailChannel tail channel same ih =>
       exact same.trans (congrArg₂ CoherentNamed.mul power_eq ih)
 
-set_option genInjectivity false in
 /-- One cached original monomial channel and its complete original power/product construction. -/
 structure Denotation {arity : Nat} (monomial : Monomial arity) (environment : Fin arity → CoherentNamed) where
   /-- The actual computed monomial product channel. -/
@@ -123,7 +121,6 @@ end Monomial
 
 namespace Term
 
-set_option genInjectivity false in
 /-- One original term's cached coefficient channel, monomial products and actual numerical product. -/
 structure Denotation {arity : Nat} (environment : Fin arity → CoherentNamed)
     (term : Term Coefficient arity) where
@@ -205,7 +202,6 @@ theorem supported_all {arity : Nat} (available : Fin arity → Prop) (ready : �
   | [] => True.intro
   | first :: remaining => ⟨first.monomial.supported_all available ready, supported_all available ready remaining⟩
 
-set_option genInjectivity false in
 /-- The cached original head, remaining sum and output at every finite term-list occurrence. -/
 inductive Sums {arity : Nat} (environment : Fin arity → CoherentNamed) :
     List (Term Coefficient arity) → CoherentNamed → Type 1
@@ -229,7 +225,6 @@ theorem Sums.channel_eq {arity : Nat} {environment : Fin arity → CoherentNamed
   | cons first remaining head tailChannel tail channel same ih =>
       exact same.trans (congrArg₂ CoherentNamed.add head.channel_eq ih)
 
-set_option genInjectivity false in
 /-- One original finite term list's cached numerical sum and complete interpretation construction. -/
 structure Denotation {arity : Nat} (environment : Fin arity → CoherentNamed)
     (terms : List (Term Coefficient arity)) where
@@ -1145,7 +1140,6 @@ end Terms
 
 namespace Terms.Denotation
 
-set_option genInjectivity false in
 /-- Original input and computed-output interpretation caches for one exact coefficient construction.
 
 This is an indexed view of existing coefficient forms, dependent power banks

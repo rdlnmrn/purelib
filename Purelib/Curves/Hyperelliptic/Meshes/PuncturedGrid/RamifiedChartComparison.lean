@@ -146,7 +146,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {compared : SegmentComparison
     placement piece differential parentSheet}
 
-set_option genInjectivity false in
 /-- The original ramified cap comparison paired with an independent chart-area request.
 
 Both use the same retained source request, each with one quarter of the original area allowance. -/
@@ -194,7 +193,6 @@ variable {index depth readingIndex : Nat} {box : Geometry.Rational.Box}
 open
   Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks.LiftedMesh.SegmentComparison.RamifiedChartRequest
   in
-set_option genInjectivity false in
 /-- The retained chart plan on the exact supplied original cap primitive sample. -/
 structure Plan (request :
   RamifiedChartRequest
@@ -219,7 +217,6 @@ def build (request :
       request sample :=
   ⟨ConnectedCharts.ChartRequest.Plan.build request.charts sample⟩
 
-set_option genInjectivity false in
 /-- The original ramified cap and connected-chart evaluations sharing exactly the same source sample.
 
 The retained equality binds their cap data, and the combined area error satisfies the original target. -/
@@ -308,7 +305,6 @@ theorem triangle_area_error (evaluated :
 end Evaluation
 end Plan
 
-set_option genInjectivity false in
 /-- The cached cap sample and connected-chart evaluation at the retained source, reading and depth stages. -/
 structure Acquisition (request :
   RamifiedChartRequest

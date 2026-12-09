@@ -22,7 +22,6 @@ retain normalization and the same coefficient count as its natural degree.
 
 namespace Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 
-set_option genInjectivity false in
 /-- A displayed finite table of the non-leading coefficients of a monic
 polynomial.  Coefficients are stored in the same high-to-low order as the RFAP
 dense polynomial implementation.

@@ -4,6 +4,7 @@ public import Purelib.RootIsolation.Progressive.Power.Unit.Frame
 public import Purelib.RootIsolation.Progressive.Power.Unit.Owner.Preparation
 import Purelib.RootIsolation.Owner.Local.Preparation
 public import Purelib.RootIsolation.Progressive.Power.Frame.Preparation.Products
+import Purelib.RootIsolation.Power.Localization.Product
 import Purelib.RootIsolation.Progressive.Power.Unit.Frame.Comparison
 import Purelib.RootIsolation.Track.Newton.Build
 public import Purelib.RootIsolation.Owner.Local.Track
@@ -231,7 +232,6 @@ namespace Roots
 
 end Roots
 
-set_option genInjectivity false in
 /-- One saved robust root program, output and product at its original canonical family occurrence.
 
 This structure retains its original owner/track, one CertifiedName with its

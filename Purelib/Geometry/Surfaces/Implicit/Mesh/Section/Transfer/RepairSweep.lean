@@ -36,7 +36,6 @@ variable {box : Box} {input nextInput : SectionInput box} {equation : Sparse Rat
   {next : Prepared nextInput equation} {shared : CommonRefinement input.partition nextInput.partition}
   {original : Fin prepared.flat.faceCount → Fin 3 → Rational}
 
-set_option genInjectivity false in
 /-- A located source stage, original directions, and its retained attempted transfers. -/
 public structure State (next : Prepared nextInput equation)
     (shared : CommonRefinement input.partition nextInput.partition)
@@ -79,7 +78,6 @@ end State
 
 variable {state : State (mesh := mesh) next shared original}
 
-set_option genInjectivity false in
 /-- The retained failed triangle needs the original target facet or the exact pulled-back target edge cut. -/
 public inductive CutRequest (state : State (mesh := mesh) next shared original) where
   /-- An actual transferred corner fell outside its selected target mesh face. -/
@@ -184,7 +182,6 @@ public theorem State.refusalCount_le (state : State (mesh := mesh) next shared o
     (CountWhere.listCountWhere_add_complement rows (refuses state)).trans OfFn.Basic.length_ofFn
   exact (Nat.le_add_right _ _).trans_eq total
 
-set_option genInjectivity false in
 /-- The exact unchanged-direction mate attempt for an exterior source triangle. -/
 public structure ExteriorAttempt (state : State (mesh := mesh) next shared original) where
   /-- The original child of this same stage. -/
@@ -308,7 +305,6 @@ public theorem count_assign (saved : ExteriorAttempt state) (ready : saved.Accep
 
 end ExteriorAttempt
 
-set_option genInjectivity false in
 /-- The actual terminal observation on a retained stage before requesting another geometric cut. -/
 public inductive Observation (state : State (mesh := mesh) next shared original) where
   /-- An original transfer refused the indicated child. -/
@@ -333,7 +329,6 @@ public inductive Observation (state : State (mesh := mesh) next shared original)
       (joined : ∀ pair, state.transfers.SeamMatches accepted pair)
       (bank : TargetBank (state.transfers.targetImages accepted)) (ready : ∀ child, bank.Located child)
 
-set_option genInjectivity false in
 /-- The current exact checks either stop or request the precise reported source cut. -/
 public inductive Inspection (state : State (mesh := mesh) next shared original) where
   /-- One retained projection, incidence, or target assignment disposition. -/
@@ -390,7 +385,6 @@ public def inspect (state : State (mesh := mesh) next shared original) : Inspect
   | .retried _ _ _ (.transfers ..) => True
   | _ => False
 
-set_option genInjectivity false in
 /-- A bounded attempt retains the same observed stop, refused retry, or outstanding facet. -/
 public inductive Terminal (state : State (mesh := mesh) next shared original) (fuel : Nat) where
   /-- Current exact projection, gluing, or target assignment result. -/
@@ -403,7 +397,6 @@ public inductive Terminal (state : State (mesh := mesh) next shared original) (f
   /-- A genuine original facet remains when the supplied finite budget has reached zero. -/
   | exhausted (none : fuel = 0) (request : CutRequest state)
 
-set_option genInjectivity false in
 /-- The actual ordered right-facet cuts, followed by their retained terminal observation. -/
 public inductive Trace : State (mesh := mesh) next shared original → Nat → Type 2 where
   /-- Stop with the actual remaining allowance and its retained observation. -/

@@ -19,7 +19,6 @@ variable {vertices faces : Nat} {owner : Triangulation vertices faces} {gluing :
   {occurrences : patch.OccurrenceGluing} {orders : VectorData (LinkOrder patch.triangulation) region.vertexCount}
   {surface : Manifold occurrences.gluing orders}
 
-set_option genInjectivity false in
 /-- The full actual directed seam, indexed in original compact boundary order.
 
 A separate boundary traversal retains the actual component cycles and their
@@ -133,7 +132,6 @@ public theorem nextIndex_endpoint (saved : DirectedSeams boundary) (index : Fin 
       (pairEdge owner (saved.entries.get index)).finish :=
   saved.next_endpoint index
 
-set_option genInjectivity false in
 /-- Two exact complementary compact regions share all actual directed boundary components. -/
 public structure Excision (saved : DirectedSeams boundary)
     (exterior : Selection owner (fun face => ¬ member face)) : Prop where
@@ -156,7 +154,6 @@ public theorem Excision.euler_eq {saved : DirectedSeams boundary}
     (fun index => (matched.vertices index).1) (fun index => (matched.vertices index).2)
     matched.regionBoundary.1 matched.exteriorBoundary.1
 
-set_option genInjectivity false in
 /-- A check of the actual directed seams retains the original compact complement and its first exact disagreement. -/
 public inductive Inspection (saved : DirectedSeams boundary)
     (exterior : Selection owner (fun face => ¬ member face)) where
@@ -196,7 +193,6 @@ open Purelib.Topology.Polygon.Stokes (Triangulation)
 variable {vertices faces : Nat} {owner : Triangulation vertices faces} {gluing : Gluing owner}
   (incidence : Incidence gluing) (member : Fin faces → Prop) [DecidablePred member]
 
-set_option genInjectivity false in
 /-- The same actual induced local region, all its boundary components, and its exact complement. -/
 public structure ComponentExcision where
   /-- The retained selection of original faces. -/
@@ -216,7 +212,6 @@ public structure ComponentExcision where
   /-- The exact complementary original face selection. -/
   exterior : Selection owner (fun face => ¬ member face)
 
-set_option genInjectivity false in
 /-- The exact multiple-seam fallback retains the same finite single-seam attempt and its original region. -/
 public inductive ComponentExcisionPreparation where
   /-- One actual original boundary cycle was submitted, or the original local topology was not certified. -/

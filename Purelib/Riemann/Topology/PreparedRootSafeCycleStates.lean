@@ -65,7 +65,6 @@ variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.Hyperelliptic
   Purelib.Curves.Hyperelliptic.Differentials.Basic.Differential genus}
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- A closed switched state whose exact parent chain returns to one retained root name.
 
 The lifted endpoint equality and root-chain certificate refer to the same original parents; neither geometric closure
@@ -86,7 +85,6 @@ variable {root : Named}
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- A checked accurate refinement retaining its exact next closed state and child-parent identity.
 
 The root-safe accuracy result supplies the original subedge witnesses, while equalities link the next state's

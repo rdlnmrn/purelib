@@ -31,7 +31,6 @@ variable {K : Type*} [ExplicitField K]
 
 section SquareSpreadTables
 
-set_option genInjectivity false in
 /-- A proposed square value with its displayed root.
 
 This data record contains no correctness proof; its residual or a certified table checks the proposed relation. -/

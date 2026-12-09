@@ -239,7 +239,6 @@ attribute [local irreducible]
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
 
-set_option genInjectivity false in
 /-- The actual adjacent comparison, whole Point/Entry/root join and retained native anchor bridge. -/
 structure Adjacent (geometry : CenteredPathChain parents (start := start) (finish := finish))
     (roots : RootChain parents sourceName finishName) where
@@ -404,7 +403,6 @@ attribute [local irreducible]
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
 
-set_option genInjectivity false in
 /-- The literal closing comparison, whole Point/Entry/root join and actual native anchor bridge. -/
 structure Closing (geometry : CenteredPathChain parents (start := point) (finish := point))
     (roots : RootChain parents root root) where
@@ -498,7 +496,6 @@ attribute [local irreducible]
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
 
-set_option genInjectivity false in
 /-- Identity equalities for the retained crops, parent bank, geometric path chain and root chain. -/
 structure ClosedJoinsLaws
     (crops : RegularCrops located classified regular requests occurrences domains)
@@ -514,7 +511,6 @@ structure ClosedJoinsLaws
   /-- The retained root chain equals the original given root chain. -/
   rootChain_eq : rootChain = roots
 
-set_option genInjectivity false in
 /-- All actual original inputs, every adjacent-parent seam and the genuine closing or empty-root outcome.
 
 The empty branch retains the original emptyEquivalent value and no Point.

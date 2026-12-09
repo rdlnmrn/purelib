@@ -25,7 +25,6 @@ attribute [local instance high] Purelib.Algebra.Group.Negation.subNegZeroMonoid
 
 variable {K : Type*} [ExplicitField K]
 
-set_option genInjectivity false in
 /-- A displayed nonzero factor carrying the source quadratic parameter into the target parameter. -/
 structure ParameterMap (K : Type*) [ExplicitField K] (source target : K) where
   /-- The retained imaginary-coordinate factor for this exact directional map. -/

@@ -97,7 +97,6 @@ theorem source_orientation (source : SewnPrimitiveContacts.SourceEdge mesh.trian
   · exact Or.inr (List.mem_cons_of_mem _ List.mem_cons_self)
   · exact Or.inr (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))
 
-set_option genInjectivity false in
 /-- A positive-source chart request retaining the original source's forward or backward orientation.
 
 The backward case compares the reversed source and transports its accuracy through the antisymmetric canonical

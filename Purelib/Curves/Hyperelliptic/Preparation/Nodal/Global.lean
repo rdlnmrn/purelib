@@ -335,7 +335,6 @@ theorem Node.derivativeGCD_degree {polynomial : CoefficientPolynomial} {genus : 
     exact coefficient reading
   exact Nat.le_antisymm upper positive
 
-set_option genInjectivity false in
 /-- An exact global simple node selected by the original coefficient derivative gcd.
 
 The retained gcd has degree one. Its exact Gaussian-rational root and the
@@ -398,7 +397,6 @@ def GlobalNode.cofactorClearance {polynomial : CoefficientPolynomial} {genus : N
       global.linear.val.point global.node.power.quotient_nonzero) :=
   Point.clearance global.node.power.quotient global.linear.val.point global.node.power.quotient_nonzero
 
-set_option genInjectivity false in
 /-- Exact coefficient outcomes for the whole original fibre and its parameter direction. -/
 inductive GlobalOutcome (family : GaussianBivariate) (parameter : Canonical) (genus : Nat)
     (polynomial : CoefficientPolynomial) where

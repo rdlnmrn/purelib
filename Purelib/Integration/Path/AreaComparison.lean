@@ -76,7 +76,6 @@ end
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- An area-comparison certificate retaining both original summaries, its exact residual and a paid fourth-power count
 bound.
 

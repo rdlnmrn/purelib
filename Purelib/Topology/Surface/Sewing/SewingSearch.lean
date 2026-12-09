@@ -29,7 +29,6 @@ open Purelib.Data.List
 open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Surface.Sewing.PolygonSewing.PolygonStokes (BoundarySplit)
 
-set_option genInjectivity false in
 /-- The exact first reversed boundary occurrence, or proof that the original boundary contains none.
 
 Absence excludes the original edge reverse from the entire retained list. A found
@@ -69,7 +68,6 @@ theorem reverseEdge_eq {count : Nat} {first second : Stokes.OrientedEdge count}
         | .found split same =>
             .found ⟨head :: split.before, split.edge, split.after, congrArg (List.cons head) split.equation⟩ same
 
-set_option genInjectivity false in
 /-- Two original opposite selected boundary occurrences, or proof that no such seam exists.
 
 A successful result retains both actual cyclic occurrences and their reversal

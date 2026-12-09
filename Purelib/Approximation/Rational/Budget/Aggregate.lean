@@ -1,4 +1,6 @@
 module
+public import Purelib.Algebra.FiniteSum.Fin
+import Purelib.Algebra.FiniteSum.Rational.Order
 public import Purelib.Approximation.Rational.Budget.Weighted
 import Purelib.Algebra.NatCast
 import Purelib.Data.Rat.Fraction
@@ -228,6 +230,95 @@ theorem count_mul_weighted_allowance_lt {target : Fraction.Rational}
   have paid := Weighted.mul_allowance_lt positive nonnegative
   exact (congrArg (fun value : Fraction.Rational => value * Weighted.allowance target (countCoordinate count))
     (countCoordinate_eq count)).symm.trans_lt paid
+
+open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_mul_right)
+open Purelib.Algebra.FiniteSum.Rational.Order (weight_sum_nonnegative)
+open Purelib.Algebra.FiniteSum.Rational.Order.IndexedBudget (sumFin_le)
+
+/-- A single allocation pays independently bounded components of a finite weighted family.
+
+The retained total is the multiplier times the exact sum of the supplied weights. This covers
+empty families, zero multipliers and component bounds that differ from one entry to the next. -/
+theorem weightedFamily_lt {count : Nat} (weights components : Fin count → Fraction.Rational)
+    {multiplier total target : Fraction.Rational} (multiplierNonnegative : 0 ≤ multiplier)
+    (nonnegative : ∀ index, 0 ≤ weights index) (readback : total = multiplier * sumFin weights)
+    (positive : 0 < target) (bounded : ∀ index, components index ≤ Weighted.allowance target total) :
+    multiplier * sumFin (fun index => weights index * components index) < target := by
+  have sumBound := sumFin_le fun index =>
+    Arithmetic.mul_le_mul_of_nonneg_left_direct (bounded index) (nonnegative index)
+  rw [sumFin_mul_right] at sumBound
+  have totalNonnegative : 0 ≤ total := by
+    rw [readback]
+    exact Arithmetic.mul_nonneg_direct multiplierNonnegative (weight_sum_nonnegative weights nonnegative)
+  calc
+    _ ≤ multiplier * (sumFin weights * Weighted.allowance target total) :=
+      Arithmetic.mul_le_mul_of_nonneg_left_direct sumBound multiplierNonnegative
+    _ = total * Weighted.allowance target total := by rw [← mul_assoc, ← readback]
+    _ < target := Weighted.mul_allowance_lt positive totalNonnegative
+
+/-- Total weight of a local charge and a bounded interaction charge at two powers of a finite count. -/
+@[expose] def powerPairWeight (count localDegree interactionDegree : Nat)
+    (factor interaction bound : Fraction.Rational) : Fraction.Rational :=
+  factor * ((count : Fraction.Rational)^localDegree +
+    interaction * (count : Fraction.Rational)^interactionDegree * bound)
+
+/-- Nonnegative scaling and interaction bounds give a nonnegative count-polynomial weight. -/
+theorem powerPairWeight_nonnegative (count localDegree interactionDegree : Nat)
+    {factor interaction bound : Fraction.Rational} (factorNN : 0 ≤ factor)
+    (interactionNN : 0 ≤ interaction) (boundNN : 0 ≤ bound) :
+    0 ≤ powerPairWeight count localDegree interactionDegree factor interaction bound := by
+  have countNN := Fraction.Cast.Order.natCast_le_direct (Nat.zero_le count)
+  exact Arithmetic.mul_nonneg_direct factorNN (add_nonneg (Arithmetic.pow_nonneg_direct countNN localDegree)
+    (Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct interactionNN
+      (Arithmetic.pow_nonneg_direct countNN interactionDegree)) boundNN))
+
+/-- Increasing the available count increases the total weight for any two natural exponents. -/
+theorem powerPairWeight_mono {count capacity : Nat} (localDegree interactionDegree : Nat)
+    {factor interaction bound : Fraction.Rational} (ordered : count ≤ capacity) (factorNN : 0 ≤ factor)
+    (interactionNN : 0 ≤ interaction) (boundNN : 0 ≤ bound) :
+    powerPairWeight count localDegree interactionDegree factor interaction bound ≤
+      powerPairWeight capacity localDegree interactionDegree factor interaction bound := by
+  have countNN := Fraction.Cast.Order.natCast_le_direct (Nat.zero_le count)
+  have countLe := Fraction.Cast.Order.natCast_le_direct ordered
+  exact Arithmetic.mul_le_mul_of_nonneg_left_direct
+    (Arithmetic.add_le_add_direct (Arithmetic.pow_le_pow_direct countNN countLe localDegree)
+      (Arithmetic.mul_le_mul_of_nonneg_right_direct (Arithmetic.mul_le_mul_of_nonneg_left_direct
+        (Arithmetic.pow_le_pow_direct countNN countLe interactionDegree) interactionNN) boundNN)) factorNN
+
+/-- A common allowance pays both actual errors at their own count powers.
+
+The observed interaction size can be any nonnegative value below the allocated bound.
+The two errors need only their respective upper bounds. -/
+theorem powerPair_paid (count localDegree interactionDegree : Nat)
+    {factor interaction bound size target area error : Fraction.Rational}
+    (factorNN : 0 ≤ factor) (interactionNN : 0 ≤ interaction) (sizeNN : 0 ≤ size) (sizeLe : size ≤ bound)
+    (positive : 0 < target)
+    (areaLe : area ≤ Weighted.allowance target
+      (powerPairWeight count localDegree interactionDegree factor interaction bound))
+    (errorLe : error ≤ Weighted.allowance target
+      (powerPairWeight count localDegree interactionDegree factor interaction bound)) :
+    factor * ((count : Fraction.Rational)^localDegree * area +
+      interaction * (count : Fraction.Rational)^interactionDegree * error * size) < target := by
+  let weight := powerPairWeight count localDegree interactionDegree factor interaction bound
+  let tolerance := Weighted.allowance target weight
+  have weightNN := powerPairWeight_nonnegative count localDegree interactionDegree factorNN interactionNN
+    (sizeNN.trans sizeLe)
+  have toleranceNN := (Weighted.allowance_positive positive weightNN).le
+  have countNN := Fraction.Cast.Order.natCast_le_direct (Nat.zero_le count)
+  have interactionWeightNN := Arithmetic.mul_nonneg_direct interactionNN
+    (Arithmetic.pow_nonneg_direct countNN interactionDegree)
+  have cross := (Arithmetic.mul_le_mul_of_nonneg_right_direct
+    (Arithmetic.mul_le_mul_of_nonneg_left_direct errorLe interactionWeightNN) sizeNN).trans
+    (Arithmetic.mul_le_mul_of_nonneg_left_direct sizeLe (Arithmetic.mul_nonneg_direct interactionWeightNN toleranceNN))
+  have paid := Arithmetic.mul_le_mul_of_nonneg_left_direct
+    (Arithmetic.add_le_add_direct (Arithmetic.mul_le_mul_of_nonneg_left_direct areaLe
+      (Arithmetic.pow_nonneg_direct countNN localDegree)) cross) factorNN
+  apply paid.trans_lt
+  change factor * ((count : Fraction.Rational)^localDegree * tolerance +
+    interaction * (count : Fraction.Rational)^interactionDegree * tolerance * bound) < target
+  calc
+    _ = weight * tolerance := by dsimp only [weight, powerPairWeight]; ring1
+    _ < target := Weighted.mul_allowance_lt positive weightNN
 
 end Purelib.Approximation.Rational.Budget.Aggregate
 end

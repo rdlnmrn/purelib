@@ -59,6 +59,12 @@ theorem nonterminatingIdentity_bitstream (target :
     Quadratic.Trace.RequestContract nonterminatingIdentity 0 target positive
       count :=
   Quadratic.Trace.bitstream_and_quadratic_law nonterminatingIdentity 0 target positive count
+
+/-- The identity trace has a pole in its reciprocal base chart at every stage of its changing input. -/
+example (index : Nat) :
+    nonterminatingIdentity.reciprocalBase.readAt nonterminatingIdentity.reciprocalBase.numerator.output.name.state
+      (nonterminatingIdentity.baseState index) = Purelib.Geometry.Projective.Line.Proj.omega :=
+  (nonterminatingIdentity.reciprocal_readAt index).1
 end Trace
 
 end TestPurelib.Calculus.Jet.Progressive.QuadraticTrace

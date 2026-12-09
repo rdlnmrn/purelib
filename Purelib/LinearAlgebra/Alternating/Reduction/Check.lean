@@ -26,7 +26,6 @@ namespace Purelib.LinearAlgebra.Alternating
 
 variable {n : Nat}
 
-set_option genInjectivity false in
 /-- A retained witness that a submitted pivot chain fails at a concrete stage.
 
 The witness keeps all successful preceding steps and the first requested entry that is not positive one. -/

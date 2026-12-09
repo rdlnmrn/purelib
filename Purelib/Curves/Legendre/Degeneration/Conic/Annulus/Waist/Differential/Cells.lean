@@ -1,5 +1,6 @@
 module
 
+public import Purelib.Curves.Legendre.Degeneration.Conic
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Bounds
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 import Purelib.Integration.Polynomial.Gaussian.Cell.Constant
@@ -59,7 +60,6 @@ section RetainedCofactorFields
 -- The cofactor index reads the original point through this computed coordinate.
 attribute [local irreducible] Conic.Point.base
 
-set_option genInjectivity false in
 /-- Defining factory equalities, root-window containment, residual and allowance laws for a waist cell model. -/
 structure ModelLaws (data : Bounds.Data site parameter differential)
     (lift : Conic.Lift (site := site) (parameter := parameter)
@@ -86,7 +86,6 @@ structure ModelLaws (data : Bounds.Data site parameter differential)
   /-- The retained local allowance is nonnegative. -/
   allowance_nonnegative : 0 ≤ allowance
 
-set_option genInjectivity false in
 /-- One constant parameter-integration cell retaining the original differential, span and actual starting cubic lift.
 
 The complete supplied lift remains an index. Its cached cofactor channel

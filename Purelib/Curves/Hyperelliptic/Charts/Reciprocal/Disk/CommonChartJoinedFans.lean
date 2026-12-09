@@ -226,7 +226,6 @@ theorem junctions_bounded (planned : CommonChartFanBank.FanBankRequest evaluated
         Normalization.InverseRootPolynomial.Coordinate) * request.allowance)).trans_lt request.paid
   exact bound.trans_lt (counted.trans_lt paid)
 
-set_option genInjectivity false in
 /-- The sampled fan bank after subtracting its actual retained radial-junction corrections.
 
 The cached joined area retains its exact boundary identity, both outer radial ends and the original quantitative bound.

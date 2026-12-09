@@ -423,7 +423,6 @@ public def proposeInverseSqrtUnit (fUnit : CoefficientPolynomial) (invY0 : Canon
 @[expose] public def onePoly : CoefficientPolynomial :=
   DensePolynomial.constant 1
 
-set_option genInjectivity false in
 /-- A kernel-checked Taylor inverse-root certificate on an affine subsegment `[start, finish]`.
 
 Let `m = (start + finish) / 2` and `h = (finish - start) / 2`, so `z(u) = m + u h` traces
@@ -962,7 +961,6 @@ public def tryCertifySubsegment (f : CoefficientPolynomial) (start finish startA
   let endApprox := polishSqrt (f.eval finish) (invApprox endInv denom) denom 4
   checkSubsegment f start finish delta invRoot startApprox endApprox
 
-set_option genInjectivity false in
 /-- A certified chain of adjacent `TaylorSubsegmentCert`s covering `[start, finish]` with
 matching sheet alignment at every interior junction. -/
 public inductive TaylorChain (f : CoefficientPolynomial) (delta : Rational) :

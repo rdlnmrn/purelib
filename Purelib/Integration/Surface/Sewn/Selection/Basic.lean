@@ -64,7 +64,6 @@ variable {patch : Topology.Surface.Sewing.SewingTree.SewnPatch faces} (sample :
 open Purelib.Data.Gaussian in
 open Purelib.Topology.Polygon in
 open Purelib.Topology.Surface.Sewing in
-set_option genInjectivity false in
 /-- Cached selected face traces, triangles and area from the exact original sewn sample.
 
 The selection predicate acts on retained source indices; each cached list and area has an exact readback to those
@@ -193,7 +192,6 @@ end FaceSelection
 
 open Purelib.Data.Gaussian in
 open Purelib.Integration in
-set_option genInjectivity false in
 /-- A retained remaining face selection and removed area partitioning the original boundary area.
 
 The original sample remains the owner, while the retained equality keeps the signed removed and remaining contributions

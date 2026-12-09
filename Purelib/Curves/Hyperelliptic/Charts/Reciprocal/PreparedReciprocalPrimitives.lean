@@ -492,7 +492,6 @@ theorem increment_error (model : PrimitiveModel patch.patch index
       (add_le_add (ideal_increment_error model
         fraction inside finishInside) reverse) (by decide)).trans_eq (by ring1))
 
-set_option genInjectivity false in
 /-- The entire rational image of a positive source prefix lies in this patch. This is stronger than checking its
 endpoint chord. -/
 structure CoveredPrefix (patch : Patch parent
@@ -563,7 +562,6 @@ theorem finish_inside (covered : CoveredPrefix
 
 end CoveredPrefix
 
-set_option genInjectivity false in
 /-- Inverse accuracy, readback and primitive-comparison laws for a prepared reciprocal primitive. -/
 structure PreparedLaws (patch : Patch parent boundary attached count) (inverseTarget : Rational)
     (index : Nat)
@@ -584,7 +582,6 @@ structure PreparedLaws (patch : Patch parent boundary attached count) (inverseTa
   /-- The cached primitive and source samples differ within the retained squared-norm allowance. -/
   close : Norm.Basic.normSq (value - source) ≤ error
 
-set_option genInjectivity false in
 /-- Executable local data with cached source and primitive samples and an exactly certified error. `inverseTarget`
 controls the inverse-root model, not the entire path integral: source model error is still paid below. -/
 structure Prepared (patch : Patch parent boundary

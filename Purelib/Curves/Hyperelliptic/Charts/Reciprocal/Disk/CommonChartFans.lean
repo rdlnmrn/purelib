@@ -104,7 +104,6 @@ variable {genus count otherCount depth floor index : Nat} {curve : Hyperelliptic
   (evaluated : Evaluation request
     index)
 
-set_option genInjectivity false in
 /-- Scale, depth-threshold and geometric error laws for a radial fan request. -/
 structure FanRequestLaws (fanTarget : Coordinate) (minimum : Nat)
     (firstBounds : EnergyBounds evaluated.samples.firstCap RootRadialGeometry.domain)
@@ -121,7 +120,6 @@ structure FanRequestLaws (fanTarget : Coordinate) (minimum : Nat)
   /-- The cached common geometric fan error is strictly below the original positive target. -/
   accurate : error < fanTarget
 
-set_option genInjectivity false in
 /-- One retained pair of coefficient bounds and a shared radial mesh paying the original chart-edge fan target.
 
 The computed geometric depth retains the supplied minimum and exact error scale for every actual edge. -/
@@ -236,7 +234,6 @@ retained. -/
   :=
   Evaluation.chartCoordinate evaluated i edge.succ
 
-set_option genInjectivity false in
 /-- The actual bounded radial fan on one original retained chart edge with its paired polynomial area estimate. -/
 structure Fan (planned : FanRequest evaluated fanTarget
   minimum)

@@ -40,7 +40,6 @@ variable {Item : Type u} {source : Item → GeometricApproximation} {input : Lis
   (pair : Item → Fin (count * count))
   (crossing : (item : Item) → Crossing first last (boxes (Code.left (pair item))) (boxes (Code.right (pair item))))
 
-set_option genInjectivity false in
 /-- An original adjacent gap retains its paid named bounds and the exact event-table attempt. -/
 public structure WindowGap (left right : Group source) where
   /-- Bounds paid from the two original simultaneous phase classes. -/

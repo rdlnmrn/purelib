@@ -178,7 +178,6 @@ refinement or integration is repeated. -/
   primitive := negativePrimitive
     sample.retained.primitive.primitive
 
-set_option genInjectivity false in
 /-- Cached budget, cap request, numerator bound, scales, stages, spatial budget and block for `Request`. -/
 structure RequestData (data : ParentData cap differential count parent) (floor : Nat) where
   /-- The retained quarter target shared by cap and integration comparisons. -/
@@ -205,7 +204,6 @@ structure RequestData (data : ParentData cap differential count parent) (floor :
   /-- The actual original direct parent refinement block selected by the retained spatial budget. -/
   block : DirectParentBlock parent
 
-set_option genInjectivity false in
 /-- Target-positivity, quarter-budget and numerator-ceiling laws for `Request`. -/
 structure RequestBudgetLaws (data : ParentData cap differential count parent)
     (target : InverseRootPolynomial.Coordinate) (floor : Nat)
@@ -222,7 +220,6 @@ structure RequestBudgetLaws (data : ParentData cap differential count parent)
       Basic.normSq ((differentialNumerator
         (HyperellipticReciprocal.reversedDifferential differential)).eval point) ≤ payload.numeratorBound
 
-set_option genInjectivity false in
 /-- Root-scale, stage-selection and direct-block alignment laws for `Request`. -/
 structure RequestStageLaws (data : ParentData cap differential count parent) (floor : Nat)
     (payload : RequestData data floor) : Prop where
@@ -240,7 +237,6 @@ structure RequestStageLaws (data : ParentData cap differential count parent) (fl
   /-- The retained child block has exactly the selected root-diameter bound. -/
   block_rootDiameter : payload.block.rootDiameter = payload.spatial.rootDiameter
 
-set_option genInjectivity false in
 /-- A shared cap and prepared-integral accuracy request on the original retained parent patch.
 
 It keeps the numerator ceiling, polynomial floor and actual spatial child block, with exact equations tying each cache
@@ -440,7 +436,6 @@ private theorem integral_error {target : InverseRootPolynomial.Coordinate} (patc
   rw [← Basic.normSq_eq_canonical] at scalar
   exact scalar
 
-set_option genInjectivity false in
 /-- Retain the actual block and its integral alongside the cap endpoint reading. The exact sign equation includes
 primitive constants at every point. -/
 structure Sample {target : InverseRootPolynomial.Coordinate} {floor : Nat} (request :

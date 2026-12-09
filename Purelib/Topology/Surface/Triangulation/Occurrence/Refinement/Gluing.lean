@@ -26,7 +26,6 @@ open Purelib.Data.Fin (block)
 
 variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
 
-set_option genInjectivity false in
 /-- One directed occurrence of a half or spoke in the refined edge bank.
 
 For halves the original slot retains its cell and orientation; the Boolean
@@ -39,7 +38,6 @@ inductive RawSlot (owner : Stokes.Triangulation vertexCount faceCount) where
   /-- One directed spoke of an original corner. -/
   | spoke (corner : Corner owner) (midpoint reversed : Bool)
 
-set_option genInjectivity false in
 /-- One directed edge position of a child of an original corner. -/
 structure ChildOccurrence (owner : Stokes.Triangulation vertexCount faceCount) where
   /-- The actual original parent corner. -/

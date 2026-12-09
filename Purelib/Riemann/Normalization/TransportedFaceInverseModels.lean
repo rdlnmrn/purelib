@@ -72,7 +72,6 @@ variable {polynomial : Polynomial} {box : Box} {clearance : Clearance polynomial
 
 open Purelib.Polynomial in
 open Purelib.Riemann.Paths in
-set_option genInjectivity false in
 /-- A small-cell inverse model retaining its original continuation route, traced owner and aligned seed.
 
 The route joins the original outer anchor to the cell anchor. The stored model is exactly the constant polynomial of the
@@ -158,7 +157,6 @@ theorem refine_anchor_mismatch (cell : TransportedCell bounds source inner)
       (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct small (by decide))).trans
         maximum_mismatch_le_cap
 
-set_option genInjectivity false in
 /-- A refined model request retaining its exact refinement index and strict target accuracy.
 
 The stored model is the original transported cell model at the retained index, so the request preserves its seed and

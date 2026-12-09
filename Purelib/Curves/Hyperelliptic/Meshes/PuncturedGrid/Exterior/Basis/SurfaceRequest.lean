@@ -53,7 +53,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars}
   {bounds : Charts.Reciprocal.ReciprocalPaddedInverse.UniformBounds regular.padded}
 
-set_option genInjectivity false in
 /-- One original exterior component with its retained common-basis preparation and paid request. -/
 structure Entry (basis : Charts.Reciprocal.ReciprocalPaddedBasisBounds.BasisBounds bounds)
     (target coefficientTarget : InverseRootPolynomial.Coordinate) (coverFloor floor : Nat) where
@@ -82,7 +81,6 @@ variable {basis : Charts.Reciprocal.ReciprocalPaddedBasisBounds.BasisBounds boun
 
 end Entry
 
-set_option genInjectivity false in
 /-- A complete paid common-basis request on the original ordered exterior components.
 
 A cached local allowance pays the full component count, and exact readback preserves every component and its request. -/

@@ -19,7 +19,6 @@ variable {n : Nat} {piece : RawPiece n} {time : Rational} {spectrum : BoxSpectru
 variable {firstBox secondBox : Box} {firstBudget secondBudget : Nat}
 variable (first : OwnerFibre spectrum firstBox firstBudget) (second : OwnerFibre spectrum secondBox secondBudget)
 
-set_option genInjectivity false in
 /-- Both retained rectangle-scan occurrences of one original spectral owner.
 
 Each occurrence retains its original inventory position, scan and proof that

@@ -163,7 +163,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
       magnitudes error floor) (index : Nat) : Prop :=
   ∀ first second, ((entries.get first).get second).index ≤ index
 
-set_option genInjectivity false in
 /-- The retained matrix of physical requests and its common paid stage.
 
 Every entry keeps the original prepared magnitude and excision owners; the cached index pays both the requested floor

@@ -108,7 +108,6 @@ public theorem allowance_paid {weight error target : Coordinate} (nonnegative : 
   rw [Fraction.Field.mul_comm]
   exact Fraction.Field.div_mul_cancel_of_ne _ _ denominator.ne'
 
-set_option genInjectivity false in
 /-- A shared endpoint-error allowance paying the original finite child-count total and area targets. -/
 structure Budget (count : Nat) (bound totalTarget areaTarget : Coordinate) where
   /-- The cached endpoint discrepancy allowance for the original finite child count. -/ error :
@@ -161,7 +160,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   {parent : Parent curve differential} {data : ParentData cap differential count parent}
   {integrationTarget : Coordinate} {floor : Nat}
 
-set_option genInjectivity false in
 /-- Cached chart endpoint requests for every actual child of an original prepared cap block.
 
 The retained count and source bound pay separate total and area targets; shared child vertices and the common polynomial
@@ -223,7 +221,6 @@ theorem children_nonempty (_request : AreaRequest base totalTarget
   rw [empty] at length
   exact (Nat.ne_of_gt (Nat.pow_pos (by decide : 0 < 2))).elim length.symm
 
-set_option genInjectivity false in
 /-- Cached chart samples, endpoints, rows, vertices and path summaries for `Evaluation`. -/
 structure EvaluationData (request : AreaRequest base totalTarget areaTarget)
     (retained : PreparedPrimitives.Sample base capSample) where
@@ -244,7 +241,6 @@ structure EvaluationData (request : AreaRequest base totalTarget areaTarget)
   /-- The cached total and area summary of the original polynomial increments. -/
   polynomial : Summary (pairs.map Prod.snd)
 
-set_option genInjectivity false in
 /-- Sharing, endpoint, row and vertex readback laws for `Evaluation`. -/
 structure EvaluationReadbackLaws (request : AreaRequest base totalTarget areaTarget)
     (retained : PreparedPrimitives.Sample base capSample)
@@ -267,7 +263,6 @@ structure EvaluationReadbackLaws (request : AreaRequest base totalTarget areaTar
   /-- The retained polygon has one more actual vertex than original children. -/
   vertex_count : payload.vertices.length = base.block.children.length + 1
 
-set_option genInjectivity false in
 /-- Polygon geometry and paid total, area and integral-area discrepancy laws for `Evaluation`. -/
 structure EvaluationGeometryLaws (request : AreaRequest base totalTarget areaTarget)
     (retained : PreparedPrimitives.Sample base capSample)
@@ -295,7 +290,6 @@ structure EvaluationGeometryLaws (request : AreaRequest base totalTarget areaTar
     2 * (areaTarget + 256 * integrationTarget *
       (ReciprocalCapPreparedPrimitives.areaSlope data + 3 * integrationTarget))
 
-set_option genInjectivity false in
 /-- The actual original child readings, chart polygon and retained polynomial path summaries.
 
 Exact endpoint and source readbacks tie the cached polygon to the original child chain, while separate total, area and

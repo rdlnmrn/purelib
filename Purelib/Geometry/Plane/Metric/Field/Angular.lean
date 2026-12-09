@@ -20,7 +20,6 @@ open Purelib.Geometry.Rational (Box)
 
 variable {domain : Point Rational → Prop} {metric : Field} {partials : Field.Expressions metric}
 
-set_option genInjectivity false in
 /-- Retain original metric row, row derivative, determinant derivative and trace ceilings on an admitted domain.
 
 The same domain admission serves every curve. At an admitted point the

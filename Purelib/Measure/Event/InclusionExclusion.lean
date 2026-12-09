@@ -27,7 +27,6 @@ opposite sign.  This avoids a powerset or any ambient collection of events.
 
 namespace Purelib.Measure
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- Retain a Boolean event with its signed rational coefficient in a finite event expansion. -/
 structure SignedEventTerm (α : Type) where

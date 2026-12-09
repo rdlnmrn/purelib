@@ -267,7 +267,6 @@ variable {intervals : List (CommonCover.BasisCommonInterval cover covers)}
     CommonChartReadings.BasisCommonChartRequests.Plans.Readings anchorBank
     bank stage requests plans}
 
-set_option genInjectivity false in
 /-- Cached extreme source/direct combinations from the original common parent path.
 
 Both pairs retain exact readbacks and their original coefficient-weighted estimates against the corresponding chart

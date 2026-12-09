@@ -41,7 +41,6 @@ namespace Selected
 abbrev original (selection : Word.Selection bank) (column : Fin selection.word.length) :=
   selection.word[column.val]'column.isLt
 
-set_option genInjectivity false in
 /-- The retained threshold and finite discrepancy request of one original selected generalized occurrence.
 
 The original root and cached occurrence order remain indices. Each expensive
@@ -117,7 +116,6 @@ theorem window_lt (retained : Entry selection occurrences weight gain ceilings e
 end Entry
 end Selected
 
-set_option genInjectivity false in
 /-- Cached pre-observation schedules for the same original selected word and occurrence orders.
 
 Each retained dependent-product entry belongs to its original selected column.

@@ -18,7 +18,6 @@ private instance survivalDecision {faces : List CoordinateTriangle} (seam : Inde
   unfold IndexedSeamPair.SideSurvives
   infer_instance
 
-set_option genInjectivity false in
 /-- A surviving occurrence keeps the exact original indexed side and its survival proof. -/
 structure FlipOccurrence {faces : List CoordinateTriangle} (seam : IndexedSeamPair faces) where
   /-- The original face and cyclic side indices. -/

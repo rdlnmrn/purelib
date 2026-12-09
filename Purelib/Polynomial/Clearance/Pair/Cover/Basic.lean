@@ -29,7 +29,6 @@ open Purelib
 open Purelib.Data.Rat
 open Purelib.Polynomial
 
-set_option genInjectivity false in
 /-- The indices tie each cached aggregate to the actual finite certificate
 tree.  A split retains its baseline proposal as well as both child covers.
 

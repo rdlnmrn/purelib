@@ -24,7 +24,6 @@ structural recursion.
 
 namespace Purelib.Polynomial.Laurent.Basic
 
-set_option genInjectivity false in
 /-- One displayed Laurent term with a Gaussian-rational coefficient. -/
 structure LaurentTerm where
   /-- The Gaussian-rational coefficient of this displayed Laurent term. -/ coefficient : Gaussian.Basic.Canonical
@@ -34,7 +33,6 @@ deriving DecidableEq
 constructive_injectivity LaurentTerm
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A Laurent polynomial is finite syntax, not a function represented by an
 infinite set of input-output pairs.  Repeated exponents are harmless. -/
 structure LaurentPolynomial where

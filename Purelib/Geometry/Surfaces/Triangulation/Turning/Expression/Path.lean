@@ -180,7 +180,6 @@ end Original
 variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
   {gluing : Gluing owner} {orders : VectorData (LinkOrder owner) vertexCount}
 
-set_option genInjectivity false in
 /-- A planar mesh reference retains its actual inputs, realization, maps, corner orders, expression and scanned path.
 
 The final equations identify the same original planar inputs and signed

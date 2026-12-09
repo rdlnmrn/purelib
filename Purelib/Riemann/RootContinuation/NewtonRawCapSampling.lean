@@ -105,7 +105,6 @@ variable {physicalMinimum physicalFloor stage : Nat} {box : Geometry.Rational.Bo
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Integration.Path.Dyadic in
-set_option genInjectivity false in
 /-- Retained cap request, radial geometry and basis evaluations.
 
 Keeps the actual polynomial bounds, allowance request, attached reciprocal geometry and radial parameters, together with

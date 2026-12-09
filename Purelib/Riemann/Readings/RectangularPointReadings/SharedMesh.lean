@@ -185,7 +185,6 @@ def triangleBank (mesh : Mesh split) (readings : SharedPrimitiveValues anchors o
         (split.pieces[position.val]'position.isLt).lastPoint)
       (fun slot => ((lookups.get position).get slot).coordinate_eq)
 
-set_option genInjectivity false in
 /-- Factory equalities for the cached mesh, shared readings, lookups and triangle views of `MeshReadings`. -/
 structure MeshReadingsLaws (anchors : PrimitiveAnchors primitives) (offsets : Offsets anchors.edges)
     (mesh : Mesh split) (shared : SharedPrimitiveValues anchors offsets mesh.surface)
@@ -199,7 +198,6 @@ structure MeshReadingsLaws (anchors : PrimitiveAnchors primitives) (offsets : Of
   /-- The triangle bank is indexed directly from the retained mesh, shared readings and lookups. -/
   triangles_eq : triangles = triangleBank split mesh shared lookups
 
-set_option genInjectivity false in
 /-- One actual common mesh, shared value cache, materialized lookups and indexed triangle views.
 
 Every component carries its original whole factory equation. This record

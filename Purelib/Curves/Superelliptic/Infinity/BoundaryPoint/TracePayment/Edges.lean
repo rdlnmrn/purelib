@@ -50,7 +50,6 @@ variable
       saved.framed.bank.ambient.normSqBound⁻¹ ≤ normSq (parameterAt time)}
   {allowance : Rational}
 
-set_option genInjectivity false in
 /-- The original endpoint points and fibres of one retained trace edge, with their paid move.
 
 The supplied edge fixes both endpoints. Each fibre retains the exact

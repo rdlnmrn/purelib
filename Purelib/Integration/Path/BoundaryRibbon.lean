@@ -190,7 +190,6 @@ theorem correction_bound {firstRight lastRight firstError lastError : Gaussian}
     ((Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct (add_le_add pair changing) (by decide)).trans_eq (by
       ring1))
 
-set_option genInjectivity false in
 /-- Cached area sums, endpoint correction and corrected area difference for a boundary ribbon. -/
 structure RibbonAreas where
   /-- The cached sum of the original left edge areas. -/
@@ -204,7 +203,6 @@ structure RibbonAreas where
 
 open Purelib in
 open Purelib.Algebra in
-set_option genInjectivity false in
 /-- Defining pointwise-error, edge-correction and area-total equations for `Ribbon`. -/
 structure RibbonLaws {count : Nat}
     (left right errors : BoundaryRibbon.Vector Gaussian (count + 1))
@@ -227,7 +225,6 @@ structure RibbonLaws {count : Nat}
   /-- The difference equals left area minus right area minus endpoint correction. -/
   difference_eq : areas.difference = areas.leftArea - areas.rightArea - areas.endpointCorrection
 
-set_option genInjectivity false in
 /-- Two retained Gaussian vertex vectors with cached pointwise errors, edge corrections and area difference.
 
 Every cache has an exact defining equality. The difference subtracts the retained endpoint correction from the two

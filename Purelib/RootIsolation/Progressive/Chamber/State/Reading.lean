@@ -136,6 +136,24 @@ theorem nextTableDegreePositive
   (show (0 : Nat) < 2 by decide).trans_le
     (state.nextTableDegreeAtLeastTwo epsilon positive)
 
+/-- Transport winding and boundary clearance to any simultaneous coefficient reading paid by the retained guard.
+
+Both sides use the actual owner box and its saved budget parent at the same index. -/
+@[expose] def transferReading
+    {reference : CoefficientTable} {chamber : SimpleRootChamber reference}
+    (state : ChamberContinuationState chamber) (reading : CoefficientTable)
+    (same : CoefficientTable.SameChannels state.table.entries reading.entries)
+    (small : AllowancesLt reading.entries state.guardTarget) (index : chamber.Index) :
+    Dense.Gaussian.Coefficient.Progressive.Transport.Coarse.CoarseStableChannelReadings state.table
+      reading state.guardTarget state.guardPositive (state.family.owner index).box (state.budgetBox index) where
+  same := same
+  leftSmall := state.guardSmall
+  rightSmall := small
+  proper := (state.family.owner index).proper
+  refinesBudget := state.ownerRefinesBudget index
+  clearance := (state.family.owner index).clearance
+  budget_lt := state.stable index
+
 /-- Retain the checked coefficient transport on one original owner box and its saved budget parent.
 
 The current and next readings share their channels and guard allowance; the original clearance and stable refinement
@@ -148,14 +166,9 @@ bound certify transport. -/
     Dense.Gaussian.Coefficient.Progressive.Transport.Coarse.CoarseStableChannelReadings state.table
       (state.nextTable epsilon positive) state.guardTarget
       state.guardPositive (state.family.owner index).box
-      (state.budgetBox index) where
-  same := state.same_nextTable epsilon positive
-  leftSmall := state.guardSmall
-  rightSmall := state.nextTable_guardSmall epsilon positive
-  proper := (state.family.owner index).proper
-  refinesBudget := state.ownerRefinesBudget index
-  clearance := (state.family.owner index).clearance
-  budget_lt := state.stable index
+      (state.budgetBox index) :=
+  state.transferReading (state.nextTable epsilon positive) (state.same_nextTable epsilon positive)
+    (state.nextTable_guardSmall epsilon positive) index
 
 /-- The transported right clearance has exactly the retained transported-clearance bound. -/
 @[simp] theorem

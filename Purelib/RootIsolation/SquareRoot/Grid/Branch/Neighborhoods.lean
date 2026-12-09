@@ -47,7 +47,6 @@ open Purelib.RootIsolation.Grid.Branch.Location (BranchBudget BranchLocation)
 
 variable {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Box} {count : Nat}
 
-set_option genInjectivity false in
 /-- A finite family of refined branch states meeting one positive radius request.
 
 Each indexed state refines its original branch box; the retained list is exactly the enumeration of those same states.
@@ -98,7 +97,6 @@ theorem state_mem (sample : BranchNeighborhoods original radius) (index : Fin co
   rw [sample.listed_eq]
   exact OfFn.Basic.mem_ofFn.mpr ⟨index, rfl⟩
 
-set_option genInjectivity false in
 /-- Retained locations identify each branch state in the exact framed grid extension.
 
 The dependent entries share the supplied extension and common branch-location

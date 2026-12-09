@@ -55,7 +55,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 open Purelib.Curves in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Retained auxiliary data certifying regular raw-period coercivity in the even-degree case.
 
 The record keeps the original corrected period preparation, observation and Newton owners, reciprocal geometry, request

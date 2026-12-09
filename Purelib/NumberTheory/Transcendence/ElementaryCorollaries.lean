@@ -1,19 +1,26 @@
 module
 
+import Purelib.Tactic.OperationalEquivalence
+import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
+import Purelib.Approximation.Gaussian.Geometric.Equivalence
+import Purelib.Approximation.Gaussian.Geometric.Power
+import Purelib.Approximation.Gaussian.Division.Prepared.Factor
+
+import Purelib.Approximation.Gaussian.Division.Prepared.FromEvidence
+
 public import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 public import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored
 public import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored.Output
 public import Purelib.Approximation.Gaussian.Name.Basic
 public import Purelib.Approximation.Gaussian.Name.Coherent
-public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
+import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 public import Purelib.Approximation.Gaussian.Trigonometric.Name
 public import Purelib.NumberTheory.Transcendence.HermiteDivisibility
 public import Purelib.NumberTheory.Transcendence.TranscendenceE
 public import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 public import Purelib.Polynomial.Ascending.Integer.Basic
 import Purelib.Algebra.FiniteSum.Prefix
-import Purelib.Algebra.NatCast
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Approximation.ElementaryFunction.Exponential.Operational.Inverse
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
@@ -35,6 +42,7 @@ import Purelib.Approximation.Gaussian.Name.Arithmetic.Power.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Power
 import Purelib.Approximation.Gaussian.Name.DyadicReduction
+import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Dyadic
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
@@ -322,22 +330,6 @@ private theorem normSq_add_le_two_local (z w : Canonical) :
     ring0
   rw [hL, hR] at h; exact h
 
-private theorem normSq_add3_le_three_local (a b c : Canonical) :
-    normSq (a + b + c) ≤ 3 * normSq a + 3 * normSq b + 3 * normSq c := by
-  have hnn : (0 : Rational) ≤ normSq (a - b) + normSq (b - c) + normSq (c - a) :=
-    rat_add_nonneg (rat_add_nonneg (Norm.Basic.normSq_nonneg _) (Norm.Basic.normSq_nonneg _))
-      (Norm.Basic.normSq_nonneg _)
-  have h := Arithmetic.add_le_add_right_direct hnn (normSq (a + b + c))
-  have hL : (0 : Rational) + normSq (a + b + c) = normSq (a + b + c) := by ring0
-  have hR : (normSq (a - b) + normSq (b - c) + normSq (c - a)) + normSq (a + b + c) =
-      3 * normSq a + 3 * normSq b + 3 * normSq c := by
-    unfold normSq
-    change (((a.re - b.re) ^ 2 + (a.im - b.im) ^ 2) + ((b.re - c.re) ^ 2 + (b.im - c.im) ^ 2) +
-        ((c.re - a.re) ^ 2 + (c.im - a.im) ^ 2)) +
-        (((a.re + b.re) + c.re) ^ 2 + ((a.im + b.im) + c.im) ^ 2) = _
-    ring0
-  rw [hL, hR] at h; exact h
-
 private theorem normSq_pow_sub_pow_le {z w : Canonical} {R : Rational} (hR1 : 1 ≤ R)
     (hz : normSq z ≤ R ^ 2) (hw : normSq w ≤ R ^ 2) :
     ∀ k : Nat, normSq (z ^ k - w ^ k) ≤ ((k : Rational) * R ^ k) ^ 2 * normSq (z - w)
@@ -552,175 +544,10 @@ private theorem normSq_eval_sub_le (P : List Int) {R : Rational} (hR1 : 1 ≤ R)
   exact h1.trans (rat_mul_le_mul_right_direct (Arithmetic.pow_le_pow_direct hnn hle 2)
     (Norm.Basic.normSq_nonneg (z - w)))
 
-/-! ## Product cancellation for `Division.Prepared` and pointwise equivalence bridge -/
-
-/-- If a product `A * B` of coherent channels is prepared for division, then the factor `B`
-is also prepared for division. -/
+/-- A preparation for a product gives a preparation for its right factor. -/
 public def prepared_of_mul_prepared {A B : CoherentNamed}
-    (hAB : Division.Prepared (CoherentNamed.mul A B)) :
-    Division.Prepared B := by
-  let gA := GeometricApproximation.ofNamed A.name
-  let gB := GeometricApproximation.ofNamed B.name
-  let gAB := gA.mul gB
-  have hAg : NamedEquivalent (CoherentNamed.mul A B).name gAB.toApproximation.toNamed :=
-    CoherentEvaluation.mul_agrees A B gA gB
-      (CoherentEvaluation.named_agrees A) (CoherentEvaluation.named_agrees B)
-  have heqNamed : NamedEquivalent gAB.toApproximation.toNamed hAB.denominator.name :=
-    hAg.symm.trans hAB.equivalent
-  have heqApp : Equivalent gAB.toApproximation (Name.Sampling.approximation hAB.denominator.name) :=
-    (Equivalent.toNamed_sampling gAB.toApproximation).symm.trans heqNamed
-  let c : Rational := hAB.apart.certificate.lowerSq
-  have hcPos : 0 < c := hAB.apart.certificate.positive
-  let M : Rational := gA.centerBound + 1
-  have hMpos : 0 < M := by
-    have hcomm : gA.centerBound + 1 = 1 + gA.centerBound := by ring0
-    unfold M; rw [hcomm]
-    exact rat_add_pos_of_pos_of_nonneg (by decide +kernel) gA.centerBound_nonneg
-  let margin : Rational := (3 * c / 128) / M
-  have hmarginPos : 0 < margin :=
-    rat_div_pos (rat_div_pos (Arithmetic.mul_pos_direct (by decide +kernel) hcPos)
-      (by decide +kernel)) hMpos
-  have hprepB : Division.Prepared (CoherentNamed.ofApproximation gB.toApproximation) :=
-    prepared_of_geometric_eventually_apart gB margin hmarginPos (by
-      have hc8Pos : 0 < c / 8 := rat_div_pos hcPos (by decide +kernel)
-      let cmp := heqApp.compare 0 0 (c / 8) hc8Pos
-      refine ⟨cmp.leftIndex, fun n hn => ?_⟩
-      have hcl := cmp.close hn (Nat.le_refl cmp.rightIndex)
-      let dSample : Canonical :=
-        (Name.Sampling.approximation hAB.denominator.name).sample cmp.rightIndex
-      have hdLow : c ≤ normSq dSample :=
-        hAB.apart.certificate.lower _
-          (hAB.denominator.name.process.possible_inside
-            (Process.Sampling.witnessAt_possible_start hAB.denominator.name.process
-              hAB.denominator.name.state cmp.rightIndex))
-      have htri : normSq dSample ≤
-          2 * normSq (gAB.sample n) + 2 * normSq (gAB.sample n - dSample) := by
-        have hsp : dSample = gAB.sample n + -(gAB.sample n - dSample) := by ring0
-        have h1 := normSq_add_le_two_local (gAB.sample n) (-(gAB.sample n - dSample))
-        rw [← hsp, Norm.Basic.normSq_neg] at h1; exact h1
-      have h2cl : 2 * normSq (gAB.sample n - dSample) ≤ c / 4 := by
-        have hm := rat_mul_le_mul_left_direct hcl.le (by decide +kernel : (0 : Rational) ≤ 2)
-        have hR : (2 : Rational) * (c / 8) = c / 4 := by
-          rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]
-          have hc : (2 : Rational) * (8 : Rational)⁻¹ = (4 : Rational)⁻¹ := by decide +kernel
-          have hre : (2 : Rational) * (c * (8 : Rational)⁻¹) = c * (2 * (8 : Rational)⁻¹) := by
-            ring0
-          rw [hre, hc]
-        rw [hR] at hm; exact hm
-      have h2AB : 3 * c / 4 ≤ 2 * normSq (gAB.sample n) := by
-        have hsum := hdLow.trans (htri.trans
-          (Arithmetic.add_le_add_direct (Basic.le_refl _) h2cl))
-        have hsub := Arithmetic.add_le_add_right_direct hsum (-(c / 4))
-        have hL : c + -(c / 4) = 3 * c / 4 := by
-          rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]
-          have hc : (1 : Rational) - (4 : Rational)⁻¹ = 3 * (4 : Rational)⁻¹ := by decide +kernel
-          have hre : c + -(c * (4 : Rational)⁻¹) = (1 - (4 : Rational)⁻¹) * c := by ring0
-          rw [hre, hc]; ring0
-        have hR : 2 * normSq (gAB.sample n) + c / 4 + -(c / 4) = 2 * normSq (gAB.sample n) := by
-          ring0
-        rw [hL, hR] at hsub; exact hsub
-      have hABge : 3 * c / 8 ≤ normSq (gA.sample n) * normSq (gB.sample n) := by
-        have hm := rat_mul_le_mul_left_direct h2AB (by decide +kernel : (0 : Rational) ≤ (2 : Rational)⁻¹)
-        have hL : (2 : Rational)⁻¹ * (3 * c / 4) = 3 * c / 8 := by
-          rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]
-          have hc : (2 : Rational)⁻¹ * (3 * (4 : Rational)⁻¹) = 3 * (8 : Rational)⁻¹ := by
-            decide +kernel
-          have hre : (2 : Rational)⁻¹ * (3 * c * (4 : Rational)⁻¹) =
-              ((2 : Rational)⁻¹ * (3 * (4 : Rational)⁻¹)) * c := by ring0
-          rw [hre, hc]; ring0
-        have hR : (2 : Rational)⁻¹ * (2 * normSq (gAB.sample n)) =
-            normSq (gA.sample n) * normSq (gB.sample n) := by
-          have hc : (2 : Rational)⁻¹ * 2 = 1 := by decide +kernel
-          have hre : (2 : Rational)⁻¹ * (2 * normSq (gAB.sample n)) =
-              ((2 : Rational)⁻¹ * 2) * normSq (gAB.sample n) := by ring0
-          rw [hre, hc]; change 1 * normSq (gA.sample n * gB.sample n) = _
-          rw [Norm.Basic.normSq_mul]; ring0
-        rw [hL, hR] at hm; exact hm
-      have hAle : normSq (gA.sample n) ≤ M := by
-        have h1 := gA.sample_bounded n
-        have h2 := Arithmetic.add_le_add_direct h1 (by decide +kernel : (0 : Rational) ≤ 1)
-        have h0 : normSq (gA.sample n) + 0 = normSq (gA.sample n) := by ring0
-        have h3 := Arithmetic.add_le_add_direct (Basic.le_refl (normSq (gA.sample n)))
-          (by decide +kernel : (0 : Rational) ≤ 1)
-        exact h1.trans (by
-          have h4 := Arithmetic.add_le_add_direct (Basic.le_refl gA.centerBound)
-            (by decide +kernel : (0 : Rational) ≤ 1)
-          have h0' : gA.centerBound + 0 = gA.centerBound := by ring0
-          rw [h0'] at h4; exact h4)
-      have hprodLe : normSq (gA.sample n) * normSq (gB.sample n) ≤ M * normSq (gB.sample n) :=
-        rat_mul_le_mul_right_direct hAle (Norm.Basic.normSq_nonneg _)
-      have hMge := hABge.trans hprodLe
-      have hdiv := rat_mul_le_mul_left_direct hMge (Field.inv_pos_direct hMpos).le
-      have hL : M⁻¹ * (3 * c / 8) = 16 * margin := by
-        unfold margin
-        rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct,
-          Fraction.Field.div_eq_mul_inv_direct]
-        have hc : (16 : Rational) * (3 * (128 : Rational)⁻¹) = 3 * (8 : Rational)⁻¹ := by
-          decide +kernel
-        have hre1 : M⁻¹ * (3 * c * (8 : Rational)⁻¹) = (3 * (8 : Rational)⁻¹) * (c * M⁻¹) := by
-          ring0
-        have hre2 : 16 * (3 * c * (128 : Rational)⁻¹ * M⁻¹) =
-            (16 * (3 * (128 : Rational)⁻¹)) * (c * M⁻¹) := by ring0
-        rw [hre1, hre2, hc]
-      have hR : M⁻¹ * (M * normSq (gB.sample n)) = normSq (gB.sample n) := by
-        have hre : M⁻¹ * (M * normSq (gB.sample n)) = (M⁻¹ * M) * normSq (gB.sample n) := by ring0
-        rw [hre, Fraction.Field.inv_mul_cancel M (pos_ne_zero hMpos)]; ring0
-      rw [hL, hR] at hdiv; exact hdiv)
-  exact Division.Prepared.transport hprepB (CoherentEvaluation.named_agrees B).symm
-
-/-- Constructive equivalence of two `GeometricApproximation`s whose samples agree within any
-positive tolerance beyond a computable index. -/
-private def equivalent_of_pointwise_close (g1 g2 : GeometricApproximation)
-    (hclose : ∀ target : Rational, 0 < target →
-      { n0 : Nat // ∀ n : Nat, n0 ≤ n → normSq (g1.sample n - g2.sample n) < target }) :
-    Equivalent g1.toApproximation g2.toApproximation where
-  compare leftStart rightStart target htarget := by
-    have ht9 : 0 < target / 9 := rat_div_pos htarget (by decide +kernel)
-    let n1 := Geometric.Search.firstQuarterBelow g1.errorScale leftStart (target / 9)
-    let n2 := Geometric.Search.firstQuarterBelow g2.errorScale rightStart (target / 9)
-    let ⟨n3, hn3⟩ := hclose (target / 9) ht9
-    let n := n1 + n2 + n3
-    refine
-      { leftIndex := n
-        rightIndex := n
-        left_ge := (Geometric.Search.firstQuarterBelow_ge g1.errorScale leftStart (target / 9)).trans
-          (by omega0)
-        right_ge := (Geometric.Search.firstQuarterBelow_ge g2.errorScale rightStart (target / 9)).trans
-          (by omega0)
-        close := fun {l r} hl hr => ?_ }
-    have hsp : g1.sample l - g2.sample r =
-        (g1.sample l - g1.sample n) + (g1.sample n - g2.sample n) + (g2.sample n - g2.sample r) := by
-      ring0
-    change normSq (g1.sample l - g2.sample r) < target
-    rw [hsp]
-    have htri := normSq_add3_le_three_local
-      (g1.sample l - g1.sample n) (g1.sample n - g2.sample n) (g2.sample n - g2.sample r)
-    have h1 : normSq (g1.sample l - g1.sample n) < target / 9 :=
-      rat_lt_of_le_of_lt ((g1.later_close hl).trans
-        (quarterRadius_antitone g1.errorScale_nonneg (by omega0 : n1 ≤ n)))
-        (Geometric.Search.firstQuarterBelow_accurate g1.errorScale g1.errorScale_nonneg
-          leftStart (target / 9) ht9)
-    have h2 : normSq (g1.sample n - g2.sample n) < target / 9 := hn3 n (by omega0)
-    have h3 : normSq (g2.sample n - g2.sample r) < target / 9 := by
-      have hneg : g2.sample n - g2.sample r = -(g2.sample r - g2.sample n) := by ring0
-      rw [hneg, Norm.Basic.normSq_neg]
-      exact rat_lt_of_le_of_lt ((g2.later_close hr).trans
-        (quarterRadius_antitone g2.errorScale_nonneg (by omega0 : n2 ≤ n)))
-        (Geometric.Search.firstQuarterBelow_accurate g2.errorScale g2.errorScale_nonneg
-          rightStart (target / 9) ht9)
-    have hm1 := Arithmetic.mul_lt_mul_of_pos_left_direct (by decide +kernel : (0 : Rational) < 3) h1
-    have hm2 := Arithmetic.mul_lt_mul_of_pos_left_direct (by decide +kernel : (0 : Rational) < 3) h2
-    have hm3 := Arithmetic.mul_lt_mul_of_pos_left_direct (by decide +kernel : (0 : Rational) < 3) h3
-    have hsum12 := rat_add_lt_add_of_lt_of_le hm1 hm2.le
-    have hsum123 := rat_add_lt_add_of_lt_of_le hsum12 hm3.le
-    have hR : 3 * (target / 9) + 3 * (target / 9) + 3 * (target / 9) = target := by
-      rw [Fraction.Field.div_eq_mul_inv_direct]
-      have hc : (9 : Rational) * (9 : Rational)⁻¹ = 1 := by decide +kernel
-      have hre : 3 * (target * (9 : Rational)⁻¹) + 3 * (target * (9 : Rational)⁻¹) +
-          3 * (target * (9 : Rational)⁻¹) = target * (9 * (9 : Rational)⁻¹) := by ring0
-      rw [hre, hc]; ring0
-    rw [hR] at hsum123
-    exact rat_lt_of_le_of_lt htri hsum123
+    (hAB : Division.Prepared (CoherentNamed.mul A B)) : Division.Prepared B :=
+  Division.Prepared.rightFactor hAB
 
 /-! ## Shared algebraic annihilator of `i * α` via `quadImagPoly Q` -/
 
@@ -1296,26 +1123,6 @@ private theorem normSq_cosLift_diff_le (P2 : List Int) (d : Nat) (hP2len : P2.le
       fun _ _ _ _ => by ring0) _ _ _ _
   rw [hR] at hm; exact hm
 
-private def powGeom (g : GeometricApproximation) : Nat → GeometricApproximation
-  | 0 => GeometricApproximation.exact 1
-  | n + 1 => (powGeom g n).mul g
-
-private theorem powGeom_sample (g : GeometricApproximation) (idx : Nat) :
-    ∀ n : Nat, (powGeom g n).sample idx = (g.sample idx) ^ n
-  | 0 => by rw [pow_zero]; rfl
-  | n + 1 => by
-      change (powGeom g n).sample idx * g.sample idx = (g.sample idx) ^ (n + 1)
-      rw [powGeom_sample g idx n, pow_succ]
-
-private def powGeom_agrees (x : CoherentNamed) (g : GeometricApproximation)
-    (hx : NamedEquivalent x.name g.toApproximation.toNamed) :
-    ∀ n : Nat,
-      NamedEquivalent (Power.namedPower x n).name (powGeom g n).toApproximation.toNamed
-  | 0 => CoherentEvaluation.exact_agrees 1
-  | n + 1 =>
-      CoherentEvaluation.mul_agrees (Power.namedPower x n) x (powGeom g n) g
-        (powGeom_agrees x g hx n) hx
-
 private theorem sq_add_one_pos (x : Rational) : 0 < x ^ 2 + 1 := by
   have hcomm : x ^ 2 + 1 = 1 + x ^ 2 := by ring0
   rw [hcomm]
@@ -1328,7 +1135,7 @@ private theorem cos_pointwise_bound (P : List Int) (d : Nat)
     (target : Rational) (ht : 0 < target) :
     let P2 := trimTrailingZeros P
     let gCos := (gu.add gv).mul (GeometricApproximation.exact Constants.half)
-    let gScale := powGeom ((GeometricApproximation.exact 2).mul gu) d
+    let gScale := GeometricApproximation.pow ((GeometricApproximation.exact 2).mul gu) d
     let gLHS := gScale.mul (Evaluation.evaluate (toDenseGaussian P) gCos)
     let gRHS := Evaluation.evaluate (toDenseGaussian (cosLiftPoly P2 d)) gu
     let R : Rational := gu.centerBound + gv.centerBound + 1
@@ -1375,10 +1182,10 @@ private theorem cos_pointwise_bound (P : List Int) (d : Nat)
   have hsEq : gLHS.sample n - gRHS.sample n =
       (2 * gu.sample n) ^ d * eval P2 ((gu.sample n + gv.sample n) * Constants.half) -
         eval (cosLiftPoly P2 d) (gu.sample n) := by
-    change (powGeom ((GeometricApproximation.exact 2).mul gu) d).sample n *
+    change (GeometricApproximation.pow ((GeometricApproximation.exact 2).mul gu) d).sample n *
         (toDenseGaussian P).eval ((gu.sample n + gv.sample n) * Constants.half) -
         (toDenseGaussian Pcos).eval (gu.sample n) = _
-    rw [powGeom_sample, eval_toDenseGaussian, eval_toDenseGaussian,
+    rw [GeometricApproximation.pow_sample, eval_toDenseGaussian, eval_toDenseGaussian,
       ← eval_trimTrailingZeros _ P]
     rfl
   rw [hsEq]
@@ -1411,20 +1218,20 @@ private def cos_geom_equiv (P : List Int) (d : Nat)
     (gu gv : GeometricApproximation)
     (huvApp : Equivalent (gu.mul gv).toApproximation (Name.Sampling.approximation (Named.exact 1))) :
     let gCos := (gu.add gv).mul (GeometricApproximation.exact Constants.half)
-    let gScale := powGeom ((GeometricApproximation.exact 2).mul gu) d
+    let gScale := GeometricApproximation.pow ((GeometricApproximation.exact 2).mul gu) d
     let gLHS := gScale.mul (Evaluation.evaluate (toDenseGaussian P) gCos)
     let gRHS := Evaluation.evaluate (toDenseGaussian (cosLiftPoly (trimTrailingZeros P) d)) gu
     Equivalent gLHS.toApproximation gRHS.toApproximation :=
   let P2 := trimTrailingZeros P
   let gCos := (gu.add gv).mul (GeometricApproximation.exact Constants.half)
-  let gScale := powGeom ((GeometricApproximation.exact 2).mul gu) d
+  let gScale := GeometricApproximation.pow ((GeometricApproximation.exact 2).mul gu) d
   let gLHS := gScale.mul (Evaluation.evaluate (toDenseGaussian P) gCos)
   let gRHS := Evaluation.evaluate (toDenseGaussian (cosLiftPoly P2 d)) gu
   let R : Rational := gu.centerBound + gv.centerBound + 1
   let B2 : Rational := 2 * R ^ 2
   let C : Rational := (((d + 1 : Nat) : Rational) *
     ((coeffSumAbs P2 : Rational) * (d : Rational) * B2 ^ (2 * d))) ^ 2 + 1
-  equivalent_of_pointwise_close gLHS gRHS (fun target ht =>
+  GeometricApproximation.equivalent_of_eventual_close gLHS.toApproximation gRHS (fun target ht =>
     let cmp := huvApp.compare 0 0 (target / C) (rat_div_pos ht (sq_add_one_pos _))
     ⟨cmp.leftIndex, cos_pointwise_bound P d hP2len gu gv huvApp target ht⟩)
 
@@ -1506,9 +1313,9 @@ public def prepared_poly_cos_algebraic (P Q : List Int) (m : Nat)
         (CoherentEvaluation.named_agrees u) (CoherentEvaluation.named_agrees v))
       (CoherentEvaluation.exact_agrees Constants.half)
   let scaleC := Power.namedPower (CoherentNamed.mul (CoherentNamed.Coherence.exact 2) u) d
-  let gScale := powGeom ((GeometricApproximation.exact 2).mul gu) d
+  let gScale := GeometricApproximation.pow ((GeometricApproximation.exact 2).mul gu) d
   let hScaleAg : NamedEquivalent scaleC.name gScale.toApproximation.toNamed :=
-    powGeom_agrees (CoherentNamed.mul (CoherentNamed.Coherence.exact 2) u)
+    GeometricApproximation.namedPower_agrees (CoherentNamed.mul (CoherentNamed.Coherence.exact 2) u)
       ((GeometricApproximation.exact 2).mul gu)
       (CoherentEvaluation.mul_agrees (CoherentNamed.Coherence.exact 2) u
         (GeometricApproximation.exact 2) gu
@@ -2004,7 +1811,7 @@ private theorem sin_pointwise_bound (P : List Int) (d : Nat)
     let Rp := evenPolySquare P2
     let gSin := (gu.add gv.neg).mul (GeometricApproximation.exact Constants.inverseTwoI)
     let guSq := (GeometricApproximation.exact 4).mul (gu.mul gu)
-    let gScale := powGeom guSq d
+    let gScale := GeometricApproximation.pow guSq d
     let gLHS := (gScale.mul (Evaluation.evaluate (toDenseGaussian P) gSin.neg)).mul
       (Evaluation.evaluate (toDenseGaussian P) gSin)
     let gRHS := Evaluation.evaluate (toDenseGaussian (sinLiftPoly Rp d)) gu
@@ -2054,11 +1861,11 @@ private theorem sin_pointwise_bound (P : List Int) (d : Nat)
           (eval P2 ((gu.sample n - gv.sample n) * Constants.inverseTwoI) *
             eval P2 (-((gu.sample n - gv.sample n) * Constants.inverseTwoI))) -
         eval (sinLiftPoly Rp d) (gu.sample n) := by
-    change (powGeom guSq d).sample n *
+    change (GeometricApproximation.pow guSq d).sample n *
         (toDenseGaussian P).eval (-((gu.sample n + -(gv.sample n)) * Constants.inverseTwoI)) *
         (toDenseGaussian P).eval ((gu.sample n + -(gv.sample n)) * Constants.inverseTwoI) -
         (toDenseGaussian Psin).eval (gu.sample n) = _
-    rw [powGeom_sample, eval_toDenseGaussian, eval_toDenseGaussian, eval_toDenseGaussian,
+    rw [GeometricApproximation.pow_sample, eval_toDenseGaussian, eval_toDenseGaussian, eval_toDenseGaussian,
       ← eval_trimTrailingZeros _ P, ← eval_trimTrailingZeros _ P]
     have hsq : guSq.sample n = 4 * (gu.sample n) ^ 2 := by
       change (4 : Canonical) * (gu.sample n * gu.sample n) = 4 * (gu.sample n) ^ 2; ring0
@@ -2099,7 +1906,7 @@ private def sin_geom_equiv (P : List Int) (d : Nat)
     let Rp := evenPolySquare P2
     let gSin := (gu.add gv.neg).mul (GeometricApproximation.exact Constants.inverseTwoI)
     let guSq := (GeometricApproximation.exact 4).mul (gu.mul gu)
-    let gScale := powGeom guSq d
+    let gScale := GeometricApproximation.pow guSq d
     let gLHS := (gScale.mul (Evaluation.evaluate (toDenseGaussian P) gSin.neg)).mul
       (Evaluation.evaluate (toDenseGaussian P) gSin)
     let gRHS := Evaluation.evaluate (toDenseGaussian (sinLiftPoly Rp d)) gu
@@ -2108,7 +1915,7 @@ private def sin_geom_equiv (P : List Int) (d : Nat)
   let Rp := evenPolySquare P2
   let gSin := (gu.add gv.neg).mul (GeometricApproximation.exact Constants.inverseTwoI)
   let guSq := (GeometricApproximation.exact 4).mul (gu.mul gu)
-  let gScale := powGeom guSq d
+  let gScale := GeometricApproximation.pow guSq d
   let gLHS := (gScale.mul (Evaluation.evaluate (toDenseGaussian P) gSin.neg)).mul
     (Evaluation.evaluate (toDenseGaussian P) gSin)
   let gRHS := Evaluation.evaluate (toDenseGaussian (sinLiftPoly Rp d)) gu
@@ -2116,7 +1923,7 @@ private def sin_geom_equiv (P : List Int) (d : Nat)
   let B4 : Rational := 4 * R ^ 4
   let C : Rational := (((d + 1 : Nat) : Rational) *
     ((coeffSumAbs Rp : Rational) * (d : Rational) * B4 ^ (2 * d) * (4 * R ^ 2))) ^ 2 + 1
-  equivalent_of_pointwise_close gLHS gRHS (fun target ht =>
+  GeometricApproximation.equivalent_of_eventual_close gLHS.toApproximation gRHS (fun target ht =>
     let cmp := huvApp.compare 0 0 (target / C) (rat_div_pos ht (sq_add_one_pos _))
     ⟨cmp.leftIndex, sin_pointwise_bound P d hP2len gu gv huvApp target ht⟩)
 
@@ -2177,8 +1984,8 @@ public def prepared_poly_sin_algebraic (P Q : List Int) (m : Nat)
       (CoherentEvaluation.mul_agrees u u gu gu
         (CoherentEvaluation.named_agrees u) (CoherentEvaluation.named_agrees u))
   let scaleC := Power.namedPower uSqC d
-  let gScale := powGeom guSq d
-  let hScaleAg := powGeom_agrees uSqC guSq huSqAg d
+  let gScale := GeometricApproximation.pow guSq d
+  let hScaleAg := GeometricApproximation.namedPower_agrees uSqC guSq huSqAg d
   let negSinP := Horner.polynomialEval (toDenseGaussian P)
     (CoherentNamed.neg (Trigonometric.Name.sine α))
   let posSinP := Horner.polynomialEval (toDenseGaussian P) (Trigonometric.Name.sine α)
@@ -2318,81 +2125,13 @@ private def logScaleGeom (β : CoherentNamed) : GeometricApproximation :=
   (GeometricApproximation.exact scale2k).mul
     (GeometricApproximation.ofNamed (DyadicReduction.scaledInput β.name))
 
-private theorem log_scale_mul_samples_eq (β : CoherentNamed) (n : Nat) :
-    let scale2k : Canonical := ((2 ^ DyadicReduction.rangeExponent β.name : Nat) : Canonical)
-    let gβ := GeometricApproximation.ofNamed β.name
-    let gInv := GeometricApproximation.exact (DyadicReduction.inverseDyadic β.name)
-    let g2k := GeometricApproximation.exact scale2k
-    (g2k.mul (gInv.mul gβ)).sample n = gβ.sample n := by
-  let k := DyadicReduction.rangeExponent β.name
-  let scale2k : Canonical := ((2 ^ k : Nat) : Canonical)
-  let gβ := GeometricApproximation.ofNamed β.name
-  change scale2k * (DyadicReduction.inverseDyadic β.name * gβ.sample n) = gβ.sample n
-  have hprod1 : scale2k * DyadicReduction.inverseDyadic β.name = 1 := by
-    have h2kEq : scale2k = ⟨DyadicReduction.dyadicDenominator β.name, 0⟩ := by
-      unfold scale2k DyadicReduction.dyadicDenominator
-      have hnatC : ∀ t : Nat, ((t : Nat) : Canonical) = ⟨(t : Rational), 0⟩ := by
-        intro t; induction t with
-        | zero => rfl
-        | succ t iht =>
-            rw [Nat.cast_succ, Nat.cast_succ, iht]
-            apply Basic.Canonical.ext
-            · rw [Basic.add_re, Basic.one_re]
-            · rw [Basic.add_im, Basic.one_im]; ring0
-      rw [hnatC (2 ^ k)]
-      congr 1
-      have h2pow : ∀ t : Nat, ((2 ^ t : Nat) : Rational) = (2 : Rational) ^ t := by
-        intro t; induction t with
-        | zero => rw [pow_zero]; rfl
-        | succ t iht => rw [Nat.pow_succ, NatCast.mul, pow_succ, iht]; rfl
-      exact h2pow k
-    rw [h2kEq]
-    unfold DyadicReduction.inverseDyadic
-    apply Basic.Canonical.ext
-    · change DyadicReduction.dyadicDenominator β.name *
-          (1 / DyadicReduction.dyadicDenominator β.name) - 0 * 0 = 1
-      rw [Fraction.Field.div_eq_mul_inv_direct]
-      have hre : DyadicReduction.dyadicDenominator β.name *
-          (1 * (DyadicReduction.dyadicDenominator β.name)⁻¹) - 0 * 0 =
-          DyadicReduction.dyadicDenominator β.name *
-            (DyadicReduction.dyadicDenominator β.name)⁻¹ :=
-        (show ∀ a : Rational, a * (1 * a⁻¹) - 0 * 0 = a * a⁻¹ from fun _ => by ring0) _
-      rw [hre, Fraction.Field.mul_inv_cancel _
-        (pos_ne_zero (DyadicReduction.dyadicDenominator_pos β.name))]
-    · change DyadicReduction.dyadicDenominator β.name * 0 +
-          0 * (1 / DyadicReduction.dyadicDenominator β.name) = 0
-      exact (show ∀ a b : Rational, a * 0 + 0 * b = 0 from fun _ _ => by ring0) _ _
-  have hre : scale2k * (DyadicReduction.inverseDyadic β.name * gβ.sample n) =
-      (scale2k * DyadicReduction.inverseDyadic β.name) * gβ.sample n :=
-    (show ∀ a b c : Canonical, a * (b * c) = (a * b) * c from fun _ _ _ => by ring0) _ _ _
-  rw [hre, hprod1]
-  exact (show ∀ c : Canonical, 1 * c = c from fun _ => by ring0) _
-
 private def logScale_agrees (β : CoherentNamed) :
     NamedEquivalent β.name (logScaleGeom β).toApproximation.toNamed :=
   let scale2k : Canonical := ((2 ^ DyadicReduction.rangeExponent β.name : Nat) : Canonical)
-  let gβ := GeometricApproximation.ofNamed β.name
-  let gInv := GeometricApproximation.exact (DyadicReduction.inverseDyadic β.name)
   let g2k := GeometricApproximation.exact scale2k
   let uCoherent : CoherentNamed :=
     CoherentNamed.mul (CoherentNamed.Coherence.exact (DyadicReduction.inverseDyadic β.name)) β
-  let huAg : NamedEquivalent (DyadicReduction.scaledInput β.name)
-      (gInv.mul gβ).toApproximation.toNamed :=
-    CoherentEvaluation.mul_agrees
-      (CoherentNamed.Coherence.exact (DyadicReduction.inverseDyadic β.name)) β
-      gInv gβ (CoherentEvaluation.exact_agrees _) (CoherentEvaluation.named_agrees β)
-  let h2uAg : NamedEquivalent (Named.mul (Named.exact scale2k) (DyadicReduction.scaledInput β.name))
-      (g2k.mul (gInv.mul gβ)).toApproximation.toNamed :=
-    CoherentEvaluation.mul_agrees (CoherentNamed.Coherence.exact scale2k) uCoherent
-      g2k (gInv.mul gβ) (CoherentEvaluation.exact_agrees scale2k) huAg
-  let hscaleAgrees : NamedEquivalent
-      (Named.mul (Named.exact scale2k) (DyadicReduction.scaledInput β.name)) β.name :=
-    h2uAg.trans
-      ((approximationEquivalent_toNamed
-        (Sequence.Equivalence.approximationEquivalentOfSamplesEq
-          (g2k.mul (gInv.mul gβ)).toApproximation gβ.toApproximation
-          (log_scale_mul_samples_eq β))).trans
-        (CoherentEvaluation.named_agrees β).symm)
+  let hscaleAgrees := Name.Coherent.Arithmetic.Dyadic.restoreScaledInput β
   let h1 : NamedEquivalent
       (Named.mul (Named.exact scale2k) (DyadicReduction.scaledInput β.name))
       (logScaleGeom β).toApproximation.toNamed :=
@@ -2992,13 +2731,13 @@ private theorem log_poly_deg_eventually (Q P2 : List Int) (m d : Nat)
       exact rat_not_lt_of_ge (hFarGe.trans hadd) hlt
 
 private theorem log_strip_samples_eq (P : List Int) (gβ : GeometricApproximation) (n : Nat) :
-    ((powGeom gβ (stripLeadingZeros P).1).mul
+    ((GeometricApproximation.pow gβ (stripLeadingZeros P).1).mul
       (Evaluation.evaluate (toDenseGaussian (trimTrailingZeros (stripLeadingZeros P).2)) gβ)).sample n =
       (Evaluation.evaluate (toDenseGaussian P) gβ).sample n := by
-  change (powGeom gβ (stripLeadingZeros P).1).sample n *
+  change (GeometricApproximation.pow gβ (stripLeadingZeros P).1).sample n *
       (toDenseGaussian (trimTrailingZeros (stripLeadingZeros P).2)).eval (gβ.sample n) =
     (toDenseGaussian P).eval (gβ.sample n)
-  rw [powGeom_sample, eval_toDenseGaussian, eval_toDenseGaussian]
+  rw [GeometricApproximation.pow_sample, eval_toDenseGaussian, eval_toDenseGaussian]
   rw [eval_trimTrailingZeros]
   exact (eval_stripLeadingZeros (gβ.sample n) P).symm
 
@@ -3029,7 +2768,7 @@ public def prepared_poly_log_algebraic (P Q : List Int) (m : Nat)
   let hgZAg := logScale_agrees β
   let hβPrep : Division.Prepared β :=
     Division.Prepared.transport
-      (prepared_of_geometric_eventually_apart gZ
+      (Division.Prepared.ofEventualSampleBound gZ.toApproximation
         (logZeroMargin Q (DyadicReduction.rangeExponent β.name))
         (logZeroMargin_pos Q (DyadicReduction.rangeExponent β.name))
         (log_zero_apart_eventually Q hQ1 β heqAppQExp))
@@ -3044,13 +2783,13 @@ public def prepared_poly_log_algebraic (P Q : List Int) (m : Nat)
     | isTrue hd0 =>
         let hlen1 : P2.length = 1 := hProps.2.2.1.trans (congrArg (· + 1) hd0)
         Division.Prepared.transport
-          (prepared_of_geometric_eventually_apart gP2 ((1 : Rational) / 16) (by decide +kernel)
+          (Division.Prepared.ofEventualSampleBound gP2.toApproximation ((1 : Rational) / 16) (by decide +kernel)
             (log_poly_const_eventually P2 hProps.2.1 hlen1 hProps.1 gZ))
           (CoherentEvaluation.evaluate_agrees (toDenseGaussian P2) β gZ hgZAg).symm
     | isFalse hdne0 =>
         let hd1 : 1 ≤ d := Nat.pos_of_ne_zero hdne0
         Division.Prepared.transport
-          (prepared_of_geometric_eventually_apart gP2 ((lwRootThreshold Q P2 / 2) ^ 2 / 16)
+          (Division.Prepared.ofEventualSampleBound gP2.toApproximation ((lwRootThreshold Q P2 / 2) ^ 2 / 16)
             (log_marginP2_pos Q P2)
             (log_poly_deg_eventually Q P2 m d hQlead hProps.2.2.1 hd1 hProps.2.2.2 hProps.1 β
               heqAppQExp))
@@ -3060,28 +2799,22 @@ public def prepared_poly_log_algebraic (P Q : List Int) (m : Nat)
         (Horner.polynomialEval (toDenseGaussian P2) β)) :=
     Division.Prepared.mul (Division.Prepared.pow hβPrep k_lead) hP2Prep
   let gβ := GeometricApproximation.ofNamed β.name
-  let gProd := (powGeom gβ k_lead).mul (Evaluation.evaluate (toDenseGaussian P2) gβ)
   let gP := Evaluation.evaluate (toDenseGaussian P) gβ
+  let sampled := CoherentNamed.ofApproximation gP.toApproximation
   let hProdAg : NamedEquivalent
-      (CoherentNamed.mul (Power.namedPower β k_lead)
-        (Horner.polynomialEval (toDenseGaussian P2) β)).name
-      gProd.toApproximation.toNamed :=
-    CoherentEvaluation.mul_agrees (Power.namedPower β k_lead)
-      (Horner.polynomialEval (toDenseGaussian P2) β)
-      (powGeom gβ k_lead) (Evaluation.evaluate (toDenseGaussian P2) gβ)
-      (powGeom_agrees β gβ (CoherentEvaluation.named_agrees β) k_lead)
-      (CoherentEvaluation.evaluate_agrees (toDenseGaussian P2) β gβ
-        (CoherentEvaluation.named_agrees β))
-  let hPAg := CoherentEvaluation.evaluate_agrees (toDenseGaussian P) β gβ
-    (CoherentEvaluation.named_agrees β)
+      (CoherentNamed.mul (Power.namedPower β k_lead) (Horner.polynomialEval (toDenseGaussian P2) β)).name
+      sampled.name :=
+    Geometric.Coherent.Comparison.mul_agreesWith _ _ (GeometricApproximation.pow gβ k_lead)
+      (Evaluation.evaluate (toDenseGaussian P2) gβ) gP
+      (GeometricApproximation.namedPower_agrees β gβ (CoherentEvaluation.named_agrees β) k_lead)
+      (CoherentEvaluation.evaluate_agrees (toDenseGaussian P2) β gβ (CoherentEvaluation.named_agrees β))
+      (fun n => (log_strip_samples_eq P gβ n).symm)
+  let hPAg : NamedEquivalent (Horner.polynomialEval (toDenseGaussian P) β).name sampled.name :=
+    CoherentEvaluation.evaluate_agrees (toDenseGaussian P) β gβ (CoherentEvaluation.named_agrees β)
   let hFinalEq : NamedEquivalent
-      (CoherentNamed.mul (Power.namedPower β k_lead)
-        (Horner.polynomialEval (toDenseGaussian P2) β)).name
-      (Horner.polynomialEval (toDenseGaussian P) β).name :=
-    hProdAg.trans
-      ((approximationEquivalent_toNamed
-        (Sequence.Equivalence.approximationEquivalentOfSamplesEq
-          gProd.toApproximation gP.toApproximation (log_strip_samples_eq P gβ))).trans hPAg.symm)
+      (CoherentNamed.mul (Power.namedPower β k_lead) (Horner.polynomialEval (toDenseGaussian P2) β)).name
+      (Horner.polynomialEval (toDenseGaussian P) β).name := by
+    ccl_equiv [hProdAg, hPAg]
   Division.Prepared.transport hProdPrep hFinalEq
 
 end Purelib.NumberTheory.Transcendence.ElementaryCorollaries

@@ -40,7 +40,6 @@ explicit finite state.  No completed value is selected.
 
 namespace Purelib.Approximation.Gaussian.Process.Apart.Possible
 
-set_option genInjectivity false in
 /-- A positive lower norm for every candidate admitted by every finite state. Unlike `Process.Apart`, this initially
 says nothing about spurious points in the enclosing ball. -/
 structure PossibleApart (process :

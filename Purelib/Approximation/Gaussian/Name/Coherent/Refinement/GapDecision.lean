@@ -64,7 +64,6 @@ open Purelib.Data.Gaussian.Basic.Canonical
 namespace Gap
 end Gap
 
-set_option genInjectivity false in
 /-- A prepared-or-zero decision at the exact retained denominator state.
 
 The alternatives retain either apartness for its based process or evidence that every candidate at that source is

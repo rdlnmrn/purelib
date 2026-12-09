@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Gaussian.Equivalence.NamedComparison
 
 import Purelib.Tactic.OperationalEquivalence
 import Purelib.Approximation.Gaussian.Provenance.Algebraic.Comparison
@@ -12,6 +13,8 @@ import Purelib.Data.Gaussian.Field
 /-! # Operational identities from original general-root, reciprocal and conjugate certificates -/
 
 namespace TestPurelib.Approximation.Gaussian.OperationalEquivalence.Algebraic
+
+open Purelib.Approximation.Gaussian.Equivalence (NamedComparison)
 
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent
@@ -175,7 +178,7 @@ example {ambient : CoherentRoot.Box} {track : CoherentRoot.WindingOneTrack cubic
 /-- General independent intrinsic inputs retain the original runtime classifier without assuming its outcome. -/
 private def independentComparison {first second : CoherentNamed}
     (left : Algebraic.Sidecar first) (right : Algebraic.Sidecar second) :
-    Algebraic.Comparison first second := by
+    NamedComparison first second := by
   ccl_equiv [left, right]
 
 /-- Symbolic independent owners retain a typed classifier without claiming a closed equality decision. -/
@@ -189,7 +192,7 @@ example {first second : CoherentNamed} (_left : Algebraic.Sidecar first) (_right
 /-- A supplied whole comparison is consumed through its same actual cached outcome. -/
 private def retainedComparison {first second : CoherentNamed}
     {left : Algebraic.Sidecar first} {right : Algebraic.Sidecar second}
-    (retained : Algebraic.Sidecar.Compared left right) : Algebraic.Comparison first second := by
+    (retained : Algebraic.Sidecar.Compared left right) : NamedComparison first second := by
   ccl_equiv [retained]
 
 /-- The frontend's retained-comparison mode projects the literal supplied outcome rather than rerunning its producer. -/
@@ -209,7 +212,7 @@ private def finishedComparison {firstArity secondArity : Nat}
     {firstEnvironment : Fin firstArity → Annotated} {secondEnvironment : Fin secondArity → Annotated}
     {firstExpression : Expr firstArity} {secondExpression : Expr secondArity}
     (first : Finished firstEnvironment firstExpression) (second : Finished secondEnvironment secondExpression) :
-    Algebraic.Comparison first.materialize.channel second.materialize.channel := by
+    NamedComparison first.materialize.channel second.materialize.channel := by
   ccl_equiv [first, second]
 
 /-- The first exact original scalar owner used by closed comparison reconstruction. -/

@@ -33,7 +33,6 @@ open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 
-set_option genInjectivity false in
 /-- The initial coherent root realization and cached cofactor of one original positive-multiplicity site.
 
 The root is indexed by the site's actual focused-factor track. The cached

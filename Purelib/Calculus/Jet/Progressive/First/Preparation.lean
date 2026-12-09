@@ -30,7 +30,6 @@ universe u
 
 open Purelib.Approximation in
 open Purelib.Calculus.Jet.Progressive.First in
-set_option genInjectivity false in
 /-- The supplied or missing apartness evidence for one jet's value name.
 
 The supplied case is indexed by the actual input jet; the missing case records an outstanding obligation without
@@ -53,7 +52,6 @@ def reciprocal (jet : Provenance.JetData) :
 
 open Purelib.Approximation in
 open Purelib.Calculus.Jet.Progressive.First in
-set_option genInjectivity false in
 /-- The supplied or missing apartness evidence for a denominator jet.
 
 Evidence refers to that denominator's actual value name and is reused when constructing its reciprocal. -/
@@ -75,7 +73,6 @@ def div (numerator denominator : Provenance.JetData) :
 
 open Purelib.Approximation in
 open Purelib.Calculus.Jet.Progressive.First in
-set_option genInjectivity false in
 /-- The supplied or incomplete anchored-chart and apartness evidence for a jet.
 
 The complete case retains a chart for the actual value channel together with apartness of its name. The

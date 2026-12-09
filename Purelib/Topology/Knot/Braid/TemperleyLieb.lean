@@ -368,7 +368,6 @@ private theorem tlTerms_ext {n : Nat} :
         rw [hX, coeffTLTerms_cons, ite_eq_left rfl] at h
         exact False.elim (hc2 h.symm)
 
-set_option genInjectivity false in
 /-- Canonical element of the Temperley–Lieb / Brauer pairing module on `n` strands over `LaurentInt`. -/
 structure TLElem (n : Nat) where
   /-- Strictly sorted nonzero `(Pairing n, LaurentInt)` pairs. -/

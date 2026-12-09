@@ -128,7 +128,6 @@ instance faceContactDecidable (surface : Manifold gluing orders) (vertices : Lis
         face = (surface.incidence.corner (.interior cell side)).face ∨
           face = (surface.incidence.corner (.interior cell (!side))).face))
 
-set_option genInjectivity false in
 /-- Exact original cell and face conditions for attaching a fresh closed star along one proper frontier cell.
 
 The conditions concern only the selected original vertex region, original
@@ -420,7 +419,6 @@ instance arcFacesDecidable (surface : Manifold gluing orders) (vertices : List (
   inferInstanceAs (Decidable (∀ face : Fin faceCount, Touches (owner := owner) [vertex] face →
     Touches (owner := owner) vertices face → face ∈ arcFaces surface shared))
 
-set_option genInjectivity false in
 /-- A fresh original closed star meets the old region exactly along its retained contiguous shared arc.
 
 Cell contact is checked in both original signed orientations. Face contact
@@ -611,7 +609,6 @@ open Purelib.Data renaming Vector → VectorData
 variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
   {gluing : Gluing owner} {orders : VectorData (LinkOrder owner) vertexCount}
 
-set_option genInjectivity false in
 /-- A finite original dual-star patch retains its region, ordered frontier and proper original-cell shelling.
 
 Every attachment adds a fresh closed original vertex cell with no additional

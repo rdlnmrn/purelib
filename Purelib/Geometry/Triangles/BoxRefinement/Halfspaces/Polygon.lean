@@ -15,7 +15,6 @@ open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 variable {lines : List (Canonical × Canonical)} {original : CoordinateTriangle}
   {clip : HalfspaceClip lines original}
 
-set_option genInjectivity false in
 /-- An admitted original leaf corner in the planar chart of the clipped triangle.
 
 Both the original leaf and its cyclic corner slot survive coordinate
@@ -96,7 +95,6 @@ public def boundary (clip : HalfspaceClip lines original) : List (Vertex clip) :
     let upper := vertices.reverse.foldl (fun chain next => extendChain next chain) []
     lower.reverse.dropLast ++ upper.reverse.dropLast
 
-set_option genInjectivity false in
 /-- An ordered triangle proposed from actual accepted local chart corner occurrences. -/
 public structure FanTriangle (clip : HalfspaceClip lines original) where
   /-- The common first vertex of the fan. -/

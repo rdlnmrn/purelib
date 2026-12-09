@@ -10,7 +10,6 @@ namespace Purelib.Computation.Query.Program.Certified
 
 variable {Model Receipt Value : Type}
 
-set_option genInjectivity false in
 /-- An indexed source and the certified original model retained by each receipt. -/
 structure Source (Model Receipt : Type) where
   /-- The original indexed model source. -/ stage : Nat → Model

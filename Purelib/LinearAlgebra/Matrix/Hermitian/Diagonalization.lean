@@ -22,7 +22,6 @@ open Inverse.Scaled.Basic (ScaledInverse)
 @[expose] def IsDiagonal {n : Nat} (matrix : SquareMatrix Canonical n) : Prop :=
   ∀ row column, row ≠ column → matrix row column = 0
 
-set_option genInjectivity false in
 /-- A finite Hermitian reduction history retains each actual original tail and pivot.
 
 The terminal constructor certifies that every entry of its retained matrix is
@@ -38,7 +37,6 @@ inductive DiagonalHistory : {n : Nat} → SquareMatrix Canonical n → Type wher
 
 constructive_injectivity DiagonalHistory
 
-set_option genInjectivity false in
 /-- A Hermitian diagonalization retains its actual congruence and finite history.
 
 The original matrix indexes the reduction history and the proved congruence.

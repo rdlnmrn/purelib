@@ -26,7 +26,6 @@ open Purelib.Integration.Partition renaming Interval → Clock
 
 namespace Reading
 
-set_option genInjectivity false in
 /-- Retained dyadic wing clocks for the original line and parabola arcs. -/
 public structure Clocks (candidate : Cut crossing) (depth : Nat) where
   /-- The actual physical and geodesic clocks of the original line wing. -/
@@ -38,7 +37,6 @@ public structure Clocks (candidate : Cut crossing) (depth : Nat) where
   /-- The retained parabola clock is the original selected dyadic partition. -/
   right_eq : right = Clock.dyadic (rightSpan candidate) depth
 
-set_option genInjectivity false in
 /-- Physical Gaussian curvature observations split across the three original vertical-fibre zones. -/
 public structure Curvature where
   /-- The physical curvature before the original uncertainty interval. -/
@@ -48,7 +46,6 @@ public structure Curvature where
   /-- The physical curvature after the original uncertainty interval. -/
   right : Rational
 
-set_option genInjectivity false in
 /-- Original smooth boundary geodesic readings across the three walls and two genuine graph arcs. -/
 public structure Geodesic where
   /-- The original positively directed bottom geodesic coefficient. -/
@@ -64,7 +61,6 @@ public structure Geodesic where
 
 end Reading
 
-set_option genInjectivity false in
 /-- The three original signed observations, retaining the two genuine original graph arcs separately.
 
 Curvature samples all exact original vertical fibres, including the
@@ -295,7 +291,6 @@ public theorem atDepth_error (depth : Nat) :
     ring1
   exact rate.trans_le (Arithmetic.mul_le_mul_of_nonneg_right_direct (by decide +kernel) nonnegative)
 
-set_option genInjectivity false in
 /-- A paid full Euler request retains the actual original stage and its normalized error certificate. -/
 public structure Paid (request : Request) (depth : Nat) where
   /-- The original actual geometric and angular observations at the same selected stage. -/
@@ -305,7 +300,6 @@ public structure Paid (request : Request) (depth : Nat) where
   /-- The same actual sampled signed value meets the requested error against the independent Euler count. -/
   paid : (reading.normalized - (UpperEnvelope.triangulation.eulerCharacteristic : Rational)) ^ 2 < request.targetSq
 
-set_option genInjectivity false in
 /-- A bounded original step retains either the paid stage or the exact unresolved error of those same observations. -/
 public inductive Attempt (request : Request) (depth : Nat)
   | paid (reading : Paid request depth)

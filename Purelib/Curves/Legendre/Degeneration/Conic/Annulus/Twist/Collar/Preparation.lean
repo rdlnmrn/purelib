@@ -346,7 +346,6 @@ section
 attribute [local irreducible]
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- One accepted chart check retains its actual native tail, arithmetic program, tight enclosure and cofactor lift. -/
 structure Prepared
     (coordinateCache : { value : Canonical // value = coordinate site parameter point })
@@ -392,7 +391,6 @@ section
 attribute [local irreducible]
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- Actual coefficient caches and a typed unresolved chart check precede new tail and root acquisition. -/
 structure Attempt (floor : Nat) (inside : 0 ≤ time ∧ time ≤ 1) where
   /-- The cached exact centered coordinate of the original point. -/

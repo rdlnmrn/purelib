@@ -464,7 +464,6 @@ def total_period (period : CoherentNamed)
     vertexGeometricOriginal blockGeometricOriginal reading readingOriginal
     (Additive.Multiple.intMultiple owner.eulerCharacteristic period) normalized
 
-set_option genInjectivity false in
 /-- Original vertex readings retain one materialized entry per vertex and their same actual total fold.
 
 Each entry is indexed by its original vertex-contribution expression. The
@@ -615,7 +614,6 @@ def corner_inventory_period {vertexCount faceCount : Nat} {owner : Stokes.Triang
     defectOriginal excessOriginal totalOriginal).trans
       (Additive.Multiple.intMultiple_twice halfUnit period twiceHalf owner.eulerCharacteristic)
 
-set_option genInjectivity false in
 /-- Retained defect, face-excess and total sources with their original corner folds and Euler comparison.
 
 The original surface, occurrence enumeration, two complete observed folds

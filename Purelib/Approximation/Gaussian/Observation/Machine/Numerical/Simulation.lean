@@ -22,7 +22,6 @@ open Purelib.Data.List
 
 universe u v w
 
-set_option genInjectivity false in
 /-- The original finite numerical control, state and any witnessed stopping outcome.
 
 The state retains its actual ordered exchanges and numerical registers. A
@@ -122,7 +121,6 @@ theorem stopped_persists (initial : Configuration Instruction Request Reply) {ea
     _ = run step registers oracle initial earlier :=
       run_stopped step registers oracle _ outcome observed _
 
-set_option genInjectivity false in
 /-- A finite attempt retains the exact final configuration, all configurations and consumed fuel.
 
 The configuration sequence contains its original start and every actual
@@ -380,7 +378,6 @@ theorem failed_persists {earlier later : Nat} (order : earlier ≤ later)
   completed_persists step registers oracle order control state (.failed error) (fun impossible => nomatch impossible)
     observed
 
-set_option genInjectivity false in
 /-- A finite attempt stops with its actual outcome or retains the exhausted unresolved control.
 
 Exhaustion certifies only that this attempt consumed its finite transition
@@ -394,7 +391,6 @@ inductive Stopping (execution : Execution Instruction Request Reply) (fuel : Nat
       (pending : execution.current.terminal = none) (spent : execution.usedFuel = fuel)
       (unused : execution.remainingFuel = 0)
 
-set_option genInjectivity false in
 /-- A certified finite simulation retains its actual cached execution and exact procedure certificates. -/
 structure Attempt (initial : Configuration Instruction Request Reply) (fuel : Nat) where
   /-- The original cached attempt, including every actual chronological configuration. -/ execution :

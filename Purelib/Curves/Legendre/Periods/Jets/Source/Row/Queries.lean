@@ -32,7 +32,6 @@ variable {bounds : UniformBounds patch} {uniformFloor : Nat}
 variable {requests : IntegrandRequests bounds uniformFloor (allowance / 4)} {fraction : Rational}
 variable (row : Row) (readings : CellModels.Readings models requests fraction)
 
-set_option genInjectivity false in
 /-- One row factor, same-root denotation and original source-polynomial value on the actual query reading. -/
 structure QueryValue where
   /-- The once-evaluated original row numerator factor at the query point. -/

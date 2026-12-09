@@ -102,7 +102,6 @@ abbrev Query {leftSource rightSource : Fraction.Rational → BoundProcess}
     (left : NumericalFrontier leftSource) (right : NumericalFrontier rightSource) :=
   Sum (Index left right) (Index left right)
 
-set_option genInjectivity false in
 /-- A left point reply carries the original common-occurrence index. -/
 structure LeftReply {leftSource rightSource : Fraction.Rational → BoundProcess}
     (left : NumericalFrontier leftSource) (right : NumericalFrontier rightSource) (request : AccuracyRequest) where
@@ -111,7 +110,6 @@ structure LeftReply {leftSource rightSource : Fraction.Rational → BoundProcess
 
 constructive_injectivity LeftReply
 
-set_option genInjectivity false in
 /-- A right point reply carries the original common-occurrence index. -/
 structure RightReply {leftSource rightSource : Fraction.Rational → BoundProcess}
     (left : NumericalFrontier leftSource) (right : NumericalFrontier rightSource) (request : AccuracyRequest) where
@@ -125,7 +123,6 @@ abbrev Reply {leftSource rightSource : Fraction.Rational → BoundProcess}
     (left : NumericalFrontier leftSource) (right : NumericalFrontier rightSource) (request : AccuracyRequest) :=
   Sum (LeftReply left right request) (RightReply left right request)
 
-set_option genInjectivity false in
 /-- A returned point identifies the wrong source owner or common occurrence. -/
 inductive Failure {leftSource rightSource : Fraction.Rational → BoundProcess}
     (left : NumericalFrontier leftSource) (right : NumericalFrontier rightSource) where
@@ -673,7 +670,6 @@ abbrev Selected {leftSource rightSource : Fraction.Rational → BoundProcess}
   {result : JointReading left right request budget //
     result = jointForReading budget equivalent leftCoherent rightCoherent child.2.val}
 
-set_option genInjectivity false in
 /-- A returned joint scheduler state and the actual common reading it consumes. -/
 structure JointReply {leftSource rightSource : Fraction.Rational → BoundProcess}
     (left : NumericalFrontier leftSource) (right : NumericalFrontier rightSource) (request budget : AccuracyRequest)
@@ -695,7 +691,6 @@ abbrev Reply {leftSource rightSource : Fraction.Rational → BoundProcess}
   Sum (Independent.Reply left right request)
     (JointReply left right request budget equivalent leftCoherent rightCoherent)
 
-set_option genInjectivity false in
 /-- A point or joint reply is invalid at its original operation or occurrence. -/
 inductive Failure {leftSource rightSource : Fraction.Rational → BoundProcess}
     (left : NumericalFrontier leftSource) (right : NumericalFrontier rightSource) (request : AccuracyRequest) where

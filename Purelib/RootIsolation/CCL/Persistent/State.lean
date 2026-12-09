@@ -55,7 +55,6 @@ separate obligation; it is not postulated as a theorem here.
 
 namespace Purelib.RootIsolation.CCL.Persistent
 
-set_option genInjectivity false in
 /-- A numerical winding-one state together with one raw prefix that persists
 under all subsequent supplied refinements. -/
 structure State (p : CoefficientPolynomial)
@@ -157,7 +156,6 @@ end State.Basic.StateRefines
 
 namespace State.Basic
 
-set_option genInjectivity false in
 /-- A displayed exact rational root found inside the current finite box. -/
 structure ExactRootIn
     (p : CoefficientPolynomial) (box : Box) where

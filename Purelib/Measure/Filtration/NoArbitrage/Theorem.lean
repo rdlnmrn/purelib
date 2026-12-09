@@ -17,7 +17,6 @@ open Purelib.Algebra.FiniteSum.Fin
 
 variable {α : Type} {D : Distribution α} {d : Nat} {P : PositiveEventPartition D} {F : Filtration D P}
 
-set_option genInjectivity false in
 /-- A strictly positive change of measure prices the original discounted assets at every date. -/
 structure EquivalentMartingaleMeasure (M : FiniteMarket D d F) extends D.EquivalentDensity where
   /-- Pricing holds at every adjacent pair of market dates, against all predictable holdings. -/

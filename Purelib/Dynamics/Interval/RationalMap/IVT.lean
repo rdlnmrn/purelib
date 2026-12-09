@@ -1,5 +1,8 @@
 module
 
+import Purelib.Data.CCL.Name.RealBracket.Bisection
+public import Purelib.Data.CCL.Name.RealBracket
+
 public import Purelib.Dynamics.Interval.EndpointCover
 import Purelib.Dynamics.Interval.PolyIVT
 import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealComparisonOrder
@@ -8,11 +11,14 @@ import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Conjugation
+import Purelib.Approximation.Gaussian.Geometric.Coordinates
+import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Between
+import Purelib.Data.Rat.Bounds.AccuracyRadius
+import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Interval
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 import Purelib.Approximation.Gaussian.Name.Coherent.RealProjection
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Data.Rat.Geometric.QuarterRadius
-import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Coordinates
@@ -25,6 +31,7 @@ import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
+import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -60,6 +67,7 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Gaussian.Norm.Coordinates
 open Purelib.Data.Gaussian.RationalEmbedding (realPoint)
 open Purelib.Data.Rat
+open Purelib.Data.Rat.Bounds.AccuracyRadius
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -119,36 +127,6 @@ private theorem neg_nonpos_rat {a : Rational} (h : 0 ≤ a) : -a ≤ 0 := by
   have h1 := neg_le_neg_direct h
   have e : -(0 : Rational) = 0 := by decide
   rw [e] at h1; exact h1
-
-private theorem min_rat_lt {a b : Rational} (ha : 0 < a) (hb : 0 < b) : 0 < min a b := by
-  change 0 < if a ≤ b then a else b
-  split
-  · exact ha
-  · exact hb
-
-private theorem min_rat_le_left (a b : Rational) : min a b ≤ a := by
-  change (if a ≤ b then a else b) ≤ a
-  split
-  · exact le_refl a
-  · exact (lt_of_not_ge ‹¬ a ≤ b›).le
-
-private theorem min_rat_le_right (a b : Rational) : min a b ≤ b := by
-  change (if a ≤ b then a else b) ≤ b
-  split
-  · assumption
-  · exact le_refl b
-
-private theorem sq_le_sq_of_signed_bounds {x b : Rational} (hLo : -b ≤ x) (hHi : x ≤ b) :
-    x ^ 2 ≤ b ^ 2 := by
-  have h1 : 0 ≤ b - x := sub_nonneg_rat hHi
-  have h2 : 0 ≤ b + x := by
-    have h := sub_nonneg_rat hLo
-    have e : x - -b = b + x := by ring1
-    rwa [e] at h
-  have hProd := mul_nonneg_direct h1 h2
-  have e : (b - x) * (b + x) = b ^ 2 - x ^ 2 := by ring1
-  rw [e] at hProd
-  exact le_of_sub_nonneg_direct hProd
 
 private theorem re_sq_le_normSq (z : Canonical) : z.re ^ 2 ≤ normSq z := by
   change z.re ^ 2 ≤ z.re ^ 2 + z.im ^ 2
@@ -696,124 +674,6 @@ def enclosingSpan {u v : CoherentNamed}
         exact h1.trans (sub_le_sub_left_direct hUp R) }
   exact ⟨span, (hLoStrict.replaceSecond eqU.symm).2.val, (hHiStrict.replaceFirst eqV.symm).2.val⟩
 
-/-- Extract a rational point `q` strictly between two operationally real channels `a < b`. -/
-private def rationalBetween {a b : CoherentNamed}
-    (aReal : NamedEquivalent a.name a.conj.name)
-    (bReal : NamedEquivalent b.name b.conj.name)
-    (ab : Strict a b) :
-    Σ (q : Rational),
-      Strict a (Coherence.exact (realPoint q)) ×
-      Strict (Coherence.exact (realPoint q)) b := by
-  let sa := RealProjection.source a
-  let sb := RealProjection.source b
-  let eqA := RealProjection.equivalent a aReal
-  let eqB := RealProjection.equivalent b bReal
-  let ab1 := (ab.replaceFirst (target := CoherentNamed.ofApproximation sa.toApproximation) eqA).2.val
-  let abP := (ab1.replaceSecond (target := CoherentNamed.ofApproximation sb.toApproximation) eqB).2.val
-  let g := abP.gap
-  have gPos : 0 < g := abP.positive
-  have ePos : 0 < g / 8 := div_pos_direct gPos (by decide)
-  let tol := (g / 8) ^ 2
-  have tolPos : 0 < tol := pow_pos_direct ePos 2
-  let kA := sa.toApproximation.refineIndex 0 tol tolPos
-  let kB := sb.toApproximation.refineIndex 0 tol tolPos
-  let k0 : Nat := Nat.max (Nat.max (show Nat from abP.firstState) (show Nat from abP.secondState))
-    (Nat.max kA kB)
-  let ra := (sa.sample k0).re
-  let rb := (sb.sample k0).re
-  let q := (ra + rb) / 2
-  have hDiff : g ≤ rb - ra := by
-    have h := abP.lower ⟨k0, Nat.le_trans (nat_le_max_left _ _) (nat_le_max_left _ _), rfl⟩
-      ⟨k0, Nat.le_trans (nat_le_max_right _ _) (nat_le_max_left _ _), rfl⟩
-    exact h
-  have hKALe : kA ≤ k0 := Nat.le_trans (nat_le_max_left kA kB) (nat_le_max_right _ _)
-  have hKBLe : kB ≤ k0 := Nat.le_trans (nat_le_max_right kA kB) (nat_le_max_right _ _)
-  have hAProj : Strict (CoherentNamed.ofApproximation sa.toApproximation) (Coherence.exact (realPoint q)) :=
-    { firstState := k0
-      firstPersists := fun ⟨m, _, hm⟩ => ⟨m, Nat.zero_le m, hm⟩
-      secondState := (Coherence.exact (realPoint q)).name.state
-      secondPersists := fun hv => hv
-      gap := g / 4
-      positive := div_pos_direct gPos (by decide)
-      lower := fun {vx vy} hvx hvy => by
-        obtain ⟨m, hm, hvxEq⟩ := hvx
-        have hvyEq : vy = realPoint q := hvy
-        have hQ : quarterRadius sa.errorScale k0 < tol :=
-          (quarterRadius_antitone sa.errorScale_nonneg hKALe).trans_lt
-            (sa.toApproximation.refineIndex_accurate 0 tol tolPos)
-        have hSq : ((sa.sample m).re - ra) ^ 2 ≤ (g / 8) ^ 2 :=
-          (re_sub_sq_le_basic_normSq (sa.sample m) (sa.sample k0)).trans ((sa.later_close hm).trans hQ.le)
-        have hErr : (sa.sample m).re - ra ≤ g / 8 :=
-          (Rat.Bounds.Square.signed_bounds_of_sq_le_sq ePos.le hSq).2
-        rw [hvxEq, hvyEq]
-        change g / 4 ≤ q - (sa.sample m).re
-        have hHalf : g / 2 ≤ q - ra := by
-          have hMul := mul_le_mul_of_nonneg_right_direct hDiff (show (0 : Rational) ≤ (2 : Rational)⁻¹ by decide)
-          have eL : g * (2 : Rational)⁻¹ = g / 2 := (Fraction.Field.div_eq_mul_inv_direct g 2).symm
-          have eR : (rb - ra) * (2 : Rational)⁻¹ = q - ra := by
-            dsimp only [q]; rw [Fraction.Field.div_eq_mul_inv_direct]
-            have h2 : (2 : Rational)⁻¹ + (2 : Rational)⁻¹ = 1 := by decide
-            calc (rb - ra) * (2 : Rational)⁻¹
-                = (ra + rb) * (2 : Rational)⁻¹ - ra * ((2 : Rational)⁻¹ + (2 : Rational)⁻¹) := by ring1
-              _ = (ra + rb) * (2 : Rational)⁻¹ - ra * 1 := by rw [h2]
-              _ = (ra + rb) * (2 : Rational)⁻¹ - ra := by ring1
-          rwa [eL, eR] at hMul
-        have hSub := sub_le_sub_direct hHalf hErr
-        have hGe : g / 4 ≤ g / 2 - g / 8 := by
-          rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct,
-              Fraction.Field.div_eq_mul_inv_direct]
-          have hC : (4 : Rational)⁻¹ ≤ (2 : Rational)⁻¹ - (8 : Rational)⁻¹ := by decide
-          have hM := mul_le_mul_of_nonneg_left_direct hC gPos.le
-          have eR : g * ((2 : Rational)⁻¹ - (8 : Rational)⁻¹) = g * (2 : Rational)⁻¹ - g * (8 : Rational)⁻¹ := by ring1
-          rwa [eR] at hM
-        have eR : (q - ra) - ((sa.sample m).re - ra) = q - (sa.sample m).re := by ring1
-        rw [eR] at hSub
-        exact hGe.trans hSub }
-  have hBProj : Strict (Coherence.exact (realPoint q)) (CoherentNamed.ofApproximation sb.toApproximation) :=
-    { firstState := (Coherence.exact (realPoint q)).name.state
-      firstPersists := fun hv => hv
-      secondState := k0
-      secondPersists := fun ⟨m, _, hm⟩ => ⟨m, Nat.zero_le m, hm⟩
-      gap := g / 4
-      positive := div_pos_direct gPos (by decide)
-      lower := fun {vx vy} hvx hvy => by
-        have hvxEq : vx = realPoint q := hvx
-        obtain ⟨m, hm, hvyEq⟩ := hvy
-        have hQ : quarterRadius sb.errorScale k0 < tol :=
-          (quarterRadius_antitone sb.errorScale_nonneg hKBLe).trans_lt
-            (sb.toApproximation.refineIndex_accurate 0 tol tolPos)
-        have hSq : (rb - (sb.sample m).re) ^ 2 ≤ (g / 8) ^ 2 := by
-          have hSym : (rb - (sb.sample m).re) ^ 2 = ((sb.sample m).re - rb) ^ 2 := by ring1
-          rw [hSym]
-          exact (re_sub_sq_le_basic_normSq (sb.sample m) (sb.sample k0)).trans ((sb.later_close hm).trans hQ.le)
-        have hErr : rb - (sb.sample m).re ≤ g / 8 :=
-          (Rat.Bounds.Square.signed_bounds_of_sq_le_sq ePos.le hSq).2
-        rw [hvxEq, hvyEq]
-        change g / 4 ≤ (sb.sample m).re - q
-        have hHalf : g / 2 ≤ rb - q := by
-          have hMul := mul_le_mul_of_nonneg_right_direct hDiff (show (0 : Rational) ≤ (2 : Rational)⁻¹ by decide)
-          have eL : g * (2 : Rational)⁻¹ = g / 2 := (Fraction.Field.div_eq_mul_inv_direct g 2).symm
-          have eR : (rb - ra) * (2 : Rational)⁻¹ = rb - q := by
-            dsimp only [q]; rw [Fraction.Field.div_eq_mul_inv_direct]
-            have h2 : (2 : Rational)⁻¹ + (2 : Rational)⁻¹ = 1 := by decide
-            calc (rb - ra) * (2 : Rational)⁻¹
-                = rb * ((2 : Rational)⁻¹ + (2 : Rational)⁻¹) - (ra + rb) * (2 : Rational)⁻¹ := by ring1
-              _ = rb * 1 - (ra + rb) * (2 : Rational)⁻¹ := by rw [h2]
-              _ = rb - (ra + rb) * (2 : Rational)⁻¹ := by ring1
-          rwa [eL, eR] at hMul
-        have hSub := sub_le_sub_direct hHalf hErr
-        have hGe : g / 4 ≤ g / 2 - g / 8 := by
-          rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct,
-              Fraction.Field.div_eq_mul_inv_direct]
-          have hC : (4 : Rational)⁻¹ ≤ (2 : Rational)⁻¹ - (8 : Rational)⁻¹ := by decide
-          have hM := mul_le_mul_of_nonneg_left_direct hC gPos.le
-          have eR : g * ((2 : Rational)⁻¹ - (8 : Rational)⁻¹) = g * (2 : Rational)⁻¹ - g * (8 : Rational)⁻¹ := by ring1
-          rwa [eR] at hM
-        have eR : (rb - q) - (rb - (sb.sample m).re) = (sb.sample m).re - q := by ring1
-        rw [eR] at hSub
-        exact hGe.trans hSub }
-  exact ⟨q, (hAProj.replaceFirst eqA.symm).2.val, (hBProj.replaceSecond eqB.symm).2.val⟩
-
 /-- Scan `0 .. k - 1` for a grid point where `M` does not vanish. -/
 private def scanGrid (M : CoefficientPolynomial) (gridPt : Nat → Rational) :
     (k : Nat) → Option (Σ (j : Nat), PLift (j < k ∧ M.eval (realPoint (gridPt j)) ≠ 0))
@@ -847,26 +707,18 @@ private theorem scanGrid_none_all (M : CoefficientPolynomial) (gridPt : Nat → 
 
 /-- Find a rational `y0` strictly between `a < b` where a nonzero Gaussian polynomial `M` does not vanish. -/
 private def findNonrootInOpen (M : CoefficientPolynomial) (hNz : M.isZero = false)
-    {a b : CoherentNamed} (aReal : NamedEquivalent a.name a.conj.name)
-    (bReal : NamedEquivalent b.name b.conj.name) (ab : Strict a b) :
+    {a b : CoherentNamed} (ab : Strict a b) :
     Σ (q : Rational),
       Strict a (Coherence.exact (realPoint q)) ×
       Strict (Coherence.exact (realPoint q)) b ×
       PLift (M.eval (realPoint q) ≠ 0) := by
-  let ⟨q1, aLtQ1, q1LtB⟩ := rationalBetween aReal bReal ab
-  let ⟨q2, q1LtQ2, q2LtB⟩ := rationalBetween (exactReal q1) bReal q1LtB
-  have hQ1LtQ2 : q1 < q2 := by
-    have h := q1LtQ2.lower (by change _ = _; rfl) (by change _ = _; rfl)
-    change q1LtQ2.gap ≤ q2 - q1 at h
-    have hPos : 0 < q2 - q1 := q1LtQ2.positive.trans_le h
-    have hA := add_lt_add_right_direct hPos q1
-    have eL : (0 : Rational) + q1 = q1 := by ring1
-    have eR : (q2 - q1) + q1 = q2 := by ring1
-    rwa [eL, eR] at hA
+  let inside := ab.interiorBracket ab.positive ab.positive
+  let q1 := inside.span.lower
+  let q2 := inside.span.upper
   let N : Nat := M.degreeCount
   let step : Rational := (q2 - q1) / ((N + 1 : Nat) : Rational)
   have hDiffPos : 0 < q2 - q1 := by
-    have h := sub_lt_sub_right_direct hQ1LtQ2 q1
+    have h := sub_lt_sub_right_direct inside.separated q1
     have e : q1 - q1 = 0 := by ring1
     rwa [e] at h
   have hDenPos : (0 : Rational) < ((N + 1 : Nat) : Rational) :=
@@ -896,7 +748,7 @@ private def findNonrootInOpen (M : CoefficientPolynomial) (hNz : M.isZero = fals
       have hA := add_lt_add_left_direct hMul q1
       have e : q1 + (q2 - q1) = q2 := by ring1
       rwa [e] at hA
-    exact ⟨gridPt j, aLtQ1.trans (exactStrict hQ1Lt), (exactStrict hLtQ2).trans q2LtB, ⟨hNe⟩⟩
+    exact ⟨gridPt j, inside.left.trans (exactStrict hQ1Lt), (exactStrict hLtQ2).trans inside.right, ⟨hNe⟩⟩
   | none =>
     exact False.elim (by
       have hAllZero := scanGrid_none_all M gridPt N hScan
@@ -954,18 +806,16 @@ theorem homogSubst_nonzero_of_imageDiff (f : Map) (M : CoefficientPolynomial)
   let hvPos := pos.strictZeroLt vReal (.inl uv) (.inr (NamedEquivalent.refl _))
   let fu := f.eval u huPos
   let fv := f.eval v hvPos
-  have fuReal := f.eval_real uReal huPos
-  have fvReal := f.eval_real vReal hvPos
   let ⟨y0, hSigns⟩ : Σ (y0 : Rational),
       ((Strict fu (Coherence.exact (realPoint y0)) × Strict (Coherence.exact (realPoint y0)) fv) ⊕
        (Strict (Coherence.exact (realPoint y0)) fu × Strict fv (Coherence.exact (realPoint y0)))) ×
       PLift (M.eval (realPoint y0) ≠ 0) :=
     match hDiff with
     | .inl hLt =>
-      let ⟨q, h1, h2, hNe⟩ := findNonrootInOpen M hMNz fuReal fvReal hLt
+      let ⟨q, h1, h2, hNe⟩ := findNonrootInOpen M hMNz hLt
       ⟨q, .inl ⟨h1, h2⟩, hNe⟩
     | .inr hGt =>
-      let ⟨q, h1, h2, hNe⟩ := findNonrootInOpen M hMNz fvReal fuReal hGt
+      let ⟨q, h1, h2, hNe⟩ := findNonrootInOpen M hMNz hGt
       ⟨q, .inr ⟨h2, h1⟩, hNe⟩
   -- Solve `G(x) = P(x) - y0 * Q(x) = 0` on `[u, v]` via `PolyIVT.rootOfSignChange`!
   let G : CoordinatePolynomial := DensePolynomial.sub f.num (DensePolynomial.scale y0 f.den)
@@ -1255,12 +1105,237 @@ theorem homogSubst_nonzero_of_imageDiff (f : Map) (M : CoefficientPolynomial)
 
 /-! ### Constructive rational-map IVT for algebraic targets -/
 
+open Purelib.Data.CCL.Name.RealBracket
+
+/-- The coherent evaluation at a rational bisection sample. -/
+private abbrev pointValue (f : Map) (x : Rational) : CoherentNamed :=
+  Coherence.exact (realPoint (f.evalScalar x))
+
 /-- Opposite strict signs of `f.evalScalar` against an algebraic target `t` on a rational interval. -/
 private abbrev RatSignPair (f : Map) (t : CoherentNamed) (span : Bounds) : Type :=
-  (Strict (Coherence.exact (realPoint (f.evalScalar span.lower))) t ×
-   Strict t (Coherence.exact (realPoint (f.evalScalar span.upper)))) ⊕
-  (Strict t (Coherence.exact (realPoint (f.evalScalar span.lower))) ×
-   Strict (Coherence.exact (realPoint (f.evalScalar span.upper))) t)
+  Bisection.Signs (pointValue f) t span
+
+/-- The numerator and target-scaled denominator keep their strict order at every nearby rational input. -/
+private structure EndpointSign (f : Map) (w t : CoherentNamed) (ltTarget : Bool) where
+  /-- The maximum movement allowed at this endpoint. -/
+  radius : Rational
+  /-- The endpoint has a strictly positive movement budget. -/
+  positive : 0 < radius
+  /-- Every rational point within the budget of the retained tail preserves the cleared sign. -/
+  atPoint : ∀ (c : Rational) (floor : Nat),
+    (∀ k, floor ≤ k → (((RealProjection.source w).sample k).re - c) ^ 2 ≤ radius ^ 2) →
+    (if ltTarget then Strict (Coherence.exact (realPoint (f.num.eval c)))
+        (t.mul (Coherence.exact (realPoint (f.den.eval c))))
+      else Strict (t.mul (Coherence.exact (realPoint (f.den.eval c))))
+        (Coherence.exact (realPoint (f.num.eval c))))
+
+constructive_injectivity EndpointSign
+
+/-- Choose a rational movement budget from the cleared sign and the projected target's squared bound. -/
+private def endpointSign (f : Map) {w t : CoherentNamed} (wReal : NamedEquivalent w.name w.conj.name)
+    (tReal : NamedEquivalent t.name t.conj.name) (ltTarget : Bool)
+    (hSign : if ltTarget then Strict (polyEval f.num w) (t.mul (polyEval f.den w))
+      else Strict (t.mul (polyEval f.den w)) (polyEval f.num w)) : EndpointSign f w t ltTarget := by
+  let st := RealProjection.source t
+  have eqT := RealProjection.equivalent t tReal
+  let sw := RealProjection.source w
+  have eqW := RealProjection.equivalent w wReal
+  let ePw := Evaluation.evaluate (gaussianPolynomial f.num) sw
+  let eQw := Evaluation.evaluate (gaussianPolynomial f.den) sw
+  have eqPw := CoherentEvaluation.evaluate_agrees (gaussianPolynomial f.num) w sw eqW
+  have eqTQw := CoherentEvaluation.mul_agrees t (polyEval f.den w) st eQw eqT
+    (CoherentEvaluation.evaluate_agrees (gaussianPolynomial f.den) w sw eqW)
+  have hSampleP : ∀ k, (ePw.sample k).re = f.num.eval (sw.sample k).re := fun k => by
+    have hSrc : sw.sample k = realPoint (sw.sample k).re := by
+      apply Gaussian.Basic.ext
+      · rfl
+      · exact RealProjection.source_sample_im w k
+    change ((gaussianPolynomial f.num).eval (sw.sample k)).re = _
+    rw [hSrc, eval_gaussianPolynomial_real]; rfl
+  have hSampleTQ : ∀ k, ((st.mul eQw).sample k).re = (st.sample k).re * f.den.eval (sw.sample k).re := fun k => by
+    have hSrc : sw.sample k = realPoint (sw.sample k).re := by
+      apply Gaussian.Basic.ext
+      · rfl
+      · exact RealProjection.source_sample_im w k
+    rw [GeometricApproximation.mul_sample]
+    change ((st.sample k) * (gaussianPolynomial f.den).eval (sw.sample k)).re =
+      (st.sample k).re * f.den.eval (sw.sample k).re
+    rw [hSrc, eval_gaussianPolynomial_real]
+    change (st.sample k).re * f.den.eval (sw.sample k).re - (st.sample k).im * 0 =
+      (st.sample k).re * f.den.eval (sw.sample k).re
+    ring1
+  let ⟨gSign, gSignPos, idxSign, hSignBound⟩ :
+      Σ (g : Rational), PLift (0 < g) × (m0 : Nat) ×
+        PLift (∀ k, m0 ≤ k →
+          if ltTarget
+          then g ≤ (st.sample k).re * f.den.eval (sw.sample k).re - f.num.eval (sw.sample k).re
+          else g ≤ f.num.eval (sw.sample k).re - (st.sample k).re * f.den.eval (sw.sample k).re) := by
+    cases ltTarget with
+    | true =>
+      let h1 := (hSign.replaceFirst (target := CoherentNamed.ofApproximation ePw.toApproximation) eqPw).2.val
+      let h2 := (h1.replaceSecond (target := CoherentNamed.ofApproximation (st.mul eQw).toApproximation) eqTQw).2.val
+      let m0 := Nat.max (show Nat from h2.firstState) (show Nat from h2.secondState)
+      refine ⟨h2.gap, ⟨h2.positive⟩, m0, ⟨fun k hk => ?_⟩⟩
+      have h := h2.lower ⟨k, Nat.le_trans (nat_le_max_left _ _) hk, rfl⟩
+        ⟨k, Nat.le_trans (nat_le_max_right _ _) hk, rfl⟩
+      change h2.gap ≤ ((st.mul eQw).sample k).re - (ePw.sample k).re at h
+      rw [hSampleP k, hSampleTQ k] at h; exact h
+    | false =>
+      let h1 := (hSign.replaceFirst
+        (target := CoherentNamed.ofApproximation (st.mul eQw).toApproximation) eqTQw).2.val
+      let h2 := (h1.replaceSecond (target := CoherentNamed.ofApproximation ePw.toApproximation) eqPw).2.val
+      let m0 := Nat.max (show Nat from h2.firstState) (show Nat from h2.secondState)
+      refine ⟨h2.gap, ⟨h2.positive⟩, m0, ⟨fun k hk => ?_⟩⟩
+      have h := h2.lower ⟨k, Nat.le_trans (nat_le_max_left _ _) hk, rfl⟩
+        ⟨k, Nat.le_trans (nat_le_max_right _ _) hk, rfl⟩
+      change h2.gap ≤ (ePw.sample k).re - ((st.mul eQw).sample k).re at h
+      rw [hSampleP k, hSampleTQ k] at h; exact h
+  let box := sw.paddedRealInterval
+  let L := 2 * (denseEvalSqLipschitzBound f.num box + st.centerBound * denseEvalSqLipschitzBound f.den box)
+  have hL : 0 ≤ L := mul_nonneg_direct (by decide) (add_nonneg_rat (denseHornerSqBounds_nonneg f.num box).2
+    (mul_nonneg_direct st.centerBound_nonneg (denseHornerSqBounds_nonneg f.den box).2))
+  have halfPos := div_pos_direct gSignPos.down (by decide : (0 : Rational) < 2)
+  have radiusPos := sensitivityRadius_pos hL halfPos
+  refine ⟨_, radiusPos, fun c floor near => ?_⟩
+  let m := Nat.max floor idxSign
+  have hErrBound : ∀ {k : Nat}, m ≤ k →
+      let ty := (st.sample k).re;
+      let x := (sw.sample k).re;
+      let err := (f.num.eval c - ty * f.den.eval c) - (f.num.eval x - ty * f.den.eval x);
+      -(gSign / 2) ≤ err ∧ err ≤ gSign / 2 := fun {k} hk => by
+    let ty := (st.sample k).re
+    let x := (sw.sample k).re
+    have close := near k ((nat_le_max_left _ _).trans hk)
+    have inside := sw.paddedRealInterval_contains k (close.trans
+      (pow_le_pow_direct radiusPos.le (Basic.min_le_left ..) 2))
+    have bound : (-ty) ^ 2 ≤ st.centerBound :=
+      (by ring1 : (-ty) ^ 2 = ty ^ 2).trans_le ((re_sq_le_normSq _).trans (st.sample_bounded k))
+    have lip := eval_add_scaled_sub_sq_le f.num f.den box inside.1 inside.2 bound
+    apply Rat.Bounds.Square.signed_bounds_of_sq_le_sq halfPos.le
+    calc
+      _ = ((f.num.eval x + -ty * f.den.eval x) - (f.num.eval c + -ty * f.den.eval c)) ^ 2 := by ring1
+      _ ≤ _ := lip
+      _ ≤ _ := (mul_le_mul_of_nonneg_left_direct close hL).trans (sensitivityRadius_paid hL halfPos)
+  have hSubHalf (x : Rational) : x - x / 2 = x / 2 :=
+    calc x - x / 2 = (x / 2 + x / 2) - x / 2 := congrArg (fun y => y - x / 2) (Fraction.half_add_half x).symm
+         _ = x / 2 := by ring1
+  let qC := GeometricApproximation.exact (realPoint (f.den.eval c))
+  have hAgC := CoherentEvaluation.mul_agrees t (Coherence.exact (realPoint (f.den.eval c))) st qC eqT
+    (CoherentEvaluation.exact_agrees _)
+  have hQSample : ∀ k, ((st.mul qC).sample k).re = (st.sample k).re * f.den.eval c := fun k => by
+    rw [GeometricApproximation.mul_sample, GeometricApproximation.exact_sample]
+    change (st.sample k).re * f.den.eval c - (st.sample k).im * 0 = (st.sample k).re * f.den.eval c
+    ring1
+  have hSignC : if ltTarget
+      then Strict (Coherence.exact (realPoint (f.num.eval c)))
+             (t.mul (Coherence.exact (realPoint (f.den.eval c))))
+      else Strict (t.mul (Coherence.exact (realPoint (f.den.eval c))))
+             (Coherence.exact (realPoint (f.num.eval c))) := by
+    cases ltTarget with
+    | true =>
+      have hSt : Strict (Coherence.exact (realPoint (f.num.eval c)))
+          (CoherentNamed.ofApproximation (st.mul qC).toApproximation) :=
+        { firstState := (Coherence.exact (realPoint (f.num.eval c))).name.state
+          firstPersists := fun hv => hv
+          secondState := m
+          secondPersists := fun ⟨k, _, hk⟩ => ⟨k, Nat.zero_le k, hk⟩
+          gap := gSign / 2
+          positive := div_pos_direct gSignPos.down (by decide)
+          lower := fun {vx vy} hvx hvy => by
+            have hvxEq : vx = realPoint (f.num.eval c) := hvx; obtain ⟨k, hk, hvyEq⟩ := hvy
+            have hGap := hSignBound.down k ((nat_le_max_right _ _).trans hk)
+            have hErr := (hErrBound hk).2
+            have hSub := sub_le_sub_direct hGap hErr
+            rw [hSubHalf] at hSub
+            have eR : ((st.sample k).re * f.den.eval (sw.sample k).re - f.num.eval (sw.sample k).re) -
+                ((f.num.eval c - (st.sample k).re * f.den.eval c) -
+                  (f.num.eval (sw.sample k).re - (st.sample k).re * f.den.eval (sw.sample k).re)) =
+                (st.sample k).re * f.den.eval c - f.num.eval c := by ring1
+            rw [eR] at hSub; rw [hvxEq, hvyEq]; change gSign / 2 ≤ ((st.mul qC).sample k).re - f.num.eval c
+            rw [hQSample k]; exact hSub }
+      exact (hSt.replaceSecond hAgC.symm).2.val
+    | false =>
+      have hSt : Strict (CoherentNamed.ofApproximation (st.mul qC).toApproximation)
+          (Coherence.exact (realPoint (f.num.eval c))) :=
+        { firstState := m
+          firstPersists := fun ⟨k, _, hk⟩ => ⟨k, Nat.zero_le k, hk⟩
+          secondState := (Coherence.exact (realPoint (f.num.eval c))).name.state
+          secondPersists := fun hv => hv
+          gap := gSign / 2
+          positive := div_pos_direct gSignPos.down (by decide)
+          lower := fun {vx vy} hvx hvy => by
+            obtain ⟨k, hk, hvxEq⟩ := hvx; have hvyEq : vy = realPoint (f.num.eval c) := hvy
+            have hGap := hSignBound.down k ((nat_le_max_right _ _).trans hk)
+            have hErr := (hErrBound hk).1
+            have hAdd := add_le_add_direct hGap hErr
+            have eL : gSign + -(gSign / 2) = gSign / 2 := by
+              have e : gSign + -(gSign / 2) = gSign - gSign / 2 := by ring1
+              rw [e, hSubHalf]
+            have eR : (f.num.eval (sw.sample k).re - (st.sample k).re * f.den.eval (sw.sample k).re) +
+                ((f.num.eval c - (st.sample k).re * f.den.eval c) -
+                  (f.num.eval (sw.sample k).re - (st.sample k).re * f.den.eval (sw.sample k).re)) =
+                f.num.eval c - (st.sample k).re * f.den.eval c := by ring1
+            rw [eL, eR] at hAdd; rw [hvxEq, hvyEq]; change gSign / 2 ≤ f.num.eval c - ((st.mul qC).sample k).re
+            rw [hQSample k]; exact hAdd }
+      exact (hSt.replaceFirst hAgC.symm).2.val
+  exact hSignC
+
+/-- Clear the positive denominator at a rational point strictly inside the original interval. -/
+private def rationalSignOfCleared (f : Map) {u v t : CoherentNamed}
+    (pos : PositiveOn f.den u v) (tReal : NamedEquivalent t.name t.conj.name) (c : Rational)
+    (hUC : Strict u (Coherence.exact (realPoint c))) (hCV : Strict (Coherence.exact (realPoint c)) v) :
+      (Strict (Coherence.exact (realPoint (f.num.eval c)))
+         (t.mul (Coherence.exact (realPoint (f.den.eval c)))) →
+        Strict (Coherence.exact (realPoint (f.evalScalar c))) t) ×
+      (Strict (t.mul (Coherence.exact (realPoint (f.den.eval c))))
+         (Coherence.exact (realPoint (f.num.eval c))) →
+        Strict t (Coherence.exact (realPoint (f.evalScalar c)))) := by
+  have hQPos := pos.strictZeroLt (exactReal c) (.inl hUC) (.inl hCV)
+  have hQEq : NamedEquivalent (polyEval f.den (Coherence.exact (realPoint c))).name
+      (Coherence.exact (realPoint (f.den.eval c))).name := by
+    let eQ := Evaluation.evaluate (gaussianPolynomial f.den) (GeometricApproximation.exact (realPoint c))
+    have hS : ∀ k, eQ.sample k = (GeometricApproximation.exact (realPoint (f.den.eval c))).sample k := fun k => by
+      change (gaussianPolynomial f.den).eval (realPoint c) = realPoint (f.den.eval c)
+      exact eval_gaussianPolynomial_real f.den c
+    exact (CoherentEvaluation.evaluate_agrees _ _ _ (CoherentEvaluation.exact_agrees _)).trans
+      ((Sequence.Equivalence.approximationEquivalentOfSamplesEq _ _ hS).toNamed.trans
+        (CoherentEvaluation.exact_agrees _).symm)
+  have hQC : Strict (Coherence.exact 0) (Coherence.exact (realPoint (f.den.eval c))) :=
+    (hQPos.replaceSecond hQEq).2.val
+  have hQScalarPos : 0 < f.den.eval c := by
+    have h := hQC.lower (by change _ = _; rfl) (by change _ = _; rfl)
+    change hQC.gap ≤ f.den.eval c - 0 at h
+    have e : f.den.eval c - 0 = f.den.eval c := by ring1
+    rw [e] at h; exact hQC.positive.trans_le h
+  have hDivEq : NamedEquivalent
+      (divOfStrictPos (Coherence.exact (realPoint (f.num.eval c)))
+        (Coherence.exact (realPoint (f.den.eval c))) hQC).name
+      (Coherence.exact (realPoint (f.evalScalar c))).name := by
+    have hMul : NamedEquivalent
+        ((Coherence.exact (realPoint (f.evalScalar c))).mul
+          (Coherence.exact (realPoint (f.den.eval c)))).name
+        (Coherence.exact (realPoint (f.num.eval c))).name := by
+      have hAg := CoherentEvaluation.mul_agrees _ _
+        (GeometricApproximation.exact (realPoint (f.evalScalar c)))
+        (GeometricApproximation.exact (realPoint (f.den.eval c)))
+        (CoherentEvaluation.exact_agrees _) (CoherentEvaluation.exact_agrees _)
+      have hS : ∀ k, ((GeometricApproximation.exact (realPoint (f.evalScalar c))).mul
+          (GeometricApproximation.exact (realPoint (f.den.eval c)))).sample k =
+          (GeometricApproximation.exact (realPoint (f.num.eval c))).sample k := fun k => by
+        rw [GeometricApproximation.mul_sample, GeometricApproximation.exact_sample,
+            GeometricApproximation.exact_sample, GeometricApproximation.exact_sample]
+        apply Gaussian.Basic.ext
+        · change (f.num.eval c / f.den.eval c) * f.den.eval c - 0 * 0 = f.num.eval c
+          rw [Fraction.Field.div_eq_mul_inv_direct, mul_assoc,
+              mul_comm (f.den.eval c)⁻¹ _, Fraction.Field.mul_inv_cancel _ hQScalarPos.ne']
+          ring1
+        · change (f.num.eval c / f.den.eval c) * 0 + 0 * f.den.eval c = 0; ring1
+      exact hAg.trans ((Sequence.Equivalence.approximationEquivalentOfSamplesEq _ _ hS).toNamed.trans
+        (CoherentEvaluation.exact_agrees _).symm)
+    exact equiv_of_mul_equiv_pos hQC ((divOfStrictPos_mul _ _ hQC).trans hMul.symm)
+  refine ⟨fun hLt => ?_, fun hGt => ?_⟩
+  · exact ((strict_div_lt hQC (exactReal _) tReal (exactReal _) hLt).replaceFirst hDivEq).2.val
+  · exact ((strict_lt_div hQC (exactReal _) tReal (exactReal _) hGt).replaceSecond hDivEq).2.val
 
 /-- Find a strict interior rational bracket `[a, b] ⊂ (u, v)` preserving opposite signs of `f - t`. -/
 private def findRationalInnerBracket (f : Map) {u v t : CoherentNamed}
@@ -1279,534 +1354,10 @@ private def findRationalInnerBracket (f : Map) {u v t : CoherentNamed}
       RatSignPair f t span := by
   let su := RealProjection.source u
   let sv := RealProjection.source v
-  let st := RealProjection.source t
   have eqU := RealProjection.equivalent u uReal
   have eqV := RealProjection.equivalent v vReal
-  have eqT := RealProjection.equivalent t tReal
   let uv1 := (uv.replaceFirst (target := CoherentNamed.ofApproximation su.toApproximation) eqU).2.val
   let uvP := (uv1.replaceSecond (target := CoherentNamed.ofApproximation sv.toApproximation) eqV).2.val
-  let δMax := uvP.gap / 4
-  have δMaxPos : 0 < δMax := div_pos_direct uvP.positive (by decide)
-  let R := su.centerBound + sv.centerBound + δMax + 2
-  have RPos : 0 < R :=
-    add_pos_of_nonneg_of_pos_direct
-      (add_nonneg_rat (add_nonneg_rat su.centerBound_nonneg sv.centerBound_nonneg) δMaxPos.le)
-      (by decide)
-  have hNegRLeR : -R ≤ R := by
-    have h := neg_lt_neg_direct RPos
-    have e0 : -(0 : Rational) = 0 := by decide
-    rw [e0] at h
-    exact h.le.trans RPos.le
-  let boxSpan : Bounds := ⟨-R, R, hNegRLeR⟩
-  let LP := denseEvalSqLipschitzBound f.num boxSpan
-  let LQ := denseEvalSqLipschitzBound f.den boxSpan
-  have LPNonneg : 0 ≤ LP := (denseHornerSqBounds_nonneg f.num boxSpan).2
-  have LQNonneg : 0 ≤ LQ := (denseHornerSqBounds_nonneg f.den boxSpan).2
-  let T : Rational := st.centerBound + 1
-  have TPos : 0 < T := add_pos_of_nonneg_of_pos_direct st.centerBound_nonneg (by decide)
-  let L : Rational := 2 * (LP + T ^ 2 * LQ)
-  have LNonneg : 0 ≤ L :=
-    mul_nonneg_direct (by decide) (add_nonneg_rat LPNonneg (mul_nonneg_direct (sq_nonneg_direct T) LQNonneg))
-  -- Squared Lipschitz bound for `x ↦ P(x) - ty * Q(x)` for any `ty` with `ty^2 ≤ T^2`!
-  have hLipDiff : ∀ (x y ty : Rational),
-      boxSpan.Contains x → boxSpan.Contains y → ty ^ 2 ≤ T ^ 2 →
-      ((f.num.eval x - ty * f.den.eval x) - (f.num.eval y - ty * f.den.eval y)) ^ 2 ≤
-        L * (x - y) ^ 2 := fun x y ty hx hy hTy => by
-    have hP : (f.num.eval x - f.num.eval y) ^ 2 ≤ LP * (x - y) ^ 2 :=
-      eval_sub_sq_le f.num boxSpan hx hy
-    have hQ : (f.den.eval x - f.den.eval y) ^ 2 ≤ LQ * (x - y) ^ 2 :=
-      eval_sub_sq_le f.den boxSpan hx hy
-    have hSplit : ∀ a b : Rational, (a - b) ^ 2 ≤ 2 * (a ^ 2 + b ^ 2) := fun a b => by
-      have h : 0 ≤ (a + b) ^ 2 := sq_nonneg_direct (a + b)
-      have e : (a + b) ^ 2 = 2 * (a ^ 2 + b ^ 2) - (a - b) ^ 2 := by ring1
-      rw [e] at h; exact le_of_sub_nonneg_direct h
-    have eRewrite : (f.num.eval x - ty * f.den.eval x) - (f.num.eval y - ty * f.den.eval y) =
-        (f.num.eval x - f.num.eval y) - ty * (f.den.eval x - f.den.eval y) := by ring1
-    rw [eRewrite]
-    have h1 := hSplit (f.num.eval x - f.num.eval y) (ty * (f.den.eval x - f.den.eval y))
-    have eMulSq : (ty * (f.den.eval x - f.den.eval y)) ^ 2 = ty ^ 2 * (f.den.eval x - f.den.eval y) ^ 2 := by ring1
-    rw [eMulSq] at h1
-    have h2 : ty ^ 2 * (f.den.eval x - f.den.eval y) ^ 2 ≤ T ^ 2 * (LQ * (x - y) ^ 2) :=
-      (mul_le_mul_of_nonneg_right_direct hTy (sq_nonneg_direct _)).trans
-        (mul_le_mul_of_nonneg_left_direct hQ (sq_nonneg_direct T))
-    have h3 := mul_le_mul_of_nonneg_left_direct (add_le_add_direct hP h2) (by decide : (0 : Rational) ≤ 2)
-    have eR : 2 * (LP * (x - y) ^ 2 + T ^ 2 * (LQ * (x - y) ^ 2)) = L * (x - y) ^ 2 := by
-      dsimp only [L]; ring1
-    rw [eR] at h3
-    exact h1.trans h3
-  have hStepSq : ∀ (g : Rational), 0 < g →
-      L * (2 * (g / (4 * (L + 1)))) ^ 2 ≤ (g / 2) ^ 2 := fun g gPos => by
-    have hL1Pos : 0 < L + 1 := add_pos_of_nonneg_of_pos_direct LNonneg (by decide)
-    have hLe : L ≤ (L + 1) ^ 2 := by
-      have h : 0 ≤ L ^ 2 + L + 1 := add_nonneg_rat (add_nonneg_rat (sq_nonneg_direct L) LNonneg) (by decide)
-      have e : L ^ 2 + L + 1 = (L + 1) ^ 2 - L := by ring1
-      rw [e] at h; exact le_of_sub_nonneg_direct h
-    have hG2Nonneg : 0 ≤ (g / 2) ^ 2 := sq_nonneg_direct _
-    have h1 := mul_le_mul_of_nonneg_right_direct hLe
-      (mul_nonneg_direct hG2Nonneg (sq_nonneg_direct (L + 1)⁻¹))
-    have eL : L * ((g / 2) ^ 2 * ((L + 1)⁻¹) ^ 2) = L * (2 * (g / (4 * (L + 1)))) ^ 2 := by
-      rw [Fraction.Field.div_eq_mul_inv_direct g 2, Fraction.Field.div_eq_mul_inv_direct g (4 * (L + 1))]
-      have h4Ne : (4 : Rational) ≠ 0 := by decide
-      have hInv : (4 * (L + 1))⁻¹ = (4 : Rational)⁻¹ * (L + 1)⁻¹ := by
-        have hP : (4 * (L + 1)) * ((4 : Rational)⁻¹ * (L + 1)⁻¹) = 1 := by
-          calc (4 * (L + 1)) * ((4 : Rational)⁻¹ * (L + 1)⁻¹)
-              = (4 * (4 : Rational)⁻¹) * ((L + 1) * (L + 1)⁻¹) := by ring1
-            _ = 1 * 1 := by rw [Fraction.Field.mul_inv_cancel _ h4Ne, Fraction.Field.mul_inv_cancel _ hL1Pos.ne']
-            _ = 1 := by decide
-        have hMul := congrArg (fun z => (4 * (L + 1))⁻¹ * z) hP
-        have e1 : (4 * (L + 1))⁻¹ * (4 * (L + 1) * ((4 : Rational)⁻¹ * (L + 1)⁻¹)) =
-            ((4 * (L + 1))⁻¹ * (4 * (L + 1))) * ((4 : Rational)⁻¹ * (L + 1)⁻¹) := by ring1
-        rw [e1, mul_comm (4 * (L + 1))⁻¹ _, Fraction.Field.mul_inv_cancel _
-          (Fraction.Field.mul_ne_zero_direct h4Ne hL1Pos.ne'), one_mul, mul_one] at hMul
-        exact hMul.symm
-      rw [hInv]
-      have h24 : (2 : Rational) * (4 : Rational)⁻¹ = (2 : Rational)⁻¹ := by decide
-      calc L * ((g * (2 : Rational)⁻¹) ^ 2 * ((L + 1)⁻¹) ^ 2)
-          = L * (g * ((2 : Rational) * (4 : Rational)⁻¹) * (L + 1)⁻¹) ^ 2 := by rw [h24]; ring1
-        _ = L * (2 * (g * ((4 : Rational)⁻¹ * (L + 1)⁻¹))) ^ 2 := by ring1
-    have eR : (L + 1) ^ 2 * ((g / 2) ^ 2 * ((L + 1)⁻¹) ^ 2) = (g / 2) ^ 2 := by
-      calc (L + 1) ^ 2 * ((g / 2) ^ 2 * ((L + 1)⁻¹) ^ 2)
-          = (g / 2) ^ 2 * (((L + 1) * (L + 1)⁻¹) ^ 2) := by ring1
-        _ = (g / 2) ^ 2 * 1 ^ 2 := by rw [Fraction.Field.mul_inv_cancel _ hL1Pos.ne']
-        _ = (g / 2) ^ 2 := by ring1
-    rwa [eL, eR] at h1
-  have hTBound : ∀ k, (st.sample k).re ^ 2 ≤ T ^ 2 := fun k => by
-    have hB : (st.sample k).re ^ 2 ≤ st.centerBound := (re_sq_le_normSq _).trans (st.sample_bounded k)
-    have hLe : st.centerBound ≤ T ^ 2 := by
-      have h : 0 ≤ st.centerBound ^ 2 + st.centerBound + 1 :=
-        add_nonneg_rat (add_nonneg_rat (sq_nonneg_direct _) st.centerBound_nonneg) (by decide)
-      have e : st.centerBound ^ 2 + st.centerBound + 1 = T ^ 2 - st.centerBound := by dsimp only [T]; ring1
-      rw [e] at h; exact le_of_sub_nonneg_direct h
-    exact hB.trans hLe
-  have hSubHalf : ∀ x : Rational, x - x / 2 = x / 2 := fun x => by
-    rw [Fraction.Field.div_eq_mul_inv_direct]
-    have h2 : (1 : Rational) - (2 : Rational)⁻¹ = (2 : Rational)⁻¹ := by decide
-    calc x - x * (2 : Rational)⁻¹ = x * (1 - (2 : Rational)⁻¹) := by ring1
-      _ = x * (2 : Rational)⁻¹ := by rw [h2]
-  have hBoxU : ∀ (k : Nat) (δ : Rational), 0 < δ → δ ≤ δMax →
-      boxSpan.Contains (su.sample k).re ∧ boxSpan.Contains ((su.sample k).re + δ) := fun k δ dPos hd => by
-    have hB : (su.sample k).re ^ 2 ≤ su.centerBound := (re_sq_le_normSq _).trans (su.sample_bounded k)
-    have hAbs := abs_le_sq_add_one (su.sample k).re
-    have hHi0 : (su.sample k).re ≤ su.centerBound + 1 := hAbs.2.trans (add_le_add_right_direct hB 1)
-    have hLo0 : -(su.centerBound + 1) ≤ (su.sample k).re :=
-      (neg_le_neg_direct (add_le_add_right_direct hB 1)).trans hAbs.1
-    have hLoR : -R ≤ -(su.centerBound + 1) := by
-      have h : su.centerBound + 1 ≤ R := by
-        have h1 : 0 ≤ sv.centerBound + δMax + 1 :=
-          add_nonneg_rat (add_nonneg_rat sv.centerBound_nonneg δMaxPos.le) (by decide)
-        have h2 := add_le_add_left_rat h1 (su.centerBound + 1)
-        have eL : su.centerBound + 1 + 0 = su.centerBound + 1 := by ring1
-        have eR : su.centerBound + 1 + (sv.centerBound + δMax + 1) = R := by dsimp only [R]; ring1
-        rwa [eL, eR] at h2
-      exact neg_le_neg_direct h
-    have hHiR : su.centerBound + 1 + δMax ≤ R := by
-      have h1 : 0 ≤ sv.centerBound + 1 := add_nonneg_rat sv.centerBound_nonneg (by decide)
-      have h2 := add_le_add_left_rat h1 (su.centerBound + 1 + δMax)
-      have eL : su.centerBound + 1 + δMax + 0 = su.centerBound + 1 + δMax := by ring1
-      have eR : su.centerBound + 1 + δMax + (sv.centerBound + 1) = R := by dsimp only [R]; ring1
-      rwa [eL, eR] at h2
-    have hHi0R : su.centerBound + 1 ≤ R := by
-      have h := add_le_add_left_rat δMaxPos.le (su.centerBound + 1)
-      have e : su.centerBound + 1 + 0 = su.centerBound + 1 := by ring1
-      rw [e] at h; exact h.trans hHiR
-    refine ⟨⟨hLoR.trans hLo0, hHi0.trans hHi0R⟩,
-      ⟨hLoR.trans (hLo0.trans (by
-        have h := add_le_add_left_rat dPos.le (su.sample k).re
-        have e : (su.sample k).re + 0 = (su.sample k).re := by ring1
-        rw [e] at h; exact h)),
-       (add_le_add_direct hHi0 hd).trans hHiR⟩⟩
-  have hBoxV : ∀ (k : Nat) (δ : Rational), 0 < δ → δ ≤ δMax →
-      boxSpan.Contains (sv.sample k).re ∧ boxSpan.Contains ((sv.sample k).re - δ) := fun k δ dPos hd => by
-    have hB : (sv.sample k).re ^ 2 ≤ sv.centerBound := (re_sq_le_normSq _).trans (sv.sample_bounded k)
-    have hAbs := abs_le_sq_add_one (sv.sample k).re
-    have hHi0 : (sv.sample k).re ≤ sv.centerBound + 1 := hAbs.2.trans (add_le_add_right_direct hB 1)
-    have hLo0 : -(sv.centerBound + 1) ≤ (sv.sample k).re :=
-      (neg_le_neg_direct (add_le_add_right_direct hB 1)).trans hAbs.1
-    have hLoR : -R ≤ -(sv.centerBound + 1 + δMax) := by
-      have h : sv.centerBound + 1 + δMax ≤ R := by
-        have h1 : 0 ≤ su.centerBound + 1 := add_nonneg_rat su.centerBound_nonneg (by decide)
-        have h2 := add_le_add_left_rat h1 (sv.centerBound + 1 + δMax)
-        have eL : sv.centerBound + 1 + δMax + 0 = sv.centerBound + 1 + δMax := by ring1
-        have eR : sv.centerBound + 1 + δMax + (su.centerBound + 1) = R := by dsimp only [R]; ring1
-        rwa [eL, eR] at h2
-      exact neg_le_neg_direct h
-    have hHiR : sv.centerBound + 1 ≤ R := by
-      have h1 : 0 ≤ su.centerBound + δMax + 1 :=
-        add_nonneg_rat (add_nonneg_rat su.centerBound_nonneg δMaxPos.le) (by decide)
-      have h2 := add_le_add_left_rat h1 (sv.centerBound + 1)
-      have eL : sv.centerBound + 1 + 0 = sv.centerBound + 1 := by ring1
-      have eR : sv.centerBound + 1 + (su.centerBound + δMax + 1) = R := by dsimp only [R]; ring1
-      rwa [eL, eR] at h2
-    refine ⟨⟨hLoR.trans ((neg_le_neg_direct (by
-        have h := add_le_add_left_rat δMaxPos.le (sv.centerBound + 1)
-        have e : sv.centerBound + 1 + 0 = sv.centerBound + 1 := by ring1
-        rw [e] at h; exact h)).trans hLo0),
-      hHi0.trans hHiR⟩,
-      ⟨hLoR.trans (by
-        have h := sub_le_sub_direct hLo0 hd
-        have e : -(sv.centerBound + 1) - δMax = -(sv.centerBound + 1 + δMax) := by ring1
-        rwa [e] at h),
-       (by
-        have h := sub_le_sub_left_direct dPos.le (sv.sample k).re
-        have e : (sv.sample k).re - 0 = (sv.sample k).re := by ring1
-        rw [e] at h; exact h.trans (hHi0.trans hHiR))⟩⟩
-  -- Unified endpoint nudger: nudges `w` (`isRight = false` → `+δ`, `isRight = true` → `-δ`) while
-  -- preserving strict sign (`ltTarget = true` → `P < t*Q`, `ltTarget = false` → `t*Q < P`).
-  let nudge {w : CoherentNamed} (wReal : NamedEquivalent w.name w.conj.name)
-      (isRight ltTarget : Bool) (minIdx : Nat)
-      (hBox : ∀ (k : Nat) (δ : Rational), 0 < δ → δ ≤ δMax →
-        boxSpan.Contains ((RealProjection.source w).sample k).re ∧
-        boxSpan.Contains (if isRight then ((RealProjection.source w).sample k).re - δ
-                          else ((RealProjection.source w).sample k).re + δ))
-      (hSign : if ltTarget
-               then Strict (polyEval f.num w) (t.mul (polyEval f.den w))
-               else Strict (t.mul (polyEval f.den w)) (polyEval f.num w)) :
-      Σ (c : Rational),
-        (if isRight then Strict (Coherence.exact (realPoint c)) w
-         else Strict w (Coherence.exact (realPoint c))) ×
-        (Σ (m : Nat), PLift (minIdx ≤ m ∧
-          (if isRight then ((RealProjection.source w).sample m).re - c ≤ δMax
-           else c - ((RealProjection.source w).sample m).re ≤ δMax))) ×
-        (if ltTarget
-         then Strict (Coherence.exact (realPoint (f.num.eval c)))
-                (t.mul (Coherence.exact (realPoint (f.den.eval c))))
-         else Strict (t.mul (Coherence.exact (realPoint (f.den.eval c))))
-                (Coherence.exact (realPoint (f.num.eval c)))) := by
-    let sw := RealProjection.source w
-    have eqW := RealProjection.equivalent w wReal
-    let ePw := Evaluation.evaluate (gaussianPolynomial f.num) sw
-    let eQw := Evaluation.evaluate (gaussianPolynomial f.den) sw
-    have eqPw := CoherentEvaluation.evaluate_agrees (gaussianPolynomial f.num) w sw eqW
-    have eqTQw := CoherentEvaluation.mul_agrees t (polyEval f.den w) st eQw eqT
-      (CoherentEvaluation.evaluate_agrees (gaussianPolynomial f.den) w sw eqW)
-    have hSampleP : ∀ k, (ePw.sample k).re = f.num.eval (sw.sample k).re := fun k => by
-      have hSrc : sw.sample k = realPoint (sw.sample k).re := by
-        apply Gaussian.Basic.ext
-        · rfl
-        · exact RealProjection.source_sample_im w k
-      change ((gaussianPolynomial f.num).eval (sw.sample k)).re = _
-      rw [hSrc, eval_gaussianPolynomial_real]; rfl
-    have hSampleTQ : ∀ k, ((st.mul eQw).sample k).re = (st.sample k).re * f.den.eval (sw.sample k).re := fun k => by
-      have hSrc : sw.sample k = realPoint (sw.sample k).re := by
-        apply Gaussian.Basic.ext
-        · rfl
-        · exact RealProjection.source_sample_im w k
-      rw [GeometricApproximation.mul_sample]
-      change ((st.sample k) * (gaussianPolynomial f.den).eval (sw.sample k)).re =
-        (st.sample k).re * f.den.eval (sw.sample k).re
-      rw [hSrc, eval_gaussianPolynomial_real]
-      change (st.sample k).re * f.den.eval (sw.sample k).re - (st.sample k).im * 0 =
-        (st.sample k).re * f.den.eval (sw.sample k).re
-      ring1
-    -- Extract gap and starting index from `hSign` regardless of `ltTarget`.
-    let ⟨gSign, gSignPos, idxSign, hSignBound⟩ :
-        Σ (g : Rational), PLift (0 < g) × (m0 : Nat) ×
-          PLift (∀ k, m0 ≤ k →
-            if ltTarget
-            then g ≤ (st.sample k).re * f.den.eval (sw.sample k).re - f.num.eval (sw.sample k).re
-            else g ≤ f.num.eval (sw.sample k).re - (st.sample k).re * f.den.eval (sw.sample k).re) := by
-      cases ltTarget with
-      | true =>
-        let h1 := (hSign.replaceFirst (target := CoherentNamed.ofApproximation ePw.toApproximation) eqPw).2.val
-        let h2 := (h1.replaceSecond (target := CoherentNamed.ofApproximation (st.mul eQw).toApproximation) eqTQw).2.val
-        let m0 := Nat.max (show Nat from h2.firstState) (show Nat from h2.secondState)
-        refine ⟨h2.gap, ⟨h2.positive⟩, m0, ⟨fun k hk => ?_⟩⟩
-        have h := h2.lower ⟨k, Nat.le_trans (nat_le_max_left _ _) hk, rfl⟩
-          ⟨k, Nat.le_trans (nat_le_max_right _ _) hk, rfl⟩
-        change h2.gap ≤ ((st.mul eQw).sample k).re - (ePw.sample k).re at h
-        rw [hSampleP k, hSampleTQ k] at h; exact h
-      | false =>
-        let h1 := (hSign.replaceFirst
-          (target := CoherentNamed.ofApproximation (st.mul eQw).toApproximation) eqTQw).2.val
-        let h2 := (h1.replaceSecond (target := CoherentNamed.ofApproximation ePw.toApproximation) eqPw).2.val
-        let m0 := Nat.max (show Nat from h2.firstState) (show Nat from h2.secondState)
-        refine ⟨h2.gap, ⟨h2.positive⟩, m0, ⟨fun k hk => ?_⟩⟩
-        have h := h2.lower ⟨k, Nat.le_trans (nat_le_max_left _ _) hk, rfl⟩
-          ⟨k, Nat.le_trans (nat_le_max_right _ _) hk, rfl⟩
-        change h2.gap ≤ (ePw.sample k).re - ((st.mul eQw).sample k).re at h
-        rw [hSampleP k, hSampleTQ k] at h; exact h
-    let δ := min δMax (gSign / (4 * (L + 1)))
-    have δPos : 0 < δ :=
-      min_rat_lt δMaxPos (div_pos_direct gSignPos.down
-        (mul_pos_direct (by decide) (add_pos_of_nonneg_of_pos_direct LNonneg (by decide))))
-    have δLeMax : δ ≤ δMax := min_rat_le_left _ _
-    have δLeStep : δ ≤ gSign / (4 * (L + 1)) := min_rat_le_right _ _
-    have δ2Pos : 0 < δ / 2 := div_pos_direct δPos (by decide)
-    let kW := sw.toApproximation.refineIndex 0 ((δ / 2) ^ 2) (pow_pos_direct δ2Pos 2)
-    let m : Nat := Nat.max (Nat.max minIdx kW) idxSign
-    let c : Rational := if isRight then (sw.sample m).re - δ else (sw.sample m).re + δ
-    have hKWLe : kW ≤ m := Nat.le_trans (nat_le_max_right _ _) (nat_le_max_left _ _)
-    have hSampleClose : ∀ {k : Nat}, m ≤ k →
-        -(δ / 2) ≤ (sw.sample k).re - (sw.sample m).re ∧ (sw.sample k).re - (sw.sample m).re ≤ δ / 2 := fun {k} hk => by
-      have hQ : quarterRadius sw.errorScale m < (δ / 2) ^ 2 :=
-        (quarterRadius_antitone sw.errorScale_nonneg hKWLe).trans_lt
-          (sw.toApproximation.refineIndex_accurate 0 ((δ / 2) ^ 2) (pow_pos_direct δ2Pos 2))
-      have hSq : ((sw.sample k).re - (sw.sample m).re) ^ 2 ≤ (δ / 2) ^ 2 :=
-        (re_sub_sq_le_basic_normSq (sw.sample k) (sw.sample m)).trans ((sw.later_close hk).trans hQ.le)
-      exact Rat.Bounds.Square.signed_bounds_of_sq_le_sq δ2Pos.le hSq
-    have hDiffSq : ∀ {k : Nat}, m ≤ k → (c - (sw.sample k).re) ^ 2 ≤ (2 * δ) ^ 2 := fun {k} hk => by
-      have ⟨hLo, hHi⟩ := hSampleClose hk
-      have hBound2 : -(2 * δ) ≤ c - (sw.sample k).re ∧ c - (sw.sample k).re ≤ 2 * δ := by
-        cases isRight with
-        | false =>
-          dsimp only [c]
-          have hUp : (sw.sample m).re + δ - (sw.sample k).re ≤ δ + δ / 2 := by
-            have h1 := neg_le_neg_direct hLo
-            have h2 := add_le_add_left_rat h1 δ
-            have eL : δ + -((sw.sample k).re - (sw.sample m).re) = (sw.sample m).re + δ - (sw.sample k).re := by ring1
-            have eR : δ + -( -(δ / 2)) = δ + δ / 2 := by ring1
-            rwa [eL, eR] at h2
-          have hLow : 0 ≤ (sw.sample m).re + δ - (sw.sample k).re := by
-            have h1 := sub_le_sub_left_direct hHi δ
-            have eL : δ - δ / 2 = δ / 2 := hSubHalf δ
-            have eR : δ - ((sw.sample k).re - (sw.sample m).re) = (sw.sample m).re + δ - (sw.sample k).re := by ring1
-            rw [eL, eR] at h1; exact δ2Pos.le.trans h1
-          have h2δPos : 0 ≤ 2 * δ := mul_nonneg_direct (by decide) δPos.le
-          have hNegLe0 : -(2 * δ) ≤ 0 := neg_nonpos_rat h2δPos
-          have hLe2δ : δ + δ / 2 ≤ 2 * δ := by
-            have hHalfLe : δ / 2 ≤ δ := by
-              have h1 := sub_le_sub_left_direct δ2Pos.le δ
-              rw [hSubHalf] at h1
-              have e : δ - 0 = δ := by ring1
-              rw [e] at h1; exact h1
-            have h := add_le_add_left_rat hHalfLe δ
-            have eR : δ + δ = 2 * δ := by ring1
-            rw [eR] at h; exact h
-          exact ⟨hNegLe0.trans hLow, hUp.trans hLe2δ⟩
-        | true =>
-          dsimp only [c]
-          have hLow : -(δ + δ / 2) ≤ (sw.sample m).re - δ - (sw.sample k).re := by
-            have h1 := neg_le_neg_direct hHi
-            have h2 := add_le_add_left_rat h1 (-δ)
-            have eL : -δ + -(δ / 2) = -(δ + δ / 2) := by ring1
-            have eR : -δ + -((sw.sample k).re - (sw.sample m).re) = (sw.sample m).re - δ - (sw.sample k).re := by ring1
-            rwa [eL, eR] at h2
-          have hUp : (sw.sample m).re - δ - (sw.sample k).re ≤ 0 := by
-            have h1 := neg_le_neg_direct hLo
-            have h2 := add_le_add_left_rat h1 (-δ)
-            have eL : -δ + -((sw.sample k).re - (sw.sample m).re) = (sw.sample m).re - δ - (sw.sample k).re := by ring1
-            have eR : -δ + -(-(δ / 2)) = -(δ / 2) := by
-              have e1 : -δ + -(-(δ / 2)) = -(δ - δ / 2) := by ring1
-              rw [e1, hSubHalf]
-            rw [eL, eR] at h2
-            exact h2.trans (neg_nonpos_rat δ2Pos.le)
-          have h2δPos : 0 ≤ 2 * δ := mul_nonneg_direct (by decide) δPos.le
-          have hLe2δ : δ + δ / 2 ≤ 2 * δ := by
-            have hHalfLe : δ / 2 ≤ δ := by
-              have h1 := sub_le_sub_left_direct δ2Pos.le δ
-              rw [hSubHalf] at h1
-              have e : δ - 0 = δ := by ring1
-              rw [e] at h1; exact h1
-            have h := add_le_add_left_rat hHalfLe δ
-            have eR : δ + δ = 2 * δ := by ring1
-            rw [eR] at h; exact h
-          exact ⟨(neg_le_neg_direct hLe2δ).trans hLow, hUp.trans h2δPos⟩
-      exact sq_le_sq_of_signed_bounds hBound2.1 hBound2.2
-    have hErrBound : ∀ {k : Nat}, m ≤ k →
-        let err := (f.num.eval c - (st.sample k).re * f.den.eval c) -
-          (f.num.eval (sw.sample k).re - (st.sample k).re * f.den.eval (sw.sample k).re);
-        -(gSign / 2) ≤ err ∧ err ≤ gSign / 2 := fun {k} hk => by
-      have hInC : boxSpan.Contains c := (hBox m δ δPos δLeMax).2
-      have hInK : boxSpan.Contains (sw.sample k).re := (hBox k δ δPos δLeMax).1
-      have hLip := hLipDiff c (sw.sample k).re (st.sample k).re hInC hInK (hTBound k)
-      have h2δLe : (2 * δ) ^ 2 ≤ (2 * (gSign / (4 * (L + 1)))) ^ 2 :=
-        pow_le_pow_direct (mul_nonneg_direct (by decide) δPos.le)
-          (mul_le_mul_of_nonneg_left_direct δLeStep (by decide)) 2
-      have hSqLe : ((f.num.eval c - (st.sample k).re * f.den.eval c) -
-          (f.num.eval (sw.sample k).re - (st.sample k).re * f.den.eval (sw.sample k).re)) ^ 2 ≤ (gSign / 2) ^ 2 :=
-        hLip.trans ((mul_le_mul_of_nonneg_left_direct ((hDiffSq hk).trans h2δLe) LNonneg).trans
-          (hStepSq gSign gSignPos.down))
-      exact Rat.Bounds.Square.signed_bounds_of_sq_le_sq (div_pos_direct gSignPos.down (by decide)).le hSqLe
-    have hOrder : if isRight then Strict (Coherence.exact (realPoint c)) w
-                  else Strict w (Coherence.exact (realPoint c)) := by
-      cases isRight with
-      | false =>
-        dsimp only [c]
-        have hProj : Strict (CoherentNamed.ofApproximation sw.toApproximation)
-            (Coherence.exact (realPoint ((sw.sample m).re + δ))) :=
-          { firstState := m
-            firstPersists := fun ⟨k, _, hk⟩ => ⟨k, Nat.zero_le k, hk⟩
-            secondState := (Coherence.exact (realPoint ((sw.sample m).re + δ))).name.state
-            secondPersists := fun hv => hv
-            gap := δ / 2
-            positive := δ2Pos
-            lower := fun {vx vy} hvx hvy => by
-              obtain ⟨k, hk, hvxEq⟩ := hvx; have hvyEq : vy = realPoint ((sw.sample m).re + δ) := hvy
-              have hSub := sub_le_sub_left_direct (hSampleClose hk).2 δ
-              rw [hSubHalf] at hSub
-              have eR : δ - ((sw.sample k).re - (sw.sample m).re) =
-                  ((sw.sample m).re + δ) - (sw.sample k).re := by ring1
-              rw [eR] at hSub; rw [hvxEq, hvyEq]; exact hSub }
-        exact (hProj.replaceFirst eqW.symm).2.val
-      | true =>
-        dsimp only [c]
-        have hProj : Strict (Coherence.exact (realPoint ((sw.sample m).re - δ)))
-            (CoherentNamed.ofApproximation sw.toApproximation) :=
-          { firstState := (Coherence.exact (realPoint ((sw.sample m).re - δ))).name.state
-            firstPersists := fun hv => hv
-            secondState := m
-            secondPersists := fun ⟨k, _, hk⟩ => ⟨k, Nat.zero_le k, hk⟩
-            gap := δ / 2
-            positive := δ2Pos
-            lower := fun {vx vy} hvx hvy => by
-              have hvxEq : vx = realPoint ((sw.sample m).re - δ) := hvx; obtain ⟨k, hk, hvyEq⟩ := hvy
-              have hAdd := add_le_add_left_rat (hSampleClose hk).1 δ
-              have eL : δ + -(δ / 2) = δ / 2 := by
-                have e : δ + -(δ / 2) = δ - δ / 2 := by ring1
-                rw [e, hSubHalf]
-              have eR : δ + ((sw.sample k).re - (sw.sample m).re) =
-                  (sw.sample k).re - ((sw.sample m).re - δ) := by ring1
-              rw [eL, eR] at hAdd; rw [hvxEq, hvyEq]; exact hAdd }
-        exact (hProj.replaceSecond eqW.symm).2.val
-    let hCloseM : Σ (m' : Nat), PLift (minIdx ≤ m' ∧
-        (if isRight then (sw.sample m').re - c ≤ δMax else c - (sw.sample m').re ≤ δMax)) :=
-      ⟨m, ⟨Nat.le_trans (nat_le_max_left _ _) (nat_le_max_left _ _), by
-        cases isRight with
-        | false =>
-          change (sw.sample m).re + δ - (sw.sample m).re ≤ δMax
-          have e : (sw.sample m).re + δ - (sw.sample m).re = δ := by ring1
-          rw [e]; exact δLeMax
-        | true =>
-          change (sw.sample m).re - ((sw.sample m).re - δ) ≤ δMax
-          have e : (sw.sample m).re - ((sw.sample m).re - δ) = δ := by ring1
-          rw [e]; exact δLeMax⟩⟩
-    let qC := GeometricApproximation.exact (realPoint (f.den.eval c))
-    have hAgC := CoherentEvaluation.mul_agrees t (Coherence.exact (realPoint (f.den.eval c))) st qC eqT
-      (CoherentEvaluation.exact_agrees _)
-    have hQSample : ∀ k, ((st.mul qC).sample k).re = (st.sample k).re * f.den.eval c := fun k => by
-      rw [GeometricApproximation.mul_sample, GeometricApproximation.exact_sample]
-      change (st.sample k).re * f.den.eval c - (st.sample k).im * 0 = (st.sample k).re * f.den.eval c
-      ring1
-    have hSignC : if ltTarget
-        then Strict (Coherence.exact (realPoint (f.num.eval c)))
-               (t.mul (Coherence.exact (realPoint (f.den.eval c))))
-        else Strict (t.mul (Coherence.exact (realPoint (f.den.eval c))))
-               (Coherence.exact (realPoint (f.num.eval c))) := by
-      cases ltTarget with
-      | true =>
-        have hSt : Strict (Coherence.exact (realPoint (f.num.eval c)))
-            (CoherentNamed.ofApproximation (st.mul qC).toApproximation) :=
-          { firstState := (Coherence.exact (realPoint (f.num.eval c))).name.state
-            firstPersists := fun hv => hv
-            secondState := m
-            secondPersists := fun ⟨k, _, hk⟩ => ⟨k, Nat.zero_le k, hk⟩
-            gap := gSign / 2
-            positive := div_pos_direct gSignPos.down (by decide)
-            lower := fun {vx vy} hvx hvy => by
-              have hvxEq : vx = realPoint (f.num.eval c) := hvx; obtain ⟨k, hk, hvyEq⟩ := hvy
-              have hGap := hSignBound.down k (Nat.le_trans (nat_le_max_right _ _) hk)
-              have hErr := (hErrBound hk).2
-              have hSub := sub_le_sub_direct hGap hErr
-              rw [hSubHalf] at hSub
-              have eR : ((st.sample k).re * f.den.eval (sw.sample k).re - f.num.eval (sw.sample k).re) -
-                  ((f.num.eval c - (st.sample k).re * f.den.eval c) -
-                    (f.num.eval (sw.sample k).re - (st.sample k).re * f.den.eval (sw.sample k).re)) =
-                  (st.sample k).re * f.den.eval c - f.num.eval c := by ring1
-              rw [eR] at hSub; rw [hvxEq, hvyEq]; change gSign / 2 ≤ ((st.mul qC).sample k).re - f.num.eval c
-              rw [hQSample k]; exact hSub }
-        exact (hSt.replaceSecond hAgC.symm).2.val
-      | false =>
-        have hSt : Strict (CoherentNamed.ofApproximation (st.mul qC).toApproximation)
-            (Coherence.exact (realPoint (f.num.eval c))) :=
-          { firstState := m
-            firstPersists := fun ⟨k, _, hk⟩ => ⟨k, Nat.zero_le k, hk⟩
-            secondState := (Coherence.exact (realPoint (f.num.eval c))).name.state
-            secondPersists := fun hv => hv
-            gap := gSign / 2
-            positive := div_pos_direct gSignPos.down (by decide)
-            lower := fun {vx vy} hvx hvy => by
-              obtain ⟨k, hk, hvxEq⟩ := hvx; have hvyEq : vy = realPoint (f.num.eval c) := hvy
-              have hGap := hSignBound.down k (Nat.le_trans (nat_le_max_right _ _) hk)
-              have hErr := (hErrBound hk).1
-              have hAdd := add_le_add_direct hGap hErr
-              have eL : gSign + -(gSign / 2) = gSign / 2 := by
-                have e : gSign + -(gSign / 2) = gSign - gSign / 2 := by ring1
-                rw [e, hSubHalf]
-              have eR : (f.num.eval (sw.sample k).re - (st.sample k).re * f.den.eval (sw.sample k).re) +
-                  ((f.num.eval c - (st.sample k).re * f.den.eval c) -
-                    (f.num.eval (sw.sample k).re - (st.sample k).re * f.den.eval (sw.sample k).re)) =
-                  f.num.eval c - (st.sample k).re * f.den.eval c := by ring1
-              rw [eL, eR] at hAdd; rw [hvxEq, hvyEq]; change gSign / 2 ≤ f.num.eval c - ((st.mul qC).sample k).re
-              rw [hQSample k]; exact hAdd }
-        exact (hSt.replaceFirst hAgC.symm).2.val
-    exact ⟨c, hOrder, hCloseM, hSignC⟩
-  -- Helper: turn `P(c) < t * Q(c)` (with `0 < Q(c)` at rational `c ∈ (u, v)`) into `f.evalScalar c < t`!
-  let ratDivSign (c : Rational) (hUC : Strict u (Coherence.exact (realPoint c)))
-      (hCV : Strict (Coherence.exact (realPoint c)) v) :
-      (Strict (Coherence.exact (realPoint (f.num.eval c)))
-         (t.mul (Coherence.exact (realPoint (f.den.eval c)))) →
-        Strict (Coherence.exact (realPoint (f.evalScalar c))) t) ×
-      (Strict (t.mul (Coherence.exact (realPoint (f.den.eval c))))
-         (Coherence.exact (realPoint (f.num.eval c))) →
-        Strict t (Coherence.exact (realPoint (f.evalScalar c)))) := by
-    have hQPos := pos.strictZeroLt (exactReal c) (.inl hUC) (.inl hCV)
-    have hQEq : NamedEquivalent (polyEval f.den (Coherence.exact (realPoint c))).name
-        (Coherence.exact (realPoint (f.den.eval c))).name := by
-      let eQ := Evaluation.evaluate (gaussianPolynomial f.den) (GeometricApproximation.exact (realPoint c))
-      have hS : ∀ k, eQ.sample k = (GeometricApproximation.exact (realPoint (f.den.eval c))).sample k := fun k => by
-        change (gaussianPolynomial f.den).eval (realPoint c) = realPoint (f.den.eval c)
-        exact eval_gaussianPolynomial_real f.den c
-      exact (CoherentEvaluation.evaluate_agrees _ _ _ (CoherentEvaluation.exact_agrees _)).trans
-        ((Sequence.Equivalence.approximationEquivalentOfSamplesEq _ _ hS).toNamed.trans
-          (CoherentEvaluation.exact_agrees _).symm)
-    have hQC : Strict (Coherence.exact 0) (Coherence.exact (realPoint (f.den.eval c))) :=
-      (hQPos.replaceSecond hQEq).2.val
-    have hQScalarPos : 0 < f.den.eval c := by
-      have h := hQC.lower (by change _ = _; rfl) (by change _ = _; rfl)
-      change hQC.gap ≤ f.den.eval c - 0 at h
-      have e : f.den.eval c - 0 = f.den.eval c := by ring1
-      rw [e] at h; exact hQC.positive.trans_le h
-    have hDivEq : NamedEquivalent
-        (divOfStrictPos (Coherence.exact (realPoint (f.num.eval c)))
-          (Coherence.exact (realPoint (f.den.eval c))) hQC).name
-        (Coherence.exact (realPoint (f.evalScalar c))).name := by
-      have hMul : NamedEquivalent
-          ((Coherence.exact (realPoint (f.evalScalar c))).mul
-            (Coherence.exact (realPoint (f.den.eval c)))).name
-          (Coherence.exact (realPoint (f.num.eval c))).name := by
-        have hAg := CoherentEvaluation.mul_agrees _ _
-          (GeometricApproximation.exact (realPoint (f.evalScalar c)))
-          (GeometricApproximation.exact (realPoint (f.den.eval c)))
-          (CoherentEvaluation.exact_agrees _) (CoherentEvaluation.exact_agrees _)
-        have hS : ∀ k, ((GeometricApproximation.exact (realPoint (f.evalScalar c))).mul
-            (GeometricApproximation.exact (realPoint (f.den.eval c)))).sample k =
-            (GeometricApproximation.exact (realPoint (f.num.eval c))).sample k := fun k => by
-          rw [GeometricApproximation.mul_sample, GeometricApproximation.exact_sample,
-              GeometricApproximation.exact_sample, GeometricApproximation.exact_sample]
-          apply Gaussian.Basic.ext
-          · change (f.num.eval c / f.den.eval c) * f.den.eval c - 0 * 0 = f.num.eval c
-            rw [Fraction.Field.div_eq_mul_inv_direct, mul_assoc,
-                mul_comm (f.den.eval c)⁻¹ _, Fraction.Field.mul_inv_cancel _ hQScalarPos.ne']
-            ring1
-          · change (f.num.eval c / f.den.eval c) * 0 + 0 * f.den.eval c = 0; ring1
-        exact hAg.trans ((Sequence.Equivalence.approximationEquivalentOfSamplesEq _ _ hS).toNamed.trans
-          (CoherentEvaluation.exact_agrees _).symm)
-      exact equiv_of_mul_equiv_pos hQC ((divOfStrictPos_mul _ _ hQC).trans hMul.symm)
-    refine ⟨fun hLt => ?_, fun hGt => ?_⟩
-    · exact ((strict_div_lt hQC (exactReal _) tReal (exactReal _) hLt).replaceFirst hDivEq).2.val
-    · exact ((strict_lt_div hQC (exactReal _) tReal (exactReal _) hGt).replaceSecond hDivEq).2.val
-  -- Helper: from `a - su.sample mU ≤ δMax` and `sv.sample mV - b ≤ δMax`, deduce `a < b`!
-  have hALtB : ∀ {a b : Rational} {mU mV : Nat},
-      (show Nat from uvP.firstState) ≤ mU → (show Nat from uvP.secondState) ≤ mV →
-      a - (su.sample mU).re ≤ δMax → (sv.sample mV).re - b ≤ δMax → a < b := fun {a b mU mV} hU hV hA hB => by
-    have hGap := uvP.lower ⟨mU, hU, rfl⟩ ⟨mV, hV, rfl⟩
-    change uvP.gap ≤ (sv.sample mV).re - (su.sample mU).re at hGap
-    have hSub := sub_le_sub_direct hGap (add_le_add_direct hA hB)
-    have eR : ((sv.sample mV).re - (su.sample mU).re) - ((a - (su.sample mU).re) + ((sv.sample mV).re - b)) =
-        b - a := by ring1
-    have hPos : 0 < uvP.gap - (δMax + δMax) := by
-      dsimp only [δMax]; rw [Fraction.Field.div_eq_mul_inv_direct]
-      have hC : (0 : Rational) < 1 - ((4 : Rational)⁻¹ + (4 : Rational)⁻¹) := by decide
-      have hM := mul_pos_direct uvP.positive hC
-      have e : uvP.gap * (1 - ((4 : Rational)⁻¹ + (4 : Rational)⁻¹)) =
-          uvP.gap - (uvP.gap * (4 : Rational)⁻¹ + uvP.gap * (4 : Rational)⁻¹) := by ring1
-      rwa [e] at hM
-    rw [eR] at hSub
-    have hBA := hPos.trans_le hSub
-    have hAdd := add_lt_add_right_direct hBA a
-    have eL : (0 : Rational) + a = a := by ring1
-    have eR2 : (b - a) + a = b := by ring1
-    rwa [eL, eR2] at hAdd
   let huPos := pos.strictZeroLt uReal (.inr (NamedEquivalent.refl _)) (.inl uv)
   let hvPos := pos.strictZeroLt vReal (.inl uv) (.inr (NamedEquivalent.refl _))
   match signs with
@@ -1817,13 +1368,16 @@ private def findRationalInnerBracket (f : Map) {u v t : CoherentNamed}
     have hP_V : Strict (t.mul (polyEval f.den v)) (polyEval f.num v) :=
       ((strict_mul_pos hVGt hvPos tReal (f.eval_real vReal hvPos) (polyEval_real f.den vReal)).replaceSecond
         (f.eval_mul_den v hvPos)).2.val
-    let ⟨a, hULtA, ⟨mU, ⟨hmU, hAClose⟩⟩, hSignA⟩ := nudge uReal false true uvP.firstState hBoxU hP_U
-    let ⟨b, hBLtV, ⟨mV, ⟨hmV, hBClose⟩⟩, hSignB⟩ := nudge vReal true false uvP.secondState hBoxV hP_V
-    have hAB : a < b := hALtB hmU hmV hAClose hBClose
-    have hALtV : Strict (Coherence.exact (realPoint a)) v := (exactStrict hAB).trans hBLtV
-    have hULtB : Strict u (Coherence.exact (realPoint b)) := hULtA.trans (exactStrict hAB)
-    exact ⟨⟨a, b, hAB.le⟩, hULtA, hBLtV,
-      .inl ⟨(ratDivSign a hULtA hALtV).1 hSignA, (ratDivSign b hULtB hBLtV).2 hSignB⟩⟩
+    let a := endpointSign f uReal tReal true hP_U
+    let b := endpointSign f vReal tReal false hP_V
+    let inside := uvP.interiorBracket a.positive b.positive
+    let lo := (inside.left.replaceFirst eqU.symm).2.val
+    let hi := (inside.right.replaceSecond eqV.symm).2.val
+    let middle := exactStrict inside.separated
+    have low := a.atPoint _ inside.left.firstState (fun i h => inside.lower_close ⟨i, h, rfl⟩)
+    have high := b.atPoint _ inside.right.secondState (fun i h => inside.upper_close ⟨i, h, rfl⟩)
+    exact ⟨inside.span, lo, hi, .inl ⟨(rationalSignOfCleared f pos tReal _ lo (middle.trans hi)).1 low,
+      (rationalSignOfCleared f pos tReal _ (lo.trans middle) hi).2 high⟩⟩
   | .inr ⟨hUGt, hVLt⟩ =>
     have hP_U : Strict (t.mul (polyEval f.den u)) (polyEval f.num u) :=
       ((strict_mul_pos hUGt huPos tReal (f.eval_real uReal huPos) (polyEval_real f.den uReal)).replaceSecond
@@ -1831,161 +1385,24 @@ private def findRationalInnerBracket (f : Map) {u v t : CoherentNamed}
     have hP_V : Strict (polyEval f.num v) (t.mul (polyEval f.den v)) :=
       ((strict_mul_pos hVLt hvPos (f.eval_real vReal hvPos) tReal (polyEval_real f.den vReal)).replaceFirst
         (f.eval_mul_den v hvPos)).2.val
-    let ⟨a, hULtA, ⟨mU, ⟨hmU, hAClose⟩⟩, hSignA⟩ := nudge uReal false false uvP.firstState hBoxU hP_U
-    let ⟨b, hBLtV, ⟨mV, ⟨hmV, hBClose⟩⟩, hSignB⟩ := nudge vReal true true uvP.secondState hBoxV hP_V
-    have hAB : a < b := hALtB hmU hmV hAClose hBClose
-    have hALtV : Strict (Coherence.exact (realPoint a)) v := (exactStrict hAB).trans hBLtV
-    have hULtB : Strict u (Coherence.exact (realPoint b)) := hULtA.trans (exactStrict hAB)
-    exact ⟨⟨a, b, hAB.le⟩, hULtA, hBLtV,
-      .inr ⟨(ratDivSign a hULtA hALtV).2 hSignA, (ratDivSign b hULtB hBLtV).1 hSignB⟩⟩
+    let a := endpointSign f uReal tReal false hP_U
+    let b := endpointSign f vReal tReal true hP_V
+    let inside := uvP.interiorBracket a.positive b.positive
+    let lo := (inside.left.replaceFirst eqU.symm).2.val
+    let hi := (inside.right.replaceSecond eqV.symm).2.val
+    let middle := exactStrict inside.separated
+    have low := a.atPoint _ inside.left.firstState (fun i h => inside.lower_close ⟨i, h, rfl⟩)
+    have high := b.atPoint _ inside.right.secondState (fun i h => inside.upper_close ⟨i, h, rfl⟩)
+    exact ⟨inside.span, lo, hi, .inr ⟨(rationalSignOfCleared f pos tReal _ lo (middle.trans hi)).2 low,
+      (rationalSignOfCleared f pos tReal _ (lo.trans middle) hi).1 high⟩⟩
 
-set_option genInjectivity false in
-/-- State of constructive bisection for `f(x) = t` inside a rational bracket `orig`. -/
-private inductive RatBisectState (f : Map) (t : CoherentNamed) (orig : Bounds) : Type where
-  | exact (point : Rational) (contained : orig.Contains point)
-      (hit : NamedEquivalent (Coherence.exact (realPoint (f.evalScalar point))).name t.name) :
-      RatBisectState f t orig
-  | bracket (span : Bounds) (sub : orig.lower ≤ span.lower ∧ span.upper ≤ orig.upper)
-      (signs : RatSignPair f t span) :
-      RatBisectState f t orig
+/-- Compare the original midpoint evaluation with the algebraic target, retaining equality or strict order. -/
+private def comparePoint (f : Map) {t : CoherentNamed} (tOwner : Sidecar t)
+    (tReal : NamedEquivalent t.name t.conj.name) : Bisection.Comparison (pointValue f) t := fun x =>
+  let midVal := f.evalScalar x
+  let owner := Sidecar.ofRational (RationalSidecar.exact (realPoint midVal))
+  (Sidecar.compareOrder owner tOwner (exactReal midVal) tReal).order
 
-constructive_injectivity RatBisectState
-
-private def RatBisectState.point {f : Map} {t : CoherentNamed} {orig : Bounds} :
-    RatBisectState f t orig → Rational
-  | .exact q _ _ => q
-  | .bracket s _ _ => s.lower
-
-private theorem RatBisectState.point_in {f : Map} {t : CoherentNamed} {orig : Bounds}
-    (st : RatBisectState f t orig) : orig.Contains st.point :=
-  match st with
-  | .exact _ hc _ => hc
-  | .bracket s sub _ => ⟨sub.1, s.valid.trans sub.2⟩
-
-private def ratBisectStep (f : Map) {t : CoherentNamed} (tOwner : Sidecar t)
-    (tReal : NamedEquivalent t.name t.conj.name) {orig : Bounds}
-    (st : RatBisectState f t orig) : RatBisectState f t orig :=
-  match st with
-  | .exact q hc hit => .exact q hc hit
-  | .bracket s sub signs =>
-    let mid := (s.lower + s.upper) / 2
-    have hLoLeMid : s.lower ≤ mid := by
-      have h := add_le_add_left_rat s.valid s.lower
-      have hM := mul_le_mul_of_nonneg_right_direct h (show (0 : Rational) ≤ (2 : Rational)⁻¹ by decide)
-      have eL : (s.lower + s.lower) * (2 : Rational)⁻¹ = s.lower := by
-        have h2 : (2 : Rational) * (2 : Rational)⁻¹ = 1 := by decide
-        calc (s.lower + s.lower) * (2 : Rational)⁻¹ = s.lower * (2 * (2 : Rational)⁻¹) := by ring1
-          _ = s.lower * 1 := by rw [h2]
-          _ = s.lower := by ring1
-      have eR : (s.lower + s.upper) * (2 : Rational)⁻¹ = mid := (Fraction.Field.div_eq_mul_inv_direct _ 2).symm
-      rwa [eL, eR] at hM
-    have hMidLeHi : mid ≤ s.upper := by
-      have h := add_le_add_right_direct s.valid s.upper
-      have hM := mul_le_mul_of_nonneg_right_direct h (show (0 : Rational) ≤ (2 : Rational)⁻¹ by decide)
-      have eL : (s.lower + s.upper) * (2 : Rational)⁻¹ = mid := (Fraction.Field.div_eq_mul_inv_direct _ 2).symm
-      have eR : (s.upper + s.upper) * (2 : Rational)⁻¹ = s.upper := by
-        have h2 : (2 : Rational) * (2 : Rational)⁻¹ = 1 := by decide
-        calc (s.upper + s.upper) * (2 : Rational)⁻¹ = s.upper * (2 * (2 : Rational)⁻¹) := by ring1
-          _ = s.upper * 1 := by rw [h2]
-          _ = s.upper := by ring1
-      rwa [eL, eR] at hM
-    let val := f.evalScalar mid
-    let valOwner : Sidecar (Coherence.exact (realPoint val)) :=
-      Sidecar.ofRational (RationalSidecar.exact (realPoint val))
-    match (Sidecar.compareOrder valOwner tOwner (exactReal val) tReal).order with
-    | .inl eq => .exact mid ⟨sub.1.trans hLoLeMid, hMidLeHi.trans sub.2⟩ eq
-    | .inr (.inl lt) =>
-      match signs with
-      | .inl ⟨_, hiGt⟩ => .bracket ⟨mid, s.upper, hMidLeHi⟩ ⟨sub.1.trans hLoLeMid, sub.2⟩ (.inl ⟨lt, hiGt⟩)
-      | .inr ⟨loGt, _⟩ => .bracket ⟨s.lower, mid, hLoLeMid⟩ ⟨sub.1, hMidLeHi.trans sub.2⟩ (.inr ⟨loGt, lt⟩)
-    | .inr (.inr gt) =>
-      match signs with
-      | .inl ⟨loLt, _⟩ => .bracket ⟨s.lower, mid, hLoLeMid⟩ ⟨sub.1, hMidLeHi.trans sub.2⟩ (.inl ⟨loLt, gt⟩)
-      | .inr ⟨_, hiLt⟩ => .bracket ⟨mid, s.upper, hMidLeHi⟩ ⟨sub.1.trans hLoLeMid, sub.2⟩ (.inr ⟨gt, hiLt⟩)
-
-private def ratBisectIter (f : Map) {t : CoherentNamed} (tOwner : Sidecar t)
-    (tReal : NamedEquivalent t.name t.conj.name) {orig : Bounds}
-    (init : RatBisectState f t orig) : Nat → RatBisectState f t orig
-  | 0 => init
-  | k + 1 => ratBisectStep f tOwner tReal (ratBisectIter f tOwner tReal init k)
-
-private def RatBisectState.width {f : Map} {t : CoherentNamed} {orig : Bounds} :
-    RatBisectState f t orig → Rational
-  | .exact _ _ _ => 0
-  | .bracket s _ _ => s.upper - s.lower
-
-private theorem ratBisectStep_contains_later {f : Map} {t : CoherentNamed}
-    (tOwner : Sidecar t) (tReal : NamedEquivalent t.name t.conj.name) {orig : Bounds}
-    (st : RatBisectState f t orig) :
-    match st with
-    | .exact q _ _ => (ratBisectStep f tOwner tReal st).point = q ∧ (ratBisectStep f tOwner tReal st).width = 0
-    | .bracket s _ _ =>
-      let st' := ratBisectStep f tOwner tReal st
-      s.Contains st'.point ∧
-      st'.width ≤ (s.upper - s.lower) / 2 ∧
-      (match st' with
-       | .exact _ _ _ => True
-       | .bracket s' _ _ => s.lower ≤ s'.lower ∧ s'.upper ≤ s.upper) := by
-  cases st with
-  | exact q hc hit => exact ⟨rfl, rfl⟩
-  | bracket s sub signs =>
-    dsimp only [ratBisectStep]
-    have hHalf : (s.upper - (s.lower + s.upper) / 2) = (s.upper - s.lower) / 2 ∧
-        ((s.lower + s.upper) / 2 - s.lower) = (s.upper - s.lower) / 2 := by
-      rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]
-      have h2 : (2 : Rational)⁻¹ + (2 : Rational)⁻¹ = 1 := by decide
-      constructor
-      · calc s.upper - (s.lower + s.upper) * (2 : Rational)⁻¹
-            = s.upper * ((2 : Rational)⁻¹ + (2 : Rational)⁻¹) - (s.lower + s.upper) * (2 : Rational)⁻¹ := by
-              rw [h2]; ring1
-          _ = (s.upper - s.lower) * (2 : Rational)⁻¹ := by ring1
-      · calc (s.lower + s.upper) * (2 : Rational)⁻¹ - s.lower
-            = (s.lower + s.upper) * (2 : Rational)⁻¹ - s.lower * ((2 : Rational)⁻¹ + (2 : Rational)⁻¹) := by
-              rw [h2]; ring1
-          _ = (s.upper - s.lower) * (2 : Rational)⁻¹ := by ring1
-    have hWidthNonneg : 0 ≤ (s.upper - s.lower) / 2 :=
-      div_nonneg_direct (sub_nonneg_rat s.valid) (by decide)
-    have hLoLeMid : s.lower ≤ (s.lower + s.upper) / 2 := by
-      have h := add_le_add_left_rat hWidthNonneg s.lower
-      have eL : s.lower + 0 = s.lower := by ring1
-      have eR : s.lower + (s.upper - s.lower) / 2 = (s.lower + s.upper) / 2 := by
-        rw [← hHalf.2]; ring1
-      rwa [eL, eR] at h
-    have hMidLeHi : (s.lower + s.upper) / 2 ≤ s.upper := by
-      have h := sub_le_sub_left_direct hWidthNonneg s.upper
-      have eR : s.upper - 0 = s.upper := by ring1
-      have eL : s.upper - (s.upper - s.lower) / 2 = (s.lower + s.upper) / 2 := by
-        rw [← hHalf.1]; ring1
-      rwa [eL, eR] at h
-    let midVal := f.evalScalar ((s.lower + s.upper) / 2)
-    cases hCmp : (Sidecar.compareOrder (Sidecar.ofRational (RationalSidecar.exact (realPoint midVal)))
-      tOwner (exactReal midVal) tReal).order with
-    | inl eq =>
-      exact ⟨⟨hLoLeMid, hMidLeHi⟩, hWidthNonneg, trivial⟩
-    | inr dir =>
-      cases dir with
-      | inl lt =>
-        cases signs with
-        | inl p =>
-          refine ⟨⟨hLoLeMid, hMidLeHi⟩, ?_, hLoLeMid, le_refl _⟩
-          change s.upper - (s.lower + s.upper) / 2 ≤ (s.upper - s.lower) / 2
-          rw [hHalf.1]
-        | inr p =>
-          refine ⟨⟨le_refl _, s.valid⟩, ?_, le_refl _, hMidLeHi⟩
-          change (s.lower + s.upper) / 2 - s.lower ≤ (s.upper - s.lower) / 2
-          rw [hHalf.2]
-      | inr gt =>
-        cases signs with
-        | inl p =>
-          refine ⟨⟨le_refl _, s.valid⟩, ?_, le_refl _, hMidLeHi⟩
-          change (s.lower + s.upper) / 2 - s.lower ≤ (s.upper - s.lower) / 2
-          rw [hHalf.2]
-        | inr p =>
-          refine ⟨⟨hLoLeMid, hMidLeHi⟩, ?_, hLoLeMid, le_refl _⟩
-          change s.upper - (s.lower + s.upper) / 2 ≤ (s.upper - s.lower) / 2
-          rw [hHalf.1]
-
-set_option genInjectivity false in
 /-- Certified output of constructive rational-map IVT `f(root) ≃ t` on `(u, v)`. -/
 structure RatPreimageResult (f : Map) (u v t : CoherentNamed) : Type 2 where
   /-- Constructed operationally real preimage channel strictly inside `(u, v)`. -/
@@ -2005,202 +1422,19 @@ structure RatPreimageResult (f : Map) (u v t : CoherentNamed) : Type 2 where
 
 constructive_injectivity RatPreimageResult
 
-private theorem ratBisectIter_invariants (f : Map) {t : CoherentNamed} (tOwner : Sidecar t)
-    (tReal : NamedEquivalent t.name t.conj.name) {orig : Bounds}
-    (init : RatBisectState f t orig) :
-    ∀ k : Nat,
-      (∀ j, k ≤ j →
-        ((ratBisectIter f tOwner tReal init j).point - (ratBisectIter f tOwner tReal init k).point) ^ 2 ≤
-          quarterRadius (init.width ^ 2) k) ∧
-      (ratBisectIter f tOwner tReal init k).width ^ 2 ≤ quarterRadius (init.width ^ 2) k := by
-  have hContains : ∀ (j : Nat) (st : RatBisectState f t orig),
-      match st with
-      | .exact q _ _ => (ratBisectIter f tOwner tReal st j).point = q
-      | .bracket s _ _ => s.Contains (ratBisectIter f tOwner tReal st j).point := by
-    intro j
-    induction j with
-    | zero =>
-      intro st
-      cases st with
-      | exact q _ _ => rfl
-      | bracket s _ _ => exact ⟨le_refl _, s.valid⟩
-    | succ m ih =>
-      intro st
-      have hShift : ∀ n (s0 : RatBisectState f t orig),
-          ratBisectIter f tOwner tReal s0 (n + 1) =
-            ratBisectIter f tOwner tReal (ratBisectStep f tOwner tReal s0) n := by
-        intro n
-        induction n with
-        | zero => intro s0; rfl
-        | succ p ihp =>
-          intro s0
-          change ratBisectStep f tOwner tReal (ratBisectIter f tOwner tReal s0 (p + 1)) =
-            ratBisectStep f tOwner tReal (ratBisectIter f tOwner tReal (ratBisectStep f tOwner tReal s0) p)
-          rw [ihp s0]
-      rw [hShift m st]
-      have hStep := ratBisectStep_contains_later tOwner tReal st
-      cases st with
-      | exact q hc hit =>
-        exact ih (.exact q hc hit)
-      | bracket s sub signs =>
-        dsimp only at hStep
-        have hIh := ih (ratBisectStep f tOwner tReal (.bracket s sub signs))
-        cases hNext : ratBisectStep f tOwner tReal (.bracket s sub signs) with
-        | exact q' hc' hit' =>
-          rw [hNext] at hStep hIh
-          rw [hIh]; exact hStep.1
-        | bracket s' sub' signs' =>
-          rw [hNext] at hStep hIh
-          exact ⟨hStep.2.2.1.trans hIh.1, hIh.2.trans hStep.2.2.2⟩
-  have hWidth : ∀ (k : Nat) (st : RatBisectState f t orig),
-      (ratBisectIter f tOwner tReal st k).width ^ 2 ≤ quarterRadius (st.width ^ 2) k := by
-    intro k
-    induction k with
-    | zero =>
-      intro st
-      change st.width ^ 2 ≤ quarterRadius (st.width ^ 2) 0
-      rw [quarterRadius_eq_mul_pow, pow_zero, mul_one]
-    | succ m ih =>
-      intro st
-      have hStep := ratBisectStep_contains_later tOwner tReal (ratBisectIter f tOwner tReal st m)
-      have hWLe : (ratBisectIter f tOwner tReal st (m + 1)).width ^ 2 ≤
-          ((ratBisectIter f tOwner tReal st m).width / 2) ^ 2 := by
-        change (ratBisectStep f tOwner tReal (ratBisectIter f tOwner tReal st m)).width ^ 2 ≤ _
-        cases hM : ratBisectIter f tOwner tReal st m with
-        | exact q hc hit =>
-          rw [hM] at hStep
-          rw [hStep.2]
-          change (0 : Rational) ^ 2 ≤ ((0 : Rational) / 2) ^ 2
-          decide +kernel
-        | bracket s sub signs =>
-          rw [hM] at hStep
-          have hNonneg : 0 ≤ (ratBisectStep f tOwner tReal (.bracket s sub signs)).width := by
-            cases ratBisectStep f tOwner tReal (.bracket s sub signs) with
-            | exact _ _ _ => exact le_refl _
-            | bracket s' _ _ => exact sub_nonneg_rat s'.valid
-          exact pow_le_pow_direct hNonneg hStep.2.1 2
-      have eQuarter : ((ratBisectIter f tOwner tReal st m).width / 2) ^ 2 =
-          (ratBisectIter f tOwner tReal st m).width ^ 2 / 4 := by
-        rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]
-        have h24 : (2 : Rational)⁻¹ ^ 2 = (4 : Rational)⁻¹ := by decide
-        calc ((ratBisectIter f tOwner tReal st m).width * (2 : Rational)⁻¹) ^ 2
-            = (ratBisectIter f tOwner tReal st m).width ^ 2 * (2 : Rational)⁻¹ ^ 2 := by ring1
-          _ = (ratBisectIter f tOwner tReal st m).width ^ 2 * (4 : Rational)⁻¹ := by rw [h24]
-      rw [eQuarter] at hWLe
-      have hPrev : (ratBisectIter f tOwner tReal st m).width ^ 2 / 4 ≤ quarterRadius (st.width ^ 2) m / 4 := by
-        rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]
-        exact mul_le_mul_of_nonneg_right_direct (ih st) (by decide : (0 : Rational) ≤ (4 : Rational)⁻¹)
-      have hQSucc : quarterRadius (st.width ^ 2) m / 4 = quarterRadius (st.width ^ 2) (m + 1) := by
-        rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow, Fraction.Field.div_eq_mul_inv_direct, pow_succ]
-        have hInv : ((1 : Rational) / 4) = (4 : Rational)⁻¹ := by decide
-        rw [hInv]; ring1
-      rw [hQSucc] at hPrev
-      exact hWLe.trans hPrev
-  intro k
-  refine ⟨fun j hkj => ?_, hWidth k init⟩
-  have hAdd : ratBisectIter f tOwner tReal init j =
-      ratBisectIter f tOwner tReal (ratBisectIter f tOwner tReal init k) (j - k) := by
-    have hGen : ∀ d, ratBisectIter f tOwner tReal init (k + d) =
-        ratBisectIter f tOwner tReal (ratBisectIter f tOwner tReal init k) d := by
-      intro d
-      induction d with
-      | zero => rfl
-      | succ p ihp =>
-        change ratBisectStep f tOwner tReal (ratBisectIter f tOwner tReal init (k + p)) =
-          ratBisectStep f tOwner tReal (ratBisectIter f tOwner tReal (ratBisectIter f tOwner tReal init k) p)
-        rw [ihp]
-    have hEq : k + (j - k) = j := Nat.add_sub_of_le hkj
-    have hG := hGen (j - k)
-    rw [hEq] at hG
-    exact hG
-  rw [hAdd]
-  have hCont := hContains (j - k) (ratBisectIter f tOwner tReal init k)
-  have hW := hWidth k init
-  cases hSt : ratBisectIter f tOwner tReal init k with
-  | exact q hc hit =>
-    rw [hSt] at hCont
-    change ((ratBisectIter f tOwner tReal (.exact q hc hit) (j - k)).point - q) ^ 2 ≤ _
-    rw [hCont]
-    have e0 : (q - q) ^ 2 = 0 := by ring1
-    rw [e0]
-    exact quarterRadius_nonneg (sq_nonneg_direct init.width) k
-  | bracket s sub signs =>
-    rw [hSt] at hCont hW
-    change ((ratBisectIter f tOwner tReal (.bracket s sub signs) (j - k)).point - s.lower) ^ 2 ≤ _
-    have hNonneg : 0 ≤ (ratBisectIter f tOwner tReal (.bracket s sub signs) (j - k)).point - s.lower :=
-      sub_nonneg_rat hCont.1
-    have hLeW : (ratBisectIter f tOwner tReal (.bracket s sub signs) (j - k)).point - s.lower ≤ s.upper - s.lower :=
-      sub_le_sub_right_direct hCont.2 s.lower
-    exact (pow_le_pow_direct hNonneg hLeW 2).trans hW
-
-/-- Construct the geometric approximation stream of bisection points inside `span`. -/
-private def ratBisectSource (f : Map) {t : CoherentNamed} (tOwner : Sidecar t)
-    (tReal : NamedEquivalent t.name t.conj.name) (span : Bounds)
-    (innerSigns : RatSignPair f t span) : GeometricApproximation :=
-  let init : RatBisectState f t span := .bracket span ⟨le_refl _, le_refl _⟩ innerSigns
-  let seq (k : Nat) : RatBisectState f t span := ratBisectIter f tOwner tReal init k
-  have hInv := ratBisectIter_invariants f tOwner tReal init
-  let cBound : Rational := span.lower ^ 2 + span.upper ^ 2 + 1
-  have cBoundNonneg : 0 ≤ cBound :=
-    add_nonneg_rat (add_nonneg_rat (sq_nonneg_direct _) (sq_nonneg_direct _)) (by decide)
-  have hPtBound : ∀ k, normSq (realPoint (seq k).point) ≤ cBound := fun k => by
-    have ⟨hLo, hHi⟩ := (seq k).point_in
-    have hSq : (seq k).point ^ 2 ≤ span.lower ^ 2 + span.upper ^ 2 := by
-      cases hSign : decide ((0 : Rational) ≤ (seq k).point) with
-      | true =>
-        have h0 : 0 ≤ (seq k).point := of_decide_eq_true hSign
-        have h1 : (seq k).point ^ 2 ≤ span.upper ^ 2 := pow_le_pow_direct h0 hHi 2
-        have h2 := add_le_add_direct (sq_nonneg_direct span.lower) h1
-        have e : (0 : Rational) + (seq k).point ^ 2 = (seq k).point ^ 2 := by ring1
-        rwa [e] at h2
-      | false =>
-        have h0 : (seq k).point < 0 := lt_of_not_ge (of_decide_eq_false hSign)
-        have hNeg0 : 0 ≤ -(seq k).point := by
-          have h := neg_le_neg_direct h0.le
-          have e : -(0 : Rational) = 0 := by decide
-          rw [e] at h; exact h
-        have hNegLe : -(seq k).point ≤ -span.lower := neg_le_neg_direct hLo
-        have h1 : (-(seq k).point) ^ 2 ≤ (-span.lower) ^ 2 := pow_le_pow_direct hNeg0 hNegLe 2
-        have e1 : (-(seq k).point) ^ 2 = (seq k).point ^ 2 := by ring1
-        have e2 : (-span.lower) ^ 2 = span.lower ^ 2 := by ring1
-        rw [e1, e2] at h1
-        have h2 := add_le_add_direct h1 (sq_nonneg_direct span.upper)
-        have e : (seq k).point ^ 2 + 0 = (seq k).point ^ 2 := by ring1
-        rwa [e] at h2
-    change (seq k).point ^ 2 + 0 ^ 2 ≤ cBound
-    have e0 : (seq k).point ^ 2 + (0 : Rational) ^ 2 = (seq k).point ^ 2 := by ring1
-    rw [e0]
-    have h1 := add_le_add_direct hSq (show (0 : Rational) ≤ 1 by decide)
-    have e : (seq k).point ^ 2 + 0 = (seq k).point ^ 2 := by ring1
-    rwa [e] at h1
-  { sample := fun k => realPoint (seq k).point
-    errorScale := init.width ^ 2
-    errorScale_nonneg := sq_nonneg_direct _
-    later_close := fun {i j} hij => by
-      change ((seq j).point - (seq i).point) ^ 2 + ((0 : Rational) - 0) ^ 2 ≤
-        quarterRadius (init.width ^ 2) i
-      have e : ((seq j).point - (seq i).point) ^ 2 + ((0 : Rational) - 0) ^ 2 =
-          ((seq j).point - (seq i).point) ^ 2 := by ring1
-      rw [e]
-      exact (hInv i).1 j hij
-    centerBound := cBound
-    centerBound_nonneg := cBoundNonneg
-    sample_bounded := hPtBound }
-
-/-- Prove `P(r) ≃ t · Q(r)` for the bisection limit `r = ofApproximation (ratBisectSource ...)`. -/
+/-- Prove `P(r) ≃ t · Q(r)` for the channel of the retained bisection bracket. -/
 private def ratBisectMulEq (f : Map) {u v t : CoherentNamed}
     (tOwner : Sidecar t) (tReal : NamedEquivalent t.name t.conj.name)
     (pos : PositiveOn f.den u v) (span : Bounds)
     (uLtLo : Strict u (Coherence.exact (realPoint span.lower)))
     (hiLtV : Strict (Coherence.exact (realPoint span.upper)) v)
     (innerSigns : RatSignPair f t span) :
-    let r := CoherentNamed.ofApproximation (ratBisectSource f tOwner tReal span innerSigns).toApproximation
+    let r := ((Bisection.start innerSigns).tower (comparePoint f tOwner tReal)).channel
     NamedEquivalent (polyEval f.num r).name (t.mul (polyEval f.den r)).name := by
   intro r
-  let init : RatBisectState f t span := .bracket span ⟨le_refl _, le_refl _⟩ innerSigns
-  let seq (k : Nat) : RatBisectState f t span := ratBisectIter f tOwner tReal init k
-  have hInv := ratBisectIter_invariants f tOwner tReal init
-  let src := ratBisectSource f tOwner tReal span innerSigns
+  let seq := (Bisection.start innerSigns).advance (comparePoint f tOwner tReal)
+  let bracket := (Bisection.start innerSigns).tower (comparePoint f tOwner tReal)
+  let src := bracket.source
   let st := RealProjection.source t
   have eqT := RealProjection.equivalent t tReal
   let eP := Evaluation.evaluate (gaussianPolynomial f.num) src
@@ -2300,292 +1534,109 @@ private def ratBisectMulEq (f : Map) {u v t : CoherentNamed}
       dsimp only [L]; ring1
     rw [eL] at h3; exact h1.trans h3
   have hEquiv : Equivalent eP.toApproximation (st.mul eQ).toApproximation :=
-    { compare := fun lStart rStart eps epsPos => by
-        let scale : Rational := (4 * L + 1) * init.width ^ 2
-        have scaleNonneg : 0 ≤ scale :=
-          mul_nonneg_direct (add_nonneg_rat (mul_nonneg_direct (by decide) LNonneg) (by decide))
-            (sq_nonneg_direct _)
-        have eps8Pos : 0 < eps / 8 := div_pos_direct epsPos (by decide)
-        have eps32Pos : 0 < eps / 32 := div_pos_direct epsPos (by decide)
-        let kW := Approximation.Rational.Geometric.Search.firstQuarterBelow scale 0 (eps / 8)
-        let kEP := eP.toApproximation.refineIndex 0 (eps / 32) eps32Pos
-        let kTQ := (st.mul eQ).toApproximation.refineIndex 0 (eps / 32) eps32Pos
-        let k0 : Nat := Nat.max (Nat.max lStart rStart) (Nat.max kW (Nat.max kEP kTQ))
-        have hKWLe : kW ≤ k0 := Nat.le_trans (nat_le_max_left _ _) (nat_le_max_right _ _)
-        have hKEPLe : kEP ≤ k0 :=
-          Nat.le_trans (nat_le_max_left _ _) (Nat.le_trans (nat_le_max_right _ _) (nat_le_max_right _ _))
-        have hKTQLe : kTQ ≤ k0 :=
-          Nat.le_trans (nat_le_max_right _ _) (Nat.le_trans (nat_le_max_right _ _) (nat_le_max_right _ _))
-        let hStepClose : Σ (m : Nat), PLift (k0 ≤ m ∧
-            normSq (eP.sample m - (st.mul eQ).sample m) ≤ eps / 8) := by
-          cases hSeq : seq k0 with
-          | exact q hc hit =>
-            have hPosQ : 0 < f.den.eval q := hQPosInSpan q hc
-            let eqHit : Equivalent (GeometricApproximation.exact (realPoint (f.evalScalar q))).toApproximation
-                st.toApproximation :=
-              Equivalent.trans (Equivalent.toNamed_sampling _).symm
-                (Equivalent.trans ((CoherentEvaluation.exact_agrees _).symm.trans (hit.trans eqT))
-                  (Equivalent.toNamed_sampling _))
-            let denSq : Rational := f.den.eval q ^ 2 + 1
-            have denSqPos : 0 < denSq := add_pos_of_nonneg_of_pos_direct (sq_nonneg_direct _) (by decide)
-            let tol := (eps / 8) / denSq
-            have tolPos : 0 < tol := div_pos_direct eps8Pos denSqPos
-            let cmp := eqHit.compare k0 k0 tol tolPos
-            let m := cmp.rightIndex
-            have hSeqM : (seq m).point = q := by
-              have hAdd : seq m = ratBisectIter f tOwner tReal (seq k0) (m - k0) := by
-                have hGen : ∀ d, ratBisectIter f tOwner tReal init (k0 + d) =
-                    ratBisectIter f tOwner tReal (ratBisectIter f tOwner tReal init k0) d := by
-                  intro d; induction d with
-                  | zero => rfl
-                  | succ p ihp =>
-                    change ratBisectStep f tOwner tReal (ratBisectIter f tOwner tReal init (k0 + p)) =
-                      ratBisectStep f tOwner tReal (ratBisectIter f tOwner tReal (seq k0) p)
-                    rw [ihp]
-                have hEq : k0 + (m - k0) = m := Nat.add_sub_of_le cmp.right_ge
-                have hG := hGen (m - k0)
-                rw [hEq] at hG
-                exact hG
-              rw [hAdd, hSeq]
-              have hEqEx : ∀ n, ratBisectIter f tOwner tReal (.exact q hc hit) n = .exact q hc hit := by
-                intro n; induction n with
-                | zero => rfl
-                | succ j ihj =>
-                  change ratBisectStep f tOwner tReal (ratBisectIter f tOwner tReal (.exact q hc hit) j) = _
-                  rw [ihj]; rfl
-              rw [hEqEx (m - k0)]; rfl
-            refine ⟨m, ⟨cmp.right_ge, ?_⟩⟩
-            rw [hSampleDiff m, hSeqM]
-            have hClose := cmp.close (Nat.le_refl _) (Nat.le_refl _)
-            have hSqDiff : (f.evalScalar q - (st.sample m).re) ^ 2 ≤ tol :=
-              (re_sub_sq_le_basic_normSq (realPoint (f.evalScalar q)) (st.sample m)).trans hClose.le
-            have hMulSq := mul_le_mul_of_nonneg_right_direct hSqDiff (sq_nonneg_direct (f.den.eval q))
-            have eL : (f.evalScalar q - (st.sample m).re) ^ 2 * f.den.eval q ^ 2 =
-                (f.num.eval q - (st.sample m).re * f.den.eval q) ^ 2 := by
-              have hCancel : f.evalScalar q * f.den.eval q = f.num.eval q := by
-                change (f.num.eval q / f.den.eval q) * f.den.eval q = f.num.eval q
-                rw [Fraction.Field.div_eq_mul_inv_direct, mul_assoc,
-                    mul_comm (f.den.eval q)⁻¹ _, Fraction.Field.mul_inv_cancel _ hPosQ.ne', mul_one]
-              calc (f.evalScalar q - (st.sample m).re) ^ 2 * f.den.eval q ^ 2
-                  = (f.evalScalar q * f.den.eval q - (st.sample m).re * f.den.eval q) ^ 2 := by ring1
-                _ = (f.num.eval q - (st.sample m).re * f.den.eval q) ^ 2 := by rw [hCancel]
-            rw [eL] at hMulSq
-            have hQLe : f.den.eval q ^ 2 ≤ denSq := by
-              have h := add_le_add_left_rat (show (0 : Rational) ≤ 1 by decide) (f.den.eval q ^ 2)
-              have e : f.den.eval q ^ 2 + 0 = f.den.eval q ^ 2 := by ring1
-              rw [e] at h; exact h
-            have hR : tol * f.den.eval q ^ 2 ≤ eps / 8 := by
-              have h1 := mul_le_mul_of_nonneg_left_direct hQLe tolPos.le
-              have hCancel : tol * denSq = eps / 8 := by
-                dsimp only [tol]
-                rw [Fraction.Field.div_eq_mul_inv_direct, mul_assoc,
-                    mul_comm denSq⁻¹ _, Fraction.Field.mul_inv_cancel _ denSqPos.ne', mul_one]
-              rwa [hCancel] at h1
-            exact hMulSq.trans hR
-          | bracket s sub sSigns =>
-            have hQPosLo : 0 < f.den.eval s.lower := hQPosInSpan s.lower ⟨sub.1, s.valid.trans sub.2⟩
-            have hQPosHi : 0 < f.den.eval s.upper := hQPosInSpan s.upper ⟨sub.1.trans s.valid, sub.2⟩
-            let ⟨m, hmGe, hBracketSign⟩ :
-                Σ (m : Nat), PLift (k0 ≤ m) ×
-                  PLift ((f.num.eval s.lower - (st.sample m).re * f.den.eval s.lower) *
-                         (f.num.eval s.upper - (st.sample m).re * f.den.eval s.upper) ≤ 0) := by
-              cases sSigns with
-              | inl p =>
-                let h1 := (p.1.replaceSecond (target := CoherentNamed.ofApproximation st.toApproximation) eqT).2.val
-                let h2 := (p.2.replaceFirst (target := CoherentNamed.ofApproximation st.toApproximation) eqT).2.val
-                let m := Nat.max k0 (Nat.max (show Nat from h1.secondState) (show Nat from h2.firstState))
-                refine ⟨m, ⟨nat_le_max_left _ _⟩, ⟨?_⟩⟩
-                have hLo := h1.lower (by change _ = _; rfl)
-                  ⟨m, Nat.le_trans (nat_le_max_left _ _) (nat_le_max_right _ _), rfl⟩
-                have hHi := h2.lower
-                  ⟨m, Nat.le_trans (nat_le_max_right _ _) (nat_le_max_right _ _), rfl⟩
-                  (by change _ = _; rfl)
-                change h1.gap ≤ (st.sample m).re - f.evalScalar s.lower at hLo
-                change h2.gap ≤ f.evalScalar s.upper - (st.sample m).re at hHi
-                have hLoNonneg : 0 ≤ (st.sample m).re - f.evalScalar s.lower := h1.positive.le.trans hLo
-                have hHiNonneg : 0 ≤ f.evalScalar s.upper - (st.sample m).re := h2.positive.le.trans hHi
-                have hA : f.num.eval s.lower - (st.sample m).re * f.den.eval s.lower ≤ 0 := by
-                  have hM := mul_le_mul_of_nonneg_right_direct hLoNonneg hQPosLo.le
-                  have eL : (0 : Rational) * f.den.eval s.lower = 0 := by ring1
-                  have hCancel : f.evalScalar s.lower * f.den.eval s.lower = f.num.eval s.lower := by
-                    change (f.num.eval s.lower / f.den.eval s.lower) * f.den.eval s.lower = f.num.eval s.lower
-                    rw [Fraction.Field.div_eq_mul_inv_direct, mul_assoc,
-                        mul_comm (f.den.eval s.lower)⁻¹ _, Fraction.Field.mul_inv_cancel _ hQPosLo.ne', mul_one]
-                  have eR : ((st.sample m).re - f.evalScalar s.lower) * f.den.eval s.lower =
-                      -((f.num.eval s.lower - (st.sample m).re * f.den.eval s.lower)) := by
-                    calc ((st.sample m).re - f.evalScalar s.lower) * f.den.eval s.lower
-                        = (st.sample m).re * f.den.eval s.lower - f.evalScalar s.lower * f.den.eval s.lower := by ring1
-                      _ = (st.sample m).re * f.den.eval s.lower - f.num.eval s.lower := by rw [hCancel]
-                      _ = -(f.num.eval s.lower - (st.sample m).re * f.den.eval s.lower) := by ring1
-                  rw [eL, eR] at hM
-                  have hN := neg_nonpos_rat hM
-                  have e1 : -(-(f.num.eval s.lower - (st.sample m).re * f.den.eval s.lower)) =
-                      f.num.eval s.lower - (st.sample m).re * f.den.eval s.lower := by ring1
-                  rwa [e1] at hN
-                have hB : 0 ≤ f.num.eval s.upper - (st.sample m).re * f.den.eval s.upper := by
-                  have hM := mul_le_mul_of_nonneg_right_direct hHiNonneg hQPosHi.le
-                  have eL : (0 : Rational) * f.den.eval s.upper = 0 := by ring1
-                  have hCancel : f.evalScalar s.upper * f.den.eval s.upper = f.num.eval s.upper := by
-                    change (f.num.eval s.upper / f.den.eval s.upper) * f.den.eval s.upper = f.num.eval s.upper
-                    rw [Fraction.Field.div_eq_mul_inv_direct, mul_assoc,
-                        mul_comm (f.den.eval s.upper)⁻¹ _, Fraction.Field.mul_inv_cancel _ hQPosHi.ne', mul_one]
-                  have eR : (f.evalScalar s.upper - (st.sample m).re) * f.den.eval s.upper =
-                      f.num.eval s.upper - (st.sample m).re * f.den.eval s.upper := by
-                    calc (f.evalScalar s.upper - (st.sample m).re) * f.den.eval s.upper
-                        = f.evalScalar s.upper * f.den.eval s.upper - (st.sample m).re * f.den.eval s.upper := by ring1
-                      _ = f.num.eval s.upper - (st.sample m).re * f.den.eval s.upper := by rw [hCancel]
-                  rwa [eL, eR] at hM
-                have hMul := mul_le_mul_of_nonneg_right_direct hA hB
-                have eR : (0 : Rational) * (f.num.eval s.upper - (st.sample m).re * f.den.eval s.upper) = 0 := by ring1
-                rwa [eR] at hMul
-              | inr p =>
-                let h1 := (p.1.replaceFirst (target := CoherentNamed.ofApproximation st.toApproximation) eqT).2.val
-                let h2 := (p.2.replaceSecond (target := CoherentNamed.ofApproximation st.toApproximation) eqT).2.val
-                let m := Nat.max k0 (Nat.max (show Nat from h1.firstState) (show Nat from h2.secondState))
-                refine ⟨m, ⟨nat_le_max_left _ _⟩, ⟨?_⟩⟩
-                have hLo := h1.lower ⟨m, Nat.le_trans (nat_le_max_left _ _) (nat_le_max_right _ _), rfl⟩
-                  (by change _ = _; rfl)
-                have hHi := h2.lower (by change _ = _; rfl)
-                  ⟨m, Nat.le_trans (nat_le_max_right _ _) (nat_le_max_right _ _), rfl⟩
-                change h1.gap ≤ f.evalScalar s.lower - (st.sample m).re at hLo
-                change h2.gap ≤ (st.sample m).re - f.evalScalar s.upper at hHi
-                have hLoNonneg : 0 ≤ f.evalScalar s.lower - (st.sample m).re := h1.positive.le.trans hLo
-                have hHiNonneg : 0 ≤ (st.sample m).re - f.evalScalar s.upper := h2.positive.le.trans hHi
-                have hA : 0 ≤ f.num.eval s.lower - (st.sample m).re * f.den.eval s.lower := by
-                  have hM := mul_le_mul_of_nonneg_right_direct hLoNonneg hQPosLo.le
-                  have eL : (0 : Rational) * f.den.eval s.lower = 0 := by ring1
-                  have hCancel : f.evalScalar s.lower * f.den.eval s.lower = f.num.eval s.lower := by
-                    change (f.num.eval s.lower / f.den.eval s.lower) * f.den.eval s.lower = f.num.eval s.lower
-                    rw [Fraction.Field.div_eq_mul_inv_direct, mul_assoc,
-                        mul_comm (f.den.eval s.lower)⁻¹ _, Fraction.Field.mul_inv_cancel _ hQPosLo.ne', mul_one]
-                  have eR : (f.evalScalar s.lower - (st.sample m).re) * f.den.eval s.lower =
-                      f.num.eval s.lower - (st.sample m).re * f.den.eval s.lower := by
-                    calc (f.evalScalar s.lower - (st.sample m).re) * f.den.eval s.lower
-                        = f.evalScalar s.lower * f.den.eval s.lower - (st.sample m).re * f.den.eval s.lower := by ring1
-                      _ = f.num.eval s.lower - (st.sample m).re * f.den.eval s.lower := by rw [hCancel]
-                  rwa [eL, eR] at hM
-                have hB : f.num.eval s.upper - (st.sample m).re * f.den.eval s.upper ≤ 0 := by
-                  have hM := mul_le_mul_of_nonneg_right_direct hHiNonneg hQPosHi.le
-                  have eL : (0 : Rational) * f.den.eval s.upper = 0 := by ring1
-                  have hCancel : f.evalScalar s.upper * f.den.eval s.upper = f.num.eval s.upper := by
-                    change (f.num.eval s.upper / f.den.eval s.upper) * f.den.eval s.upper = f.num.eval s.upper
-                    rw [Fraction.Field.div_eq_mul_inv_direct, mul_assoc,
-                        mul_comm (f.den.eval s.upper)⁻¹ _, Fraction.Field.mul_inv_cancel _ hQPosHi.ne', mul_one]
-                  have eR : ((st.sample m).re - f.evalScalar s.upper) * f.den.eval s.upper =
-                      -(f.num.eval s.upper - (st.sample m).re * f.den.eval s.upper) := by
-                    calc ((st.sample m).re - f.evalScalar s.upper) * f.den.eval s.upper
-                        = (st.sample m).re * f.den.eval s.upper - f.evalScalar s.upper * f.den.eval s.upper := by ring1
-                      _ = (st.sample m).re * f.den.eval s.upper - f.num.eval s.upper := by rw [hCancel]
-                      _ = -(f.num.eval s.upper - (st.sample m).re * f.den.eval s.upper) := by ring1
-                  rw [eL, eR] at hM
-                  have hN := neg_nonpos_rat hM
-                  have e1 : -(-(f.num.eval s.upper - (st.sample m).re * f.den.eval s.upper)) =
-                      f.num.eval s.upper - (st.sample m).re * f.den.eval s.upper := by ring1
-                  rwa [e1] at hN
-                have hMul := mul_le_mul_of_nonneg_left_direct hB hA
-                have eR : (f.num.eval s.lower - (st.sample m).re * f.den.eval s.lower) * 0 = 0 := by ring1
-                rwa [eR] at hMul
-            refine ⟨m, ⟨hmGe.down, ?_⟩⟩
-            rw [hSampleDiff m]
-            have hDist : ((seq m).point - s.lower) ^ 2 ≤ quarterRadius (init.width ^ 2) k0 := by
-              have h := (hInv k0).1 m hmGe.down
-              change ((seq m).point - (seq k0).point) ^ 2 ≤ _ at h
-              rw [hSeq] at h; exact h
-            have hW : (s.upper - s.lower) ^ 2 ≤ quarterRadius (init.width ^ 2) k0 := by
-              have h := (hInv k0).2
-              change (seq k0).width ^ 2 ≤ _ at h
-              rw [hSeq] at h; exact h
-            have hInLo : span.Contains s.lower := ⟨sub.1, s.valid.trans sub.2⟩
-            have hInHi : span.Contains s.upper := ⟨sub.1.trans s.valid, sub.2⟩
-            have hInM : span.Contains (seq m).point := (seq m).point_in
-            let gLo := f.num.eval s.lower - (st.sample m).re * f.den.eval s.lower
-            let gHi := f.num.eval s.upper - (st.sample m).re * f.den.eval s.upper
-            let gM := f.num.eval (seq m).point - (st.sample m).re * f.den.eval (seq m).point
-            have hGLoSq : gLo ^ 2 ≤ (gHi - gLo) ^ 2 := by
-              have h1 : 0 ≤ gHi ^ 2 := sq_nonneg_direct gHi
-              have h2 : 0 ≤ -(2 * (gLo * gHi)) := by
-                have h := neg_le_neg_direct
-                  (mul_le_mul_of_nonneg_left_direct hBracketSign.down (by decide : (0 : Rational) ≤ 2))
-                have e : -(2 * (0 : Rational)) = 0 := by decide
-                rw [e] at h; exact h
-              have hSum := add_le_add_direct h1 h2
-              have eL : (0 : Rational) + 0 = 0 := by decide
-              have eR : gHi ^ 2 + -(2 * (gLo * gHi)) = (gHi - gLo) ^ 2 - gLo ^ 2 := by ring1
-              rw [eL, eR] at hSum; exact le_of_sub_nonneg_direct hSum
-            have hDiff1 : (gHi - gLo) ^ 2 ≤ L * quarterRadius (init.width ^ 2) k0 :=
-              (hLipSpan s.upper s.lower (st.sample m).re hInHi hInLo (hTBound m)).trans
-                (mul_le_mul_of_nonneg_left_direct hW LNonneg)
-            have hDiff2 : (gM - gLo) ^ 2 ≤ L * quarterRadius (init.width ^ 2) k0 :=
-              (hLipSpan (seq m).point s.lower (st.sample m).re hInM hInLo (hTBound m)).trans
-                (mul_le_mul_of_nonneg_left_direct hDist LNonneg)
-            have hSqSplit : gM ^ 2 ≤ 2 * ((gM - gLo) ^ 2 + gLo ^ 2) := by
-              have h : 0 ≤ (gM - 2 * gLo) ^ 2 := sq_nonneg_direct _
-              have e : (gM - 2 * gLo) ^ 2 = 2 * ((gM - gLo) ^ 2 + gLo ^ 2) - gM ^ 2 := by ring1
-              rw [e] at h; exact le_of_sub_nonneg_direct h
-            have hBound1 := hSqSplit.trans (mul_le_mul_of_nonneg_left_direct
-              (add_le_add_direct hDiff2 (hGLoSq.trans hDiff1)) (by decide : (0 : Rational) ≤ 2))
-            have hBound2 : 2 * (L * quarterRadius (init.width ^ 2) k0 + L * quarterRadius (init.width ^ 2) k0) ≤
-                quarterRadius scale k0 := by
-              rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
-              have hLe : 4 * L ≤ 4 * L + 1 := by
-                have h := add_le_add_left_rat (show (0 : Rational) ≤ 1 by decide) (4 * L)
-                have e : 4 * L + 0 = 4 * L := by ring1
-                rw [e] at h; exact h
-              have hMul := mul_le_mul_of_nonneg_right_direct hLe
-                (mul_nonneg_direct (sq_nonneg_direct init.width)
-                  (pow_nonneg_direct (by decide : (0 : Rational) ≤ (4 : Rational)⁻¹) k0))
-              have eL : 4 * L * (init.width ^ 2 * (4 : Rational)⁻¹ ^ k0) =
-                  2 * (L * (init.width ^ 2 * (4 : Rational)⁻¹ ^ k0) +
-                       L * (init.width ^ 2 * (4 : Rational)⁻¹ ^ k0)) := by ring1
-              have eR : (4 * L + 1) * (init.width ^ 2 * (4 : Rational)⁻¹ ^ k0) =
-                  scale * (4 : Rational)⁻¹ ^ k0 := by dsimp only [scale]; ring1
-              rwa [eL, eR] at hMul
-            have hQ : quarterRadius scale k0 < eps / 8 :=
-              (quarterRadius_antitone scaleNonneg hKWLe).trans_lt
-                (Approximation.Rational.Geometric.Search.firstQuarterBelow_accurate
-                  scale scaleNonneg 0 (eps / 8) eps8Pos)
-            exact (hBound1.trans hBound2).trans hQ.le
-        let ⟨m, hm⟩ := hStepClose
-        exact
-          { leftIndex := m
-            rightIndex := m
-            left_ge := Nat.le_trans (Nat.le_trans (nat_le_max_left _ _) (nat_le_max_left _ _)) hm.down.1
-            right_ge := Nat.le_trans (Nat.le_trans (nat_le_max_right _ _) (nat_le_max_left _ _)) hm.down.1
-            close := fun {i j} hi hj => by
-              have hQEP : quarterRadius eP.errorScale m < eps / 32 :=
-                (quarterRadius_antitone eP.errorScale_nonneg (Nat.le_trans hKEPLe hm.down.1)).trans_lt
-                  (eP.toApproximation.refineIndex_accurate 0 (eps / 32) eps32Pos)
-              have hQTQ : quarterRadius (st.mul eQ).errorScale m < eps / 32 :=
-                (quarterRadius_antitone (st.mul eQ).errorScale_nonneg (Nat.le_trans hKTQLe hm.down.1)).trans_lt
-                  ((st.mul eQ).toApproximation.refineIndex_accurate 0 (eps / 32) eps32Pos)
-              have h1 : normSq (eP.sample i - eP.sample m) ≤ eps / 32 := (eP.later_close hi).trans hQEP.le
-              have h2 : normSq (eP.sample m - (st.mul eQ).sample m) ≤ eps / 8 := hm.down.2
-              have h3 : normSq ((st.mul eQ).sample m - (st.mul eQ).sample j) ≤ eps / 32 := by
-                have hSym : normSq ((st.mul eQ).sample m - (st.mul eQ).sample j) =
-                    normSq ((st.mul eQ).sample j - (st.mul eQ).sample m) := by
-                  have e : (st.mul eQ).sample m - (st.mul eQ).sample j =
-                      -((st.mul eQ).sample j - (st.mul eQ).sample m) := by ring1
-                  rw [e]; exact Gaussian.Norm.Basic.normSq_neg _
-                rw [hSym]; exact ((st.mul eQ).later_close hj).trans hQTQ.le
-              have hTri1 := normSq_sub_le_two_mul_add
-                (eP.sample i) (eP.sample m) ((st.mul eQ).sample j)
-              have hTri2 := normSq_sub_le_two_mul_add
-                (eP.sample m) ((st.mul eQ).sample m) ((st.mul eQ).sample j)
-              have hMid := hTri2.trans (mul_le_mul_of_nonneg_left_direct
-                (add_le_add_direct h2 h3) (by decide : (0 : Rational) ≤ 2))
-              have hFull := hTri1.trans (mul_le_mul_of_nonneg_left_direct
-                (add_le_add_direct h1 hMid) (by decide : (0 : Rational) ≤ 2))
-              have hSumLt : 2 * (eps / 32 + 2 * (eps / 8 + eps / 32)) < eps := by
-                rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]
-                have hC : (2 : Rational) * ((32 : Rational)⁻¹ + 2 * ((8 : Rational)⁻¹ + (32 : Rational)⁻¹)) < 1 := by
-                  decide +kernel
-                have hM := mul_lt_mul_of_pos_left_direct epsPos hC
-                have eL : eps * (2 * ((32 : Rational)⁻¹ + 2 * ((8 : Rational)⁻¹ + (32 : Rational)⁻¹))) =
-                    2 * (eps * (32 : Rational)⁻¹ + 2 * (eps * (8 : Rational)⁻¹ + eps * (32 : Rational)⁻¹)) := by ring1
-                have eR : eps * 1 = eps := by ring1
-                rwa [eL, eR] at hM
-              exact hFull.trans_lt hSumLt } }
+    Sequence.Equivalence.equivalent_of_cofinal_samples _ _ fun start target positive => by
+      let paid := bracket.stageForSquaredWidth L LNonneg start target positive
+      let k0 := paid.val
+      have hStepClose : ∃ m, k0 ≤ m ∧ normSq (eP.sample m - (st.mul eQ).sample m) ≤ target := by
+        cases hSeq : seq k0 with
+        | hit q hc hit =>
+          have hPosQ : 0 < f.den.eval q := hQPosInSpan q hc
+          let eqHit : Equivalent (GeometricApproximation.exact (realPoint (f.evalScalar q))).toApproximation
+              st.toApproximation :=
+            Equivalent.trans (Equivalent.toNamed_sampling _).symm
+              (Equivalent.trans ((CoherentEvaluation.exact_agrees _).symm.trans (hit.trans eqT))
+                (Equivalent.toNamed_sampling _))
+          let denSq : Rational := f.den.eval q ^ 2 + 1
+          have denSqPos : 0 < denSq := add_pos_of_nonneg_of_pos_direct (sq_nonneg_direct _) (by decide)
+          let tol := target / denSq
+          have tolPos : 0 < tol := div_pos_direct positive denSqPos
+          let cmp := eqHit.compare k0 k0 tol tolPos
+          let m := cmp.rightIndex
+          have hSeqM := (Bisection.start innerSigns).point_of_hit (comparePoint f tOwner tReal) hSeq cmp.right_ge
+          refine ⟨m, cmp.right_ge, ?_⟩
+          rw [hSampleDiff m, hSeqM]
+          have hClose := cmp.close (Nat.le_refl _) (Nat.le_refl _)
+          have hSqDiff : (f.evalScalar q - (st.sample m).re) ^ 2 ≤ tol :=
+            (re_sub_sq_le_basic_normSq (realPoint (f.evalScalar q)) (st.sample m)).trans hClose.le
+          have hMulSq := mul_le_mul_of_nonneg_right_direct hSqDiff (sq_nonneg_direct (f.den.eval q))
+          have eL : (f.evalScalar q - (st.sample m).re) ^ 2 * f.den.eval q ^ 2 =
+              (f.num.eval q - (st.sample m).re * f.den.eval q) ^ 2 := by
+            have hCancel : f.evalScalar q * f.den.eval q = f.num.eval q := by
+              change (f.num.eval q / f.den.eval q) * f.den.eval q = f.num.eval q
+              rw [Fraction.Field.div_eq_mul_inv_direct, mul_assoc,
+                  mul_comm (f.den.eval q)⁻¹ _, Fraction.Field.mul_inv_cancel _ hPosQ.ne', mul_one]
+            calc (f.evalScalar q - (st.sample m).re) ^ 2 * f.den.eval q ^ 2
+                = (f.evalScalar q * f.den.eval q - (st.sample m).re * f.den.eval q) ^ 2 := by ring1
+              _ = (f.num.eval q - (st.sample m).re * f.den.eval q) ^ 2 := by rw [hCancel]
+          rw [eL] at hMulSq
+          have hQLe : f.den.eval q ^ 2 ≤ denSq := by
+            have h := add_le_add_left_rat (show (0 : Rational) ≤ 1 by decide) (f.den.eval q ^ 2)
+            have e : f.den.eval q ^ 2 + 0 = f.den.eval q ^ 2 := by ring1
+            rw [e] at h; exact h
+          have hR : tol * f.den.eval q ^ 2 ≤ target := by
+            have h1 := mul_le_mul_of_nonneg_left_direct hQLe tolPos.le
+            have hCancel : tol * denSq = target := by
+              dsimp only [tol]
+              rw [Fraction.Field.div_eq_mul_inv_direct, mul_assoc,
+                  mul_comm denSq⁻¹ _, Fraction.Field.mul_inv_cancel _ denSqPos.ne', mul_one]
+            rwa [hCancel] at h1
+          exact hMulSq.trans hR
+        | bracket s sub sSigns =>
+          have hQPosLo : 0 < f.den.eval s.lower := hQPosInSpan s.lower ⟨sub.1, s.valid.trans sub.2⟩
+          have hQPosHi : 0 < f.den.eval s.upper := hQPosInSpan s.upper ⟨sub.1.trans s.valid, sub.2⟩
+          obtain ⟨m, hm, between⟩ := Strict.IntervalSampler.cofinal_between tReal sSigns k0
+          let ty := (st.sample m).re
+          have lower {q : Rational} (pos : 0 < f.den.eval q) (le : f.evalScalar q ≤ ty) :
+              f.num.eval q - ty * f.den.eval q ≤ 0 :=
+            Fraction.Order.Boundary.sub_nonpositive_iff.mpr ((div_le_iff_pos pos).mp le)
+          have upper {q : Rational} (pos : 0 < f.den.eval q) (le : ty ≤ f.evalScalar q) :
+              0 ≤ f.num.eval q - ty * f.den.eval q := sub_nonneg_direct ((le_div_iff_pos pos).mp le)
+          have signs := between.imp
+            (fun h => And.intro (lower hQPosLo h.1) (upper hQPosHi h.2))
+            (fun h => And.intro (lower hQPosHi h.1) (upper hQPosLo h.2))
+          refine ⟨m, hm, ?_⟩
+          rw [hSampleDiff m]
+          have inside := bracket.sample_inside hm
+          change (seq k0).enclosure.Contains (seq m).point at inside
+          rw [hSeq] at inside
+          let g (x : Rational) := f.num.eval x - (st.sample m).re * f.den.eval x
+          have residual := Data.Rat.Interval.residual_sq_le_of_endpoint_signs s g inside LNonneg (by
+            intro y hy
+            exact hLipSpan y (seq m).point _ ⟨sub.1.trans hy.1, hy.2.trans sub.2⟩ (seq m).point_in (hTBound m)) signs
+          have width := paid.property.2
+          change L * (seq k0).enclosure.width ^ 2 < target at width
+          rw [hSeq] at width
+          exact residual.trans width.le
+      obtain ⟨m, hm, residual⟩ := hStepClose
+      exact ⟨m, m, paid.property.1.trans hm, paid.property.1.trans hm, residual⟩
   exact eqP.trans (hEquiv.toNamed.trans eqTQ.symm)
+
+/-- Construct the interior preimage and retain the rational intervals that compute its channel. -/
+def rationalPreimageOfSignChangeWithBracket (f : Map) {u v t : CoherentNamed}
+    (uReal : NamedEquivalent u.name u.conj.name)
+    (vReal : NamedEquivalent v.name v.conj.name)
+    (tOwner : Sidecar t) (tReal : NamedEquivalent t.name t.conj.name)
+    (uv : Strict u v) (pos : PositiveOn f.den u v)
+    (signs :
+      (Strict (f.eval u (pos.strictZeroLt uReal (.inr (NamedEquivalent.refl _)) (.inl uv))) t ×
+       Strict t (f.eval v (pos.strictZeroLt vReal (.inl uv) (.inr (NamedEquivalent.refl _))))) ⊕
+      (Strict t (f.eval u (pos.strictZeroLt uReal (.inr (NamedEquivalent.refl _)) (.inl uv))) ×
+       Strict (f.eval v (pos.strictZeroLt vReal (.inl uv) (.inr (NamedEquivalent.refl _)))) t)) :
+    Data.CCL.Name.RealBracket.Realization (RatPreimageResult f u v t) RatPreimageResult.root := by
+  let ⟨span, uLtLo, hiLtV, innerSigns⟩ := findRationalInnerBracket f uReal vReal tReal uv pos signs
+  let bracket := (Bisection.start innerSigns).tower (comparePoint f tOwner tReal)
+  let src := bracket.source
+  let r := CoherentNamed.ofApproximation src.toApproximation
+  have rReal : NamedEquivalent r.name r.conj.name := bracket.isReal
+  have uLtR : Strict u r := bracket.strictLower uLtLo
+  have rLtV : Strict r v := bracket.strictUpper hiLtV
+  have denPos : Strict (Coherence.exact 0) (polyEval f.den r) :=
+    pos.strictZeroLt rReal (.inl uLtR) (.inl rLtV)
+  have mulEq : NamedEquivalent (polyEval f.num r).name (t.mul (polyEval f.den r)).name :=
+    ratBisectMulEq f tOwner tReal pos span uLtLo hiLtV innerSigns
+  have imageEq : NamedEquivalent (f.eval r denPos).name t.name :=
+    equiv_of_mul_equiv_pos denPos ((f.eval_mul_den r denPos).trans mulEq)
+  exact ⟨⟨r, rReal, uLtR, rLtV, denPos, imageEq, mulEq⟩, bracket, rfl⟩
 
 /-- Constructive rational-map IVT: given `f : Map`, `PositiveOn f.den u v`, `u < v` operationally
 real, algebraic real target `t` (`tOwner : Sidecar t`), and strict opposite signs of `f(u) - t` and
@@ -2600,55 +1651,8 @@ def rationalPreimageOfSignChange (f : Map) {u v t : CoherentNamed}
        Strict t (f.eval v (pos.strictZeroLt vReal (.inl uv) (.inr (NamedEquivalent.refl _))))) ⊕
       (Strict t (f.eval u (pos.strictZeroLt uReal (.inr (NamedEquivalent.refl _)) (.inl uv))) ×
        Strict (f.eval v (pos.strictZeroLt vReal (.inl uv) (.inr (NamedEquivalent.refl _)))) t)) :
-    RatPreimageResult f u v t := by
-  let ⟨span, uLtLo, hiLtV, innerSigns⟩ := findRationalInnerBracket f uReal vReal tReal uv pos signs
-  let src := ratBisectSource f tOwner tReal span innerSigns
-  let r := CoherentNamed.ofApproximation src.toApproximation
-  have rReal : NamedEquivalent r.name r.conj.name :=
-    (CoherentNamed.conj_geometricWith src src (NamedEquivalent.refl _) (fun k => by
-      rw [Gaussian.Basic.conj_eq_canonical]
-      apply Gaussian.Basic.ext
-      · rfl
-      · change (0 : Rational) = -0; decide)).symm
-  have uLtR : Strict u r :=
-    { firstState := uLtLo.firstState
-      firstPersists := uLtLo.firstPersists
-      secondState := (0 : Nat)
-      secondPersists := fun hv => hv
-      gap := uLtLo.gap
-      positive := uLtLo.positive
-      lower := fun {vx vy} hvx hvy => by
-        obtain ⟨k, _, hvyEq⟩ := hvy
-        have hLo := uLtLo.lower hvx (by change _ = _; rfl)
-        change uLtLo.gap ≤ span.lower - vx.re at hLo
-        rw [hvyEq]
-        change uLtLo.gap ≤
-          (ratBisectIter f tOwner tReal (.bracket span ⟨le_refl _, le_refl _⟩ innerSigns) k).point - vx.re
-        exact hLo.trans (sub_le_sub_right_direct
-          (ratBisectIter f tOwner tReal (.bracket span ⟨le_refl _, le_refl _⟩ innerSigns) k).point_in.1 vx.re) }
-  have rLtV : Strict r v :=
-    { firstState := (0 : Nat)
-      firstPersists := fun hv => hv
-      secondState := hiLtV.secondState
-      secondPersists := hiLtV.secondPersists
-      gap := hiLtV.gap
-      positive := hiLtV.positive
-      lower := fun {vx vy} hvx hvy => by
-        obtain ⟨k, _, hvxEq⟩ := hvx
-        have hHi := hiLtV.lower (by change _ = _; rfl) hvy
-        change hiLtV.gap ≤ vy.re - span.upper at hHi
-        rw [hvxEq]
-        change hiLtV.gap ≤
-          vy.re - (ratBisectIter f tOwner tReal (.bracket span ⟨le_refl _, le_refl _⟩ innerSigns) k).point
-        exact hHi.trans (sub_le_sub_left_direct
-          (ratBisectIter f tOwner tReal (.bracket span ⟨le_refl _, le_refl _⟩ innerSigns) k).point_in.2 vy.re) }
-  have denPos : Strict (Coherence.exact 0) (polyEval f.den r) :=
-    pos.strictZeroLt rReal (.inl uLtR) (.inl rLtV)
-  have mulEq : NamedEquivalent (polyEval f.num r).name (t.mul (polyEval f.den r)).name :=
-    ratBisectMulEq f tOwner tReal pos span uLtLo hiLtV innerSigns
-  have imageEq : NamedEquivalent (f.eval r denPos).name t.name :=
-    equiv_of_mul_equiv_pos denPos ((f.eval_mul_den r denPos).trans mulEq)
-  exact ⟨r, rReal, uLtR, rLtV, denPos, imageEq, mulEq⟩
+    RatPreimageResult f u v t :=
+  (rationalPreimageOfSignChangeWithBracket f uReal vReal tOwner tReal uv pos signs).result
 
 end Purelib.Dynamics.Interval.RationalMap
 end

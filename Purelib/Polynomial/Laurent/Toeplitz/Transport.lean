@@ -25,7 +25,6 @@ open Purelib.RationalFunctions.Curve.Canonical.Circle
 variable {source : LaurentPolynomial} {normalized : Normalized source}
 variable {paths : Boundary.Substitutions normalized.polynomial} {clearance : Boundary.Clearance paths}
 
-set_option genInjectivity false in
 /-- The actual transformed symbol's original circle comparison and its own recurrence boundary ledger. -/
 structure Comparison (original : Toeplitz.Comparison normalized paths clearance)
     (target : LaurentPolynomial) (orientation : Orientation) where

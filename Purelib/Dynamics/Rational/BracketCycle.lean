@@ -429,7 +429,6 @@ theorem absDiff_lower_le_of_signChange {f : CoordinatePolynomial} {J : Interval.
 
 /-! ### Exact rational minimal `m`-cycles (`RatCycleInput`) -/
 
-set_option genInjectivity false in
 /-- An exact rational minimal `m`-cycle (`m ≥ 2`) for `P ∈ ℚ[X]`. -/
 structure RatCycleInput (P : CoordinatePolynomial) (m : Nat) where
   /-- Period is at least `2`. -/
@@ -615,7 +614,6 @@ def sortDistinct {n : Nat} (f : Fin n → Rational)
 
 /-! ### Shrinkable rational bracket cycles (`RatBracketCycle`) -/
 
-set_option genInjectivity false in
 /-- Structural transitivity, strict ordering, nesting, containment, and step-tracking laws
 for a shrinkable rational bracket cycle. -/
 structure RatBracketCycleLaws (P : CoordinatePolynomial) (m : Nat)
@@ -637,7 +635,6 @@ structure RatBracketCycleLaws (P : CoordinatePolynomial) (m : Nat)
   sample_step : ∀ (k : Nat) (i : Fin ((m - 1) + 1)),
     absDiff (P.eval (sample k i)) (sample k (perm i)) ≤ err k
 
-set_option genInjectivity false in
 /-- A shrinkable purely rational bracket cycle of minimal period `m ≥ 2` for `P ∈ ℚ[X]`.
 
 Packages a single-cycle permutation `perm : Fin m → Fin m` on `m` strictly ordered

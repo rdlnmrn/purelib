@@ -85,7 +85,6 @@ namespace Purelib.Riemann.RootContinuation.PreparedNewtonPairedDoubleBoundary
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Integration.Path in
-set_option genInjectivity false in
 /-- Two sequential traversals of a retained paired band boundary.
 
 The second traversal starts at the first's actual finish owner, and the cached summary retains the exact concatenation

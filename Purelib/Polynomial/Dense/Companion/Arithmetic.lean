@@ -31,7 +31,6 @@ open Purelib.LinearAlgebra renaming Matrix -> SquareMatrix
 open Purelib.LinearAlgebra.PolynomialMatrix
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply vector_ext)
 
-set_option genInjectivity false in
 /-- The scalar operation represented by the corresponding original tensor operator. -/
 inductive Operation where
   /-- The tensor sum represents addition of the original eigenvalues. -/
@@ -113,7 +112,6 @@ end Operation
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
 variable {firstPolynomial secondPolynomial : DensePolynomial K}
 
-set_option genInjectivity false in
 /-- Both original polynomial companions with one actual computed arithmetic operator and its cached polynomial evidence.
 
 Each retained input is the same original complete companion, including its

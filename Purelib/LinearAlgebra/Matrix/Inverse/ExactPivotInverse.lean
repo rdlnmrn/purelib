@@ -50,7 +50,6 @@ def selectPivot {size : Nat} (matrix :
         exact nonzero (allZero row column)
       exact impossible.elim
 
-set_option genInjectivity false in
 /-- An exact finite inverse retains its scaled-inverse data and nonzero scalar.
 
 The original matrix indexes both multiplication identities. Its same retained

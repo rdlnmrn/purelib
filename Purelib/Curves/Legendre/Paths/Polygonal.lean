@@ -38,7 +38,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational.Affine
 open Purelib.Topology.Knot.Braid
 
-set_option genInjectivity false in
 /-- Complete prepared data for a finite polygonal Legendre path in one shared separating chart. -/
 structure Prepared (size : Nat) (vertices : Fin (size + 1) → Canonical) where
   /-- Whole-leg clearances from zero and one on every original affine leg. -/

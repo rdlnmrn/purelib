@@ -18,7 +18,6 @@ this submitted reduction, not of the existence of another integral basis.
 
 namespace Purelib.LinearAlgebra.Matrix.Integral.Check
 
-set_option genInjectivity false in
 /-- The certified result of comparing all entries of two integral matrices.
 
 A valid result proves equality at every pair of bounded row and column indices. An invalid result retains one row, one

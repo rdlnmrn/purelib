@@ -8,6 +8,7 @@ public import Purelib.LinearAlgebra.Gaussian.Norm
 public import Purelib.LinearAlgebra.Matrix.Arithmetic
 public import Purelib.LinearAlgebra.Matrix.Hermitian
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Inverse
+import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity
 import Purelib.LinearAlgebra.Matrix.Hermitian.Gram
 public import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Basic
 public import Purelib.LinearAlgebra.Matrix.Multiplication
@@ -804,7 +805,6 @@ via Hermitian congruence diagonalization. -/
 
 /-! ## Executable certified Roberts sign iterator -/
 
-set_option genInjectivity false in
 /-- Certified Roberts sign-iteration state at depth `k ≥ 1`, retaining the exact rational
 Hermitian matrix `S`, its rational square-defect upper bound `a ≥ 0` (`0 ⪯ S² - I ⪯ a I`),
 and the approximate spectral projection `P = (I - S) / 2`. -/
@@ -883,6 +883,54 @@ theorem action_gap_one {n : Nat} (it : CertifiedIterate n) (v : Data.Vector Cano
 @[expose] def iterateFrom {n : Nat} : Nat → CertifiedIterate n → CertifiedIterate n
   | 0, it => it
   | k + 1, it => iterateFrom k it.step
+
+/-- The successor of a finite iteration advances its last certified state. -/
+theorem iterateFrom_succ {n : Nat} (it : CertifiedIterate n) (k : Nat) :
+    it.iterateFrom (k + 1) = (it.iterateFrom k).step := by
+  induction k generalizing it with
+  | zero => rfl
+  | succ k ih => exact ih it.step
+
+/-- Continuing a saved Roberts iterate computes exactly the state at the combined depth. -/
+theorem iterateFrom_add {n : Nat} (it : CertifiedIterate n) (base extra : Nat) :
+    (it.iterateFrom base).iterateFrom extra = it.iterateFrom (base + extra) := by
+  induction extra with
+  | zero => rfl
+  | succ extra ih => rw [iterateFrom_succ, ih, Nat.add_succ, iterateFrom_succ]
+
+/-- One Roberts step reduces the squared defect bound by at least a factor of four. -/
+theorem step_errorBound_le {n : Nat} (it : CertifiedIterate n) :
+    it.step.errorBound ≤ it.errorBound * (1 / 4) := by
+  let a := it.errorBound
+  change a ^ 2 / (4 * (1 + a)) ≤ a * (1 / 4)
+  apply (div_le_iff_pos (mul_pos_direct (by decide +kernel : (0 : Rational) < 4)
+    (add_pos_of_pos_of_nonneg_direct (by decide +kernel : (0 : Rational) < 1) it.errorBound_nonneg))).mpr
+  calc
+    a ^ 2 = a ^ 2 + 0 := (add_zero _).symm
+    _ ≤ a ^ 2 + a := add_le_add_direct (le_refl _) it.errorBound_nonneg
+    _ = a * (((1 / 4 : Rational) * 4) * (1 + a)) := by
+      rw [show ((1 / 4 : Rational) * 4) = 1 from by decide +kernel]
+      ring1
+    _ = _ := by ring1
+
+/-- The entry displacement of one projection step is paid by the new squared defect bound. -/
+theorem projection_step_entry {n : Nat} (it : CertifiedIterate n) (i j : Fin n) :
+    Data.Gaussian.Norm.Basic.normSq (it.step.proj i j - it.proj i j) ≤
+      (1 / 4) * it.step.errorBound := by
+  let v := Vector.Unit.unitVector (K := Canonical) j
+  let diff := Arithmetic.add it.step.proj (neg it.proj)
+  have coord := Norm.coordinate_le_vector (matrixVector diff v) i
+  change Data.Gaussian.Norm.Basic.normSq (matrixVector (Arithmetic.add it.step.proj (neg it.proj))
+    (Vector.Unit.unitVector j) i) ≤ _ at coord
+  rw [matrixVector_unitVector, Arithmetic.add_apply, Arithmetic.neg_apply,
+    ← Data.Gaussian.Basic.sub_eq_add_neg] at coord
+  have eqn : Norm.vector (matrixVector diff v) = (1 / 4) *
+      (quadraticForm (Arithmetic.add (mul it.step.matrix it.step.matrix) (neg (scaleIdentity 1))) v).re :=
+    projection_step_diff_norm it.isHermitian _ (invertOfActionGap it.matrix it.isHermitian
+      (by decide +kernel : (0 : Rational) < 1) it.action_gap_one).property v
+  have bound := it.step.sq_sub_id_upper v
+  rw [unitVector_norm, mul_one] at bound
+  exact coord.trans (eqn.trans_le (mul_le_mul_of_nonneg_left_direct bound (by decide +kernel)))
 
 end CertifiedIterate
 

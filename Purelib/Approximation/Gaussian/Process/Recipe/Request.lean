@@ -60,6 +60,8 @@ def sourceTarget (control : IntegrationReplay.Control)
   | .divide child numerator lower _, target => child.sourceTarget control
       ((target * (lower * lower)) / (4 * (Comparison.normSqFromReduced numerator + child.centerBound control + 1)))
 
+  | .inverse child _ coefficient _, target => child.sourceTarget control (target / coefficient)
+
 /-- Compute a finite source index satisfying the numerical recipe's propagated target, starting no earlier than the
 supplied index. -/
 def refine (control : IntegrationReplay.Control)

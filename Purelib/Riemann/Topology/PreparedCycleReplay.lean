@@ -214,7 +214,6 @@ end
 
 open Purelib.Curves in
 open Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts in
-set_option genInjectivity false in
 /-- Replacement certified banks indexed by an original prepared boundary cycle.
 
 Each bank retains the original path, owner seed, depth and diameter, giving an exact restoration interface for the four
@@ -291,7 +290,6 @@ end
 
 open Purelib.Curves in
 open Purelib.Curves.Hyperelliptic.Differentials in
-set_option genInjectivity false in
 /-- Retained executable pieces of a bridge or finite-cut cycle.
 
 Each centered bank carries its actual finite edge list and dependent endpoint chain. The displayed anchors and sheet
@@ -376,7 +374,6 @@ end
 
 open Purelib.Curves in
 open Purelib.Curves.Hyperelliptic.Differentials in
-set_option genInjectivity false in
 /-- An exact cycle-state restoration cache linked to its original prepared cycle.
 
 The retained executable pieces and rational source allowance carry equations identifying the original switched state and

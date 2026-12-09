@@ -59,7 +59,6 @@ abbrev Query (source : PolynomialSegment) (realRequest imaginaryRequest : Accura
 abbrev Reply (source : PolynomialSegment) :=
   Sum (SourcePoint (projected source).eval) (SourcePoint (projectedIm source).eval)
 
-set_option genInjectivity false in
 /-- An observed coordinate request rejected the wrong source owner or an invalid original tag. -/
 inductive Failure (source : PolynomialSegment) (realRequest imaginaryRequest : AccuracyRequest) where
   /-- The returned reply belongs to the other original coordinate source. -/

@@ -30,7 +30,6 @@ open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
 open Purelib.Data.Gaussian
 
-set_option genInjectivity false in
 /-- Defining count, cost, budget and local-allocation equations for `Targets`. -/
 structure TargetsLaws {sheets : Nat} {start finish : LiftedPoint sheets}
     (original : LiftedPath sheets start finish) (stage count : Nat)
@@ -50,7 +49,6 @@ structure TargetsLaws {sheets : Nat} {start finish : LiftedPoint sheets}
   /-- The endpoint allocation reuses the same computed scalar allocation. -/
   endpoint_eq : endpoint = localBound
 
-set_option genInjectivity false in
 /-- Cached source allocations for one original finite lifted path and actual geometric request.
 
 The original cell count is retained once. Its exact rational square and a

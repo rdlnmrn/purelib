@@ -27,7 +27,6 @@ open Purelib.Topology.Knot.Braid
 variable {count : Nat} {boxes : Fin count → Box} {first last : Rational}
   {events : Events boxes first last} {block : Block events} {pair : Fin (count * count)}
 
-set_option genInjectivity false in
 /-- The two actual ordinal chart bijections and one signed generator of the original singleton exchange. -/
 public structure Ranked (exchange : block.SingletonExchange pair) where
   /-- The original lower chart's label-to-rank bijection. -/

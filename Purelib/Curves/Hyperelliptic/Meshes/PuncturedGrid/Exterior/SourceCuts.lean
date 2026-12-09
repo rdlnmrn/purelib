@@ -107,7 +107,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {regular : RegularBounds.Data cap} {domains :
     FaceDomainBank lifted.frames base.faces.regulars}
 
-set_option genInjectivity false in
 /-- The shared cut bank extended by every actual endpoint of the original exterior source preparation.
 
 Membership certificates retain both all previous cuts and the complete original source-point bank. -/
@@ -237,7 +236,6 @@ end SourceCuts
 
 namespace SourceCuts
 
-set_option genInjectivity false in
 /-- Retain the automatically constructed reciprocal data and the original exterior source preparation alongside the cut
 bank that contains its points. -/
 structure SourcePreparation (domains : FaceDomainBank lifted.frames base.faces.regulars)

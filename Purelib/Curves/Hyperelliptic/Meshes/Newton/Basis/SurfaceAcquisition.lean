@@ -123,7 +123,6 @@ namespace SurfaceAcquisition.RequestedSurfaceRuns
 
 end SurfaceAcquisition.RequestedSurfaceRuns
 
-set_option genInjectivity false in
 /-- The physical and observation meshes are acquired together at the depth required by all parent runs. -/
 structure SurfaceAcquisition where
   /-- The physical spatial acquisition after including the original observation depth. -/ spatial :

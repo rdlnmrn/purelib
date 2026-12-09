@@ -37,7 +37,6 @@ open Purelib.Approximation.Gaussian.Equivalence (Comparison NamedEquivalent)
 theorem tailRequest_positive {ceiling : Fraction.Rational} (positive : 0 < ceiling) : 0 < tailRequest ceiling :=
   Fraction.Order.Field.div_pos_direct (Fraction.Order.Arithmetic.pow_pos_direct positive 2) (by decide +kernel)
 
-set_option genInjectivity false in
 /-- The actual square comparison, native tail and same-channel common enclosure retain their original factories. -/
 structure Tail (channel : CoherentNamed) (parameter : Canonical) (square : SquareIdentity channel parameter)
     (floor : Nat) (ceiling : Fraction.Rational) (positive : 0 < ceiling) where

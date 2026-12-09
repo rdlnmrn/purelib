@@ -474,7 +474,6 @@ public theorem connectionPhaseCells_original (quarter : Quadrant) (side : Fin 3)
     ((phaseProgram quarter side).model stage).cells = [connectionPhaseCells quarter side stage] :=
   (phaseProgram_admitted quarter side).cellOfModel_original stage _ rfl
 
-set_option genInjectivity false in
 /-- One source cache retains the original sum models, their exact sum programme and its complete observation. -/
 public structure ConnectionSource (quarter : Quadrant) (side : Fin 3) : Type 1 where
   /-- The retained sum models pairing the target and phase programmes. -/
@@ -925,7 +924,6 @@ open Purelib.LinearAlgebra.Coordinates2 (Matrix)
 
 universe u
 
-set_option genInjectivity false in
 /-- A finite family of separately retained, delayed source rows.
 
 Each original indexed producer is evaluated at most once, when its row is
@@ -960,7 +958,6 @@ public theorem DeferredRows.ofFn_get {size : Nat} {family : Fin size → Type u}
 @[expose] public def PreimageRegion (inverse target : RationalMap) : Type :=
   (region : { value : RationalMap // value = inverse.compose target }) × RationalMap.Expressions region.val
 
-set_option genInjectivity false in
 /-- The inverse and separately delayed expression, chart-jet and preimage caches. -/
 public structure AreaCaches (quarter : Quadrant) (row : Row quarter) where
   /-- The retained inverse sector map with its defining equation. -/

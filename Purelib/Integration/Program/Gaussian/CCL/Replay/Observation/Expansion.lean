@@ -128,7 +128,7 @@ private theorem step_recorded {Error : Type*}
       | ok value =>
           rcases value with ⟨next, ball⟩
           unfold Controller.residualAfter
-          cases decision : Controller.residualDecision control count upper next ball with
+          cases decision : Controller.residualDecision count upper next ball with
           | inl emission =>
               simp only [-eq_self, -iff_self, decision, Protocol.pure, Append.append_nil]
               rfl

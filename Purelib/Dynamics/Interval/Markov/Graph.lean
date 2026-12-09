@@ -26,7 +26,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Provenance.Algebraic (Sidecar)
 open Purelib.Dynamics.Interval.EndpointCover
 
-set_option genInjectivity false in
 /-- A finite strictly ordered partition `p_0 < p_1 < ... < p_k` of real algebraic channels,
 inducing `k` adjacent `OwnedInterval` regions `[p_i, p_{i+1}]`. -/
 structure OrderedPartition (k : Nat) where
@@ -116,7 +115,6 @@ abbrev CoverEdge (polynomial : CoefficientPolynomial) {k : Nat}
     (partition.region src).left (partition.region src).right
     (partition.region dst).left (partition.region dst).right
 
-set_option genInjectivity false in
 /-- A finite directed Markov covering graph over an `OrderedPartition k`.
 
 The executable boolean adjacency matrix `adj` supports finite graph algorithms
@@ -225,7 +223,6 @@ theorem shiftCyclic_one {n : Nat} (pos : 0 < n) (i : Fin n) :
     rw [hEq]
     exact Nat.mod_self n
 
-set_option genInjectivity false in
 /-- An admissible cyclic word of length `n > 0` in a `MarkovGraph`. -/
 structure AdmissibleCycle {polynomial : CoefficientPolynomial} {k : Nat}
     {partition : OrderedPartition k} (graph : MarkovGraph polynomial partition)

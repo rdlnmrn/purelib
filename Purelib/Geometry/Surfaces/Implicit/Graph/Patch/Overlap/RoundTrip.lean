@@ -20,7 +20,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 variable {equation : Sparse Rational 3} {box other : Box} {normal otherNormal : Fin 3}
   {anchor : Fin 3 → Rational}
 
-set_option genInjectivity false in
 /-- A checked leg of a transition retains the exact clipped inspection and any refined crossing. -/
 public inductive SliceStep (patch : Patch equation box normal) (here : box.Contains anchor)
     (there : other.Contains anchor) (depth : Nat) where
@@ -58,7 +57,6 @@ public theorem gap_to_anchor_le (saved : SliceSample crossing depth) {residual :
   exact sum.trans (Arithmetic.add_le_add_direct (saved.native_lift_gap depth axis)
     (patch.liftAtAllowance_covers here small depth axis))
 
-set_option genInjectivity false in
 /-- A round trip keeps the outgoing inspection and attempts a return only after a checked outgoing sample. -/
 public inductive RoundTrip (source : SliceSample crossing depth) (otherPatch : Patch equation other otherNormal)
     (middleDepth returnDepth : Nat) where

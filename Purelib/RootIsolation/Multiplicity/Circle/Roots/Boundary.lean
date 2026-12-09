@@ -63,7 +63,6 @@ theorem mapped_constant (prepared : Prepared input) :
   rewrite [Stages.Images.coefficientMap_zero _ rfl] at same
   exact (congrArg (fun polynomial => polynomial.eval 0) prepared.mapped_eq).trans same.symm
 
-set_option genInjectivity false in
 /-- The actual constant-unit preparation at the original requested startup rows.
 
 Zero rows retain no reciprocal. Positive rows retain one original Gaussian
@@ -131,7 +130,6 @@ theorem select_selection {prepared : Prepared input} {rows : Nat} (constant : Co
 end Constant
 end Boundary
 
-set_option genInjectivity false in
 /-- The actual original truncated boundary on the same inventory's retained labelled coordinates.
 
 The same original formal bank and geometric inventory remain correctness

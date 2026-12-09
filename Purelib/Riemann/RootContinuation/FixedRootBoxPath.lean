@@ -61,7 +61,6 @@ theorem one : Inside 1 := by decide +kernel
 
 end Inside
 
-set_option genInjectivity false in
 /-- A nonvanishing rational-parameter path with separate movement budgets for two original fixed root boxes.
 
 The record retains both original owners and budgets, bounds each source-to-path movement, and supplies a nonnegative

@@ -61,7 +61,6 @@ private theorem rateSlope_nonneg (saved : NamedPreimage system box)
     (pivot : SecantRanges system.pivot box) : 0 ≤ rateSlope saved pivot :=
   Arithmetic.mul_nonneg_direct (Certificate.correctionMagnitude_nonneg saved.attempt) (pivotSlope_nonneg pivot)
 
-set_option genInjectivity false in
 /-- One retained original root box provides a uniform inverse name on a positive rational ray square.
 
 The continuation keeps the original correction, inward image and signed
@@ -303,11 +302,17 @@ public theorem requestDepth_eq (continuation : Continuation saved) {first last :
   (continuation.certify firstIn).requestDepth_eq_of_rate (continuation.certify lastIn) rfl tolerance
 
 /-- Read the original implicit normal preimage at the requested rational residual accuracy. -/
+@[expose] public def reading (continuation : Continuation saved) {next : Point Rational}
+    (member : continuation.target.Contains ⟨next.x, next.y⟩) (tolerance : Rational) :
+    (continuation.certify member).Reading :=
+  let map := continuation.certify member
+  (map.start saved.attempt.seed).advance (map.requestDepth tolerance + 1)
+
+/-- Read the retained point of the continued normal system at the supplied tolerance. -/
 public def read (continuation : Continuation saved) {next : Point Rational}
     (member : continuation.target.Contains ⟨next.x, next.y⟩) (tolerance : Rational) :
     {point : Vector3 Rational // box.Contains (spatialCoordinate point)} :=
-  let map := continuation.certify member
-  map.iterate saved.attempt.seed (map.requestDepth tolerance + 1)
+  (continuation.reading member tolerance).point
 
 /-- Every continued reading is the original correction of its actual selected previous iterate. -/
 public theorem read_step (continuation : Continuation saved) {next : Point Rational}
@@ -330,9 +335,12 @@ public theorem read_strictInside (continuation : Continuation saved) {next : Poi
 /-- All three original equations of the queried projective normal ray satisfy the same request. -/
 public theorem read_residual (continuation : Continuation saved) {next : Point Rational}
     (member : continuation.target.Contains ⟨next.x, next.y⟩) {tolerance : Rational} (positive : 0 < tolerance) :
-    (continuation.equations next).ResidualWithin (continuation.read member tolerance).val tolerance :=
-  let map := continuation.certify member
-  fun axis => map.residual_le_request saved.attempt.seed positive (Nat.le_succ _) axis
+    (continuation.equations next).ResidualWithin (continuation.read member tolerance).val tolerance := by
+  intro axis
+  apply (continuation.reading member tolerance).residual positive _ axis
+  change _ ≤ 0 + ((continuation.certify member).requestDepth tolerance + 1)
+  rw [Nat.zero_add]
+  exact Nat.le_succ _
 
 /-- Every continued exact cleared Jacobian has the same strict determinant sign as the original one. -/
 public theorem determinant_sameSign (continuation : Continuation saved) {next : Point Rational}

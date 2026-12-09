@@ -456,7 +456,6 @@ variable {polynomial : ClearPath.GaussianPolynomial} {ambient : Box} {grid :
   ClearGrid polynomial ambient}
 variable {box : Box} (window : WindowBoundary.Window grid box)
 
-set_option genInjectivity false in
 /-- Retain an ordered cell-circuit tree, its cell list and lifted product.
 
 The window selection, ordered readback and lifted comparison refer to these

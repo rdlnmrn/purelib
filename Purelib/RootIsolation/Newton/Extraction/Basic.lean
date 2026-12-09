@@ -51,7 +51,6 @@ public section
 
 namespace Purelib.RootIsolation.Newton.Extraction.Basic
 
-set_option genInjectivity false in
 /-- Source-box displacement, protected-strip and band-Taylor laws for a local Newton extraction. -/
 structure OutputSourceLaws
     {p : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
@@ -82,7 +81,6 @@ structure OutputSourceLaws
       Dense.Gaussian.Bounds.Box.Taylor.denseTaylorRemainderBound p current.box * radius ^ 2) ≤
         Dense.Gaussian.Derivative.Separation.Squarefree.derivativeMargin squarefree current.box
 
-set_option genInjectivity false in
 /-- Centered-square geometry, winding and diagonal-accuracy laws for an extracted Newton box. -/
 structure OutputBoxLaws
     {p : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
@@ -103,7 +101,6 @@ structure OutputBoxLaws
   /-- The extracted box's squared diagonal is at most the squared requested accuracy. -/
   diagonalSq_le : box.diagonalSq ≤ epsilon ^ 2
 
-set_option genInjectivity false in
 /-- Complete local output: a strictly nested clear box with raw winding four
 and the requested squared-diagonal accuracy.
 

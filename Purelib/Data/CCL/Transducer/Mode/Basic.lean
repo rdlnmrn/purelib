@@ -45,7 +45,6 @@ namespace Mode.Basic
 
 open Purelib.Approximation.Gaussian in
 open Purelib.Data.CCL in
-set_option genInjectivity false in
 
 /-- Retain a normalization loop's kind, count, Gaussian process, exact state and global loop-domain certificate.
 
@@ -71,7 +70,6 @@ open Purelib.Approximation.Gaussian in
 open Purelib.Data.CCL.Encoding in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 
 /-- Retain a Gaussian residual process state with a common squared-norm upper bound below its exact padding target.
 
@@ -97,7 +95,6 @@ end Mode.Basic.ResidualState
 namespace Mode.Basic
 
 open Purelib.Approximation.Gaussian in
-set_option genInjectivity false in
 
 /-- Retain a Gaussian process and one of its exact states before initial normalization. -/
 structure InitialState where
@@ -114,7 +111,6 @@ namespace Mode.Basic
 
 open Purelib.Approximation.Gaussian in
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 
 /-- Retain a low-normalization count and exact Gaussian process state with squared norm strictly below 43/20.
 
@@ -135,7 +131,6 @@ namespace Mode.Basic.LowState
 
 end Mode.Basic.LowState
 open Purelib.Data.CCL in
-set_option genInjectivity false in
 /-- Retain exactly one initial, low, loop or residual transducer state with its corresponding process owner and
 certificates.
 

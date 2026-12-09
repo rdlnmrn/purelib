@@ -103,7 +103,6 @@ public instance (mesh : SectionMesh proposal) (leaves : List Nat) (entries : Fin
     existsDecidable (extra + 1) _
   infer_instance
 
-set_option genInjectivity false in
 /-- An ordered original polygonal boundary word placed on this common polynomial trace.
 
 The exact ambient key bracket carriers, joined original vertex indices
@@ -119,7 +118,6 @@ public structure Word (mesh : SectionMesh proposal) (leaves : List Nat)
   /-- Every original oriented paired-side occurrence appears in the same retained word. -/
   covers : ∀ index, Covers mesh leaves entries index
 
-set_option genInjectivity false in
 /-- Check the actual original word or retain the exact failed original occurrence. -/
 public inductive WordCheck (mesh : SectionMesh proposal) (leaves : List Nat)
     (entries : Fin (extra + 1) → Occurrence mesh) (anchors : Fin (extra + 2) → Fin 4) where
@@ -152,7 +150,6 @@ public def checkWord (mesh : SectionMesh proposal) (leaves : List Nat)
 /-- The coarse occurrence follows the full trace from the first anchor to the last. -/
 @[expose] public def outerAnchors : Fin 2 → Fin 4 := Fin.cases 0 (fun _ => 3)
 
-set_option genInjectivity false in
 /-- The same three original trace intervals refine the one coarse and three refined occurrences.
 
 Each interval has the same pair of ordered bracket anchors on its two

@@ -198,7 +198,6 @@ private theorem positionNat_complete (predicate : Tag → Bool) (word : List Tag
 
 variable {K : Type*} [CommRing K] [DecidableEq K] {polynomial : DensePolynomial K} {bank : Bank polynomial}
 
-set_option genInjectivity false in
 /-- The cached original positions of every occurrence in the same retained selected word.
 
 Both words and their labels remain owned by the original selection. Tags,

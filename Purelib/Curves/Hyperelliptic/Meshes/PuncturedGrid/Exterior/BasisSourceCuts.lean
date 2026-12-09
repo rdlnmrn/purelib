@@ -67,7 +67,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {regular : Charts.Reciprocal.Disk.RegularBounds.Data cap} {domains :
     FaceDomainBank lifted.frames base.faces.regulars}
 
-set_option genInjectivity false in
 /-- One common cut bank containing every original exterior basis source partition.
 
 The previous cut bank and all source points are retained in their original order, with exact readback equalities. -/

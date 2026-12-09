@@ -110,7 +110,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
 open Purelib.Topology.Surface in
-set_option genInjectivity false in
 /-- Two original differential comparisons with one paid paired-area budget and a common contact stage.
 
 Both retained cut comparisons preserve their original inputs; their contact requests share the exact path tolerance and

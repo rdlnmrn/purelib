@@ -35,7 +35,6 @@ open Purelib.Data.Gaussian
 
 /-! ## Executable chamber-continuation state -/
 
-set_option genInjectivity false in
 /-- Channel, allowance, nesting and next-step stability laws for `ChamberContinuationState`. -/
 structure ChamberContinuationLaws {reference : CoefficientTable} (chamber : SimpleRootChamber reference)
     (table : CoefficientTable) (family : Owner.Family.Basic.OwnerFamily table.polynomial reference.degree)
@@ -57,7 +56,6 @@ structure ChamberContinuationLaws {reference : CoefficientTable} (chamber : Simp
   stable : ∀ index : chamber.Index,
     table.refinementEvaluationBound guardTarget (budgetBox index) < (family.owner index).clearance.bound
 
-set_option genInjectivity false in
 /-- One finite state of the repeatable simple-root controller.  `budgetBox`
 is the retained parent on which the *next* coefficient perturbation was
 budgeted; the live owner may already be strictly smaller. -/

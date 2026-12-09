@@ -43,7 +43,6 @@ variable {K : Type*} [ExplicitField K]
 
 section
 
-set_option genInjectivity false in
 /-- Directrix ratio reconstruction and nondegeneracy laws for the `a ≠ 0` parabola chart. -/
 private structure ParabolaAChartDirectrixLaws (conic : Conic K) (focus : Point K)
     (directrix : Line K) (beta gamma : K) : Prop where
@@ -58,7 +57,6 @@ private structure ParabolaAChartDirectrixLaws (conic : Conic K) (focus : Point K
   /-- The focus has nonzero evaluation on the normalized directrix. -/
   normalizedFocusOff : focus.x + beta * focus.y + gamma ≠ 0
 
-set_option genInjectivity false in
 /-- Normalized conic coefficient equations for the `a ≠ 0` parabola chart. -/
 private structure ParabolaAChartCoefficientLaws (conic : Conic K) (focus : Point K)
     (beta gamma : K) : Prop where
@@ -71,7 +69,6 @@ private structure ParabolaAChartCoefficientLaws (conic : Conic K) (focus : Point
   /-- The normalized constant records the focus squared norm and squared directrix offset. -/
   cNormalized : conic.c / conic.f = (1 + beta ^ 2) * (focus.x ^ 2 + focus.y ^ 2) - gamma ^ 2
 
-set_option genInjectivity false in
 /-- Normalized focus/directrix data for the chart with nonzero directrix x-normal.
 
 The record keeps the directrix ratios, nondegeneracy conditions and conic coefficient equations divided by the nonzero
@@ -390,7 +387,6 @@ private theorem parabolaACharts_unique
     ExplicitField.eq_of_mul_eq_mul_left coordinateFactorNonzero yProductsEqual
   exact ⟨Plane.Point.ext xEqual yEqual, betaEqual, gammaEqual⟩
 
-set_option genInjectivity false in
 /-- Normalized focus/directrix data for a horizontal directrix.
 
 Its x-normal vanishes; the retained offset ratio and conic equations use the nonzero `x²` coefficient. -/

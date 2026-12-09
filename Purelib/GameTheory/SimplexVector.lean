@@ -18,7 +18,6 @@ open Purelib.LinearAlgebra.LinearProgramming
 
 variable {n : Nat}
 
-set_option genInjectivity false in
 /-- A finite rational strategy distributes unit mass over the displayed pure actions. -/
 structure SimplexVector (n : Nat) where
   /-- The probability of each pure action. -/

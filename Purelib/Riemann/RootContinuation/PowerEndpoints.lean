@@ -43,7 +43,6 @@ open Purelib.Polynomial.Power.Gaussian (reference_degree)
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Data.Gaussian.Norm.Nonzero (nonzero_of_normSq_eq_one)
 
-set_option genInjectivity false in
 /-- Protected factor region and operational comparisons for one retained endpoint program.
 
 This compact nominal record groups the unit-cofactor protection region, the
@@ -61,7 +60,6 @@ public structure EndpointComparison
   /-- Named equivalence between the endpoint program name and the saved root output name. -/
   named : Equivalence.NamedEquivalent leftName rightName
 
-set_option genInjectivity false in
 /-- The complete original move-endpoint data and both saved-root handoffs.
 
 This nominal record retains the original bridge and input family, both point
@@ -307,7 +305,6 @@ private theorem bridge_eq_cast_of_heq {left right newRight : GaussianPolynomial}
   cases rightSame
   exact eq_of_heq same
 
-set_option genInjectivity false in
 /-- The saved rebase phase endpoints and their original moved/selected root comparisons.
 
 The phase and bridge are the original retained values, and the moved and

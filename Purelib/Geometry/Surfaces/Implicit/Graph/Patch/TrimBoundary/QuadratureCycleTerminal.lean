@@ -26,7 +26,6 @@ open Boundary (ReadingRequest TurningTerms)
 
 variable {equation trim : Sparse Rational 3}
 
-set_option genInjectivity false in
 /-- A finite terminal reading uses the same original arc, request and retained terminal span. -/
 public inductive TerminalReading (arc : ChartArc equation trim) (request : ReadingRequest arc.patch trim) where
   /-- An omitted terminal contributes zero to the finite observation. -/

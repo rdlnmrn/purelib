@@ -49,7 +49,6 @@ open Purelib.Polynomial.Dense.Derivative (derivative)
 
 open Purelib.Polynomial in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- Exact pointwise derivative and box-majorant defining equations for cached primitive derivative bounds. -/
 structure PrimitiveDerivativeBoundsLaws {polynomial : Polynomial} {box : Box}
     {clearance : RegionClearance polynomial box} {initial : Model polynomial box}
@@ -65,7 +64,6 @@ structure PrimitiveDerivativeBoundsLaws {polynomial : Polynomial} {box : Box}
     root-derivative bound. -/
   bound_eq : bound = 2 * (derivativeUpper * root.inverseUpper + numeratorUpper * root.bound)
 
-set_option genInjectivity false in
 /-- Cached derivative bounds for the product of a fixed numerator and every refinement of an original inverse-root
 model.
 

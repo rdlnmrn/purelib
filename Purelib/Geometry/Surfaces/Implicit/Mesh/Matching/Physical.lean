@@ -34,7 +34,6 @@ variable (first : SectionMesh firstProposal) (last : SectionMesh lastProposal)
   Fin.cast vertices corner.vertex = moved.vertex ∧
     (first.manifold.incidence.mate corner).map (first.cornerAt last faces) = last.manifold.incidence.mate moved
 
-set_option genInjectivity false in
 /-- The two independent physical sections agree at their original indexed vertices and face occurrences.
 
 Each retained vertex evaluates at its own original ambient coordinates
@@ -51,7 +50,6 @@ public structure PhysicalAlignment where
   /-- Each original directed corner retains its index and exact paired occurrence. -/
   incidence : ∀ code, first.PhysicalIncidence last vertexCount faceCount code
 
-set_option genInjectivity false in
 /-- The two original indexed sections align or a particular original condition obstructs this matching. -/
 public inductive PhysicalCheck
   /-- The two original vertex bank lengths differ. -/

@@ -22,7 +22,6 @@ open Purelib.Topology.Surface.Sewing
 
 variable {vertices faces : Nat} {owner : Triangulation vertices faces}
 
-set_option genInjectivity false in
 /-- The compact original face selection keeps the actual compact region and its full certificates. -/
 public structure Selection (owner : Triangulation vertices faces) (member : Fin faces → Prop) where
   /-- Number of actual vertices used by the selected original faces. -/

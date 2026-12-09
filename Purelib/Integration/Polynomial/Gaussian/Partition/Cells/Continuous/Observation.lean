@@ -73,7 +73,6 @@ abbrev SegmentQuery (source : PolynomialSegment) (realRequest imaginaryRequest :
 instance (source : Source.PolynomialPath) (realRequest imaginaryRequest : AccuracyRequest) :
     DecidableEq (Query source realRequest imaginaryRequest) := queryDecidableEq source realRequest imaginaryRequest
 
-set_option genInjectivity false in
 /-- A failed ordered-path request records the actual owner mismatch or segment obstruction. -/
 inductive Failure : (source : Source.PolynomialPath) → AccuracyRequest → AccuracyRequest → Type where
   /-- A reply belongs to a different source-segment occurrence. -/

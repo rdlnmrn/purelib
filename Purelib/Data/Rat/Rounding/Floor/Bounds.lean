@@ -3,6 +3,8 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast
 public import Purelib.Data.Rat.Rounding.Floor
 import Purelib.Data.Rat.Fraction.Cast.Order
+import Purelib.Data.Int.Order
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.QuotientFreeOmega
@@ -36,27 +38,58 @@ theorem floor_eq_of_bounds (integer : Int) (value : Fraction.Rational)
     exact (not_lt_of_ge bound) upper
   omega
 
-/-- The reciprocal of the computed ceiling-plus-one count is below a positive rational width.
+private theorem succ_toNat_le_iff {value : Int} {count : Nat} (positive : 0 < count) :
+    value.toNat + 1 ≤ count ↔ value < (count : Int) := by
+  cases value with
+  | ofNat n => exact Purelib.Data.Int.Order.natCast_lt_iff.symm
+  | negSucc n =>
+    change 0 < count ↔ Int.negSucc n < (count : Int)
+    exact ⟨fun _ => by omega0, fun _ => positive⟩
 
-The count is the successor of the natural ceiling of the reciprocal width.
-Its exact positive cast and the original ceiling bound provide the strict
-comparison without an unbounded search or a caller-supplied sufficient count. -/
+/-- For a positive width, one plus the natural truncation of the floor of `amount / width` is the
+least positive count whose share is strictly below that width, for any signed rational amount. -/
+theorem div_natCast_lt_iff {amount width : Fraction.Rational} {count : Nat}
+    (positive : 0 < width) (countPositive : 0 < count) :
+    amount / (count : Fraction.Rational) < width ↔ (floor (amount / width)).toNat + 1 ≤ count := by
+  let ratio := amount / width
+  have cut := intCast_le_iff_floor (count : Int) ratio
+  rw [Int.cast_natCast] at cut
+  have countPos := Fraction.Cast.Order.natCast_pos_direct countPositive
+  constructor
+  · intro small
+    have scaled := (Fraction.Order.Field.div_lt_iff_pos countPos).mp small
+    rw [Fraction.Field.mul_comm] at scaled
+    have below : ratio < (count : Fraction.Rational) := (Fraction.Order.Field.div_lt_iff_pos positive).mpr scaled
+    exact (succ_toNat_le_iff countPositive).mpr
+      (Purelib.Data.Int.Order.lt_of_not_le (fun above => below.2 (cut.mpr above)))
+  · intro enough
+    have strict := (succ_toNat_le_iff countPositive).mp enough
+    have below : ratio < (count : Fraction.Rational) := Fraction.Order.Arithmetic.lt_of_not_ge_direct
+      (fun above => (Purelib.Data.Int.Order.lt_iff_le_and_not_ge.mp strict).2 (cut.mp above))
+    have scaled := (Fraction.Order.Field.div_lt_iff_pos positive).mp below
+    rw [Fraction.Field.mul_comm] at scaled
+    exact (Fraction.Order.Field.div_lt_iff_pos countPos).mpr scaled
+
+/-- Dividing any rational amount by any count above the ceiling of its ratio to a positive width
+gives a reading strictly below that width. -/
+theorem div_lt_of_ceilNat_lt {amount width : Fraction.Rational} {count : Nat}
+    (positive : 0 < width) (above : Rounding.Floor.ceilNat (amount / width) < count) :
+    amount / (count : Fraction.Rational) < width := by
+  let ratio := amount / width
+  have pos := Nat.zero_lt_of_lt above
+  have floorLe := (Fraction.Cast.Order.intCast_le_intCast_iff_direct (floor ratio) (ceil ratio)).mp
+    (Fraction.Order.Basic.le_trans _ _ _ (intCast_floor_le ratio) (le_intCast_ceil ratio))
+  have ceilLt := (succ_toNat_le_iff (value := ceil ratio) pos).mp above
+  apply (div_natCast_lt_iff positive pos).mpr
+  apply (succ_toNat_le_iff pos).mpr
+  exact Purelib.Data.Int.Order.lt_of_not_le (fun reverse =>
+    (Purelib.Data.Int.Order.lt_iff_le_and_not_ge.mp ceilLt).2 (Purelib.Data.Int.Order.le_trans reverse floorLe))
+
+/-- The reciprocal of the computed ceiling-plus-one count is below a positive rational width. -/
 theorem reciprocal_ceilNat_lt (width : Fraction.Rational) (positive : 0 < width) :
-    1 / ((Rounding.Floor.ceilNat (1 / width) + 1 : Nat) : Fraction.Rational) < width := by
-  have countPositive : 0 < ((Rounding.Floor.ceilNat (1 / width) + 1 : Nat) : Fraction.Rational) :=
-    Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ _)
-  have ceiling := Rounding.Floor.le_natCast_ceilNat_of_nonneg
-    (Fraction.Order.Field.div_pos_direct (by decide : (0 : Fraction.Rational) < 1) positive).1
-  have increased : (Rounding.Floor.ceilNat (1 / width) : Fraction.Rational) <
-      ((Rounding.Floor.ceilNat (1 / width) + 1 : Nat) : Fraction.Rational) :=
-    Fraction.Cast.Order.natCast_lt_direct (Nat.lt_succ_self _)
-  have strict : 1 / width < ((Rounding.Floor.ceilNat (1 / width) + 1 : Nat) : Fraction.Rational) :=
-    ⟨Fraction.Order.Basic.le_trans _ _ _ ceiling increased.1,
-      fun reverse => increased.2 (Fraction.Order.Basic.le_trans _ _ _ reverse ceiling)⟩
-  have paid := (Fraction.Order.Field.div_lt_iff_pos positive).mp strict
-  apply (Fraction.Order.Field.div_lt_iff_pos countPositive).mpr
-  rw [Fraction.Field.mul_comm]
-  exact paid
+    1 / ((Rounding.Floor.ceilNat (1 / width) + 1 : Nat) : Fraction.Rational) < width :=
+  div_lt_of_ceilNat_lt positive (Nat.lt_succ_self _)
+
 end Purelib.Data.Rat.Rounding.Floor.Bounds
 
 end

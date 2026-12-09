@@ -102,7 +102,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {regular : Disk.RegularBounds.Data cap} {domains :
     Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars}
 
-set_option genInjectivity false in
 /-- One original exterior occurrence and its paired parent-area request at the retained local allowance. -/
 structure PairedArcPlan (prepared :
   ExteriorProgram.AllSurfacePreparation
@@ -188,7 +187,6 @@ theorem le_maximum (value : PairedArcPlan prepared other
 
 end PairedArcPlan
 
-set_option genInjectivity false in
 /-- A count-paid paired-area request over the exact original exterior occurrence list.
 
 The local requests and their common model index and literal inverse-arc depth are retained before evaluation. -/
@@ -277,7 +275,6 @@ variable {request : PairedArcRequest prepared
     (fun point => ⟨sample.primitive.value.eval point, otherSample.primitive.value.eval point⟩)
     depth occurrence.start occurrence.finish
 
-set_option genInjectivity false in
 /-- One actual paired parent comparison with cached source and cap summaries and the original endpoint chord.
 
 The depth equation binds both summaries to the common literal arc depth and the local accuracy retains the original
@@ -403,7 +400,6 @@ theorem entries_plans_for_evaluate (request :
 end
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedArcFamily.PairedArcRequest in
-set_option genInjectivity false in
 /-- The original ordered occurrence comparisons with a cached total discrepancy and its count-paid family accuracy. -/
 structure Evaluation (request : PairedArcRequest prepared
   other target minimum)

@@ -16,7 +16,6 @@ open Purelib.Geometry.Rational.Box.Rotation (Before interpolate)
 
 variable {count : Nat} {boxes : Fin count → Box} {first last : Rational} {events : Events boxes first last}
 
-set_option genInjectivity false in
 /-- A split retains an interior cut from the original collar's own event table. -/
 public structure Split (block : Block events) where
   /-- The actual shared rational endpoint of the two new collars. -/
@@ -107,7 +106,6 @@ public theorem Split.mem_right {block : Block events} (split : block.Split)
   · exact (after.2 (contained.2.trans past.le)).elim
   · exact (split.right.mem_indices found).mpr ⟨future, ((block.mem_indices found).mp active).2⟩
 
-set_option genInjectivity false in
 /-- Search the original finite quiet cuts within a specified open gap of a collar. -/
 public inductive CutSearch (block : Block events) (lower upper : Rational) where
   /-- The displayed original split also lies strictly inside the specified gap. -/

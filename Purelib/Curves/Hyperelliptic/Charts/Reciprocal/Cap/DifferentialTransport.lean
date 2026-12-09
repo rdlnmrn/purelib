@@ -406,7 +406,6 @@ def even_transport (overlap : RootCoordinates.Overlap cap point owner) (differen
     (NamedEquivalent.refl _) inverse).trans
       (Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates.Overlap.move_constant (-1) factor regular).symm
 
-set_option genInjectivity false in
 /-- The intrinsic degree shape chooses the proved transport law. Both outcomes retain the actual coefficient comparison,
 not a parity flag alone. -/
 inductive Transport (overlap : RootCoordinates.Overlap cap point owner) (differential : Differentials.Basic.Differential

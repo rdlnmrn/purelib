@@ -34,7 +34,6 @@ section RefinementProgram
 
 open Purelib.Integration.Polynomial.Gaussian.Path in
 open Purelib.Integration.Program in
-set_option genInjectivity false in
 /-- A retained model sequence with negated original samples and the original program's geometric allowance bound. -/
 structure Basic.RefinementProgram.ReversalModels (program :
   Gaussian.Basic.RefinementProgram) where

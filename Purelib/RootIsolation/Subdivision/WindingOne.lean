@@ -110,7 +110,6 @@ private theorem selected_winding_four (input : FTA.Squarefree.Input p)
   change Winding.Box.Basic.quadrupledBoxWinding p child.box = 4
   omega0
 
-set_option genInjectivity false in
 /-- One ordered subdivision step with its actual grid, selected child and ambient-line cache.
 
 The original winding-one parent indexes the retained four-grid. The chosen
@@ -156,7 +155,6 @@ private def assemble (input : FTA.Squarefree.Input p)
     nested := child.refinesParent
     contracts := child.contracts }
 
-set_option genInjectivity false in
 /-- The two retained canonical safe coordinates on the original parent and elimination certificate.
 
 Only the coordinate values are executable data. Their readbacks identify the
@@ -419,7 +417,6 @@ instance (origin : WindingOneState p ambient) (epsilon : Fraction.Rational)
   unfold Accepted
   infer_instance
 
-set_option genInjectivity false in
 /-- The actual finite ordered subdivision history before the first accepted state.
 
 Each edge retains its four-child grid, selected winding-one state and inherited
@@ -443,7 +440,6 @@ constructive_injectivity Trace
   | .done _ => 0
   | .advance _ _ tail => tail.length + 1
 
-set_option genInjectivity false in
 /-- An accepted subdivision state with its actual ordered history and finite step bound.
 
 The result keeps the fixed original parent and accuracy request. Its trace starts

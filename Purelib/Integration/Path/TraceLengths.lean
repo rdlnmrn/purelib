@@ -134,7 +134,6 @@ theorem ordered_indexed (trace : JoinedTrace.VertexTrace Vertex) (coordinate : V
     coordinate (trace.indexed edge.castSucc) ≤ coordinate (trace.indexed edge.succ) :=
   TraceLengths.Dyadic.forward_indexed coordinate trace.first trace.rest ordered edge
 
-set_option genInjectivity false in
 /-- Cached nonnegative coordinate lengths and total for the exact original ordered trace.
 
 The original edge indices determine each coordinate difference, and the total equals both the retained finite sum and

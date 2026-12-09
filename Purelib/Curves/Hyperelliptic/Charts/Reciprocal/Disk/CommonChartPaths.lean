@@ -76,7 +76,6 @@ variable {genus count otherCount : Nat} {curve : HyperellipticCurve genus}
   (interval : CommonInterval cover
     otherCover)
 
-set_option genInjectivity false in
 /-- The two actual retained differential-recast cap points at one common parameter, with their operational root join. -/
 structure ChartVertex (firstModel : RootModel interval.first.cell)
     (secondModel : RootModel interval.second.cell) (parameter : Coordinate) where
@@ -96,7 +95,6 @@ constructive_injectivity ChartVertex
       secondModel
       (DyadicTrace.indexed interval.edge.left.parameter tail i))
 
-set_option genInjectivity false in
 /-- The exact common-cover dyadic parameter tail, both retained root models and all actual paired vertex owners. -/
 structure ChartGeometry (depth : Nat) where
   /-- The cached ordered dyadic parameter tail on the original common interval. -/ tail : List Coordinate
@@ -149,7 +147,6 @@ theorem last_parameter (geometry : ChartGeometry (cap :=
       interval.edge.right.parameter := by
   rw [DyadicTrace.indexed_last, geometry.tail_eq, DyadicTrace.tail_terminal]
 
-set_option genInjectivity false in
 /-- Adjacent intervals inherit both sheets from their original parent models; no equality of independently sampled roots
 is asserted. -/
 structure Junction {nextInterval : CommonInterval cover otherCover} {nextDepth : Nat}
@@ -186,7 +183,6 @@ variable {index : Nat} {box otherBox : Geometry.Rational.Box}
   ChartPathRequest (sample := sample) (otherSample := otherSample)
     geometry.joins (target := target) (floor := floor)
 
-set_option genInjectivity false in
 /-- The retained common-interval geometry and a paid complete paired chart-area request. -/
 structure ChartAcquisition (depth : Nat) (target : Coordinate) (floor : Nat) where
   /-- The cached actual dyadic geometry with both original differential root owners. -/ geometry :

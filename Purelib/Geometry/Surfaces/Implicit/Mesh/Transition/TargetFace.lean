@@ -35,7 +35,6 @@ variable {box : Box} {equation : Sparse Rational 3} {partition : box.Partition} 
   {points : Fin 3 → Fin 3 → Rational} {proper : box.Proper} {direction : Fin 3 → Rational}
   {original : TriangleLocation partition leaf points}
 
-set_option genInjectivity false in
 /-- The original right section face selected by the transferred triangle's exact barycenter. -/
 public structure TargetFace (right : Prepared input equation)
     (saved : ZeroTriangle right.sections proper) where
@@ -119,7 +118,6 @@ public theorem position_eq (face : TargetFace right saved) (corner : Fin 3)
 public abbrev CornerBank (face : TargetFace right saved) :=
   DependentVector (fun corner : Fin 3 => CoordinateInspection face.corners (saved.corner corner))
 
-set_option genInjectivity false in
 /-- A checked right original face with all its exact attempted corner rows. -/
 public structure Inspection (face : TargetFace right saved) where
   /-- All three inverse tests use the same original right face chart. -/

@@ -38,7 +38,6 @@ namespace Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Local.Seq
 
 attribute [local irreducible] Purelib.Approximation.Gaussian.Logarithm.Local.Horner.Sample.sample
 
-set_option genInjectivity false in
 /-- A Gaussian sample sequence retained inside the local logarithm disk.
 
 Each sample has squared norm at most one ninth, and every later sample remains within the earlier index's scale-four

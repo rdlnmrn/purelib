@@ -37,7 +37,6 @@ open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Substitution
 
-set_option genInjectivity false in
 /-- Original numerator and denominator derivative caches indexed by their actual original rational curve.
 
 The two finite formal derivative constructors run once. The source curve

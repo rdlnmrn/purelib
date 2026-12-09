@@ -33,7 +33,6 @@ namespace Purelib.Integration.Program.Rational.Basic
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Polynomial.Rational.Path in
-set_option genInjectivity false in
 /-- A retained rational-polynomial path sequence with geometric allowance and sample-closeness bounds.
 
 Each original stage model keeps its exact Gaussian integral sample; nonnegative error and center scales certify

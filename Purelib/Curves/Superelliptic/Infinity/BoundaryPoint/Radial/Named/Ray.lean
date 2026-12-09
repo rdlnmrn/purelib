@@ -39,7 +39,6 @@ variable {sheets : Nat} {curve : Curve sheets} {products : RootProducts curve}
   {coordinates : Occurrence.Coordinates (saved.occurrences.get source)} {sheet : Fin sheets}
   {requested : Nat} {endpoint : Subdivision.Endpoint}
 
-set_option genInjectivity false in
 /-- The exact affine base image of a point at the named positive clock of an exterior ray.
 
 The clock retains the power root of the measured ray factor. The same
@@ -101,7 +100,7 @@ public def prepareNamedRayImages
   let samples := Coordinates.Progressive.prepareInput polynomial.val polynomial.property curve.rootDegree
     charts.site.val actual.val.1 (charts.coordinates component) parameter.val inside
   let images := charts.image component parameter.val samples.samples base.apart
-  ⟨samples, ⟨images, rfl⟩, base.baseEquivalent⟩
+  ⟨samples, ⟨images, rfl⟩, (preparedBase_equivalent curve parameter.val base.apart).trans base.baseEquivalent⟩
 
 end BoundaryGrid.ComponentPoint
 end Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts.ComponentCoordinates.ReciprocalPreparation

@@ -17,7 +17,6 @@ namespace Purelib.Topology.Surface.Boundary.BoundaryCaps
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 
-set_option genInjectivity false in
 /-- Retain an indexed source mesh and cap faces on its selected boundary words.
 
 The same source mesh and vertex inclusion identify every retained source

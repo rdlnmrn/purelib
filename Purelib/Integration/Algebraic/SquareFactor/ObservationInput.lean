@@ -60,7 +60,6 @@ requirement. -/
 
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Integration.Algebraic.SquareFactor in
-set_option genInjectivity false in
 /-- The exact polynomial preparation and safe segment data with domain evidence and a retained lazy source cache.
 
 All indices retain the original polynomial, differential request, segment, sheet and selected domain; the source
@@ -123,7 +122,6 @@ end PreparedEntry
 
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Integration.Algebraic.SquareFactor in
-set_option genInjectivity false in
 /-- A retained zero-polynomial certificate, endpoint obstruction or inconclusive original path/domain check.
 
 Inconclusive outcomes retain the exact preparation and bounds; they do not establish a global obstruction. -/

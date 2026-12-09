@@ -26,7 +26,6 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Computation.Query
 
-set_option genInjectivity false in
 /-- Finite first-order instructions with numerical branching and bounded iteration. -/
 inductive Instruction where
   /-- Push one computed finite numerical register. -/ | assign (expression : Expr)

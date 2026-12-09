@@ -157,7 +157,6 @@ theorem scalarScale_factor_eq {matrix : Matrix2 K} (nonzero : matrix.IsNonzero) 
   · exact ExplicitField.eq_of_mul_eq_mul_right third (congrArg Matrix2.c equal)
   · exact ExplicitField.eq_of_mul_eq_mul_right fourth (congrArg Matrix2.d equal)
 
-set_option genInjectivity false in
 /-- A nonzero column-times-row factorization of one retained two-by-two matrix.
 
 Both original homogeneous pairs, their nonzero certificates and the exact

@@ -32,7 +32,6 @@ public def omittedSlots (axis : Fin 3) (leaf : Fin input.partition.leaves.length
     | .isTrue _ => false
     | .isFalse _ => true)
 
-set_option genInjectivity false in
 /-- The actual selected and unmatched original slots account for the whole leaf atom exactly. -/
 public structure SelectedInventory (axis : Fin 3) (leaf : Fin input.partition.leaves.length)
     (box : Box) (selected : Fin count → TriangleSlot rows) where
@@ -45,7 +44,6 @@ public structure SelectedInventory (axis : Fin 3) (leaf : Fin input.partition.le
   /-- Each original omitted triangle has zero signed area in this cell. -/
   zero : ∀ slot ∈ omitted, cellArea box (triangleAt rows slot) = 0
 
-set_option genInjectivity false in
 /-- Inspect the exact original slot partition and the signed clips of its unmatched slots. -/
 public inductive InventoryInspection (axis : Fin 3) (leaf : Fin input.partition.leaves.length)
     (box : Box) (selected : Fin count → TriangleSlot rows) where

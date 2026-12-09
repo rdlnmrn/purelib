@@ -162,7 +162,6 @@ theorem cell_endpoints (axes : PreparedPrimitiveSplits.PrimitiveAxes grid) (pare
 
 end PrimitiveAxes
 
-set_option genInjectivity false in
 /-- The retained cell and endpoints for one parent fragment.
 
 The selected cell contains both endpoints and the complete affine fragment.
@@ -215,7 +214,6 @@ cell. -/
 
 end PrimitiveFragmentCell
 
-set_option genInjectivity false in
 /-- Cell locations for every retained partition interval.
 
 The dependent spine keeps each interval and its cell certificate in the
@@ -263,7 +261,6 @@ certificates. -/
 
 end PrimitiveFragmentCells
 
-set_option genInjectivity false in
 /-- Cell locations indexed by the exact parent splitting spine.
 
 Every repeated parent occurrence retains the locations of all its primitive

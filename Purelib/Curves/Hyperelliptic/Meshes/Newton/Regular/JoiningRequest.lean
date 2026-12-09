@@ -106,7 +106,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
       (ExteriorProgram.AllSurfacePreparation.build
       regular domains (Periods.PeriodMatrix.standardDifferential secondIndex)) error floor
 
-set_option genInjectivity false in
 /-- Factor readback, cap-budget and common-stage laws for `RegularJoiningRequest`. -/
 structure RegularJoiningRequestLaws (regular : Charts.Reciprocal.Disk.RegularBounds.Data cap)
     (first : Face.MagnitudeBank.FaceMagnitudeBank domains
@@ -135,7 +134,6 @@ structure RegularJoiningRequestLaws (regular : Charts.Reciprocal.Disk.RegularBou
   /-- The common stage is the maximum of the caller floor, both magnitude banks and both retained requests. -/
   index_eq : index = max floor (max first.index (max second.index (max lap.index caps.index)))
 
-set_option genInjectivity false in
 /-- A paid regular Newton-to-cap joining request on the original two magnitude banks.
 
 Its retained factor, lap request, automatic cap request and common stage pay the complete requested joining error. -/

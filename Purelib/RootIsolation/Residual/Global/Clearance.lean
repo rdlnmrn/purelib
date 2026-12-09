@@ -86,9 +86,10 @@ def ofApartRefinements {p : CoefficientPolynomial} {input : FTA.Squarefree.Input
       sample inside radiusPositive (below.trans_le (Basic.min_le_right _ _))
     let selected := owners found.owner.owner
     have notSeparated := State.WindingOne.Comparison.not_separated_inside_winding_one
-      input.degreeAtLeastTwo input.squarefree prepared.elimination
+      input
       (prepared.boxes.isolation.tracks.get found.owner.owner).initial found.owner.refined selected.val
-      found.owner.refined_strict selected.property.1
+      (Box.Refinement.StrictInterior.refines found.owner.refined_strict)
+      (Box.Refinement.StrictInterior.refines selected.property.1)
     let witness := Box.overlapPoint found.owner.refined.box selected.val.box
     have overlap := Box.contains_overlapPoint_of_not_separated notSeparated
     have inFound : found.state.box.Contains witness :=

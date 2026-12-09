@@ -107,12 +107,9 @@ theorem
   rcases Reduction.reduced_possible
       (Named.exact input)
       chart.factor chart.denominatorApart possible with
-    ⟨numeratorSource, denominatorSource, numeratorPossible,
-      denominatorPossible, valueEqual⟩
-  change numeratorSource = input at numeratorPossible
-  change denominatorSource = input at denominatorPossible
-  subst numeratorSource
-  subst denominatorSource
+    ⟨source, possible, valueEqual⟩
+  change source = input at possible
+  subst source
   exact valueEqual
 
 /-- The exact reduced coordinate satisfies the chart's one-ninth quadrance bound. -/

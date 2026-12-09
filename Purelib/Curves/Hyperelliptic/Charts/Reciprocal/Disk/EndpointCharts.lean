@@ -115,7 +115,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   {index : Nat} {box : Geometry.Rational.Box} {capSample :
     Primitives.Sample cap differential index box}
 
-set_option genInjectivity false in
 /-- A shared endpoint-reading stage and separate chart tolerances for an original arc endpoint pair.
 
 The cached endpoints preserve the original coordinate owners; each tolerance also pays the corresponding root-parameter
@@ -180,7 +179,6 @@ the original pair requirement. -/
   ⟨first, last, firstTolerance, rfl, lastTolerance, rfl, firstRequest, lastRequest,
     max request.readingIndex (max firstRequest.stage lastRequest.stage), rfl⟩
 
-set_option genInjectivity false in
 /-- Chart-value, accuracy, square-residual and nonzeroness laws for one evaluated endpoint. -/
 structure EvaluationEndpointLaws
     (parent : Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)
@@ -199,7 +197,6 @@ structure EvaluationEndpointLaws
   /-- The actual retained root-coordinate reading is nonzero. -/
   nonzero : coordinate ≠ 0
 
-set_option genInjectivity false in
 /-- Chart-increment and original-arc discrepancy laws for `Evaluation`. -/
 structure EvaluationIncrementLaws (plan : ChartPlan request capSample chartTarget minimum)
     (sample : ArcSamples.Sample comparison capSample) (stage : Nat)
@@ -211,7 +208,6 @@ structure EvaluationIncrementLaws (plan : ChartPlan request capSample chartTarge
   /-- The original retained arc increment satisfies the combined pair and chart discrepancy bound. -/
   arc_close : Basic.normSq (sample.increment - increment) < 2 * (target + 4 * chartTarget)
 
-set_option genInjectivity false in
 /-- The original endpoint pair evaluated at its actual retained root coordinates in the shared polynomial chart.
 
 Both values, square residuals and nonzeroness certificates are cached together with the exact increment and original arc

@@ -89,7 +89,6 @@ attribute [local irreducible] StartBoundary FinishBoundary RowClocks RowClocks.c
   PreparedRow ClockWord FibreGrid.ClockEdges FibreGrid.ColumnMoves
   bottomRightIndex bottomIndex StartColumn HeldSuffixFinishColumn DependentVector.get
 
-set_option genInjectivity false in
 /-- The complete prepared bottom strip with a common depth and its retained comparison rows.
 
 The actual native prefix specifies the bounded row order. Every finish

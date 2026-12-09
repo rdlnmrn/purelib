@@ -54,7 +54,6 @@ variable {equation : Sparse Rational 3} {ambient : Box} {normal : Fin 3}
   {first : DerivativeRanges equation ambient} {loops : List (List (Point Rational))}
   {region : Region loops} {patch : Patch equation ambient normal}
 
-set_option genInjectivity false in
 /-- Cache the original graph lift and its first-axis slope at a retained polygon vertex. -/
 public structure VertexReading (patch : Patch equation ambient normal)
     (first : DerivativeRanges equation ambient) (depth : Nat) (tag : Canonical) where
@@ -246,7 +245,6 @@ private theorem faceBoundary_eq {depth : Nat} (vertices : Vertices patch first d
     Fold.sum_append Fraction.Field.zero_add Fraction.Field.add_assoc, paired_zero read anti]
   ring1
 
-set_option genInjectivity false in
 /-- Inclusion, readback and Green error laws for `Reading`. -/
 public structure ReadingLaws (patch : Patch equation ambient normal) (jet : PolynomialJet first)
     (grid : Quadrature) (depth : Nat) (region : Region loops)
@@ -273,7 +271,6 @@ public structure ReadingLaws (patch : Patch equation ambient normal) (jet : Poly
   /-- The original polygon area and directed chord boundary have the certified finite error. -/
   bound : Fraction.abs (nominalArea + boundary) ≤ fee
 
-set_option genInjectivity false in
 /-- Retain the exact projected polygon region, its actual original lifts and its signed Green reading. -/
 public structure Reading (patch : Patch equation ambient normal) (jet : PolynomialJet first)
     (grid : Quadrature) (depth : Nat) (region : Region loops) where
@@ -363,7 +360,6 @@ public theorem Reading.nominalArea_faces {jet : PolynomialJet first} {grid : Qua
       coordinateTriangleArea face.first face.second face.third * saved.density index) :=
   saved.nominalArea_eq
 
-set_option genInjectivity false in
 /-- Preserve the original vertex that fails to be in the shared graph chart. -/
 public inductive Inspection (patch : Patch equation ambient normal) (jet : PolynomialJet first)
     (grid : Quadrature) (depth : Nat) (region : Region loops) where

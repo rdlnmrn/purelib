@@ -101,7 +101,6 @@ public theorem Recentered.ownersSeparated {parameter : Rational} {leftBox rightB
 
 end RootStepBudget
 
-set_option genInjectivity false in
 /-- The initial paid owner family from the exact original isolation tracks.
 
 The finite indices belong to the original isolation. Each retained Newton
@@ -143,7 +142,6 @@ public theorem RootSeed.owners_box {parameter : Rational} {ambient : Box} {count
   unfold owners RootStepBudget.Family.atIndex RootStepBudget.Family.ofCarriers
   rfl
 
-set_option genInjectivity false in
 /-- One root-owner step at every original index on the same two affine endpoint fibres.
 
 The retained steps use the same target fibre input and each has its own

@@ -32,7 +32,6 @@ open Purelib.Data.Rat
 
 /-! ## Exact parameter clearance -/
 
-set_option genInjectivity false in
 /-- Rational lower bounds keeping one displayed parameter away from both singular Legendre values. -/
 structure ParameterClearance (parameter :
   Basic.Canonical) where

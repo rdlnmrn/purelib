@@ -39,7 +39,6 @@ variable {chart strip : GraphStrip} {side : Index} {metric : Field}
   velocity.x * (metric.determinant.derivative 0).eval (environment point) +
     velocity.y * (metric.determinant.derivative 1).eval (environment point)
 
-set_option genInjectivity false in
 /-- Uniform determinant speed and unweighted angular bounds for one original directed side.
 
 The bounds apply to every clock of the same original directed side and

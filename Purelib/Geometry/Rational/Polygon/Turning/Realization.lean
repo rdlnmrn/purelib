@@ -68,7 +68,6 @@ theorem vertexDirection_point (direction : Direction parameter)
   exact (congrArg Direction.normalizedPair (vertexValue_point direction)).trans
     (congrArg Direction.value (Direction.ofPair_value direction))
 
-set_option genInjectivity false in
 /-- One original positive turn realized by its actual affine ray segment and independently computed traversal. -/
 structure Segment (base : Direction parameter) (turn : Lifted parameter) where
   /-- The same once-computed projected product. -/
@@ -163,7 +162,6 @@ theorem initial_direction {base : Direction parameter} {turn : Lifted parameter}
 
 end Segment
 
-set_option genInjectivity false in
 /-- An actual polygon realization retaining the original ordered turn entries and every cached projected step. -/
 inductive Realization (positive : 0 < parameter) (turns : Item → Lifted parameter) :
     Direction parameter → List Item → Type

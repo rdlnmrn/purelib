@@ -50,7 +50,6 @@ public theorem gapOfNative_val
     (native : {fee : Rational // Fraction.abs (lastNative.value - firstNative.value) ≤ fee}) :
     (before.gapOfNative after native).val = after.allowance + native.val + before.allowance := (rfl)
 
-set_option genInjectivity false in
 /-- The requested signed comparison keeps its actual enclosure even when it is too wide. -/
 public inductive GapPayment (native : {fee : Rational // Fraction.abs (lastNative.value - firstNative.value) ≤ fee})
     (request : Request) where
@@ -97,7 +96,6 @@ variable {box : Box} {firstInput lastInput : SectionInput box} {equation : Spars
   | .unresolved .. => True
   | .certified .. => False
 
-set_option genInjectivity false in
 /-- The paired outcome retains the original failed obligation or the paid signed transport.
 
 The two graph checks retain all tested tags, including the first rejected

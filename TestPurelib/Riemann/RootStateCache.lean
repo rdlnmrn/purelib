@@ -8,6 +8,8 @@ import Init.System.IO
 import Purelib.RootIsolation.FTA.Squarefree.Prepare
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Exclusion.Uniform
 import Purelib.Riemann.RootContinuation.CoherentRoot.PointSeparation
+import Purelib.Riemann.RootContinuation.CoherentRoot.Comparison
+import Purelib.RootIsolation.Track.Approximation.Process
 import Purelib.Riemann.RootContinuation.CoherentRoot.FactorRegion
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Data.Gaussian.Norm.Basic
@@ -39,6 +41,12 @@ open Purelib.Polynomial.Dense.Gaussian.Coprime.Basic (CoprimeCertificate)
 
 variable {polynomial : CoherentRoot.GaussianPolynomial} {ambient : CoherentRoot.Box}
   {track : CoherentRoot.WindingOneTrack polynomial ambient}
+
+/-- A cache miss and the based CCL process refine the same stored predecessor to the same complete state. -/
+example (entry : CoherentRoot.StateCache.Entry track) :
+    (entry.next none).value.get =
+      ((Track.Approximation.Process.toRefiningProcess track).refine entry.refiningState
+        (CoherentRoot.stepTarget track entry.index) (CoherentRoot.stepTarget_positive track entry.index)).source := rfl
 
 example (root : CoherentRoot.CertifiedName track) (index : Nat) (current : State root index)
     (remaining : List (CoherentRoot.StateCache.Entry track)) :

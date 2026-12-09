@@ -522,7 +522,6 @@ public theorem split_drop {first last : List (CenteredEdge curve source)}
   exact List.drop_left' lengthEq
 
 open Purelib.Riemann.Readings in
-set_option genInjectivity false in
 /-- Dyadic-bank and concatenation equalities for `JoinedInputs`. -/
 structure JoinedInputsLaws (tour : PreparedBoundaryGluing.JoinedBoundaryDoublePath curve)
     (parents forward right backward left : List (CenteredEdge curve source)) : Prop where
@@ -542,7 +541,6 @@ structure JoinedInputsLaws (tour : PreparedBoundaryGluing.JoinedBoundaryDoublePa
   combined_eq : forward ++ (right ++ (backward ++ left)) = parents
 
 open Purelib.Riemann.Readings in
-set_option genInjectivity false in
 /-- Four retained parent blocks of a joined boundary tour.
 
 Keeps forward, right, backward and left lists with their original dyadic-bank identities and their exact ordered

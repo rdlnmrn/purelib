@@ -46,7 +46,6 @@ open BoundaryGrid
 open BoundaryGrid.SourcePayments
 open BoundaryGrid.SourceVertexPayments (ScheduledPoint atScheduledClock)
 
-set_option genInjectivity false in
 /-- Propositional witness linking one fine perimeter occurrence to its canonical coarse-source subdivision edge. -/
 public inductive RimEdgeMatch {sheets : Nat} {curve : Curve sheets}
     {products : RootProducts curve} (charts : ComponentCoordinates products)

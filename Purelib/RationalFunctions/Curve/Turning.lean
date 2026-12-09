@@ -48,7 +48,6 @@ open Purelib.Polynomial.Dense.Rational.Pair.Path.Basic (PolynomialEdge)
 open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
 open Purelib.RationalFunctions
 
-set_option genInjectivity false in
 /-- Retain the original rational curve's differential and actual denominator-cleared path computation.
 
 The curve and both oriented endpoints remain indices. The exact existing
@@ -319,7 +318,6 @@ theorem sample_direction_eq_of_point_eq {otherCurve : RationalCurve} {otherStart
 
 end Prepared
 
-set_option genInjectivity false in
 /-- A checked differential pullback of an original rational expression along the same prepared original rational curve.
 
 Both original denominator domains and original point zero exclusion are

@@ -22,7 +22,6 @@ variable {rootVertices rootFaces vertices faces : Nat} {Ambient : Type u}
   {charts : Charts rootFaces Ambient (fun _ => Field)}
   {mesh : Mesh original charts vertices faces}
 
-set_option genInjectivity false in
 /-- The original mesh's face preparations and actual paired metric-overlap checks.
 
 A supplied map belongs to one specific internal edge. Every retained row
@@ -133,7 +132,6 @@ public def unresolvedSeams (saved : AtlasPeriodPreparation mesh depth changes) :
   (List.ofFn fun edge : Fin mesh.owner.internalEdges.length => edge).filter
     (fun edge => decide (¬ saved.CompatibleAt edge))
 
-set_option genInjectivity false in
 /-- A bounded atlas request either identifies an unresolved preparation or retains the actual readings.
 
 The prepared face and seam rows remain indexed by the attempt. The finite

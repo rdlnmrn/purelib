@@ -112,7 +112,6 @@ end
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- An original one-sixteenth-target preparation with cached interface banks and two paid comparison bounds.
 
 The cache is indexed by the maximum of the exact preparation, selected-interface and omitted-hole stages, preserving the

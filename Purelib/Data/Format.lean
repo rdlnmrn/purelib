@@ -25,14 +25,12 @@ open Std (Format)
 open Std.Format (FlattenAllowability FlattenBehavior)
 open Purelib.Data.String (decodeScalars)
 
-set_option genInjectivity false in
 /-- The actual finite scalars of one pending text fragment, with their cached length. -/
 private structure Scalars where
   chars : List Char
   count : Nat
   count_eq : chars.length = count
 
-set_option genInjectivity false in
 /-- The scalar prefix length and actual remaining list at the first hard line. -/
 private inductive Break (sourceCount : Nat) where
   | whole
@@ -58,14 +56,12 @@ private def splitFrom (total : Nat) : (items : List Char) → (seen count : Nat)
 private def split (input : Scalars) : Break input.count :=
   splitFrom input.count input.chars 0 input.count input.count_eq (Nat.zero_add _)
 
-set_option genInjectivity false in
 /-- Text and the exact original UTF8 decoding consumed by the renderer. -/
 private structure Text where
   original : String
   scalars : Scalars
   decoded : scalars.chars = decodeScalars original
 
-set_option genInjectivity false in
 /-- The original layout with the actual decoded text retained at each occurrence. -/
 private inductive Layout where
   | nil
@@ -91,26 +87,22 @@ private def prepare : Format → Layout
   | .group inside behavior => .group (prepare inside) behavior
   | .tag _ inside => .tag (prepare inside)
 
-set_option genInjectivity false in
 /-- Pending original format or continuation of a split text fragment. -/
 private inductive Job where
   | layout (format : Layout)
   | suffix (text : Scalars)
 
-set_option genInjectivity false in
 /-- Layout task at its retained indentation. -/
 private structure Item where
   job : Job
   indent : Int
 
-set_option genInjectivity false in
 /-- The original flattening decisions for a pending list. -/
 private structure Group where
   flatten : FlattenAllowability
   behavior : FlattenBehavior
   items : List Item
 
-set_option genInjectivity false in
 /-- Prefix width and stopping conditions for lookahead. -/
 private structure Space where
   foundLine : Bool := false
@@ -169,7 +161,6 @@ private def group (behavior : FlattenBehavior) (items : List Item) (rest : List 
   let complete := merge available first (fun w => lookGroups column rest w)
   ⟨.allow (!first.hard && complete.width <= available), behavior, items⟩
 
-set_option genInjectivity false in
 /-- The retained output and Unicode scalar column. -/
 private structure Output where
   text : String := ""
@@ -216,7 +207,6 @@ private theorem jobPositive (j : Job) : 0 < jobWeight j := by
   | layout f => exact layoutPositive f
   | suffix text => change 0 < 1 + text.count; omega0
 
-set_option genInjectivity false in
 /-- A formatter transition with its strict decrease certificate. -/
 private structure Advance (before : List Group) where
   next : List Group

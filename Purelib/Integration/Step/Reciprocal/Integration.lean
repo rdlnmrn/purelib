@@ -153,7 +153,6 @@ theorem frontier_width_lt (request : AccuracyRequest) :
   rw [leftIdentity, rightIdentity] at paid
   exact replacedBound.trans_lt paid
 
-set_option genInjectivity false in
 /-- A reciprocal-step request with its actual truncated construction and restored source frontier.
 
 The original positive request selects the exact finite cutoff and auxiliary

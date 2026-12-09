@@ -27,7 +27,6 @@ variable {rootVertices rootFaces vertices faces depth : Nat} {Ambient : Type u}
   {charts : Charts rootFaces Ambient (fun _ => Field)}
   {mesh : Mesh original charts vertices faces}
 
-set_option genInjectivity false in
 /-- A common chart containing the original physical image of one mesh vertex.
 
 The positive metric is admitted at that image's actual common coordinate.
@@ -61,7 +60,6 @@ public abbrev point {vertex : Fin vertices} (chart : VertexChart mesh vertex) :=
 
 end VertexChart
 
-set_option genInjectivity false in
 /-- The original native-to-common chart transition and its positively oriented endpoint germ.
 
 The derivative is indexed by that same rational overlap program. Its
@@ -86,7 +84,6 @@ public structure CornerTransition (corner : Corner mesh.owner) (common : VertexC
   pullback : (mesh.cornerMetric corner).formAt (mesh.cornerPoint corner) =
     (common.metric.formAt common.point).pullback datum.jacobian
 
-set_option genInjectivity false in
 /-- The actual common vertex charts and original overlap germs of a mesh.
 
 This data uses the original half-edge occurrence codes through their corner

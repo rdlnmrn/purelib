@@ -34,7 +34,6 @@ theorem present_read {arity : Nat} {environment : Fin arity → Annotated}
   | cons first remaining ih =>
       refine Fin.cases (Or.inl rfl) (fun tailIndex => Or.inr (ih tailIndex)) index
 
-set_option genInjectivity false in
 /-- Cached bounded target positions with the exact original leaf identity of every source occurrence. -/
 structure Alignment {arity : Nat} {environment : Fin arity → Annotated}
     (source destination : List (Binding environment)) where

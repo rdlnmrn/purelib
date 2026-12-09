@@ -42,7 +42,6 @@ abbrev Query := Sum Comparison.Observation.Query Comparison.Observation.Query
 abbrev Reply := Sum (Comparison.Observation.Reply (projected left).eval (projected right).eval)
   (Comparison.Observation.Reply (projectedIm left).eval (projectedIm right).eval)
 
-set_option genInjectivity false in
 /-- A wrong coordinate or source reply, retaining completed real work. -/
 inductive Failure where
   /-- An enclosing operation did not provide a source reply to the real request. -/ | realOuter
@@ -58,7 +57,6 @@ inductive Failure where
 
 constructive_injectivity Failure
 
-set_option genInjectivity false in
 /-- Returned real and imaginary common readings with their actual point budgets. -/
 structure Result where
   /-- The returned common real-coordinate readings. -/ real : RealCommon left right leftReal rightReal

@@ -28,7 +28,6 @@ variable {box : Box} {leftInput rightInput : SectionInput box} {equation : Spars
   {index : Fin left.flat.faceCount} {weights : Fin 3 → Rational} {depth returnDepth : Nat}
   {seed : FaceLift left index weights}
 
-set_option genInjectivity false in
 /-- The checked source-mesh comparison of the two retained physical samples of a finite return. -/
 public inductive ReturnComparison (step : Transition leftMesh rightMesh seed depth)
     (returned : Transition rightMesh leftMesh step.target.lift returnDepth)
@@ -103,7 +102,6 @@ public theorem locatedReturn_distance {point : Fin 3 → Rational} (origin : Loc
   rw [read origin, read returned.target]
   exact comparison.distance axis
 
-set_option genInjectivity false in
 /-- Retain each completed stage of a bounded round trip based at an original admitted observation. -/
 public inductive RoundTripOutcome {point : Fin 3 → Rational}
     (leftMesh : SectionMesh leftProposal) (rightMesh : SectionMesh rightProposal)

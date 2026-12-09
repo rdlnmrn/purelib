@@ -484,7 +484,6 @@ private theorem sectorRatio {small large : Rational} (nonneg : 0 ≤ small) (ord
     rw [largeZero, smallZero, Fraction.Field.div_zero_direct, Fraction.Field.mul_zero_direct]
     exact ⟨⟨le_rfl, by decide +kernel⟩, rfl⟩
 
-set_option genInjectivity false in
 /-- Exact coordinates of one original rectangular point in a selected radial sector. -/
 public structure SectorCoordinates (point : Canonical) where
   /-- The original coordinate that reaches its full opposite face first. -/

@@ -13,7 +13,6 @@ open Fraction.Order
 open Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs (Sewing)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod (Quadrature)
 
-set_option genInjectivity false in
 /-- The finite enumeration depths permitted for one original trim read.
 
 The automatically chosen cap, ordinate and corner grids share one
@@ -49,7 +48,6 @@ public abbrev GeometryObservation (budget : Budget) (tolerance : Rational)
   | .chartsUnresolved .. => PUnit.{3}
   | .antipodal .. => PUnit.{3}
 
-set_option genInjectivity false in
 /-- A bounded read retains the plan and one exact reason for its current outcome. -/
 public inductive Attempt (budget : Budget) (tolerance : Rational) where
   /-- The returned plan specifies the original selected depths that exceed this schedule limit. -/

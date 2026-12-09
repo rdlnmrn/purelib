@@ -4,13 +4,14 @@ public import Purelib.Data.Relation.Refinement
 public import Purelib.LinearAlgebra.SpectralFlow.Branches.Fibre
 public import Purelib.LinearAlgebra.SpectralFlow.Branches.Refinement
 public import Purelib.LinearAlgebra.SpectralFlow.Crossings.Clearance
+public import Purelib.LinearAlgebra.SpectralFlow.Algebra
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Rat.Interval.Bisection
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.LinearAlgebra.Gaussian.Norm
 import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Variation
 import Purelib.LinearAlgebra.Matrix.Multiplication
@@ -40,7 +41,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
-open Purelib.Data.Rat.Fraction.Order.Field
 open Purelib.Data.Rat.Fraction.Cast.Order
 open Purelib.Algebra.FiniteSum.Fin
 open Purelib.Algebra.FiniteSum.Rational.Order.IndexedBudget (sumFin_le)
@@ -57,7 +57,6 @@ open Purelib.LinearAlgebra.SpectralFlow.Crossings
 
 /-! ## 1. Parameter-varying eigenvalue fibre with matrix-independent separation -/
 
-set_option genInjectivity false in
 /-- Matrix-independent interval disjointness certificate between two eigenvalue enclosure
 candidates via an explicit rational separator `separator`. -/
 structure IntervalDisjoint (left right : EigenvalueCandidate) : Type where
@@ -130,7 +129,6 @@ theorem zeroInertiaAt_eq_zero_of_clearance {n : Nat} {piece : RawPiece n}
 
 /-! ## 3. Separating threshold grid and pointwise `SpectralPartition` -/
 
-set_option genInjectivity false in
 /-- A certified rational threshold grid `μ_0 < μ_1 < … < μ_bands` separating the spectrum of
 a Hermitian polynomial piece `piece` throughout `[lower, upper]` via `IntervalClearance`. -/
 structure SeparatingGrid {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
@@ -631,7 +629,6 @@ theorem regrid_intervals_overlap {n : Nat} {A B : SquareMatrix Canonical n}
       have hCong := negInertiaAt_congr hA hB rfl (pB.windows[i.val]'(hLen ▸ i.isLt)).candidate.lower
       omega0
 
-set_option genInjectivity false in
 /-- Matching endpoint matrices, cluster counts, and cluster multiplicities at a join between
 two `SpectralPartition`s. -/
 structure PartitionJoin {n : Nat} {M₁ M₂ : SquareMatrix Canonical n}
@@ -646,7 +643,6 @@ structure PartitionJoin {n : Nat} {M₁ M₂ : SquareMatrix Canonical n}
     (pM₁.windows[i.val]).candidate.multiplicity =
       (pM₂.windows[i.val]'(lengthEq ▸ i.isLt)).candidate.multiplicity
 
-set_option genInjectivity false in
 /-- A finite sequence of contiguous `SeparatingGrid` steps covering a Hermitian path with
 matching cluster counts and multiplicities at every join. -/
 inductive ContinuationChain {n : Nat} :
@@ -785,6 +781,38 @@ theorem weyl_negInertia_lower {n : Nat} {A B : SquareMatrix Canonical n}
   rw [hSub] at hEq
   exact (congrArg SignCounts.negative hEq).symm.trans_le hAnti
 
+/-- Strictly interleaved inertia counts bound the separation of two pairs of rational cuts.
+
+The cuts may be eigenvalues themselves. Each comparison uses only the
+negative inertia at its two endpoints and the matrix perturbation bound. -/
+theorem weyl_cut_separation {n : Nat} {A B : SquareMatrix Canonical n}
+    (hA : IsHermitian A) (hB : IsHermitian B) {δ : Rational} (hδNonneg : 0 ≤ δ)
+    (hBound : Norm.matrix (SquareMatrix.Arithmetic.add B (SquareMatrix.Arithmetic.neg A)) ≤ δ ^ 2)
+    {loA hiA loB hiB : Rational}
+    (left : negInertiaAt A hA loA < negInertiaAt B hB hiB)
+    (right : negInertiaAt B hB loB < negInertiaAt A hA hiA) :
+    loA - δ < hiB ∧ loB - δ < hiA := by
+  constructor
+  · by_cases hLt : loA - δ < hiB
+    · exact hLt
+    · exfalso
+      have hLe : hiB ≤ loA - δ := le_of_not_gt_direct hLt
+      have hAdd : hiB + δ ≤ loA := by
+        have h1 := add_le_add_right_direct hLe δ
+        have hR : loA - δ + δ = loA := by ring1
+        rw [hR] at h1
+        exact h1
+      have h1 := weyl_negInertia_upper hA hB hδNonneg hBound hiB
+      have h2 := negInertiaAt_mono A hA hAdd
+      exact (Nat.not_lt_of_ge (h1.trans h2)) left
+  · by_cases hLt : loB - δ < hiA
+    · exact hLt
+    · exfalso
+      have hLe : hiA ≤ loB - δ := le_of_not_gt_direct hLt
+      have h1 := weyl_negInertia_lower hA hB hδNonneg hBound loB
+      have h2 := negInertiaAt_mono A hA hLe
+      exact (Nat.not_lt_of_ge (h2.trans h1)) right
+
 /-- Constructive Weyl eigenvalue Lipschitz theorem for certified ordinal enclosures (dimension-free, `0 ≤ δ`):
 if `0 ≤ δ` and `Norm.matrix (B - A) ≤ δ ^ 2`, then any enclosures `candA` of `λ_k(A)`
 and `candB` of `λ_k(B)` satisfy `candA.lower - δ < candB.upper` and `candB.lower - δ < candA.upper`. -/
@@ -793,31 +821,9 @@ theorem weyl_window_lipschitz {n : Nat} {A B : SquareMatrix Canonical n}
     (hBound : Norm.matrix (SquareMatrix.Arithmetic.add B (SquareMatrix.Arithmetic.neg A)) ≤ δ ^ 2)
     {k : Fin n} {candA candB : EigenvalueCandidate}
     (inA : ContainsOrdinal A hA candA k) (inB : ContainsOrdinal B hB candB k) :
-    candA.lower - δ < candB.upper ∧ candB.lower - δ < candA.upper := by
-  constructor
-  · by_cases hLt : candA.lower - δ < candB.upper
-    · exact hLt
-    · exfalso
-      have hLe : candB.upper ≤ candA.lower - δ := le_of_not_gt_direct hLt
-      have hAdd : candB.upper + δ ≤ candA.lower := by
-        have h1 := add_le_add_right_direct hLe δ
-        have hR : candA.lower - δ + δ = candA.lower := by ring1
-        rw [hR] at h1
-        exact h1
-      have h1 := weyl_negInertia_upper hA hB hδNonneg hBound candB.upper
-      have h2 := negInertiaAt_mono A hA hAdd
-      have hLo := inA.lower_le
-      have hHi := inB.lt_upper
-      omega0
-  · by_cases hLt : candB.lower - δ < candA.upper
-    · exact hLt
-    · exfalso
-      have hLe : candA.upper ≤ candB.lower - δ := le_of_not_gt_direct hLt
-      have h1 := weyl_negInertia_lower hA hB hδNonneg hBound candB.lower
-      have h2 := negInertiaAt_mono A hA hLe
-      have hLo := inB.lower_le
-      have hHi := inA.lt_upper
-      omega0
+    candA.lower - δ < candB.upper ∧ candB.lower - δ < candA.upper :=
+  weyl_cut_separation hA hB hδNonneg hBound (Nat.lt_of_le_of_lt inA.lower_le inB.lt_upper)
+    (Nat.lt_of_le_of_lt inB.lower_le inA.lt_upper)
 
 /-- Midpoint Weyl Lipschitz inequality (dimension-free, `0 ≤ δ`): under `Norm.matrix (B - A) ≤ δ ^ 2`,
 the midpoints of any enclosures of `λ_k(A)` and `λ_k(B)` differ by strictly less than
@@ -832,57 +838,28 @@ theorem weyl_midpoint_lipschitz {n : Nat} {A B : SquareMatrix Canonical n}
     let tol := δ + (candA.upper - candA.lower) / 2 + (candB.upper - candB.lower) / 2;
     (-tol) < midA - midB ∧ midA - midB < tol := by
   have hW := weyl_window_lipschitz hA hB hδNonneg hBound inA inB
-  have h2Pos : (0 : Rational) < 2 := by decide +kernel
-  have h2Ne : (2 : Rational) ≠ 0 := ne_of_gt h2Pos
-  have hMul2 : ∀ x y : Rational, x * 2 < y * 2 → x < y := fun x y h => by
-    have hDiv := mul_lt_mul_of_pos_right_direct h (inv_pos_direct h2Pos)
-    rw [_root_.mul_assoc, _root_.mul_assoc, Rat.Fraction.Field.mul_inv_cancel 2 h2Ne, mul_one, mul_one] at hDiv
-    exact hDiv
-  have hDiv2 (a : Rational) : (a / 2) * 2 = a := Rat.Fraction.Field.div_mul_cancel_of_ne a 2 h2Ne
-  constructor
-  · apply hMul2
-    have hL : -((δ + (candA.upper - candA.lower) / 2 + (candB.upper - candB.lower) / 2)) * 2 =
-        -(2 * δ + (candA.upper - candA.lower) + (candB.upper - candB.lower)) := by
-      have h1 : (δ + (candA.upper - candA.lower) / 2 + (candB.upper - candB.lower) / 2) * 2 =
-          2 * δ + ((candA.upper - candA.lower) / 2) * 2 + ((candB.upper - candB.lower) / 2) * 2 := by ring1
-      rw [hDiv2, hDiv2] at h1
-      calc
-        -(δ + (candA.upper - candA.lower) / 2 + (candB.upper - candB.lower) / 2) * 2
-            = -((δ + (candA.upper - candA.lower) / 2 + (candB.upper - candB.lower) / 2) * 2) := by ring1
-        _ = -(2 * δ + (candA.upper - candA.lower) + (candB.upper - candB.lower)) := by rw [h1]
-    have hR : ((candA.lower + candA.upper) / 2 - (candB.lower + candB.upper) / 2) * 2 =
-        (candA.lower + candA.upper) - (candB.lower + candB.upper) := by
-      calc
-        ((candA.lower + candA.upper) / 2 - (candB.lower + candB.upper) / 2) * 2
-            = ((candA.lower + candA.upper) / 2) * 2 - ((candB.lower + candB.upper) / 2) * 2 := by ring1
-        _ = (candA.lower + candA.upper) - (candB.lower + candB.upper) := by rw [hDiv2, hDiv2]
-    rw [hL, hR]
-    have hStrict : 0 < 2 * (candA.upper - (candB.lower - δ)) :=
-      mul_pos_direct h2Pos (sub_pos_direct hW.2)
-    have hDiff : (candA.lower + candA.upper) - (candB.lower + candB.upper) -
-        (-(2 * δ + (candA.upper - candA.lower) + (candB.upper - candB.lower))) =
-        2 * (candA.upper - (candB.lower - δ)) := by ring1
-    exact lt_of_sub_pos_direct (hDiff ▸ hStrict)
-  · apply hMul2
-    have hL : ((candA.lower + candA.upper) / 2 - (candB.lower + candB.upper) / 2) * 2 =
-        (candA.lower + candA.upper) - (candB.lower + candB.upper) := by
-      calc
-        ((candA.lower + candA.upper) / 2 - (candB.lower + candB.upper) / 2) * 2
-            = ((candA.lower + candA.upper) / 2) * 2 - ((candB.lower + candB.upper) / 2) * 2 := by ring1
-        _ = (candA.lower + candA.upper) - (candB.lower + candB.upper) := by rw [hDiv2, hDiv2]
-    have hR : (δ + (candA.upper - candA.lower) / 2 + (candB.upper - candB.lower) / 2) * 2 =
-        2 * δ + (candA.upper - candA.lower) + (candB.upper - candB.lower) := by
-      calc
-        (δ + (candA.upper - candA.lower) / 2 + (candB.upper - candB.lower) / 2) * 2
-            = 2 * δ + ((candA.upper - candA.lower) / 2) * 2 + ((candB.upper - candB.lower) / 2) * 2 := by ring1
-        _ = 2 * δ + (candA.upper - candA.lower) + (candB.upper - candB.lower) := by rw [hDiv2, hDiv2]
-    rw [hL, hR]
-    have hStrict : 0 < 2 * (candB.upper - (candA.lower - δ)) :=
-      mul_pos_direct h2Pos (sub_pos_direct hW.1)
-    have hDiff : (2 * δ + (candA.upper - candA.lower) + (candB.upper - candB.lower)) -
-        ((candA.lower + candA.upper) - (candB.lower + candB.upper)) =
-        2 * (candB.upper - (candA.lower - δ)) := by ring1
-    exact lt_of_sub_pos_direct (hDiff ▸ hStrict)
+  have upper (l u v w : Rational) (separated : l - δ < w) :
+      (l + u) / 2 - (v + w) / 2 < δ + (u - l) / 2 + (w - v) / 2 := by
+    have translated := add_lt_add_right_direct separated (δ - w)
+    have cross : l - w < δ := by
+      exact (by ring1 : l - w = l - δ + (δ - w)).trans_lt
+        (translated.trans_eq (by ring1))
+    have paid := add_lt_add_right_direct (add_lt_add_right_direct cross
+      ((l + u) / 2 - l)) (w - (v + w) / 2)
+    calc
+      (l + u) / 2 - (v + w) / 2 = l - w + ((l + u) / 2 - l) + (w - (v + w) / 2) := by ring1
+      _ < _ := paid
+      _ = δ + (u - l) / 2 + (w - v) / 2 := by
+        rw [Rat.Interval.Bisection.midpoint_sub_lower_eq_half_width,
+          Rat.Interval.Bisection.upper_sub_midpoint_eq_half_width]
+        change δ + (u - l) * (1 * (2 : Rational)⁻¹) + (w - v) * (1 * (2 : Rational)⁻¹) =
+          δ + (u - l) * (2 : Rational)⁻¹ + (w - v) * (2 : Rational)⁻¹
+        rewrite [Rat.Fraction.Field.one_mul]
+        rfl
+  have reverse := neg_lt_neg_direct (upper candB.lower candB.upper candA.lower candA.upper hW.2)
+  exact ⟨(by ring1 : -(δ + (candA.upper - candA.lower) / 2 + (candB.upper - candB.lower) / 2) =
+      -(δ + (candB.upper - candB.lower) / 2 + (candA.upper - candA.lower) / 2)).trans_lt
+      (reverse.trans_eq (by ring1)), upper _ _ _ _ hW.1⟩
 
 /-- Certified polynomial-piece Weyl Lipschitz theorem (dimension-free, symmetric in `t₁, t₂`, `0 ≤ L, δ`):
 for any `t₁, t₂ ∈ [lower, upper]` and any `0 ≤ L` with `piece.variationSlope box ≤ L ^ 2`,

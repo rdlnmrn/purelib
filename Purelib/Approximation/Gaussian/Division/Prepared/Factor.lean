@@ -2,6 +2,9 @@ module
 
 public import Purelib.Approximation.Gaussian.Division.Prepared.FromEvidence
 public import Purelib.Approximation.Gaussian.Equivalence.Zero
+import Purelib.Approximation.Gaussian.Geometric.Apart
+import Purelib.Approximation.Gaussian.Name.Apart.Sampling
+import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
 import Purelib.Approximation.Gaussian.Division.Cancellation
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
@@ -51,7 +54,6 @@ theorem upper_positive (right : CoherentNamed) : 0 < upper right := by
   rewrite [add_zero] at shifted
   exact Order.Arithmetic.mul_pos_direct (by decide) ((by decide : (0 : Rational) < 1).trans_le shifted)
 
-set_option genInjectivity false in
 /-- Retained original operands, nonzero comparison point, and supplied product identity. -/
 structure Inputs (left right : CoherentNamed) (point : Basic.Canonical) where
   /-- The entire original first operand retained as executable data. -/
@@ -69,7 +71,6 @@ structure Inputs (left right : CoherentNamed) (point : Basic.Canonical) where
   /-- The supplied operational relation between the original product and exact point. -/
   identity : NamedEquivalent (CoherentNamed.mul left right).name (Coherence.exact point).name
 
-set_option genInjectivity false in
 /-- Defining equations and positivity laws for cached factor-separation budgets. -/
 structure BudgetsLaws (right : CoherentNamed) (point : Basic.Canonical)
     (norm bound target precision : Rational) : Prop where
@@ -90,7 +91,6 @@ structure BudgetsLaws (right : CoherentNamed) (point : Basic.Canonical)
   /-- The extra operand request is strictly positive. -/
   precision_positive : 0 < precision
 
-set_option genInjectivity false in
 /-- Cached positive norm, witness upper bound, comparison tolerance, and operand precision budgets. -/
 structure Budgets (right : CoherentNamed) (point : Basic.Canonical) where
   /-- The cached point squared norm. -/
@@ -143,7 +143,6 @@ theorem precision_positive (budgets : Budgets right point) : 0 < budgets.precisi
 
 end Budgets
 
-set_option genInjectivity false in
 /-- Cached sampled product approximation, finite comparison, and refined common sample stage. -/
 structure ComparisonStage (left right : CoherentNamed) (point : Basic.Canonical)
     (target precision : Rational) where
@@ -160,7 +159,6 @@ structure ComparisonStage (left right : CoherentNamed) (point : Basic.Canonical)
   /-- The common index meets the retained comparison's original product stage. -/
   index_ge : comparison.leftIndex ≤ index
 
-set_option genInjectivity false in
 /-- Cached original first-operand sampling state, witness, and enclosure radius at the common stage. -/
 structure FirstSample (left : CoherentNamed) (index : Nat) (precision : Rational) where
   /-- The original first operand state and canonical retry position. -/
@@ -182,7 +180,6 @@ structure FirstSample (left : CoherentNamed) (index : Nat) (precision : Rational
   /-- The actual retained source meets the extra operand precision request. -/
   radius_lt : radius < precision
 
-set_option genInjectivity false in
 /-- Cached original second-operand sampling state, witness, and upper norm bound at the common stage. -/
 structure SecondSample (right : CoherentNamed) (index : Nat) (bound : Rational) where
   /-- The cached original second operand sampling state. -/
@@ -196,7 +193,6 @@ structure SecondSample (right : CoherentNamed) (index : Nat) (bound : Rational) 
   /-- The cached second operand witness meets the retained original bound. -/
   bounded : Norm.Basic.normSq witness ≤ bound
 
-set_option genInjectivity false in
 /-- Cached original operand observations and budgets certifying separation of the first product factor. -/
 structure Observation (left right : CoherentNamed) (point : Basic.Canonical) where
   /-- Retained original operands, comparison point, and supplied product identity. -/
@@ -408,6 +404,34 @@ def zero_other_factor {left : CoherentNamed} (prepared : Prepared left) (right :
     (NamedEquivalent.symm (Arithmetic.Mul.coherentMul_zero_right prepared.denominator))
   exact Cancellation.coherentMul_cancel_left prepared.denominator right (Coherence.exact 0)
     prepared.apart sameProducts
+
+
+open Purelib.Approximation.Gaussian.Geometric
+
+/-- Prepare the right factor of an operationally separated product.
+
+One comparison transfers the prepared product's positive floor to the synchronized product samples.
+The left factor's retained upper bound then separates the right samples at that same stage.
+-/
+def rightFactor {left right : CoherentNamed} (prepared : Prepared (left.mul right)) : Prepared right := by
+  let a := GeometricApproximation.ofNamed left.name
+  let b := GeometricApproximation.ofNamed right.name
+  let product := a.mul b
+  let anchor := GeometricApproximation.ofNamed prepared.denominator.name
+  have ea := GeometricApproximation.ofNamed_equivalent left.name
+  have eb := GeometricApproximation.ofNamed_equivalent right.name
+  have same := (Name.Coherent.Arithmetic.Product.Congruence.coherentMul_respects left
+    (CoherentNamed.ofApproximation a.toApproximation) right (CoherentNamed.ofApproximation b.toApproximation)
+    ea.symm eb.symm).trans (Sequence.Arithmetic.Multiplication.Bridge.mulToNamed_equivalent_pointwise
+      a.toApproximation b.toApproximation product.toApproximation (fun _ => rfl))
+  let apart := anchor.possibleApart _ prepared.apart.certificate.positive
+    (Name.Apart.Sampling.sampled_lower prepared.denominator prepared.apart)
+  let tail := GeometricApproximation.ApartTail.ofEquivalent product anchor apart
+    (product.equivalent_of_named anchor (same.symm.trans (prepared.equivalent.trans
+      (GeometricApproximation.ofNamed_equivalent prepared.denominator.name).symm)))
+  let factor := GeometricApproximation.ApartTail.leftFactor b a product
+    (fun n => mul_comm (a.sample n) (b.sample n)) tail
+  exact ⟨factor.value, factor.apart, eb.symm.trans factor.equivalent⟩
 
 end Purelib.Approximation.Gaussian.Division.Prepared
 

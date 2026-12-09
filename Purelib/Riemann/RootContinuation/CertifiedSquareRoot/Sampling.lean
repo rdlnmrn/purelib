@@ -219,7 +219,6 @@ theorem candidate_residual_lt {parameter : Canonical} (root : Certificate parame
         _ = _ := by rewrite [Fraction.Field.div_mul_cancel_of_ne _ _
           (by decide +kernel : (4 : Fraction.Rational) ≠ 0)]; ring1
 
-set_option genInjectivity false in
 /-- A paid original-process observation retaining the actual comparison and selected state.
 
 The minimum index pays ball spread before the square comparison selects its

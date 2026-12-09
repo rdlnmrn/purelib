@@ -47,7 +47,6 @@ variable {loops : List (List (Point Rational))} {saved : Prepared loops} {triang
 @[expose] def Edge.point (edge : Edge) (time : Rational) : Canonical :=
   PreparedSegmentCuts.point ⟨edge.start.x, edge.start.y⟩ ⟨edge.finish.x, edge.finish.y⟩ time
 
-set_option genInjectivity false in
 /-- One original directed edge and a proper subinterval of its original clock. -/
 structure SourceSegment where
   /-- The actual original component, directed occurrence and endpoints. -/
@@ -159,7 +158,6 @@ theorem Edge.segments_map_edge (edge : Edge) (xCuts : List Rational) (events : L
     (saved.edges.filter fun edge => decide (edge.component = component.val)).flatMap
       (fun edge => edge.segments saved.axis.coordinates triangles.events)
 
-set_option genInjectivity false in
 /-- Successive directed exterior segments, including the closing transition of their own component. -/
 structure BoundaryStep where
   /-- The ordered endpoints of the incoming directed exterior segment. -/
@@ -635,7 +633,6 @@ private theorem included_members {source target : List BoundaryStep}
   have check : source[index]'bound ∈ target := checks ⟨index, bound⟩
   exact retained ▸ check
 
-set_option genInjectivity false in
 /-- The actual and original exterior step inventories agree once, or a concrete check has failed.
 
 A successful permutation preserves every directed segment and its next
@@ -674,7 +671,6 @@ def Triangles.Surface.checkExterior (surface : triangles.Surface) : triangles.Ex
     else .duplicateActual actualUnique
   else .duplicateSource sourceUnique
 
-set_option genInjectivity false in
 /-- The original loop geometry, compact affine triangulation and actual checked exterior.
 
 The mesh's original incidence computes Euler characteristic. The checked
@@ -734,7 +730,6 @@ theorem Region.exteriorClockBijection_endpoints (region : Region loops)
     (actual.map region.triangles.transitionEndpoints) region.exteriorClockPermutation mapped
   exact (Map.getElem_map _ _ _ _ _).symm.trans (readback.trans (Map.getElem_map _ _ _ _ _))
 
-set_option genInjectivity false in
 /-- Bounded exact decomposition from original oriented rational polygon loops. -/
 inductive Region.Preparation (loops : List (List (Point Rational))) where
   /-- The region retains the original sweep, accepted affine faces and checked source boundary. -/

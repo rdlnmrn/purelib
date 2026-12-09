@@ -327,7 +327,6 @@ theorem area_error_geometric (source : SourcePrimitive data index) (right :
 
 end Sample
 
-set_option genInjectivity false in
 /-- A certified finite stage controls the complete local area at every additional dyadic spatial depth. The quartic
 cell-width factor is retained. -/
 structure AreaRequest (comparison : Data regular cell) (target : Coordinate) (floor :

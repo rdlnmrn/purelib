@@ -32,7 +32,6 @@ namespace Purelib.Geometry.Quadrilaterals.Basic
 
 variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
 
-set_option genInjectivity false in
 /-- Four ordered vertices of a displayed plane quadrilateral. -/
 structure QuadrilateralVertices (K : Type*) [Algebra.Field.ExplicitField K] where
   /-- The first vertex in the displayed cyclic order. -/
@@ -44,7 +43,6 @@ structure QuadrilateralVertices (K : Type*) [Algebra.Field.ExplicitField K] wher
   /-- The fourth vertex in the displayed cyclic order. -/
   fourth : Plane.Point K
 
-set_option genInjectivity false in
 /-- Distinctness certificates pairing the first vertex with the other three vertices. -/
 structure QuadrilateralBaseDistinct (vertices : QuadrilateralVertices K) : Prop where
   /-- The first and second vertices are distinct. -/
@@ -54,7 +52,6 @@ structure QuadrilateralBaseDistinct (vertices : QuadrilateralVertices K) : Prop 
   /-- The first and fourth vertices are distinct. -/
   firstFourth : vertices.first ≠ vertices.fourth
 
-set_option genInjectivity false in
 /-- Distinctness certificates among the second, third and fourth vertices. -/
 structure QuadrilateralTailDistinct (vertices : QuadrilateralVertices K) : Prop where
   /-- The second and third vertices are distinct. -/
@@ -64,7 +61,6 @@ structure QuadrilateralTailDistinct (vertices : QuadrilateralVertices K) : Prop 
   /-- The third and fourth vertices are distinct. -/
   thirdFourth : vertices.third ≠ vertices.fourth
 
-set_option genInjectivity false in
 /-- Three-point noncollinearity certificates for all four vertex triples of a quadrilateral. -/
 structure QuadrilateralNoncollinear (vertices : QuadrilateralVertices K) : Prop where
   /-- The first three vertices are not collinear. -/
@@ -76,7 +72,6 @@ structure QuadrilateralNoncollinear (vertices : QuadrilateralVertices K) : Prop 
   /-- The last three vertices are not collinear. -/
   dropFirst : ¬ Incidence.Collinear vertices.second vertices.third vertices.fourth
 
-set_option genInjectivity false in
 /-- Four ordered, distinct points with no collinear triple.
 
 The record retains every pairwise inequality and every three-point noncollinearity certificate. Cyclic rotation and

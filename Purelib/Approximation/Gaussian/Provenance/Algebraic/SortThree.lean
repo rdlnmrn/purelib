@@ -26,7 +26,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 @[expose] def threeChannels (first second third : CoherentNamed) : Fin 3 → CoherentNamed :=
   Data.Fin.cases first (Data.Fin.cases second (fun _ => third))
 
-set_option genInjectivity false in
 /-- The actual retained comparison branch supplying an adjacent strict gap.
 
 Each constructor fixes both original owner indices and the literal strict
@@ -63,7 +62,6 @@ inductive AdjacentSource {first second third : CoherentNamed}
 
 constructive_injectivity AdjacentSource
 
-set_option genInjectivity false in
 /-- The three retained pairwise real-order comparisons of three original sidecars. -/
 structure ThreeComparisons {first second third : CoherentNamed}
     (firstSidecar : Sidecar first) (secondSidecar : Sidecar second) (thirdSidecar : Sidecar third)
@@ -79,7 +77,6 @@ structure ThreeComparisons {first second third : CoherentNamed}
 
 constructive_injectivity ThreeComparisons
 
-set_option genInjectivity false in
 /-- Distinctness and exhaustive coverage laws for three bounded owner indices. -/
 structure ThreeOrderLaws (lower middle upper : Fin 3) : Prop where
   /-- The lower and middle owners are distinct. -/
@@ -91,7 +88,6 @@ structure ThreeOrderLaws (lower middle upper : Fin 3) : Prop where
   /-- Every original owner appears in the retained ordering. -/
   covers : ∀ index : Fin 3, index = lower ∨ index = middle ∨ index = upper
 
-set_option genInjectivity false in
 /-- A sorted permutation of three original real algebraic channels.
 
 All original comparison records remain retained. The bounded owner indices

@@ -63,7 +63,6 @@ theorem windowClearance_le_violation {center : GaussianInt.Fraction.Reduced} {th
       Violation.allowedSourceDistanceSq (placement.windowAt offset).1 :=
   Fraction.Order.Basic.min_le_right _ _
 
-set_option genInjectivity false in
 /-- Interior containment, clearance readback and positive minimum-distance laws for `PlacedRun`. -/
 structure PlacedRunClearanceLaws {threshold : Fraction.Rational}
     {certificate : Sharpness.IsSharperWindowThreshold threshold} {requestedScale count : Nat} {outer : Box}
@@ -82,7 +81,6 @@ structure PlacedRunClearanceLaws {threshold : Fraction.Rational}
   /-- The actual common distance request is positive. -/
   allowedPositive : 0 < allowedDistanceSq
 
-set_option genInjectivity false in
 /-- Properness, strict nesting and uniform exterior and violation laws for the robust box of `PlacedRun`. -/
 structure PlacedRunBoxLaws {threshold : Fraction.Rational}
     {certificate : Sharpness.IsSharperWindowThreshold threshold} {requestedScale count : Nat} {outer : Box}
@@ -107,7 +105,6 @@ structure PlacedRunBoxLaws {threshold : Fraction.Rational}
     1 < threshold * Dirichlet.Window.SourceBound.dirichletWindowQuadrance sample
       (placement.windowAt offset).1.lower (placement.windowAt offset).1.upper
 
-set_option genInjectivity false in
 /-- Retain one homographic run and a proper nested box uniformly certifying every actual cached window.
 
 The clearance list and its positive minimum belong to this exact placement.

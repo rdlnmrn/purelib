@@ -31,7 +31,6 @@ namespace Purelib.Geometry
 
 variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
 
-set_option genInjectivity false in
 /-- A finite, constructive plane isometry: a point map, a displayed inverse, and the source's quadrance-preservation
 law. -/
 structure Plane.Isometry.Basic.PlaneIsometry (K : Type*) [Algebra.Field.ExplicitField K] where

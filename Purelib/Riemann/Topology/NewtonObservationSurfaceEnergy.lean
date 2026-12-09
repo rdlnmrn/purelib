@@ -87,7 +87,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Retained observation meshes on all pieces of one original regular-face partition.
 
 Each mesh uses the same original face domain and sheet, preserving its exact cut-box index and domain-cut owner. -/
@@ -128,7 +127,6 @@ variable {stage : Nat}
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- The original basis readings on retained partition-piece meshes from one shared numerical cache. -/
 structure Samples (meshes : LocalMeshes partition domains sheet) (cache : Numerics domains stage) where
   /-- The cached basis readings from the original numerical bank on each exact piece surface. -/ readings :

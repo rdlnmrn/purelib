@@ -60,7 +60,6 @@ public theorem newton_included (grid : NewtonGrid preparation bandTarget radius)
 
 open Purelib.Curves in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Paired original-period fragments on one retained Newton grid.
 
 Each fragment retains its original program and requested accuracy; the common stage is the maximum of their cached

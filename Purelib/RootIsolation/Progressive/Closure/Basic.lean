@@ -38,7 +38,6 @@ namespace Purelib.RootIsolation.Progressive.Closure.Basic
 
 open Purelib.Data.Gaussian
 
-set_option genInjectivity false in
 /-- Headline output.  The `Fin reference.degree` index is the exact finite
 root count; `continuation` contains the executable simultaneous coefficient
 and owner refinement, while `roots` exposes those same owners as productive

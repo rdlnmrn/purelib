@@ -26,7 +26,6 @@ makes the existing finite Cauchy-event scanner succeed on every leaf.
 namespace Purelib.Data.Rat.Interval.Proper
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Retain a nominal basic interval together with strict separation of its endpoints.
 
 The strict endpoint witness supplements the original basic interval validity field. Child constructors retain that same

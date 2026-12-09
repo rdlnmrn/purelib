@@ -97,7 +97,6 @@ variable {genus : Nat} {curve : Curves.Hyperelliptic.Basic.HyperellipticCurve ge
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Riemann.Periods in
-set_option genInjectivity false in
 /-- Numerical cache and raw period samples for an odd raw request.
 
 Both are tied to the original retained grid domains and the supplied stage; the period samples reuse that exact cache.
@@ -223,7 +222,6 @@ variable {genus : Nat} {curve : Curves.Hyperelliptic.Basic.HyperellipticCurve ge
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Automatically constructed odd-degree raw-energy certificate.
 
 Retains the original degree, protected observations, Newton preparation, reciprocal collar and cap bounds, actual
@@ -341,7 +339,6 @@ every later stage. -/
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Retained curve raw-energy payload with a positive lower bound.
 
 Keeps the actual degree-dependent construction, lower constant and numerical index, with the requested floor and uniform

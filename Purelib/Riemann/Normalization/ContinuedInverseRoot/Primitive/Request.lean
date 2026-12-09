@@ -37,7 +37,6 @@ attribute [local irreducible] Riemann.RootContinuation.CertifiedSquareRoot.rawRo
 variable {polynomial : Coefficients} {count : Nat}
     {patch : ContinuedNeighborhood polynomial count} {point : Canonical}
 
-set_option genInjectivity false in
 /-- Defining factor, scale and paid geometric-search laws for one original primitive precision request. -/
 structure PrimitiveRequestLaws (coord : Canonical) (numerator : Coefficients) (boundScale : Fraction.Rational)
     (floor : Nat) (target : Fraction.Rational) (factor : Canonical)
@@ -59,7 +58,6 @@ structure PrimitiveRequestLaws (coord : Canonical) (numerator : Coefficients) (b
   /-- The actual selected quarter-radius allowance pays the original requested target. -/
   payment : quarterRadius scale stage < target
 
-set_option genInjectivity false in
 /-- A retained finite precision request on one original continued primitive source.
 
 The source point, original numerator, power and scalar cache determine the
@@ -173,7 +171,6 @@ theorem PrimitiveRequest.residual_lt {sample : Point patch point} {pairs : Fin 3
   exact estimate.trans_lt
     ((quarterRadius_antitone request.scale_nonnegative stage).trans_lt request.payment)
 
-set_option genInjectivity false in
 /-- Refinement, witness-possibility and semantic-allowance laws for one requested original primitive root. -/
 structure PrimitiveRootLaws (sample : Point patch point) (depth : Nat) (target : Fraction.Rational)
     (sourceState : RootState sample) (request : Fraction.Rational)
@@ -197,7 +194,6 @@ structure PrimitiveRootLaws (sample : Point patch point) (depth : Nat) (target :
   /-- The retained requested state has semantic allowance below the original target. -/
   allowance_lt : sample.certificate.value.coherent.allowance state < target
 
-set_option genInjectivity false in
 /-- An actual requested shared root witness on the original continued point's selected process.
 
 The original residual-reading state is cached first, then refined for the

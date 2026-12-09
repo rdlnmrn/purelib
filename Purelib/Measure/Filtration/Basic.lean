@@ -23,7 +23,6 @@ namespace Purelib.Measure
 
 open Purelib Purelib.Data.Rat Purelib.Data.List
 
-set_option genInjectivity false in
 /-- Retain a nonempty finite refinement chain of positive partitions of one exact distribution, indexed by its final
 partition.
 

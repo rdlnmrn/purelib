@@ -69,7 +69,6 @@ the common cut guard vanish.
 
 namespace Purelib.RootIsolation.Curve.Event.Partition
 
-set_option genInjectivity false in
 /-- One common leaf with every aligned event classification already
 executed. -/
 structure ClassifiedLeaf
@@ -126,7 +125,6 @@ namespace ClassifiedLeaf
       leaf.cell.interval :=
   leaf.eventResolution.signs
 
-set_option genInjectivity false in
 /-- Quantitative zero-event evidence retained from the neutral scanner
 branch. -/
 structure NeutralCertificate

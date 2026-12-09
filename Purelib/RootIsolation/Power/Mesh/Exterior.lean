@@ -343,7 +343,6 @@ theorem path_start_member (entries : List (Entry mesh.vertices × Bool))
       | false => exact entry.firstMember
       | true => exact entry.lastMember
 
-set_option genInjectivity false in
 /-- Entry-selection, transport, anchor and lifted-path laws for `Exterior`. -/
 public structure ExteriorLaws (bank : EdgeBank mesh)
     (entries : List (Entry mesh.vertices × Bool))
@@ -361,7 +360,6 @@ public structure ExteriorLaws (bank : EdgeBank mesh)
   /-- The stored edge list is exactly the same retained indexed path family's flattening. -/
   edges_eq : edges = (List.ofFn (fun sheet => paths sheet)).flatten
 
-set_option genInjectivity false in
 /-- The complete ordered lifted exterior of one original ordinary-cell move bank.
 
 All sheet paths share the same materialized signed original entries and

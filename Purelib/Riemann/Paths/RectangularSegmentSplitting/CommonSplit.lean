@@ -199,7 +199,6 @@ private theorem collect_requests_nil
 
 end CommonSplit
 
-set_option genInjectivity false in
 /-- The retained original grid caches and ordered source endpoints for a common split. -/
 structure Originals (leftGeometry : Geometry leftColumns leftRows)
     (rightGeometry : Geometry rightColumns rightRows) where
@@ -212,7 +211,6 @@ structure Originals (leftGeometry : Geometry leftColumns leftRows)
   /-- The ordered last source endpoint. -/
   lastEndpoint : Canonical
 
-set_option genInjectivity false in
 /-- Factory and length equalities for `CommonSplit`. -/
 structure CommonSplitLaws (originals : Originals leftGeometry rightGeometry)
     (partition : AxisPartition 0 1 (commonParameters leftCuts rightCuts first last))
@@ -231,7 +229,6 @@ structure CommonSplitLaws (originals : Originals leftGeometry rightGeometry)
   /-- The retained count is the actual ordered child-list length. -/
   count_eq : count = children.length
 
-set_option genInjectivity false in
 /-- Retain both old grids, the whole common partition, child/request factories and actual count. -/
 structure CommonSplit where
   /-- The complete original grid caches and ordered source endpoints. -/

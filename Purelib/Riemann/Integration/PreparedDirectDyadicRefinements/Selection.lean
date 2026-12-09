@@ -144,7 +144,6 @@ public theorem tailSufficientDepth_le_common {genus : Nat}
       commonSufficientDepth rootDiameter (parent :: remaining) :=
   Data.Nat.Order.le_max_right _ _
 
-set_option genInjectivity false in
 /-- Direct parent blocks sharing the same retained dyadic depth and root-diameter request.
 
 Each block keeps its original parent, children and certificates, together with equalities to the common numerical
@@ -1521,7 +1520,6 @@ theorem aggregateRefinementError_le_accuracy {genus : Nat}
 
 end SynchronizedDirectBlockRefinement
 
-set_option genInjectivity false in
 /-- A checked direct mesh for every original parent at shared depth and root diameter.
 
 The dependent list retains the original parent's full endpoint interval and each successful mesh, ready for reuse in
@@ -1541,7 +1539,6 @@ constructive_injectivity CheckedDirectMeshes
 
 namespace CheckedDirectMeshes
 
-set_option genInjectivity false in
 /-- An unresolved mesh attempt together with every preceding accepted parent mesh.
 
 The head case retains the exact current mesh's inconclusive report; the tail case preserves the accepted head while
@@ -1670,7 +1667,6 @@ theorem attemptRaw_eq_sequential {genus : Nat} {curve : Basic.HyperellipticCurve
   | [_, _], _ => rfl
   | [_, _, _], _ => rfl
 
-set_option genInjectivity false in
 /-- Request-binding and completed-prefix equalities for `Inconclusive`. -/
 structure InconclusiveLaws {genus : Nat} {curve : Basic.HyperellipticCurve genus}
     {differential : Basic.Differential genus} (depth : Nat) (rootDiameter : Fraction.Rational)
@@ -1686,7 +1682,6 @@ structure InconclusiveLaws {genus : Nat} {curve : Basic.HyperellipticCurve genus
   /-- The recorded accepted-prefix count equals the retained failure's count. -/
   completedParents_eq : completedParents = failure.completedParents
 
-set_option genInjectivity false in
 /-- A mesh-attempt report retaining the exact request, accepted-prefix length and observed failure.
 
 The depth, diameter and parent count are tied to the original inputs, and the observed equation identifies the actual
@@ -2263,7 +2258,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus}
     source)}
   {depth : Nat} {diameter : Fraction.Rational}
 
-set_option genInjectivity false in
 /-- Retained aggregate-allowance values and budget checks for each requested differential on the same meshes.
 
 Each value is tied to the original geometry's exact target-differential allowance, and twice that value must fit the
@@ -2282,7 +2276,6 @@ constructive_injectivity MeshAllowanceChecks
 
 namespace MeshAllowanceChecks
 
-set_option genInjectivity false in
 /-- An excessive doubled-allowance value, retaining every preceding successful target check.
 
 The failing entry stores the exact mesh allowance and proof that its budget inequality fails; later constructors retain
@@ -2317,7 +2310,6 @@ chain or the completed checks. -/
         | .ok tail => .ok (.cons value rfl enough tail)
       else .error (.excessive differential remaining value rfl enough)
 
-set_option genInjectivity false in
 /-- Geometry and request-binding equalities for `Inconclusive`. -/
 structure InconclusiveLaws (meshes : CheckedDirectMeshes depth diameter parents)
     (target : Fraction.Rational) (geometry : CheckedDirectMeshes depth diameter parents)
@@ -2331,7 +2323,6 @@ structure InconclusiveLaws (meshes : CheckedDirectMeshes depth diameter parents)
   /-- The recorded allowance budget equals the original requested target. -/
   requestedTarget_eq : requestedTarget = target
 
-set_option genInjectivity false in
 /-- The retained geometry and exact request of an unresolved allowance check.
 
 Equalities bind depth, diameter, target and geometry to the original inputs, and the observed equation identifies the
@@ -2485,7 +2476,6 @@ theorem amount_eq {meshes : CheckedDirectMeshes depth diameter parents} {target 
 
 end MeshAllowanceChecks
 
-set_option genInjectivity false in
 /-- A positive diameter and depth with checked original meshes and allowance checks for the target family.
 
 The dependent checks refer to the exact retained meshes and requested budget, so the selected geometry is the geometry
@@ -2604,7 +2594,6 @@ budget. -/
   | some selected => selected
   | none => uniformSelection parents proper targets target positive
 
-set_option genInjectivity false in
 /-- A checked target-family refinement retaining meshes, allowances and the exact blocks converted from those meshes.
 
 The shared positive diameter and depth index both representations; the block equality prevents replacing the geometry
@@ -2807,7 +2796,6 @@ theorem recastCenteredEdges_self_aggregateAllowance {genus : Nat}
 
 end
 
-set_option genInjectivity false in
 /-- A checked direct refinement whose target family contains the original differential alone.
 
 The inherited construction retains the exact checked meshes, child blocks and doubled-allowance budget for that

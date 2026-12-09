@@ -30,7 +30,6 @@ open Purelib.Polynomial.Clearance.Circle (Certificate)
 open CenterProduct
 open Rat.Fraction.Order
 
-set_option genInjectivity false in
 /-- Schedule payment, target-count, constructor and quotient-payment laws for `Samples`. -/
 structure SamplesLaws {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
     {source : FTA.Squarefree.BoxResult polynomial} {locations : HigherLocations clearance source}
@@ -56,7 +55,6 @@ structure SamplesLaws {polynomial : CoefficientPolynomial} {clearance : Certific
   /-- Every actual retained original quotient head pays its corresponding original source target. -/
   payment : expansion.Pays targets
 
-set_option genInjectivity false in
 /-- Same-owner numerical samples paying a prepaid original-factor quotient schedule.
 
 The original higher argument and the original ordered schedule remain

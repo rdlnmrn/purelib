@@ -210,7 +210,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.BoundaryReadings
 
-set_option genInjectivity false in
 /-- Nominal routing and seam payload for one standard boundary side, parameterized abstractly so structure generation
 does not repeat the ambient hyperelliptic telescope. -/
 structure SideRouting.{u₁, u₂, u₃, u₄}
@@ -227,7 +226,6 @@ structure SideRouting.{u₁, u₂, u₃, u₄}
   /-- Actual closed chart transition bank on those same cached meshes. -/ seams : Seams word
   /-- Root junctions remain valid across the complete word and its closing repetition. -/ junctions : Junctions word
 
-set_option genInjectivity false in
 /-- Nominal fine-mesh and chart-request payload for one standard boundary side. -/
 structure SideMesh.{u₁, u₂, u₃}
     (Readings : Type u₁) (Charts : Type u₂) (ChartsLater : Charts → Prop)
@@ -239,13 +237,11 @@ structure SideMesh.{u₁, u₂, u₃}
   /-- The shared bank stage pays the retained signed face request. -/ faces_later : FacesLater faceRequest
   /-- The mesh word bound is less than one sixteenth of the complete target. -/ small : Small readings
 
-set_option genInjectivity false in
 /-- Combined routing and fine-mesh payload for one standard boundary side. -/
 structure SideReadings.{u₁, u₂} (Routing : Type u₁) (Mesh : Type u₂) where
   /-- Retained fragment word, route requests, route readings and closed seams. -/ routing : Routing
   /-- Retained fine-mesh word readings, route-spine charts and signed face requests. -/ mesh : Mesh
 
-set_option genInjectivity false in
 /-- The complete grid-coordinate bank is included before any mesh is built, so every retained routed corner has a
 certified fine-mesh reading. -/
 structure StandardBoundaryReadings (row : IntersectionRow lifted integral index) (differential : Fin genus)
@@ -347,7 +343,6 @@ theorem ownership_allowance {inner : Rational} (positive : 0 < inner) (pieces : 
   readings.original.shared.numericalIndex = stage ∧
     HEq readings.original.shared.numerics numerics ∧ readings.numericalFloor = numericalFloor
 
-set_option genInjectivity false in
 /-- The acquisition closure retains the already prepared paths, routes and chart requests. A later supplied numerical
 bank is used without rebuilding those preparations or replacing its primitive values. -/
 structure Preparation (row : IntersectionRow lifted integral index) (differential : Fin genus) (minimum : Nat)

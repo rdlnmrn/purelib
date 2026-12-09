@@ -45,7 +45,6 @@ open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive (positiveEntr
 open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Residual.Basic (multiplicityCount unitQuadrance_pos)
 open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Residual.Selection (SmallFactor selectSmallFactorUsing)
 
-set_option genInjectivity false in
 /-- A prepared original squarefree multiplicity factor and its retained root data.
 
 Linear data keeps the exact original coefficient root and computed inverse
@@ -122,7 +121,6 @@ theorem threshold_positive {entry : PositiveEntry} (factor : Factor entry) {epsi
       (Global.Bounds.outsideResidualThreshold_pos entry.degreePositive)
       (Global.Assignment.insideResidualTarget_pos ⟨entry.part.squarefree, degree⟩ epsilonPositive)
 
-set_option genInjectivity false in
 /-- A nearby root reading or localized track referring to the same prepared original factor.
 
 The nonlinear assignment's dependent owner index belongs to the original
@@ -223,7 +221,6 @@ def Localized.exact? {entry : PositiveEntry} {factor : Factor entry} {sample : C
 
 end Factor
 
-set_option genInjectivity false in
 /-- A structural preparation cache indexed by the original ordered positive multiplicity factors. -/
 inductive Family : List PositiveEntry → Type where
   /-- The empty original factor list has no preparation entries. -/
@@ -294,7 +291,6 @@ end Family
 
 variable {polynomial : CoefficientPolynomial}
 
-set_option genInjectivity false in
 /-- Original-decomposition localization data retaining every same-index factor preparation. -/
 structure Preparation (decomposition : Squarefree.Decomposition polynomial) where
   /-- The actual retained positive multiplicity list, computed once before factor preparation. -/
@@ -385,7 +381,6 @@ theorem threshold_positive {decomposition : Squarefree.Decomposition polynomial}
   exact Arithmetic.mul_pos_direct unitPositive
     (Arithmetic.pow_pos_direct (preparation.factors.threshold_positive epsilonPositive) _)
 
-set_option genInjectivity false in
 /-- A selected original multiplicity factor and its nearby root data from the same stored preparation.
 
 Both the bounded index and residual witness concern the original source

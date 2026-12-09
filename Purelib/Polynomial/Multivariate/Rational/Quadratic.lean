@@ -24,7 +24,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 
 namespace Sparse.Quadratic
 
-set_option genInjectivity false in
 /-- The original coefficient and at most two original indices of one monomial. -/
 public structure Term (arity : Nat) where
   /-- The original retained sparse coefficient. -/
@@ -162,7 +161,6 @@ end Sparse.Quadratic
 
 namespace Sparse
 
-set_option genInjectivity false in
 /-- A retained factor plan for the original sparse rational quadratic.
 
 The executable entries are the original coefficient and the two
@@ -188,7 +186,6 @@ public def ofDegree {arity : Nat} (polynomial : Sparse Rational arity) (degree :
   let saved := prepareTerms polynomial.terms degree
   ⟨saved.val, saved.property⟩
 
-set_option genInjectivity false in
 /-- The actual retained term bank supplies two factors per term or has larger degree. -/
 public inductive Inspection {arity : Nat} (polynomial : Sparse Rational arity) where
   /-- A retained plan reading the exact original equation. -/

@@ -189,7 +189,6 @@ open Purelib.Data renaming Vector → VectorData
 variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
   {gluing : Gluing owner} {orders : VectorData (LinkOrder owner) vertexCount}
 
-set_option genInjectivity false in
 /-- A finite cellular contraction retains each actual original boundary stage and crossed original vertex cell.
 
 This is a sequence of local original-cell moves with typed boundary contexts,

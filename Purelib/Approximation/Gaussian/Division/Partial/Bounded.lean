@@ -53,7 +53,6 @@ refinement, not a falsely labelled canonical `Progress` transition.
 
 namespace Purelib.Approximation.Gaussian
 
-set_option genInjectivity false in
 /-- Ordinary cached productive quotient, constructed only from positive evidence at the exact retained state. -/
 structure Division.Partial.Bounded.Quotient (numerator denominator : Coherent.CoherentNamed) (state :
     Name.Coherent.Refinement.State

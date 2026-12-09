@@ -126,7 +126,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
 
 namespace EnergyEndBank
 
-set_option genInjectivity false in
 /-- Cached endpoint primitive values and shifted radial potentials for one retained parent. -/
 structure EnergyEndValues where
   /-- The cached actual primitive reading at the original first endpoint. -/
@@ -138,7 +137,6 @@ structure EnergyEndValues where
   /-- The cached shifted radial potential of the original terminal endpoint. -/
   lastPotential : Gaussian
 
-set_option genInjectivity false in
 /-- Primitive-readback and energy-endpoint certificate laws for one retained parent. -/
 structure EnergyEndsLaws (sample : Primitives.Sample cap differential index box)
     (readingIndex energyDepth : Nat) (target : Coordinate) (prepared : Preparation regular cover)
@@ -160,7 +158,6 @@ structure EnergyEndsLaws (sample : Primitives.Sample cap differential index box)
     EnergyEndpoint sample regular energyDepth target lastReading.coordinate values.lastValue
       values.lastPotential
 
-set_option genInjectivity false in
 /-- The actual synchronized endpoint roots, primitive readings and shifted energy potentials of one retained parent.
 
 Both endpoint certificates share the original cap sample, reading stage and radial depth independently of local
@@ -280,7 +277,6 @@ end EnergyEndBank.EnergyEnds
 
 section SideBank
 
-set_option genInjectivity false in
 /-- The ordered complete energy endpoint bank indexed by the original retained side preparation. -/
 inductive EnergyEndBank (sample : Primitives.Sample cap differential index box)
     (readingIndex energyDepth : Nat) (target : Coordinate) :

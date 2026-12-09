@@ -96,7 +96,6 @@ variable {leftFixed : PuncturedGrid.Face.MagnitudeBank.FaceMagnitudeBank domains
   {occurrences : List
     (CircuitPartition.ResplitRegularOccurrence
     (faces := base.faces) grid.shrunk.included current.edges current.vertices)}
-set_option genInjectivity false in
 /-- The original regular-region sample bank on one retained pair of sewn conjugate surfaces.
 
 Every receipt keeps its original occurrence, cached conjugate polygon and complete cut correction. -/

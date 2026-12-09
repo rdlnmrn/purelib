@@ -151,7 +151,6 @@ public theorem SeparatingEdge.closed_contact (separates : SeparatingEdge first l
   exact ⟨onLine, fun slot off => weight_zero_of_sum_zero left (cornerLevel edge first) firstSigns
     ((left.side_eq edge).symm.trans onLine) slot off, supported⟩
 
-set_option genInjectivity false in
 /-- The zero-line original corners, in their exact cyclic positions. -/
 public inductive LineSupport (face : CoordinateTriangle) (edge : Canonical × Canonical) where
   /-- No original corner belongs to the line. -/
@@ -260,7 +259,6 @@ public theorem lineCoordinate_injective (nonstationary : edge.1 ≠ edge.2) (a b
     · exact (Fraction.Field.mul_ne_zero_direct dx
         (fun zero => same (Purelib.Algebra.Group.eq_of_sub_eq_zero zero)) across).elim
 
-set_option genInjectivity false in
 /-- The zero corners forming a point or one original directed side of a triangle. -/
 public structure LineSpan (face : CoordinateTriangle) (edge : Canonical × Canonical) where
   /-- The original first endpoint occurrence. -/
@@ -278,7 +276,6 @@ public structure LineSpan (face : CoordinateTriangle) (edge : Canonical × Canon
 
 namespace LineSupport
 
-set_option genInjectivity false in
 /-- The original support has no zero corners or is wholly on the line. -/
 private inductive SpanObstruction (face : CoordinateTriangle) (edge : Canonical × Canonical) where
   /-- Every original corner is off the line. -/
@@ -417,7 +414,6 @@ namespace LineSpan
 
 variable {left : LineSpan first edge} {right : LineSpan last edge}
 
-set_option genInjectivity false in
 /-- The actual closed intersection of the two checked line spans. -/
 public structure Intersection (left : LineSpan first edge) (right : LineSpan last edge) where
   /-- The two retained spans meet in the line coordinate. -/
@@ -471,7 +467,6 @@ private theorem endpoint_level (span : LineSpan face edge) (slot : Fin 3)
     coordinateCorner first left.start = coordinateCorner last right.finish ∧
     coordinateCorner first left.finish = coordinateCorner last right.start
 
-set_option genInjectivity false in
 /-- Exact finite intersection of two zero spans, retaining original corner and side slots. -/
 public inductive Comparison (left : LineSpan first edge) (right : LineSpan last edge) where
   /-- No line coordinate lies in both original spans. -/
@@ -536,7 +531,6 @@ public theorem singleton_point_eq (left : LineSpan first edge) (right : LineSpan
 
 end LineSpan
 
-set_option genInjectivity false in
 /-- Inspect the original finite zero supports and their exact common closed interval. -/
 public inductive BoundaryContact (first last : CoordinateTriangle) (edge : Canonical × Canonical) where
   /-- A triangle has no zero corner. There is no closed query on both original triangles. -/

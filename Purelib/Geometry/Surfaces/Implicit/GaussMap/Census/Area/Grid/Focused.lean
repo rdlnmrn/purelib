@@ -33,7 +33,6 @@ public abbrev FocusedProposals (equation : Sparse Rational 3) (partition : ambie
     CenterProposal (NormalEquations.build (chartEquation axis equation) ray).rows
       (rotated.partition.leaves.get (rotated.leaf index))
 
-set_option genInjectivity false in
 /-- A checked direction on one retained target rectangle, with its original indexed midpoint proposals. -/
 public structure FocusedRayInspection (equation : Sparse Rational 3) (partition : ambient.Partition)
     (orders : VectorData (LinkOrder owner) vertexCount) (points : Fin vertexCount → Vector3 Rational)
@@ -87,7 +86,6 @@ private def hasHeightTieDecidable {equation : Sparse Rational 3} {partition : am
   unfold hasHeightTie
   split <;> infer_instance
 
-set_option genInjectivity false in
 /-- The exact same-cell follow-up to an original cell's physical height tie. -/
 public inductive FocusedHeightRetry (equation : Sparse Rational 3) (partition : ambient.Partition)
     (orders : VectorData (LinkOrder owner) vertexCount) (points : Fin vertexCount → Vector3 Rational)
@@ -126,7 +124,6 @@ private def retryHeight (equation : Sparse Rational 3) (partition : ambient.Part
           matchHeightIndex checkIndependentCount)
   else .kept tied
 
-set_option genInjectivity false in
 /-- Check the exact deep target cell containing one original chart direction.
 
 The cell keeps its original dyadic ordinal and rectangle. Every proposal
@@ -168,7 +165,6 @@ public def FocusedInspection.entry {equation : Sparse Rational 3} {partition : a
   | .checked _ _ alternate => alternate.inspected.entry
   | _ => saved.inspected.entry
 
-set_option genInjectivity false in
 /-- A focused probe either retains the original outside direction or the exact cell inspection. -/
 public inductive FocusedOutcome (equation : Sparse Rational 3) (partition : ambient.Partition)
     (orders : VectorData (LinkOrder owner) vertexCount) (points : Fin vertexCount → Vector3 Rational)

@@ -2591,7 +2591,6 @@ private theorem edge_vector (entry : ReferenceFrame) :
     (congrArg₂ Point.Vector.displacement (reference_position entry.1.vertex)
       (reference_position entry.1.next.vertex))
 
-set_option genInjectivity false in
 /-- Each same retained corner keeps its original endpoint coordinates, tangent cache and complete physical strip. -/
 private structure TangentStrip where
   /-- The retained reference frame occurrence. -/
@@ -2964,8 +2963,6 @@ private theorem corner_polynomials_image (point : Canonical) (retainedMatrix : M
     dsimp only [image, Point.Vector.transform, cornerVector, Point.Affine.affineCombination]
     ring1
 
-set_option genInjectivity false in
-set_option genInjectivity false in
 /-- Ray, coefficient, Horner-bound and canonical-vertex laws for `CornerGrid`. -/
 private structure CornerGridLaws (entry : FramedStrip) (right : Point Rational)
     (coefficients : VectorData (Sparse Rational 2) 2) (horizontalBounds verticalBounds : Horner)
@@ -2983,7 +2980,6 @@ private structure CornerGridLaws (entry : FramedStrip) (right : Point Rational)
   /-- Proof that the prepared grid retains canonical leaf vertices. -/
   canonicalVertices : Grid.CanonicalVertices prepared
 
-set_option genInjectivity false in
 /-- The original corner owns its two real rays, coefficient caches and complete genuinely prepared grid.
 
 The SAME physical strip and supplied endpoint frame remain indices. The
@@ -5054,7 +5050,6 @@ private abbrev RefinedSlots {item : TangentStrip} (grid : RefinedGrid item)
         .boundary boundary)
         (sides.2.val side) (slots side)}
 
-set_option genInjectivity false in
 /-- A saved whole-grid strip retains its new refinement caches beside the exact original left-side reversal. -/
 private structure RefinedStrip (item : TangentStrip) where
   /-- The newly prepared whole-grid refinement for the strip. -/

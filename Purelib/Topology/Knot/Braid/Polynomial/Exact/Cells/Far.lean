@@ -98,7 +98,6 @@ theorem farRoot_injective {strands : Nat} (first second :
   root := farRoot first second
   root_injective := farRoot_injective first second
 
-set_option genInjectivity false in
 /-- Exact polynomial square witnessing that disjoint root motions commute. The central vertex moves both pairs
 simultaneously and is certified simple.
 

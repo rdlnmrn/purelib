@@ -38,7 +38,6 @@ Returns the exact dependent bank list produced by the adaptive bank procedure, o
   SquareRoot.Preparation.Bank.Adaptive.tryBanks depth diameter positive tasks
 
 open Purelib.RootIsolation in
-set_option genInjectivity false in
 /-- Retained execution branches for a fixed-depth bank attempt.
 
 Records successful task preparations and their exact outcome identities, or a deferred inconclusive result for the first

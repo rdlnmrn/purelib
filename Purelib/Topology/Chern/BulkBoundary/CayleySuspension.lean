@@ -696,7 +696,6 @@ theorem rationalSuspension_index_eq_neg_winding {n : Nat} {A B : SquareMatrix Ca
 
 /-! ## Section 3: Fully rational multi-band bulk–boundary theorem (zero exponentials!) -/
 
-set_option genInjectivity false in
 /-- Complete **transcendental-free** multi-band 2D bulk–boundary correspondence certificate
 for any finite-range `n`-band Bloch symbol `H` at occupied rank `r` and certified strip width `L`.
 

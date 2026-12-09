@@ -149,7 +149,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RequestedStandardPeriods
 
-set_option genInjectivity false in
 /-- Geometry, original request polynomials, and their scalar certificates are prepared before the final numerical bank.
 Later contact floors reuse this data without rerunning the original covered-stage preparation. -/
 structure RequestedPreparation (row : TourIntersection.IntersectionRow lifted integral index) (differential : Fin genus)
@@ -175,7 +174,6 @@ structure RequestedPreparation (row : TourIntersection.IntersectionRow lifted in
 
 constructive_injectivity RequestedPreparation
 
-set_option genInjectivity false in
 /-- A total requested comparison of both original standard programs. All counts, selected indices, shared values and
 verified error bounds are retained. -/
 structure RequestedSharedReadings (row : TourIntersection.IntersectionRow lifted integral index) (differential : Fin

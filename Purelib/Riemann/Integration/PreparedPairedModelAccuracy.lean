@@ -53,7 +53,6 @@ variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.Hyperelliptic
   Purelib.Curves.Hyperelliptic.Differentials.Basic.Differential genus}
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- A positive shared model accuracy bounded by the requested target. -/
 structure PairedAccuracy (target : Fraction.Rational) where
   /-- The retained positive accuracy paid by both differential profiles. -/
@@ -66,7 +65,6 @@ structure PairedAccuracy (target : Fraction.Rational) where
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
 open Purelib.Riemann.Integration in
-set_option genInjectivity false in
 /-- The first and recast model-accuracy requests anchored to one checked parent mesh. -/
 structure PairedMeshRequests (parent : CenteredEdge curve source) (other : Differentials.Basic.Differential genus)
     (firstProfile : Profile parent) (secondProfile : Profile (recastCenteredEdge other parent))
@@ -87,7 +85,6 @@ open Purelib.Data.Rat in
 open Purelib.Riemann.Integration in
 open Purelib.Riemann.Readings in
 open Purelib.Riemann.RootContinuation in
-set_option genInjectivity false in
 /-- Two differential accuracy requests sharing one original checked geometric mesh.
 
 The retained accuracy is positive and below the target. Both original profiles, the root budget, selected minimum depth

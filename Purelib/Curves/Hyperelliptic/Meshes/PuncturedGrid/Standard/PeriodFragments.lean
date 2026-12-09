@@ -132,7 +132,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     IntersectionRow lifted integral index}
   {minimum : Nat} {target : Purelib.Data.Rat.Fraction.Rational}
 
-set_option genInjectivity false in
 /-- One shared axis cache and the two actual original-parent splitting spines. No alternative grid, tour pair, or period
 program enters. -/
 structure GridFragments (comparison : IntersectionRow.PrimitiveComparison row differential minimum target) where
@@ -210,7 +209,6 @@ theorem b_accurate (fragments : Curves.Hyperelliptic.Meshes.PuncturedGrid.Standa
   rw [fragments.b.original_sum]
   exact comparison.b_accurate stage later
 
-set_option genInjectivity false in
 /-- Both unchanged standard requests use the same retained face-domain bank, with a certified operational sheet and
 complete analytic-cell split for every original fragment. -/
 structure SheetAssignments (fragments : Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.PeriodFragments.GridFragments

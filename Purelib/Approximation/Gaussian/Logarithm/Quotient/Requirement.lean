@@ -38,7 +38,6 @@ the removable value at zero nor claims a global logarithm branch.
 
 namespace Purelib.Approximation.Gaussian.Logarithm.Quotient.Requirement
 
-set_option genInjectivity false in
 /-- One exact typed request together with the other retained child. The request itself determines the scheduler state to
 which evidence may resume. -/
 inductive Blocked (client :

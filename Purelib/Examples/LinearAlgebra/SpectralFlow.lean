@@ -1,5 +1,7 @@
 module
 
+import Purelib.Approximation.Gaussian.Name.Coherent.Power
+
 public import Purelib.LinearAlgebra.SpectralFlow
 public import Purelib.Polynomial.Laurent.Matrix
 public import Purelib.Approximation.Gaussian.Trigonometric.Name
@@ -1382,27 +1384,27 @@ closure (`t = 1/2, z = -1`) to trivial (`t = 1`, `edgeIndex = 0`, jump `-1`). -/
 
 /-! ## Milestone A3 worked examples: CCL trigonometric and exponential Hermitian channel paths -/
 
+open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
+open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed.Coherence (exact)
+
 section CCLChannelExamples
 
 open Purelib.Approximation.Gaussian
 
 /-- CCL cosine entry channel `t ↦ cos(t)` built directly from `Trigonometric.Name.cosine`. -/
-@[expose] def cclCosineChannel : Approximation.MatrixEntryChannel :=
-  Approximation.MatrixEntryChannel.ofCoherentNamed fun t =>
-    Trigonometric.Name.cosine (Name.Coherent.CoherentNamed.Coherence.exact ⟨t, 0⟩)
+@[expose] def cclCosineChannel (t : Rational) : CoherentNamed :=
+  Trigonometric.Name.cosine (exact ⟨t, 0⟩)
 
 /-- CCL sine entry channel `t ↦ sin(t)` built directly from `Trigonometric.Name.sine`. -/
-@[expose] def cclSineChannel : Approximation.MatrixEntryChannel :=
-  Approximation.MatrixEntryChannel.ofCoherentNamed fun t =>
-    Trigonometric.Name.sine (Name.Coherent.CoherentNamed.Coherence.exact ⟨t, 0⟩)
+@[expose] def cclSineChannel (t : Rational) : CoherentNamed :=
+  Trigonometric.Name.sine (exact ⟨t, 0⟩)
 
 /-- Shifted CCL exponential entry channel `t ↦ exp(s * t) - 2` built from
 `Exponential.Progressive.Range.Coherent.exp`. -/
-@[expose] def cclExpShiftChannel (s : Rational) : Approximation.MatrixEntryChannel :=
-  Approximation.MatrixEntryChannel.ofCoherentNamed fun t =>
-    Name.Coherent.CoherentNamed.sub
-      (Exponential.Progressive.Range.Coherent.exp (Name.Basic.Named.exact ⟨s * t, 0⟩))
-      (Name.Coherent.CoherentNamed.Coherence.exact 2)
+@[expose] def cclExpShiftChannel (s t : Rational) : CoherentNamed :=
+  Name.Coherent.CoherentNamed.sub
+    (Exponential.Progressive.Range.Coherent.exp (Name.Basic.Named.exact ⟨s * t, 0⟩))
+    (exact 2)
 
 end CCLChannelExamples
 
@@ -1416,7 +1418,7 @@ with certified spectral flow `-1` (`neg(1/2) = 0 → neg(2) = 1`). -/
     match r, c with
     | ⟨0, _⟩, ⟨0, _⟩ => cclCosineChannel
     | ⟨1, _⟩, ⟨1, _⟩ => cclSineChannel
-    | _, _ => Approximation.MatrixEntryChannel.ofExact fun _ => 0
+    | _, _ => fun _ => exact 0
   lipschitzSq := 1
   lipschitzSq_nonneg := by decide
 
@@ -1430,7 +1432,7 @@ with certified spectral flow `-1` (`neg(1/2) = 0 → neg(2) = 1`). -/
     match r, c with
     | ⟨0, _⟩, ⟨0, _⟩ => cclCosineChannel
     | ⟨1, _⟩, ⟨1, _⟩ => cclSineChannel
-    | _, _ => Approximation.MatrixEntryChannel.scaleReal ((1 : Rational) / 4) cclSineChannel
+    | _, _ => fun t => Purelib.Approximation.Gaussian.Name.Coherent.Power.scale ⟨1 / 4, 0⟩ (cclSineChannel t)
   lipschitzSq := 1
   lipschitzSq_nonneg := by decide
 
@@ -1444,7 +1446,7 @@ with certified spectral flow `+1` (`neg(0) = 2 → neg(1) = 1`). -/
     match r, c with
     | ⟨0, _⟩, ⟨0, _⟩ => cclExpShiftChannel 1
     | ⟨1, _⟩, ⟨1, _⟩ => cclExpShiftChannel (-1)
-    | _, _ => Approximation.MatrixEntryChannel.ofExact fun _ => 0
+    | _, _ => fun _ => exact 0
   lipschitzSq := 9
   lipschitzSq_nonneg := by decide
 

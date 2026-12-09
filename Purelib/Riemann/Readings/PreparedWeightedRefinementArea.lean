@@ -65,7 +65,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {source :
 
 open Purelib.Data in
 open Purelib.Riemann.Topology in
-set_option genInjectivity false in
 /-- Cached primitive/integral pair rows for one exact original root-subedge refinement.
 
 Each standard differential row retains its original request family and exact recast refinement identity; columns share

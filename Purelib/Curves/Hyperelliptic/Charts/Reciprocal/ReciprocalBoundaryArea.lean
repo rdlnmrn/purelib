@@ -113,7 +113,6 @@ theorem boundaryAreaScale_nonnegative (data : Data patch count) : 0 ≤
 
 end Data
 
-set_option genInjectivity false in
 /-- The original source and reciprocal finite increment paths with their cached area and total summaries.
 
 Both paths retain exact dyadic readbacks at the same spatial depth and original parameter edge. -/
@@ -220,7 +219,6 @@ theorem right_bound (cell : CellArea source depth edge) :
 
 end CellArea
 
-set_option genInjectivity false in
 /-- Paired finite path and summary caches indexed by the original reciprocal edge spine.
 
 Every occurrence retains its own primitive while sharing the original source primitive and spatial depth. -/
@@ -463,7 +461,6 @@ end AreaCells
 
 namespace Cover
 
-set_option genInjectivity false in
 /-- A requested complete reciprocal path-area comparison on the original cover.
 
 The retained source primitive, fine cell paths and composed summaries share one polynomial stage with its exact paid

@@ -1,6 +1,8 @@
 module
 
-public import Purelib.Topology.Mesh.IndexedQuadrilaterals.CyclicRefinement.Sewing
+public import Purelib.Topology.Mesh.IndexedQuadrilaterals.CyclicRefinement
+public import Purelib.Topology.Polygon.Stokes
+import Purelib.Topology.Mesh.IndexedQuadrilaterals.CyclicRefinement.Sewing
 import Purelib.Topology.Polygon.Stokes.Occurrences
 import Purelib.Data.Fin.Family
 import Purelib.Data.Fin.Product.Code

@@ -134,7 +134,6 @@ theorem get_steps_le {faces : List (Meshes.PuncturedGridFaces.RegularFace bank)}
 
 end FaceDomainBank
 
-set_option genInjectivity false in
 /-- A retained fragment-accuracy budget for one original face domain and differential.
 
 The original overlap bounds and total-fragment payment determine its sufficient grid and primitive stages. -/
@@ -230,7 +229,6 @@ theorem castDomain_minimumIndex {face : Meshes.PuncturedGridFaces.RegularFace ba
 
 end DomainScalarBudget
 
-set_option genInjectivity false in
 /-- The original domain scalar budgets for both sheets of one retained face.
 
 Both original sheet budgets belong to the displayed face-domain owner.

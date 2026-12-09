@@ -39,7 +39,6 @@ open Purelib.NumberTheory.Approximation.Dirichlet.Critical
     lowerLeftCoefficient budget)
     ((normalAtIndex threshold count offset).homographicScaleDenominatorBound requestedScale)
 
-set_option genInjectivity false in
 /-- Cached offset correction budgets, denominator payments and their nonnegative maximum for one critical run.
 
 Each bounded offset retains its exact budget and denominator payment together with their length and readback laws.
@@ -67,7 +66,6 @@ structure PlacementPayments (center : GaussianInt.Fraction.Reduced)
   /-- The floor is the computed nonnegative maximum of the actual payment cache. -/
   floorSpec : denominatorFloor = List.Maximum.nonnegativeMaximum denominatorPayments
 
-set_option genInjectivity false in
 /-- Retained integral placement matrix together with its determinant, pole, perturbation and scale certificates.
 
 The matrix is constructed from the retained denominator floor, centre, shared source and spatial request.
@@ -96,7 +94,6 @@ structure PlacementMatrix (center : GaussianInt.Fraction.Reduced)
       Gaussian.Norm.Basic.normSq (Homography.Basic.denominator (Matrix.map GaussianInt.toGaussian matrix)
         (sourceAtCount threshold count).value)
 
-set_option genInjectivity false in
 /-- Retain one placed run with the exact numerical budgets, payments and integral matrix used to construct it.
 
 The retained centre and positive distance request determine the spatial

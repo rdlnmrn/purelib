@@ -700,7 +700,6 @@ open Purelib.Riemann.Topology in
       polynomial.eval (segment.pointAt right) := rfl
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A finite sequence of certified parameter steps retaining each exact advanced square-root owner.
 
 Every endpoint stays in the unit interval, and each tail begins at the owner produced by its own retained variation
@@ -733,7 +732,6 @@ constructive_injectivity Subdivision
 
 namespace Subdivision
 
-set_option genInjectivity false in
 /-- A rational segment parameter retaining its membership in the unit interval.
 
 The same rational value carries its lower and upper parameter bounds.
@@ -924,7 +922,6 @@ Depth zero retains only the original right endpoint; each successor concatenates
       dyadicTargets depth left middle ++
         dyadicTargets depth middle right
 
-set_option genInjectivity false in
 /-- An ordered pair of retained unit-interval endpoints.
 
 Both endpoint records retain their own exact parameters and unit-interval

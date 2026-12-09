@@ -72,7 +72,6 @@ variable {face : Meshes.PuncturedGridFaces.RegularFace bank} {models :
   {domain : Face.Periods.PeriodDomain models sheet} {box :
     Rational.Box}
 
-set_option genInjectivity false in
 /-- One original face's common boundary slope ceiling and positive exterior-reading cap.
 
 The retained sum bounds every original basis row on the exact prepared observation mesh. -/

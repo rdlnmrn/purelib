@@ -171,7 +171,6 @@ theorem slots_selected (fillings : Fillings common segments actual)
       Reversal (source common segments index).edge.reverse parameter //
     ∀ index, bank.get index = Reversal.ofComparison (source common segments index).comparison}
 
-set_option genInjectivity false in
 /-- The exact completed mesh/side fields remain a nominal record of their original owners. -/
 structure Meshes where
   /-- The same complete original filling bank. -/

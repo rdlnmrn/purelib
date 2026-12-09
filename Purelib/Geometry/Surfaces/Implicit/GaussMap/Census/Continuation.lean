@@ -59,7 +59,6 @@ public theorem radius_pos {cell : Box} (leaf : NamedLeaf system cell) (saved : L
 
 end LeafContinuation
 
-set_option genInjectivity false in
 /-- The original complete census continues over a positive rational projective square.
 
 Each continued sheet is indexed by its actual original named leaf. The one

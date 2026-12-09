@@ -70,9 +70,10 @@ public theorem boundaryParameter_base_error
   let apart := Inputs.apart entry.inputs index
   let base := progressiveBaseSamples curve original apart
   let actual := Matching.get entry.matched entry.label
-  have imageRead : actual.image.val.1.name = (progressiveBase curve original apart).name :=
+  have imageRead : actual.image.val.1.name =
+      (baseOfParameter curve (original.prepared apart) (original.preparedApart apart)).name :=
     congrArg (fun pair : CoherentNamed × CoherentNamed => pair.1.name) actual.image.property
-  let same := (progressiveBase_equivalent curve original apart).symm.trans
+  let same := (preparedBase_equivalent curve original apart).symm.trans
     (actual.baseEquivalent.transport imageRead rfl)
   have bound := base.geometric_exact_bound entry.point.val same stage
   have read : base.sample stage = ((entry.boundaryParameter.sample stage) ^ curve.infinityBasePower)⁻¹ :=

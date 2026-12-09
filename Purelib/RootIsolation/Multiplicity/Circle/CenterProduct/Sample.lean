@@ -35,7 +35,6 @@ open Purelib.RootIsolation.State.WindingOne.Basic (WindingOneState)
 open Rat.Fraction (Rational)
 open Rat.Fraction.Order
 
-set_option genInjectivity false in
 /-- A sufficient positive accuracy computed from the same original retained coefficient fold.
 
 The original locations and positive source target remain indices. Only the
@@ -86,7 +85,6 @@ open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminati
     ⟨(current.box.xLower + current.box.xUpper) / 2, (current.box.yLower + current.box.yUpper) / 2⟩
     6 0 ⟨(current.box.xLower + current.box.xUpper) / 2, (current.box.yLower + current.box.yUpper) / 2⟩
 
-set_option genInjectivity false in
 /-- Certified reuse, an accepted original Newton attempt, or the unchanged total strict fallback.
 
 An insufficient preceding state retains the complete bounded attempt even
@@ -184,7 +182,6 @@ theorem accurate (selection : Selection elimination track current radius positiv
 end Selection
 end Refinement
 
-set_option genInjectivity false in
 /-- A requested original sample state with its retained reuse or strict-refinement certificate.
 
 The preceding sample remains an index. Selection starts from that exact

@@ -104,7 +104,6 @@ public theorem weights_eq (rows : TargetFaceRows right index corners) (proper : 
     (Chart.ofEdges (triangleEdge corners 1) (triangleEdge corners 2) (areaVector_ne_zero rows proper parent))
     first.val.property.2 last.val.property.2 (first.property.trans last.property.symm) slot
 
-set_option genInjectivity false in
 /-- Checked positive orientation together with exact pointwise coverage and strict-interior separation. -/
 public structure OrientedCoverage {count : Nat} {children : Fin count → Fin 3 → Vector3 Rational}
     (rows : ∀ child, TargetFaceRows right index (children child)) where
@@ -113,7 +112,6 @@ public structure OrientedCoverage {count : Nat} {children : Fin count → Fin 3 
   /-- The exact original children cover the original face with disjoint strict interiors. -/
   coverage : Coverage rows
 
-set_option genInjectivity false in
 /-- Checking a target-face subdivision keeps the original geometric failure or its exact coverage. -/
 public inductive OrientedOutcome {count : Nat} {children : Fin count → Fin 3 → Vector3 Rational}
     (rows : ∀ child, TargetFaceRows right index (children child)) where

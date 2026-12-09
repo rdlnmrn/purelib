@@ -1655,7 +1655,6 @@ private theorem mem_ofFn_direct {α : Type*} {n : Nat} (f : Fin n → α) (k : F
           rw [hS]
           exact List.Mem.tail _ (ih (fun i => f i.succ) ⟨m, hLtM⟩)
 
-set_option genInjectivity false in
 /-- Algebraic expansion, independence, linearity, and nonzero-trace laws for a cyclic normal basis. -/
 structure CyclicNormalBasisLaws {p : Nat} (ext : CyclicPrimeExt F p)
     (gen : AlgElem ext.E.toFinAlgebra) (coords : AlgElem ext.E.toFinAlgebra → Fin p → F) : Prop where
@@ -1678,7 +1677,6 @@ structure CyclicNormalBasisLaws {p : Nat} (ext : CyclicPrimeExt F p)
   /-- Nonzero trace `Tr_{E/F}(gen) ∈ F^×`. -/
   traceGen_ne_zero : traceScalar ext gen ≠ 0
 
-set_option genInjectivity false in
 /-- Trace Gram matrix `T_{i,j} = Tr_{E/F}(σ^i(α) * σ^j(α))` with its explicit two-sided inverse. -/
 structure CyclicNormalTraceGram {p : Nat} (ext : CyclicPrimeExt F p)
     (gen : AlgElem ext.E.toFinAlgebra) where
@@ -1696,7 +1694,6 @@ structure CyclicNormalTraceGram {p : Nat} (ext : CyclicPrimeExt F p)
   mul_inv : ∀ i j : Fin p,
     sumFin (fun k : Fin p => matrix i k * inv k j) = if i = j then 1 else 0
 
-set_option genInjectivity false in
 /-- Complete constructive normal basis certificate for a prime-cyclic extension `ext : CyclicPrimeExt F p`.
 
 Retains the normal generator `gen`, the normal-basis coordinate extraction map

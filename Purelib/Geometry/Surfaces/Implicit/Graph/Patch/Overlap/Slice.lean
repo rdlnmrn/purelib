@@ -98,7 +98,6 @@ public theorem overlapInterval_contains (patch : Patch equation box normal) (her
     rw [atAxis] at first last
     exact clock.mpr ⟨first, last⟩
 
-set_option genInjectivity false in
 /-- An original graph fiber bracketed on exactly its slice through the second ambient box. -/
 public structure SliceCrossing (patch : Patch equation box normal) (here : box.Contains anchor)
     (there : other.Contains anchor) where
@@ -107,7 +106,6 @@ public structure SliceCrossing (patch : Patch equation box normal) (here : box.C
   /-- The original interval is exactly the intersection on the selected normal axis. -/
   interval_eq : bracket.interval = patch.overlapInterval here there
 
-set_option genInjectivity false in
 /-- The original common slice brackets a crossing or has one uniformly signed orientation. -/
 public inductive SliceInspection (patch : Patch equation box normal) (here : box.Contains anchor)
     (there : other.Contains anchor) where
@@ -214,7 +212,6 @@ public theorem inspectOverlapSlice_crossing_of_point (patch : Patch equation box
   exact patch.inspectOverlapSlice_crossing_of_zero here there inside
     ((equation.eval_congr _ _ same).trans zero)
 
-set_option genInjectivity false in
 /-- A finite sample retains the exact refined original slice bracket. -/
 public structure SliceSample {patch : Patch equation box normal} {here : box.Contains anchor}
     {there : other.Contains anchor} (crossing : SliceCrossing patch here there) (depth : Nat) where

@@ -107,7 +107,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     Meshes.GridLiftedMesh.LiftedMesh vertices edges base.faces}
   {count : Nat} {target : Fraction.Rational}
 
-set_option genInjectivity false in
 /-- A retained occurrence of an original fragment with its parent and lifted edge.
 
 Its request, interval and cached face assignment refer to that same original parent and mesh. The retained
@@ -483,7 +482,6 @@ theorem values_eq_pieces {parents : List (Integration.PreparedSubdivisionModelCo
         (RegularPrimitiveFragments.SheetEntries.LiftedSources.values_eq_pieces
         first shared) ih).trans (Map.map_append _ _ _).symm
 
-set_option genInjectivity false in
 open
   SheetEntries.LiftedSources
   in

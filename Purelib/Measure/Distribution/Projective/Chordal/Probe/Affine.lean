@@ -22,148 +22,152 @@ import Purelib.Data.Gaussian.Basic
 
 open Purelib.Data.GaussianInt.Fraction.Basic (SourceEncodingEncoderFracAlias)
 
-section
-@[expose] public section
+/-! # Probe expectations, laws and threshold events for affine fraction values -/
 
-/-!
-# End-to-end finite estimation of encoded affine expectations
-
-For the concrete distance-to-`omega` observable, a heterogeneous finite table
-of CCL encoder outputs can be estimated by an explicit finite iid sample.
-Half of a requested rational error is assigned to finite-prefix bias and half
-to sampling fluctuation.  The global `[0, 1]` range of the observable supplies
-the uniform variance budget `1` used by the constructive Chebyshev request.
--/
+public section
 
 namespace Purelib.Measure.Distribution.Projective.Chordal
 
-open Purelib in
-open Purelib.Data in
-open Purelib.Data.Rat in
-open Purelib.Geometry.Projective in
-/-- Average the chordal omega probe of the exact original fraction values embedded as affine projective points. -/
-def encodedChordalOmegaExactExpectation {index : Type}
-    (distribution : Measure.Distribution index)
-    (fraction : index → SourceEncodingEncoderFracAlias) : Fraction.Rational :=
-  distribution.expectation fun item =>
-    Chordal.Probe.chordalOmegaProbe (Line.Proj.affine (fraction item).value)
+open Purelib.Data.Rat
+open Purelib.Geometry.Projective
+open Purelib.Measure
 
-open Purelib in
-open Purelib.Data in
-open Purelib.Data.Rat in
-open Purelib.Geometry.Projective in
-open Purelib.Measure in
-/-- Select samples whose observed-point chordal omega mean is separated from the exact fraction-value expectation by at
-least epsilon. -/
-def encodedChordalOmegaSampleMeanTargetDeviation {index : Type}
+/-- The exact expectation of a rational probe on the original affine fractions. -/
+@[expose] def affineProbeExpectation {index : Type}
     (distribution : Measure.Distribution index)
     (fraction : index → SourceEncodingEncoderFracAlias)
+    (probe : Line.GaussianLine → Fraction.Rational) : Fraction.Rational :=
+  distribution.expectation fun item =>
+    probe (Line.Proj.affine (fraction item).value)
+
+/-- The distance-to-infinity specialization of `affineProbeExpectation`. -/
+@[expose] def encodedChordalOmegaExactExpectation {index : Type}
+    (distribution : Measure.Distribution index)
+    (fraction : index → SourceEncodingEncoderFracAlias) : Fraction.Rational :=
+  affineProbeExpectation distribution fraction Chordal.Probe.chordalOmegaProbe
+
+/-- Deviation of the observed sample mean from the probe expectation on the exact affine fractions. -/
+@[expose] def encodedProbeSampleMeanTargetDeviation {index : Type}
+    (distribution : Measure.Distribution index)
+    (fraction : index → SourceEncodingEncoderFracAlias)
+    (probe : Line.GaussianLine → Fraction.Rational)
     (count : Nat) (points : index → Line.GaussianLine)
     (epsilon : Fraction.Rational) : List index → Bool :=
   fun sample => decide (epsilon ≤
     Distance.rationalSeparation
       (Distribution.sampleMean count
-        (fun item => Chordal.Probe.chordalOmegaProbe (points item)) sample)
-      (encodedChordalOmegaExactExpectation distribution fraction))
-end Purelib.Measure.Distribution.Projective.Chordal
+        (fun item => probe (points item)) sample)
+      (affineProbeExpectation distribution fraction probe))
 
-end
-
-section
-@[expose] public section
-
-namespace Purelib.Measure.Distribution.Projective.Chordal
-
-open Purelib
-open Purelib.Data
-open Purelib.Data.Rat
-open Purelib.Geometry.Projective
-open Purelib.Measure
-/-- Require squared frequency error below tolerance squared at every retained threshold relative to original affine
-fraction-value probabilities. -/
-def EncodedChordalOmegaThresholdGridTargetAccurate {index : Type}
+/-- The distance-to-infinity specialization of `encodedProbeSampleMeanTargetDeviation`. -/
+@[expose] def encodedChordalOmegaSampleMeanTargetDeviation {index : Type}
     (distribution : Measure.Distribution index)
-    (fraction : index → SourceEncodingEncoderFracAlias) (points : index →
-      Line.GaussianLine)
+    (fraction : index → SourceEncodingEncoderFracAlias)
+    (count : Nat) (points : index → Line.GaussianLine)
+    (epsilon : Fraction.Rational) : List index → Bool :=
+  encodedProbeSampleMeanTargetDeviation distribution fraction Chordal.Probe.chordalOmegaProbe count points epsilon
+
+/-- Squared frequency accuracy at every retained threshold for the original affine probe law. -/
+@[expose] def EncodedProbeThresholdGridTargetAccurate {index : Type}
+    (distribution : Measure.Distribution index)
+    (fraction : index → SourceEncodingEncoderFracAlias)
+    (probe : Line.GaussianLine → Fraction.Rational)
+    (points : index → Line.GaussianLine)
     (thresholds : List Fraction.Rational) (count : Nat)
     (tolerance : Fraction.Rational) (sample : List index) : Prop :=
   ∀ threshold, threshold ∈ thresholds →
     (Distribution.eventFrequency count
         (Measure.atLeastEvent threshold fun item =>
-          Chordal.Probe.chordalOmegaProbe (points item)) sample -
+          probe (points item)) sample -
       distribution.probability
         (Measure.atLeastEvent threshold fun item =>
-          Chordal.Probe.chordalOmegaProbe
-            (Line.Proj.affine (fraction item).value))) ^ 2 < tolerance ^ 2
+          probe (Line.Proj.affine (fraction item).value))) ^ 2 < tolerance ^ 2
 
-/-- Require strict frequency separation below tolerance at every retained threshold relative to original affine
-fraction-value probabilities. -/
-def EncodedChordalOmegaThresholdGridTargetWithin {index : Type}
+/-- The distance-to-infinity specialization of `EncodedProbeThresholdGridTargetAccurate`. -/
+@[expose] def EncodedChordalOmegaThresholdGridTargetAccurate {index : Type}
     (distribution : Measure.Distribution index)
     (fraction : index → SourceEncodingEncoderFracAlias) (points : index →
       Line.GaussianLine)
+    (thresholds : List Fraction.Rational) (count : Nat)
+    (tolerance : Fraction.Rational) (sample : List index) : Prop :=
+  EncodedProbeThresholdGridTargetAccurate distribution fraction Chordal.Probe.chordalOmegaProbe
+    points thresholds count tolerance sample
+
+/-- Strict frequency accuracy at every retained threshold for the original affine probe law. -/
+@[expose] def EncodedProbeThresholdGridTargetWithin {index : Type}
+    (distribution : Measure.Distribution index)
+    (fraction : index → SourceEncodingEncoderFracAlias)
+    (probe : Line.GaussianLine → Fraction.Rational)
+    (points : index → Line.GaussianLine)
     (thresholds : List Fraction.Rational) (count : Nat)
     (tolerance : Fraction.Rational) (sample : List index) : Prop :=
   ∀ threshold, threshold ∈ thresholds →
     Distance.rationalSeparation
       (Distribution.eventFrequency count
         (Measure.atLeastEvent threshold fun item =>
-          Chordal.Probe.chordalOmegaProbe (points item)) sample)
+          probe (points item)) sample)
       (distribution.probability
         (Measure.atLeastEvent threshold fun item =>
-          Chordal.Probe.chordalOmegaProbe
-            (Line.Proj.affine (fraction item).value))) < tolerance
-end Purelib.Measure.Distribution.Projective.Chordal
+          probe (Line.Proj.affine (fraction item).value))) < tolerance
 
-end
+/-- The distance-to-infinity specialization of `EncodedProbeThresholdGridTargetWithin`. -/
+@[expose] def EncodedChordalOmegaThresholdGridTargetWithin {index : Type}
+    (distribution : Measure.Distribution index)
+    (fraction : index → SourceEncodingEncoderFracAlias) (points : index →
+      Line.GaussianLine)
+    (thresholds : List Fraction.Rational) (count : Nat)
+    (tolerance : Fraction.Rational) (sample : List index) : Prop :=
+  EncodedProbeThresholdGridTargetWithin distribution fraction Chordal.Probe.chordalOmegaProbe
+    points thresholds count tolerance sample
 
-section
-@[expose] public section
-
-namespace Purelib.Measure.Distribution.Projective.Chordal
-
-open Purelib in
-open Purelib.Data in
-open Purelib.Data.Rat in
-open Purelib.Geometry.Projective in
-open Purelib.Measure in
-/-- Select samples whose observed-point threshold frequency has squared error at least tolerance squared relative to the
-exact affine fraction-value probability. -/
-def encodedChordalOmegaThresholdFrequencyTargetDeviation {index :
-  Type}
+/-- Threshold frequency deviations from the exact affine probe probability. -/
+@[expose] def encodedProbeThresholdFrequencyTargetDeviation {index : Type}
     (distribution : Measure.Distribution index)
     (fraction : index → SourceEncodingEncoderFracAlias)
+    (probe : Line.GaussianLine → Fraction.Rational)
     (count : Nat) (points : index → Line.GaussianLine)
     (threshold tolerance : Fraction.Rational) : List index → Bool :=
   fun sample => decide (tolerance ^ 2 ≤
     (Distribution.sampleMean count
         (Distribution.indicator
           (Measure.atLeastEvent threshold fun item =>
-            Chordal.Probe.chordalOmegaProbe (points item))) sample -
+            probe (points item))) sample -
       distribution.probability
         (Measure.atLeastEvent threshold fun item =>
-          Chordal.Probe.chordalOmegaProbe
-            (Line.Proj.affine (fraction item).value))) ^ 2)
-end Purelib.Measure.Distribution.Projective.Chordal
+          probe (Line.Proj.affine (fraction item).value))) ^ 2)
 
-end
+/-- The distance-to-infinity specialization of `encodedProbeThresholdFrequencyTargetDeviation`. -/
+@[expose] def encodedChordalOmegaThresholdFrequencyTargetDeviation {index :
+  Type}
+    (distribution : Measure.Distribution index)
+    (fraction : index → SourceEncodingEncoderFracAlias)
+    (count : Nat) (points : index → Line.GaussianLine)
+    (threshold tolerance : Fraction.Rational) : List index → Bool :=
+  encodedProbeThresholdFrequencyTargetDeviation distribution fraction Chordal.Probe.chordalOmegaProbe
+    count points threshold tolerance
 
-section
-@[expose] public section
+/-- Push the finite law forward by a probe of its original affine fraction values. -/
+@[expose] def affineProbeLaw {index : Type}
+    (distribution : Measure.Distribution index)
+    (fraction : index → SourceEncodingEncoderFracAlias)
+    (probe : Line.GaussianLine → Fraction.Rational) :
+    Measure.Distribution Fraction.Rational :=
+  distribution.map fun item =>
+    probe (Line.Proj.affine (fraction item).value)
 
-namespace Purelib.Measure.Distribution.Projective.Chordal
+/-- The distance-to-infinity specialization of `affineProbeLaw`. -/
+@[expose] def affineChordalOmegaProbeLaw {index : Type}
+    (distribution : Measure.Distribution index)
+    (fraction : index → SourceEncodingEncoderFracAlias) :
+    Measure.Distribution Fraction.Rational :=
+  affineProbeLaw distribution fraction Chordal.Probe.chordalOmegaProbe
 
-open Purelib
-open Purelib.Data
-open Purelib.Data.Rat
-open Purelib.Geometry.Projective
-open Purelib.Measure
 /-- Couple the observed-point and exact affine fraction-value probe laws using their same retained original distribution
 indices.
 
 The two pushforwards retain the original source weights, and the coupling pairs the two probe readings from each same
 original item. -/
-def encodedProbeLawCoupling {index : Type}
+@[expose] def encodedProbeLawCoupling {index : Type}
     (distribution : Measure.Distribution index)
     (fraction : index → SourceEncodingEncoderFracAlias)
     (probe : Line.GaussianLine → Fraction.Rational) (points : index →
@@ -203,26 +207,5 @@ theorem Probe.encodedProbeLawCoupling_squaredTransportCost {index
         probe (Line.Proj.affine (fraction item).value)) ^ 2)
   exact distribution.expectation_congr _ _ fun item =>
     Distance.NaturalLp.rationalSeparation_sq _ _
+
 end Purelib.Measure.Distribution.Projective.Chordal
-
-end
-
-section
-@[expose] public section
-
-namespace Purelib.Measure.Distribution.Projective.Chordal
-
-open Purelib in
-open Purelib.Data in
-open Purelib.Data.Rat in
-open Purelib.Geometry.Projective in
-/-- Push the original distribution forward to chordal omega readings of its exact affine fraction values. -/
-def affineChordalOmegaProbeLaw {index : Type}
-    (distribution : Measure.Distribution index)
-    (fraction : index → SourceEncodingEncoderFracAlias) :
-    Measure.Distribution Fraction.Rational :=
-  distribution.map fun item =>
-    Chordal.Probe.chordalOmegaProbe (Line.Proj.affine (fraction item).value)
-end Purelib.Measure.Distribution.Projective.Chordal
-
-end

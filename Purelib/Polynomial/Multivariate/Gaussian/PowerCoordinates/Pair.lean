@@ -108,7 +108,6 @@ end Sparse.PowerCoordinates.RationalCoordinates
 
 namespace Gaussian.Normalized
 
-set_option genInjectivity false in
 /-- A cached pair interpretation or all formal power/coefficient conditions preventing that readback. -/
 inductive PairOutcome {arity : Nat} {bindings : Fin arity → CoherentNamed} {original : CoherentNamed}
     (normalized : Gaussian.Normalized bindings original) (generator : CoherentNamed)
@@ -127,7 +126,6 @@ inductive PairOutcome {arity : Nat} {bindings : Fin arity → CoherentNamed} {or
 
 constructive_injectivity PairOutcome
 
-set_option genInjectivity false in
 /-- Exact input-provenance equalities for a cached degree-two pair inspection. -/
 structure PairCheckLaws {arity : Nat} {bindings : Fin arity → CoherentNamed} {original : CoherentNamed}
     (normalized : Gaussian.Normalized bindings original)
@@ -143,7 +141,6 @@ structure PairCheckLaws {arity : Nat} {bindings : Fin arity → CoherentNamed} {
   /-- The parameter is the one supplied by the caller. -/
   parameter_eq : parameter = requestedParameter
 
-set_option genInjectivity false in
 /-- A pair inspection retaining its actual source normalization, requested index, original generator and parameter. -/
 structure PairCheck {arity : Nat} {bindings : Fin arity → CoherentNamed} {original : CoherentNamed}
     (normalized : Gaussian.Normalized bindings original)

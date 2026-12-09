@@ -31,7 +31,6 @@ public abbrev ScheduledClock (owner : Stokes.Triangulation vertices faces)
   let endpoints := edgeEndpoints owner points pair
   {time : Rational // (0 < time ∧ time < 1) ∧ sample = segmentPoint endpoints.1 endpoints.2 time}
 
-set_option genInjectivity false in
 /-- A retained new vertex and the exact original forward edge clock generating it. -/
 private structure Insertion (run : Schedule.Whole checked points request)
     (pair : Fin owner.internalEdges.length) where

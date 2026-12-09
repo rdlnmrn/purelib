@@ -202,7 +202,6 @@ theorem checkInset_winding {parameter : Gaussian} {ambient : Geometry.Rational.B
   · rw [dite_eq_right left] at found
     cases found
 
-set_option genInjectivity false in
 /-- A selected original raw inset together with its checked selection and cached winding.
 
 The equality fields bind both the option returned by the original search and the winding of the exact retained box. -/

@@ -36,7 +36,6 @@ example : Data.Task.Parallel.mapExcept (fun value : Nat =>
   rewrite [Data.Task.Parallel.mapExcept_eq]
   rfl
 
-set_option genInjectivity false in
 /-- Cache the actual parsed signed numerator and positive denominator before normalization. -/
 structure Parsed where
   /-- The original parsed signed numerator. -/ numerator : Int

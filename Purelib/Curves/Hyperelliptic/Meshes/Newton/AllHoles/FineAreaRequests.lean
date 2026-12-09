@@ -83,7 +83,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {preparation : RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonPreparation original} {target radius :
     Fraction.Rational}
 
-set_option genInjectivity false in
 /-- A common fine-area allocation for all original annuli on one retained Newton grid.
 
 The original squared outer-count cap determines the per-hole allowance; the nested fine request retains the grid and
@@ -155,7 +154,6 @@ variable (allocated : FamilyFineAreaRequest
     (allocated.fine.area.grid.bands.entries.get entry.source.entry.hole.index)
     first second (Annulus.SideOccurrences.sideOccurrences entry.source.outer)
 
-set_option genInjectivity false in
 /-- Materialized original annular side requests, endpoint allowance and one common comparison threshold.
 
 Every slot remains indexed by the original paired annulus and its exact source occurrence list on the supplied trace

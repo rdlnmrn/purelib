@@ -56,7 +56,6 @@ theorem stateAt_refineIndex_diagonal_lt {polynomial : GaussianPolynomial} {ambie
 
 end CertifiedName
 
-set_option genInjectivity false in
 /-- One paid original root-refinement request with its actual retained cache state.
 
 The squared request, original start, computed index and cache read retain their
@@ -89,7 +88,6 @@ constructive_injectivity Refinement
 
 namespace Refinement
 
-set_option genInjectivity false in
 /-- Two complete original paid refinements, each retaining its own requested floor and root owner. -/
 structure Pair {firstPolynomial secondPolynomial : GaussianPolynomial} {firstAmbient secondAmbient : Box}
     {firstTrack : WindingOneTrack firstPolynomial firstAmbient}

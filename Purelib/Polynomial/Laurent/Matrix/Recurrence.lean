@@ -541,7 +541,6 @@ end PolyDiag
 
 /-! ## Certified inside/outside polynomial splitting `InsideFactorization` -/
 
-set_option genInjectivity false in
 /-- Certified inside/outside splitting `d(z) = inside(z) * outside(z)` of a boundary-clear
 dense polynomial `d : DensePolynomial Canonical`, retaining whole-circle clearances and
 exact raw winding proofs (`raw inside = 4 * inside.natDegree`, `raw outside = 0`). -/
@@ -1263,7 +1262,6 @@ recording coefficients `0 .. m_i - 1` of `(U(z)_{i, j} * z^k) mod d_i^{in}(z)`. 
     let rem := ((DensePolynomial.shift k (d.u i j)).divMod (splits i).inside).remainder.normalize
     polyCoeffAt rem r.val
 
-set_option genInjectivity false in
 /-- Retained coupled block recurrence normal form for a matrix Laurent symbol `F : MatrixLaurent n`.
 
 Constructs the actual finite startup-to-inside-mode compatibility matrix `boundaryMatrix`

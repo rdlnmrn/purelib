@@ -42,7 +42,6 @@ variable {data : WaistBounds site parameter differential}
 variable {quarter : UnitCircuitQuarter} {positive : (0 : Fraction.Rational) < 2}
 variable {actual : Transport.Quarter site parameter 2 quarter positive} {accuracy : AccuracyRequest}
 
-set_option genInjectivity false in
 /-- An ordered dyadic layer retaining its original regular parallel pieces and their cached numerical model.
 
 The initial piece and finite depth remain indices. Exact count, squared-width

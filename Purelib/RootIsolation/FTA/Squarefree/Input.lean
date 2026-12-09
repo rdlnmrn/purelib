@@ -24,7 +24,6 @@ the fraction-free separated Sylvester construction.
 
 namespace Purelib.RootIsolation.FTA.Squarefree
 
-set_option genInjectivity false in
 /-- A finite squarefree input and degree bound for the original nonlinear polynomial.
 
 The squarefree certificate and degree-at-least-two witness concern exactly the

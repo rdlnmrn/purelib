@@ -76,7 +76,6 @@ abbrev successor (checked : Incidence gluing) (original : Corner owner) : Option
 
 variable {certificate : Prop} [OccurrenceIncidence.Source gluing certificate]
 
-set_option genInjectivity false in
 /-- One original occurrence successor retains its bounded cell, orientation and cached endpoints. -/
 structure Crossing (checked : certificate) (source target : Corner owner) where
   /-- The original internal cell position. -/

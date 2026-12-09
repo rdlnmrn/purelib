@@ -146,7 +146,6 @@ end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms.Prep
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.CornerRequests
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks.LiftedMesh.AssignedSegments.Comparisons in
-set_option genInjectivity false in
 /-- Cache the actual parent comparisons and movement mass once. -/
 structure CornerBank (prepared : PeriodPrograms.Prepared paired) (domains :
   Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars)
@@ -212,7 +211,6 @@ theorem parentCount_eq (comparison : CornerBank prepared
   rw [comparison.original_parents, List.Map.length_map]
   exact (prepared.cornerSegments index bSide).parentCount_eq_initial
 
-set_option genInjectivity false in
 /-- Scalar payment for the original corner bank.
 
 Retain the count-and-mass allocation, each original parent budget and their exact common minimum stage. -/
@@ -274,7 +272,6 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.CornerRequest
       (prepared.cornerAssigned index bSide)
       comparison.compared scalar.budgets (scalar.minimum_eq ▸ later)) numerics
 
-set_option genInjectivity false in
 /-- The request retains its actual primitive batch and the original program's
 tail. Its corner value is tied to the supplied shared bank, not recomputed. -/
 structure Requested (scalar : ScalarRequest

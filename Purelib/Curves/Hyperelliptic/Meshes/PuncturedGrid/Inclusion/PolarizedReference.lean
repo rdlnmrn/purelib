@@ -182,7 +182,6 @@ theorem weight_nonnegative (first : Face.MagnitudeBank.FaceMagnitudeBank domains
 
 end PolarizedReferenceRequest
 
-set_option genInjectivity false in
 /-- A paid polarized correction for the actual terminal reference walk.
 
 Both increment requests retain the same original paired occurrences and use a common allowance derived from the two

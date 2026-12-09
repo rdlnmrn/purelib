@@ -92,7 +92,6 @@ theorem edge_readback {cell : Fin owner.internalEdges.length} {seam : Seam commo
 
 end Reverse
 
-set_option genInjectivity false in
 /-- A materialized bank of original seams and their retained inverse caches.
 
 Every inverse is indexed by the exact stored original seam at the same cell.
@@ -198,7 +197,6 @@ theorem frame_target_original (bank : Bank common) (cell : Fin owner.internalEdg
 
 end Bank
 
-set_option genInjectivity false in
 /-- An ordered word of oriented cells with endpoints in their original faces.
 
 The endpoint table reads each original cell at either orientation. A word
@@ -354,7 +352,6 @@ theorem reverse_reverse {first last : Fin faceCount} (word : FaceWord tag face f
 
 end FaceWord
 
-set_option genInjectivity false in
 /-- An ordered finite word of original paired cells with its original face endpoints.
 
 Each successive crossing starts at the actual target face of the preceding

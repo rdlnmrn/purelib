@@ -28,7 +28,6 @@ namespace Purelib.Integration.Polynomial.Gaussian.Segment.Basic
 
 open Purelib.Data.Gaussian in
 open Purelib.Polynomial.Ascending in
-set_option genInjectivity false in
 /-- A Gaussian polynomial in a segment's local unit parameter with retained oriented endpoints.
 
 No continuity or endpoint-order assumption is imposed; displacement transports the exact polynomial integral onto this

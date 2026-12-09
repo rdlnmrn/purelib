@@ -7,6 +7,7 @@ public import Purelib.LinearAlgebra.Coordinates3.Rational.Enclosure
 import Purelib.Data.Rat.Interval.Arithmetic
 import Purelib.Data.Rat.Interval.Arithmetic.Reciprocal
 import Purelib.Data.Rat.Interval.Arithmetic.Square
+import Purelib.Data.Rat.Interval.Radius
 import Purelib.Data.Rat.Interval.Width
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Tactic.Ring
@@ -19,6 +20,7 @@ open Purelib.Data.Rat
 open Fraction (Rational)
 open Fraction.Order
 open Interval (Bounds)
+open Interval.Radius (centered centered_contains)
 open Interval.Arithmetic (constant add add_contains sub sub_contains mul mul_contains reciprocal reciprocal_contains)
 open Purelib.LinearAlgebra.Coordinates3 (Matrix3 ContainsVector ContainsMatrix)
 open Purelib.LinearAlgebra.Coordinates3.Enclosure (adjugate adjugate_contains dot dot_contains
@@ -26,7 +28,6 @@ open Purelib.LinearAlgebra.Coordinates3.Enclosure (adjugate adjugate_contains do
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 
-set_option genInjectivity false in
 /-- Enclose the original signed curvature and induced Gram determinant using one ambient derivative box.
 
 The gradient and Hessian coefficients are ordered with the graph's
@@ -150,25 +151,6 @@ public def periodRange (saved : CurvatureEnclosure gradient hessian) (time : Bou
     (floor _ original.2 tag)
   rw [periodDensity_eq]
   exact mul_contains _ _ original.1 (mul_contains _ _ original.2 (reciprocal_contains _ _ normInside))
-
-/-- Enclose deviations of a value from a retained rational center. -/
-private def centered (center radius : Rational) (nonnegative : 0 ≤ radius) : Bounds :=
-  ⟨center - radius, center + radius, by
-    have lower := Arithmetic.sub_le_sub_left_direct nonnegative center
-    have upper := Arithmetic.add_le_add_direct (show center ≤ center from le_rfl) nonnegative
-    rw [show center - 0 = center by ring1] at lower
-    rw [show center + 0 = center by ring1] at upper
-    exact lower.trans upper⟩
-
-/-- An absolute deviation bound encloses the original reading between the same two endpoints. -/
-private theorem centered_contains {center radius value : Rational} (nonnegative : 0 ≤ radius)
-    (bound : Fraction.abs (value - center) ≤ radius) : (centered center radius nonnegative).Contains value := by
-  have lower := Arithmetic.sub_le_sub_left_direct
-    ((Basic.le_max_right (value - center) (-(value - center))).trans bound) center
-  rw [show center - -(value - center) = value by ring1] at lower
-  have upper := (Arithmetic.sub_le_iff_le_add_direct).mp
-    ((Basic.le_max_left (value - center) (-(value - center))).trans bound)
-  exact ⟨lower, upper.trans_eq (show radius + center = center + radius by ring1)⟩
 
 /-- Enclose an actual retained period-weighted reading over the whole original derivative box.
 

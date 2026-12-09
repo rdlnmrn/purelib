@@ -168,7 +168,6 @@ the original input channel without rebuilding its root or numerical cache. -/
   | .inr ⟨view, .crossing notAbove notBelow⟩ =>
       .inr ⟨.inr ⟨view, .crossing notAbove notBelow⟩, inspected.symm, True.intro⟩
 
-set_option genInjectivity false in
 /-- The actual missing or unsupported condition retained by finite provider inference.
 
 Polynomial-root evidence without an exact scalar reading retains that same
@@ -197,7 +196,6 @@ inductive Unresolved {channel : CoherentNamed}
 
 constructive_injectivity Unresolved
 
-set_option genInjectivity false in
 /-- A shallow carrier for successful provider or scalar evidence and retained unresolved inspection data. -/
 inductive InferencePayload.{u, v, w}
     (providerType : Type u) (rationalType : Type v) (unresolvedType : Type w) where

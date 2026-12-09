@@ -138,7 +138,6 @@ open Purelib.RationalFunctions.Curve.Canonical
 open Purelib.LinearAlgebra.Coordinates2 (Matrix)
 open Purelib.Algebra.Quadratic renaming Pair → QuadraticPair
 
-set_option genInjectivity false in
 /-- The actual missing inner chord retains the two original maps and one shared guarded construction.
 
 Only its genuinely missing coordinate first banks, horizontal restriction
@@ -341,7 +340,6 @@ open Purelib.Data renaming Vector → VectorData
 open Purelib.RationalFunctions.Multivariate (RationalFunction)
 open Purelib.Geometry.Rational.Box.PolynomialBoundary (Family)
 
-set_option genInjectivity false in
 /-- The specification equalities retained by a `RegionCorrection`. -/
 public structure RegionCorrectionLaws {map : RationalMap} (expressions : RationalMap.Expressions map)
     (forms : VectorData (RationalFunction 2) 2)
@@ -355,7 +353,6 @@ public structure RegionCorrectionLaws {map : RationalMap} (expressions : Rationa
   /-- The retained curl equals the difference of the two retained cross partials. -/
   curl_eq : curl = RationalFunction.sub (partials.get 1) (partials.get 0)
 
-set_option genInjectivity false in
 /-- A cell correction retains the original composed form, contraction and ordered curl caches.
 
 The original Phi correction is pulled through the same genuine region.
@@ -427,7 +424,6 @@ private theorem prepareRegionCorrection_saved {map : RationalMap} (expressions :
   RegionCorrection (triangleRegion quarter).2 (sourceForms.get quarter).2.2.forms ×
     RegionCorrection (capRegion quarter).2 (sourceForms.get quarter).2.2.forms
 
-set_option genInjectivity false in
 /-- Retain an independently delayed correction pair for each original quadrant.
 
 Each stored thunk computes both region corrections once when that quadrant is
@@ -669,7 +665,6 @@ public def innerColumnMap (quarter : Quadrant) : RationalMap :=
   ⟨RationalFunction.ofPolynomial ((phaseRows.get quarter).columns.val.get 0),
     RationalFunction.ofPolynomial ((phaseRows.get quarter).columns.val.get 1)⟩
 
-set_option genInjectivity false in
 /-- Only the actual missing inner restriction and its first/preparation caches are constructed.
 
 The outer polynomials remain the original shared phase clearing. The
@@ -1329,7 +1324,6 @@ public theorem innerCorrectionCell_original (quarter : Quadrant) (native : Inner
     (correction.program.model stage).cells = [innerCorrectionCell quarter native phase correction stage] :=
   (inner_correction_admitted quarter native phase correction).cellOfModel_original stage _ rfl
 
-set_option genInjectivity false in
 /-- The missing native inner connection retains its actual sum models, programme and complete observation. -/
 public structure InnerConnection (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native)
@@ -1409,7 +1403,6 @@ private def inner_connection_meaning (quarter : Quadrant) (native : InnerChord q
 open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.RationalFunctions.Curve.RationalCurve (Differential)
 
-set_option genInjectivity false in
 /-- The reverse inner occurrence retains its true curve/differential and two reversed original programmes. -/
 public structure InnerReverse (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native)
@@ -2078,7 +2071,6 @@ open Purelib.Integration.Program.Gaussian.Cached.Basic (CachedProgram)
 open Purelib.Examples.Geometry.Sphere.Reference.Seams.RadialStrips.Chords.Pairs
 open Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Signed
 
-set_option genInjectivity false in
 /-- The specification equalities retained by a `CorrectionArea`. -/
 private structure CorrectionAreaLaws
     (boundary : PolynomialBoundary Box.unit PolynomialBoundary.Zero.polynomial PolynomialBoundary.Zero.polynomial)
@@ -2096,7 +2088,6 @@ private structure CorrectionAreaLaws
     (fun _ => rfl) program program_eq).zero_output_equivalent_ofObservations
       head geometric head_eq geometric_eq
 
-set_option genInjectivity false in
 /-- One genuine zero-family cache retains its original boundary, programme, observations and derived zero controller.
 
 Its exact polynomial moments and residual meaning are independent of the
@@ -2802,7 +2793,6 @@ public def negativeTriangleCorrectionImage (quarter : Quadrant)
     (triangleCorrectionFold quarter) fold view targetView correctionArea.geometric_eq rfl
     compared target rfl targetCompared none
 
-set_option genInjectivity false in
 /-- The signed observations, their ordered fold and their scalar image remain one dependent result. -/
 public structure NegativeTriangleBank (quarter : Quadrant) where
   /-- The complete observations of the four negative triangle correction programmes. -/
@@ -2906,7 +2896,6 @@ public def negativeCapCorrectionImage (quarter : Quadrant)
     (capCorrectionFold quarter) fold view targetView correctionArea.geometric_eq rfl
     compared target rfl targetCompared none
 
-set_option genInjectivity false in
 /-- The signed observations, their ordered fold and scalar image remain one dependent cap result. -/
 public structure NegativeCapBank (quarter : Quadrant) where
   /-- The complete observations of the four negative cap correction programmes. -/

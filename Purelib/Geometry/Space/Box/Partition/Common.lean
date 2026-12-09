@@ -115,7 +115,6 @@ private theorem fitsAbove (contained : region.Refines box) (cut : Cut box)
   · rw [ite_eq_right (fun changed => same changed.1), box.endpoint_lower axis]
     exact contained axis
 
-set_option genInjectivity false in
 /-- A stored restriction of one original cut tree to a contained box. -/
 public structure Restricted (original : box.Partition) (region : Box) where
   /-- The stored cut tree on exactly the requested subbox. -/
@@ -148,7 +147,6 @@ public def restrict : {box : Box} → (original : box.Partition) → (region : B
       ⟨.split inside first.partition last.partition,
         joinParents (intoBelow above first.parents) (intoAbove below last.parents)⟩
 
-set_option genInjectivity false in
 /-- One rational cut tree with retained parent leaves in both original partitions. -/
 public structure CommonRefinement (first : region.Partition) (last : coverBox.Partition) where
   /-- A complete partition of the actual first root box. -/

@@ -126,7 +126,6 @@ variable {genus count otherCount depth floor index : Nat} {curve : Basic.Hyperel
     CommonChartBank.ChartRequest regular common depth target floor}
   (evaluated : CommonChartBank.ChartRequest.Evaluation request index)
 
-set_option genInjectivity false in
 /-- The original uniform reciprocal bounds and retained coefficient scale for comparing chart chords with paired radial
 arcs. -/
 structure ArcComparisonPreparation where
@@ -165,7 +164,6 @@ variable (prepared :
 @[expose] def EdgeBounds (i : Fin common.intervals.length) :=
   Data.Vector Coordinate (request.plans.get i).geometry.tail.length
 
-set_option genInjectivity false in
 /-- The actual retained edge bounds and their certified aggregate comparison for one original common-cover interval. -/
 structure Interval (i : Fin common.intervals.length) where
   /-- The cached bounds for the original interval edges. -/ edges :
@@ -227,7 +225,6 @@ radial depth. -/
 /-- The retained arc-comparison certificate for each original common-cover interval. -/
 @[expose] def Intervals := Data.Vector.DependentVector (prepared.Interval (evaluated := evaluated))
 
-set_option genInjectivity false in
 /-- The cached comparison bound between the original chart area and actual paired radial arcs at every radial depth. -/
 structure Comparison where
   /-- The actual retained interval certificates. -/ intervals : prepared.Intervals (evaluated := evaluated)

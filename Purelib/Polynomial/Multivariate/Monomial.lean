@@ -15,7 +15,6 @@ public section
 
 namespace Purelib.Polynomial.Multivariate
 
-set_option genInjectivity false in
 /-- A monomial with one natural exponent for each of its finitely indexed variables. -/
 inductive Monomial : Nat → Type where
   /-- The unique exponent vector in zero variables. -/

@@ -189,7 +189,6 @@ def preparationDepth (parent : CenteredEdge curve differential) (rootDiameter : 
     parent.edge.request.endpoint rootDiameter
 
 open Purelib.Approximation.Rational in
-set_option genInjectivity false in
 /-- An original parent refinement request retaining its primitive model, numerator bound, spatial budget and exact
 direct child block.
 

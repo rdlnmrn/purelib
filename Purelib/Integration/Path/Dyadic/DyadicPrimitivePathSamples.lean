@@ -26,7 +26,6 @@ open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
 open Purelib.Integration.Path.Dyadic in
-set_option genInjectivity false in
 /-- A retained dyadic increment list with its exact defining equation and cached original summary.
 
 The value function, depth and endpoint parameters remain indexed, linking both cached total and area to this precise

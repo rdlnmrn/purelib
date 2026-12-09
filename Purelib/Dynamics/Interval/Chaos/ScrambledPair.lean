@@ -139,29 +139,34 @@ private def buildPeriodicSeparation (polynomial : CoefficientPolynomial) (x : Co
         _ = gapStrict.gap * (4 : Rational)⁻¹ * (4 : Rational)⁻¹ * 1 := by rw [h4]
         _ = gapStrict.gap * (4 : Rational)⁻¹ * (4 : Rational)⁻¹ := by ring1
     rw [eL, eR] at h1; exact h1
+  have hQuarterLeHalf : gapStrict.gap / 4 ≤ gapStrict.gap / 2 := by
+    rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]
+    exact mul_le_mul_of_nonneg_left_direct (by decide : (4 : Rational)⁻¹ ≤ (2 : Rational)⁻¹) gapStrict.positive.le
   match hAvoid k with
   | .inl ⟨hX1A, hBX2⟩ =>
     let ⟨s12, hG12⟩ := strictOfApproxLe hX1A gapStrict hBX2
+    have hG12' : gapStrict.gap / 4 ≤ s12.gap := hQuarterLeHalf.trans hG12
     match cotransitiveStrict s12 zt1 with
     | .inl ⟨sXZ, hGXZ⟩ =>
-      exact ⟨⟨t1, hmT⟩, ⟨⟨.inl sXZ, Strict.paidReadings sXZ, rfl⟩, h16Ge64.trans ((hDiv4 hG12).trans hGXZ)⟩⟩
+      exact ⟨⟨t1, hmT⟩, ⟨⟨.inl sXZ, Strict.paidReadings sXZ, rfl⟩, h16Ge64.trans ((hDiv4 hG12').trans hGXZ)⟩⟩
     | .inr ⟨sZX, hGZX⟩ =>
       let rep := sZX.replaceFirst hZtEq.symm
       have hGap : gapStrict.gap / 64 ≤ rep.2.val.gap := by
         rw [rep.2.property.2.2, h64Eq]
-        exact hDiv4 ((hDiv4 hG12).trans hGZX)
+        exact hDiv4 ((hDiv4 hG12').trans hGZX)
       exact ⟨⟨t2, hmT2⟩, ⟨⟨.inr rep.2.val, Strict.paidReadings rep.2.val, rfl⟩, hGap⟩⟩
   | .inr ⟨hX2A, hBX1⟩ =>
     let ⟨s21, hG21⟩ := strictOfApproxLe hX2A gapStrict hBX1
+    have hG21' : gapStrict.gap / 4 ≤ s21.gap := hQuarterLeHalf.trans hG21
     match cotransitiveStrict s21 zt1 with
     | .inl ⟨sXZ, hGXZ⟩ =>
       let rep := sXZ.replaceSecond hZtEq.symm
       have hGap : gapStrict.gap / 64 ≤ rep.2.val.gap := by
         rw [rep.2.property.2.2, h64Eq]
-        exact hDiv4 ((hDiv4 hG21).trans hGXZ)
+        exact hDiv4 ((hDiv4 hG21').trans hGXZ)
       exact ⟨⟨t2, hmT2⟩, ⟨⟨.inl rep.2.val, Strict.paidReadings rep.2.val, rfl⟩, hGap⟩⟩
     | .inr ⟨sZX, hGZX⟩ =>
-      exact ⟨⟨t1, hmT⟩, ⟨⟨.inr sZX, Strict.paidReadings sZX, rfl⟩, h16Ge64.trans ((hDiv4 hG21).trans hGZX)⟩⟩
+      exact ⟨⟨t1, hmT⟩, ⟨⟨.inr sZX, Strict.paidReadings sZX, rfl⟩, h16Ge64.trans ((hDiv4 hG21').trans hGZX)⟩⟩
 
 /-- Effective threshold `K` such that `W / 2 ^ (k + 1) < eps` for all `k ≥ K` (when `0 ≤ W` and `0 < eps`). -/
 private def halvingThreshold (W : Rational) (hW : 0 ≤ W) (eps : Rational) (hEps : 0 < eps) :
@@ -213,8 +218,8 @@ def ScrambledPair.ofStreams (input : Input) (σ τ : Nat → Bool)
           firstInHull := refinedChannel_inHull ref σ
           secondInHull := refinedChannel_inHull ref τ }
       limsup :=
-        { sepGap := gapStrict.gap / 4
-          sepGap_pos := quarter_pos gapStrict.positive
+        { sepGap := gapStrict.gap / 2
+          sepGap_pos := div_pos_direct gapStrict.positive (by decide)
           divergeIndex := fun k => divergeIndex3 (hDiff k).val
           divergeIndex_ge := fun k => (hDiff k).property.1.trans (le_divergeIndex3 (hDiff k).val)
           limsupSeparated := fun k => by
@@ -372,8 +377,8 @@ def ofStreams (sys : MonotoneABSystem polynomial) (σ τ : Nat → Bool)
           firstInHull := inHullOf tX (sys.abTower_initial σ)
           secondInHull := inHullOf tY (sys.abTower_initial τ) }
       limsup :=
-        { sepGap := gapStrict.gap / 4
-          sepGap_pos := quarter_pos gapStrict.positive
+        { sepGap := gapStrict.gap / 2
+          sepGap_pos := div_pos_direct gapStrict.positive (by decide)
           divergeIndex := fun k => abDivergeIndex (hDiff k).val
           divergeIndex_ge := fun k => (hDiff k).property.1.trans (le_abDivergeIndex (hDiff k).val)
           limsupSeparated := fun k => by

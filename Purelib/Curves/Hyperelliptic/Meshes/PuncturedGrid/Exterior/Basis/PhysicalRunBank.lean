@@ -140,7 +140,6 @@ Forward runs traverse parameter zero to one; reverse runs traverse one to zero w
 
 end PhysicalRunBank
 
-set_option genInjectivity false in
 /-- The direction belongs to the retained source occurrence. The area is that
 of its cached Newton side sample, with reversal and every joining term retained. -/
 structure PhysicalRunBank (retained :

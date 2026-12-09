@@ -139,7 +139,6 @@ def stationaryTail (saved : LinearCharts curve degree) :
       · exact retained.2.2.property.2.2.2 _ rest
 termination_by structural _ _ link _ _ => link
 
-set_option genInjectivity false in
 /-- The original apex crossing route with its realized intermediate stationary pieces.
 
 The first radial contact is read positively in the arriving face. The

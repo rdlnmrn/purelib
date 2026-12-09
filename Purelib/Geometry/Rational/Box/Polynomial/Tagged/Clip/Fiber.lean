@@ -91,7 +91,6 @@ public theorem orientedRange_contains (rising : Bool) {range : Bounds} {value : 
     (clock parameter : Rational) : Rational :=
   orientedValue rising (clipValue model (fiberPoint axis clock parameter))
 
-set_option genInjectivity false in
 /-- The actual whole-leaf derivative-secant range and both original pivot face ranges. -/
 public structure FiberRanges (model : Sparse Rational 2) (box : Box) (axis : Axis) where
   /-- The interval for the original polynomial directional differences and coincident derivative. -/
@@ -188,7 +187,6 @@ end FiberRanges
 @[expose] public def clipTangent (model : Sparse Rational 2) (tag : Canonical) : Canonical :=
   ⟨-clipDerivative model .y tag, clipDerivative model .x tag⟩
 
-set_option genInjectivity false in
 /-- A certified transverse clip portion crosses every original fiber of one rectangular leaf.
 
 Both complete pivot faces have strict opposite signs after orientation.

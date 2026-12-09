@@ -59,7 +59,6 @@ private theorem vertices_divMod (cell : Index input.partition) :
   (congrArg (vertices input.partition) (mkDivMod_divNat_modNat cell)).symm.trans
     (vertices_mkDivMod input.partition (divNat cell) (modNat cell))
 
-set_option genInjectivity false in
 /-- A global face point lifted to a retained admitted implicit crossing.
 
 The original section coordinates and global occurrence identify the
@@ -228,7 +227,6 @@ public theorem sample_residual (lifted : FaceLift prepared index weights) (depth
       lifted.attempt.slope.magnitude ^ 2 * quarterRadius (lifted.crossing.interval.width ^ 2) depth :=
   lifted.admitted.lowerSample_residual lifted.point lifted.mixed depth
 
-set_option genInjectivity false in
 /-- The exact retained refinement bracket and lower-endpoint point of one lifted face.
 
 The same bracket supplies the clock and already evaluated residual.

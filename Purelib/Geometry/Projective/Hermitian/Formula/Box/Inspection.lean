@@ -32,7 +32,6 @@ formula; it neither enumerates points nor forms a root set.
 
 namespace Purelib.Geometry.Projective.Hermitian.Formula.Box
 
-set_option genInjectivity false in
 /-- Proof-bearing result of the same structural inspection as `stable?`. Failure retains the first concrete atom whose
 strict margin comparison did not succeed, rather than erasing its boundary provenance into `none`. -/
 inductive Inspection
@@ -93,7 +92,6 @@ constructive_injectivity Inspection
                 exact Data.List.Membership.mem_append.mpr (Or.inr member)) failure
           | .stable rightStable => .stable (.or leftStable rightStable)
 
-set_option genInjectivity false in
 /-- Reinspection records that a returned failure was not already present in the finite equality-owner cache. -/
 inductive Reinspection
     (bounding current : Rational.Box) (refines : current.Refines bounding)

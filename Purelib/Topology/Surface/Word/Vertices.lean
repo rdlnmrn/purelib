@@ -209,7 +209,6 @@ end WordVertexPath
 
 variable {count : Nat}
 
-set_option genInjectivity false in
 /-- A finite endpoint assignment realizing the signed word as a closed anchored path. -/
 structure WordVertexRealization (word : List (SignedWord.SignedGenerator count)) (size : Nat) where
   /-- Cached oriented generator edges on the original finite vertex bank. -/ edges : Data.Vector
@@ -247,7 +246,6 @@ theorem supported_endpoint (model : Vertices.WordVertexRealization word size) (p
   · rw [same]; exact supported
   · exact .inr ⟨letter, included letter member, same⟩
 
-set_option genInjectivity false in
 /-- Pointwise edge readback avoids any function-extensionality axiom. -/
 structure Factor (model : Vertices.WordVertexRealization word size) (other : Vertices.WordVertexRealization word target)
   where
@@ -291,7 +289,6 @@ theorem Factor.unique {model : Vertices.WordVertexRealization word size} {other 
 
 end WordVertexRealization
 
-set_option genInjectivity false in
 /-- The finite vertex presentation of a polygon word. `lift` is executable factorization, not an assumed count or a
 choice-derived quotient. -/
 structure WordVertexModel (word : List (SignedWord.SignedGenerator count)) (size : Nat)

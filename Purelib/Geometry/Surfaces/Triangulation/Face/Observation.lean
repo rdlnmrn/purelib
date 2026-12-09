@@ -287,7 +287,6 @@ theorem cornerSources_point (bank : face.CornerSources (canonical := canonical) 
       ⟨(face.directions position).value.re, (face.directions position).value.im⟩ :=
   (bank.get position).arc.point_eq
 
-set_option genInjectivity false in
 /-- Two actual intermediate products and their source reading retain the three original face observations.
 
 The reading equation records the original corner order. Its comparison is

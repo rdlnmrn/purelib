@@ -127,7 +127,6 @@ attribute [local irreducible]
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
 
-set_option genInjectivity false in
 /-- The given execution and source caches, original signed roots and actual newly constructed same-grid base word.
 
 The root chain retains its original incoming and return comparisons,

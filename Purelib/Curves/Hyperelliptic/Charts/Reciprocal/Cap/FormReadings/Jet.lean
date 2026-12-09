@@ -266,7 +266,6 @@ def jetComparison (reading : Reading differential cap parameter inside target)
     origin jet remainder coefficientCache residualCache factor error polynomial retained primitive
   exact ⟨expanded, observed.2, Comparison.build reading.request.reading expanded.reading equivalent accuracy positive⟩
 
-set_option genInjectivity false in
 /-- The retained finite expansion caches and actual comparison of one original whole-form reading.
 
 This nominal record retains the original coefficient readings,

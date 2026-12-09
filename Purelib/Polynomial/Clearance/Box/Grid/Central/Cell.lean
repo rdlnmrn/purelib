@@ -25,7 +25,6 @@ clearance from the parent boundary and the four globally clear band sides.
 
 namespace Purelib.Polynomial.Clearance.Box.Grid.Central.Cell
 
-set_option genInjectivity false in
 /-- One clear complement cell, including a side on which it touches the
 removed center. -/
 structure ClearCell

@@ -99,7 +99,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   {regular : RegularBounds.Data cap} {cover :
     Cover data}
 
-set_option genInjectivity false in
 /-- Chart-regularity, scale and stage-selection laws for `RegularRequest`. -/
 structure RegularRequestStageLaws (prepared : Preparation regular cover)
     (totalTarget areaTarget : Coordinate) (floor : Nat) (budget : Budget data) (index : Nat) : Prop where
@@ -115,7 +114,6 @@ structure RegularRequestStageLaws (prepared : Preparation regular cover)
   /-- The common stage is at least two, as required by retained sign comparisons. -/
   ready : 2 ≤ index
 
-set_option genInjectivity false in
 /-- Total-error and boundary-area-error laws for `RegularRequest`. -/
 structure RegularRequestErrorLaws (totalTarget areaTarget : Coordinate)
     (budget : Budget data) (index : Nat) (totalError areaError : Coordinate) : Prop where
@@ -128,7 +126,6 @@ structure RegularRequestErrorLaws (totalTarget areaTarget : Coordinate)
   /-- The retained area-error bound is below its requested target. -/
   area_lt : areaError < areaTarget
 
-set_option genInjectivity false in
 /-- A cached shared-stage request for the complete regular cap-parent comparison.
 
 The exact retained cell maximum pays separate total and area targets, with a stage of at least two to identify the
@@ -244,7 +241,6 @@ theorem area_lt (request : RegularRequest prepared totalTarget areaTarget floor)
     request.areaError < areaTarget :=
   request.errorLaws.area_lt
 
-set_option genInjectivity false in
 /-- Stage-readiness, shared-polynomial and source/cap accuracy laws for `Evaluation`. -/
 structure EvaluationLaws (request : RegularRequest prepared totalTarget areaTarget floor)
     (retained : ComparedCells source capSample depth prepared.bank)
@@ -274,7 +270,6 @@ structure EvaluationLaws (request : RegularRequest prepared totalTarget areaTarg
       (fun parameter => capSample.primitive.value.eval (parent.edge.point parameter)⁻¹ -
         capSample.primitive.value.eval (parent.edge.point 0)⁻¹) (cover.mesh.depth + depth) 0 1
 
-set_option genInjectivity false in
 /-- The retained regular-cell bank and complete source/cap summaries with a single shared signed polynomial. -/
 structure Evaluation (request : RegularRequest prepared totalTarget areaTarget floor)
     (retained : ComparedCells source capSample depth prepared.bank) where

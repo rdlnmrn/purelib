@@ -17,7 +17,6 @@ open Purelib.Data.Rat.Interval (Bounds)
 open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 
-set_option genInjectivity false in
 /-- An actual port in the ordered original affine section, with exact chart and seam readback. -/
 public structure LocatedPort (coordinate : Canonical) (values seam : Fin 4 → Rational) where
   /-- The four original barycentric weights of the affine section crossing. -/

@@ -42,7 +42,6 @@ open Purelib.RootIsolation.Multiplicity.CCL.Polynomial
 open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Basic (NonzeroResult)
 open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Index.NonzeroResult (RootIndex rootIndices mem_rootIndices)
 
-set_option genInjectivity false in
 /-- Retained bank provenance of a real root site, either from a 1D `RealBank` or a full complex `NonzeroResult`. -/
 inductive TotalSiteSource (p : CoefficientPolynomial) : CoherentNamed → Type 2 where
   /-- A site isolated by the fast 1D real-axis bank. -/
@@ -58,7 +57,6 @@ inductive TotalSiteSource (p : CoefficientPolynomial) : CoherentNamed → Type 2
 
 constructive_injectivity TotalSiteSource
 
-set_option genInjectivity false in
 /-- One certified real root site of `p` returned by `isolateTotal`. -/
 structure TotalRealSite (p : CoefficientPolynomial) : Type 2 where
   /-- The admitted coherent numerical channel. -/
@@ -107,7 +105,6 @@ def scalar? {p : CoefficientPolynomial} (site : TotalRealSite p) :
 
 end TotalRealSite
 
-set_option genInjectivity false in
 /-- A total real-axis root bank for `p` over `span`, guaranteeing completeness via `noRootAway`. -/
 structure TotalRealBank (p : CoefficientPolynomial) (span : Bounds) : Type 2 where
   /-- Finite list of certified real root sites of `p`. -/

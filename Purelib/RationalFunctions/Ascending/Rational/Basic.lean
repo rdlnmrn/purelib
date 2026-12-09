@@ -22,7 +22,6 @@ namespace Purelib.RationalFunctions.Ascending.Rational.Basic
 /-! ## Rational polynomial expressions -/
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A displayed numerator and denominator in ascending rational coefficient order.
 
 The pair stores finite polynomial data. Nonzero-denominator evidence is supplied separately to the identities that need

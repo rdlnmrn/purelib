@@ -28,7 +28,6 @@ open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod
 variable {equation trim : Sparse Rational 3} {box : Box} {normal : Fin 3}
   {first : DerivativeRanges equation box} {last : DerivativeRanges trim box}
 
-set_option genInjectivity false in
 /-- The actual bounded signed rates of one originally admitted implicit trim chart.
 
 The original selected graph clock has a strict supported transverse sign.
@@ -112,7 +111,6 @@ private def div (a : Magnitude f) (floor : Rational) (positive : 0 < floor)
 
 end Magnitude
 
-set_option genInjectivity false in
 /-- Keep separate ceilings for the three actual components. -/
 private structure Spatial {α : Type} (read : α → Vector3 Rational) where
   /-- The first original graph coordinate ceiling. -/

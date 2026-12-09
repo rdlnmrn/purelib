@@ -1383,7 +1383,6 @@ private def CapArcPreparation (quarter : Quadrant) (cached : CapContinuation qua
 private def CapContinuingPreparation (quarter : Quadrant) (cached : CapContinuation quarter) : Type :=
   { prepared : Prepared cached.continued 0 1 // prepared.differential = cached.differential }
 
-set_option genInjectivity false in
 /-- Both missing physical preparations retain the same original W Differentials and independent path scans.
 
 The two source and W curves remain the original cap-continuation indices.

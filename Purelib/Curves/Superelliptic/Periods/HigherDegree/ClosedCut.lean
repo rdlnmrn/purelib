@@ -57,7 +57,6 @@ private def meshOwnerLocal {sheets : Nat} {curve : Curve sheets}
     (owner : FrameOwner neighborhoods higher) × BoundaryGrid.Meshes owner.2 :=
   ⟨ordinary.1, ordinary.2.1⟩
 
-set_option genInjectivity false in
 /-- Uniform ordinary and depth-independent infinity-disk energy floors on direct base owners. -/
 public structure UniformFloors {sheets : Nat} {curve : Curve sheets}
     {higher : 1 < curve.polynomial.natDegree}

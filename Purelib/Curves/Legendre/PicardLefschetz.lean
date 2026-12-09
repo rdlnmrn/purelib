@@ -107,7 +107,6 @@ theorem meridian_smoothing_winding (site : Fin 2) (time : Rational) :
       (Twist.phase time).value ^ 2 * smoothing site (baseParameter site) :=
   smoothing_at site (baseParameter site) time
 
-set_option genInjectivity false in
 /-- Local degeneration patch data, regular oriented meridian, and smoothing winding for a Legendre site. -/
 structure LegendreLocalPatch (site : Fin 2) where
   /-- The underlying intrinsic nodal family witness certifying order two and winding two. -/
@@ -132,7 +131,6 @@ structure LegendreLocalPatch (site : Fin 2) where
 
 constructive_injectivity LegendreLocalPatch
 
-set_option genInjectivity false in
 /-- Local fixed-LARGE conic transport, executable inverse, and annulus/end boundary laws over the meridian. -/
 structure LegendreLocalTransport (site : Fin 2) (base : Canonical) where
   /-- Local fixed-LARGE conic transport over the oriented meridian. -/
@@ -161,7 +159,6 @@ structure LegendreLocalTransport (site : Fin 2) (base : Canonical) where
 
 constructive_injectivity LegendreLocalTransport
 
-set_option genInjectivity false in
 /-- Global genus-one vanishing cycle, lifted monodromy operators, squared transvection laws, and inverses. -/
 structure LegendreHomologyAction (site : Fin 2) where
   /-- Geometric vanishing cycle in the certified genus-one cellular homology space. -/
@@ -185,7 +182,6 @@ structure LegendreHomologyAction (site : Fin 2) where
 
 constructive_injectivity LegendreHomologyAction
 
-set_option genInjectivity false in
 /-- Symplectic preservation, cycle-fixation, matrix agreement, and dual period transpose compatibility. -/
 structure LegendreMonodromyCompatibility (site : Fin 2) (action : LegendreHomologyAction site) : Prop where
   /-- Intersection preservation `⟨Φ u, Φ v⟩ = ⟨u, v⟩`. -/
@@ -213,7 +209,6 @@ structure LegendreMonodromyCompatibility (site : Fin 2) (action : LegendreHomolo
         (periodAction (if site = 0 then Monodromy.zeroPeriodMatrix else Monodromy.onePeriodMatrix)
           periods)
 
-set_option genInjectivity false in
 /-- Complete Stage-2 geometric Picard–Lefschetz result for a labelled Legendre collision site.
 
 Bundles the computed local radius, regular oriented meridian, smoothing winding

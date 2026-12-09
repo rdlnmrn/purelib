@@ -41,7 +41,6 @@ open Purelib.Data.Gaussian
 
 /-! ## A complete finite family of transported simple-root owners -/
 
-set_option genInjectivity false in
 /-- One higher-degree simple-root chamber.  The current displayed monic
 polynomial already has its exact degree-many RFAP isolation.  A single common
 coefficient target is small enough on every owner boundary, and the next

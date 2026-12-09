@@ -70,7 +70,6 @@ public theorem Region.sector_positive (region : Region loops) (corner : Corner r
 public def Region.rays (region : Region loops) : AffineRays region.vertexPoint 1 region.triangles.mesh.triangulation :=
   region.surface.rays
 
-set_option genInjectivity false in
 /-- The original polygon winding attempt retains its actual vertex fan checks.
 
 Every rejected index reads the corresponding exact cut and original

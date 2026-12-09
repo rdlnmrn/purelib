@@ -54,7 +54,6 @@ public theorem Outcome.castMeshes_heq
     HEq (saved.castMeshes sameFirst sameLast) saved :=
   cast_heq _ _
 
-set_option genInjectivity false in
 /-- A geometric comparison at one sampled stage of the two original prepared meshes.
 
 The actual stage readings retain the separate original indexed charts

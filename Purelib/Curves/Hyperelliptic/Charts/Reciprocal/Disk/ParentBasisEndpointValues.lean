@@ -293,7 +293,6 @@ variable {edges : List ParameterEdge} {bank :
     BasisEndpointPlans polynomials plans
     sources}
 
-set_option genInjectivity false in
 /-- The cached actual source and direct values at both extremes of the original endpoint spine.
 
 Exact readback equalities and all three homogeneous comparisons are retained for both endpoints. -/

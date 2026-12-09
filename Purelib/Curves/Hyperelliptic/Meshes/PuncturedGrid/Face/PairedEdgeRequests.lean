@@ -116,7 +116,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 namespace PairedEdgeRequest
 
-set_option genInjectivity false in
 /-- A cached opposite-sheet primitive request on one actual retained paired segment piece.
 
 The request keeps both numerical models, their source charts and exact
@@ -150,7 +149,6 @@ constructive_injectivity Local
     numerator
   ⟨bounds, PrimitiveEdgeAccuracy.build bounds _ _ _ _ target positive⟩
 
-set_option genInjectivity false in
 /-- A complete dependent list of local requests on the exact retained two-domain split.
 
 The head request and tail spine retain the original split-piece order,
@@ -227,7 +225,6 @@ theorem accurate {pieces : List (PairedSegmentPiece (domains.domain 0).geometry
 end Locals
 end PairedEdgeRequest
 
-set_option genInjectivity false in
 /-- A finite opposite-sheet comparison request for one whole retained face edge.
 
 The actual split count pays each local fragment and both grid-owner errors, and the common index preserves the two

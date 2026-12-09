@@ -29,7 +29,6 @@ namespace Purelib.Measure
 open Purelib.Data
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Retain a rational mixing coefficient with certificates that it lies between zero and one. -/
 structure MixingWeight where
   /-- The exact rational coefficient assigned to the first component. -/ coefficient : Fraction.Rational

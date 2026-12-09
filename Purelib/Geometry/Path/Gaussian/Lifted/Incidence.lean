@@ -18,7 +18,6 @@ namespace Purelib.Geometry.Path.Gaussian.Lifted.Incidence
 open Purelib.Data.Gaussian
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic
 
-set_option genInjectivity false in
 /-- The exact coordinate and original bounded sheet label of a lifted-path vertex. -/
 structure Reading (sheets : Nat) where
   /-- The original Gaussian coordinate of the vertex. -/
@@ -44,7 +43,6 @@ theorem vertices_head {sheets : Nat} {start finish : LiftedPoint sheets}
     (path : LiftedPath sheets start finish) : (vertices path).head? = some (reading start) := by
   cases path <;> rfl
 
-set_option genInjectivity false in
 /-- Retained unequal ordered incidence readings of two original lifted paths. -/
 structure Mismatch {sheets : Nat} {leftStart leftFinish rightStart rightFinish : LiftedPoint sheets}
     (left : LiftedPath sheets leftStart leftFinish) (right : LiftedPath sheets rightStart rightFinish) where

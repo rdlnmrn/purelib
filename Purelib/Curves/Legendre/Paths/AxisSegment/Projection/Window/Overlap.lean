@@ -561,7 +561,6 @@ abbrev OverlapAt {start finish : Gaussian} {segment : AxisSegment start finish} 
     (bridges.sourceFrame prepared.2.1 ⟨le_rfl, prepared.1.parameters.valid⟩).projected
     (bridges.targetFrame prepared.2.2 ⟨prepared.1.parameters.valid, le_rfl⟩).projected
 
-set_option genInjectivity false in
 /-- Original owner-window samples, their cached bridge family and the resulting original projected overlap.
 
 Each existing object retains its original parameter, frame and polynomial

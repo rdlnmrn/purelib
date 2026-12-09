@@ -126,7 +126,6 @@ theorem identicallyZero_absurd
   exact Curve.Chart.not_identicallyZero
     degreePositive chart nondegenerate ⟨realZero, imaginaryZero⟩
 
-set_option genInjectivity false in
 /-- Boundary-aware classification: every chart is clear, or the retained
 first unresolved entry is necessarily a genuine nonconstant curve event. -/
 inductive BoundaryClassification

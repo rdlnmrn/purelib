@@ -19,7 +19,6 @@ open Purelib.Data.List
 variable {Cell Regular Hole : Type}
   {regularCell : Regular → Cell} {holeCell : Hole → Cell}
 
-set_option genInjectivity false in
 /-- The exact regular or hole position of an original cell in its retained indexed partition.
 
 Each constructor retains the bounded position in the original readback list

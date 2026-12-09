@@ -193,7 +193,6 @@ theorem cornerAssigned_indexed (prepared : PeriodPrograms.Prepared paired)
     index bSide))
     (Periods.PeriodMatrix.standardDifferential differential) domains target
 
-set_option genInjectivity false in
 /-- The two retained chart comparisons for the original A and B corner words. -/
 structure CornerChartRow (prepared : PeriodPrograms.Prepared paired) (domains
   : Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars)
@@ -224,7 +223,6 @@ constructive_injectivity CornerChartRow
     (row : CornerChartRow prepared domains
       differential target index) : Nat := max row.a.index row.b.index
 
-set_option genInjectivity false in
 /-- The original corrected period family and chart comparisons on one actual shared numerical surface bank.
 
 The retained chart floor and triangle readings certify the same original numerical owner used by both A and B programs.
@@ -251,7 +249,6 @@ structure SurfaceRequest (prepared : PeriodPrograms.Prepared paired) (domains
 
 constructive_injectivity SurfaceRequest
 
-set_option genInjectivity false in
 /-- Cache both scalar selection phases before constructing any numerical
 primitive. Different differentials can then share the same surface index. -/
 structure SurfaceBudget (prepared : PeriodPrograms.Prepared paired) (domains :

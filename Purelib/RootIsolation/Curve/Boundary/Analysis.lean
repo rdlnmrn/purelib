@@ -48,7 +48,6 @@ and Sturm event classifier.
 
 namespace Purelib.RootIsolation.Curve.Boundary
 
-set_option genInjectivity false in
 /-- Finite bounded analysis corresponding to every kind of boundary
 description.  Curve cases retain the executed chart list; finite and
 universal zero sets retain their exact pointwise analysis. -/
@@ -84,7 +83,6 @@ inductive Outcome
 
 constructive_injectivity Outcome
 
-set_option genInjectivity false in
 /-- A boundary description paired with the finite analyses of precisely the
 bounded charts relevant to the current box. -/
 structure AnalyzedBoundary
@@ -133,7 +131,6 @@ end Purelib.RootIsolation.Curve.Boundary
 
 namespace Purelib.RootIsolation.Curve.Boundary.Analysis
 
-set_option genInjectivity false in
 /-- A genuinely parameterized boundary is the only unresolved result that
 may leave the finite-boundary loop.  Universal boundaries are equality-owned
 by structural inspection, while finite zero sets are exhausted by winding

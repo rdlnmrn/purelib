@@ -268,7 +268,6 @@ end RequestedParents
 
 namespace PrimitiveSumRequest
 
-set_option genInjectivity false in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Polynomial.Gaussian.Path in

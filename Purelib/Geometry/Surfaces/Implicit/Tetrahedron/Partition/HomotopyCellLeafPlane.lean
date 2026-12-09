@@ -43,7 +43,6 @@ public theorem pointAt_inside (saved : Samples source target shared) (cell : Ind
     sumFin_congr fun slot => congrArg (fun scalar => weights.weight slot * scalar) (corner slot)
   exact read.symm ▸ child.tetrahedron_contains (modNat cell) weights axis
 
-set_option genInjectivity false in
 /-- Both actual original enclosing leaves have one checked affine extension throughout. -/
 public structure LeafParents (saved : Samples source target shared) (leaf : Fin shared.partition.leaves.length) where
   /-- The first sampled field is affine throughout its original enclosing leaf. -/
@@ -51,7 +50,6 @@ public structure LeafParents (saved : Samples source target shared) (leaf : Fin 
   /-- The last sampled field is affine throughout its original enclosing leaf. -/
   lastPlane : LeafPlane target (shared.lastParents leaf).val
 
-set_option genInjectivity false in
 /-- Exact common-leaf plane agreement or an actual different original parent plane. -/
 public inductive LeafOutcome (saved : Samples source target shared) (leaf : Fin shared.partition.leaves.length) where
   /-- Both actual original enclosing leaves have one common affine plane each. -/

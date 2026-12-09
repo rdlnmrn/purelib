@@ -188,7 +188,6 @@ theorem chart_total_bound (evaluated : Evaluation charts original stage) :
   exact (Bounds.normSq_sub_le_two _ _).trans
     (Arithmetic.mul_le_mul_of_nonneg_left_direct (add_le_add sourceBound errorLe) (by decide))
 
-set_option genInjectivity false in
 /-- The actual chart polygon bracketed by two retained endpoint correction edges.
 
 Its total is exactly the original cap total, while the additional full-area discrepancy is paid by the original chart
@@ -264,7 +263,6 @@ variable {evaluated : Evaluation charts
   {reading : PairRequest.Evaluation pairRequest
     original.sample stage} {entry : Gaussian}
 
-set_option genInjectivity false in
 /-- The restored chart path inside the original corrected cap block.
 
 The original incoming connector and endpoint correction are retained exactly, so full-area replacement costs no

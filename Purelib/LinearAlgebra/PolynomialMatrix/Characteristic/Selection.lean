@@ -109,7 +109,6 @@ theorem sourceFactorIndex_entry {n : Nat} (piece : RawPiece n) (t : Rational)
   have actual := getElem_congr computed position returned.isLt
   exact selected.trans (congrArg FTA.Multiplicity.Basic.BoxFactor.entry (mapped.symm.trans actual.symm))
 
-set_option genInjectivity false in
 /-- A source comparison to the actual returned factor's exact root or retained root cache.
 
 The nonlinear branch retains an index in the returned isolation's track list;
@@ -174,7 +173,6 @@ def compareReturnedFactor {n : Nat} (piece : RawPiece n) (t : Rational)
           index readback boxes resultDegree branch root
         exact .higher boxes resultDegree branch assigned.selection.owner assigned.equivalent
 
-set_option genInjectivity false in
 /-- A retained factor, its actual realization and an index into that realization. -/
 structure FactorBundle (entry : Gaussian.Multiplicity.Basis.Positive.PositiveEntry) : Type 1 where
   /-- The retained squarefree multiplicity factor for `entry`. -/

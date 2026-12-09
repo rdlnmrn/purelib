@@ -81,7 +81,6 @@ variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {b
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourSpanning
 
-set_option genInjectivity false in
 /-- Integer spanning coordinates for both original A/B tour totals in one retained integral pairing. -/
 structure Spanning (coordinates : TourCoordinates.BoundaryCoordinates pair)
     (integral : Cut.IntegralPairing.CutBoundaryWord lifted.cutBoundaryWord) where

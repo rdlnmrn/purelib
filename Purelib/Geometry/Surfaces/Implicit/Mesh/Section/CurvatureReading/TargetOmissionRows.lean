@@ -135,7 +135,6 @@ namespace AtlasClipping
 
 variable {bank : AtlasClipping attempts.rows target depth} {i : Fin attempts.rows.length}
 
-set_option genInjectivity false in
 /-- An original row whose cofactor payment could not be used retains the failed condition. -/
 public inductive NearFoldObstruction (attempts : ProjectionAttempts original cornerDepth)
     (i : Fin attempts.rows.length) where
@@ -149,7 +148,6 @@ public inductive NearFoldObstruction (attempts : ProjectionAttempts original cor
         range = (original.faces.get row.face).2.cofactorRange row.row row.column)
       (separated : ¬ range.Contains 0)
 
-set_option genInjectivity false in
 /-- One original row has a checked cofactor payment or its exact retained signed omitted reading.
 
 The same projected attempt supplies the chart image and the clipped

@@ -107,7 +107,6 @@ variable {start finish : Rational} {count : Nat} {source : budget.Family start c
   {step : RootFamilyStep budget source fibre finishInside}
   {chart : Projection.Selection (fun index : Fin count => sourceFibre.track (source.atIndex index).val)}
 
-set_option genInjectivity false in
 /-- The projected samples and enclosing intervals of an exact retained cell.
 
 At each original index the first interval is the chart-selected source

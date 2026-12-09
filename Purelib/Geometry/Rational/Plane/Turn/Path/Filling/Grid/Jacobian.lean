@@ -688,7 +688,6 @@ ray floor before the original grid builder runs once.
 
 end Corner
 
-set_option genInjectivity false in
 /-- Retained shared clearing source, squared polynomial coordinates and unit-box Horner bounds for one rational map. -/
 structure ClearedCache (result : RationalMap) where
   /-- Read the original shared clearing bank indexed by the retained map. -/
@@ -706,7 +705,6 @@ structure ClearedCache (result : RationalMap) where
   /-- The retained vertical bound uses its same actual coordinate and unit-box budget. -/
   vertical_eq : verticalBounds = Sparse.Bounds.bounds (coordinates 1) Box.unit.normSqBound
 
-set_option genInjectivity false in
 /-- The original cache structure for a covered Jacobian contraction along one actual source edge.
 
 The structure retains its actual tangent and source maps, one source-clearing
@@ -1003,7 +1001,6 @@ factory in the contraction tuple is replayed.
 
 end Contraction
 
-set_option genInjectivity false in
 /-- The actual original radial corner field retains its point, ray, Jacobian and clearing coefficient caches.
 
 This nominal structure keeps the original source vertex and both

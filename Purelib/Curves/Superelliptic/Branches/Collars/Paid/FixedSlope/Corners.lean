@@ -59,7 +59,6 @@ section FixedSlopeCornerFamilyMetadata
 attribute [local irreducible] FixedSlopeFrame FixedSlopeCornerFamily.Prepared
   FixedSlopeCornerFamily.Realized FixedSlopeCornerFamily.Geometry FixedSlopeCornerFamily.Tables
 
-set_option genInjectivity false in
 set_option cleanup.letToHave false in
 /-- Original ordinary Model geometry paired with the coherent corner readings of its installed caps.
 

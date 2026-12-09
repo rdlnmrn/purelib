@@ -75,7 +75,6 @@ def real_of_bound {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
   exact residual.equivalent.trans
     (direct.toNamed.trans (CoherentNamed.conj_geometric residual.source residual.equivalent).symm)
 
-set_option genInjectivity false in
 /-- One actual retained box and tail whose computed cubic gap certifies reality on the original residual channel. -/
 structure CubicRegion {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
     (residual : Residual polynomial channel) (parameter : Rational) (floor : Nat) (box : Box) : Type where
@@ -131,7 +130,6 @@ def CubicRegion.real {polynomial : CoefficientPolynomial} {channel : CoherentNam
     NamedEquivalent channel.name (CoherentNamed.conj channel).name :=
   residual.real_of_bound floor region.scale region.scale_nonnegative region.bound
 
-set_option genInjectivity false in
 /-- One actual retained box and tail whose computed quadratic gap certifies reality on the original residual channel. -/
 structure QuadraticRegion {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
     (residual : Residual polynomial channel) (parameter : Rational) (floor : Nat) (box : Box) : Type where

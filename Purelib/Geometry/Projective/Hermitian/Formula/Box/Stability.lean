@@ -35,7 +35,6 @@ formula; it neither enumerates points nor forms a root set.
 
 namespace Purelib.Geometry.Projective.Hermitian.Formula.Box
 
-set_option genInjectivity false in
 /-- An atom is stable either because its form has one strict sign throughout the box or because the form is identically
 zero there. The latter is the finite equality-owner case: the atom's weak/strict convention decides its truth value once
 and for all at zero. -/
@@ -103,7 +102,6 @@ theorem atom_holds_iff
       unfold Atom.Holds
       rw [evaluatesZero left leftInside, evaluatesZero right rightInside]
 
-set_option genInjectivity false in
 /-- Structural evidence that every atom of a finite formula has a fixed sign on the box.
 
 Each atom retains strict-sign or identically-zero evidence; conjunctions and disjunctions retain stability for both

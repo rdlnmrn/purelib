@@ -88,7 +88,6 @@ attribute [local irreducible]
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
-set_option genInjectivity false in
 /-- Factory equalities for the four retained quarter physical descents of a closed partition. -/
 structure DescentLaws
     (first : Quarter.Observations execution.first (execution.second.seam.quarterSpine retained.firstInput))
@@ -105,7 +104,6 @@ structure DescentLaws
   /-- The complete fourth descent is its actual cache-only factory on the identical old returned seam spine. -/
   fourth_eq : fourth = execution.closing.quarterViews retained.fourthInput
 
-set_option genInjectivity false in
 /-- Retain all actual old quarter/Block/Segment descents with their complete original factory identities.
 
 The SAME original closed observation acquisition remains an index. These

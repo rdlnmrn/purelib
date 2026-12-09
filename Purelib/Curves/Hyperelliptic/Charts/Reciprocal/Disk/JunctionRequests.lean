@@ -140,7 +140,6 @@ theorem coefficient_eq (joined : Join first last) {index : Nat} {box : Rational.
     (right : Coordinates.Overlap.Endpoint last.coordinates capSample) : left.coefficient = right.coefficient := by
   rw [left.coefficient_eq, right.coefficient_eq, left.factor_eq, right.factor_eq, joined.point_eq]
 
-set_option genInjectivity false in
 /-- A paid connector request between the original retained cap endpoint coordinates.
 
 The budget independently accounts for primitive coefficient error, radial energy and the original collar coordinate

@@ -43,7 +43,6 @@ writhe.
 
 namespace Purelib.RootIsolation.Progressive.Braid.Loop.Basic
 
-set_option genInjectivity false in
 /-- A closed, finitely subdivided, projection-certified rational polynomial
 loop based at one displayed projected chamber frame. -/
 structure AdmissibleLoop {strands : Nat} (base :

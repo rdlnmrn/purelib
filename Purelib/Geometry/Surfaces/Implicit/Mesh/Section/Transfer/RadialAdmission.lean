@@ -17,7 +17,6 @@ open SectionVolume.RadialCenter (Admission)
 variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
   {right : Prepared input equation} {center : Vector3 Rational}
 
-set_option genInjectivity false in
 /-- An original target cone witnessed by the exact positive zero on a checked nonstationary ray. -/
 public structure RayPlacement (cones : TargetCones right center) (saved : Admission right.sections center)
     (point : Vector3 Rational) where

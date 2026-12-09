@@ -35,7 +35,6 @@ abbrev Gaussian := Gaussian.Basic.Canonical
 
 end
 
-set_option genInjectivity false in
 /-- The ordered endpoints determining an exact affine Gaussian segment. -/
 structure Geometry where
   /-- The whole segment's coordinate at parameter zero. -/ start : Gaussian
@@ -59,7 +58,6 @@ open Purelib.Data in
 def Geometry.at (geometry : Geometry) (parameter : Coordinate) : Gaussian :=
   geometry.start + Gaussian.Scale.scale parameter (geometry.finish - geometry.start)
 
-set_option genInjectivity false in
 /-- Two sampled Gaussian coordinates with their original affine parameters.
 
 The validity predicate separately records that the parameters form a proper subinterval of the unit segment. -/
@@ -157,7 +155,6 @@ theorem recover_samples (geometry : Geometry) (left right : Coordinate) (differe
     · exact (recovered_samples geometry.start.re geometry.finish.re left right different).2
     · exact (recovered_samples geometry.start.im geometry.finish.im left right different).2
 
-set_option genInjectivity false in
 /-- A valid sampled subinterval with a complete affine geometry matching both samples.
 
 The endpoint equations and proper parameter bounds uniquely determine the retained whole segment. -/
@@ -189,7 +186,6 @@ theorem Solution.eq_recover {input : Inputs} (solution : Solution input) :
 
 end
 
-set_option genInjectivity false in
 /-- An explicit violated parameter bound or sample equation in an affine geometry check. -/
 inductive Invalidity where
   /-- The retained left parameter violates the lower unit-interval bound. -/ | leftOutside (input : Inputs) (failed : ¬

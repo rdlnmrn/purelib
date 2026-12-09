@@ -135,7 +135,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {bank : CutCycleProgramBank lifted source cycles}
     {differential : Fin genus}
 
-set_option genInjectivity false in
 /-- Index-tagged dependent requests can be materialized in one ordinary finite vector. The row request below checks
 every tag against its position. -/
 structure ComponentPrimitiveRequest (components : ComponentSamples bank differential) (target :
@@ -236,7 +235,6 @@ namespace ChainPeriod
 variable {components : ComponentSamples bank
   differential} {weights : Vector Int count}
 
-set_option genInjectivity false in
 /-- Budget, tag, stage, primitive, and sample readback laws for `PrimitiveRequest`. -/
 structure PrimitiveRequestLaws (period : ChainPeriods.ChainPeriod components weights)
     (target : Coordinate) (minimumStage : Nat) (budget : Coordinate)
@@ -261,7 +259,6 @@ structure PrimitiveRequestLaws (period : ChainPeriods.ChainPeriod components wei
   /-- The cached sample is exactly the original weighted period stream at the retained common stage. -/
   sample_eq : sample = period.approximation.sample stage
 
-set_option genInjectivity false in
 /-- Cached local primitive requests and their original weighted period comparison.
 
 The retained component tags match their vector positions, and one stage pays all original component floors before

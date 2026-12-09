@@ -164,7 +164,6 @@ inductive Program : {increment : Nat →
 
 namespace Program.Basic
 
-set_option genInjectivity false in
 open Purelib.Calculus.Jet.Progressive.Quadratic.Program.Basic in
 open Purelib.Data in
 /-- A quadratic trace paired with finite construction evidence for that exact trace.

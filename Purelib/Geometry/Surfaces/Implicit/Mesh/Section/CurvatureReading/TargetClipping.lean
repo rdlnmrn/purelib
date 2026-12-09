@@ -40,7 +40,6 @@ open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 variable {ambient : Space.Box} {input : SectionInput ambient} {equation : Sparse Rational 3}
   {prepared : Prepared input equation} {spatialDepth extraDepth : Nat} {quarter : QuarterPeriod.Quadrature}
 
-set_option genInjectivity false in
 /-- A projected fan of an original face cell, with its exact signed quarter coefficient.
 
 The radial corner and chart indices refer to the original retained

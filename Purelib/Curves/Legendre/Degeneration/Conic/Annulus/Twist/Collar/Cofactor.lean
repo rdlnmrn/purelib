@@ -71,7 +71,6 @@ theorem cofactor_samples (base : Enclosure actual.base.val)
   (congrArg (fun value : Enclosure actual.cofactor.val => value.source.sample index) cofactor.property).trans
     (cofactorEnclosure_sample actual base index)
 
-set_option genInjectivity false in
 /-- The retained cofactor enclosure and signed root stream determine one new ordinate and its actual cubic factors. -/
 structure Lift (base : Enclosure actual.base.val)
     (contained : ∀ value : Canonical, base.ball.Contains value → (spatialBox site).Contains value) where

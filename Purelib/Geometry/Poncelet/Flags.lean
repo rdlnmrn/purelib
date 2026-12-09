@@ -36,7 +36,6 @@ public section
 
 /-! ## Poncelet flags and projective equivalence -/
 
-set_option genInjectivity false in
 /-- A Poncelet flag `(P, ℓ) ∈ ℰ(C, D)`: a point `P` on the outer conic `C` together with a line `ℓ`
 through `P` tangent to the inner conic `D`. -/
 structure PonceletFlag {K : Type*} [ExplicitField K] (C D : SmoothConic K) where

@@ -22,6 +22,16 @@ open Purelib.Data.Rat
 open Fraction.Order
 open Purelib.Algebra.Field (ExplicitField)
 
+/-- Squaring a rational half divides the square by four. -/
+public theorem square_half (value : Fraction.Rational) :
+    (value / 2) ^ 2 = value ^ 2 * (1 / 4) := by
+  have half : value / 2 = value * (1 / 2) := by
+    change value * (2 : Fraction.Rational)⁻¹ = value * (1 * (2 : Fraction.Rational)⁻¹)
+    rw [Fraction.Field.one_mul]
+  rw [half, Fraction.Field.mul_pow_direct]
+  have quarter : (1 / 2 : Fraction.Rational) ^ 2 = 1 / 4 := by decide
+  rw [quarter]
+
 /-- Negative one divided by two is the negation of one half.
 
 Division by the same rational denominator is multiplication by its reciprocal.

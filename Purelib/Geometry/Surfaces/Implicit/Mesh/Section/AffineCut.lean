@@ -61,7 +61,6 @@ public theorem affineFaceLevels_read (prepared : Prepared input equation) (face 
 
 variable {prepared : Prepared input equation} {proposal : MeshProposal prepared.flat.source}
 
-set_option genInjectivity false in
 /-- A transverse ambient plane cut retains the actual original triangle and both paired corner occurrences. -/
 public structure AffineFaceCut (mesh : SectionMesh proposal) (face : Fin prepared.flat.faceCount)
     (plane : Plane3 Rational) where
@@ -75,7 +74,6 @@ public structure AffineFaceCut (mesh : SectionMesh proposal) (face : Fin prepare
   exit : mesh.manifold.incidence.corner (.interior arc.exit arc.exitSide) =
     ⟨face, Corner.previousPosition crossing.apex⟩
 
-set_option genInjectivity false in
 /-- A checked affine face cut or the specific failed transverse vertex test. -/
 public inductive AffineFaceCutOutcome (mesh : SectionMesh proposal) (face : Fin prepared.flat.faceCount)
     (plane : Plane3 Rational) where

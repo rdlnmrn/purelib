@@ -203,7 +203,6 @@ theorem magnitude_nonnegative (leftFixed : FaceMagnitudeBank domains leftDiffere
 
 end BilinearStemRequest
 
-set_option genInjectivity false in
 /-- A paid paired-area comparison of the enlarged-grid based excursion with its arriving-sheet boundary lap.
 
 The retained stem placement carries the opposite-sheet polygon and both increment requests with their actual

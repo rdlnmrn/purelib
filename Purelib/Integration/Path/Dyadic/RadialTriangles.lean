@@ -67,7 +67,6 @@ theorem triangles_inside (boxes : List Box) (within : ∀ box ∈ boxes, box.Ref
         · exact ⟨included first, included third, included fourth⟩
         · exact ih (fun other member => within other (List.mem_cons_of_mem box member)) source member
 
-set_option genInjectivity false in
 open Purelib.Geometry.Rectangle.Partition in
 open Purelib.Integration.Path in
 /-- A retained depth-indexed triangulated partition whose original parent is exactly the unit square.

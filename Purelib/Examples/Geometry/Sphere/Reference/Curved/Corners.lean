@@ -403,7 +403,6 @@ private theorem fan_second_geometry (index : Index)
   rewrite [fields.2.2.1, fields.2.2.2.1]
   exact ⟨geometry.2.2.1, geometry.2.2.2.1⟩
 
-set_option genInjectivity false in
 /-- Retain the actual native/reference points, both distinct local cut trees and their same-root common refinement. -/
 private structure Fans (index : Index) where
   /-- The first native window endpoint in the pole chart. -/

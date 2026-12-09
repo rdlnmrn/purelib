@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored.Inverse
+public import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored.Exact
 public import Purelib.Approximation.Gaussian.Logarithm.Chart.Primitive
 import Purelib.Integration.Path.Primitive
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
@@ -33,28 +33,6 @@ open Purelib.Integration.Polynomial.Gaussian.Cell
 open Purelib.Integration.Path.Primitive
   (PrimitiveEdge primitiveDifference primitiveDifference_finish_respects increment_eq_primitiveDifference)
 
-/-- Adopt an original exact anchored chart at a provably equal exact input.
-
-Only its input index is transported. The original chart, guards,
-correction and output computation remain those of the supplied branch. -/
-def castExact {start finish : Canonical}
-    (branch : AnchoredChart (CoherentNamed.Coherence.exact start)) (input_eq : start = finish) :
-    AnchoredChart (CoherentNamed.Coherence.exact finish) := input_eq ▸ branch
-
-/-- Exact input transport preserves the complete original chart cache. -/
-theorem castExact_chart {start finish : Canonical}
-    (branch : AnchoredChart (CoherentNamed.Coherence.exact start)) (input_eq : start = finish) :
-    HEq (branch.castExact input_eq).chart branch.chart := by
-  cases input_eq
-  rfl
-
-/-- Exact input transport preserves the original anchored output literally. -/
-theorem castExact_output {start finish : Canonical}
-    (branch : AnchoredChart (CoherentNamed.Coherence.exact start)) (input_eq : start = finish) :
-    (branch.castExact input_eq).output = branch.output := by
-  cases input_eq
-  rfl
-
 /-- Reanchor a supplied original exact branch at an exact target satisfying the actual new chart guards.
 
 The source output itself is retained as the correction. The original
@@ -75,35 +53,8 @@ the original source output. -/
     cases outputCache with
     | none => rfl
     | some cached => exact cached.property
-  let chart := Chart.ofBounds (Named.exact finish) start⁻¹
-    (Gaussian.Norm.Basic.normSq (start⁻¹ * finish + 1)) (Gaussian.Norm.Basic.normSq_pos denominator)
-    (by
-      intro state value possible
-      change value = finish at possible
-      subst value
-      exact Rat.Fraction.Order.Basic.le_refl _)
-    (by
-      intro numerator denominator numeratorPossible denominatorPossible
-      change numerator = finish at numeratorPossible
-      change denominator = finish at denominatorPossible
-      subst numerator
-      subst denominator
-      exact bound)
-    sourceOutput.name
-  have reciprocal : 1 / start⁻¹ = start := by
-    apply Gaussian.Field.mul_right_cancel_of_ne (Gaussian.Field.inv_ne_zero_direct startNonzero)
-    rw [Gaussian.Division.gaussian_div_mul_cancel _ _ (Gaussian.Field.inv_ne_zero_direct startNonzero)]
-    exact (Gaussian.Basic.Canonical.mul_inv_cancel start startNonzero).symm
-  exact
-    { chart := chart
-      certificate :=
-        { factor_ne_zero := Gaussian.Field.inv_ne_zero_direct startNonzero
-          correction_exponential := by
-            change Equivalence.NamedEquivalent
-              (Exponential.Progressive.Range.Name.named sourceOutput.name) (Named.exact (1 / start⁻¹))
-            rw [reciprocal]
-            exact sourceOutput_eq.symm ▸ branch.exponential_inverse }
-      correctionCoherent := sourceOutput.coherent }
+  exact ofCorrection startNonzero sourceOutput (sourceOutput_eq.symm ▸ branch.exponential_inverse)
+    finish denominator bound
 
 /-- Adopting a certified original output cache preserves the original complete reanchored chart.
 
@@ -144,17 +95,12 @@ theorem reanchorExact_correction {start : Canonical}
     (bound : Gaussian.Norm.Basic.normSq ((start⁻¹ * finish - 1) / (start⁻¹ * finish + 1)) ≤ 1 / 9) :
     (branch.reanchorExact startNonzero finish denominator bound).chart.correction = branch.output.name := rfl
 
-/-- Reanchoring at the same original point preserves its supplied branch output operationally.
-
-The actual new reduced input is zero. Its retained local output therefore
-vanishes by the original Horner samples, leaving the original correction. -/
-def reanchorExact_source {start : Canonical}
-    (branch : AnchoredChart (CoherentNamed.Coherence.exact start)) (startNonzero : start ≠ 0)
-    (denominator : start⁻¹ * start + 1 ≠ 0)
-    (bound : Gaussian.Norm.Basic.normSq ((start⁻¹ * start - 1) / (start⁻¹ * start + 1)) ≤ 1 / 9) :
-    Equivalence.NamedEquivalent (branch.reanchorExact startNonzero start denominator bound).output.name
-      branch.output.name := by
-  let renewed := branch.reanchorExact startNonzero start denominator bound
+/-- At its centre an exact chart returns its supplied correction on all finite prefixes. -/
+def atCorrection_output {start : Canonical} (startNonzero : start ≠ 0) (correction : CoherentNamed)
+    (inverse : Equivalence.NamedEquivalent (Exponential.Progressive.Range.Name.named correction.name)
+      (Named.exact start)) :
+    Equivalence.NamedEquivalent (atCorrection startNonzero correction inverse).output.name correction.name := by
+  let renewed := atCorrection startNonzero correction inverse
   have reduced : Exact.Reconstruction.exactReducedValue start renewed.chart = 0 := by
     change (start⁻¹ * start - 1) / (start⁻¹ * start + 1) = 0
     rw [Gaussian.Basic.Canonical.inv_mul_cancel start startNonzero]
@@ -164,8 +110,20 @@ def reanchorExact_source {start : Canonical}
   have eliminate := Congruence.coherentAdd_respects
     (Coherent.localOutputCoherentNamed (Named.exact start) renewed.chart)
     (CoherentNamed.Coherence.exact 0)
-    branch.output branch.output localZero (Equivalence.NamedEquivalent.refl _)
-  exact eliminate.trans (Arithmetic.Add.coherentAdd_zero_left branch.output)
+    correction correction localZero (Equivalence.NamedEquivalent.refl _)
+  exact eliminate.trans (Arithmetic.Add.coherentAdd_zero_left correction)
+
+/-- Reanchoring at the same original point preserves its supplied branch output operationally.
+
+The actual new reduced input is zero. Its retained local output therefore
+vanishes by the original Horner samples, leaving the original correction. -/
+def reanchorExact_source {start : Canonical}
+    (branch : AnchoredChart (CoherentNamed.Coherence.exact start)) (startNonzero : start ≠ 0)
+    (denominator : start⁻¹ * start + 1 ≠ 0)
+    (bound : Gaussian.Norm.Basic.normSq ((start⁻¹ * start - 1) / (start⁻¹ * start + 1)) ≤ 1 / 9) :
+    Equivalence.NamedEquivalent (branch.reanchorExact startNonzero start denominator bound).output.name
+      branch.output.name :=
+  atCorrection_output startNonzero branch.output branch.exponential_inverse
 
 /-- Construct an original source primitive edge adopting the supplied original reanchored target.
 

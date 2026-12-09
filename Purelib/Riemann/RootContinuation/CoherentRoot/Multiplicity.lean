@@ -56,7 +56,6 @@ theorem count_positive {entry : PositiveEntry} (factor : Residual.Multiplicity.F
 @[expose] def firstIndex {entry : PositiveEntry} (factor : Residual.Multiplicity.Factor entry) : Fin (count factor) :=
   ⟨0, count_positive factor⟩
 
-set_option genInjectivity false in
 /-- The actual cached root programs of the same retained original multiplicity factor.
 
 Linear data keeps one original exact channel and geometric program with their
@@ -189,7 +188,6 @@ this projection never constructs another isolation or coherent root program.
 
 end Realization
 
-set_option genInjectivity false in
 /-- The structural coherent-root cache of the original retained factor-preparation family. -/
 inductive Family : {entries : List PositiveEntry} → Residual.Multiplicity.Family entries → Type 1 where
   /-- The original empty preparation has no realized roots. -/

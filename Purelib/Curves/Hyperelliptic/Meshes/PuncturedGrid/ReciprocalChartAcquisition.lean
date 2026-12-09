@@ -336,7 +336,6 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks.Lifted
         _).trans later) fineLater ((Data.Nat.Order.le_max_right _ _).trans readingLater)
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks.LiftedMesh.SegmentComparison.ChartRequest in
-set_option genInjectivity false in
 /-- The complete parity-selected chart replacement with its original cap comparison and exact total preservation.
 
 The cached path and summary retain all actual increments and the independent chart-area discrepancy. -/

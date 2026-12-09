@@ -73,7 +73,6 @@ variable {parameter : Rational} {faceMetric : Metric.Field} {facePartials : Metr
 
 namespace SameChartArea
 
-set_option genInjectivity false in
 /-- Rational coefficient identities linking one cell metric to the face metric in the same chart. -/
 structure MetricIdentities (first last : Metric.Field) : Prop where
   /-- The original first metric coefficients agree as rational expressions in the same chart. -/
@@ -83,7 +82,6 @@ structure MetricIdentities (first last : Metric.Field) : Prop where
   /-- The original last metric coefficients agree as rational expressions in the same chart. -/
   yy : first.yy.Identity last.yy
 
-set_option genInjectivity false in
 /-- Pointwise region domain, metric admissions and retained curvature value caches at one box point. -/
 structure PointJets {cellMetric : Metric.Field} {cellPartials : Metric.Field.Expressions cellMetric}
     (cellConnection : Metric.Connection.Expressions cellMetric cellPartials)
@@ -101,7 +99,6 @@ structure PointJets {cellMetric : Metric.Field} {cellPartials : Metric.Field.Exp
   /-- Both face derivatives and curvature retain their complete original value cache at that same point. -/
   faceValues : Metric.Curvature.Values targetConnection (region.eval ⟨point.re, point.im⟩) faceAdmitted
 
-set_option genInjectivity false in
 /-- Pointwise cell and face density-domain and positivity witnesses at one mapped region point. -/
 structure PointDensities (cellDensity targetDensity : RationalFunction 2) (point : Point Rational) : Prop where
   /-- The original cell density denominator is genuinely nonzero at the actual region point. -/
@@ -115,7 +112,6 @@ structure PointDensities (cellDensity targetDensity : RationalFunction 2) (point
 
 end SameChartArea
 
-set_option genInjectivity false in
 /-- Actual same-chart, equal-parameter metric identities attach original area programmes to their original face metric.
 
 Each original cell parameter equals the supplied face parameter. Three
@@ -419,7 +415,6 @@ end SameChart
 
 namespace ChartArea
 
-set_option genInjectivity false in
 /-- Retained derivative, curvature, determinant-factor and scaled-connection banks for one metric and parameter. -/
 structure ScaledMetric (metric : Metric.Field) (parameter : Rational) where
   /-- The retained metric first-derivative bank. -/
@@ -435,7 +430,6 @@ structure ScaledMetric (metric : Metric.Field) (parameter : Rational) where
   /-- The retained scaled curvature and connection-form cache. -/
   scaled : Scaled curvature factor
 
-set_option genInjectivity false in
 /-- Retained outer chart map, derivative tables and metric pullback for one cell. -/
 structure OuterChart (physicalMetric : Metric.Field) where
   /-- The retained actual outer chart map. -/
@@ -447,7 +441,6 @@ structure OuterChart (physicalMetric : Metric.Field) where
   /-- The actual original metric pullback through that chart. -/
   pullback : Metric.Field.Pullback physicalMetric expressions
 
-set_option genInjectivity false in
 /-- Actual rational coefficient identities between two metric fields in the same chart. -/
 structure MetricIdentities (first last : Metric.Field) : Prop where
   /-- Actual first-coefficient identity preserving the independent original metric owners. -/
@@ -457,7 +450,6 @@ structure MetricIdentities (first last : Metric.Field) : Prop where
   /-- Actual last-coefficient identity preserving the independent original metric owners. -/
   yy : first.yy.Identity last.yy
 
-set_option genInjectivity false in
 /-- Pointwise region, chart-jet, third-derivative and curvature value caches at one box point. -/
 structure PointJets {metric : Metric.Field} {partials : Metric.Field.Expressions metric}
     (connection : Metric.Connection.Expressions metric partials)
@@ -487,7 +479,6 @@ structure PointJets {metric : Metric.Field} {partials : Metric.Field.Expressions
   localValues : Metric.Curvature.Values localConnection (region.eval ⟨point.re, point.im⟩)
     (outer.pullback.source_admitted chartData physicalAdmitted)
 
-set_option genInjectivity false in
 /-- Pointwise density-domain and positivity certificates for native, pullback and physical metrics. -/
 structure PointDensities (cellDensity localDensity physicalDensity : RationalFunction 2)
     (sourcePoint chartImage : Point Rational) : Prop where
@@ -504,7 +495,6 @@ structure PointDensities (cellDensity localDensity physicalDensity : RationalFun
   /-- The original physical density reading is genuinely positive at the actual chart image. -/
   physicalPositive : 0 < physicalDensity.eval (Point.environment chartImage)
 
-set_option genInjectivity false in
 /-- Retained forward composite region map, derivative bank and chart-product readbacks for one cell. -/
 structure CompositeMap (box : Box) {region : RationalMap} (regionExpressions : RationalMap.Expressions region)
     (chartImage : ∀ (point : Canonical), box.Contains point → Point Rational)
@@ -523,7 +513,6 @@ structure CompositeMap (box : Box) {region : RationalMap} (regionExpressions : R
       Matrix2.mul (chartJacobian point inside)
         (Matrix2.RationalFunctions.eval (Point.environment ⟨point.re, point.im⟩) regionExpressions.jacobian)
 
-set_option genInjectivity false in
 /-- Retained signed orientation unit and chart-determinant positivity for one cell. -/
 structure Orientation (box : Box) (chartFactor : ∀ (point : Canonical), box.Contains point → Rational) where
   /-- The retained signed orientation of the actual chart. -/
@@ -533,7 +522,6 @@ structure Orientation (box : Box) (chartFactor : ∀ (point : Canonical), box.Co
   /-- The signed actual chart determinant is genuinely positive across the box. -/
   positive : ∀ (point : Canonical) (inside : box.Contains point), 0 < sign * chartFactor point inside
 
-set_option genInjectivity false in
 /-- Complete per-cell physical chart, curvature, composite and orientation bundle. -/
 structure Cell {metric : Metric.Field} {partials : Metric.Field.Expressions metric}
     (connection : Metric.Connection.Expressions metric partials)
@@ -565,7 +553,6 @@ structure Cell {metric : Metric.Field} {partials : Metric.Field.Expressions metr
 
 end ChartArea
 
-set_option genInjectivity false in
 /-- Actual chart and curvature caches interpret original cell programmes in their retained physical charts.
 
 The local and physical factors of each chart use that original cell's

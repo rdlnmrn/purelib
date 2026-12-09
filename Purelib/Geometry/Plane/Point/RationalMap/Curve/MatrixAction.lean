@@ -48,7 +48,6 @@ private theorem restricted_derivative_eval (polynomial : Sparse Rational 2) (ord
     (Ascending.Gaussian.RationalEmbedding.Basic.ofRational (Sparse.horizontal ordinate polynomial)))).eval _ = _
   rw [Ascending.Gaussian.RationalEmbedding.Derivative.toDense_derivative, Sparse.horizontal_derivative_eval]
 
-set_option genInjectivity false in
 /-- A restricted sparse polynomial together with its actual cached derivative.
 
 The value table retains the same coefficients up to leading zero normalization;
@@ -148,7 +147,6 @@ theorem mul_derivative (a : OperandTable ordinate left) (b : OperandTable ordina
 
 end OperandTable
 
-set_option genInjectivity false in
 /-- The exact original restriction and its supplied formal derivative cache. -/
 structure OriginalOperand (ordinate : Rational) (polynomial : Sparse Rational 2) where
   /-- The unmodified original converted restriction. -/
@@ -170,7 +168,6 @@ namespace OriginalOperand
 
 end OriginalOperand
 
-set_option genInjectivity false in
 /-- Both original coefficient caches of the same original rational expression. -/
 structure OriginalExpressionTables (ordinate : Rational) (expression : RationalFunction 2) where
   /-- The same original numerator cache. -/
@@ -178,7 +175,6 @@ structure OriginalExpressionTables (ordinate : Rational) (expression : RationalF
   /-- The same original denominator cache. -/
   denominator : OriginalOperand ordinate expression.denominator
 
-set_option genInjectivity false in
 /-- Numerator and denominator caches of the same original rational expression. -/
 structure ExpressionTables (ordinate : Rational) (expression : RationalFunction 2) where
   /-- The original numerator restriction and its derivative. -/

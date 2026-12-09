@@ -8,7 +8,6 @@ namespace Purelib.Geometry.Space.Box.Partition.Tetrahedra
 
 variable {box : Box}
 
-set_option genInjectivity false in
 /-- Choose how to propose intersections of the original tetrahedra. -/
 public inductive ProposalSource (partition : Partition box) where
   /-- Build and check a compact automatic bank for the original leaves. -/
@@ -16,7 +15,6 @@ public inductive ProposalSource (partition : Partition box) where
   /-- Check each original submitted pair and keep its complete attempt. -/
   | submitted (proposals : Proposals partition)
 
-set_option genInjectivity false in
 /-- The checked pair inspection retains the data specific to its original source. -/
 public inductive PairInspection (partition : Partition box) where
   /-- The automatic leaf bank with its original strict gaps and inspected rows. -/
@@ -48,7 +46,6 @@ variable {partition : Partition box}
   | .automatic bank => bank.Ready
   | .submitted entries => ∀ pair, (entries.get pair).outcome.Accepted
 
-set_option genInjectivity false in
 /-- The exact complete result, or one original failed pair and its retained refutation. -/
 public inductive Outcome (inspection : PairInspection partition) where
   /-- The retained inspection certifies every original tetrahedron pair. -/

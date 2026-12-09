@@ -161,7 +161,6 @@ end OwnerClosedCyclePair
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Riemann.Periods in
-set_option genInjectivity false in
 /-- A retained tour pair with exact initial A and B root-closed states.
 
 Both original initial states are indexed by the same stored root name and source differential, with equalities tying
@@ -337,7 +336,6 @@ end RootClosedPeriodRow
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- A finite vector of retained root-closed period rows indexed by the curve's genus.
 
 Each row owns its original tour pair and cached initial states; the vector preserves their finite cycle order. -/

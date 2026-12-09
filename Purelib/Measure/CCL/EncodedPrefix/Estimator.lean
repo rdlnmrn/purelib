@@ -9,7 +9,8 @@ import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Distance.Power
 import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Geometry.Projective.Chordal.Probe.Omega
+public import Purelib.Geometry.Projective.Chordal.Probe.Sensitivity
+import Purelib.Geometry.Projective.Chordal.Probe.OmegaSensitivity
 import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Measure.CCL.EncodedPrefix.Stability.Squared
 import Purelib.Measure.Distribution.Basic
@@ -27,81 +28,65 @@ import Purelib.Measure.Weighted.Basic
 import Purelib.Data.GaussianInt.Basic
 import Mathlib.Order.Basic
 
-section
+/-! # Finite estimation of affine probe expectations -/
+
 public section
-
-/-!
-# End-to-end finite estimation of encoded affine expectations
-
-For the concrete distance-to-`omega` observable, a heterogeneous finite table
-of CCL encoder outputs can be estimated by an explicit finite iid sample.
-Half of a requested rational error is assigned to finite-prefix bias and half
-to sampling fluctuation.  The global `[0, 1]` range of the observable supplies
-the uniform variance budget `1` used by the constructive Chebyshev request.
--/
 
 namespace Purelib.Measure.CCL.EncodedPrefix
 
-open Purelib in
-open Purelib.Approximation.Rational in
-open Purelib.Data in
-open Purelib.Data.CCL.Encoding in
-open Purelib.Data.Rat in
-open Purelib.Geometry.Projective in
-open Purelib.Measure in
-/-- The requested encoder and sampling budgets control sample-mean error relative to the exact affine omega-probe
-expectation.
+open Purelib.Approximation.Rational
+open Purelib.Data
+open Purelib.Data.CCL.Encoding
+open Purelib.Data.Rat
+open Purelib.Geometry.Projective
+open Purelib.Measure
 
-Every sampled point realizes its fraction's exact encoded blocks. Positive tolerance and failure requests allocate
-separate bounds to encoding bias and sampling variance under the original finite law. -/
-theorem encodedChordalOmegaSampleMean_targetDeviationProbability_lt_requested
+/-- A squared-sensitive probe with a certified variance budget meets the requested finite sample-mean error. -/
+theorem encodedProbeSampleMean_targetDeviationProbability_lt_requested
     {index : Type}
     (distribution : Measure.Distribution index)
     (fraction : index → GaussianInt.Fraction.Basic.SourceEncodingEncoderFracAlias)
     (numeratorNonzero : ∀ item, (fraction item).numerator ≠ 0)
+    (probe : Line.GaussianLine → Fraction.Rational) (factor : Fraction.Rational)
+    (factorPositive : 0 < factor) (sensitive : Chordal.Probe.SquaredProbeSensitive probe factor)
     (points : index → Line.GaussianLine)
     (pointsRealize : ∀ atom, atom ∈ distribution.atoms →
       Cylinder.Projective.ProjectiveRealizes
         (Encoder.Blocks.encodeBlocks (fraction atom.item)
           (numeratorNonzero atom.item)).blocks
         (points atom.item))
+    (varianceBudget : Fraction.Rational)
+    (varianceLe : distribution.variance (fun item => probe (points item)) ≤ varianceBudget)
     (epsilon : Fraction.Rational) (epsilonPositive : 0 < epsilon)
     (enough : ∀ atom, atom ∈ distribution.atoms →
-      Budget.encodedChordalOmegaEstimatorBlockCount epsilon ≤
+      Budget.requiredSquaredProbeBlockCount (epsilon / 2) factor ≤
         (Encoder.Blocks.encodeBlocks (fraction atom.item)
           (numeratorNonzero atom.item)).blocks.length)
     (failure : Fraction.Rational) (failurePositive : 0 < failure) :
     (distribution.iidSamples
-        (Budget.encodedChordalOmegaEstimatorSampleCount epsilon failure)).probability
-      (Distribution.Projective.Chordal.encodedChordalOmegaSampleMeanTargetDeviation distribution fraction
-        (Budget.encodedChordalOmegaEstimatorSampleCount epsilon failure)
+        (Distribution.requiredChebyshevSampleCount varianceBudget (epsilon / 2) failure)).probability
+      (Distribution.Projective.Chordal.encodedProbeSampleMeanTargetDeviation distribution fraction probe
+        (Distribution.requiredChebyshevSampleCount varianceBudget (epsilon / 2) failure)
         points epsilon) < failure := by
-  let value : index → Fraction.Rational := fun item => Chordal.Probe.chordalOmegaProbe (points item)
+  let value : index → Fraction.Rational := fun item => probe (points item)
   let observedMean := distribution.expectation value
-  let exactMean := Distribution.Projective.Chordal.encodedChordalOmegaExactExpectation distribution fraction
+  let exactMean := Distribution.Projective.Chordal.affineProbeExpectation distribution fraction probe
   let half := epsilon / 2
-  let count := Budget.encodedChordalOmegaEstimatorSampleCount epsilon failure
+  let count := Distribution.requiredChebyshevSampleCount varianceBudget half failure
   have halfPositive : 0 < half := Fraction.half_positive epsilonPositive
   have biasSmall :
       Distance.rationalSeparation observedMean exactMean < half := by
-    exact CCL.EncodedPrefix.encodedChordalOmegaProbe_expectation_separation_lt_requested
-      distribution fraction numeratorNonzero half halfPositive
-      (by
-        intro atom member
-        exact enough atom member)
-      points pointsRealize
-  have varianceLe : distribution.variance value ≤ 1 :=
-    Distribution.Projective.Chordal.chordalOmegaProbe_variance_le_one distribution points (by
-      intro atom member
-      exact (pointsRealize atom member).valid)
+    exact encodedSquaredProbe_expectation_separation_lt_requested distribution fraction numeratorNonzero
+      probe factor factorPositive sensitive half halfPositive enough points pointsRealize
   have samplingSmall :
       (distribution.iidSamples count).probability
           (distribution.sampleMeanDeviation count value half) < failure := by
     exact distribution.iidSamples_sampleMean_deviationProbability_lt_requested
-      value 1 (by decide) varianceLe half halfPositive failure failurePositive
+      value varianceBudget ((distribution.variance_nonneg value).trans varianceLe) varianceLe
+      half halfPositive failure failurePositive
   calc
     (distribution.iidSamples count).probability
-          (Distribution.Projective.Chordal.encodedChordalOmegaSampleMeanTargetDeviation distribution fraction
+          (Distribution.Projective.Chordal.encodedProbeSampleMeanTargetDeviation distribution fraction probe
             count points epsilon) ≤
         (distribution.iidSamples count).probability
           (distribution.sampleMeanDeviation count value half) := by
@@ -139,6 +124,36 @@ theorem encodedChordalOmegaSampleMean_targetDeviationProbability_lt_requested
       exact Fraction.Order.Arithmetic.pow_le_pow_direct halfPositive.le halfLe 2
     _ < failure := samplingSmall
 
-end Purelib.Measure.CCL.EncodedPrefix
+/-- The requested encoder and sampling budgets control sample-mean error relative to the exact affine omega-probe
+expectation.
 
-end
+Every sampled point realizes its fraction's exact encoded blocks. Positive tolerance and failure requests allocate
+separate bounds to encoding bias and sampling variance under the original finite law. -/
+theorem encodedChordalOmegaSampleMean_targetDeviationProbability_lt_requested
+    {index : Type}
+    (distribution : Measure.Distribution index)
+    (fraction : index → GaussianInt.Fraction.Basic.SourceEncodingEncoderFracAlias)
+    (numeratorNonzero : ∀ item, (fraction item).numerator ≠ 0)
+    (points : index → Line.GaussianLine)
+    (pointsRealize : ∀ atom, atom ∈ distribution.atoms →
+      Cylinder.Projective.ProjectiveRealizes
+        (Encoder.Blocks.encodeBlocks (fraction atom.item)
+          (numeratorNonzero atom.item)).blocks
+        (points atom.item))
+    (epsilon : Fraction.Rational) (epsilonPositive : 0 < epsilon)
+    (enough : ∀ atom, atom ∈ distribution.atoms →
+      Budget.encodedChordalOmegaEstimatorBlockCount epsilon ≤
+        (Encoder.Blocks.encodeBlocks (fraction atom.item)
+          (numeratorNonzero atom.item)).blocks.length)
+    (failure : Fraction.Rational) (failurePositive : 0 < failure) :
+    (distribution.iidSamples
+        (Budget.encodedChordalOmegaEstimatorSampleCount epsilon failure)).probability
+      (Distribution.Projective.Chordal.encodedChordalOmegaSampleMeanTargetDeviation distribution fraction
+        (Budget.encodedChordalOmegaEstimatorSampleCount epsilon failure)
+        points epsilon) < failure :=
+  encodedProbeSampleMean_targetDeviationProbability_lt_requested distribution fraction numeratorNonzero
+    Chordal.Probe.chordalOmegaProbe 2 (by decide) Chordal.Probe.chordalOmegaProbe_squaredSensitive points pointsRealize
+    1 (Distribution.Projective.Chordal.chordalOmegaProbe_variance_le_one distribution points
+      (fun atom member => (pointsRealize atom member).valid)) epsilon epsilonPositive enough failure failurePositive
+
+end Purelib.Measure.CCL.EncodedPrefix

@@ -64,7 +64,6 @@ open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Basic (NonzeroResult)
 open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Index.NonzeroResult (RootIndex)
 open Purelib.RootIsolation.Real (RealBank RealSite TotalRealBank TotalRealSite TotalSiteSource isolateTotal)
 
-set_option genInjectivity false in
 /-- Retained return-polynomial root-bank admission (1D real-axis isolation or full complex isolation). -/
 inductive ReturnAdmission {polynomial : CoefficientPolynomial} {count : Nat}
     (table : ReturnTable polynomial count) : Type 2 where
@@ -122,7 +121,6 @@ def equation (admitted : ReturnAdmission table) :
 
 end ReturnAdmission
 
-set_option genInjectivity false in
 /-- Nominal boundary retaining one isolated return-polynomial root site and its `K_0` point. -/
 structure SelectedReturnSite (polynomial : CoefficientPolynomial) (count : Nat)
     {outerLeft outerRight : CoherentNamed} (interval : IntervalWithin outerLeft outerRight) where

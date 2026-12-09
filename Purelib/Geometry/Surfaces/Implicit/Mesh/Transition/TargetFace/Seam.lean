@@ -47,7 +47,6 @@ private def fitsDecidable (mesh : SectionMesh proposal) (firstFace lastFace : Fi
   unfold Fits
   infer_instance
 
-set_option genInjectivity false in
 /-- A retained interval of the actual target pair with all four original endpoint rows certified. -/
 public structure Interval (mesh : SectionMesh proposal) (firstFace lastFace : Fin right.flat.faceCount)
     (firstOpen firstClose lastOpen lastClose : Fin 3 → Rational) where
@@ -58,7 +57,6 @@ public structure Interval (mesh : SectionMesh proposal) (firstFace lastFace : Fi
   /-- The original pair and endpoint checks hold at the indicated positions. -/
   fits : Fits mesh firstFace lastFace firstOpen firstClose lastOpen lastClose first last
 
-set_option genInjectivity false in
 /-- Exhaust the original directed slot pairs, keeping the exact witnesses or failed condition for every pair. -/
 public inductive Outcome (mesh : SectionMesh proposal) (firstFace lastFace : Fin right.flat.faceCount)
     (firstOpen firstClose lastOpen lastClose : Fin 3 → Rational) where

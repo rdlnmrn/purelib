@@ -59,7 +59,6 @@ private abbrev Ordinary (neighborhoods : Neighborhoods curve)
   (owner : (base : BoundaryGrid.Source neighborhoods higher) × BoundaryGrid.Framing base) ×
     (meshes : BoundaryGrid.Meshes owner.2) × BoundaryGrid.Realized meshes
 
-set_option genInjectivity false in
 /-- The same original signed occurrence and its bounded index in an ordinary realization. -/
 private structure SourceOccurrence (ordinary : Ordinary neighborhoodBank higherDegree) where
   /-- The side classifications on the ordinary vertex realization. -/
@@ -258,7 +257,6 @@ private def comparePaidChild :
 
 end PaidChild
 
-set_option genInjectivity false in
 /-- The original directed edge in the attached cap frame and both names at its signed fine clock.
 
 The comparisons are indexed by the named images of the original paid

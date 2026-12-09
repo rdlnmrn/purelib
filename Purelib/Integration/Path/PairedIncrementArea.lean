@@ -215,7 +215,6 @@ theorem dyadic_area_bound (values : List Stokes.PrimitivePoint) (depth : Nat)
       _ = _ := by rw [Geometric.DyadicCount.dyadic_count_cancel]
   rwa [cancel] at estimate
 
-set_option genInjectivity false in
 open Purelib.Integration.Path in
 open Purelib.Topology.Polygon in
 /-- Cached total primitive displacement and Gaussian area for the exact retained increment list.

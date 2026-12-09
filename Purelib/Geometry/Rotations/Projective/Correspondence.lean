@@ -690,7 +690,6 @@ theorem NonNullProportion.rotationMatrix_eq_identity_iff_scalar [DecidableEq K]
 
 end NonNullProportion
 
-set_option genInjectivity false in
 /-- The quotient-free group laws asserted by Corollary 60. Equality of projective points is
 `NonNullProportion.Equivalent`; representative associativity and identity happen to hold as literal equalities. -/
 structure ProjectiveProportionGroupLaws (K : Type*) [ExplicitField K]
@@ -776,7 +775,6 @@ constructive_injectivity ProjectiveProportionGroupLaws
     exact NonNullProportion.mul_respects_equivalent leftEquivalent
       rightEquivalent
 
-set_option genInjectivity false in
 /-- A quotient-free executable formulation of Theorem 58's bijection and multiplicativity. -/
 structure ProjectiveRotationTheorem (K : Type*) [ExplicitField K]
     [DecidableEq K] where

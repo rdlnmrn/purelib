@@ -78,7 +78,6 @@ private theorem reverse_residual {polynomial : Coefficients} {count : Nat}
   rewrite [reversed, Norm.Basic.normSq_neg]
   rfl
 
-set_option genInjectivity false in
 /-- Cached inverse-model reading, primitive denotation, and scalar value at `depth` for one continued point. -/
 structure ContinuedPrimitiveReading {genus count depth : Nat}
     {curve : Hyperelliptic.Basic.HyperellipticCurve genus}

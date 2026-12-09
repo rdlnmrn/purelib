@@ -71,7 +71,6 @@ variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {b
     Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse.Data curve collar}
   (regular : Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds.Data cap)
 
-set_option genInjectivity false in
 /-- The complete original regular raw-energy schedules over one retained Newton grid.
 
 Sewing, surface, joining, boundary and period requests retain their actual owners and one sufficient numerical

@@ -119,7 +119,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {start finish : Gaussian.Basic.Canonical} {walk : Walks.Walk
     base.bank.grid start finish}
 
-set_option genInjectivity false in
 /-- A paid opposite-sheet area comparison on the original paired walk.
 
 The actual magnitude reference, edge allowance, comparison requests and common stage are retained for the same source
@@ -187,7 +186,6 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.WalkAreaCancellati
     (readings : ReadingParent (mesh := mesh) numerics) (left right : Fin 2) :=
   ReadingComparison readings paired left right request.perEdge (4 * fixed.bound)
 
-set_option genInjectivity false in
 /-- The actual single request, original reading parents and the shared opposite observations at the original sample
 stage. No mixed differential is constructed. -/
 structure Realization (request : AreaRequest fixed paired target)

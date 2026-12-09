@@ -63,7 +63,6 @@ namespace Purelib.Curves.Hyperelliptic.Integration.Algebraic.Uniform.Basis
 
 /-! ## Uniform local semantics -/
 
-set_option genInjectivity false in
 /-- The explicitly generated algebraic observation answering one rational parameter query. Its parameter is required to
 be exactly the queried one; the observation's decomposition and bound therefore certify the local polynomial model at
 that point. -/
@@ -183,7 +182,6 @@ theorem candidate_error_le
 
 end UniformObservation
 
-set_option genInjectivity false in
 /-- Productive uniform semantics for a nonstationary integration cell. A query supplies a rational unit-interval
 parameter and receives a finite algebraic sheet value, an admitted differential reading, and the checked model-error
 inequality at that exact parameter. -/
@@ -200,7 +198,6 @@ structure UniformCellCertificate {genus : Nat}
 
 constructive_injectivity Basis.UniformCellCertificate
 
-set_option genInjectivity false in
 /-- A stationary cell contributes exactly zero regardless of its integrand. Every nonstationary cell must instead carry
 the uniform algebraic model contract. In particular, an empty observation list can no longer certify an arbitrary
 nonzero segment as a period integrand. -/
@@ -244,7 +241,6 @@ same displayed lifted cycle and exposed through one finite request table.
 
 namespace Purelib.Curves.Hyperelliptic.Integration.Algebraic.Uniform.Jets
 
-set_option genInjectivity false in
 /-- A query at every rational unit parameter, together with enough explicit error budget to control every later reading
 of the admitted CCL state. -/
 structure UniformObservation {genus : Nat}
@@ -356,7 +352,6 @@ theorem candidate_error_le
 
 end UniformObservation
 
-set_option genInjectivity false in
 /-- A nonstationary cell must answer every rational unit-interval query with uniform odd-power algebraic evidence. -/
 structure UniformCellCertificate {genus : Nat}
     (curve : Basic.HyperellipticCurve genus)
@@ -370,7 +365,6 @@ structure UniformCellCertificate {genus : Nat}
 
 constructive_injectivity Jets.UniformCellCertificate
 
-set_option genInjectivity false in
 /-- A stationary cell or a uniform certificate for the retained odd-power differential.
 
 A nonstationary cell must answer every bounded rational parameter query with the original sheet evidence and paid local

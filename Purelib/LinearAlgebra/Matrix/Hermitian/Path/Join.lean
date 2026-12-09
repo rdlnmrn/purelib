@@ -10,7 +10,6 @@ public section
 
 namespace Purelib.LinearAlgebra.Matrix.Hermitian.Path
 
-set_option genInjectivity false in
 /-- The result of checking the parameter and evaluated matrix at an original join. -/
 inductive JoinCheck {n : Nat} (left right : RawPiece n) where
   /-- The two displayed mesh coordinates differ. -/

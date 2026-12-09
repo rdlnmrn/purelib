@@ -98,7 +98,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
     genus}
   {comparison : TerminalComparison.Data terminal differential}
 
-set_option genInjectivity false in
 /-- Prepare the two actual continued endpoint occurrences once, before selecting a polynomial stage or materializing any
 refined polynomial. -/
 structure Data (segment : TerminalComparison.LocalSegment comparison) where
@@ -123,7 +122,6 @@ end Data
 
 variable {segment : TerminalComparison.LocalSegment comparison}
 
-set_option genInjectivity false in
 /-- Pay the interior comparison and both endpoint comparisons in one request. All three certified model floors
 contribute to the shared index. -/
 structure Request (data : Data segment) (target :
@@ -187,7 +185,6 @@ end Request
 
 variable {index : Nat} {box : Geometry.Rational.Box}
 
-set_option genInjectivity false in
 /-- One retained local primitive and comparison model, together with both cached cap polynomial endpoint factors at the
 same shared cap stage. -/
 structure Sample (data : Data segment) (capSample :

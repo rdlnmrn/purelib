@@ -26,7 +26,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 variable {equation : Sparse Rational 3} {sourceBox targetBox : Box} {source target : Fin 3}
   {patch : Patch equation sourceBox source} {triangle : Triangle} {side : Fin 3}
 
-set_option genInjectivity false in
 /-- A directed subedge retains two original clocks and their independently lifted endpoints. -/
 public structure Subedge (patch : Patch equation sourceBox source) (triangle : Triangle) (side : Fin 3) where
   /-- The exact retained interval on the original triangle side. -/
@@ -98,7 +97,6 @@ public theorem project_finish (edge : Subedge patch triangle side) :
 @[expose] public def fixedAxis (source target : Fin 3) : Axis :=
   if (graphAxes target).t = source then .y else .x
 
-set_option genInjectivity false in
 /-- The original graph-slope error uniformly encloses all low-residual points on this subedge.
 
 The quantification stays on the actual original affine support and its

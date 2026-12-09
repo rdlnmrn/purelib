@@ -10,6 +10,7 @@ public import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Algebra.Group.Negation
+public import Purelib.Calculus.Analytic.ComplexVal.Division
 import Purelib.Calculus.Analytic.Recenter
 import Purelib.Data.Gaussian.Norm.SharpTriangle
 import Purelib.Data.Rat.Fraction.Field
@@ -546,7 +547,6 @@ theorem eval_invLinearAt (c c' : Canonical) (d : Rational) (hd : 0 < d)
   exact eqv_trans (mul_congr (eqv_symm hEvalL) (eqv_refl _))
     (eqv_trans (mul_congr hEv1 hEv2) hChain)
 
-set_option genInjectivity false in
 private structure PowElemPack (E : AnalyticElement) (R' : Rational) where
   elem : AnalyticElement
   hCenter : elem.center = E.center
@@ -631,7 +631,6 @@ end AnalyticElement
 
 /-! ### Certified meromorphic elements -/
 
-set_option genInjectivity false in
 /-- A certified meromorphic function element on the punctured rational disk
 `0 < |z - regular.center| < regular.radius`, representing `(z - c)^{-poleOrder} * regular(z)`. -/
 structure MeromorphicElement where
@@ -698,16 +697,37 @@ theorem residue_congr {M1 M2 : MeromorphicElement} (h : LaurentEqv M1 M2) :
 
 /-! ### Punctured-disk evaluation -/
 
+open Purelib.Approximation.Gaussian.Division (Prepared)
+
+/-- Evaluate the regular numerator at the supplied point and read the quotient at the requested bit count.
+
+Only the actual pole factor needs preparation. At order zero this permits evaluation at the centre. -/
+def evalPrepared (M : MeromorphicElement) (z : ComplexVal)
+    (prepared : Prepared
+      (ComplexVal.pow (ComplexVal.sub z (ofGaussian M.center)) M.poleOrder).toChannel)
+    (bits : Nat) (ρ : Rational) (nonneg : 0 ≤ ρ) (within : ρ < M.radius)
+    (bound : NormLe (ComplexVal.sub z (ofGaussian M.center)) ρ) : ComplexVal :=
+  preparedQuotient (M.regular.eval z ρ nonneg within bound) prepared bits
+
+/-- Multiplication by the actual pole factor characterizes every finite-prefix reading of the prepared evaluation. -/
+theorem evalPrepared_eqv_iff (M : MeromorphicElement) (z : ComplexVal)
+    (prepared : Prepared
+      (ComplexVal.pow (ComplexVal.sub z (ofGaussian M.center)) M.poleOrder).toChannel)
+    (bits : Nat) (ρ : Rational) (nonneg : 0 ≤ ρ) (within : ρ < M.radius)
+    (bound : NormLe (ComplexVal.sub z (ofGaussian M.center)) ρ) (candidate : ComplexVal) :
+    Eqv (M.evalPrepared z prepared bits ρ nonneg within bound) candidate ↔
+      Eqv (ComplexVal.mul candidate (ComplexVal.pow (ComplexVal.sub z (ofGaussian M.center)) M.poleOrder))
+        (M.regular.eval z ρ nonneg within bound) :=
+  preparedQuotient_eqv_iff _ _ _ prepared bits
+
 /-- Constructive evaluation of `M` at any point `z : ComplexVal` in the annulus
 `0 < δ ≤ |z - c| ≤ ρ < R`. -/
 def eval (M : MeromorphicElement) (z : ComplexVal)
     (δ : Rational) (hδ : 0 < δ) (hGe : NormGe (ComplexVal.sub z (ofGaussian M.center)) δ)
     (ρ : Rational) (hρ0 : 0 ≤ ρ) (hρLt : ρ < M.radius)
     (hb : NormLe (ComplexVal.sub z (ofGaussian M.center)) ρ) : ComplexVal :=
-  ComplexVal.mul
-    (ComplexVal.inv (ComplexVal.pow (ComplexVal.sub z (ofGaussian M.center)) M.poleOrder)
-      (δ ^ M.poleOrder) (Arithmetic.pow_pos_direct hδ M.poleOrder) (normGe_pow hGe M.poleOrder))
-    (AnalyticElement.eval M.regular z ρ hρ0 hρLt hb)
+  M.evalPrepared z (prepareDivision _ (Arithmetic.pow_pos_direct hδ M.poleOrder)
+    (normGe_pow hGe M.poleOrder)) 0 ρ hρ0 hρLt hb
 
 /-- Convenience evaluation of `M` at an exact Gaussian rational point `z ∈ ℚ(i)` in the
 punctured disk `0 < δ ≤ |z - c| ≤ ρ < R`. -/
@@ -739,12 +759,9 @@ theorem mul_pow_eval (M : MeromorphicElement) (z : ComplexVal)
     Eqv (ComplexVal.mul (ComplexVal.pow (ComplexVal.sub z (ofGaussian M.center)) M.poleOrder)
           (M.eval z δ hδ hGe ρ hρ0 hρLt hb))
         (AnalyticElement.eval M.regular z ρ hρ0 hρLt hb) := by
-  unfold eval
-  exact eqv_trans (eqv_symm (mul_assoc _ _ _))
-    (eqv_trans (mul_congr
-      (mul_inv_eqv_one (Arithmetic.pow_pos_direct hδ M.poleOrder) (normGe_pow hGe M.poleOrder))
-      (eqv_refl _))
-      (one_mul _))
+  apply eqv_trans (mul_comm _ _)
+  exact (preparedQuotient_eqv_iff _ _ _
+    (prepareDivision _ (Arithmetic.pow_pos_direct hδ M.poleOrder) (normGe_pow hGe M.poleOrder)) 0).mp (eqv_refl _)
 
 /-- Evaluation respects point equivalence and is independent of the distance witnesses `δ, ρ`. -/
 theorem eval_congr_point (M : MeromorphicElement) {z1 z2 : ComplexVal}
@@ -755,12 +772,8 @@ theorem eval_congr_point (M : MeromorphicElement) {z1 z2 : ComplexVal}
     (hρ20 : 0 ≤ ρ2) (hρ2Lt : ρ2 < M.radius) (hb2 : NormLe (ComplexVal.sub z2 (ofGaussian M.center)) ρ2)
     (hz : Eqv z1 z2) :
     Eqv (M.eval z1 δ1 hδ1 hGe1 ρ1 hρ10 hρ1Lt hb1) (M.eval z2 δ2 hδ2 hGe2 ρ2 hρ20 hρ2Lt hb2) := by
-  unfold eval
-  exact mul_congr
-    (inv_congr (Arithmetic.pow_pos_direct hδ1 M.poleOrder) (Arithmetic.pow_pos_direct hδ2 M.poleOrder)
-      (normGe_pow hGe1 M.poleOrder) (normGe_pow hGe2 M.poleOrder)
-      (pow_congr (sub_congr hz (eqv_refl _)) M.poleOrder))
-    (AnalyticElement.eval_congr_point M.regular hρ10 hρ1Lt hb1 hρ20 hρ2Lt hb2 hz)
+  exact preparedQuotient_congr _ _ 0 0 (AnalyticElement.eval_congr_point M.regular hρ10 hρ1Lt hb1 hρ20 hρ2Lt hb2 hz)
+    (pow_congr (sub_congr hz (eqv_refl _)) M.poleOrder)
 
 /-! ### Constructors, pole adjustment, and translation -/
 
@@ -985,12 +998,8 @@ theorem eval_translateCenter (M : MeromorphicElement) (a : Canonical) (z : Compl
       (eqv_trans (add_congr (eqv_refl z) hNegSub)
         (eqv_trans (eqv_symm (add_assoc z (ofGaussian a) (ComplexVal.neg (ofGaussian M.center))))
           (eqv_symm (sub_eqv_add_neg (ComplexVal.add z (ofGaussian a)) (ofGaussian M.center)))))
-  unfold eval
-  exact mul_congr
-    (inv_congr (Arithmetic.pow_pos_direct hδ M.poleOrder) (Arithmetic.pow_pos_direct hδ M.poleOrder)
-      (normGe_pow hGe M.poleOrder) (normGe_pow hGeAdd M.poleOrder)
-      (pow_congr hDiff M.poleOrder))
-    (AnalyticElement.eval_translateCenter M.regular a z ρ hρ0 hρLt hb hbAdd)
+  exact preparedQuotient_congr _ _ 0 0 (AnalyticElement.eval_translateCenter M.regular a z ρ hρ0 hρLt hb hbAdd)
+    (pow_congr hDiff M.poleOrder)
 
 /-! ### Field and differential closure -/
 
@@ -1137,14 +1146,7 @@ theorem eval_add (M1 M2 : MeromorphicElement) (hC : M1.center = M2.center) (z : 
       exact eqv_trans (mul_congr hPowSplit (eqv_refl _))
         (eqv_trans (mul_assoc _ _ _) (mul_congr (eqv_refl _) hM2'))
     exact eqv_trans hLHS (eqv_symm (eqv_trans (ComplexVal.left_distrib _ _ _) (add_congr hR1 hR2)))
-  let wInv := ComplexVal.inv (ComplexVal.pow w (M1.poleOrder + M2.poleOrder))
-    (δ ^ (M1.poleOrder + M2.poleOrder)) hPPos hPGe
-  have hCancel : ∀ u : ComplexVal,
-      Eqv (ComplexVal.mul wInv (ComplexVal.mul (ComplexVal.pow w (M1.poleOrder + M2.poleOrder)) u)) u :=
-    fun u => eqv_trans (eqv_symm (mul_assoc _ _ _))
-      (eqv_trans (mul_congr (inv_mul_eqv_one hPPos hPGe) (eqv_refl u)) (one_mul u))
-  exact eqv_trans (eqv_symm (hCancel _))
-    (eqv_trans (mul_congr (eqv_refl wInv) hMulEq) (hCancel _))
+  exact cancelPreparedLeft (prepareDivision _ hPPos hPGe) hMulEq
 
 /-- Subtraction of two co-centered meromorphic elements. -/
 def sub (M1 M2 : MeromorphicElement) (hC : M1.center = M2.center) : MeromorphicElement :=
@@ -1238,14 +1240,7 @@ theorem eval_mul (M1 M2 : MeromorphicElement) (hC : M1.center = M2.center)
     have hRHS := eqv_trans (mul_congr hPowSplit (eqv_refl _))
       (eqv_trans (hRearr _ _ _ _) (mul_congr hR1 hR2))
     exact eqv_trans hL1' (eqv_trans hEMul (eqv_symm hRHS))
-  let wInv := ComplexVal.inv (ComplexVal.pow w (M1.poleOrder + M2.poleOrder))
-    (δ ^ (M1.poleOrder + M2.poleOrder)) hPPos hPGe
-  have hCancel : ∀ u : ComplexVal,
-      Eqv (ComplexVal.mul wInv (ComplexVal.mul (ComplexVal.pow w (M1.poleOrder + M2.poleOrder)) u)) u :=
-    fun u => eqv_trans (eqv_symm (mul_assoc _ _ _))
-      (eqv_trans (mul_congr (inv_mul_eqv_one hPPos hPGe) (eqv_refl u)) (one_mul u))
-  exact eqv_trans (eqv_symm (hCancel _))
-    (eqv_trans (mul_congr (eqv_refl wInv) hMulEq) (hCancel _))
+  exact cancelPreparedLeft (prepareDivision _ hPPos hPGe) hMulEq
 
 /-- Formal and analytic derivative of a meromorphic element on `R' < M.radius`:
 `d/dz ((z - c)^{-p} g(z)) = (z - c)^{-(p + 1)} * ((z - c) g'(z) - p g(z))`. -/
@@ -1432,14 +1427,7 @@ theorem eval_mul_inv (M : MeromorphicElement) (v : Nat)
     exact eqv_trans (mul_congr hPowSplit (eqv_refl _))
       (eqv_trans (hRearr _ _ _ _)
         (eqv_trans (mul_congr (eqv_trans h1 hRegEq) h2) hCombine))
-  let wInv := ComplexVal.inv (ComplexVal.pow w (M.poleOrder + v)) (δ ^ (M.poleOrder + v)) hPPos hPGe
-  let prod := ComplexVal.mul (M.eval z δ hδ hGe ρ hρ0 hρM hb)
-    ((M.inv v hZero δc hδc hGec).eval z δ hδ (castCenterGe hGe (inv_center M v hZero δc hδc hGec).symm)
-      ρ hρ0 hρInv (castCenter hb (inv_center M v hZero δc hδc hGec).symm))
-  have hL : Eqv (ComplexVal.mul wInv (ComplexVal.mul (ComplexVal.pow w (M.poleOrder + v)) prod)) prod :=
-    eqv_trans (eqv_symm (mul_assoc wInv (ComplexVal.pow w (M.poleOrder + v)) prod))
-      (eqv_trans (mul_congr (inv_mul_eqv_one hPPos hPGe) (eqv_refl prod)) (one_mul prod))
-  exact eqv_trans (eqv_symm hL) (eqv_trans (mul_congr (eqv_refl wInv) hMulEq) (inv_mul_eqv_one hPPos hPGe))
+  exact cancelPreparedLeft (prepareDivision _ hPPos hPGe) (eqv_trans hMulEq (eqv_symm (mul_one _)))
 
 /-- Division of two co-centered meromorphic elements. -/
 def div (M1 M2 : MeromorphicElement) (hC : M1.center = M2.center) (v : Nat)
@@ -1578,12 +1566,7 @@ theorem eval_recenterAway (M : MeromorphicElement) (c' : Canonical) (d δ : Rati
         (eqv_trans (mul_congr hPowOne (eqv_refl _)) (one_mul _)))
   have hRHS := mul_pow_eval M z dZ hdZ hGeZ ρZ hρZ0 hρZLt hbZ
   have hMulEq := eqv_trans hLHS (eqv_symm hRHS)
-  let wInv := ComplexVal.inv (ComplexVal.pow w M.poleOrder) (dZ ^ M.poleOrder) hPPos hPGe
-  have hCancel : ∀ u : ComplexVal, Eqv (ComplexVal.mul wInv (ComplexVal.mul (ComplexVal.pow w M.poleOrder) u)) u :=
-    fun u => eqv_trans (eqv_symm (mul_assoc _ _ _))
-      (eqv_trans (mul_congr (inv_mul_eqv_one hPPos hPGe) (eqv_refl u)) (one_mul u))
-  exact eqv_trans (eqv_symm (hCancel _))
-    (eqv_trans (mul_congr (eqv_refl wInv) hMulEq) (hCancel _))
+  exact cancelPreparedLeft (prepareDivision _ hPPos hPGe) hMulEq
 
 /-! ### Meromorphic identity theorem -/
 

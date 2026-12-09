@@ -29,7 +29,6 @@ directly about the named finite laws without quotienting atom tables.
 
 namespace Purelib.Measure
 
-set_option genInjectivity false in
 /-- Retain a joint distribution and evaluation identities for its two specified marginal laws.
 
 Both probability and expectation agreement refer to the exact original left and right distributions, without replacing

@@ -113,7 +113,6 @@ private theorem arcValue_next (quarter : Quadrant) (initial : Canonical) :
         ring1
       _ = _ := by rewrite [squared]; ring1
 
-set_option genInjectivity false in
 /-- The three exact field curves and their formal derivatives on an original oriented sector.
 
 The constructor derives the fields from the original boundary bank and keeps

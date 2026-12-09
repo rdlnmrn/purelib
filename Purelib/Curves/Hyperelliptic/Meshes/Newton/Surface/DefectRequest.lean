@@ -168,7 +168,6 @@ namespace DefectRequest.SurfaceFaceRequests
 
 end DefectRequest.SurfaceFaceRequests
 
-set_option genInjectivity false in
 /-- The request retains the actual matched traces and all local requests. Its index works for every coefficient vector
 and every later sample. -/
 structure DefectRequest (base : ExteriorRequest energy pieceError minimum) (allowance :

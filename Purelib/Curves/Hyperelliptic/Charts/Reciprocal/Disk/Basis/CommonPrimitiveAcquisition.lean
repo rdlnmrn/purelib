@@ -95,7 +95,6 @@ open Purelib.Integration.Path.Dyadic.DyadicBoundaryRibbon (dyadicArea)
 variable {cover : Cover data} {target :
   Coordinate} {floor : Nat}
 
-set_option genInjectivity false in
 /-- The complete original primitive request spine indexed by its retained common-interval list. -/
 inductive CommonPrimitivePlans (regular : RegularBounds.Data cap) (target : Coordinate) (floor :
   Nat) :
@@ -153,7 +152,6 @@ variable {polynomials :
       :=
   primitiveSample interval regular polynomials originals cells
 
-set_option genInjectivity false in
 /-- The acquired source and pullback blocks indexed by the exact original request spine.
 
 Every block shares the supplied original and reciprocal numerical banks, coefficient vector and dyadic depth. -/

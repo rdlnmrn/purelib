@@ -99,7 +99,6 @@ theorem corner_map {first second : Nat} (map : Fin first → Fin second) (triang
   unfold corner
   split <;> first | rfl | (split <;> rfl)
 
-set_option genInjectivity false in
 /-- Cached affine corner discrepancies and finite ancestor-correction lists for one cut triangle. -/
 structure FaceTraceTerms {faceCount count : Nat} (localValues : Fin faceCount → PrimitiveValues 3)
     (values : PrimitiveValues count) (source : Fin faceCount) (triangle : OrientedTriangle count) where
@@ -115,7 +114,6 @@ structure FaceTraceTerms {faceCount count : Nat} (localValues : Fin faceCount �
 
 constructive_injectivity FaceTraceTerms
 
-set_option genInjectivity false in
 /-- Retained depth, charge and Cauchy--Schwarz squared-error allowance bounds for three corner correction lists. -/
 structure FaceTraceBudget (terms : Data.Vector (List Canonical) 3) where
   /-- Uniform upper bound on the number of retained ancestor corrections. -/
@@ -135,7 +133,6 @@ structure FaceTraceBudget (terms : Data.Vector (List Canonical) 3) where
 
 constructive_injectivity FaceTraceBudget
 
-set_option genInjectivity false in
 /-- Original face readings with their actual inherited sewing discrepancies.
 
 Each corner error is a retained finite sum of ancestor corrections, with a depth bound and charge bound giving its
@@ -341,7 +338,6 @@ end FaceTrace
 variable {vertexCount faceCount : Nat} {faces : Fin faceCount → OrientedTriangle vertexCount}
   {localValues : Fin faceCount → PrimitiveValues 3}
 
-set_option genInjectivity false in
 /-- Ordered face traces and cached aggregate error data for one cut patch.
 
 The triangle and source equalities retain the original occurrence order, while both aggregate sums are tied to those

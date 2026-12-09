@@ -106,7 +106,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
     Geometry.Rational.Box}
   {capSample : Primitives.Sample cap differential index box}
 
-set_option genInjectivity false in
 /-- The displayed base point, retained root coordinate, and negative cap primitive value used by the positive reciprocal
 integrator. -/
 structure Vertex (capSample : Primitives.Sample cap differential index box) (target : Coordinate)

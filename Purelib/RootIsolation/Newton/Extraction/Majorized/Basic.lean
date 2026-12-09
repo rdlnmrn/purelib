@@ -38,7 +38,6 @@ and no completed or infinite carrier is used.
 
 namespace Purelib.RootIsolation.Newton.Extraction.Majorized.Basic
 
-set_option genInjectivity false in
 /-- The extraction result equipped with the a-priori clearance certificate
 used by progressive continuation. -/
 structure MajorizedSeparatedOutput

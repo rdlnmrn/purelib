@@ -81,7 +81,6 @@ def equivalent {polynomial : GaussianPolynomial} {ambient target : Box} {degreeB
     exact (state_refines_of_le targetTrack (Nat.zero_le region.index)).trans targetNested
   exact region.equivalent input originalRoot nested
 
-set_option genInjectivity false in
 /-- The actual fitted-root assignment and its original-source comparison.
 
 The selected bounded index belongs to the supplied original partition and

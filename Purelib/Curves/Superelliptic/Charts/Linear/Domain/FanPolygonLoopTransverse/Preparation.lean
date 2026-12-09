@@ -37,7 +37,6 @@ variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} [Curve.Bounds curve] {degree : curve.polynomial.natDegree = 1}
   {count : Nat}
 
-set_option genInjectivity false in
 /-- A nonempty ordered raw polygon with the original requested fan side of each outgoing affine edge. -/
 structure Polygon (count : Nat) where
   /-- Original cyclic vertices, including any repeated occurrence. -/ vertex : Fin (count + 1) → Canonical
@@ -81,7 +80,6 @@ def check (saved : LinearCharts curve degree) (polygon : Polygon count) : Check 
 @[expose] def source (polygon : Polygon count) (index : Fin (count + 1)) (time : UnitParameter) : Canonical :=
   Affine.line (polygon.vertex index) (polygon.vertex (next index) - polygon.vertex index) time.val
 
-set_option genInjectivity false in
 /-- Each original whole directed piece has its actual source path and its own fixed numeric endpoints. -/
 structure Trajectory (polygon : Polygon count) where
   /-- The original physical program of each edge or joined chart run. -/

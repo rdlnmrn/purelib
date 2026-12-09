@@ -94,7 +94,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {domains : PuncturedGrid.Face.DomainBanks.FaceDomainBank lifted.frames grid.faces.regulars}
     {differential : Differentials.Basic.Differential genus}
 
-set_option genInjectivity false in
 /-- A paid comparison of the original regular-cell cut with both retained canonical boundary sheets.
 
 It retains both sewing requests and their opposite-sheet comparison, with a common sufficient stage. -/

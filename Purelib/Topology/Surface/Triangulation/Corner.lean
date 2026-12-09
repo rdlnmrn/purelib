@@ -27,7 +27,6 @@ open Purelib.Data.Nat
 
 variable {vertexCount faceCount : Nat}
 
-set_option genInjectivity false in
 /-- A bounded original face and cyclic corner position in the same retained triangulation. -/
 structure Corner (owner : Stokes.Triangulation vertexCount faceCount) where
   /-- The original bounded face occurrence. -/

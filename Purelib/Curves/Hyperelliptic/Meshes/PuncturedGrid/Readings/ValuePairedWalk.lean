@@ -133,7 +133,6 @@ private theorem normSq_conj_add_mul_lt {left right coefficient : Basic.Canonical
         Fraction.Field.add_comm _ _
   exact Fraction.Order.Arithmetic.mul_lt_mul_of_pos_left_direct (by decide : (0 : Fraction.Rational) < 2) step
 
-set_option genInjectivity false in
 /-- The mixed paired-walk source request. It caches both single-differential
 requests at one shared target and exposes their common source list. -/
 structure ValuePairedWalkRequest (leftDifferential rightDifferential : Differentials.Basic.Differential

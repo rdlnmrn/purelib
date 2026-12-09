@@ -46,7 +46,6 @@ open _root_.Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients renami
 open Purelib.Riemann.Periods.PolynomialPeriodInput (Selection PreparedEntry Failure)
 open Purelib.Riemann.Periods.PeriodPolicies (Policy Request program record)
 
-set_option genInjectivity false in
 open Purelib.Riemann in
 open Purelib.Integration in
 open Purelib.Polynomial in
@@ -198,7 +197,6 @@ theorem payload_erasure {polynomial : Basic.CanonicalCoefficients.CoefficientPol
 
 end Observation
 
-set_option genInjectivity false in
 open Purelib.Riemann in
 open Purelib.Integration in
 open Purelib.Approximation in

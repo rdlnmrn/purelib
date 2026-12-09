@@ -114,7 +114,6 @@ public def separatingCandidates (first last : CoordinateTriangle) : List (Canoni
    (last.second, last.third), (last.third, last.second),
    (last.third, last.first), (last.first, last.third)]
 
-set_option genInjectivity false in
 /-- The finite set of original directed edges either yields a separator or retains the unfulfilled tests. -/
 public inductive SeparationAttempt (first last : CoordinateTriangle) where
   /-- The retained edge passes all original corner side tests. -/
@@ -136,7 +135,6 @@ public def SeparationAttempt.inspect (first last : CoordinateTriangle) : Separat
     if valid : check edge then exact .separated edge valid
     else exact (rejected valid).elim
 
-set_option genInjectivity false in
 /-- One ordered pair keeps either its original index equality or its actual separation attempt. -/
 public inductive SeparationPair {count : Nat} (faces : Fin count → CoordinateTriangle) (first last : Fin count) where
   /-- The exact same original face is read twice. -/
@@ -195,7 +193,6 @@ public def build (faces : Fin count → CoordinateTriangle) : SeparationScan fac
     if equal : first = last then .same equal
     else .different equal (SeparationAttempt.inspect (faces first) (faces last))
 
-set_option genInjectivity false in
 /-- An ordered pair scan either certifies every actual pair or retains an unresolved original pair. -/
 public inductive Outcome (scan : SeparationScan faces) where
   /-- All original pairs met their individual condition. -/

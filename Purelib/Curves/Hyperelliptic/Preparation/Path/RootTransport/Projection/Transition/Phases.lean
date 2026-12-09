@@ -27,7 +27,6 @@ variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical
   {nextChart : Projection.Selection (fun index : Fin count => middleFibre.track (firstStep.target.atIndex index).val)}
   {firstCell : ProjectionCell firstStep firstChart} {nextCell : ProjectionCell nextStep nextChart}
 
-set_option genInjectivity false in
 /-- Retain the ordered classes and cut schedule on one literal original collar. -/
 public structure CollarPhases (change : Transition firstCell nextCell) (names : change.RootNames)
     (collar : change.Collar) where
@@ -55,7 +54,6 @@ private def prepareCollar (change : Transition firstCell nextCell) (names : chan
   let classes := change.orderPhases names collar
   ⟨classes, rfl, phaseSchedule classes, rfl⟩
 
-set_option genInjectivity false in
 /-- Phase transport on one original same-fibre affine chart switch.
 
 All collars consume one bank of the actual restarted root names. Each

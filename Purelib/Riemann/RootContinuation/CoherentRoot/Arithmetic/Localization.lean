@@ -34,7 +34,6 @@ def prepareLocalization (arithmetic : Arithmetic operation first second) :
   Approximation.Gaussian.Localization.Preparation.ofResidual arithmetic.polynomial arithmetic.degree_pos
     arithmetic.result arithmetic.residualScale arithmetic.residualScale_nonnegative arithmetic.sample_residual
 
-set_option genInjectivity false in
 /-- An original arithmetic operation with its actual residual preparation and stable selected result-root occurrence. -/
 structure Selection (arithmetic : Arithmetic operation first second) where
   /-- The retained original arithmetic polynomial's multiplicity localization and same root caches. -/

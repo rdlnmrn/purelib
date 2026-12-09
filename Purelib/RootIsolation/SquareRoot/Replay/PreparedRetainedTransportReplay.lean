@@ -63,7 +63,6 @@ inductive Branch where
 deriving DecidableEq
 derive_exposed_repr PreparedRetainedTransportReplay.Branch
 
-set_option genInjectivity false in
 /-- Both checked bounds and the refreshed owner are retained.  This proves
 which reset the canonical constructor would select, not that it would fail. -/
 structure NeedsReset (transport : PreparedOwnerTransportReplay.Checked state target reserve)
@@ -104,7 +103,6 @@ theorem NeedsReset.canonical_reset
   unfold PreparedSheetContinuation.retainedAtReserve
   rw [ite_eq_right originalMiss, ite_eq_right refreshedMiss]
 
-set_option genInjectivity false in
 /-- The retained endpoint owner meeting the requested floor with its exact original branch identity.
 
 Record the selected branch, its actual clearance reading and equality with the canonical endpoint-retention result. -/

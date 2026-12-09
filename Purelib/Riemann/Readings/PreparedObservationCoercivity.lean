@@ -118,7 +118,6 @@ def observationNormSq {polynomial : GaussianPolynomial} {count : Nat}
       (bank.pointAt column)))
 
 open Purelib.Algebra in
-set_option genInjectivity false in
 /-- Inverse-norm, scalar-norm, comparison-scale and lower-factor equalities for `ObservationCoercivity`. -/
 structure ObservationCoercivityLaws (polynomial : GaussianPolynomial) (count : Nat)
     (interpolation : ObservationInterpolation polynomial count)
@@ -133,7 +132,6 @@ structure ObservationCoercivityLaws (polynomial : GaussianPolynomial) (count : N
   /-- The lower factor equals the retained scalar norm divided by the comparison scale. -/
   lower_eq : lower = scalarNorm / comparisonScale
 
-set_option genInjectivity false in
 /-- Cached positive-coercivity data from an original scaled interpolation inverse.
 
 The record retains the interpolation, sum of inverse-entry squared norms, scalar squared norm, comparison scale and

@@ -156,7 +156,6 @@ theorem spatial_residual_readback (cell : Basic.CellModel)
   rw [Dense.Gaussian.GCD.derivative]
   ring1
 
-set_option genInjectivity false in
 /-- A local polynomial primitive with a cached derivative, displacement residual and checked norm ceiling.
 
 The original cell determines the integrand and displacement. The residual

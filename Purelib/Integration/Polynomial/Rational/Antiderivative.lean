@@ -36,7 +36,6 @@ namespace Purelib.Integration.Polynomial.Rational.Antiderivative
 
 open Purelib.Integration.Polynomial in
 open Purelib.Polynomial.Ascending in
-set_option genInjectivity false in
 /-- A primitive certificate for the exact retained polynomial integration cell.
 
 Retains a rational-coefficient primitive polynomial whose formal derivative
@@ -96,7 +95,6 @@ def canonical (cell :
 end CellAntiderivative
 
 open Purelib.Integration.Polynomial in
-set_option genInjectivity false in
 /-- An ordered list of cells paired dependently with their own retained primitive certificates. -/
 structure PathAntiderivative where
   /-- The ordered cells paired with primitive certificates indexed by those exact cells. -/ entries : List (Sigma fun

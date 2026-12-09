@@ -36,7 +36,6 @@ section
 public section
 namespace Purelib.Data.CCL.Encoding
 
-set_option genInjectivity false in
 open Purelib.Data.CCL.Encoding in
 open Purelib.Data.ComplexContinuedFraction.Encoding in
 /-- Retain a block kind, natural normalization exponent and selected sector.
@@ -142,7 +141,6 @@ section
 public section
 namespace Purelib.Data.CCL.Encoding.Block
 
-set_option genInjectivity false in
 open Purelib.Data.CCL.Encoding in
 open Purelib.Data.ComplexContinuedFraction.Encoding in
 /-- Retain a block kind, natural normalization exponent and selected sector.

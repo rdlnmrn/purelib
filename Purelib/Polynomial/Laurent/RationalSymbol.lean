@@ -55,7 +55,6 @@ open Purelib.RootIsolation.Multiplicity.Circle renaming Recurrence → RootRecur
 
 /-! ## Boundary-guarded rational symbols `P / Q` -/
 
-set_option genInjectivity false in
 /-- A finite rational symbol `f(z) = P(z) / Q(z)` retaining normalized nonzero numerator and
 denominator polynomials and explicit denominator-nonvanishing domain guards. -/
 structure Symbol where
@@ -123,7 +122,6 @@ end Symbol
 
 /-! ## General boundary-clear rational realization and independent quotient winding -/
 
-set_option genInjectivity false in
 /-- Complete boundary-clear circle realization of one normalized polynomial factor `p`,
 retaining its unit-circle boundary substitutions, whole-circle clearance, argument-principle
 root inventory, and zero-shift recurrence normal form. -/
@@ -137,7 +135,6 @@ structure FactorRealization (p : CoefficientPolynomial) where
   /-- Retained zero-shift recurrence normal form of `p`. -/
   recurrence : RootRecurrence comp.inventory comp.argument 0
 
-set_option genInjectivity false in
 /-- Complete finite realization of a boundary-clear rational symbol `f = P / Q`.
 
 Retains both numerator and denominator circle realizations (`num` and `den`)
@@ -348,7 +345,6 @@ theorem scaleCommonFactor_eval_agrees (baseSym : Symbol) (factor : CoefficientPo
     ExplicitField.mul_div_cancel_right _ _ hProdNe] at hCancel
   exact hCancel
 
-set_option genInjectivity false in
 /-- Certified common-factor cancellation `(C * P) / (C * Q) ↦ P / Q` as a domain extension.
 
 Every point where `C(z) Q(z) ≠ 0` remains in the cancelled domain with the exact same quotient
@@ -398,7 +394,6 @@ whose column `k < m_Q` holds the remainder coefficients of `Q_+(z) * z^k mod P_-
   Rectangular.ofFn fun row col =>
     polyCoeffAt ((DensePolynomial.shift col.val qOut).divMod pIn).remainder.normalize row.val
 
-set_option genInjectivity false in
 /-- Explicit finite state-space realization of `P / Q` built from certified inside/outside
 splittings `P = P_- P_+` and `Q = Q_- Q_+` over `Canonical`, retaining the actual
 `m_P × m_Q` state-boundary matrix `B_{P/Q}`, its computed `NormalForm`, explicit kernel

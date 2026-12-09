@@ -34,7 +34,6 @@ open Purelib.Approximation.Gaussian.Provenance.Rational.Basic (RationalSidecar)
 
 variable {K : Type} [ExplicitField K] [DecidableEq K]
 
-set_option genInjectivity false in
 /-- An original numerical channel linked to its retained admitted realization and exact cached pair coordinates. -/
 structure Sidecar (realization : Realization K) (channel : CoherentNamed) where
   /-- The entire original numerical channel retained as executable data. -/
@@ -206,7 +205,6 @@ theorem Sidecar.mul_value {realization : Realization K} {first second : Coherent
   | .excluded zero => .excluded (NamedEquivalent.trans sidecar.equivalent zero)
   | .prepared prepared => .prepared (prepared.transport (NamedEquivalent.symm sidecar.equivalent))
 
-set_option genInjectivity false in
 /-- A cached actual reciprocal retaining the original sidecar, preparation and admitted inverse evidence. -/
 structure Reciprocal {realization : Realization K} {channel : CoherentNamed}
     (sidecar : Sidecar realization channel) where
@@ -293,7 +291,6 @@ theorem Sidecar.agreement_iff {realization : Realization K} {first second : Cohe
   ⟨fun ⟨equivalent⟩ => left.coordinates_eq right equivalent,
     fun same => ⟨left.equivalent_of_coordinates right same⟩⟩
 
-set_option genInjectivity false in
 /-- Complete coordinate equality or a proved obstruction to agreement of two original admitted channels. -/
 inductive Sidecar.ComparisonOutcome {realization : Realization K} {first second : CoherentNamed}
     (left : Sidecar realization first) (right : Sidecar realization second) where
@@ -305,7 +302,6 @@ inductive Sidecar.ComparisonOutcome {realization : Realization K} {first second 
 
 constructive_injectivity Sidecar.ComparisonOutcome
 
-set_option genInjectivity false in
 /-- A complete comparison retaining both actual original sidecars and their coordinate outcome. -/
 structure Sidecar.Comparison {realization : Realization K} {first second : CoherentNamed}
     (left : Sidecar realization first) (right : Sidecar realization second) where

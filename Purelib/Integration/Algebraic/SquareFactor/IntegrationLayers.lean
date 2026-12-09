@@ -76,7 +76,6 @@ open Purelib.Approximation.Rational in
 open Purelib.Integration.Algebraic.SquareFactor in
 open Purelib.Integration.Polynomial.Gaussian.Path in
 open Purelib.Riemann.Branches in
-set_option genInjectivity false in
 /-- A retained dyadic path model with cached cells and a uniform local allowance at the requested accuracy index.
 
 The exact geometry and model equations retain the original compiled cells, while the allowance meets the index's
@@ -237,7 +236,6 @@ theorem Layer.ofInitialRun_eq_initial {data : Data prepared segment} (safe : dat
 
 open Purelib.Approximation.Rational in
 open Purelib.Integration.Algebraic.SquareFactor in
-set_option genInjectivity false in
 /-- The exact retained refinement of one original layer to the next quarter-radius accuracy target. -/
 structure Next {safe : data.Safe} {index : Nat} (layer : Layer safe index) where
   /-- The exact target-indexed refinement of the original layer's retained cells and depth. -/ result :

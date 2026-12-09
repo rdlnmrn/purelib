@@ -103,7 +103,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {index : Nat} {box : Geometry.Rational.Box} {sample :
     Primitives.Sample cap differential index box}
 
-set_option genInjectivity false in
 /-- A complete original exterior component's chart plan and root-return stage.
 
 The common stage pays both the retained chart evaluation and the original component's closing request. -/
@@ -132,7 +131,6 @@ variable {plan : ChartPlan entry charts sample}
   {depth readingIndex : Nat}
 
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- Exact readback, vanishing-total, area, period, and coordinate-return laws for a closed chart evaluation. -/
 structure EvaluationLaws (plan : ChartPlan entry charts sample) (depth readingIndex : Nat)
     (chart : Plan.Evaluation plan.chart depth readingIndex)
@@ -158,7 +156,6 @@ structure EvaluationLaws (plan : ChartPlan entry charts sample) (depth readingIn
     Norm.Basic.normSq (chart.original.coordinates.first - chart.original.coordinates.last) <
       collar.coordinateBound / 64
 
-set_option genInjectivity false in
 /-- The actual closed chart replacement of one retained exterior component.
 
 It retains the original sampled period and chart evaluation, exact zero total and area readback, and separate area,
@@ -255,7 +252,6 @@ end Evaluation
 
 end ChartPlan
 
-set_option genInjectivity false in
 /-- The fully prepared and evaluated closed chart component at a retained depth floor.
 
 The original entry, computed cap sample, chart request and maximum depth remain the owners of the cached evaluation. -/

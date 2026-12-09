@@ -65,7 +65,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     lifted.cutBoundaryWord.alphabet.count)
 
 -- Preserve this original nominal owner and its existing public API names.
-set_option genInjectivity false in
 /-- Generator values, their physical support certificate, and all acquired readings have one cut owner.
 
 The supplied values are indexed by the original boundary alphabet. Their cached

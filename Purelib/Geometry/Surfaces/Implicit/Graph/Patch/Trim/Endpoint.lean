@@ -97,7 +97,6 @@ public theorem faceFiber_clock (upper : Bool) :
 /-- A finite endpoint enclosure of the actual certified original clock face. -/
 public abbrev Endpoint (upper : Bool) := Σ domain : Bounds, (crossing.faceSlice upper).TransverseBracket domain
 
-set_option genInjectivity false in
 /-- One retained local arc has its advancing original clock and both actual face brackets. -/
 public structure Arc where
   /-- The two selected original clock faces of the local arc are distinct. -/
@@ -130,7 +129,6 @@ public theorem Arc.setPort_other (arc : crossing.Arc) (upper : Bool) (selected :
 
 end
 
-set_option genInjectivity false in
 /-- The two exact face attempts admit the original local arc or retain its actual first failed sign. -/
 public inductive ArcOutcome (heightDepth : Nat)
   /-- The original remaining clock interval has no strictly positive width. -/

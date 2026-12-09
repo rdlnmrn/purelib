@@ -30,7 +30,6 @@ variable {rootVertices rootFaces vertices faces depth : Nat} {Ambient : Type u}
   {edge : Fin mesh.owner.internalEdges.length}
   {forward : mesh.SeamChange edge false} {backward : mesh.SeamChange edge true}
 
-set_option genInjectivity false in
 /-- The original seam's two real side bounds and regular oppositely directed clocks. -/
 public structure SeamBounds (prepared : mesh.FacePeriodPreparation depth) (ready : ∀ face, prepared.ReadyAt face)
     (edge : Fin mesh.owner.internalEdges.length) (forward : mesh.SeamChange edge false)
@@ -46,7 +45,6 @@ public structure SeamBounds (prepared : mesh.FacePeriodPreparation depth) (ready
   /-- The actual original seam Jacobian is positive throughout the unit clock. -/
   oriented : ∀ time, 0 ≤ time → time ≤ 1 → 0 < mesh.seamJacobianAt edge false forward time
 
-set_option genInjectivity false in
 /-- Check the orientation of one actual original seam before selecting error depths. -/
 public inductive SeamOutcome (prepared : mesh.FacePeriodPreparation depth) (ready : ∀ face, prepared.ReadyAt face)
     (edge : Fin mesh.owner.internalEdges.length) (forward : mesh.SeamChange edge false)

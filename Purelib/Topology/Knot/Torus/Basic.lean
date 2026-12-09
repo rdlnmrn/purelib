@@ -35,7 +35,6 @@ open Purelib.Topology.Knot.Braid
 
 /-! ## The algebraic torus-link model -/
 
-set_option genInjectivity false in
 /-- Positive integral exponents for the finite singularity model `z^p = w^q`. -/
 structure PowerSingularity where
   /-- The positive strand exponent in the power singularity. -/ p : Nat

@@ -119,7 +119,6 @@ section SelectionMetadata
 attribute [local irreducible] RootProducts ComponentCoordinates OuterRadius
   Selection.HigherRoots Selection.Localized Selection.Selected Selection.Equivalent
 
-set_option genInjectivity false in
 set_option cleanup.letToHave false in
 /-- One actual program's selection in the same higher-root preparation retained by an endpoint header.
 

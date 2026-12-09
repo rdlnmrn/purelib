@@ -35,7 +35,6 @@ open Purelib.Curves.Hyperelliptic.Periods.Normalization.SynchronizedNormalizatio
 open Purelib.Curves in
 open Purelib.Data in
 open Purelib.LinearAlgebra in
-set_option genInjectivity false in
 /-- A positive comparison radius and its exact tail-synchronized sample index.
 
 The retained index equals the inverse-tail anchor plus the computed comparison offset for this radius and its positivity
@@ -208,7 +207,6 @@ end TailControlledRequestCertificate
 open Purelib.Curves in
 open Purelib.Data in
 open Purelib.LinearAlgebra in
-set_option genInjectivity false in
 /-- A tail-controlled request certificate for every nonzero rational vector and positive target.
 
 All requests retain the same period data and inverse-tail certificate, while each request supplies its own certified

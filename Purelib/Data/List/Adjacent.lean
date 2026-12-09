@@ -17,7 +17,6 @@ namespace Purelib.Data.List.Adjacent
 universe u
 variable {Alpha : Type u}
 
-set_option genInjectivity false in
 /-- A pair of consecutive original entries with opposite Boolean labels.
 
 The retained split identifies both entries as occurrences in the exact input

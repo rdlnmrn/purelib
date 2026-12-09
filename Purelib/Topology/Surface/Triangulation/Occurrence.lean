@@ -168,7 +168,6 @@ theorem successor_predecessor (checked : OccurrenceIncidence gluing) (original p
 
 end OccurrenceIncidence
 
-set_option genInjectivity false in
 /-- Checking retains either the occurrence incidence or the precise failed original table condition. -/
 inductive OccurrencePreparation (gluing : Gluing owner) where
   /-- The original tables satisfy both inverse laws and their endpoint check. -/

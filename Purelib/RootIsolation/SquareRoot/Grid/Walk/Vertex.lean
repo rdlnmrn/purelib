@@ -81,7 +81,6 @@ end
 
 namespace Purelib.RootIsolation.SquareRoot.Grid.Walk.Vertex
 
-set_option genInjectivity false in
 /-- A retained lifted grid walk indexed by its actual starting and finishing vertices.
 
 The original coordinate walk and transported sheet determine the cached indexed edge list exactly. -/

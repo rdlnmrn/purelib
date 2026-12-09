@@ -18,7 +18,6 @@ open Purelib.Data
 @[expose] public section
 namespace Purelib.Geometry.Projective.Line
 
-set_option genInjectivity false in
 /-- A finite homogeneous coordinate pair `[p : q]`. -/
 @[ext]
 structure Proj (K : Type*) where

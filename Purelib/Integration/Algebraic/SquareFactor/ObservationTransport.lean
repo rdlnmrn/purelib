@@ -84,7 +84,6 @@ open Purelib.Integration.Algebraic.SquareFactor in
     (policy.schedule.index (ObservationTransport.traceExchange observed index).query)
 
 open Purelib.Integration.Algebraic.SquareFactor in
-set_option genInjectivity false in
 /-- An original compiled cell retained with membership in both its exact source layer and recorded reply model.
 
 The original observation and transcript index remain part of the type, preserving the path, sheet and query owners. -/

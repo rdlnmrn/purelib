@@ -27,7 +27,6 @@ open Purelib.Data.Rat
 open Purelib.LinearAlgebra.Coordinates2 (Matrix)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
-set_option genInjectivity false in
 /-- Retained coordinate connection matrices and the actual derivatives of their original rational coefficients.
 
 The original metric point and its retained metric partial bank index every
@@ -442,7 +441,6 @@ theorem formDerivative_zero_of_first_second (differential : Differential express
 
 end Differential
 
-set_option genInjectivity false in
 /-- The original metric, connection and differentiated connection retained without computing curvature.
 
 The record keeps the original metric point and its actual partial-bank

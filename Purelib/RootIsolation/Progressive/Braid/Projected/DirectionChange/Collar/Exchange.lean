@@ -24,7 +24,6 @@ open Purelib.Geometry.Rational.Box.Rotation (Before interpolate realBounds)
 variable {count : Nat} {boxes : Fin count → Box} {first last : Rational} {events : Events boxes first last}
   {pair : Fin (count * count)}
 
-set_option genInjectivity false in
 /-- An original singleton collar retains the signed event and the exact endpoint order of its label exchange. -/
 public structure SingletonExchange (block : Block events) (pair : Fin (count * count)) where
   /-- The literal crossing reported at the original pair index. -/

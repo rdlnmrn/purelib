@@ -56,7 +56,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
       bank)}
     {domains : Face.DomainBanks.FaceDomainBank frames faces}
 
-set_option genInjectivity false in
 /-- A shared request retaining the energy and clipping-ownership allowances for the original regular local boundary
 comparison. -/
 structure LocalBoundaryRequest (coarse : (sheet : Fin 2) →

@@ -77,7 +77,6 @@ variable {K : Type*} [ExplicitField K]
   (spread : K) : K :=
   axis.quadrance * spread * (1 - spread)
 
-set_option genInjectivity false in
 /-- A rotation with prescribed non-half-turn axis line and half spread. The nonzero scalar explicitly records equality
 of projective axis lines. -/
 structure PrescribedAxisRotation (axis : Coordinates3.Vector K)

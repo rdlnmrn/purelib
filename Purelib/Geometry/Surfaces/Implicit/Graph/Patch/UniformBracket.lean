@@ -20,7 +20,6 @@ variable {equation : Sparse Rational 3} {box region : Box} {normal : Fin 3}
 
 namespace UniformBracket
 
-set_option genInjectivity false in
 /-- Test both original equation faces of a proposed region within its parent chart. -/
 public structure Tests (equation : Sparse Rational 3) (box region : Box) (normal : Fin 3) where
   /-- The proposed region lies in the original chart. -/
@@ -45,7 +44,6 @@ public def Tests.ofRegion (equation : Sparse Rational 3) {box region : Box} (nor
 
 end UniformBracket
 
-set_option genInjectivity false in
 /-- One normal interval brackets the original equation over the entire projected region.
 
 The two complete face observations are retained. The orientation is the
@@ -61,7 +59,6 @@ namespace UniformBracket
 
 variable {patch : Patch equation box normal}
 
-set_option genInjectivity false in
 /-- A region check keeps its two original face readings, including an inconclusive sign check. -/
 public inductive Outcome (patch : Patch equation box normal) (tests : Tests equation box region normal) where
   /-- Both faces bracket the original graph throughout the proposed region. -/

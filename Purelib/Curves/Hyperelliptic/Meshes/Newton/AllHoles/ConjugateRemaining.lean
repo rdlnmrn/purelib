@@ -100,7 +100,6 @@ variable {left right leftSurface rightSurface pair}
 
 namespace ConjugateSample
 
-set_option genInjectivity false in
 /-- The retained annular excision and complementary area on the original conjugate surface pair.
 
 Its annulus list is exactly the sampled original terms, and the cached remaining area reads their literal complementary

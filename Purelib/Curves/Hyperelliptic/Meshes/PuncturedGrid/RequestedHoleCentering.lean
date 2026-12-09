@@ -145,7 +145,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     RegularMeshes.build domains cuts sheet
     coarseDepth) fixed target}
 
-set_option genInjectivity false in
 /-- Keep the trace geometry and centered samples of the supplied bank. -/
 structure CenteredPerimeters
     (request : TwoSheetRequest (fun sheet => RegularMeshes.build domains cuts sheet coarseDepth)
@@ -243,7 +242,6 @@ theorem hole_error_bound (samples : CenteredPerimeters
 
 end CenteredPerimeters
 
-set_option genInjectivity false in
 /-- Endpoint requests are independent of the final trace subdivision count. -/
 structure HoleCenteringRequest (lifted : LiftedPuncturedGrid base)
     (fixed : (sheet : Fin 2) → Preflights domains sheet) (i j : Fin genus) (target : Rational)

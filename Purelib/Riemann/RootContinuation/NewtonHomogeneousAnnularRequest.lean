@@ -92,7 +92,6 @@ The quantification uses the same comparison, domain bank, numerical stage and se
       normSq (sample.area + sample.holes) < (82 / 4 : Rational) * target
 
 open Purelib.Curves in
-set_option genInjectivity false in
 /-- One retained conjugate basis comparison with a certified request tail.
 
 Its index respects the supplied floor and establishes the annular accuracy claim for every later sample. -/
@@ -128,7 +127,6 @@ open Purelib.Data in
   Prop :=
   ∀ first second, ((entries.get first).get second).index ≤ index
 
-set_option genInjectivity false in
 /-- A complete bank of conjugate pair requests with one dominating stage.
 
 The common index respects the original floor and every exact request in the retained dependent bank. -/

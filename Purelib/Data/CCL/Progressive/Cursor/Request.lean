@@ -49,6 +49,23 @@ Everything here is a finite request on an explicit machine.  No stream, limit,
 intersection, or completed value is formed.
 -/
 
+open Purelib.Data.Rat
+
+/-- Local ball budget for a chart with the supplied squared-chordal transport coefficient. -/
+@[expose] def ballTarget (coefficient target : Fraction.Rational) : Fraction.Rational :=
+  target / (4 * coefficient)
+
+/-- Positive transport and request budgets give a positive ball target. -/
+theorem ballTarget_pos {coefficient target : Fraction.Rational} (hc : 0 < coefficient) (ht : 0 < target) :
+    0 < ballTarget coefficient target :=
+  Field.div_pos_direct ht (Arithmetic.mul_pos_direct (by decide) hc)
+
+/-- A local ball below its target pays the charted diameter bound for two possible readings. -/
+theorem scaledRadius_lt {coefficient target radiusSq : Fraction.Rational} (hc : 0 < coefficient)
+    (small : radiusSq < ballTarget coefficient target) : (4 * coefficient) * radiusSq < target := by
+  rw [Fraction.Field.mul_comm (4 * coefficient)]
+  exact (Field.lt_div_iff_pos (Arithmetic.mul_pos_direct (by decide) hc)).mp small
+
 namespace Machine
 
 section
@@ -60,18 +77,14 @@ open Purelib.Geometry.Projective
 -/
 @[expose] def cylinderBallTarget (machine : Machine) (epsilonSq : Fraction.Rational) :
     Fraction.Rational :=
-  epsilonSq /
-    (4 * Chordal.Transport.transportCoefficient
-      (Image.Machine.imageMatrix machine))
+  ballTarget (Chordal.Transport.transportCoefficient (Image.Machine.imageMatrix machine)) epsilonSq
 
 /-- A positive squared chordal tolerance gives a positive exact ball-refinement target. -/
 theorem cylinderBallTarget_pos
     (machine : Machine) {epsilonSq : Fraction.Rational} (positive : 0 < epsilonSq) :
-    0 < (cylinderBallTarget machine) epsilonSq := by
-  apply Field.div_pos_direct positive
-  exact Arithmetic.mul_pos_direct (by decide)
-    (Chordal.Transport.transportCoefficient_pos
-      (Image.Machine.imageMatrix machine) (Image.Machine.imageMatrix_det_ne machine))
+    0 < (cylinderBallTarget machine) epsilonSq :=
+  ballTarget_pos (Chordal.Transport.transportCoefficient_pos
+    (Image.Machine.imageMatrix machine) (Image.Machine.imageMatrix_det_ne machine)) positive
 
 end
 
@@ -165,11 +178,6 @@ theorem refineCylinder_pair_chordalSq_le
         Arithmetic.mul_le_mul_of_nonneg_left_direct
           (Arithmetic.add_le_add_direct leftInside rightInside) (by decide)
       _ = 4 * (Refinement.Mode.ball refined.mode).radiusSq := by ring1
-  have scaledRadius :
-      (Refinement.Mode.ball refined.mode).radiusSq * (4 * coefficient) < epsilonSq := by
-    exact (Field.lt_div_iff_pos
-      (Arithmetic.mul_pos_direct (by decide)
-        coefficientPositive)).1 radiusSmall
   have transported :=
     Chordal.Transport.chordalSq_act_le_transportCoefficient
       (Image.Machine.imageMatrix machine) (Image.Machine.imageMatrix_det_ne machine)
@@ -203,8 +211,26 @@ theorem refineCylinder_pair_chordalSq_le
     _ < epsilonSq := by
       calc
         coefficient * (4 * (Refinement.Mode.ball refined.mode).radiusSq) =
-            (Refinement.Mode.ball refined.mode).radiusSq * (4 * coefficient) := by ring1
-        _ < epsilonSq := scaledRadius
+            (4 * coefficient) * (Refinement.Mode.ball refined.mode).radiusSq := by ring1
+        _ < epsilonSq := scaledRadius_lt coefficientPositive radiusSmall
+
+open Purelib.LinearAlgebra.Coordinates2 renaming Matrix → Matrix2
+open Purelib.Geometry.Projective
+open Purelib.Data.CCL.Progressive
+open Purelib.Data.CCL.Transducer
+open Purelib.Data.Gaussian
+
+/-- Compose the reciprocal with the retained image matrix, including when the original image is zero. -/
+@[expose] def reciprocal {machine : Transducer.Machine} (frame : Image.Machine.Frame machine) :
+    Matrix2.GaussianMatrix :=
+  Matrix2.mul (Line.Matrix.invert 1) frame.matrix
+
+/-- The reciprocal reads the original projective image with its two coordinates exchanged. -/
+theorem reciprocal_image {machine : Transducer.Machine} (frame : Image.Machine.Frame machine)
+    (value : Basic.Canonical) :
+    Line.Matrix.act (reciprocal frame) (Line.Proj.affine value) =
+      Line.Matrix.act (Line.Matrix.invert 1) (Image.Machine.image machine value) :=
+  (Line.Matrix.act_mul _ _ _).trans (congrArg (Line.Matrix.act (Line.Matrix.invert 1)) (frame.imageEq value))
 
 end Machine
 
@@ -262,7 +288,6 @@ end ExactCursor
 
 open Purelib.Approximation.Gaussian in
 open Purelib.Data.CCL.Transducer in
-set_option genInjectivity false in
 /-- Retain a machine with its exact cursor certificate for the original process and dependent state.
 
 The certificate links every possible current tail to an original-state witness through the same committed parser image
@@ -372,6 +397,33 @@ theorem request_pair_chordalSq_le
     (Machine.Advance.advance cursor.machine count)
     epsilonSq positive leftPossible rightPossible
 
+open Purelib.Approximation.Gaussian
+open Purelib.Data.Gaussian
+open Purelib.Data.CCL.Progressive
+open Purelib.Geometry.Projective
+
+/-- Reciprocal readings of a cursor originate from possible values of the same retained input, including zero. -/
+theorem reciprocal_exact {origin : Process} {originState : origin.State} (cursor : State origin originState)
+    (frame : Image.Machine.Frame cursor.machine) {tail : Basic.Canonical}
+    (possible : SemanticMode.possible cursor.machine.mode tail) :
+    ∃ value, origin.Possible originState value ∧
+      (Line.Matrix.act (Machine.reciprocal frame) (Line.Proj.affine tail)).Equivalent
+        (Line.Matrix.act (Line.Matrix.invert 1) (Line.Proj.affine value)) := by
+  obtain ⟨value, member, eqn⟩ := cursor.exact.exact possible
+  rw [Machine.reciprocal_image]
+  exact ⟨value, member, Line.Matrix.act_respects_equivalent _ eqn⟩
+
+/-- A reciprocal uses the original finite prefix and the original squared-chordal tolerance at every request. -/
+theorem request_reciprocal_pair_chordalSq_le {origin : Process} {originState : origin.State}
+    (cursor : State origin originState) (epsilonSq : Rat.Fraction.Rational) (positive : 0 < epsilonSq) (count : Nat)
+    (frame : Image.Machine.Frame (cursor.request epsilonSq positive count).machine) {left right : Basic.Canonical}
+    (hl : SemanticMode.possible (cursor.request epsilonSq positive count).machine.mode left)
+    (hr : SemanticMode.possible (cursor.request epsilonSq positive count).machine.mode right) :
+    Chordal.Basic.chordalSq (Line.Matrix.act (Machine.reciprocal frame) (Line.Proj.affine left))
+      (Line.Matrix.act (Machine.reciprocal frame) (Line.Proj.affine right)) ≤ epsilonSq := by
+  rw [Machine.reciprocal_image, Machine.reciprocal_image, Chordal.Basic.chordalSq_invert_one]
+  exact cursor.request_pair_chordalSq_le epsilonSq positive count hl hr
+
 end State
 
 end
@@ -388,6 +440,12 @@ open Purelib.Data.CCL.Transducer
 open Purelib.Data.Rat
 open Purelib.Geometry.Projective
 
+/-- Use a retained transport coefficient with its identity for this frame's cached matrix. -/
+@[expose] def cylinderBallTargetWithCoefficient {machine : Machine} (frame : Frame machine)
+    (coefficient : Fraction.Rational) (_ : coefficient = Chordal.Transport.transportCoefficient frame.matrix)
+    (target : Fraction.Rational) : Fraction.Rational :=
+  Cursor.Request.ballTarget coefficient target
+
 /-- Compute the original cylinder ball target from the actual retained image matrix.
 
 The supplied squared chordal tolerance is divided by the same exact transport
@@ -396,7 +454,7 @@ again to recover a matrix that is already cached in this frame.
 -/
 @[expose] def cylinderBallTarget {machine : Machine} (frame : Frame machine) (epsilonSq : Fraction.Rational) :
     Fraction.Rational :=
-  epsilonSq / (4 * Chordal.Transport.transportCoefficient frame.matrix)
+  frame.cylinderBallTargetWithCoefficient (Chordal.Transport.transportCoefficient frame.matrix) rfl epsilonSq
 
 /-- The cached-frame target equals the original machine's complete exact request target. -/
 theorem cylinderBallTarget_eq {machine : Machine} (frame : Frame machine) (epsilonSq : Fraction.Rational) :
@@ -406,9 +464,8 @@ theorem cylinderBallTarget_eq {machine : Machine} (frame : Frame machine) (epsil
 /-- A positive squared chordal tolerance gives a positive target using the same retained nonsingular frame. -/
 theorem cylinderBallTarget_pos {machine : Machine} (frame : Frame machine)
     {epsilonSq : Fraction.Rational} (positive : 0 < epsilonSq) : 0 < frame.cylinderBallTarget epsilonSq :=
-  Fraction.Order.Field.div_pos_direct positive
-    (Fraction.Order.Arithmetic.mul_pos_direct (by decide)
-      (Chordal.Transport.transportCoefficient_pos frame.matrix frame.determinantNonzero))
+  Cursor.Request.ballTarget_pos
+    (Chordal.Transport.transportCoefficient_pos frame.matrix frame.determinantNonzero) positive
 
 end Purelib.Data.CCL.Progressive.Cursor.Image.Machine.Frame
 

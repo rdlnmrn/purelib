@@ -14,7 +14,6 @@ open Gaussian.Basic (Canonical)
 open Rat.Fraction (Rational)
 open Purelib.LinearAlgebra renaming Matrix → SquareMatrix
 
-set_option genInjectivity false in
 /-- A clear endpoint retains its original inverse and computed squared radius. -/
 structure EndpointClear {n : Nat} {matrix : SquareMatrix Canonical n}
     (diagonalization : Diagonalization matrix) where
@@ -43,7 +42,6 @@ theorem EndpointClear.radiusSq_pos {n : Nat} {matrix : SquareMatrix Canonical n}
       (shifted_real_hermitian hermitian value)) :=
   clear.inverse.shiftInverse hermitian value (by rw [clear.radiusSq_eq] at small; exact small)
 
-set_option genInjectivity false in
 /-- An endpoint scan retains its original singular coordinate or its clear gap data. -/
 inductive EndpointOutcome {n : Nat} {matrix : SquareMatrix Canonical n}
     (diagonalization : Diagonalization matrix) where
@@ -61,7 +59,6 @@ constructive_injectivity EndpointOutcome
   | .singular index zero => .singular index zero
   | .invertible inverse => .clear ⟨inverse, inverse.shiftRadiusSq, rfl⟩
 
-set_option genInjectivity false in
 /-- Preparation retains the computed diagonalization of the same Hermitian matrix. -/
 structure EndpointPreparation {n : Nat} (matrix : SquareMatrix Canonical n)
     (hermitian : IsHermitian matrix) where

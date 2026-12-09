@@ -212,7 +212,6 @@ theorem vertex {point : Canonical} (present : point ∈ prepared.points)
 variable {point : Canonical} {sampleCount : Nat}
 variable {neighborhood : ContinuedNeighborhood curve.polynomial sampleCount}
 
-set_option genInjectivity false in
 /-- Exact stem, classification, corner-lift and sheet-agreement laws for `PointLift`. -/
 structure PointLiftLaws (present : point ∈ prepared.points) (inside : location.face.cell.box.Contains point)
     (sample : ContinuedNeighborhood.Point neighborhood point)
@@ -244,7 +243,6 @@ structure PointLiftLaws (present : point ∈ prepared.points) (inside : location
   /-- Signed agreement with the literal old Point Entry is derived, retaining both actual owners/operations. -/
   sheet_eq : classified.entry.sheet = known.sheet
 
-set_option genInjectivity false in
 /-- One actual stem, Point classification and corner lift retain all original factories and derived sheet agreement.
 
 The Point is supplied whole, with its literal coordinate and neighborhood.

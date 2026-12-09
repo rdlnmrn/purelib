@@ -137,7 +137,7 @@ def withRequest {m : Type → Type} [Monad m] {α : Type} {initial : Machine.Sna
         retained.current.source = (Name.observationArithmeticName observation data index).process → m α) : m α := do
   let numerical ← Numerical.refineWith observation data index execute current.numerical epsilon positive
   have epsilonSqPositive := Fraction.Order.Arithmetic.pow_pos_direct positive 2
-  Machine.History.withRequest (Numerical.processStateHandler observation data index execute)
+  Machine.History.withRequest
     (Numerical.processHandler observation data index execute) history sourceEq (epsilon ^ 2) epsilonSqPositive count
     fun retained same retainedSource =>
       have machineEq : retained.current.machine =

@@ -135,7 +135,6 @@ theorem parentList_eq {parents : List (CenteredEdge curve differential)} (reques
     requests.parentList = parents := by cases requests <;> rfl
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- A retained concatenated parent list and request family with its exact list identity.
 
 The data list keeps the actual original request owners; its equality permits transport back to the specified

@@ -61,7 +61,6 @@ private theorem original_hole_index (grid : NewtonGrid preparation target radius
 
 open Purelib.Curves in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- The original branch cell's retained regular faces on the Newton grid.
 
 The list is the existing classification filtered by the original box, together with the exact coordinate window. -/

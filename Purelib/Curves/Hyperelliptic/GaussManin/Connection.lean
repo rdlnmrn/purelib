@@ -64,7 +64,6 @@ open Purelib.Riemann.Paths
 open Purelib.Riemann.Paths.OwnerTraceReadings (Owner OwnerJoin)
 open Purelib.Riemann.Periods.PeriodTheorem
 
-set_option genInjectivity false in
 /-- Complete Stage-4 Gauss–Manin connection package at a single regular parameter of a family.
 
 Retains the specialized regular fibre, infinity jet, squarefree reduction
@@ -165,7 +164,6 @@ def observePrimitives (conn : FibreConnection family parameter leading resultant
 
 end FibreConnection
 
-set_option genInjectivity false in
 /-- Complete Stage-4 Gauss–Manin connection result for any regular hyperelliptic family.
 
 Uniformly produces, at every regular parameter in `family.region`, the complete
@@ -252,7 +250,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Topology.Knot.Braid
 open Purelib.Topology.Surface.CellularHomology
 
-set_option genInjectivity false in
 /-- Unified Stage-5 agreement package linking Stage-3 geometric period transport and Stage-4
 Gauss–Manin connection data along an admissible parameter path in any regular hyperelliptic family.
 

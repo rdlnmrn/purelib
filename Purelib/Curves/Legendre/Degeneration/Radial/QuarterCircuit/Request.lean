@@ -82,7 +82,6 @@ attribute [local irreducible]
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
 
-set_option genInjectivity false in
 /-- One exact original head view, unchanged based closed chain and complete sufficient-stage source request.
 
 All original local source families stay indices. The fresh original request
@@ -380,7 +379,6 @@ attribute [local irreducible]
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
 
-set_option genInjectivity false in
 /-- One exact original head view, unchanged based closed chain and complete sufficient-stage source request.
 
 All original local source families stay indices. The fresh original request

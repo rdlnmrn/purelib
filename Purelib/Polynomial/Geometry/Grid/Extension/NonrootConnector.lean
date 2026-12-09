@@ -125,7 +125,6 @@ theorem nonrootBox_proper (value : Canonical) (nonroot : polynomial.eval value â
   Centered.centeredSquare_proper value
     (Region.Point.radius_positive polynomial value nonroot)
 
-set_option genInjectivity false in
 /-- Three connected clear pieces between two original parameter values.
 
 The local first and last segments retain their own region clearances. The

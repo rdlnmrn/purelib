@@ -67,7 +67,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   {sample : Sample cap differential index box} {domain :
     Geometry.Rational.Box}
 
-set_option genInjectivity false in
 /-- Cached aggregate scale, search index, tolerance and total allowance for `EnergyRequest`. -/
 structure EnergyRequestTolerance where
   /-- The cached aggregate factor paying the original triangle count and coefficient ceiling. -/
@@ -79,7 +78,6 @@ structure EnergyRequestTolerance where
   /-- The cached aggregate allowance for all original cap triangles. -/
   total : Fraction.Rational
 
-set_option genInjectivity false in
 /-- Cached spatial depth, diameter and local radius data for `EnergyRequest`. -/
 structure EnergyRequestSpatial where
   /-- The cached minimum spatial depth paying the original Taylor remainder. -/
@@ -91,7 +89,6 @@ structure EnergyRequestSpatial where
   /-- The cached tolerance-scaled local radius. -/
   radius : Fraction.Rational
 
-set_option genInjectivity false in
 /-- Aggregate tolerance, scale and target-payment laws for `EnergyRequest`. -/
 structure EnergyRequestToleranceLaws (bounds : EnergyBounds sample domain) (count : Nat)
     (target : Fraction.Rational) (tolerance : EnergyRequestTolerance) : Prop where
@@ -113,7 +110,6 @@ structure EnergyRequestToleranceLaws (bounds : EnergyBounds sample domain) (coun
   /-- The cached complete allowance is strictly below the original requested target. -/
   accurate : tolerance.total < target
 
-set_option genInjectivity false in
 /-- Spatial depth, diameter, radius and Taylor remainder laws for `EnergyRequest`. -/
 structure EnergyRequestSpatialLaws (bounds : EnergyBounds sample domain) (minimum : Nat)
     (tolerance : EnergyRequestTolerance) (spatial : EnergyRequestSpatial) : Prop where
@@ -131,7 +127,6 @@ structure EnergyRequestSpatialLaws (bounds : EnergyBounds sample domain) (minimu
   /-- The retained diameter pays the original primitive's Taylor remainder ceiling. -/
   taylor : bounds.remainder * spatial.diameter ≤ tolerance.epsilon ^ 2
 
-set_option genInjectivity false in
 /-- A finite spatial-depth request paying the original cap Taylor error and complete triangle count.
 
 The cached tolerance and required depth come from the retained polynomial bounds; later depth synchronization preserves

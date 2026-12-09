@@ -10,7 +10,6 @@ namespace Purelib.GameTheory.Bimatrix
 
 variable {v s : Nat}
 
-set_option genInjectivity false in
 /-- A vertex and an entering label outside its current basic labels. -/
 structure Port (keys : Fin v → List (Fin s)) where
   /-- Original finite vertex position. -/
@@ -25,7 +24,6 @@ theorem Port.eq_of_coords {keys : Fin v → List (Fin s)} {x y : Port keys}
     (atVertex : x.index = y.index) (atLabel : x.label = y.label) : x = y := by
   cases x with | mk _ _ _ => cases y with | mk _ _ _ => cases atVertex; cases atLabel; rfl
 
-set_option genInjectivity false in
 /-- Bidirectional simplex pivots on finite vertices with common variable labels. -/
 structure LabelPivot (v s : Nat) where
   /-- Basic labels at each vertex. -/

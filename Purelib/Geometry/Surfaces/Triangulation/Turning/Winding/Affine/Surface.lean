@@ -24,7 +24,6 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
   {points : Fin vertexCount → Point Rational} {saved : AffineRays points 1 owner}
   {surface : Manifold gluing orders}
 
-set_option genInjectivity false in
 /-- The original finite exterior corner scans over a complete accepted affine fan bank.
 
 Each scan uses its original incoming and outgoing physical velocities.

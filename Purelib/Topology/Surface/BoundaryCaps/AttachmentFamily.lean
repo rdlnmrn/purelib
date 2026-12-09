@@ -268,7 +268,6 @@ theorem ofFamily_boundary :
 
 end
 
-set_option genInjectivity false in
 /-- The actual face-count table, saved decoder values and same family attachment.
 
 The supplied triangle reader remains the parent of every stored count.

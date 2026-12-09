@@ -2,6 +2,7 @@ module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Classification
 public import Purelib.RootIsolation.Exact.Ownership.Reambient
+import Purelib.RootIsolation.State.WindingOne.Comparison
 
 /-! Indexed access to the retained rectangle-attempt inventory. -/
 
@@ -102,17 +103,14 @@ theorem higherOutside_not_mapped {boxed : FTA.Multiplicity.Basic.BoxFactor} (cac
   intro same
   let track := boxes.isolation.trackAt original
   let current := cache.stateAt boxes degree branch original stage
-  let shrunk := track.refine current epsilon positive
   let assigned := (attempts.get index).assignmentOfOwner readback
   have selected : assigned.val.owner = boxes.isolation.trackIndex original := assigned.property.trans same
   have targetStrict := assigned.val.targetStrict
   rw [selected] at targetStrict
   have nested := stateAt_box_refines_initial cache boxes degree branch original stage
-  have shrunkStrict := Box.Refinement.StrictInterior.Boxes.trans_refines (track.strict current epsilon positive) nested
-  have apart := outside.of_refines (track.nested current epsilon positive)
-    ((refines assigned.val.sourceStrict).trans supported)
-  exact Reambient.not_separated ⟨boxed.entry.part.squarefree, degree⟩ track.initial
-    shrunk assigned.val.state shrunkStrict targetStrict apart
+  exact State.WindingOne.Comparison.not_separated_inside_winding_one ⟨boxed.entry.part.squarefree, degree⟩
+    track.initial current assigned.val.state nested (refines targetStrict)
+    (outside.of_refines (Box.refines_refl _) ((refines assigned.val.sourceStrict).trans supported))
 
 end Purelib.LinearAlgebra.SpectralFlow.Clusters
 

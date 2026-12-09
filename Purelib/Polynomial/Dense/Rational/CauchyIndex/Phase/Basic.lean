@@ -46,7 +46,6 @@ def endpointQuarterPhase
     (Data.Sign.ofCoordinate (R.eval x))
     (Data.Sign.ofCoordinate (S.eval x))
 
-set_option genInjectivity false in
 /-- Proof-bearing modulo-four formula on one displayed interval. -/
 structure PhaseFormula
     (R S : CoordinatePolynomial) (a b : Fraction.Rational) where

@@ -193,7 +193,6 @@ variable {intervals : List (CommonCover.BasisCommonInterval cover covers)}
     CommonChartReadings.BasisCommonChartRequests.Plans.Readings anchorBank
     bank stage requests plans}
 
-set_option genInjectivity false in
 /-- The cached signed ribbon list and total with their complete interval-count bound. -/
 structure RibbonSample (energies : CommonChartEnergy.Energies energyTarget
   energyFloor energyDepth requests plans readings)

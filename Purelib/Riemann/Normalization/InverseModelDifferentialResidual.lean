@@ -208,7 +208,6 @@ theorem step_differentialResidual_bound (model : Model polynomial box) {point : 
 
 end Model
 
-set_option genInjectivity false in
 open Purelib.Polynomial in
 /-- Evaluation, ceiling and formal-error laws for `DifferentialResidualBounds`. -/
 structure DifferentialResidualBoundsLaws {polynomial : Polynomial} {box : Box}
@@ -225,7 +224,6 @@ structure DifferentialResidualBoundsLaws {polynomial : Polynomial} {box : Box}
   /-- The cached residual is the exact finite coefficient error equation. -/
   errorEquation : ErrorEquation polynomial value exactError exactDerivative
 
-set_option genInjectivity false in
 /-- A cached polynomial for the initial differential residual and its finite norm ceiling.
 
 The evaluation identity binds the polynomial to the exact model; the bound is the coefficient estimate on that model's

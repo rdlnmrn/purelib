@@ -100,7 +100,6 @@ public theorem straightReading_zero (grid : Quadrature) (depth : Nat) (edge : {s
         (Purelib.Data.List.Rat.Linear.sum_zero grid.cells)
       exact Fraction.Field.mul_zero_direct cell.signedLength
 
-set_option genInjectivity false in
 /-- One observation bank keeps the actual original arc and five original corner readings.
 
 The three axis corners retain their oriented original rays. The right corner

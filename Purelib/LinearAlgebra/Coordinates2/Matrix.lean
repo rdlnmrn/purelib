@@ -18,7 +18,6 @@ open Purelib
 namespace Purelib.LinearAlgebra.Coordinates2
 variable {K : Type*}
 
-set_option genInjectivity false in
 /-- A transparent two-by-two matrix. -/
 @[ext]
 structure Matrix (K : Type*) where

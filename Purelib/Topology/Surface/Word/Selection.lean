@@ -43,7 +43,6 @@ variable {count : Nat}
 
 namespace SignedGenerator
 
-set_option genInjectivity false in
 /-- An actual occurrence of a signed letter with its retained prefix and suffix.
 
 The prefix and suffix are retained from the supplied word. Their equation identifies the selected letter at that exact
@@ -102,7 +101,6 @@ theorem coefficient_zero_of_counts (word : List (SignedWord.SignedGenerator coun
 
 end SignedGenerator
 
-set_option genInjectivity false in
 /-- A cyclic rotation retaining the exact two original word segments.
 
 The two equations bind source and target to the same supplied segments in opposite concatenation order. -/
@@ -191,7 +189,6 @@ The selected letter starts the rotated word, followed by the retained suffix and
 
 end SignedGenerator.Occurrence
 
-set_option genInjectivity false in
 /-- A contiguous block retains the same original word's exact prefix and suffix.
 
 Unlike a selected single letter, the block may contain several ordered
@@ -233,7 +230,6 @@ theorem WordBlock.cut_readback (word : List (SignedWord.SignedGenerator count)) 
       cut.2.before = word.take offset ∧ cut.2.after = (word.drop offset).drop length :=
   ⟨Prefix.Take.takeTR_eq_take (word.drop offset) length, Prefix.Take.takeTR_eq_take word offset, rfl⟩
 
-set_option genInjectivity false in
 /-- A displayed generator pair with its original inside and outside word segments.
 
 The two retained segments separate opposite orientations of the displayed generator and determine the ordered chord
@@ -351,7 +347,6 @@ theorem tail_total (chord : Selection.ChordWord count) (column : Fin count) :
 
 end ChordWord
 
-set_option genInjectivity false in
 /-- The displayed cyclic rotation identifies a chord interval with the original word, including its precise starting
 point.
 
@@ -470,7 +465,6 @@ theorem entry_bounds (integral : Surgery.IntegralWordSignature word)
 
 end IntegralWordSignature
 
-set_option genInjectivity false in
 /-- An actual interlaced cut together with its cyclic position in the input.
 
 The retained cut and cyclic rotation bind the four ordered endpoints and intermediate segments to the supplied input
@@ -551,7 +545,6 @@ theorem closed (selected : Selection.InterlacedAt word)
 
 end InterlacedAt
 
-set_option genInjectivity false in
 /-- Certified finite search result for a decidable predicate on bounded indices.
 
 A found result retains its bounded index and predicate proof. An absent result proves the predicate fails at every
@@ -577,7 +570,6 @@ those same tests. -/
         | .found index satisfies => .found index.succ satisfies
         | .absent missing => .absent (Purelib.Data.Fin.cases_induction head missing)
 
-set_option genInjectivity false in
 /-- Certified search result for a positive unit entry of a finite integer matrix.
 
 A found result retains both matrix indices and equality to one. An absent result excludes one at every supplied row and
@@ -605,7 +597,6 @@ evidence that every tested entry differs from one. -/
           | .found row column unit => .found row.succ column unit
           | .absent remaining => .absent (Purelib.Data.Fin.cases_induction missing remaining)
 
-set_option genInjectivity false in
 /-- Both outcomes are certified: an actual interlaced cut, or the vanishing of every entry of the complete residual
 matrix.
 

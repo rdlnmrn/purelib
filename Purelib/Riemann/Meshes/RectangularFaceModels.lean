@@ -82,7 +82,6 @@ theorem ofMesh (mesh : Mesh bounds) (proper : box.Proper) :
 
 end RectangularLayout
 
-set_option genInjectivity false in
 /-- A cell box paired with its retained transported inverse-root data.
 
 The cell shares the supplied source owner and face bounds, allowing dependent cells to be stored in a structural vector.
@@ -94,7 +93,6 @@ structure CachedTransportedCell (bounds : Bounds clearance) (source : Owner (pol
 constructive_injectivity CachedTransportedCell
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- A structural rectangular bank of transported inverse-root cells.
 
 Every cache shares one source owner and retains its exact box equality to the supplied layout. -/
@@ -158,7 +156,6 @@ source owner; the materializer caches the resulting transported cells. -/
 
 end TransportedBank
 
-set_option genInjectivity false in
 /-- A transported model bank with one retained sheet gauge and its original source sign.
 
 The analytic models agree pointwise with two refinements of their transported cells; the gauge remains anchored to false

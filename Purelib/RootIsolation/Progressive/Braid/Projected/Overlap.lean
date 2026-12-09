@@ -69,7 +69,6 @@ structure CrossingGeometry {strands : Nat}
         (Box.Rotation.enclosure start.slope (overlap.bridge (start.ownerIndex generator.right)).box).yUpper <
           (Box.Rotation.enclosure start.slope (overlap.bridge (start.ownerIndex generator.left)).box).yLower
 
-set_option genInjectivity false in
 /-- One certified atomic overlap in projection order.  The matching equation
 is the decisive link: both frames share one rotation chart, and persistent
 owner transport is either identity or the displayed adjacent swap on positions. -/

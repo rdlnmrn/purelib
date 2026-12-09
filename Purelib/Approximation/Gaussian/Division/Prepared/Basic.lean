@@ -53,7 +53,6 @@ decisions while leaving the original numerical channel unchanged.
 
 namespace Purelib.Approximation.Gaussian.Division
 
-set_option genInjectivity false in
 /-- A prepared equivalent presentation need not have the same process states or candidate predicate as the original
 channel. Both presentations are retained, with their finite operational comparison. -/
 structure Prepared (channel : Coherent.CoherentNamed)

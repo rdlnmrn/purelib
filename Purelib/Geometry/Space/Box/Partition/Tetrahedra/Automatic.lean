@@ -55,7 +55,6 @@ public theorem axisNormal_dot (axis : Fin 3) (point : Fin 3 → Rational) :
   · change 0 * point 0 + 0 * point 1 + 1 * point 2 = point 2
     ring1
 
-set_option genInjectivity false in
 /-- A strict gap on one original axis separates the two closed leaf boxes.
 
 The direction records which original box lies lower on that axis. The
@@ -229,7 +228,6 @@ public abbrev LeafEntries (partition : Partition box)
   DependentVector fun pair : Fin (6 * 6) =>
     Entry partition (Fin.mkDivMod first (divNat pair)) (Fin.mkDivMod last (modNat pair))
 
-set_option genInjectivity false in
 /-- One pair of original leaf boxes accounts for all of its original tetrahedra.
 
 A checked strict gap suffices for every tetrahedron pair in the block.
@@ -291,7 +289,6 @@ public abbrev AutomaticInspection (partition : Partition box) :=
   ∀ axis : Fin 3, first.axis axis = last.axis axis ∨
     (first.axis axis).upper = (last.axis axis).lower ∨ (last.axis axis).upper = (first.axis axis).lower
 
-set_option genInjectivity false in
 /-- The normalizer for two original leaf intervals meeting along one grid axis. -/
 private structure ContactCoordinate where
   /-- The reference position is equal, above, or below in this order. -/
@@ -1342,7 +1339,6 @@ variable {partition : Partition box}
 @[expose] public def Ready (inspection : AutomaticInspection partition) : Prop :=
   ∀ first last, ((inspection.get first).get last).Ready
 
-set_option genInjectivity false in
 /-- Complete original coverage or the actual original leaf and local indices of a failure. -/
 public inductive Outcome (inspection : AutomaticInspection partition) where
   /-- Every original leaf pair satisfies all its actual tetrahedron pairs. -/

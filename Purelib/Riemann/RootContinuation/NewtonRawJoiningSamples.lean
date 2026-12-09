@@ -102,7 +102,6 @@ variable {floor stage : Nat} {box : Purelib.Geometry.Rational.Box}
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Cached cap attachments and evaluations of a regular joining family.
 
 Retains the actual surface basis preparations, polynomial family and numerical cache at the requested depth and the

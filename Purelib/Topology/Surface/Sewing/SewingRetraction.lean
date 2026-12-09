@@ -233,7 +233,6 @@ theorem whole_append (first last : List (Fin faceCount)) : SewingRetraction.whol
 
 variable (faces : Fin faceCount → Stokes.OrientedTriangle vertices)
 
-set_option genInjectivity false in
 /-- A supported boundary path replacing one original edge with explicit signed face corrections.
 
 The retained endpoints are those of the original edge, and every antisymmetric reading satisfies the exact
@@ -253,7 +252,6 @@ structure EdgeRoute (boundary : List (Stokes.OrientedEdge vertices)) (edge : Sto
 
 constructive_injectivity EdgeRoute
 
-set_option genInjectivity false in
 /-- A supported boundary route for an original edge word with its complete signed face correction.
 
 Original path endpoints are preserved whenever certified, and the value identity holds for every antisymmetric edge
@@ -380,7 +378,6 @@ its literal one-edge route and boundary support witness. -/
       intro equal
       exact backwards ((congrArg OrientedEdge.reverse equal).symm.trans (OrientedEdge.reverse_reverse edge)).symm)
 
-set_option genInjectivity false in
 /-- Routing of a patch's actual triangle occurrences.
 
 The retained closed boundary has its exact signed face reading. Each original face-edge occurrence or its reverse

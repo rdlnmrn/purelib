@@ -69,7 +69,6 @@ variable {source target : Nat} {labels : Fin source → Fin target} {edges : Lis
 
 namespace ChordCycleBank
 
-set_option genInjectivity false in
 /-- An original alphabet coordinate with either a physical slot or its retained paired chord geometry.
 
 The physical constructor retains the original generator index. The paired constructor also retains the chord and its
@@ -135,7 +134,6 @@ theorem stem_positive (coordinate : ChordCoordinate word) {anchor : Fin source}
 
 end ChordCycleBank.ChordCoordinate
 
-set_option genInjectivity false in
 /-- Cached chord geometry and projected cycles for every original generator coordinate.
 
 The retained index equations preserve the alphabet order, and physical coordinates remain explicit empty-cycle slots. -/
@@ -174,7 +172,6 @@ end ChordCycleBank
 
 namespace ChordCycleBank
 
-set_option genInjectivity false in
 /-- A homogeneous cache entry keeps the selected coordinate with its full dependent local sample.
 
 Physical slots keep their generator identity; paired slots keep the exact chord route and its cached primitive sample.
@@ -269,7 +266,6 @@ end ChordCycleBank.ChordCoordinateSample
 
 namespace ChordCycleBank
 
-set_option genInjectivity false in
 /-- The specification equalities retained by `ChordCycleBank.Sample`. -/
 structure SampleLaws (bank : ChordCycleBank word) (pairing : IntegralPairing word)
     (primitive : Fin source → PrimitivePoint) (values : Fin word.alphabet.count → PrimitivePoint)
@@ -284,7 +280,6 @@ structure SampleLaws (bank : ChordCycleBank word) (pairing : IntegralPairing wor
   /-- The error vector reads those exact cached samples. -/
   errors_eq : ∀ index, errors index = (coordinates index).error
 
-set_option genInjectivity false in
 /-- Cached primitive readings indexed by one fixed original chord-geometry bank.
 
 Separate jump, physical and error vectors read the same dependent coordinate samples and preserve their original

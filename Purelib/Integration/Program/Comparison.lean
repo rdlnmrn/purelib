@@ -596,7 +596,6 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 
-set_option genInjectivity false in
 /-- A completed original programme observation retains its actual head, geometric stream and comparison.
 
 This structure stores the three already computed values with their original

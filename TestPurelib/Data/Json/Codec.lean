@@ -16,7 +16,6 @@ namespace TestPurelib.Data.Json.Codec
 local instance : BEq String where
   beq left right := @decide _ (_root_.String.decEq left right)
 
-set_option genInjectivity false in
 /-- Retained scalar and optional fields with the original record wire convention.
 
 The trailing question mark omits an absent caption from the object. The count is
@@ -32,7 +31,6 @@ private structure Entry where
 
 constructive_injectivity Entry
 
-set_option genInjectivity false in
 /-- A nested record retaining ordered entry data and a paired scalar field.
 
 This tests the original flattened record convention together with ordered list

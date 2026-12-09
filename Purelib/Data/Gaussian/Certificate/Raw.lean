@@ -26,7 +26,6 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Certificate.Raw (RationalData)
 
-set_option genInjectivity false in
 /-- Retain two displayed rational fractions as an exact Gaussian pair.
 
 Each coordinate keeps its unreduced numerator and positive denominator. Coordinate

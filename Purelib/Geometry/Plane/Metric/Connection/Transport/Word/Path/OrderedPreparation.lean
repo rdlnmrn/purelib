@@ -29,7 +29,6 @@ open Purelib.RationalFunctions.Ascending.Rational.Basic.RationalPolynomial
 @[expose] def rayBounds (edge : PolynomialEdge) (proper : edge.start < edge.stop) : Bounds :=
   ⟨edge.start, edge.stop, proper.le⟩
 
-set_option genInjectivity false in
 /-- The actual angular edge retains a positive cover or the complete bounded failure. -/
 inductive RayOutcome (edge : PolynomialEdge) (proper : edge.start < edge.stop) where
   /-- The returned finite cover has a strictly positive norm floor. -/
@@ -76,7 +75,6 @@ def scan {parameter : Rational} (positive : 0 < parameter) :
 
 end RayOutcome
 
-set_option genInjectivity false in
 /-- An original physical occurrence retains its primitive, denominator and independent angular clearance checks. -/
 structure Occurrence (coefficient candidate : RationalPolynomial) (interval : Bounds)
     (edge : PolynomialEdge) (proper : edge.start < edge.stop) where

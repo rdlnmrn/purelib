@@ -33,7 +33,6 @@ namespace Purelib.Data.CCL.Encoding.Cylinder
 
 open Purelib.Data.CCL.Encoding in
 open Purelib.Geometry.Projective in
-set_option genInjectivity false in
 /-- Retain a completed block list with a projective witness and its exact compatible-tail realization.
 
 The realization belongs to the stored block list and stored point, certifying that the finite cylinder is inhabited
@@ -59,7 +58,6 @@ namespace Purelib.Data.CCL.Encoding.Cylinder
 
 open Purelib.Data.CCL.Encoding in
 open Purelib.Geometry.Projective in
-set_option genInjectivity false in
 /-- Retain a completed block list and a witness with its projective-tail realization.
 
 Every step keeps the exact projective representative and its compatible model through the existing realization carrier.

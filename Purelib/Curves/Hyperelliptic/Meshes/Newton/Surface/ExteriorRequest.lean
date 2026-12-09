@@ -132,7 +132,6 @@ namespace ExteriorRequest
 
 end ExteriorRequest
 
-set_option genInjectivity false in
 /-- A count-paid request for all original regular-surface piece exteriors.
 
 It retains each actual piece request and a common index above the energy stage, supplied floor and every local model

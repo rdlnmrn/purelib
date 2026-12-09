@@ -73,10 +73,15 @@ theorem values_distinct_of_loop
     lastParameter lastParameter lastApart lastApart
     ((coordinates.unit_equivalent last).trans (preparation.equivalent coordinates.1.1))
     (NamedEquivalent.refl _) count
+  have firstSamples := Infinity.valueSamples_equivalent curve.toCurve (parameter selected first.val input)
+    (parameterPossibleApart selected first.val input apart) (coordinates.2 first).geometric
+  have lastSamples := Infinity.valueSamples_equivalent curve.toCurve (parameter selected last.val input)
+    (parameterPossibleApart selected last.val input apart) (coordinates.2 last).geometric
+  have denominatorReadings := firstSamples.trans (same.trans lastSamples.symm)
   have denominators := CoherentNamed.divPower.denominators_of_equivalent
     numerator numerator firstParameter lastParameter (preparation.apart coordinates.1.1)
     firstApart lastApart count (NamedEquivalent.refl _)
-    (firstQuotient.symm.trans (same.trans lastQuotient))
+    (firstQuotient.symm.trans (denominatorReadings.trans lastQuotient))
   have firstProduct := (Name.Coherent.Power.namedPower_respects firstParameter
     (CoherentNamed.mul (phaseValue selected first.val) original)
     (preparedParameter_equivalent selected first.val input apart) count).trans
@@ -136,7 +141,7 @@ def AtPoint.equation (coordinates : AtPoint selected sheet point inside) (nonzer
       (CoherentNamed.Coherence.exact
         (curve.polynomial.eval (point ^ curve.toCurve.infinityBasePower)⁻¹)).name := by
   let apart := GeometricApproximation.exactPossibleApart point nonzero
-  have baseSame := Infinity.progressiveBase_exact curve.toCurve point nonzero apart
+  have baseSame := Infinity.progressiveBase_exact curve.toCurve point apart
   have evaluated := Horner.horner_respects
     (Infinity.progressiveBase curve.toCurve (GeometricApproximation.exact point) apart)
     (Infinity.base curve.toCurve point) (CoherentNamed.Coherence.exact 0) (CoherentNamed.Coherence.exact 0)
@@ -303,7 +308,7 @@ def fibreOwnersAtPoint {input : GeometricApproximation}
   let exactApart := GeometricApproximation.exactPossibleApart point nonzero
   have baseSame := (Infinity.progressiveBase_respects curve.toCurve input
     (GeometricApproximation.exact point) apart exactApart parameters).trans
-      (Infinity.progressiveBase_exact curve.toCurve point nonzero exactApart)
+      (Infinity.progressiveBase_exact curve.toCurve point exactApart)
   have evaluated := Horner.horner_respects (Infinity.progressiveBase curve.toCurve input apart)
     (Infinity.base curve.toCurve point) (CoherentNamed.Coherence.exact 0) (CoherentNamed.Coherence.exact 0)
     baseSame (NamedEquivalent.refl _) curve.polynomial.coeffs

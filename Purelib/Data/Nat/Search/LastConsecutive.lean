@@ -13,7 +13,6 @@ public section
 
 namespace Purelib.Data.Nat.Search.LastConsecutive
 
-set_option genInjectivity false in
 /-- A satisfying natural index whose immediate successor fails the predicate.
 
 The retained exponent is at least the supplied start. The record certifies the

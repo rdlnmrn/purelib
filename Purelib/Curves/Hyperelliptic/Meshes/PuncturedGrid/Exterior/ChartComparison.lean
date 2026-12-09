@@ -165,7 +165,6 @@ variable {prepared :
   SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.AllSurfacePreparation
   regular domains differential} {target areaTarget : Coordinate}
 
-set_option genInjectivity false in
 /-- The chart budget is additional to the original surface area budget. -/
 structure
   ChartRequest
@@ -206,7 +205,6 @@ variable {charts :
   ChartRequest
   request chartTarget}
 
-set_option genInjectivity false in
 /-- The original chart plans on one retained cap sample, with their common reading stage. -/
 structure
   Plan
@@ -236,7 +234,6 @@ variable {plan :
   Plan
   charts sample}
 
-set_option genInjectivity false in
 /-- The actual chart samples and original surface evaluation with their exact shared source identity.
 
 The cached chart summary preserves the total and retains separate integral, source-area and corrected surface-area
@@ -320,7 +317,6 @@ of block totals pays the whole exterior area, including cross-occurrence terms. 
 
 end Plan
 
-set_option genInjectivity false in
 /-- The actual cap sample, shared face bank, retained chart plan and its evaluation at the selected depth. -/
 structure
   Acquisition

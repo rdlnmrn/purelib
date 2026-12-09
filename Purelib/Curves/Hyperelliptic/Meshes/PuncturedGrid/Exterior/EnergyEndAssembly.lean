@@ -293,7 +293,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     SurfacePreparation
     regular domains program}
 
-set_option genInjectivity false in
 /-- All cross-occurrence and closing stages are selected from the original
 root-return bank before evaluating any chart endpoint readings. -/
 structure EnergyRootRequest (prepared :

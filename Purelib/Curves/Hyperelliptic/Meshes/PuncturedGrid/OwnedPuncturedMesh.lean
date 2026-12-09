@@ -40,7 +40,6 @@ variable {genus : Nat}
     {higher : 1 < curve.polynomial.natDegree}
     (base : OwnedBase curve branches higher) := LiftedPuncturedGrid base
 
-set_option genInjectivity false in
 /-- Ownership of the actually selected punctured grid and its retained lift. -/
 structure OwnedPuncturedMesh (curve : Hyperelliptic.Basic.HyperellipticCurve genus) where
   /-- The original retained finite branch family for this curve. -/ branches : BranchIsolation.Data curve

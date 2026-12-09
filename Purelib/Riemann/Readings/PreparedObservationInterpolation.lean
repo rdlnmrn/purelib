@@ -143,7 +143,6 @@ theorem evaluationMatrix_inverseScalar_nonzero (bank : ObservationBank polynomia
 end ObservationBank
 
 open Purelib.Riemann in
-set_option genInjectivity false in
 /-- A cached observation bank, its exact evaluation matrix and a certified scaled inverse.
 
 The two scaled-inverse identities and nonzero scalar certify reconstruction. The retained inverse may be supplied by any

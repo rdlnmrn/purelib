@@ -30,7 +30,6 @@ name completed limits or collections of compatible points.
 namespace Purelib.Approximation.Gaussian.Enclosure.Ball
 section Ball
 
-set_option genInjectivity false in
 /-- A finite apartness sidecar for a denominator enclosure. -/
 structure Apart (ball : Ball) where
   /-- The retained positive rational lower bound on candidate squared norms. -/ lowerSq : Fraction.Rational

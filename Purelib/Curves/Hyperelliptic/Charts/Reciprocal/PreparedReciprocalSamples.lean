@@ -1,4 +1,5 @@
 module
+import Purelib.Geometry.Projective.Chordal.Reciprocal
 import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
@@ -23,7 +24,6 @@ import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.Gaussian.Power
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Box.Boundary
 import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
@@ -204,8 +204,7 @@ def centerComparison (parent : CenteredEdge curve differential)
   let original := parent.edge.coefficient 0 parent.edge.baseInside
   let centered := centeredChannel parent
   let product := Gaussian.Sequence.Arithmetic.Product.sampledProductApproximation factor.name centered.name
-  have chart := ReciprocalRootOwners.coefficient_transport differential (parent.edge.point 0)
-    (PreparedExteriorReciprocal.parent_point_nonzero boundary parent.edge.baseInside) owned
+  have chart := ReciprocalRootOwners.coefficient_transport differential (parent.edge.point 0) owned
   have replaced := chart.trans
     (Congruence.coherentMul_respects factor factor original centered
       (NamedEquivalent.refl _) parent.center.equivalent)
@@ -213,7 +212,6 @@ def centerComparison (parent : CenteredEdge curve differential)
     (replaced.trans (Bridge.coherentMul_toNamed factor centered))
     (Equivalent.toNamed_sampling product)
 
-set_option genInjectivity false in
 /-- The program is abstract here so generating the record projections does not unfold its retained root and continuation
 caches. -/
 structure Observation (program : Basic.Named) (ideal : Basic.Canonical) (bound :
@@ -273,7 +271,6 @@ def observe (parent : CenteredEdge curve differential) (boundary :
 
 namespace Reading
 
-set_option genInjectivity false in
 /-- A coefficient cache and its observation at the same original scaled root.
 
 The original root is an abstract retained input. This keeps construction and
@@ -320,20 +317,6 @@ def sample {parent : CenteredEdge curve differential} {boundary :
       parent boundary target) : Gaussian :=
   ((parent.edge.point 1)⁻¹ - (parent.edge.point 0)⁻¹) * reading.observation.value
 
-/-- The exact inverse-endpoint displacement is the negative original displacement divided by the nonzero endpoint
-product. -/
-private theorem inverse_displacement {first last : Basic.Canonical} (firstNonzero : first ≠ 0)
-  (lastNonzero : last ≠ 0) :
-    last⁻¹ - first⁻¹ = -(last - first) / (first * last) := by
-  apply Field.mul_right_cancel_of_ne (Field.mul_ne_zero_direct firstNonzero lastNonzero)
-  rw [Algebra.Field.ExplicitField.div_mul_cancel _ (Field.mul_ne_zero_direct firstNonzero lastNonzero)]
-  calc
-    _ = first * (last * last⁻¹) - last * (first * first⁻¹) := by ring1
-    _ = _ := by
-      rw [Algebra.Field.ExplicitField.mul_inv_cancel _ lastNonzero, Algebra.Field.ExplicitField.mul_inv_cancel _
-        firstNonzero]
-      ring1
-
 /-- Inversion does not expand squared distance between points on the fixed exterior boundary. This applies to every
 rational subedge, not only its ends. -/
 theorem inverse_movement_between {first last : Basic.Canonical}
@@ -345,18 +328,12 @@ theorem inverse_movement_between {first last : Basic.Canonical}
   have lastNonzero := PreparedExteriorReciprocal.boundary_nonzero lastBoundary
   have firstLower := PreparedExteriorReciprocal.boundary_norm_lower firstBoundary
   have lastLower := PreparedExteriorReciprocal.boundary_norm_lower lastBoundary
-  have productLower : (1 : Rational) ≤ Norm.Basic.normSq first *
-    Norm.Basic.normSq last := by
-    simpa only [Fraction.Field.one_mul] using
-      Arithmetic.mul_le_mul_direct firstLower lastLower (by decide)
-        (Norm.Basic.normSq_nonneg _)
-  rw [inverse_displacement firstNonzero lastNonzero,
-    Field.normSq_div _ _ (Field.mul_ne_zero_direct firstNonzero lastNonzero),
-    Norm.Basic.normSq_neg, Norm.Basic.normSq_mul]
-  apply (Field.div_le_iff_pos ((by decide : (0 : Rational) < 1).trans_le productLower)).mpr
-  simpa only [Fraction.Field.mul_one_direct] using
-    Arithmetic.mul_le_mul_of_nonneg_left_direct productLower (Norm.Basic.normSq_nonneg
-      (last - first))
+  have lower : 1 ≤ Norm.Basic.normSq last * Norm.Basic.normSq first :=
+    (Fraction.Field.one_mul _).symm.trans_le
+      (Arithmetic.mul_le_mul_direct lastLower firstLower (by decide) (Norm.Basic.normSq_nonneg _))
+  have paid := Geometry.Projective.Chordal.Reciprocal.affine_displacement lastNonzero firstNonzero
+  exact ((Fraction.Field.mul_one_direct _).symm.trans_le (Arithmetic.mul_le_mul_of_nonneg_left_direct lower
+    (Norm.Basic.normSq_nonneg (last⁻¹ - first⁻¹)))).trans_eq paid
 
 /-- The original prepared boundary cell's reciprocal displacement squared norm is bounded by its retained source
 movement. -/
@@ -453,7 +430,6 @@ private theorem cell_error {parent : CenteredEdge curve differential} {boundary 
     ((Arithmetic.mul_le_mul_of_nonneg_left_direct (add_le_add inversion observation) (by
       decide)).trans_eq (by ring1))
 
-set_option genInjectivity false in
 /-- One owner-backed reading for every occurrence of the retained parent list. This spine keeps equal-looking cells as
 distinct occurrences. -/
 inductive Readings (target : Rational) : List (CenteredEdge curve differential) →
@@ -583,7 +559,6 @@ theorem dyadic_error_bound {target density allowance movement : Rational}
 
 end Readings
 
-set_option genInjectivity false in
 /-- Both ceilings are computed once from the actual retained centres and prepared error allowances; no caller
 coefficient or model bound is needed. -/
 structure Bounds (parents : List (CenteredEdge curve differential)) where
@@ -625,7 +600,6 @@ def Bounds.build : (parents : List (CenteredEdge curve differential)) →
           · exact Basic.le_max_left _ _
           · exact (tail.allowances other member).trans (Basic.le_max_right _ _) }
 
-set_option genInjectivity false in
 /-- A reusable bank of actual attached-owner readings and the original source bounds used by every subsequent sum
 comparison. -/
 structure Bank (parents : List (CenteredEdge curve differential)) (target :

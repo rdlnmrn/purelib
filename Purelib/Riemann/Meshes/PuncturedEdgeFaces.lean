@@ -44,7 +44,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 open Purelib.Riemann in
 open Purelib.Data in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A geometric incident edge cell with its exact regular-face location.
 
 The retained geometry preserves both endpoint corners and side orientation in the original framed grid. -/

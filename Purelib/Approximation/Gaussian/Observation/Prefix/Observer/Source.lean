@@ -30,7 +30,6 @@ open Purelib.Approximation.Gaussian.Observation.Observer hiding Instruction Fram
 open Purelib.Approximation.Gaussian.Observation.Cursor.Observer (Instruction Frame)
 open Purelib.Computation.Query
 
-set_option genInjectivity false in
 /-- An actual cached canonical recording is indexed by the same mixed observer path and saved trace. -/
 structure Context (origin : Prefix.Source.Snapshot) (state : Observer.State) where
   /-- The actual original cursor history, cached replies and ordered occurrences. -/ recording :
@@ -237,7 +236,6 @@ def admission (origin : Prefix.Source.Snapshot) (control : List Frame)
   let execution := execute origin control registers fuel
   ⟨execution, execution.admitted⟩
 
-set_option genInjectivity false in
 /-- Retain one actual mixed observer execution and its valid whole-history finite rational continuation. -/
 structure RationalExecution (origin : Prefix.Source.Snapshot)
     (control : List Frame) (registers : List Value) (fuel : Nat) where

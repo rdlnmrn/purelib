@@ -50,7 +50,6 @@ private theorem Tableau.perturbation_pivot (T : Tableau m n) (l : Fin m) (e : Fi
     (T.pivot l e nz).perturbation i k = LexRHS.pivot T.perturbation (fun j => T.matrix j e) l i k := by
   refine Fin.cases ?_ (fun _ => ?_) k <;> rfl
 
-set_option genInjectivity false in
 /-- A feasible dictionary with positive symbolic basic values and an invertible perturbation suffix. -/
 structure PerturbedDictionary (p : Program m n) where
   /-- The original primal dictionary. -/

@@ -22,7 +22,6 @@ variable {K : Type*} [CommRing K]
 
 public section
 
-set_option genInjectivity false in
 /-- The original scaled inverse applied to one retained right-hand side.
 
 Both readbacks identify the canonical fraction-free computation, even when its

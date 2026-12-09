@@ -117,7 +117,6 @@ open Purelib.Data.Rat.Fraction.Compatibility
 
 variable {bounds : ReciprocalPaddedInverse.UniformBounds regular.padded}
 
-set_option genInjectivity false in
 /-- Positivity, caching specification equalities and endpoint budget payment for a basis restoration request. -/
 structure BasisRestorationRequestLaws (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
     (joined : ArcOwners.Join first last)
@@ -143,7 +142,6 @@ structure BasisRestorationRequestLaws (basis : ReciprocalPaddedBasisBounds.Basis
   /-- The common stage is exactly the maximum of all retained comparison indices. -/
   index_eq : stage = max radial.index (max comparison.leftIndex comparison.rightIndex)
 
-set_option genInjectivity false in
 /-- A shared request for the actual joined root coordinates, endpoint gaps and radial-potential restoration.
 
 It retains separate endpoint and radial allowances and one sufficient stage before coefficient-dependent evaluation. -/

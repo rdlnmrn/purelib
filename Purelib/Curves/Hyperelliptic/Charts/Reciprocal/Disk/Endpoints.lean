@@ -101,7 +101,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   {differential : Differential genus} {index : Nat} {box :
     Geometry.Rational.Box}
 
-set_option genInjectivity false in
 /-- Cache a disk endpoint value and its exact coefficient provenance.
 
 The original primitive sample and quotient-coordinate occurrence determine the

@@ -47,7 +47,6 @@ theorem readingRange_width {source : Fraction.Rational → BoundProcess}
     (tag.reading.upper - tag.reading.lower) + (variation + variation)
   ring1
 
-set_option genInjectivity false in
 /-- Budget, mesh and grid-construction laws for `Preparation`. -/
 structure PreparationLaws {source : Fraction.Rational → BoundProcess}
     (modulus : Rational.Uniform.Numerical source) (request pointRequest : AccuracyRequest)
@@ -61,7 +60,6 @@ structure PreparationLaws {source : Fraction.Rational → BoundProcess}
   /-- The partition is the original finite grid construction. -/
   partition_eq : partition = Uniform.Grid.forWidth mesh
 
-set_option genInjectivity false in
 /-- A numerical integration request with its actual point and variation budgets and computed mesh.
 
 The original point-process family and modulus remain the indexed owners.
@@ -273,7 +271,6 @@ theorem frontierCached_width_lt {source : Fraction.Rational → BoundProcess}
 
 end Preparation
 
-set_option genInjectivity false in
 /-- An actual finite numerical integration request and its cached point enclosures.
 
 The original preparation and numerical frontier are retained together. The
@@ -288,7 +285,6 @@ structure Result {source : Fraction.Rational → BoundProcess} (modulus : Ration
 
 constructive_injectivity Result
 
-set_option genInjectivity false in
 /-- A numerical request constructed from an actual retained bank of point observations.
 
 The preparation, original bank and resulting numerical frontier remain

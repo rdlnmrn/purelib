@@ -56,7 +56,6 @@ variable {bounds : next.RootBounds} {budget : RootStepBudget bounds}
   {start : Rational} {count : Nat} {fibre : RootFibre next start} {inside : nextInterval.Contains start}
   {polynomial : CoefficientPolynomial}
 
-set_option genInjectivity false in
 /-- Restart the actual preceding owner family at the next leg's common endpoint.
 
 The old and new affine preparations can have independent bounds. The

@@ -84,7 +84,6 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
   {request : RegularRequests.RegularRequest prepared totalTarget areaTarget floor}
   {retained : ParentPaths.ComparedCells source capSample depth prepared.bank}
 
-set_option genInjectivity false in
 /-- The unsigned polynomial is the same one used by cap energy. Its total
 is specified independently; only area is invariant under the retained sign. -/
 structure UnsignedRefinement (evaluated : RegularRequests.RegularRequest.Evaluation

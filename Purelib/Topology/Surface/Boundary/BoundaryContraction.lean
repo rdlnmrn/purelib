@@ -303,7 +303,6 @@ end BoundaryContraction.DisjointVertexGroups
 
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
-set_option genInjectivity false in
 /-- Retain representative vertices and the complete normalization table.
 
 The cached cycle source groups preserve their physical boundary owner. The

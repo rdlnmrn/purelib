@@ -6,7 +6,6 @@ import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Apart
-import Purelib.Approximation.Gaussian.Name.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Apart
@@ -15,18 +14,15 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruenc
 import Purelib.Approximation.Gaussian.Process.Apart.Possible
 import Purelib.Approximation.Gaussian.Process.Apart.Preparation
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
+public import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Square
+import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Constant
-import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
-import Purelib.Approximation.Gaussian.Sequence.Name.Exact
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.RootIsolation.Track.Basic
 
@@ -37,12 +33,9 @@ import Purelib.Approximation.Gaussian.Sequence.Process
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Approximation.Gaussian.Sequence.Name
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
-import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 
@@ -455,103 +448,13 @@ while retaining pointwise square samples. -/
     (track : WindingOneTrack
       (Gaussian.rootPolynomial parameter
         SquareRootDegree.degreeTwo) ambient) : Approximation :=
-  let source := approximation track
-  let scale := 4 * source.centerBound *
-    CoherentRoot.scale track
-  { sample := fun index => source.sample index * source.sample index
-    radiusSq := quarterRadius scale
-    radiusSq_nonneg := quarterRadius_nonneg
-      (Arithmetic.mul_nonneg_direct
-        (Arithmetic.mul_nonneg_direct (by decide)
-          source.centerBound_nonneg)
-        (CoherentRoot.scale_positive track).le)
-    later_close := by
-      intro earlier later order
-      have movement := source.later_close order
-      have sourceRadiusLe : source.radiusSq earlier <=
-          quarterRadius
-            (CoherentRoot.scale track) earlier :=
-        quarterRadius_antitone
-          (CoherentRoot.scale_positive track).le
-          (show earlier ≤ max (baseIndex track) earlier from by
-            rw [Order.max_eq_natMax]
-            exact Order.le_max_right (baseIndex track) earlier)
-      have firstTerm :
-          Norm.Basic.normSq ((source.sample later - source.sample earlier) *
-              source.sample later) <=
-            quarterRadius
-                (CoherentRoot.scale track) earlier *
-              source.centerBound := by
-        rw [Norm.Basic.normSq_mul]
-        exact Arithmetic.mul_le_mul_direct
-          (movement.trans sourceRadiusLe) (source.sample_bounded later)
-          (Norm.Basic.normSq_nonneg _) (quarterRadius_nonneg
-            (CoherentRoot.scale_positive track).le earlier)
-      have secondTerm :
-          Norm.Basic.normSq (source.sample earlier *
-              (source.sample later - source.sample earlier)) <=
-            source.centerBound *
-              quarterRadius
-                (CoherentRoot.scale track) earlier := by
-        rw [Norm.Basic.normSq_mul]
-        exact Arithmetic.mul_le_mul_direct
-          (source.sample_bounded earlier) (movement.trans sourceRadiusLe)
-          (Norm.Basic.normSq_nonneg _) source.centerBound_nonneg
-      have identity :
-          source.sample later * source.sample later -
-              source.sample earlier * source.sample earlier =
-            (source.sample later - source.sample earlier) *
-                source.sample later +
-              source.sample earlier *
-                (source.sample later - source.sample earlier) := by
-        apply Basic.ext <;>
-          simp only [Basic.sub_re, Basic.sub_im, Basic.add_re, Basic.add_im, Basic.mul_re, Basic.mul_im] <;> ring1
-      rw [identity]
-      calc
-        Norm.Basic.normSq
-            ((source.sample later - source.sample earlier) *
-                source.sample later +
-              source.sample earlier *
-                (source.sample later - source.sample earlier)) <=
-          2 *
-            (Norm.Basic.normSq ((source.sample later - source.sample earlier) *
-                source.sample later) +
-              Norm.Basic.normSq (source.sample earlier *
-                (source.sample later - source.sample earlier))) :=
-          Norm.Bounds.normSq_add_le_two _ _
-        _ <= 2 *
-            (quarterRadius
-                (CoherentRoot.scale track) earlier *
-                source.centerBound +
-              source.centerBound *
-                quarterRadius
-                  (CoherentRoot.scale track) earlier) :=
-          Arithmetic.mul_le_mul_of_nonneg_left_direct
-            (add_le_add firstTerm secondTerm) (by decide)
-        _ = quarterRadius scale earlier := by
-          rw [quarterRadius_eq_mul_pow,
-            quarterRadius_eq_mul_pow]
-          dsimp only [scale]
-          ring1
-    refineIndex current target _ :=
-      Geometric.Search.firstQuarterBelow scale current target
-    refineIndex_ge current target _ :=
-      Geometric.Search.firstQuarterBelow_ge scale current target
-    refineIndex_accurate :=
-      Geometric.Search.firstQuarterBelow_accurate scale
-        (Arithmetic.mul_nonneg_direct
-          (Arithmetic.mul_nonneg_direct (by decide)
-            source.centerBound_nonneg)
-          (CoherentRoot.scale_positive track).le)
-    centerBound := source.centerBound * source.centerBound
-    centerBound_nonneg := Arithmetic.mul_nonneg_direct
-      source.centerBound_nonneg source.centerBound_nonneg
-    sample_bounded := by
-      intro index
-      rw [Norm.Basic.normSq_mul]
-      exact Arithmetic.mul_le_mul_direct
-        (source.sample_bounded index) (source.sample_bounded index)
-        (Norm.Basic.normSq_nonneg _) source.centerBound_nonneg }
+  Purelib.Approximation.Gaussian.Sequence.Arithmetic.Square.squareOfRadiusBound
+    (approximation track) (CoherentRoot.scale track)
+    (CoherentRoot.scale_positive track).le fun index =>
+      quarterRadius_antitone (CoherentRoot.scale_positive track).le
+        (show index ≤ max (baseIndex track) index from by
+          rw [Order.max_eq_natMax]
+          exact Order.le_max_right _ _)
 
 open Purelib.Polynomial.Power in
 open Purelib.Riemann.RootContinuation in
@@ -582,44 +485,11 @@ below the requested tolerance. -/
         SquareRootDegree.degreeTwo) ambient) :
     Equivalence.Equivalent
       (squareApproximation track)
-      (Sequence.Constant.constantApproximation parameter) where
-  compare := by
-    intro leftStart rightStart target positive
-    let start := max leftStart rightStart
-    let scale := CoherentRoot.residualScale
-      (Gaussian.rootPolynomial parameter
-        SquareRootDegree.degreeTwo)
-      ambient track
-    let index := Geometric.Search.firstQuarterBelow scale start target
-    have radiusSmall : quarterRadius scale index < target :=
-      Geometric.Search.firstQuarterBelow_accurate scale
-        (CoherentRoot.residualScale_nonneg
-          (Gaussian.rootPolynomial parameter
-            SquareRootDegree.degreeTwo)
-          ambient track) start target positive
-    exact
-      { leftIndex := index
-        rightIndex := index
-        left_ge := (show leftStart ≤ max leftStart rightStart from by
-          rw [Order.max_eq_natMax]
-          exact Order.le_max_left _ _).trans
-          (Geometric.Search.firstQuarterBelow_ge scale start target)
-        right_ge := (show rightStart ≤ max leftStart rightStart from by
-          rw [Order.max_eq_natMax]
-          exact Order.le_max_right _ _).trans
-          (Geometric.Search.firstQuarterBelow_ge scale start target)
-        close := by
-          intro leftLater rightLater leftOrder _rightOrder
-          have residualBound := sample_residual_le track leftLater
-          have radiusLater := quarterRadius_antitone
-            (CoherentRoot.residualScale_nonneg
-              (Gaussian.rootPolynomial parameter
-                SquareRootDegree.degreeTwo)
-              ambient track) leftOrder
-          simpa only [squareApproximation_sample,
-            Sequence.Constant.constantApproximation,
-            normSq, Norm.Basic.normSq, pow_two] using
-              residualBound.trans_lt (radiusLater.trans_lt radiusSmall) }
+      (Sequence.Constant.constantApproximation parameter) :=
+  Equivalence.Equivalent.of_geometric_residual_common _ parameter _
+    (CoherentRoot.residualScale_nonneg _ _ track) fun index => by
+      simpa only [squareApproximation_sample, Purelib.Data.Gaussian.Norm.Basic.normSq_eq_canonical]
+        using sample_residual_le track index
 
 section
 open Purelib.Approximation.Gaussian
@@ -636,26 +506,10 @@ comparison. -/
     NamedEquivalent
       (CoherentNamed.mul
         (rawRoot track) (rawRoot track)).name
-      (Name.Basic.Named.exact parameter) := by
-  let source := approximation track
-  let product := squareApproximation track
-  have actualToProduct : NamedEquivalent
-      (Name.Basic.Named.mul source.toNamed source.toNamed)
-      product.toNamed :=
-    Sequence.Arithmetic.Multiplication.Bridge.mulToNamed_equivalent_pointwise
-      source source product (by intro index; rfl)
-  have productToConstant : NamedEquivalent product.toNamed
-      (Sequence.Constant.constantApproximation parameter).toNamed :=
-    Sequence.Name.Equivalence.approximationEquivalent_toNamed
-      (squareApproximation_equivalent_parameter track)
-  exact Equivalence.NamedEquivalent.trans
-    (by simpa only [rawRoot,
-      CoherentNamed.mul,
-      CoherentNamed.ofApproximation, source, product]
-      using actualToProduct)
-    (Equivalence.NamedEquivalent.trans productToConstant
-      (Equivalence.NamedEquivalent.symm
-        (Sequence.Name.Exact.exact_toConstantNamed parameter)))
+      (Name.Basic.Named.exact parameter) :=
+  Sequence.Arithmetic.Square.namedSquare_equivalent_exact (approximation track)
+    (squareApproximation track) parameter (squareApproximation_sample track)
+    (squareApproximation_equivalent_parameter track)
 
 /-- The apartness-prepared root squares operationally to the exact original radicand.
 
@@ -687,7 +541,6 @@ Multiplication respects the retained equivalence between the prepared name and i
 end
 
 open Purelib.Approximation.Gaussian in
-set_option genInjectivity false in
 /-- A coherent root name retaining both apartness and operational equality of its square with the radicand.
 
 The square comparison refers to the exact retained name, so the value and its division-safe certificate share the same

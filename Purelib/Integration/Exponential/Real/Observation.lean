@@ -52,7 +52,6 @@ abbrev Query := Point × Coordinate.Observation.Request Nat
 /-- A reply retains the rational point owning its original Gaussian operation. -/
 abbrev Reply := Σ point : Point, Coordinate.Observation.Reply (process point)
 
-set_option genInjectivity false in
 /-- A Gaussian reply identifies a different rational point or a different original operation. -/
 inductive Failure where
   /-- The reply belongs to a different rational point. -/
@@ -340,7 +339,6 @@ namespace Progress
 section
 attribute [local irreducible] Previous Selected Refined
 
-set_option genInjectivity false in
 /-- An actual returned refinement and the exact original selected predecessor. -/
 structure Pending (point : Point) (request : AccuracyRequest)
     (choice : NumericalPoint.Selection Horner.Real.source point.val request) (Error : Type) where
@@ -351,7 +349,6 @@ structure Pending (point : Point) (request : AccuracyRequest)
 
 constructive_injectivity Pending
 
-set_option genInjectivity false in
 /-- A failed point decision, retaining its intermediate refinement when available. -/
 inductive SelectionFailure (point : Point) (request : AccuracyRequest)
     (choice : NumericalPoint.Selection Horner.Real.source point.val request) (Error : Type) where

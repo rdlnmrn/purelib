@@ -86,7 +86,6 @@ section RetainedCofactorFields
 -- The cofactor index reads the original point through this computed coordinate.
 attribute [local irreducible] Conic.Point.base
 
-set_option genInjectivity false in
 /-- One residual-controlled constant cell with its original retained lift, reading and signed window.
 
 The accuracy request and its payment remain attached to the actual reading.

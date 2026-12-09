@@ -140,7 +140,6 @@ private theorem modNeg_add {modulus : Nat} (a b : Fin modulus) :
 
 /-! ## Finite quandle 2-cocycles -/
 
-set_option genInjectivity false in
 /-- A finite quandle 2-cocycle on `Q` with coefficients in `ℤ / modulus ℤ`. -/
 structure QuandleCocycle {m : Nat} (Q : FiniteQuandle m) (modulus : Nat) (hMod : 0 < modulus) where
   /-- Local crossing Boltzmann weight `φ(a, b) ∈ Fin modulus`. -/

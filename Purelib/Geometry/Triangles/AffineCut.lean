@@ -431,7 +431,6 @@ theorem childFactory_second (triangle : CoordinateTriangle) (firstCut lastCut : 
 theorem childFactory_third (triangle : CoordinateTriangle) (firstCut lastCut : Canonical) :
     (childFactory triangle firstCut lastCut).2.2 = ⟨firstCut, triangle.third, lastCut⟩ := (rfl)
 
-set_option genInjectivity false in
 /-- The specification equalities retained by a `CrossingCache`. -/
 structure CrossingCacheLaws (first last : Canonical) (triangle : CoordinateTriangle)
     (apex : Apex first last triangle) (original : CoordinateTriangle) (fractions : Rational × Rational)
@@ -452,7 +451,6 @@ structure CrossingCacheLaws (first last : Canonical) (triangle : CoordinateTrian
   /-- The whole retained patch is the original two-seam constructor. -/
   patch_eq : patch = TriangleCut.build
 
-set_option genInjectivity false in
 /-- Retain both original fraction computations, both actual affine points, and the complete sewn patch.
 
 The three children remain distinct occurrences. If a fraction is one, its
@@ -799,7 +797,6 @@ abbrev Classification.Work (first last : Canonical) (triangle : CoordinateTriang
   | .inr (.inr apex) =>
       {value : CrossingCache first last triangle apex // value = acquireCrossing first last triangle apex}
 
-set_option genInjectivity false in
 /-- Retain the whole original triangle, total classification and actual branch work with factory equations. -/
 structure Cut (first last : Canonical) (triangle : CoordinateTriangle) where
   /-- The complete original coordinate triangle retained in every alternative. -/

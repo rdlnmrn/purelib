@@ -68,6 +68,16 @@ passes that same point, vanishing equation and nonzero witness to its encoder. -
   · exact .zero (by simpa only [zero] using root.root)
   · exact .nonzero (Roots.CCL.Terminal.Build.nonzeroTerminal root.point root.root zero)
 
+/-- Encoding an exact root retains its point in both the zero and nonzero cases. -/
+theorem terminalOfExactRoot_point
+    {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
+    (root : Dense.Gaussian.Roots.Certificate.ExactRoot p) :
+    (terminalOfExactRoot root).point = root.point := by
+  unfold terminalOfExactRoot
+  split
+  · exact ‹root.point = 0›.symm
+  · rfl
+
 end Purelib.RootIsolation.Roots.CCL.Terminal.Build
 
 end

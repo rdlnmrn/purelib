@@ -143,7 +143,6 @@ section
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ZeroPeriods.PeriodMesh
 
-set_option genInjectivity false in
 /-- A retained original face-period sample with requested fragment comparison and exact vanishing primitive sum.
 
 The actual closed path, parent mesh and differential remain the owners of both the integration sample and telescoping

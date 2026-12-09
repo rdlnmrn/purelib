@@ -78,7 +78,6 @@ section
 
 attribute [local irreducible] InputSidecar RowChannel RowEvidence rowChannel
 
-set_option genInjectivity false in
 /-- Original-input, matrix-request and row-construction laws for cached integral fractional rows. -/
 structure RowsLaws (input : InputSidecar tau) (matrix : IntegralMatrix)
     (source : InputSidecar tau) (request : IntegralMatrix)
@@ -101,7 +100,6 @@ structure RowsLaws (input : InputSidecar tau) (matrix : IntegralMatrix)
     Eq.ndrec (motive := fun channel : RowChannel => RowEvidence channel)
       numeratorEvidence numerator_eq = row input matrix 1
 
-set_option genInjectivity false in
 /-- Both original row sidecars, cached for one retained input and requested matrix. -/
 structure Rows (input : InputSidecar tau) (matrix : IntegralMatrix) where
   /-- The complete original algebraic input. -/
@@ -251,7 +249,6 @@ attribute [local irreducible] fractionalDenominator Rows.decide Rows.output Rows
   Purelib.Approximation.Matrix.Operational.Integral.Basic.integralGeometricMatrix
   Purelib.Approximation.Matrix.Operational.Integral.Basic.integralNamedMatrix
 
-set_option genInjectivity false in
 /-- A successful row cache and its actual action at the same prepared denominator. -/
 structure Head {input : Sidecar tau} {matrix : IntegralMatrix}
     (rows : Rows input matrix) (preparation : Prepared.DenominatorPreparation (fractionalDenominator matrix tau)) :

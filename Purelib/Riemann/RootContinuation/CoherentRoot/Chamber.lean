@@ -27,7 +27,6 @@ open Purelib.RootIsolation.Progressive.Chamber.Path.Basic (ChamberPath)
 open Purelib.Geometry.Rational
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
-set_option genInjectivity false in
 /-- One original chamber occurrence with its retained local numerical program.
 
 The frame and degree-bounded index retain mathematical ownership. The same
@@ -169,7 +168,6 @@ theorem transport_inverse {frame : ChamberFrame} {index other : frame.Index}
 
 end Root
 
-set_option genInjectivity false in
 /-- Numerical caches along one exact original chamber path and starting occurrence.
 
 Each constructor retains the next original matched occurrence and its numerical
@@ -450,7 +448,6 @@ theorem reverse_endpoint {start finish : ChamberFrame} {path : ChamberPath start
         rewrite (config := {transparency := .default}) [Root.transport_trans]
         rfl
 
-set_option genInjectivity false in
 /-- A retained forward trace paired with actual numerical continuation along its reversed path.
 
 The backward trace starts at the exact cached forward endpoint. Its original

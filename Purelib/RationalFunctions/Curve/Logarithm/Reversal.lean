@@ -875,7 +875,6 @@ theorem restrictionEntries_stationary {source : BranchAt curve} {targets : List 
   Cell.Oriented.restrictionEntryWithStationary_crossings prepared whole (word.step index) (strict index)
     (sourceInside index) (targetInside index) same
 
-set_option genInjectivity false in
 /-- Retained original word and its materialized restriction entries.
 
 The original curve, preparation, comparison and word remain available with

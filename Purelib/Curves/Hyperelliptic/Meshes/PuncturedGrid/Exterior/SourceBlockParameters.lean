@@ -157,7 +157,6 @@ theorem signed_outside {columns rows : Nat} {geometry : RectangularInverseModels
 
 end SourceBlockParameters
 
-set_option genInjectivity false in
 /-- The original paired source occurrence and executable parameter range covering one physical side block.
 
 The retained finite index, strict signed endpoint order and parameter correspondence preserve the selected parent. -/

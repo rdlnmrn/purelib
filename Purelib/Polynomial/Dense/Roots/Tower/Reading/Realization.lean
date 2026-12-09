@@ -34,7 +34,6 @@ universe u
     (embed : Canonical → K) : Type u :=
   GaussianReading parameters.finalWeight (fun coefficient => tower.embed (embed coefficient))
 
-set_option genInjectivity false in
 /-- The actual paid original observations and cached readings of one complete budget.
 
 The same original tower, parameter chain, budget and initial Gaussian reading
@@ -74,7 +73,6 @@ inductive Trace : {K : Type u} → [ring : CommRing K] → [equality : Decidable
 
 constructive_injectivity Trace
 
-set_option genInjectivity false in
 /-- A cached final reading with every actual paid original stage and its endpoint certificate.
 
 The endpoint is retained directly rather than recovered by executable

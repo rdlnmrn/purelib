@@ -49,7 +49,6 @@ open TetrahedronInspection (Inspection)
 variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
   {prepared : Prepared input equation}
 
-set_option genInjectivity false in
 /-- A productive Cartesian name with an original face and rational convex weights at each stage.
 
 The finite face presentations may vary arbitrarily. Every stored pair
@@ -133,7 +132,6 @@ variable {proposal : MeshProposal prepared.flat.source} {mesh : SectionMesh prop
 
 end PointProjection
 
-set_option genInjectivity false in
 /-- The original point obtained by lifting all sufficiently late presentations of one productive mesh name.
 
 Every stage retains the actual original face lift and its original

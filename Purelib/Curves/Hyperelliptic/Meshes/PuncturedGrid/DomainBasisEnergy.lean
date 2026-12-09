@@ -143,7 +143,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {domain : PeriodDomain models sheet} {stage : Nat}
   {triangles : List (ModelTriangle domain.geometry)}
 
-set_option genInjectivity false in
 /-- The row function selects existing cached domain primitives. The materialized readings and coefficients retain exact
 readbacks to those particular caches. -/
 structure BasisReadings (cached : (row : Fin genus) → DomainPrimitives domain

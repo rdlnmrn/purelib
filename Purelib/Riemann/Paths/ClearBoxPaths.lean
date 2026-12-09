@@ -54,7 +54,6 @@ end
 open Purelib.Data in
 open Purelib.Polynomial in
 open Purelib.Geometry in
-set_option genInjectivity false in
 /-- A clear axis-aligned connector within the retained rectangle using at most two segments. -/
 structure Route (polynomial : Geometry.ClearPath.GaussianPolynomial) (box : Rational.Box) (start finish
   : Gaussian.Basic.Canonical) where

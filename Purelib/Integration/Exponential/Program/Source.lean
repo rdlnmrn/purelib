@@ -28,7 +28,6 @@ open Purelib.Integration.Exponential
 open Purelib.Integration.Polynomial.Gaussian
 open Purelib.Integration.Program.Gaussian.Cached
 
-set_option genInjectivity false in
 /-- An original cached exponential stage and the source enclosure for its selected finite Taylor depth.
 
 The original policy, schedule, stage index and accuracy request remain

@@ -19,7 +19,6 @@ open Purelib.Data.Rat.Bounds.Abs (abs_of_nonnegative abs_of_nonpositive)
 open Purelib.Data.Rat.Interval (Bounds)
 open Purelib.Data.Rat.Interval.Arithmetic (constant hull hull_contains_left hull_contains_right)
 
-set_option genInjectivity false in
 /-- A closed spatial box retains its three original rational coordinate intervals.
 
 An interval can have zero width, so the same owner also represents a face of

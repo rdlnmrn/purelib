@@ -34,7 +34,6 @@ variable {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
   (clearances : Clearance.Box.Line.Elimination.Provider.AxisClearances elimination)
   (initialProposal : Gaussian.Basic.Canonical)
 
-set_option genInjectivity false in
 /-- One actually inspected rounded proposal, with the numerical data used by its accepted or rejected branch. -/
 inductive Attempted where
   /-- The exact precision, proposal and center of the first accepted refinement. -/
@@ -46,7 +45,6 @@ inductive Attempted where
   /-- A rejected nonstationary center retains the exact next Newton proposal. -/
   | rejected (bits : Nat) (proposal center derivative next : Gaussian.Basic.Canonical)
 
-set_option genInjectivity false in
 /-- The retained ordered runtime steps are the actual finite search execution at the displayed cursor. -/
 inductive DataExecution : Nat → Nat → Gaussian.Basic.Canonical →
     List (Attempted current epsilon) → Option (Refinement current epsilon) → Prop where
@@ -85,7 +83,6 @@ inductive DataExecution : Nat → Nat → Gaussian.Basic.Canonical →
       (tail : DataExecution remaining (bits + 2) next steps result) :
       DataExecution (remaining + 1) bits proposal (.rejected bits proposal center derivative next :: steps) result
 
-set_option genInjectivity false in
 /-- An exact finished search retaining every actual attempted center and update from the displayed continuation.
 
 The runtime list and terminal certificate refer to the same checked execution;

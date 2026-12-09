@@ -126,7 +126,6 @@ theorem PieceMeshes.exactRootJoin_incidences {polynomial : GaussianPolynomial} {
     rw [rightValue]
     exact ⟨le_rfl, (meshes.atIndex join.rightIndex).ordered⟩
 
-set_option genInjectivity false in
 /-- Complete exact-parameter incidences and their original cached preparations.
 
 The retained list is the actual finite selection, and every preparation is

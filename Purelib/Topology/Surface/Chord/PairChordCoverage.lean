@@ -53,7 +53,6 @@ open _root_.Purelib.Topology.Surface.Cut.Chord renaming CutBoundaryWord -> Chord
 
 variable {source target : Nat} {labels : Fin source → Fin target}
 
-set_option genInjectivity false in
 /-- An original cut pair located at its two-sided generator coordinate in the retained alphabet. -/
 structure PairGenerator {edges : List (Stokes.OrientedEdge source)}
     (bank : BoundaryWord.CutAlphabet labels edges) (pair : ProjectedEdgePairs.ProjectedEdgePair labels) where
@@ -169,7 +168,6 @@ theorem pair_edges_mem (pairing : ProjectedEdgePairs.ProjectedEdgePairing labels
   exact ⟨(EdgeReordering.mem_iff pairing.incidence _).mpr (Membership.mem_append.mpr (Or.inr occurrences.1)),
     (EdgeReordering.mem_iff pairing.incidence _).mpr (Membership.mem_append.mpr (Or.inr occurrences.2))⟩
 
-set_option genInjectivity false in
 /-- The original pair and the chosen chord share literal cut edges, not merely their projected labels. All selected data
 can be cached together. -/
 structure PairChord (pairing : ProjectedEdgePairs.ProjectedEdgePairing labels edges) (pair :

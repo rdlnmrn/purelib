@@ -709,7 +709,6 @@ separately from the root-diameter contribution. -/
     PreparedConstantModels.PreparedEdge.rootErrorCoefficient
       differential segment * rootDiameter
 
-set_option genInjectivity false in
 /-- Retained point and root coefficients with their combined local error value.
 
 The two retained error coefficients are nonnegative and bounded at the displayed
@@ -1165,7 +1164,6 @@ theorem allParentsProper_map_recast {genus : Nat}
       ⟨proper.1, allParentsProper_map_recast proper.2⟩
 
 set_option linter.unusedVariables false in
-set_option genInjectivity false in
 open Purelib.Geometry.Path.Gaussian in
 /-- Original centered edges joined at their exact lifted coordinate and sheet endpoints.
 
@@ -1369,7 +1367,6 @@ theorem path_recast {genus : Nat}
 
 end DirectPathChain
 
-set_option genInjectivity false in
 open Purelib.Approximation.Rational in
 open Purelib.Geometry.Path.Gaussian in
 open Purelib.Integration.Polynomial.Gaussian.Path in
@@ -1797,7 +1794,6 @@ private theorem localDyadicBlock_children_recast {genus : Nat}
 
 end
 
-set_option genInjectivity false in
 open Purelib.Integration.Polynomial.Gaussian.Path in
 /-- Count, parameter-order, movement, model-error, and displacement laws for a direct parent block. -/
 structure DirectParentBlockLaws {genus : Nat}
@@ -1825,7 +1821,6 @@ structure DirectParentBlockLaws {genus : Nat}
       (children.map PreparedSubdivisionModelCore.CenteredEdge.model) =
     parent.model.displacement
 
-set_option genInjectivity false in
 open Purelib.Geometry.Path.Gaussian in
 /-- A complete direct dyadic child block retaining its depth, diameter and exact parent comparison.
 
@@ -2927,7 +2922,6 @@ theorem completePreparedDyadicIntegralNormSqSumBound_le_ceilBound
 
 end
 
-set_option genInjectivity false in
 /-- The two scalar preflight estimates for a complete prepared segment.
 
 The record stores a total weighted-allowance estimate and an estimate for the sum of squared integral samples; the
@@ -4099,7 +4093,6 @@ end
 
 end DirectParentBlock
 
-set_option genInjectivity false in
 /-- A direct refinement block for each entry of the original parent-edge list.
 
 The dependent list retains each parent's own dyadic child block, including its geometric, root-comparison and
@@ -4185,7 +4178,6 @@ The resulting chain uses the exact concatenated child list and preserves the ori
 
 end DirectBlockRefinement
 
-set_option genInjectivity false in
 open Purelib.Geometry.Path.Gaussian in
 /-- A proper ordered centered-edge list with its original lifted endpoints and direct path chain.
 

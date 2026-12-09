@@ -42,7 +42,6 @@ open Purelib.Topology.Surface.Boundary.BoundaryCaps.Attachment (FamilyPreparatio
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)
 open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (SourceContact SourceEdge)
 
-set_option genInjectivity false in
 /-- Normalized period matrix `Ω = A⁻¹ B`, synchronized quotient and Riemann bilinear relations. -/
 public structure PurePeriodsNormalized {g : Nat} (aMatrix bMatrix : NamedMatrix g)
     (scalarFloor : ScalarTailLowerCertificate aMatrix) where
@@ -60,7 +59,6 @@ public structure PurePeriodsNormalized {g : Nat} (aMatrix bMatrix : NamedMatrix 
   /-- Symmetry `Ω = Ωᵀ` of the normalized period matrix. -/
   symmetry : MatrixEquivalent omega (transpose omega)
 
-set_option genInjectivity false in
 /-- Pure dimension-`g` period theorem package independent of curve-specific geometry binders. -/
 public structure PurePeriods (g : Nat) where
   /-- The retained named A-period matrix. -/

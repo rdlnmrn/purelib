@@ -33,7 +33,6 @@ variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
 
 section
 
-set_option genInjectivity false in
 /-- A proposed spread value with an explicit candidate square witness.
 
 The record retains the value and root; a table certificate separately checks that the residual vanishes. -/
@@ -43,7 +42,6 @@ structure SpreadRow (R : Type*) where
 
 constructive_injectivity SpreadRow
 
-set_option genInjectivity false in
 /-- A proposed square-spread value with its two explicit candidate roots.
 
 The roots witness the value and its spread radicand when the associated residual pair vanishes. -/

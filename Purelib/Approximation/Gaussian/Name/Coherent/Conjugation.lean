@@ -57,25 +57,32 @@ def conj_respects {first second : CoherentNamed} (equivalent : NamedEquivalent f
     exact comparison.close firstOrder secondOrder
 
 /-- Conjugating an original channel realizes an actual retained target with conjugated same-index readings. -/
-def conj_geometricWith {channel : CoherentNamed} (source target : GeometricApproximation)
-    (equivalent : NamedEquivalent channel.name source.toApproximation.toNamed)
+def conj_approximationWith {channel : CoherentNamed} (source target : Sequence.ApproximationData)
+    (equivalent : NamedEquivalent channel.name source.toNamed)
     (sample_eq : ∀ index, target.sample index = Basic.conj (source.sample index)) :
-    NamedEquivalent (conj channel).name target.toApproximation.toNamed := by
+    NamedEquivalent (conj channel).name target.toNamed := by
   let compared := Equivalence.Equivalent.trans equivalent
-    (Equivalence.Equivalent.toNamed_sampling source.toApproximation)
+    (Equivalence.Equivalent.toNamed_sampling source)
   have direct : Equivalence.Equivalent (Name.Sampling.approximation (conj channel).name)
-      target.toApproximation := by
+      target := by
     refine ⟨?_⟩
     intro firstStart secondStart target positive
     let comparison := compared.compare firstStart secondStart target positive
     refine ⟨comparison.leftIndex, comparison.rightIndex, comparison.left_ge, comparison.right_ge, ?_⟩
     intro firstLater secondLater firstOrder secondOrder
-    rw [conj_sample, GeometricApproximation.toApproximation_sample, sample_eq secondLater,
+    rw [conj_sample, sample_eq secondLater,
       Basic.conj_eq_canonical, Basic.conj_eq_canonical,
       ← Basic.Canonical.conj_sub, ← Basic.conj_eq_canonical, Norm.Basic.normSq_conj]
     exact comparison.close firstOrder secondOrder
   exact Equivalence.Equivalent.trans direct
-    (Equivalence.Equivalent.symm (Equivalence.Equivalent.toNamed_sampling target.toApproximation))
+    (Equivalence.Equivalent.symm (Equivalence.Equivalent.toNamed_sampling target))
+
+/-- Geometric samplers with conjugate readings realize the conjugated original channel. -/
+def conj_geometricWith {channel : CoherentNamed} (source target : GeometricApproximation)
+    (equivalent : NamedEquivalent channel.name source.toApproximation.toNamed)
+    (sample_eq : ∀ index, target.sample index = Basic.conj (source.sample index)) :
+    NamedEquivalent (conj channel).name target.toApproximation.toNamed :=
+  conj_approximationWith source.toApproximation target.toApproximation equivalent sample_eq
 
 /-- Conjugating an original realization agrees with conjugating its same retained geometric sample program. -/
 def conj_geometric {channel : CoherentNamed} (source : GeometricApproximation)

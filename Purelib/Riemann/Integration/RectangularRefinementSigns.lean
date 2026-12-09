@@ -88,7 +88,6 @@ theorem refine_flatGrid (transitions : Transitions bank) (index : Nat) :
 end Transitions
 
 open Purelib in
-set_option genInjectivity false in
 /-- An original rectangular bank's retained transition signs and gauge on that exact sign grid.
 
 The gauge is indexed by the cached transitions, so later refinement can preserve the same original sheet choices. -/

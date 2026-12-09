@@ -143,7 +143,6 @@ theorem sourceMaximum_nonnegative {parents : List (CenteredEdge curve differenti
   | nil => exact le_rfl
   | cons patch data cover tail ih => exact ih.trans (Basic.le_max_right ..)
 
-set_option genInjectivity false in
 /-- One differential's retained patch, uniform reciprocal model data and cover on a parent edge. -/
 structure PlanSide (parent : CenteredEdge curve differential) where
   /-- The original prepared patch on this retained parent. -/
@@ -153,7 +152,6 @@ structure PlanSide (parent : CenteredEdge curve differential) where
   /-- The actual retained cover on the original parent. -/
   cover : Cover data
 
-set_option genInjectivity false in
 /-- Common-ribbon, paired-area, total-discrepancy and controlled-source requests for `Plan`. -/
 structure PlanRequests (regular : RegularBounds.Data cap)
     {parent : CenteredEdge curve differential}
@@ -171,7 +169,6 @@ structure PlanRequests (regular : RegularBounds.Data cap)
   /-- The original second-differential controlled local plan with that same allowance. -/
   otherSource : CoupledLocalPlan secondSide.data allowance allowance allowance minimum
 
-set_option genInjectivity false in
 /-- One original parent's paired covers, complete common mesh and paid area, total and controlled-source requests. -/
 structure Plan (regular : RegularBounds.Data cap)
     (differential other : Differential genus) (allowance : Coordinate) (minimum : Nat) where
@@ -371,7 +368,6 @@ theorem depth_le {plans : List (Plan regular
 
 end Plan
 
-set_option genInjectivity false in
 /-- Cached common source-slope ceiling, full-area coefficient, movement mass and allowance scalars. -/
 structure RequestBudget where
   /-- The cached common upper bound on both original parent-cover source slopes. -/
@@ -383,7 +379,6 @@ structure RequestBudget where
   /-- The cached positive common allowance paying all original local and whole-path obligations. -/
   allowance : Coordinate
 
-set_option genInjectivity false in
 /-- Cached common model stage and maximum common-cover depth across all paired parent plans. -/
 structure RequestSchedule where
   /-- The cached sufficient stage for all original paired parent plans. -/
@@ -391,7 +386,6 @@ structure RequestSchedule where
   /-- The cached maximum common-cover depth across all actual original parent plans. -/
   depth : Nat
 
-set_option genInjectivity false in
 /-- Defining equations and nonnegativity laws for the cached paired parent request budget scalars. -/
 structure RequestBudgetEquations {parents : List (CenteredEdge curve differential)}
     (left : ParentCovers parents) (right : ParentCovers (parents.map (recastCenteredEdge other)))
@@ -411,7 +405,6 @@ structure RequestBudgetEquations {parents : List (CenteredEdge curve differentia
   allowance_eq : budget.allowance = min 1 (min (Aggregate.perTerm target parents.length)
     (min (target / (budget.coefficient + 1)) ((target / 2) / (budget.sourceMass + 1))))
 
-set_option genInjectivity false in
 /-- Positivity and target-payment bounds for the cached paired parent request allowance. -/
 structure RequestBudgetBounds (parents : List (CenteredEdge curve differential))
     (target : Coordinate) (budget : RequestBudget) : Prop where
@@ -426,7 +419,6 @@ structure RequestBudgetBounds (parents : List (CenteredEdge curve differential))
   /-- The original full-area coefficient times the retained allowance is below the requested target. -/
   full_paid : budget.coefficient * budget.allowance < target
 
-set_option genInjectivity false in
 /-- Parent properness, projection, slope-bound and schedule equations for the paired parent plan list. -/
 structure RequestPlanLaws (parents : List (CenteredEdge curve differential))
     {allowance : Coordinate} {minimum : Nat} (slope : Coordinate)
@@ -442,7 +434,6 @@ structure RequestPlanLaws (parents : List (CenteredEdge curve differential))
   /-- The request depth is exactly the maximum original retained plan depth. -/
   depth_eq : depth = Plan.maximumDepth plans
 
-set_option genInjectivity false in
 /-- The original parent spine's paid paired area, total and source comparison request.
 
 Both cover banks, parent properness, source mass and complete paired plans are retained before sampling; the allowance
@@ -689,7 +680,6 @@ theorem localDepth_eq (request : Request regular other
   change plan.common.depth + (request.depth - plan.common.depth + fine) = _
   rw [← Nat.add_assoc, Data.Nat.Subtraction.add_sub_of_le lower]
 
-set_option genInjectivity false in
 /-- One actual paired parent evaluation retaining both original controlled source requests and exact primitive
 readbacks. -/
 structure Entry (request : Request regular other parents
@@ -838,7 +828,6 @@ theorem entries_plans (request : Request regular other
   | nil => rfl
   | cons head tail ih => exact congrArg (List.cons head) (ih _)
 
-set_option genInjectivity false in
 /-- The complete original paired parent evaluations and cached count-paid sum of local area errors. -/
 structure Evaluation (request : Request regular other
   parents target minimum)

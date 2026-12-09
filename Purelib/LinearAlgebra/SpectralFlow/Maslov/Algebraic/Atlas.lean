@@ -19,7 +19,6 @@ open Purelib.LinearAlgebra.Symplectic
 open Purelib.LinearAlgebra.SpectralFlow.Algebraic
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 
-set_option genInjectivity false in
 /-- A polynomial frame piece and a constant symplectic chart clearing its vertical block. -/
 structure ChartSegment (n : Nat) where
   /-- The piece in the original coordinates. -/ piece : LagrangianPiece n
@@ -137,7 +136,6 @@ theorem correctedTwiceRel_change (P Q : LagrangianFrame n) :
 
 end ChartSegment
 
-set_option genInjectivity false in
 /-- Nonempty finite list of charts whose original frame pieces form a matched path. -/
 structure SymplecticAtlas (n : Nat) where
   /-- The chart on the first piece. -/ first : ChartSegment n

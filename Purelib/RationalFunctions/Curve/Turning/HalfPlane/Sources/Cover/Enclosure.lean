@@ -30,7 +30,6 @@ open Dense.Rational.Substitution.Affine (subst subst_eval)
 open Clearance.Pair.Enclosure (Components)
 open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
 
-set_option genInjectivity false in
 /-- Bounds on the original cleared norm and raw numerator throughout one retained interval. -/
 private structure TurningRange (edge : PolynomialEdge) (numerator : CoordinatePolynomial)
     (interval : Rat.Interval.Bounds) where
@@ -139,7 +138,6 @@ private def coverRange {edge : PolynomialEdge} (numerator : CoordinatePolynomial
   | .split cut before after left right => joinRanges cut before.le after.le
       (coverRange numerator left) (coverRange numerator right)
 
-set_option genInjectivity false in
 /-- A rational-source bank retains its actual computed denominator and numerator budgets. -/
 public structure Enclosed {curve : RationalCurve} (prepared : Prepared curve 0 1) {interval : Rat.Interval.Bounds}
     (cover : Cover prepared.edge interval) (raw : RationalPolynomial) where

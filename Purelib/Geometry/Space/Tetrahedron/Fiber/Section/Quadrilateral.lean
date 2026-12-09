@@ -22,7 +22,6 @@ open Purelib.Data.Rat
 open Fraction (Rational)
 open Fraction.Order
 
-set_option genInjectivity false in
 /-- The original vertex values of a two-by-two linear zero section.
 
 Indices zero and one are on its negative side. Indices two and three
@@ -148,7 +147,6 @@ public def corner {values : Fin 4 → Rational} (cut : Quadrilateral values) : F
     (Fiber.affineEdgePoint (labels := labels) 1 3 (by decide) (by decide) values
       cut.negativeOne cut.positiveThree)
 
-set_option genInjectivity false in
 /-- Matched masses sent from one negative vertex to the two positive vertices. -/
 private structure MassRow where
   /-- Mass sent to the first positive vertex. -/
@@ -156,7 +154,6 @@ private structure MassRow where
   /-- Mass sent to the second positive vertex. -/
   second : Rational
 
-set_option genInjectivity false in
 /-- A match of the two original negative masses to the two original positive masses. -/
 private structure Match (n₀ n₁ p₀ p₁ : Rational) where
   /-- Matched masses leaving the first negative vertex. -/

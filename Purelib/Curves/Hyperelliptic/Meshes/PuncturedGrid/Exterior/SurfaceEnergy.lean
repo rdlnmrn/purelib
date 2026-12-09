@@ -116,7 +116,6 @@ variable {prepared :
   {plan : Plan
     charts sample}
 
-set_option genInjectivity false in
 /-- Shared radial energy allowance, polynomial bounds, and preparations for `SharedEnergy`. -/
 structure SharedEnergySetup (evaluated : Evaluation plan shared depth readingIndex)
     (energyFloor : Nat) where
@@ -128,7 +127,6 @@ structure SharedEnergySetup (evaluated : Evaluation plan shared depth readingInd
   preparations : ChartSamples.ChartedEntry.EnergyPreparations allowance energyFloor
     evaluated.samples.values
 
-set_option genInjectivity false in
 /-- Cached summed energy, signed endpoint terms, coarse polygon, boundary correction, and local errors for
 `SharedEnergy`. -/
 structure SharedEnergyReadings (evaluated : Evaluation plan shared depth readingIndex) where
@@ -144,7 +142,6 @@ structure SharedEnergyReadings (evaluated : Evaluation plan shared depth reading
   /-- The original occurrence-by-occurrence comparison errors. -/
   errors : List InverseRootPolynomial.Gaussian
 
-set_option genInjectivity false in
 /-- Allowance-payment and shared-depth laws for `SharedEnergy`. -/
 structure SharedEnergyPreparationLaws {evaluated : Evaluation plan shared depth readingIndex}
     (energyTarget : InverseRootPolynomial.Coordinate) {energyFloor : Nat}
@@ -160,7 +157,6 @@ structure SharedEnergyPreparationLaws {evaluated : Evaluation plan shared depth 
   /-- The depth is the maximum required by the original retained preparations. -/
   depth_eq : energyDepth = setup.preparations.maximum evaluated.samples.values
 
-set_option genInjectivity false in
 /-- Cached energy, endpoint-term, boundary-correction, and discrepancy-list readback laws for `SharedEnergy`. -/
 structure SharedEnergyReadbackLaws {evaluated : Evaluation plan shared depth readingIndex}
     {energyFloor : Nat} (setup : SharedEnergySetup evaluated energyFloor) (energyDepth : Nat)
@@ -181,7 +177,6 @@ structure SharedEnergyReadbackLaws {evaluated : Evaluation plan shared depth rea
   /-- The error list has the original requested occurrence count. -/
   count_eq : readings.errors.length = request.count
 
-set_option genInjectivity false in
 /-- Lower-bound, discrepancy-sum, chart-boundary, and physical-surface comparison laws for `SharedEnergy`. -/
 structure SharedEnergyAccuracyLaws {evaluated : Evaluation plan shared depth readingIndex}
     (energyTarget : InverseRootPolynomial.Coordinate)
@@ -202,7 +197,6 @@ structure SharedEnergyAccuracyLaws {evaluated : Evaluation plan shared depth rea
       (-(evaluated.original.surface.area + evaluated.original.internalArea) + readings.boundary)) <
       2 * (256 * (4 * chartTarget + target) + 2 * (areaTarget + chartTarget))
 
-set_option genInjectivity false in
 /-- The cached shared-depth energy comparison on the exact original exterior occurrence list.
 
 The original signed endpoint terms, coarse polygon, local discrepancies and physical surface comparison remain explicit.

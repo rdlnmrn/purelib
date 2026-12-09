@@ -59,7 +59,6 @@ variable {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.Coe
 open Purelib.Approximation.Gaussian in
 open Purelib.Data.Gaussian in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- A continued neighborhood centered at the original finish point with an exact source-name equivalence.
 
 The patch keeps its original polynomial and count; the supplied patch-name operation identifies the retained seed name

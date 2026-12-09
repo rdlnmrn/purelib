@@ -950,8 +950,7 @@ theorem radius_canonical_finish_ofObservations_heq
             NamedEquivalent fold.1.name (PeriodMatrix.geometricNamed fold.2).name)
           firstCompared firstObservationFold.symm)) firstObservationFold)
     (seedZero : NamedEquivalent Chart.Anchor.Unit.exactOneAnchor.output.name (CoherentNamed.Coherence.exact 0).name)
-    (seedZeroOriginal : seedZero = (Arithmetic.Add.coherentAdd_zero_right _).trans
-      (Chart.Primitive.localOutput_zero 1 Chart.Anchor.Unit.exactOneAnchor.chart (of_decide_eq_true rfl)))
+    (seedZeroOriginal : seedZero = Chart.Primitive.unitOutput_zero)
     (potentialZero : NamedEquivalent firstPotential.name (CoherentNamed.Coherence.exact 0).name)
     (potentialZeroOriginal : potentialZero = unitPotentialZero firstName canonicalFirstFold.1 firstPotential
       firstPotentialOriginal normZero prefixZero)

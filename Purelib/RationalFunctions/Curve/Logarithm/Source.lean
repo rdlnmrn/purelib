@@ -89,7 +89,6 @@ section InitialPotential
 
 open Purelib.Geometry.Rational.Plane.Turn (Direction)
 
-set_option genInjectivity false in
 /-- Retained unit-circle period programme, fold caches and unit phase direction. -/
 private structure UnitPeriodWitness where
   /-- The canonical unit-radius radial diamond source. -/
@@ -109,7 +108,6 @@ private structure UnitPeriodWitness where
   /-- The unit phase direction has value `(1, 0)`. -/
   unitPhase : phase.value = ⟨1, 0⟩
 
-set_option genInjectivity false in
 /-- Retained initial included-cut prefix programme, raw fold and combined fold caches. -/
 private structure UnitPrefixWitness (periodData : UnitPeriodWitness) where
   /-- The initial prefix for the unit phase direction. -/
@@ -131,7 +129,6 @@ private structure UnitPrefixWitness (periodData : UnitPeriodWitness) where
   /-- The combined fold equals the endpoint fold combination. -/
   fold_eq : firstFold = Endpoint.ofFolds initial.quadrant initial.time raw periodData.periodFold
 
-set_option genInjectivity false in
 /-- Retained endpoint observation, quarter heads and fold comparison certificates. -/
 private structure UnitObservationWitness (periodData : UnitPeriodWitness)
     (prefixData : UnitPrefixWitness periodData) where
@@ -160,7 +157,6 @@ private structure UnitObservationWitness (periodData : UnitPeriodWitness)
     (fun entry : Fin 4 => periodData.canonical.programs entry) quarterHeads quarters_eq [0, 1, 2, 3]
     periodData.periodFold.1 periodData.periodFold.2 periodData.periodOutput periodData.periodGeometric
 
-set_option genInjectivity false in
 /-- Retained norm-one and unit-prefix zero calibration certificates. -/
 private structure UnitZeroWitness (periodData : UnitPeriodWitness) (prefixData : UnitPrefixWitness periodData)
     (obsData : UnitObservationWitness periodData prefixData) where
@@ -193,7 +189,6 @@ private structure UnitZeroWitness (periodData : UnitPeriodWitness) (prefixData :
         NamedEquivalent fold.1.name (PeriodMatrix.geometricNamed fold.2).name)
         firstCompared obsData.actualFold_eq.symm)) obsData.actualFold_eq
 
-set_option genInjectivity false in
 /-- Retained unit-seed and initial potential zero calibration certificates. -/
 private structure UnitPotentialWitness (periodData : UnitPeriodWitness) (prefixData : UnitPrefixWitness periodData)
     (obsData : UnitObservationWitness periodData prefixData)
@@ -201,8 +196,7 @@ private structure UnitPotentialWitness (periodData : UnitPeriodWitness) (prefixD
   /-- Equivalence of the unit anchor output with zero. -/
   seedZero : NamedEquivalent Chart.Anchor.Unit.exactOneAnchor.output.name (CoherentNamed.Coherence.exact 0).name
   /-- The seed zero equivalence comes from the local chart output at `1`. -/
-  seedZero_eq : seedZero = (Arithmetic.Add.coherentAdd_zero_right _).trans
-    (Chart.Primitive.localOutput_zero 1 Chart.Anchor.Unit.exactOneAnchor.chart (of_decide_eq_true rfl))
+  seedZero_eq : seedZero = Chart.Primitive.unitOutput_zero
   /-- The assembled unit-endpoint potential. -/
   potential : CoherentNamed
   /-- The potential combines half the norm logarithm with `i` times the prefix output. -/
@@ -215,7 +209,6 @@ private structure UnitPotentialWitness (periodData : UnitPeriodWitness) (prefixD
   potentialZero_eq : potentialZero = Word.Oriented.unitPotentialZero zeroData.normName prefixData.firstFold.1
     potential potential_eq zeroData.normZero zeroData.prefixZero
 
-set_option genInjectivity false in
 /-- Erased original positive-log and included-cut Prefix factories retain the actual unit-seed calibration. -/
 private inductive SourceReading.UnitWitness : (potential : CoherentNamed) →
     NamedEquivalent potential.name Chart.Anchor.Unit.exactOneAnchor.output.name → Prop where
@@ -333,8 +326,7 @@ variable
     NamedEquivalent Chart.Anchor.Unit.exactOneAnchor.output.name
     (CoherentNamed.Coherence.exact 0).name}
   {seedZeroOriginal :
-    seedZero = (Arithmetic.Add.coherentAdd_zero_right _).trans
-    (Chart.Primitive.localOutput_zero 1 Chart.Anchor.Unit.exactOneAnchor.chart (of_decide_eq_true rfl))}
+    seedZero = Chart.Primitive.unitOutput_zero}
   {potential :
     CoherentNamed}
   {potentialOriginal :
@@ -541,7 +533,6 @@ private def continuedPathReading {Vertex : Type u} {Step : Vertex → Vertex →
       (initialCount + count)) continued
     (finishOriginal.trans (congrArg endpoint (leftPath.append_terminal tail)).symm)
 
-set_option genInjectivity false in
 /-- Retained per-occurrence readings, source certificates and indexed path fold caches. -/
 private structure PathFoldWitness {Vertex : Type u} {Step : Vertex → Vertex → Type v} {Included : Vertex → Prop}
     (endpoint : Vertex → CoherentNamed)
@@ -569,7 +560,6 @@ private structure PathFoldWitness {Vertex : Type u} {Step : Vertex → Vertex �
   completed_eq : completed = Endpoint.Reading.path_ofIndexedObservations period
     (fun step => (observed step).output) path anchors counts readings output output_eq
 
-set_option genInjectivity false in
 /-- Retained whole-path FTC, unit calibration and finished controller witnesses. -/
 private structure PathFinishWitness {Vertex : Type u} {Step : Vertex → Vertex → Type v} {Included : Vertex → Prop}
     (endpoint : Vertex → CoherentNamed)
@@ -605,7 +595,6 @@ private structure PathFinishWitness {Vertex : Type u} {Step : Vertex → Vertex 
   /-- The target count matches the completed fold count. -/
   count_eq : count = fold.completed.2.1.val
 
-set_option genInjectivity false in
 /-- Retained singleton step, source reading and whole-FTC witnesses. -/
 private structure IntegralStepWitness {Vertex : Type u} {Step : Vertex → Vertex → Type v} {Included : Vertex → Prop}
     (endpoint : Vertex → CoherentNamed)
@@ -631,7 +620,6 @@ private structure IntegralStepWitness {Vertex : Type u} {Step : Vertex → Verte
   /-- The whole comparison equals the observed step integral comparison. -/
   whole_eq : whole = (observed step).comparison
 
-set_option genInjectivity false in
 /-- Retained unit calibration and finished reading for a singleton step integral. -/
 private structure IntegralFinishCalib {Vertex : Type u} {Step : Vertex → Vertex → Type v} {Included : Vertex → Prop}
     (endpoint : Vertex → CoherentNamed)
@@ -655,7 +643,6 @@ private structure IntegralFinishCalib {Vertex : Type u} {Step : Vertex → Verte
       (endpoint path.terminal)))
     (Word.Oriented.unitSeedCalibration (endpoint first) stepData.initialPotential seed_eq calibration)
 
-set_option genInjectivity false in
 /-- Retained whole-tail FTC and endpoint output caches for path continuation. -/
 private structure AppendTailLink {Vertex : Type u} {Step : Vertex → Vertex → Type v} {Included : Vertex → Prop}
     (endpoint : Vertex → CoherentNamed)
@@ -680,7 +667,6 @@ private structure AppendTailLink {Vertex : Type u} {Step : Vertex → Vertex →
   /-- The terminal cache equals the tail terminal endpoint. -/
   terminalOutput_eq : terminalOutput = endpoint tail.terminal
 
-set_option genInjectivity false in
 /-- Retained single-step integral and original source reading for continuation. -/
 private structure AppendStepWitness {Vertex : Type u} {Step : Vertex → Vertex → Type v} {Included : Vertex → Prop}
     (endpoint : Vertex → CoherentNamed)
@@ -704,7 +690,6 @@ private structure AppendStepWitness {Vertex : Type u} {Step : Vertex → Vertex 
   /-- Original source provenance for the step reading. -/
   sourceCert : Original integral firstPotential lastPotential period count reading
 
-set_option genInjectivity false in
 /-- Retained junction and terminal endpoint output caches for single-step continuation. -/
 private structure AppendStepCache {Vertex : Type u} {Step : Vertex → Vertex → Type v} {Included : Vertex → Prop}
     (endpoint : Vertex → CoherentNamed) {first : Vertex} (next : Vertex) {left : List Vertex}
@@ -718,7 +703,6 @@ private structure AppendStepCache {Vertex : Type u} {Step : Vertex → Vertex �
   /-- The terminal cache equals the next vertex endpoint. -/
   terminalOutput_eq : terminalOutput = endpoint next
 
-set_option genInjectivity false in
 /-- Erased provenance records the actual heterogeneous path finish and all original chunk and calibration owners. -/
 private inductive FinishWitness {Vertex : Type u} {Step : Vertex → Vertex → Type v} {Included : Vertex → Prop}
     (endpoint : Vertex → CoherentNamed)

@@ -60,7 +60,6 @@ public theorem vertices_mkDivMod (partition : Partition box) (leaf : Fin partiti
 public abbrev Proposals (partition : Partition box) :=
   (first last : Index partition) → CommonFace.Proposal (vertices partition first) (vertices partition last)
 
-set_option genInjectivity false in
 /-- The complete retained check of one pair in the original partition. -/
 public structure Entry (partition : Partition box) (first last : Index partition) where
   /-- The submitted conditions for this original pair. -/

@@ -362,7 +362,6 @@ public def contactFrameGridImageFloor (piece : ContactPiece cell depth) (height 
       dsimp only [Point.Vector.scale, original, clearing, parameters, tables]
       ring1
 
-set_option genInjectivity false in
 /-- The original cleared tables, its selected clearance and the same checked canonical preparation.
 
 The retained polynomial tuple carries the exact equality to the original
@@ -383,7 +382,6 @@ public structure ContactFrameGrid (piece : ContactPiece cell depth) (height : Sp
   /-- The signed coordinate route retains the actual four side scans using its original half-plane cover. -/
   whole : Option (Grid.WholeSides tables.val.2.1 tables.val.2.2 Box.unit)
 
-set_option genInjectivity false in
 /-- A bounded checked preparation or an unresolved positive grid requiring more uniform depth.
 
 An unresolved result retains the original tables, the exact selected

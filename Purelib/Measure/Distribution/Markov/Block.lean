@@ -42,7 +42,6 @@ namespace Distribution
   Distribution.iterate transition blockLength (Distribution.pure item)
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Retain a positive block length and positive uniform lower bound on endpoint event probability.
 
 The same rate, no greater than one, applies to the original kernel's exact block transition from every supplied state.

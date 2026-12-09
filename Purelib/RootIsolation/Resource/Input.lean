@@ -35,7 +35,6 @@ The resulting `T` and `B` are finite recurrences in displayed input data.
 
 namespace Purelib.RootIsolation.Resource.Input
 
-set_option genInjectivity false in
 /-- The exact finite input for measuring raw root-isolation subdivision.
 
 It retains the original polynomial, ambient box, axis-elimination degree and certificate, raw-winding state and

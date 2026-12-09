@@ -28,7 +28,6 @@ variable {K : Type*} [CommRing K] {rows columns : Nat}
     (selection : Pivot.Selection matrix) (normal : NormalForm selection.pivoted) : NormalForm matrix :=
   ofPivot selection.entry.row selection.entry.column (ofEq selection.pivoted_eq normal)
 
-set_option genInjectivity false in
 /-- A finite reduction history retains each actual rectangle, candidate test and Schur step.
 
 A zero stage certifies the original current table zero. Exhaustion identifies
@@ -91,7 +90,6 @@ consumers do not need to replay this reconstruction to obtain that result.
 
 end Reduction
 
-set_option genInjectivity false in
 /-- A finite unit-pivot attempt returns a cached certified normal form or its unresolved history.
 
 The complete case links the retained result to the same original reduction

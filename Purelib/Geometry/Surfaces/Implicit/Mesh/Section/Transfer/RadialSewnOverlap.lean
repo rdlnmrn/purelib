@@ -33,7 +33,6 @@ public abbrev Pair (first : Prepared firstInput equation) (last : Prepared lastI
 @[expose] public def sourceCorner (rows : Fin faces → Pair first last) (face : Fin faces) (slot : Fin 3) :
     Vector3 Rational := (rows face).1.corner slot
 
-set_option genInjectivity false in
 /-- The common indexed triangulation obtained from actual original overlap corners.
 
 The first realization fixes the corner keys. The same indexed cyclic
@@ -57,7 +56,6 @@ public def build (rows : Fin faces → Pair first last) : Candidate rows :=
   ⟨index, EdgeCancellation.triangulateFaces index.triangles.get,
     EdgeCancellation.triangulateFaces_faces index.triangles.get⟩
 
-set_option genInjectivity false in
 /-- The actual candidate's closedness and the possible first failed incidence condition. -/
 public inductive Inspection (saved : Candidate rows) where
   /-- The actual boundary has an unpaired edge. -/

@@ -59,7 +59,6 @@ open Purelib.Topology.Surface.Word.SignedWord (SignedGenerator)
 variable {source target count : Nat} {labels : Fin source → Fin target}
   {boundary : List (Stokes.OrientedEdge source)}
 
-set_option genInjectivity false in
 /-- One retained cut-word occurrence realizing a projected edge in either orientation.
 
 Membership ties the occurrence to the original list, and the orientation flag records its exact projected-edge equation.
@@ -130,7 +129,6 @@ The supplied support witness makes the finite search total and preserves the ori
         let tail := Purelib.Topology.Surface.Boundary.BoundaryCoordinates.selectProjected generators edge rest remaining
         ⟨tail.entry, List.mem_cons_of_mem _ tail.member, tail.backwards, tail.equation⟩
 
-set_option genInjectivity false in
 /-- Exact source-word provenance and its retained integer row. Unlike an area signature, this constructor does not
 compute a new quadratic matrix.
 

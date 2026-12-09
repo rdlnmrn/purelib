@@ -473,7 +473,6 @@ public theorem native_vertex_admitted (quarter : Quadrant) (row : Row quarter) (
     (compactMetrics.get quarter).Admitted (nativeVertex quarter position) :=
   compact_admitted quarter row _ (native_vertex_inside quarter position)
 
-set_option genInjectivity false in
 /-- Original corner caches retain their actual vertex metric, common-parameter map, frame and two side rays. -/
 public structure NativeCorner (quarter : Quadrant) (row : Row quarter) (position : Fin 3) where
   /-- The pointwise differential of the compact metric at the native vertex. -/
@@ -516,7 +515,6 @@ private theorem prepareNativeCorner_saved (quarter : Quadrant) (row : Row quarte
     (banks : SourceExpressions quarter row) (position : Fin 3) (retained : NativeCorner quarter row position) :
     prepareNativeCorner quarter row banks position (some retained) = retained := by rfl
 
-set_option genInjectivity false in
 /-- The three original vertex corners retained separately for each native quadrant.
 
 Each entry delays its complete corner row. Reading a quadrant forces that row
@@ -672,7 +670,6 @@ private theorem native_corner_quarter (quarter : Quadrant) (row : Row quarter) (
   · exact normalized.trans (same.trans ((Direction.ofPair_scale factor positive _ (by decide)).trans unit))
   · rfl
 
-set_option genInjectivity false in
 /-- The transported native corner lifts, retained in separate quadrant rows. -/
 public structure NativeCornerLiftRows where
   /-- Each thunk owns the original ordered three-lift row for its quadrant. -/
@@ -1002,7 +999,6 @@ private def native_face_excess (quarter : Quadrant)
   exact Eq.ndrec (motive := fun head : CoherentNamed =>
     NamedEquivalent head.name (positiveCurvature quarter).name) result excessOriginal.symm
 
-set_option genInjectivity false in
 /-- The actual local face retains its original corner sources, ordered sum, excess output and curvature comparison. -/
 public structure NativeFaceExcess (quarter : Quadrant)
     (images : DependentVector (fun index : Fin 6 => Image quarter index false))

@@ -112,7 +112,6 @@ theorem findRootProfileIndex_ne_none_of_exists
             intro impossible
             cases impossible
 
-set_option genInjectivity false in
 /-- Proof-bearing output of the executable condition-profile scan. -/
 structure LocatedConditionProfile
     {source : Factor} {conditions : List

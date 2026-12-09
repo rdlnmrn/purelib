@@ -34,7 +34,6 @@ open Purelib.Polynomial
 
 namespace Leaf
 
-set_option genInjectivity false in
 /-- Retain the global quadratic floor certificates for a rational polynomial pair.
 
 The two indexed certificates concern the exact supplied real and imaginary coefficient tables. They are computed once
@@ -71,7 +70,6 @@ without recomposing either polynomial. -/
 
 end Leaf.Source
 
-set_option genInjectivity false in
 /-- Exact construction equalities for cached polynomial pair clearance leaf floors. -/
 public structure LeafLaws {realPolynomial imagPolynomial : Dense.Rational.Basic.CoordinatePolynomial}
     (source : Leaf.Source realPolynomial imagPolynomial) (parameters : Interval.Bounds)
@@ -88,7 +86,6 @@ public structure LeafLaws {realPolynomial imagPolynomial : Dense.Rational.Basic.
   /-- The coordinate floor is exactly the maximum of its retained real and imaginary floors. -/
   coordinateFloor_eq : coordinateFloor = max realFloor imagFloor
 
-set_option genInjectivity false in
 /-- Cached enclosure, optional sample and exact floor data for one retained parameter interval.
 
 Both coordinate floors combine the original global proposals with local enclosure gaps. The quadrance floor combines

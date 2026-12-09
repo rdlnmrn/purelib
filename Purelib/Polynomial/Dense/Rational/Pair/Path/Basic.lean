@@ -22,7 +22,6 @@ namespace Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 
 open Purelib.Polynomial
 
-set_option genInjectivity false in
 /-- An oriented finite polynomial edge with rational coordinate polynomials and endpoints.
 
 The record retains both coordinate polynomials and the start and stop parameters. Reversal and restriction reuse those

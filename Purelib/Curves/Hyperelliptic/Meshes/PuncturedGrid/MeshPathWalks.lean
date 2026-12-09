@@ -80,7 +80,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
   {faces : PuncturedFaces bank}
 
-set_option genInjectivity false in
 /-- The retained original face location and orientation used to route one supported indexed mesh edge. -/
 inductive EdgeRoute (mesh : LiftedMesh vertices edges faces) (edge : OrientedEdge vertices.count)
   where
@@ -160,7 +159,6 @@ theorem detour_supported (route : EdgeRoute mesh edge) :
 
 end EdgeRoute
 
-set_option genInjectivity false in
 /-- An original-order spine retaining the chosen face location and orientation of every supported mesh-edge occurrence.
 -/
 inductive RouteSpine (mesh : LiftedMesh vertices edges faces) : List (OrientedEdge vertices.count)
@@ -260,7 +258,6 @@ theorem detour_length_le : {word : List (OrientedEdge vertices.count)} → (spin
 
 end RouteSpine
 
-set_option genInjectivity false in
 /-- Both words are retained: the input mesh word and its actual grid route. This does not identify integrals of diagonal
 and detour paths. -/
 structure RoutedPath (mesh : LiftedMesh vertices edges faces) (word : List (OrientedEdge

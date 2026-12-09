@@ -53,7 +53,6 @@ private theorem allowance_lt {graphBox : Box} (patch : Graph.Patch equation grap
   · rw [ite_eq_right normalAxis]
     exact Arithmetic.add_pos_of_pos_of_nonneg_direct positive positive.le
 
-set_option genInjectivity false in
 /-- A shared original observation and two chart depths that meet a coordinate tolerance.
 
 The retained depths identify the actual evaluated original fiber and the

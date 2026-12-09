@@ -188,7 +188,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {count : Nat} {programs : Data.Vector
     (CutCycleProgram lifted source) count}
 
-set_option genInjectivity false in
 /-- A computed positive area request for the complete original boundary word.
 
 The retained boundary magnitude and word count pay every correction product; the actual period and contact requests

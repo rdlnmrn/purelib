@@ -134,7 +134,6 @@ theorem irred_radical_solvability_iff {K : Type*} [ExplicitField K] [DecidableEq
 
 /-! ## Section 2: `RadicalEvalDomain` and exact `Canonical` instance -/
 
-set_option genInjectivity false in
 /-- A `RingEval V` equipped with constructive Bezout coprime-factor splitting:
 whenever `a * b ≈ 0` and `s * a + t * b ≈ 1`, we constructively decide `isZero a` or `isZero b`. -/
 structure RadicalEvalDomain (V : Type*) extends RingEval V where
@@ -276,7 +275,6 @@ private theorem ringEval_isZero_of_pow_isZero {V : Type*} (R : RingEval V) {x : 
               ((R.equivalence.isZero_iff _).mp hPow)))
         exact hNz (ringEval_isZero_of_pow_isZero R (Nat.succ_le_succ (Nat.zero_le d)) hPrev)
 
-set_option genInjectivity false in
 /-- Ring-homomorphism and rational-scalar preservation laws modulo `D.eqv` for an embedded rational radical field. -/
 structure EmbeddedRatFieldLaws {V : Type*} (D : RadicalEvalDomain V) {dim : Nat}
     (field : FinFieldExt Rational dim) (map : AlgElem field.toFinAlgebra → V) : Prop where
@@ -293,7 +291,6 @@ structure EmbeddedRatFieldLaws {V : Type*} (D : RadicalEvalDomain V) {dim : Nat}
   /-- `map (scalar q) ≈ ofGaussian ⟨q, 0⟩`. -/
   map_scalar : ∀ q : Rational, D.eqv (map (AlgElem.scalar q)) (D.ofGaussian ⟨q, 0⟩)
 
-set_option genInjectivity false in
 /-- A `FieldRadicalTower Rational` equipped with an embedding `map : F → V` into a `RadicalEvalDomain V`
 preserving ring operations modulo `D.eqv`, rational scalars, and the imaginary unit `i`. -/
 structure EmbeddedRatField {V : Type*} (D : RadicalEvalDomain V) where
@@ -722,7 +719,6 @@ private theorem evalPolyInV_monicBinomial {V : Type*} {D : RadicalEvalDomain V}
   rw [hSub] at hStep
   exact D.equivalence.eqv_trans hStep (D.equivalence.sub_congr (D.arithmetic.one_mul _) (D.equivalence.eqv_refl _))
 
-set_option genInjectivity false in
 /-- One monogenic radical extension of an `EmbeddedRatField D` along a root `v ∈ V`. -/
 private structure ExtendedRatField {V : Type*} {D : RadicalEvalDomain V}
     (E : EmbeddedRatField D) (v : V) where
@@ -964,7 +960,6 @@ private def extendEmbeddedRatField {V : Type*} {D : RadicalEvalDomain V}
     map_incl := hMapIncl
     map_gen := hMapGen }
 
-set_option genInjectivity false in
 /-- An `EmbeddedRatField D` containing an explicit element `iElem` mapping to `i`. -/
 private structure EmbeddedGaussianField {V : Type*} (D : RadicalEvalDomain V) where
   base : EmbeddedRatField D

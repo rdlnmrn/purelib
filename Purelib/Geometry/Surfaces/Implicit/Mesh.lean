@@ -31,7 +31,6 @@ open Purelib.Topology.Surface.Triangulation
 variable {ambientCount faceCount : Nat} {values : Fin ambientCount → Rational}
   {source : Fin faceCount → Fin 3 → EdgeRoot values}
 
-set_option genInjectivity false in
 /-- Submit indexed faces for the original local section triangles.
 
 The indexed vertices retain their original ambient edge keys. The checker
@@ -83,7 +82,6 @@ instance (face : Fin faceCount) (position : Fin 3) : Decidable (proposal.Matches
 
 end MeshProposal
 
-set_option genInjectivity false in
 /-- The checked closed mesh assembled from the submitted original edge keys. -/
 public structure SectionMesh (proposal : MeshProposal source) where
   /-- The original oriented triangulation built from the submitted face bank. -/
@@ -150,7 +148,6 @@ end SectionMesh
 
 namespace MeshProposal
 
-set_option genInjectivity false in
 /-- Assemble the original submitted indexed surface or retain its actual failed check. -/
 public inductive Preparation (proposal : MeshProposal source) where
   /-- Two different submitted vertex indices use the same original ambient edge. -/

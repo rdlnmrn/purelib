@@ -358,7 +358,6 @@ theorem normSq_root_sub_le_of_residuals
 
 open Purelib in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A cleared segment with its ambient box, endpoints, and ambient containment certificate. -/
 structure PreparedSegment {genus : Nat}
     (curve : Basic.HyperellipticCurve genus) where
@@ -377,7 +376,6 @@ open Purelib in
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Polynomial in
 open Purelib.Riemann.Branches in
-set_option genInjectivity false in
 /-- A cleared segment step with its original root owner, exact preparation cache, request, and sheet index.
 
 The certificate retains ambient containment, ordered endpoints, and enough prepared clearance for the whole requested
@@ -2066,7 +2064,6 @@ def baseReading {genus : Nat} {curve : Basic.HyperellipticCurve genus}
     (prepared : PreparedEdge curve differential) : Gaussian :=
   prepared.reading 0 prepared.baseInside
 
-set_option genInjectivity false in
 /-- A retained base coefficient state with cached value and denominator witnesses, exact quotient identity, and accuracy
 certificates.
 
@@ -3109,7 +3106,6 @@ theorem CenterState.laterValue_sub_value_lt {genus : Nat}
       Field.half_lt_self prepared.modelErrorAllowance_positive
 
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- A child center state with a quantitative comparison to the original retained parent center.
 
 The squared difference is below twice the sum of the requested comparison tolerance and the parent's model-error
@@ -4170,7 +4166,6 @@ theorem CenterState.reading_sub_value_le {genus : Nat}
 
 end
 
-set_option genInjectivity false in
 /-- A retained coefficient state at an exact local fraction, with reading-state persistence and squared-radius accuracy.
 
 The original prepared edge and interval witness remain indices; every possible value is certified against the same
@@ -4280,7 +4275,6 @@ theorem laterValue_possible_at_state {genus : Nat}
 
 end QueryState
 
-set_option genInjectivity false in
 /-- A retained query state whose squared ball radius also meets a separately requested target.
 
 The exact original parent and displayed indices identify every retained
@@ -4546,7 +4540,6 @@ theorem QueryState.value_sub_center_lt {genus : Nat}
     _ = 10 * prepared.modelErrorAllowance := by ring1
 
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- A child center aligned to an exact parent query, with separate radius-based and model-allowance distance bounds.
 
 Both certificates concern the same retained child center and original query value. -/
@@ -5729,7 +5722,6 @@ theorem arbitraryChildAt_error_le {genus : Nat}
 end
 
 open Purelib.Approximation.Gaussian in
-set_option genInjectivity false in
 /-- A retained child edge and center with a parent query and operational coefficient equivalence.
 
 The parent center remains an index, and the child center is supplied explicitly; this certificate preserves both
@@ -5936,7 +5928,6 @@ def partitionCertificateOfFollowedBy {genus sheets : Nat}
 end CenteredChildAt
 
 open Purelib.Integration.Polynomial.Gaussian.Path in
-set_option genInjectivity false in
 /-- An ordered refinement of original centered parent models by retained centered child blocks.
 
 Each block carries its exact displacement equality and parent-centered comparison data, preserving the original ordered

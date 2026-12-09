@@ -58,7 +58,6 @@ coefficient, primitive and increment fields are retained, with only their owners
     retained.coefficient, fun point => (retained.coefficient_eq point).trans (by rw [modelEq]),
     retained.primitive, retained.increment, retained.increment_eq⟩
 
-set_option genInjectivity false in
 /-- The retained primitive cache for one specified original reciprocal cell.
 
 Its equality witness identifies the cached cell exactly, preserving the original inverse refinement and primitive data.

@@ -133,7 +133,6 @@ theorem movingVertices_terminal (prepared : CompleteSegment segment within owner
 end CompleteSegment
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A retained complete prepared segment with its trace budget, exact terminal-owner cache and deferred owner path.
 
 The original request-fit certificate and moving-vertex equation preserve the executable subdivision. The deferred trace
@@ -327,7 +326,6 @@ theorem castOwner_movingVertices {polynomial : GaussianPolynomial} {ambient : Ge
   rfl
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- Retained segment budgets and request-fit certificates for the exact original prepared path construction.
 
 Each nonempty step keeps its original finish-owner equality and tail lineage, including the exact owner transport used
@@ -399,7 +397,6 @@ end PreparedPath
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial in
 open Purelib.Riemann.Paths in
-set_option genInjectivity false in
 /-- An original prepared path with retained trace lineage, terminal-owner and moving-vertex caches, and a deferred owner
 trace.
 

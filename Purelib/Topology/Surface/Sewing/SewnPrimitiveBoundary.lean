@@ -68,7 +68,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 
 open Purelib.Data.Gaussian.Basic.Canonical
 
-set_option genInjectivity false in
 /-- A boundary edge retains its triangle occurrence and two corner indices.
 
 The position identifies the original cut-list occurrence, with exact endpoint
@@ -241,7 +240,6 @@ theorem triangle_at (bank : SewnPrimitiveFaces.FaceBank patch localValues values
   rw [Map.getElem_map] at atIndex
   exact atIndex
 
-set_option genInjectivity false in
 /-- Exact bank lookup, triangle, increment, discrepancy and allowance equations for a cached face edge reading. -/
 structure EdgeReadingLaws (bank : SewnPrimitiveFaces.FaceBank patch localValues values)
     {edge : Stokes.OrientedEdge patch.count}
@@ -261,7 +259,6 @@ structure EdgeReadingLaws (bank : SewnPrimitiveFaces.FaceBank patch localValues 
   /-- The edge allowance is exactly four times the selected face allowance. -/
   allowance_eq : allowance = 4 * trace.allowance
 
-set_option genInjectivity false in
 /-- A cached face reading retains a preselected geometric owner.
 
 The reading stores its original bank trace, local increment, actual sewn

@@ -72,7 +72,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {faces : Meshes.PuncturedGridFaces.PuncturedFaces bank} {mesh : Meshes.GridLiftedMesh.LiftedMesh vertices edges faces}
   {patch : Sewing.SewingTree.SewnPatch mesh.triangulation.faces}
 
-set_option genInjectivity false in
 /-- One retained contact preparation for the original sewing contacts and exposed boundary pairs.
 
 The actual concatenated contacts, assembly shape and pair count are cached before an accuracy request. -/

@@ -135,7 +135,6 @@ end LiftedFaces.EdgeLocation
 
 namespace LiftedMesh
 
-set_option genInjectivity false in
 /-- One retained oriented side occurrence in the original lifted regular mesh.
 
 The position and sheet identify its actual face, and the direction flag determines the original source-edge orientation.

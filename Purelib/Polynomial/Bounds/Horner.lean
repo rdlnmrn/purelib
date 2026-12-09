@@ -12,7 +12,6 @@ open Purelib.Data.Rat
 
 namespace Purelib.Polynomial.Bounds
 
-set_option genInjectivity false in
 /-- The selected original Gaussian value/slope carrier; coefficient steps
 remain at their distinct rational-square and Gaussian-norm owners. -/
 structure Horner where

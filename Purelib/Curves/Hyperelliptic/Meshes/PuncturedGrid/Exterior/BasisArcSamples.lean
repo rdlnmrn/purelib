@@ -139,7 +139,6 @@ theorem basis_arcs_readback (polynomials : CapBasisEnergy.RegularBasisPolynomial
   rw [occurrence.placement.start_eq, occurrence.placement.finish_eq]
   rfl
 
-set_option genInjectivity false in
 /-- One basis pair keeps its actual exterior preparation, request and path samples. The chord-corrected conjugate source
 area is materialized once. -/
 structure BasisArcSample (polynomials : CapBasisEnergy.RegularBasisPolynomials cap index box)

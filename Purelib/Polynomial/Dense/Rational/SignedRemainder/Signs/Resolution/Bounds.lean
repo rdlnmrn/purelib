@@ -29,7 +29,6 @@ open Purelib.Polynomial
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Finite local bounds following the exact shape of a signed remainder chain.
 
 The original interval and polynomial indices determine every constructor.

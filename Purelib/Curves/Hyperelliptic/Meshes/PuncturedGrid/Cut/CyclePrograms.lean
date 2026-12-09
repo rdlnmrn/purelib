@@ -218,7 +218,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {base : FramedPuncturedGrid curve branches higher}
 
-set_option genInjectivity false in
 /-- An actual closed cut cycle with its retained mesh routing and root-safe period preparation.
 
 The original projected cut word, selected face detours and prepared period walk share an exact walk identity. -/
@@ -302,7 +301,6 @@ theorem routed_supported (prepared : CutCycleProgram lifted
 
 end CutCycleProgram
 
-set_option genInjectivity false in
 /-- The bank is independent of integer row weights. All transformed handle chains can reuse its preparations instead of
 preparing every row afresh. -/
 structure CutCycleProgramBank (lifted : LiftedPuncturedGrid base) (source : Differential
@@ -335,7 +333,6 @@ namespace CutCycleProgramBank
 
 end CutCycleProgramBank
 
-set_option genInjectivity false in
 /-- One fixed topological bank and its actual root-safe component programs. No dummy primitive sample is needed to start
 period preparation. -/
 structure CutChordPrograms (lifted : LiftedPuncturedGrid base) (source : Differential genus)

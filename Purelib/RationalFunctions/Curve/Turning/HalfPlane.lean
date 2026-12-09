@@ -806,7 +806,6 @@ theorem segment_interval_norm_bounds (source : RationalCurve) (first last : Cano
     rewrite [ceiling_original]
     exact view.trans_le (Line.segment_norm_le_endpoints first last argument inside.1 inside.2)
 
-set_option genInjectivity false in
 /-- Retained original segment curve, endpoints, whole preparation and pivot polynomial. -/
 structure SegmentIntervalAnchor where
   /-- The retained segment curve. -/
@@ -826,7 +825,6 @@ structure SegmentIntervalAnchor where
   /-- Exact coordinate-axis readback for the retained pivot polynomial. -/
   pivot_original : pivot = if imaginary then whole.edge.imagPart else whole.edge.realPart
 
-set_option genInjectivity false in
 /-- Retained endpoint pivot-square floor, same-sign evidence and endpoint norm ceiling for a segment. -/
 structure SegmentIntervalFloor (anchor : SegmentIntervalAnchor) where
   /-- The retained positive lower bound on the squared pivot coordinate. -/
@@ -845,7 +843,6 @@ structure SegmentIntervalFloor (anchor : SegmentIntervalAnchor) where
   /-- Exact endpoint-quadrance readback for the retained norm ceiling. -/
   ceiling_original : ceiling = anchor.first.normSq + anchor.last.normSq
 
-set_option genInjectivity false in
 /-- Retained subinterval endpoints, preparation, turning expression and numerator bound on a segment. -/
 structure SegmentIntervalSlice (anchor : SegmentIntervalAnchor) where
   /-- The lower parameter of the retained segment subinterval. -/
@@ -868,7 +865,6 @@ structure SegmentIntervalSlice (anchor : SegmentIntervalAnchor) where
   numeratorBound_original : numeratorBound =
     ((upperParameter - lowerParameter) * (anchor.first.re * anchor.last.im - anchor.first.im * anchor.last.re)) ^ 2
 
-set_option genInjectivity false in
 /-- Bundled segment anchor, endpoint floor bounds and subinterval turning expression context. -/
 structure SegmentIntervalContext where
   /-- The retained segment curve, endpoints, whole preparation and pivot polynomial. -/
@@ -878,7 +874,6 @@ structure SegmentIntervalContext where
   /-- The retained subinterval preparation, turning expression and numerator bound. -/
   slice : SegmentIntervalSlice anchor
 
-set_option genInjectivity false in
 /-- Retained executable reciprocal, scaled-numerator, residual and block caches for a segment subinterval. -/
 structure SegmentIntervalCachesData where
   /-- The retained reciprocal of the endpoint norm ceiling. -/
@@ -890,7 +885,6 @@ structure SegmentIntervalCachesData where
   /-- The retained contraction block count for the floor-to-ceiling ratio. -/
   block : Nat
 
-set_option genInjectivity false in
 /-- Defining reciprocal, polynomial-cache and contraction-block readback laws for `SegmentIntervalCachesData`. -/
 structure SegmentIntervalCachesLaws (context : SegmentIntervalContext)
     (data : SegmentIntervalCachesData) : Prop where
@@ -903,7 +897,6 @@ structure SegmentIntervalCachesLaws (context : SegmentIntervalContext)
   /-- Exact contraction-block readback. -/
   block_eq : data.block = Contraction.block context.floor.minimum context.floor.ceiling
 
-set_option genInjectivity false in
 /-- Retained reciprocal, scaled-numerator, residual and contraction-block caches for a segment subinterval. -/
 structure SegmentIntervalCaches (context : SegmentIntervalContext) where
   /-- The retained executable reciprocal, scaled-numerator, residual and contraction-block caches. -/
@@ -1015,7 +1008,6 @@ open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
 open Purelib.Data.Rat.Geometric
 open Purelib.Polynomial.Ascending.Rational.Basic renaming CoefficientPolynomial → ScalarPolynomial
 
-set_option genInjectivity false in
 /-- Retained executable endpoints, chord curve, preparation, pivot polynomial and floor for a half-plane cell. -/
 structure HalfPlaneChordCoreData where
   /-- The retained physical initial point of the source interval. -/
@@ -1031,7 +1023,6 @@ structure HalfPlaneChordCoreData where
   /-- The retained endpoint pivot-square minimum on the source cell's axis. -/
   minimum : Rational
 
-set_option genInjectivity false in
 /-- Defining endpoint, domain, chord-segment, pivot and minimum laws for `HalfPlaneChordCoreData`. -/
 structure HalfPlaneChordCoreLaws {curve : RationalCurve} {interval : Interval.Bounds}
     (prepared : Prepared curve interval.lower interval.upper) (cell : Turn.Path.HalfPlane prepared.edge interval)
@@ -1051,7 +1042,6 @@ structure HalfPlaneChordCoreLaws {curve : RationalCurve} {interval : Interval.Bo
     min ((if cell.axis then data.first.im else data.first.re) ^ 2)
       ((if cell.axis then data.last.im else data.last.re) ^ 2)
 
-set_option genInjectivity false in
 /-- Retained physical endpoints, denominator domain, chord preparation and axis-pivot floor for a half-plane cell. -/
 structure HalfPlaneChordCore {curve : RationalCurve} {interval : Interval.Bounds}
     (prepared : Prepared curve interval.lower interval.upper) (cell : Turn.Path.HalfPlane prepared.edge interval) where
@@ -1129,7 +1119,6 @@ theorem minimumOriginal {curve : RationalCurve} {interval : Interval.Bounds}
 
 end HalfPlaneChordCore
 
-set_option genInjectivity false in
 /-- Retained endpoint norm ceiling, unit-interval turning expression and numerator bound for a half-plane chord. -/
 structure HalfPlaneChordBounds {curve : RationalCurve} {interval : Interval.Bounds}
     {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
@@ -1148,7 +1137,6 @@ structure HalfPlaneChordBounds {curve : RationalCurve} {interval : Interval.Boun
   numeratorBoundOriginal : numeratorBound =
     ((1 - 0) * (core.first.re * core.last.im - core.first.im * core.last.re)) ^ 2
 
-set_option genInjectivity false in
 /-- Retained executable reciprocal, scaled-numerator, residual and contraction-block caches for a half-plane chord. -/
 structure HalfPlaneChordReciprocalData where
   /-- The retained reciprocal of the chord's norm ceiling. -/
@@ -1160,7 +1148,6 @@ structure HalfPlaneChordReciprocalData where
   /-- The retained contraction block count for the chord's floor-to-ceiling ratio. -/
   block : Nat
 
-set_option genInjectivity false in
 /-- Defining reciprocal, polynomial-cache and contraction-block readback laws for `HalfPlaneChordReciprocalData`. -/
 structure HalfPlaneChordReciprocalLaws {curve : RationalCurve} {interval : Interval.Bounds}
     {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
@@ -1175,7 +1162,6 @@ structure HalfPlaneChordReciprocalLaws {curve : RationalCurve} {interval : Inter
   /-- Exact contraction-block readback. -/
   block_eq : data.block = Contraction.block core.minimum bounds.ceiling
 
-set_option genInjectivity false in
 /-- Retained reciprocal, scaled-numerator, residual and contraction-block caches for a half-plane chord. -/
 structure HalfPlaneChordReciprocal {curve : RationalCurve} {interval : Interval.Bounds}
     {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
@@ -1386,7 +1372,6 @@ end HalfPlaneSegmentSources
 
 section
 
-set_option genInjectivity false in
 /-- Retained pair of prepared rational curves, coordinate axis and derivative tables for normalized comparison. -/
 structure NormalizedPairGeometry where
   /-- The two retained rational curves. -/
@@ -1402,7 +1387,6 @@ structure NormalizedPairGeometry where
   /-- Exact derivative-table readbacks for both preparations. -/
   partials_original : ∀ index, partials index = (preparations index).edge.derivatives
 
-set_option genInjectivity false in
 /-- Retained executable pivot, transverse and formal-derivative coordinate polynomials for a normalized curve pair. -/
 structure NormalizedPairDerivativesData where
   /-- The two retained pivot coordinate polynomials. -/
@@ -1414,7 +1398,6 @@ structure NormalizedPairDerivativesData where
   /-- The two retained formal derivatives of the transverse polynomials. -/
   transverseDerivatives : Fin 2 → CoordinatePolynomial
 
-set_option genInjectivity false in
 /-- Defining coordinate-axis and formal-derivative readback laws for `NormalizedPairDerivativesData`. -/
 structure NormalizedPairDerivativesLaws (geometry : NormalizedPairGeometry)
     (data : NormalizedPairDerivativesData) : Prop where
@@ -1432,7 +1415,6 @@ structure NormalizedPairDerivativesLaws (geometry : NormalizedPairGeometry)
   transverseDerivatives_eq : ∀ index,
     data.transverseDerivatives index = Dense.Derivative.derivative (data.transverses index)
 
-set_option genInjectivity false in
 /-- Retained pivot, transverse and formal-derivative coordinate polynomials for a normalized curve pair. -/
 structure NormalizedPairDerivatives (geometry : NormalizedPairGeometry) where
   /-- The retained executable pivot, transverse and formal-derivative polynomials. -/
@@ -1492,7 +1474,6 @@ theorem transverseDerivatives_original {geometry : NormalizedPairGeometry}
 
 end NormalizedPairDerivatives
 
-set_option genInjectivity false in
 /-- Retained slope radius, normalization factor, quotient domains and endpoint agreements for a curve pair. -/
 structure NormalizedPairDomain (geometry : NormalizedPairGeometry) (derivatives : NormalizedPairDerivatives geometry)
     where
@@ -1517,7 +1498,6 @@ structure NormalizedPairDomain (geometry : NormalizedPairGeometry) (derivatives 
   terminal : (geometry.preparations 0).position 1 (geometry.intervals 0).upper =
     (geometry.preparations 1).position 1 (geometry.intervals 1).upper
 
-set_option genInjectivity false in
 /-- Bundled geometry, coordinate derivatives and normalized slope domain for a pair of prepared curves. -/
 structure NormalizedPairContext where
   /-- The two retained prepared curves, selected axis and derivative tables. -/
@@ -2637,7 +2617,6 @@ open Purelib.Polynomial.Ascending.Rational
 open Purelib.Polynomial.Ascending.Rational.Basic renaming CoefficientPolynomial → ScalarPolynomial
 open Purelib.Data.Rat.Geometric
 
-set_option genInjectivity false in
 /-- Retained pair of prepared curves, coordinate axis and derivative polynomials for one word occurrence. -/
 structure SegmentOccurrenceCharts where
   /-- The source (`0`) and chord (`1`) rational curves for this occurrence. -/
@@ -2661,7 +2640,6 @@ structure SegmentOccurrenceCharts where
   /-- The retained formal derivatives of the transverse polynomials on both sides. -/
   transverseDerivatives : Fin 2 → CoordinatePolynomial
 
-set_option genInjectivity false in
 /-- Retained executable slope radius, normalization factor, quotient values and pivot floors for one occurrence. -/
 structure SegmentOccurrenceChartValues (charts : SegmentOccurrenceCharts) where
   /-- The retained symmetric slope radius for this occurrence. -/
@@ -2674,7 +2652,6 @@ structure SegmentOccurrenceChartValues (charts : SegmentOccurrenceCharts) where
   /-- The retained positive pivot-square floors on both sides. -/
   floors : Fin 2 → Rational
 
-set_option genInjectivity false in
 /-- Defining coordinate readback, normalization-factor and radius-bound laws for `SegmentOccurrenceChartValues`. -/
 structure SegmentOccurrenceChartSpecs (charts : SegmentOccurrenceCharts)
     (chartValues : SegmentOccurrenceChartValues charts) : Type where
@@ -2698,7 +2675,6 @@ structure SegmentOccurrenceChartSpecs (charts : SegmentOccurrenceCharts)
   radiusBound : Turn.Path.HalfPlane.ratioRadius (chartValues.values 0).numeratorBounds (chartValues.floors 0) ≤
     chartValues.radius
 
-set_option genInjectivity false in
 /-- Retained coordinate readbacks, slope radius, quotient values and pivot floors for one word occurrence. -/
 structure SegmentOccurrenceChartLaws (charts : SegmentOccurrenceCharts) where
   /-- The retained executable slope radius, factor, quotient values and pivot floors. -/
@@ -2759,7 +2735,6 @@ theorem radiusBound {charts : SegmentOccurrenceCharts} (laws : SegmentOccurrence
 
 end SegmentOccurrenceChartLaws
 
-set_option genInjectivity false in
 /-- Retained executable strict source cell and physical endpoints for one occurrence. -/
 structure SegmentOccurrenceEndpointsData (charts : SegmentOccurrenceCharts) where
   /-- The strict half-plane certificate for the source side of this occurrence. -/
@@ -2769,7 +2744,6 @@ structure SegmentOccurrenceEndpointsData (charts : SegmentOccurrenceCharts) wher
   /-- The retained physical terminal endpoint of the source interval. -/
   lastPoint : Canonical
 
-set_option genInjectivity false in
 /-- Defining endpoint, domain and chord provenance laws for `SegmentOccurrenceEndpointsData`. -/
 structure SegmentOccurrenceEndpointsLaws (charts : SegmentOccurrenceCharts)
     (laws : SegmentOccurrenceChartLaws charts) (data : SegmentOccurrenceEndpointsData charts) : Type where
@@ -2788,7 +2762,6 @@ structure SegmentOccurrenceEndpointsLaws (charts : SegmentOccurrenceCharts)
     min ((if charts.imaginary then data.firstPoint.im else data.firstPoint.re) ^ 2)
       ((if charts.imaginary then data.lastPoint.im else data.lastPoint.re) ^ 2)
 
-set_option genInjectivity false in
 /-- Retained strict source cell, physical endpoints, denominator domain and chord geometry for one occurrence. -/
 structure SegmentOccurrenceEndpoints (charts : SegmentOccurrenceCharts)
     (laws : SegmentOccurrenceChartLaws charts) where
@@ -2861,7 +2834,6 @@ abbrev SegmentOccurrenceEndpoints.toChordCore {charts : SegmentOccurrenceCharts}
     ⟨endpoints.firstPoint_original, endpoints.lastPoint_original, endpoints.defined, endpoints.chord_original,
       chordPivotOriginal, chordMinimumOriginal⟩⟩
 
-set_option genInjectivity false in
 /-- Retained source-cell readbacks tying the source polynomials and floor to the strict half-plane cell. -/
 structure SegmentOccurrenceCellReadback (charts : SegmentOccurrenceCharts)
     (laws : SegmentOccurrenceChartLaws charts) (endpoints : SegmentOccurrenceEndpoints charts laws) where
@@ -2872,7 +2844,6 @@ structure SegmentOccurrenceCellReadback (charts : SegmentOccurrenceCharts)
   /-- Exact source-floor readback from the strict half-plane cell's pivot certificate. -/
   sourceFloor_original : laws.floors 0 = endpoints.cell.pivotCertificate.squaredFloor
 
-set_option genInjectivity false in
 /-- Retained source, chord and common-kernel refinement programs together with their output heads. -/
 structure SegmentOccurrencePrograms where
   /-- The source (`0`) and chord (`1`) refinement programs for this occurrence. -/
@@ -2888,7 +2859,6 @@ structure SegmentOccurrencePrograms where
   /-- Exact chord-head readback. -/
   targetHead_original : targetHead = (programs 1).output
 
-set_option genInjectivity false in
 /-- Retained per-occurrence geometric observations for the source and chord programs. -/
 structure SegmentOccurrenceGeometrics (programs : SegmentOccurrencePrograms) where
   /-- The retained geometric approximation of the source program. -/
@@ -2900,7 +2870,6 @@ structure SegmentOccurrenceGeometrics (programs : SegmentOccurrencePrograms) whe
   /-- Exact chord-geometric readback. -/
   targetGeometric_original : targetGeometric = (programs.programs 1).geometric
 
-set_option genInjectivity false in
 /-- Retained turning-coefficient and common-kernel admissions for one occurrence's programs. -/
 structure SegmentOccurrenceAdmissions (charts : SegmentOccurrenceCharts)
     (laws : SegmentOccurrenceChartLaws charts) (programs : SegmentOccurrencePrograms) where
@@ -2910,7 +2879,6 @@ structure SegmentOccurrenceAdmissions (charts : SegmentOccurrenceCharts)
   commonAdmitted : programs.common.Admits (fun time =>
     (⟨2 * laws.radius / (1 + (-laws.radius + 2 * laws.radius * time) ^ 2), 0⟩ : Canonical))
 
-set_option genInjectivity false in
 /-- Bundled per-occurrence charts, quotient laws, physical endpoints and refinement programs. -/
 structure SegmentOccurrence where
   /-- The retained curve pair, intervals, preparations and derivative polynomials. -/
@@ -2922,7 +2890,6 @@ structure SegmentOccurrence where
   /-- The retained source, chord and common programs together with their output heads. -/
   programs : SegmentOccurrencePrograms
 
-set_option genInjectivity false in
 /-- Retained affine-source caches and provenance for one occurrence's physical source curve. -/
 structure SegmentOccurrenceCurveSource (charts : SegmentOccurrenceCharts)
     (programs : SegmentOccurrencePrograms) where
@@ -2942,7 +2909,6 @@ structure SegmentOccurrenceCurveSource (charts : SegmentOccurrenceCharts)
   /-- Exact provenance identifying the occurrence's source program with the affine source's program. -/
   sourceProgramOriginal : programs.programs 0 = source.program
 
-set_option genInjectivity false in
 /-- Retained endpoint-chord factory caches and constructor provenance for one occurrence. -/
 structure SegmentOccurrenceChordSource (charts : SegmentOccurrenceCharts)
     (laws : SegmentOccurrenceChartLaws charts)
@@ -2981,7 +2947,6 @@ abbrev SegmentOccurrenceChordSource.core {charts : SegmentOccurrenceCharts}
   endpoints.toChordCore actual.chord actual.chordPivot actual.chordPivotOriginal
     actual.chordMinimum actual.chordMinimumOriginal
 
-set_option genInjectivity false in
 /-- Retained symmetric circle-kernel affine source and scaling provenance for one occurrence. -/
 structure SegmentOccurrenceCommonSource (charts : SegmentOccurrenceCharts)
     (laws : SegmentOccurrenceChartLaws charts) (programs : SegmentOccurrencePrograms) where
@@ -2997,7 +2962,6 @@ structure SegmentOccurrenceCommonSource (charts : SegmentOccurrenceCharts)
   /-- Exact half-scaling provenance for the occurrence's common program. -/
   commonOriginal : programs.common = commonSource.program.scale (⟨1 / 2, 0⟩ : Canonical)
 
-set_option genInjectivity false in
 /-- Bundled affine curve source, endpoint-chord factory and symmetric circle-kernel source for one occurrence. -/
 structure SegmentOccurrenceSourceBundle (charts : SegmentOccurrenceCharts)
     (laws : SegmentOccurrenceChartLaws charts)

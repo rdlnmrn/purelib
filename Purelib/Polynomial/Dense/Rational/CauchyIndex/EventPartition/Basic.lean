@@ -42,7 +42,6 @@ selected by the original reduced-pair event scanner. -/
       (CauchyIndex.EventPartition.Resolution.eventSubdivision_leaf_width_lt numerator denominator denominatorNonzero
         root leaf member))
 
-set_option genInjectivity false in
 /-- The finite event partition packages its executable safe-cut tree together
 with the total classifier for every emitted leaf.
 

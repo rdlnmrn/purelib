@@ -3,8 +3,11 @@
 `Purelib.Elab.ConstructiveInjectivity` provides
 `constructive_injectivity TypeName`. The command derives opaque constructor
 `.inj` implications and `.injEq` logical equivalences from the original
-inductive declaration's metadata. Import the command in the meta phase and
-suppress Lean's default injectivity generation locally around the owner:
+inductive declaration's metadata. `lakefile.lean` disables Lean's default
+`genInjectivity` package-wide (`⟨`genInjectivity, false⟩`), so project
+datatypes do not need a per-declaration `set_option genInjectivity false in`
+(standalone files compiled outside `lakefile.lean` should still scope
+`set_option genInjectivity false in` around the owner):
 
 ```lean
 module
@@ -12,7 +15,6 @@ meta import Purelib.Elab.ConstructiveInjectivity
 
 namespace Example
 
-set_option genInjectivity false in
 /-- An ordered pair of scalar entries. -/
 public structure Pair where
   /-- The first entry. -/ first : Nat

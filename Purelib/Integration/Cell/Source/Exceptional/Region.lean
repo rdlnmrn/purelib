@@ -233,7 +233,6 @@ theorem replace_width_le {original target : Fraction.Rational → Fraction.Ratio
   rw [integralBound_width, integralBound_width]
   exact replace_oscillation_le retained regions global agreement bounded
 
-set_option genInjectivity false in
 /-- One finite region-replacement attempt with its actual original and replacement frontiers.
 
 The source agreement, global bound, regions and request remain attached to
@@ -283,7 +282,6 @@ theorem width_le {original target : Fraction.Rational → Fraction.Rational} (at
   rw [attempt.frontier_eq]
   exact replace_width_le attempt.retained attempt.regions attempt.global attempt.agreement attempt.bounded
 
-set_option genInjectivity false in
 /-- The finite attempt either meets its request or records that this particular computed width does not.
 
 The inconclusive branch retains the same attempted frontier and exact failed

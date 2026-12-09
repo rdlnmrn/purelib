@@ -47,7 +47,6 @@ private theorem clipValue_mem_range (model : Sparse Rational 2) {box : Box} {tag
     (inside : box.Contains tag) : (clipRange model box).Contains (clipValue model tag) :=
   model.eval_mem_enclose _ _ (clipCoordinates_mem inside)
 
-set_option genInjectivity false in
 /-- A certified strict side, or an interval that still contains the clipping level. -/
 public inductive ClipSide (range : Bounds)
   | inside (negative : range.upper < 0)
@@ -60,7 +59,6 @@ private def classifyClip (range : Bounds) : ClipSide range :=
   else if positive : 0 < range.lower then .outside positive
   else .contact ⟨Arithmetic.le_of_not_gt_direct positive, Arithmetic.le_of_not_gt_direct negative⟩
 
-set_option genInjectivity false in
 /-- One original tagged sample with its certified planar clipping range retained.
 
 The clipping range concerns every original point of the same leaf, while
@@ -161,7 +159,6 @@ private theorem omission_paid (cell : ClipCell model source) :
 
 end ClipCell
 
-set_option genInjectivity false in
 /-- The exact sign observation of an original mesh and signed source.
 
 The ordered cells wrap the same retained mesh occurrences. They own the
@@ -278,7 +275,6 @@ public theorem originalMask_sub_interior_le :
     rw [show ∀ a b c d : Rational, (a + b) - (c + d) = (a - c) + (b - d) from fun a b c d => by ring1]
     exact (abs_add_le_direct _ _).trans (Arithmetic.add_le_add_direct cell.omission_paid ih)
 
-set_option genInjectivity false in
 /-- The original finite clip request is paid or needs further sign refinement. -/
 public inductive Outcome (budget : Rational)
   | paid (within : saved.omissionBound ≤ budget)

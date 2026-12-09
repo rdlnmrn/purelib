@@ -181,7 +181,6 @@ theorem detCircle_winding_eq_of_det_eval_eq {m n : Nat} {F : MatrixLaurent m} {G
 
 /-! ## General `MatrixComparison` and constructive matrix Toeplitz index theorem -/
 
-set_option genInjectivity false in
 /-- Complete constructive matrix Laurent–Toeplitz comparison for any boundary-clear `F : MatrixLaurent n`.
 
 Retains the whole-circle determinant clearance `Certificate F.detPoly`, the independent
@@ -782,7 +781,6 @@ theorem diagMonomials_index {n : Nat} (κ : Fin n → Int)
       change -κ 0 + -sumFinInt (fun i => κ i.succ) = -(κ 0 + sumFinInt fun i => κ i.succ)
       ring1
 
-set_option genInjectivity false in
 /-- Certified matrix Wiener–Hopf factorization `F(z) = F_-(z) diag(z^{κ_0}, …, z^{κ_{n-1}}) F_+(z)`
 with unimodular zero-winding outer factors `F_-, F_+` and integer partial indices `κ_i`. -/
 structure MatrixWienerHopf {n : Nat} (F : MatrixLaurent n) : Type 1 where

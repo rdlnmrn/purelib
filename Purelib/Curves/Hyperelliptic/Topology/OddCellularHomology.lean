@@ -55,7 +55,6 @@ abbrev EdgeVector (genus : Nat) :=
 abbrev TailVector (genus : Nat) :=
   Data.Vector Int (TailRank genus)
 
-set_option genInjectivity false in
 /-- Integral coefficients on the two lifted copies of every base edge. -/
 structure EdgeChain (genus : Nat) where
   /-- The retained integral coefficients on the zero-sheet lifted edges. -/ sheetZero :
@@ -138,7 +137,6 @@ theorem ext {genus : Nat} {left right : EdgeChain genus}
 
 end EdgeChain
 
-set_option genInjectivity false in
 /-- The cellular vertex-cycle condition for the connected ramified polygon. -/
 structure Cycle {genus : Nat} (chain : EdgeChain genus) : Type where
   /-- The sum of the two lifted coefficients is constant around the original base polygon. -/ total_eq : forall index :

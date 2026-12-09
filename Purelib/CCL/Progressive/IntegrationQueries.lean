@@ -67,7 +67,6 @@ end
 open Purelib.Data.Gaussian.Basic.Canonical
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Numerical bounds sufficient to check cached-model replies.
 
 The record retains nonnegative error and center bounds. It contains no stage function and cannot itself query an
@@ -93,7 +92,6 @@ to the same finite geometric search. Its selected stage is retained unchanged. -
   Geometric.Search.firstQuarterBelow control.errorScale request.current request.target
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- A finite integration observation with its sampled value, allowance and ball.
 
 The complete cached-model reply is retained separately in the query trace; this record is the numerical reading of that
@@ -122,7 +120,6 @@ or center bound. -/
 
 open Purelib.Data.Rat in
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- A concrete violated numerical bound in a cached-model reply.
 
 The certificate retains the stage, actual comparison operands and proof that either the allowance or sample-norm bound

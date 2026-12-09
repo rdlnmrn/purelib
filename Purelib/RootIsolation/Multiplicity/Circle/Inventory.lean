@@ -32,7 +32,6 @@ open Dense.Gaussian.Multiplicity.Basis
 open Dense.Basic (DensePolynomial)
 open Purelib.RootIsolation.Multiplicity.Side.Basic (SideResult)
 
-set_option genInjectivity false in
 /-- A materialized location row retaining the same original factor observation.
 
 The expected observation is only a correctness index. Its actual value is
@@ -128,7 +127,6 @@ public theorem total {source opposite : CoefficientPolynomial} {clearance : Cert
 
 end Factor
 
-set_option genInjectivity false in
 /-- A materialized radial inventory of the original positive multiplicity family.
 
 Every stored row is indexed by its original context and original family
@@ -323,7 +321,6 @@ public theorem total {source opposite : CoefficientPolynomial} {clearance : Cert
 
 end SideLocations
 
-set_option genInjectivity false in
 /-- An automatic complete radial inventory retaining the original multiplicity side construction.
 
 The original normalized polynomial and whole-circle margin remain indices.

@@ -33,7 +33,6 @@ abbrev Query := Sum Fraction.Rational Fraction.Rational
 abbrev Reply (leftSource rightSource : Fraction.Rational → Fraction.Rational) :=
   Sum (SourcePoint leftSource) (SourcePoint rightSource)
 
-set_option genInjectivity false in
 /-- An exact common-point request was answered by the wrong owner or with the wrong tag. -/
 inductive Failure where
   /-- The response belongs to the other original source owner. -/ | owner (requested : Query)

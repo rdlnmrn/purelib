@@ -24,7 +24,6 @@ open Purelib.LinearAlgebra.Matrix.Hermitian (SignCounts IsHermitian Diagonalizat
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.RootIsolation.Sturm.Count (RegularInterior regularInterior)
 
-set_option genInjectivity false in
 /-- The two original boundary factors, a regular cut covering all interior roots, and its matrix events. -/
 structure FullMatrixInventory {n : Nat} (piece : RawPiece n) (h : CoefficientHermitian piece) where
   /-- Strict ordering of the original piece bounds. -/
@@ -244,7 +243,6 @@ theorem leave_add {m l : Nat} {q : RawPiece m} {r : RawPiece l} {hq : Coefficien
 
 end FullMatrixInventory
 
-set_option genInjectivity false in
 /-- The incoming and outgoing inventories at an actual join of two original Hermitian pieces. -/
 structure MatrixJoin {n : Nat} {p q : RawPiece n} {h : CoefficientHermitian p} {g : CoefficientHermitian q}
     (incoming : FullMatrixInventory p h) (outgoing : FullMatrixInventory q g) : Prop where
@@ -278,7 +276,6 @@ theorem MatrixJoin.jump_of_regular {n : Nat} {p q : RawPiece n} {h : Coefficient
   rw [incoming.leave_of_regular regular, outgoing.enter_of_regular regularQ,
     congrArg SignCounts.negative eqCounts, Int.sub_self]
 
-set_option genInjectivity false in
 /-- Cached endpoint inventories and the sum of all interior events and intervening joins of a nonempty chain. -/
 structure MatrixChainInventory {n : Nat} {p : RawPiece n} {tail : List (RawPiece n)} (c : Chain (p :: tail)) where
   /-- Inventory of the original first piece. -/

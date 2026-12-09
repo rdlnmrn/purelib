@@ -57,7 +57,6 @@ open Purelib.Curves.Legendre.Acquisition.Automatic.Basic (State Ready)
 open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic (fractionalDenominator)
 open Purelib.Data.Rat.Fraction (Rational)
 
-set_option genInjectivity false in
 /-- A retained ready result or proof of the specified exclusion condition. -/
 inductive OutcomePayload.{u} (readyType : Type u) (exclusion : Prop) : Type
   u

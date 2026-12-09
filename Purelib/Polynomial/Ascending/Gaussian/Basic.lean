@@ -19,7 +19,6 @@ Gaussian rationals, stored from constant term upward.
 
 namespace Purelib.Polynomial.Ascending.Gaussian
 
-set_option genInjectivity false in
 /-- A finite Gaussian-rational coefficient table in ascending degree order.
 
 The list retains its length and trailing zeros. Coefficientwise equality separately expresses equality of the

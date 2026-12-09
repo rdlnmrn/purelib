@@ -1,4 +1,7 @@
 module
+public import Purelib.Approximation.Gaussian.Process.Homography
+public import Purelib.Approximation.Gaussian.Name.Coherent.Homography.Preparation
+public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Product
 import Purelib.Topology.Knot.Braid.Word.Basic
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Comparison
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
@@ -75,6 +78,45 @@ theorem matrixProduct_periodBraidMatrices
   rw [periodBraidMatrices, Word.matrixProduct_dualMatrices,
     Braid.matrixProduct_braidMatrices]
   rfl
+
+open Purelib.Geometry.Projective
+open Purelib.LinearAlgebra.Coordinates2 renaming Matrix → ChartMatrix
+
+/-- Observe a whole dual period braid on one input cursor state without choosing intermediate affine charts.
+
+The reverse braid certifies that the folded matrix is nonsingular, so the caller supplies only the word and
+the original input state. Poles of any individual generator remain valid projective readings. -/
+@[expose] def projectivePeriodObservation (word : Braid.Word 3) (source : Gaussian.Process)
+    (s : source.State) : Approximation.Observation Line.GaussianLine Chordal.Basic.chordalSq :=
+  source.homography (ChartMatrix.ofIntegralMatrix (Dual.periodMatrix word))
+    (ChartMatrix.ofIntegralMatrix_nonsingular (Dual.periodMatrix_inverse_identities word).2) s
+
+/-- The observed period witness reads the original witness through the convention-locked traversal word. -/
+theorem projectivePeriodObservation_witness (word : Braid.Word 3) (source : Gaussian.Process)
+    (s : source.State) :
+    (projectivePeriodObservation word source s).witness =
+      Gaussian.FractionalAction.Integral.Words.Product.projectiveWord (periodBraidMatrices word)
+        (Line.Proj.affine (source.witness s).val) := by
+  unfold Gaussian.FractionalAction.Integral.Words.Product.projectiveWord
+  rw [matrixProduct_periodBraidMatrices]
+  rfl
+
+/-- A prepared final chart reads the homogeneous word observation at its original source state. -/
+theorem projectivePeriodObservation_affine (word : Braid.Word 3) (tau : CoherentNamed)
+    (chart : Gaussian.Process.Homography.PreparedChart tau (ChartMatrix.ofIntegralMatrix (Dual.periodMatrix word)))
+    (s : chart.output.name.process.State) :
+    (chart.output.name.process.witness s).val =
+      Line.Gaussian.Proj.affineReading (projectivePeriodObservation word tau.name.process s.source).witness :=
+  chart.output_witness (ChartMatrix.ofIntegralMatrix_nonsingular (Dual.periodMatrix_inverse_identities word).2) s
+
+/-- The inverse braid recovers the original affine witness from the projective observation at every source state. -/
+theorem projectivePeriodObservation_reverse (word : Braid.Word 3) (source : Gaussian.Process) (s : source.State) :
+    Gaussian.FractionalAction.Integral.Words.Product.projectiveWord (periodBraidMatrices word.inverse)
+      (projectivePeriodObservation word source s).witness = Line.Proj.affine (source.witness s).val := by
+  rw [projectivePeriodObservation_witness]
+  apply Gaussian.FractionalAction.Integral.Words.Product.projectiveWord_reversal
+  rw [matrixProduct_periodBraidMatrices, matrixProduct_periodBraidMatrices]
+  exact (Dual.periodMatrix_inverse_identities word).2
 
 /-- For an arbitrary finite braid word, its dual homogeneous period rows are the stepwise action of the reversed
 transposed generator list. -/
@@ -182,6 +224,46 @@ theorem periodBraidMatrices_inverse_right
   exact
     (Dual.periodMatrix_inverse_identities
       word).1
+
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Product (projectiveWord projectiveWord_reversal)
+
+/-- Concatenated dual braids act on possible readings in reverse word order, including intermediate poles. -/
+theorem projectivePeriodObservation_append (first second : Braid.Word 3) (source : Gaussian.Process)
+    (s : source.State) (point : Line.GaussianLine) :
+    (projectivePeriodObservation (first ++ second) source s).Possible point ↔
+      ∃ middle, (projectivePeriodObservation second source s).Possible middle ∧
+        point = projectiveWord (periodBraidMatrices first) middle := by
+  unfold projectiveWord
+  rw [matrixProduct_periodBraidMatrices]
+  apply source.homography_possible_mul_iff
+  rw [Dual.periodMatrix_append, ChartMatrix.ofIntegralMatrix_mul]
+
+/-- Reversing the braid recovers the unique input pair a homogeneous reading must have come from.
+
+Its second coordinate must return to one and its first must be possible at the original state. -/
+theorem projectivePeriodObservation_possible_iff_reverse (word : Braid.Word 3) (source : Gaussian.Process)
+    (s : source.State) (point : Line.GaussianLine) :
+    (projectivePeriodObservation word source s).Possible point ↔
+      let back := projectiveWord (periodBraidMatrices word.inverse) point
+      back.q = 1 ∧ source.Possible s back.p := by
+  let forward := projectiveWord (periodBraidMatrices word)
+  let reverse := projectiveWord (periodBraidMatrices word.inverse)
+  have readings : (projectivePeriodObservation word source s).Possible point ↔
+      ∃ x, source.Possible s x ∧ point = forward (Line.Proj.affine x) := by
+    dsimp only [forward, projectiveWord]
+    rw [matrixProduct_periodBraidMatrices]
+    rfl
+  refine readings.trans ?_
+  change _ ↔ (reverse point).q = 1 ∧ source.Possible s (reverse point).p
+  constructor
+  · rintro ⟨x, member, rfl⟩
+    rw [show reverse (forward (Line.Proj.affine x)) = Line.Proj.affine x from
+      projectiveWord_reversal _ _ (periodBraidMatrices_inverse_left word) _]
+    exact ⟨rfl, member⟩
+  · rintro ⟨unit, member⟩
+    have affine : reverse point = Line.Proj.affine (reverse point).p := Line.Proj.ext rfl unit
+    exact ⟨_, member, (projectiveWord_reversal _ _ (periodBraidMatrices_inverse_right word) point).symm.trans
+      (congrArg forward affine)⟩
 
 /-- For every finite braid word, a prepared stepwise dual action followed by the prepared dual action of the inverse
 word returns the original normalized period ratio operationally. -/

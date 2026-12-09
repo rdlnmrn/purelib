@@ -27,7 +27,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 
 universe u
 
-set_option genInjectivity false in
 /-- Fixed reading caches for the same original sequence of mapped factor towers.
 
 The radius function retains original bounded context indices. Each next

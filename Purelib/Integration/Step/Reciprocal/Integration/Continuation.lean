@@ -33,7 +33,6 @@ abbrev Query (request : AccuracyRequest) :=
 /-- A reply identifies the original reciprocal construction or common-source operation. -/
 abbrev Reply (request : AccuracyRequest) := Sum (Observation.Reply request) (SourcePoint value)
 
-set_option genInjectivity false in
 /-- A reciprocal continuation failure retaining its original request and selected partition.
 
 Partition parameters keep constructor metadata independent of preparation

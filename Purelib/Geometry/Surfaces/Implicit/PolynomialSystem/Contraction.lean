@@ -70,7 +70,6 @@ private theorem coordinate_eval (system : Polynomials) (point : Vector3 Rational
   rw [evaluate_eq]
   rcases Purelib.Data.Fin.Cases.three axis with rfl | rfl | rfl <;> rfl
 
-set_option genInjectivity false in
 /-- The retained choice of correction, original seed and secants of the exact step on the original box. -/
 public structure Attempt (system : Polynomials) (box : Box) where
   /-- The proposed rational inverse correction in original coordinates. -/
@@ -271,7 +270,6 @@ public theorem step_contracts (saved : Attempt system box) {first last : Vector3
 
 end Attempt
 
-set_option genInjectivity false in
 /-- The retained correction is invertible, strictly contracting and maps the original box to itself. -/
 public structure Certificate {system : Polynomials} {box : Box} (saved : Attempt system box) where
   /-- A nonzero determinant makes small corrected displacements pay the original residual. -/
@@ -281,7 +279,6 @@ public structure Certificate {system : Polynomials} {box : Box} (saved : Attempt
   /-- Every original output coordinate enclosure is contained in its original interval. -/
   invariant : ∀ axis, (saved.image axis).Refines (box.axis axis)
 
-set_option genInjectivity false in
 /-- The original finite contraction attempt succeeds or retains the precise failed check. -/
 public inductive Check {system : Polynomials} {box : Box} (saved : Attempt system box) where
   /-- All original contraction and invariance checks were certified. -/

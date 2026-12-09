@@ -70,7 +70,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus} {target : Data.Rat.Fraction.Rational}
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Mass, remainder, coefficient, floor and spatial-scale equalities for `DecayBudget`. -/
 structure DecayBudgetLaws {parents : List (CenteredEdge curve differential)}
     (requests : RequestedParents count target parents) (base : Fraction.Rational)
@@ -87,7 +86,6 @@ structure DecayBudgetLaws {parents : List (CenteredEdge curve differential)}
   spatialScale_eq : spatialScale = (remainder * mass + 5 / 2) * base
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Cached primitive-error coefficients tied to the exact original request family and movement mass.
 
 The polynomial floor is coefficient times mass, while the spatial scale combines remainder times mass and the

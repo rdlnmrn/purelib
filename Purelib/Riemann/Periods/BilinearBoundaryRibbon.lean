@@ -86,7 +86,6 @@ end Bilinear
 open Purelib.Algebra in
 open Purelib.Integration in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Edge-correction, area, endpoint and difference equalities for `Bilinear`. -/
 structure BilinearLaws {count : Nat} (first second : Ribbon count)
     (corrections : Data.Vector Canonical count)
@@ -115,7 +114,6 @@ structure BilinearLaws {count : Nat} (first second : Ribbon count)
 open Purelib.Algebra in
 open Purelib.Integration in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Cached two-differential ribbon areas, edge corrections and endpoint contribution.
 
 Every cache has an exact equation to the same two retained scalar ribbons. The difference subtracts both right area and

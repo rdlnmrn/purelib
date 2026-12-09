@@ -19,7 +19,6 @@ namespace Purelib.Physics.Mechanics.Discrete.Planar
 variable {K : Type*} [ExplicitField K]
 
 open Purelib.Geometry.Plane in
-set_option genInjectivity false in
 /-- A planar particle state with position and velocity over the same scalar type.
 
 Both coordinates are retained as points; equality compares the two fields componentwise when scalar equality is

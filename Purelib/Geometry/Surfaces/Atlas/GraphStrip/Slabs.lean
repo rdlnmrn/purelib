@@ -90,7 +90,6 @@ theorem intervals_proper {finish : Rational} :
         (fun cut found => ⟨(List.pairwise_cons.mp ordered).1 cut found, (within cut (.tail next found)).2⟩)
         interval rest
 
-set_option genInjectivity false in
 /-- The original graph strip's adjacent horizontal cells from a finite cut request.
 
 The sorted exact cut values and adjacent intervals are retained as executable

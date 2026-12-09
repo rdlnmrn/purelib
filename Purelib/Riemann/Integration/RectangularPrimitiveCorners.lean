@@ -42,7 +42,6 @@ open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
 open Purelib.LinearAlgebra in
-set_option genInjectivity false in
 /-- Agreement of retained corner caches with the aligned primitive at all four rectangle vertices. -/
 structure CornerValueLaws {polynomial numerator : Polynomial} {columns rows : Nat} {geometry : Geometry columns rows}
     {models : Bank polynomial geometry} {primitives : Primitives models numerator}
@@ -63,7 +62,6 @@ structure CornerValueLaws {polynomial numerator : Polynomial} {columns rows : Na
     (values column row).upperRight = anchors.alignedValue offsets column row (geometry.vertex column.succ row.succ)
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Cached interior corner corrections and aggregate boundary totals for a primitive grid. -/
 structure CornerCorrections (columns rows : Nat) where
   /-- The structural grid of cached interior corner corrections. -/
@@ -75,7 +73,6 @@ structure CornerCorrections (columns rows : Nat) where
   /-- The cached sum of all interior corner corrections. -/
   cornerTotal : Gaussian
 
-set_option genInjectivity false in
 /-- Exact evaluation laws tying cached corner corrections and totals to retained corner values. -/
 structure CornerCorrectionLaws {columns rows : Nat} (values : Corners.Values columns rows)
     (corrections : CornerCorrections columns rows) : Prop where
@@ -90,7 +87,6 @@ structure CornerCorrectionLaws {columns rows : Nat} (values : Corners.Values col
   cornerTotal_eq : corrections.cornerTotal = Corners.cornerSum values
 
 open Purelib.LinearAlgebra in
-set_option genInjectivity false in
 /-- Translated primitive corner values with cached junction and endpoint corrections.
 
 Every corner agrees with the same anchored primitive and retained grid offset. Structural caches retain the interior

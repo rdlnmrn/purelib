@@ -359,6 +359,38 @@ theorem interiorStripChordalGap_le_affine_of_outside
     distance / (actualCommon * actualPart)
   exact Field.div_le_div_of_cross targetDenominatorPositive
     actualDenominatorPositive cross
+
+/-- One strict chordal bound around a displayed interior point certifies membership in its original box.
+
+The computed rational boundary gap separates the point from the entire affine complement.
+The test requires no bound on the second point's coordinates.
+-/
+theorem contains_of_chordalSq_lt_boundaryGap {box : Rational.Box} {point other : Data.Gaussian.Basic.Canonical}
+    (inside : box.StrictContains point)
+    (close : Basic.chordalSq (Proj.affine point) (Proj.affine other) < strictChordalGap box point) :
+    box.Contains other := by
+  by_cases contains : box.Contains other
+  · exact contains
+  · exact (not_lt_of_ge (strictChordalGap_le_affine_of_outside inside contains) close).elim
+
+/-- A uniform strip clearance keeps an affine point in the same box after the stated chordal displacement. -/
+theorem contains_of_chordalSq_lt_stripGap {box : Rational.Box} {point other : Data.Gaussian.Basic.Canonical}
+    {radius : Fraction.Rational} (positive : 0 < radius)
+    (left : box.xLower + radius < point.re) (right : point.re + radius < box.xUpper)
+    (bottom : box.yLower + radius < point.im) (top : point.im + radius < box.yUpper)
+    (close : Basic.chordalSq (Proj.affine point) (Proj.affine other) < interiorStripChordalGap box radius) :
+    box.Contains other := by
+  have below (a : Fraction.Rational) : a < a + radius := by
+    calc
+      a = a + 0 := by ring1
+      _ < a + radius := Arithmetic.add_lt_add_left_direct positive a
+  have inside : box.Contains point :=
+    ⟨(below _).le.trans left.le, (below _).le.trans right.le, (below _).le.trans bottom.le, (below _).le.trans top.le⟩
+  by_cases contained : box.Contains other
+  · exact contained
+  · exact (not_lt_of_ge (interiorStripChordalGap_le_affine_of_outside positive inside left right bottom top contained)
+      close).elim
+
 end Purelib.Geometry.Projective.Chordal.Box.Interior
 
 end

@@ -25,7 +25,6 @@ open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
   {prepared : Prepared input equation} {depth clock : Nat} {quarter : QuarterPeriod.Quadrature}
 
-set_option genInjectivity false in
 /-- The candidate and typed checked result at one unchanged original face, row and column. -/
 public structure GraphEntry (reading : CurvatureReading prepared depth clock quarter)
     (face : Fin prepared.flat.faceCount) (row column : Fin (reading.faces.get face).2.cells.length) where
@@ -64,7 +63,6 @@ public theorem atTag_eq (attempts : reading.GraphAttempts) (face : Fin prepared.
 
 end GraphAttempts
 
-set_option genInjectivity false in
 /-- The signed full-turn comparison retains its original mesh and all indexed graph receipts.
 
 The reference total is the sum at the actual native radial tags, with
@@ -144,7 +142,6 @@ public def GraphComparison.ofAccepted {reading : CurvatureReading prepared depth
   apply sumFin_gap_le
   exact fun column => (saved face row column).paid
 
-set_option genInjectivity false in
 /-- A graph pullback check keeps all original attempts and identifies any unresolved original tag. -/
 public inductive GraphCheck (reading : CurvatureReading prepared depth clock quarter) where
   /-- The signed graph pullback and paid allowance cover every original retained tag. -/

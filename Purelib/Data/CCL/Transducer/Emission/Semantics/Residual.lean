@@ -13,12 +13,10 @@ import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Geometry.Projective.Line.Gaussian
 import Purelib.Geometry.Projective.Line.Matrix
 import Purelib.Geometry.Projective.Line.Matrix.Gaussian
-import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.CCL.Transducer.Emission.Semantics.Loop
 import Purelib.Approximation.Gaussian.Process.Gamma.Inverse.Projective
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Approximation.Gaussian.Enclosure.Residual
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.CCL.Encoding.Parser.Syntax
 import Purelib.Data.CCL.Encoding.Padding.Residual
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Apart
@@ -42,6 +40,8 @@ as `[1 : γr]`; this is an affine inverse tail when `r ≠ 0` and is exactly
 -/
 
 namespace Purelib.Data.CCL.Transducer.Emission.Semantics.Residual
+
+attribute [local irreducible] Purelib.Data.CCL.Transducer.Emission.Loop.loopStep
 
 open Purelib.Approximation.Gaussian in
 open Purelib.Data.CCL.Encoding in
@@ -73,40 +73,19 @@ theorem residualStep_exact (current :
     exact Line.Proj.Equivalent.refl _
   · rename_i certificate decisionEqual
     cases hStep
-    simp only [SemanticMode.possible] at possible
     let requestedCount := current.count + 1
     let refined :=
       Padding.Process.residualState
         current.process current.state requestedCount
-    have upperBoundAtRefined : ∀ {value : Basic.Canonical},
-        current.process.Possible refined value →
-          Norm.Basic.normSq value ≤ current.upper := by
-      intro value valuePossible
-      exact current.upperBound
-        (current.process.refine_persists current.state _ _ valuePossible)
-    let nextProcess := Process.Gamma.Inverse.Scale.normalizedInverseProcess current.process refined
-      certificate current.count
-    let nextState := Process.Gamma.Inverse.Scale.normalizedInverseInitial current.process refined
-      certificate current.count
-    let nextDomain := Process.Gamma.Inverse.Scale.normalizedInverseLoopDomain current.process refined
-      certificate current.count current.upper upperBoundAtRefined
-      current.upperStrict
-    let next : Mode.Basic.LoopState :=
-      { kind := .loop
-        count := current.count
-        process := nextProcess
-        state := nextState
-        domain := nextDomain }
-    have nextPhase : parser.phase = Mode.Grammar.modeRawPhase (.loop next) := by
-      simpa [Mode.Grammar.modeRawPhase, Mode.Grammar.regularRawPhase, next] using phase
-    rcases Loop.loopStep_exact next parser determinant nextPhase possible with
+    let next := Emission.Residual.residualApartLoopState current certificate
+    have nextPhase : parser.phase = Mode.Grammar.modeRawPhase (.loop next) := phase
+    rcases Loop.loopStep_exact next parser determinant nextPhase (tail := tail) possible with
       ⟨inverseTail, inversePossible, loopExact⟩
     have inversePossible' :
         (Process.Gamma.Inverse.Scale.normalizedInverseProcess current.process refined certificate
           current.count).Possible
             (Process.Gamma.Inverse.Scale.normalizedInverseInitial current.process refined certificate
-              current.count) inverseTail := by
-      exact inversePossible
+              current.count) inverseTail := inversePossible
     rcases Process.Gamma.Inverse.Projective.normalizedInverse_tail_equivalent current.process refined
         certificate current.count inversePossible' with
       ⟨residual, residualAtRefined, chartEquivalent⟩
@@ -116,8 +95,7 @@ theorem residualStep_exact (current :
     refine ⟨residual, residualAtCurrent, ?_⟩
     have chartEquivalent' :
         (SemanticMode.parserTail (.loop next) inverseTail).Equivalent
-          (SemanticMode.parserTail (.residual current) residual) := by
-      simpa only [SemanticMode.parserTail, next] using chartEquivalent
+          (SemanticMode.parserTail (.residual current) residual) := chartEquivalent
     have actedChartEquivalent :=
       Line.Matrix.act_respects_equivalent parser.matrix chartEquivalent'
     exact Line.Gaussian.Proj.equivalent_trans

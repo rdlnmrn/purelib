@@ -46,7 +46,6 @@ public theorem cornerAdmitted (corner : Corner mesh.owner) :
   let pack := prepared.sources corner.face (ready corner.face)
   (mesh.triangles corner.face).vertexCornerAdmitted pack.1 pack.2 corner.position
 
-set_option genInjectivity false in
 /-- The original native corner datum and sector indexed directly by the mesh corner coordinate.
 
 The datum uses the selected varying field and its saved partial expressions.

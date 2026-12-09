@@ -31,7 +31,6 @@ polynomial extensionality principle.
 
 namespace Purelib.Polynomial.Dense.Rational.CauchyIndex.Product.Endpoint
 
-set_option genInjectivity false in
 /-- One-sided endpoint index, stop-endpoint imaginary nonvanishing and sign stability for one coordinate pair. -/
 structure PairEndpointData (P Q : Basic.CoordinatePolynomial) (a b : Fraction.Rational) : Prop where
   /-- The pair Cauchy index equals its one-sided endpoint contribution. -/
@@ -44,7 +43,6 @@ structure PairEndpointData (P Q : Basic.CoordinatePolynomial) (a b : Fraction.Ra
   /-- The imaginary coordinate starts at zero or retains a strict sign across the endpoints. -/
   imagStable : Q.eval a = 0 ∨ 0 < Q.eval a * Q.eval b
 
-set_option genInjectivity false in
 /-- Complex multiplication identities relating the product coordinates to the two factors at both endpoints. -/
 structure ProductEndpointRelations (A B C D E H : Basic.CoordinatePolynomial) (a b : Fraction.Rational) :
     Prop where
@@ -57,7 +55,6 @@ structure ProductEndpointRelations (A B C D E H : Basic.CoordinatePolynomial) (a
   /-- The product imaginary coordinate obeys complex multiplication at the stop. -/
   imagStop : H.eval b = A.eval b * D.eval b + B.eval b * C.eval b
 
-set_option genInjectivity false in
 /-- All finite facts needed on one resolved one-sided event cell. -/
 structure LocalEndpointData
     (A B C D E H : Basic.CoordinatePolynomial) (a b : Fraction.Rational) : Prop where

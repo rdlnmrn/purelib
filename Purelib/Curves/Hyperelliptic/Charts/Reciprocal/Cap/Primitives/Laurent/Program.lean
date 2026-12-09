@@ -83,7 +83,6 @@ theorem depth_ge (index : Nat) : index ≤ depth logarithmic index := by
   rewrite [logarithmic.property]
   exact Circle.Integral.Logarithmic.program_depth_ge circuit index
 
-set_option genInjectivity false in
 /-- Retain the original stage index, its actual whole logarithmic cache and the principal path built on that exact mesh.
 
 The complete supplied logarithmic programme remains a correctness-bearing

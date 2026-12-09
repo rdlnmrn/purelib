@@ -45,7 +45,6 @@ open Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider (AxisClearances)
 open Purelib.Polynomial.Geometry (ClearPath)
 open Purelib.Polynomial.Geometry.Grid.Extension (NonrootConnector connectNonrootsInHull)
 
-set_option genInjectivity false in
 /-- One certified affine segment with an ambient box and positive polynomial clearance.
 
 Every point `line start (finish - start) t` for `0 ≤ t ≤ 1` stays in `ambient`
@@ -140,7 +139,6 @@ def factorRight {polynomial left right : CoefficientPolynomial} {start finish : 
 
 end ClearEdge
 
-set_option genInjectivity false in
 /-- A finite polygonal chain of certified polynomial-clear edges from `start` to `finish`. -/
 inductive ClearRoute (polynomial : CoefficientPolynomial) : Canonical → Canonical → Type where
   /-- Empty route at a single point. -/

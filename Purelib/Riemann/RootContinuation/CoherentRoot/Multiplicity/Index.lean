@@ -26,7 +26,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
   | [], .nil => 0
   | _ :: _, .cons head tail => count head + size tail
 
-set_option genInjectivity false in
 /-- A bounded root occurrence belonging to an original retained factor preparation.
 
 The head case keeps its original factor-root index. The tail case keeps the

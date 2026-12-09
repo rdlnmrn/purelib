@@ -17,7 +17,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 public abbrev ContactRow (model : Sparse Rational 2) (source : Canonical → Rational) (depth : Nat) :=
   Σ cell : ClipCell model source, ContactOutcome cell depth
 
-set_option genInjectivity false in
 /-- An admitted arc attached to its original local-result occurrence. -/
 public structure ContactOccurrence {model : Sparse Rational 2} {source : Canonical → Rational} {depth : Nat}
     (rows : List (ContactRow model source depth)) where
@@ -46,7 +45,6 @@ public def collect : List (ContactOccurrence rows) := (List.ofFn (atIndex rows))
 
 end ContactOccurrence
 
-set_option genInjectivity false in
 /-- A directed entry or exit of an original admitted contact occurrence. -/
 public structure ContactEnd {model : Sparse Rational 2} {source : Canonical → Rational} {depth : Nat}
     (rows : List (ContactRow model source depth)) where
@@ -105,7 +103,6 @@ private theorem axis_eq_of_index {axis other : Axis} (equal : axisIndex axis = a
     (same : point.occurrence.axis = other.occurrence.axis) : Prop :=
   ContactArc.Aligned point.occurrence.arc point.upper (same.symm ▸ other.occurrence.arc) other.upper
 
-set_option genInjectivity false in
 /-- The two directed endpoint candidates contain a checked shared original root or unresolved corner placement. -/
 public inductive PairCheck (other : ContactEnd rows)
   | paired (axis : point.occurrence.axis = other.occurrence.axis)
@@ -144,7 +141,6 @@ public def partners (endpoints : List (ContactEnd rows)) : List point.Partner :=
     decide (target.occurrence.index = other.occurrence.index ∧ target.exit = other.exit)
   | _ => false
 
-set_option genInjectivity false in
 /-- The observed finite incidence decision retains its exact attempted list and original geometry. -/
 public inductive Incidence (root : Box) (endpoints : List (ContactEnd rows))
   | outer (edge : point.OnOuterEdge root)
@@ -188,7 +184,6 @@ public def inspect (root : Box) (endpoints : List (ContactEnd rows)) : point.Inc
 
 end ContactEnd
 
-set_option genInjectivity false in
 /-- The exact original contact bank and its detected directed endpoint incidences.
 
 Every unresolved leaf remains in the original row word. Accepted local

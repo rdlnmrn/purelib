@@ -45,7 +45,6 @@ public def batchClock (stage : Stage original originalPoints) (planes : Fin face
     | .crossing clock inside _ _ => some ⟨clock, inside⟩
     | .constant _ | .outside .. => none
 
-set_option genInjectivity false in
 /-- The original batch crossing clocks, indexed by actual paired edges. -/
 public structure BatchRequests (stage : Stage original originalPoints) (planes : Fin faces → Option (Plane3 Rational))
     where
@@ -114,7 +113,6 @@ private def decideBatchConforms (stage : Stage original originalPoints) (planes 
   unfold BatchConforms
   split <;> infer_instance
 
-set_option genInjectivity false in
 /-- One batch of parent planes, run on the original paired-edge schedule and checked on its actual endpoint. -/
 public structure BatchStep (stage : Stage original originalPoints) (planes : Fin faces → Option (Plane3 Rational))
     where
@@ -139,7 +137,6 @@ namespace BatchStep
 
 variable {stage : Stage original originalPoints} {planes : Fin faces → Option (Plane3 Rational)}
 
-set_option genInjectivity false in
 /-- An accepted batch retains exact coordinates and all originally requested side checks. -/
 public structure Accepted (step : BatchStep stage planes) : Prop where
   /-- Every retained child has exact coordinates in its actual immediate parent. -/
@@ -147,7 +144,6 @@ public structure Accepted (step : BatchStep stage planes) : Prop where
   /-- Every retained child conforms to the plane requested by its actual original parent. -/
   sides : ∀ child, BatchConforms stage planes step.run child
 
-set_option genInjectivity false in
 /-- The first exact failure of one batch or its complete inspected acceptance. -/
 public inductive Outcome (step : BatchStep stage planes) where
   /-- This original requested plane still crosses the indicated actual endpoint child. -/

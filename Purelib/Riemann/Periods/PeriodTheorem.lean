@@ -93,7 +93,6 @@ open Purelib.Curves.Hyperelliptic
 end
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- Cell-count agreement and cellular homology for the curve's actual degree shape.
 
 The odd and even constructors retain their respective degree equation and original homology certificate, rather than
@@ -133,7 +132,6 @@ open Purelib in
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Curves.Hyperelliptic.Integration in
 open Purelib.Riemann.Integration in
-set_option genInjectivity false in
 /-- Period data with its exact geometric basis realization, inverse and energy certificate.
 
 The pre-normalization bilinear relation and scaled inverse belong to the same retained period data; the energy
@@ -217,7 +215,6 @@ end
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Riemann.Integration in
-set_option genInjectivity false in
 /-- A geometric period basis with retained topology, analytic certificates and normalization caches.
 
 The result links its original basis to the same period data, preserves the cellular Euler characteristic, and records
@@ -317,7 +314,6 @@ energy at its exact inverse normalization. -/
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Curves.Hyperelliptic.Integration in
 open Purelib.Riemann.Integration in
-set_option genInjectivity false in
 /-- Matching inverse-tail and surface-energy certificates for the canonical period data.
 
 The surface certificate retains the same determinant separation witness used by the scaled inverse, keeping its tail

@@ -722,7 +722,6 @@ theorem TernaryForm.capRotation_mul (form : TernaryForm K)
 
 /-! ## Affine normalization and the projective chart boundary -/
 
-set_option genInjectivity false in
 /-- Cached normalization of a non-null Clifford representative whose scalar coordinate is nonzero. -/
 structure TernaryForm.CapNormalization (form : TernaryForm K)
     (value : form.NonNullEvenClifford) where
@@ -851,7 +850,6 @@ theorem TernaryForm.NonNullEvenClifford.actionRotation_eq_halfTurn_of_scalar_eq_
       NonNullEvenClifford.halfTurnValue_actionRotation form
         value.toEvenClifford.vector nonNull
 
-set_option genInjectivity false in
 /-- The two constructive charts of a non-null Clifford representative. -/
 inductive TernaryForm.CliffordChart (form : TernaryForm K)
     (value : form.NonNullEvenClifford) where
@@ -958,7 +956,6 @@ theorem TernaryForm.capRotation_injective [DecidableEq K]
 
 /-! ## A cached canonical axis and spread witness for every rotation -/
 
-set_option genInjectivity false in
 /-- Preimage, axis, perpendicularity and geometric spread laws for a rotation axis-spread witness. -/
 structure TernaryForm.RotationAxisSpreadWitnessLaws (form : TernaryForm K)
     (rotation : form.SpecialOrthogonal) (factorization : TwoHalfTurnFactorization form rotation)
@@ -984,7 +981,6 @@ structure TernaryForm.RotationAxisSpreadWitnessLaws (form : TernaryForm K)
     (TernaryForm.rotationSpreadAt form) rotation perpendicular perpendicularNonNull =
       (TernaryForm.rotationSpread form) rotation
 
-set_option genInjectivity false in
 /-- Cached representative, chart, factorization, axis, and geometric spread data for an arbitrary displayed form
 rotation. The first half-turn axis from the constructive factorization is automatically a non-null perpendicular test
 direction for the product representative's vector coordinate. -/

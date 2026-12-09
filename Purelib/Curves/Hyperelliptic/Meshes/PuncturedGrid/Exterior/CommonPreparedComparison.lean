@@ -300,7 +300,6 @@ theorem returned_potential_bound (sample :
       (Arithmetic.mul_le_mul_of_nonneg_right_direct request.return_paid
         (Arithmetic.sq_nonneg_direct _))
 
-set_option genInjectivity false in
 /-- Cached corrected trace of the prepared child paths. Ownership of both
 endpoint potentials is retained through the original component connection. -/
 structure PreparedTrace (sample :

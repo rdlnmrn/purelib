@@ -157,7 +157,6 @@ public def sharedAnglePeriodCharge (words : SharedFrameWords cycle steps (shared
 public def sharedAngleWithRoot (withRoot : Bool) : Rational :=
   sharedMeasuredAngle read + (rootExteriorTurns withRoot : Rational)
 
-set_option genInjectivity false in
 /-- The original angular attempt retains separate frame, exact winding, retag and integral failures.
 
 The winding equality is checked on the original computed integer and

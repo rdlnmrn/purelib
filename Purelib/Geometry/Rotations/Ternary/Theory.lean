@@ -85,7 +85,6 @@ variable {K : Type*} [ExplicitField K]
 
 section TernaryForm
 
-set_option genInjectivity false in
 /-- The finite-coordinate rotation theory of one displayed nondegenerate ternary form.
 
 The original form and nonzero-two certificate index the retained projective correspondence, per-rotation axis/spread
@@ -133,7 +132,6 @@ end TernaryForm
 
 section MinkowskiClifford
 
-set_option genInjectivity false in
 /-- Preimage and scalar-normalized null-axis certificates for a parabolic classification. -/
 structure MinkowskiClifford.ParabolicAxisLaws (oneNonzero : (1 : K) ≠ 0)
     (rotation : (TernaryForm.minkowski oneNonzero).SpecialOrthogonal)
@@ -151,7 +149,6 @@ structure MinkowskiClifford.ParabolicAxisLaws (oneNonzero : (1 : K) ≠ 0)
   /-- The normalized retained axis is a nonzero vector. -/
   axisNonzero : axis ≠ Coordinates3.Vector.zero
 
-set_option genInjectivity false in
 /-- Nonzero-parameter, normal-form, fixed-axis, unipotence and zero-handedness certificates for a parabolic rotation. -/
 structure MinkowskiClifford.ParabolicActionLaws (oneNonzero : (1 : K) ≠ 0)
     (rotation : (TernaryForm.minkowski oneNonzero).SpecialOrthogonal)
@@ -179,7 +176,6 @@ structure MinkowskiClifford.ParabolicActionLaws (oneNonzero : (1 : K) ≠ 0)
     Handedness.handednessDet (MinkowskiClifford.nullParameter coordinates.first coordinates.second)
       transversal rotation.matrix = 0
 
-set_option genInjectivity false in
 /-- A retained parabolic normal form for one nonidentity half-spread-zero split-form rotation.
 
 The original Clifford preimage, scalar-normalized null axis, conic parameters and nonzero family parameter are cached
@@ -636,7 +632,6 @@ theorem RationalMinkowski.excludedCapAnchor_cayleyDenominator_zero :
   unfold RationalMinkowski.excludedCapAnchor
   ring1
 
-set_option genInjectivity false in
 /-- The rational split-form rotation theory with an evaluated parabolic and exact classifiers.
 
 The original rational form indexes the general and split packages. The retained parabolic certificate and both
@@ -686,7 +681,6 @@ def RationalMinkowski.completeTheory : RationalMinkowski.CompleteTheory where
 
 end RationalMinkowski
 
-set_option genInjectivity false in
 /-- A general ternary rotation theory paired with its fully evaluated rational split-form model.
 
 The supplied form and nonzero-two certificate index the general package; the rational model retains its own original

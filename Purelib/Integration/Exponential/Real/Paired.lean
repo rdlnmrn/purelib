@@ -31,7 +31,6 @@ open Purelib.Integration.Exponential.Real.Observation
 abbrev tag (point : NumericalPoint Horner.Real.source) (unit : 0 ≤ point.point ∧ point.point ≤ 1) : Point :=
   ⟨point.point, unit⟩
 
-set_option genInjectivity false in
 /-- A paired observation retaining an actual exponential numerical point and origin ball.
 
 The paired real state is exactly the original point's returned state, transported

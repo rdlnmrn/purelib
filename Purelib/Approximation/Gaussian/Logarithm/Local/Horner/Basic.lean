@@ -3,6 +3,7 @@ public import Purelib.Approximation.Rat.Logarithm.Horner.Basic
 public import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Gaussian.Basic
 
+import Purelib.Tactic.Ring
 import Init.Prelude
 
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -67,6 +68,20 @@ def horner (w :
     horner w index (depth + 1) =
       step w index
         (horner w (index + 1) depth) := rfl
+/-- On the embedded real axis the Gaussian Horner recurrence equals the embedded rational recurrence at every depth. -/
+theorem horner_scalar (w : Data.Rat.Fraction.Rational) (index depth : Nat) :
+    horner (ComplexLog.scalar w) index depth =
+      ComplexLog.scalar (Approximation.Rat.Logarithm.Horner.Basic.horner w index depth) := by
+  induction depth generalizing index with
+  | zero => rfl
+  | succ d ih =>
+    rw [horner_succ, step_eq, ih, Approximation.Rat.Logarithm.Horner.Basic.horner_succ,
+      Approximation.Rat.Logarithm.Horner.Basic.step_eq]
+    apply Data.Gaussian.Basic.ext <;>
+      simp only [Data.Gaussian.Basic.add_re, Data.Gaussian.Basic.add_im, Data.Gaussian.Basic.mul_re,
+        Data.Gaussian.Basic.mul_im, Data.Gaussian.Basic.one_re, Data.Gaussian.Basic.one_im, ComplexLog.scalar,
+        ComplexLog.coefficient] <;> ring1
+
 end Purelib.Approximation.Gaussian.Logarithm.Local.Horner.Basic
 
 end

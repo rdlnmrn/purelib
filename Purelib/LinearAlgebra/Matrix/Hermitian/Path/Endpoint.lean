@@ -20,7 +20,6 @@ abbrev EndPreparation {n : Nat} {pieces : List (RawPiece n)} (chain : Chain piec
   Diagonalization.EndpointPreparation (chain.lastPiece.eval chain.lastPiece.stop)
     (chain.lastPiece.eval_hermitian chain.lastHermitian chain.lastPiece.stop)
 
-set_option genInjectivity false in
 /-- Both original endpoint preparations, retained with their construction equations. -/
 structure Endpoints {n : Nat} {piece : RawPiece n} {tail : List (RawPiece n)}
     (chain : Chain (piece :: tail)) where
@@ -40,7 +39,6 @@ constructive_injectivity Endpoints
     (chain : Chain (piece :: tail)) : Endpoints chain :=
   ⟨chain.prepareStart, chain.prepareEnd, rfl, rfl⟩
 
-set_option genInjectivity false in
 /-- Endpoint classification retains the exact computed inverse or singular coordinate. -/
 inductive EndpointCheck {n : Nat} {piece : RawPiece n} {tail : List (RawPiece n)}
     {chain : Chain (piece :: tail)} (endpoints : Endpoints chain) where
@@ -71,7 +69,6 @@ constructive_injectivity EndpointCheck
     | .singular index zero => .endSingular start startOutcome index zero finishOutcome
     | .clear finish => .clear start startOutcome finish finishOutcome
 
-set_option genInjectivity false in
 /-- A checked chain retains its endpoint caches and their computed classification. -/
 structure EndpointPreparation {n : Nat} {piece : RawPiece n} {tail : List (RawPiece n)}
     (chain : Chain (piece :: tail)) where

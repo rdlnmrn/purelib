@@ -22,7 +22,6 @@ open Purelib.Data.ComplexContinuedFraction.Encoding
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- An exact chain of owned unary charts over one original supplied process.
 
 Only the supplied process's internals are opaque. Exact scaling factors,
@@ -54,14 +53,11 @@ namespace Route
   | _, .upscale earlier _ _, state => earlier.sourceState state.2.source
   | _, .downscale earlier _, state => earlier.sourceState state.2.source
   | _, .residual earlier _ _, state => earlier.sourceState state.source
-  | _, .inverse earlier _ _ _, state => earlier.sourceState state.2.2.source.source
+  | _, .inverse earlier _ _ _, state => earlier.sourceState state.source
 
 /-- Count the actual boundary calls routed by one ball, witness or refinement invocation.
 
-Each owned chart delegates to its same retained child once. Exact factors and
-chart arithmetic are pure; apartness certificates are proof data. Initial
-apart-state preparation is a separate refinement and is charged by its actual
-emission receipt, rather than hidden in this per-invocation count.
+Each derived chart delegates to its retained child once. The inverse starts at the already separated state.
 -/
 @[expose] def calls {source current : Gaussian.Process} : Route source current → Nat
   | .input => 1
@@ -96,13 +92,8 @@ with their canonical full readbacks. No source callback is invoked.
   | _, .residual earlier base sector, state, original =>
       Observation.translate (Observation.based base state (earlier.observeFrom state.source original)) sector.rep
   | _, @Route.inverse _ current earlier base certificate count, state, original =>
-      let possibleApart := Process.Apart.Based.possibleApartOfBall current base certificate
-      let child := earlier.observeFrom state.2.2.source.source original
-      let based := Observation.based base state.2.2.source child
-      let denominator := Observation.apartify possibleApart state.2.2 based
-      let inverse := Observation.div (Observation.exact Basic.Canonical.gamma⁻¹ state.2.1) denominator
-        (Process.Apart.Preparation.apartifyApart possibleApart)
-      Observation.mul (Observation.exact (Power.natPow Basic.Canonical.gamma count)⁻¹ state.1) inverse
+      (Gamma.Inverse.normalizedChart current base certificate count).observeInverse state
+        (earlier.observeFrom state.source original)
 
 /-- Observe the original supplied boundary once and lift that same cache through every owned chart. -/
 @[expose] def observe {source current : Gaussian.Process} (route : Route source current)
@@ -126,7 +117,6 @@ theorem observeSourceCalls_eq {source current : Gaussian.Process} (route : Route
   rewrite [route.calls_eq_one]
   rfl
 
-set_option genInjectivity false in
 /-- One actual original refinement with its returned state and exact routed observation cached once. -/
 structure Refinement {source current : Gaussian.Process} (route : Route source current)
     (before : current.State) (target : Fraction.Rational) (positive : 0 < target) where

@@ -150,7 +150,6 @@ variable (numerical :
   DependentVector (fun sheet : Fin 2 => DependentVector
     (fun position : Fin grid.faces.regulars.length => ((whole.get sheet).get position).Perimeter))
 
-set_option genInjectivity false in
 /-- These cached readings feed both the physical component proof and the observed sewn surface. -/
 structure Evaluation where
   /-- The retained complete physical occurrence perimeter traces. -/ traces :

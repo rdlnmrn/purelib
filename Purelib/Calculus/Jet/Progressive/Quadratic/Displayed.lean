@@ -31,7 +31,6 @@ namespace Purelib.Calculus.Jet.Progressive.Quadratic.Displayed
 
 open Purelib.Data in
 open Purelib.Calculus.Jet in
-set_option genInjectivity false in
 /-- A retained quadratic certificate at one displayed Gaussian increment.
 
 The wrapper keeps the exact expansion and its remainder bound together. Its channel projections use only the rational

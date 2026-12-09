@@ -194,7 +194,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential other :
     (plan : RegularFanPlan evaluated allowance floor
       i) : Nat := plan.fan.depth
 
-set_option genInjectivity false in
 /-- A complete physical-coordinate fan schedule over the retained original parent bank.
 
 Both shared cap energy bounds are computed once, every parent receives a paid allowance, and all fans are synchronized
@@ -283,7 +282,6 @@ theorem radial_readback (planned : RegularFanRequest
         (ReciprocalCapBilinearBounds.pairedValue evaluated.firstCap sample)
         planned.radialDepth point⁻¹) (evaluated.shared i).2)
 
-set_option genInjectivity false in
 /-- The acquired original fan bank with its cached total area and exact physical open-boundary identity.
 
 The retained target bounds the actual fan area, while the boundary keeps both original outer radial endpoint

@@ -11,7 +11,6 @@ namespace Purelib.Topology.Surface.Triangulation.EdgeSplit.Interior
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Sewing
 
-set_option genInjectivity false in
 /-- The two original edge occurrences at the ends of an arc through one original triangle.
 
 Each edge may have a neighboring triangle on its other side. The
@@ -151,7 +150,6 @@ section TwoEdges
 variable {vertices faceCount : Nat} {owner : Stokes.Triangulation vertices faceCount}
   {gluing : Gluing owner} {checked : Incidence gluing}
 
-set_option genInjectivity false in
 /-- The resulting subdivision and its retained actual joining edge. -/
 public structure Split (arc : Arc checked) where
   /-- The exact whole triangulation after subdividing the two incident original edges. -/
@@ -179,7 +177,6 @@ end TwoEdges
 variable {vertices faceCount : Nat} {owner : Stokes.Triangulation vertices faceCount}
   {gluing : Gluing owner}
 
-set_option genInjectivity false in
 /-- The actual subdivision drawing an arc from an original corner to a point on its opposite edge.
 
 A single interior edge split creates the joining radial edge and replaces both

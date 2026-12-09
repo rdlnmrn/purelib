@@ -82,7 +82,6 @@ public instance (first : SectionMesh firstProposal) (last : SectionMesh lastProp
   unfold KeyIncidence KeyedCorner
   infer_instance
 
-set_option genInjectivity false in
 /-- Retain an exact keyed incidence comparison or its original failing face count or corner. -/
 public inductive KeyIncidenceCheck (first : SectionMesh firstProposal) (last : SectionMesh lastProposal)
   /-- The actual face inventories have different lengths. -/

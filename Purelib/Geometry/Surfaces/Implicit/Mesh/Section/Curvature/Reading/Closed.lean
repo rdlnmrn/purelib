@@ -25,7 +25,6 @@ namespace SectionInput
 
 variable {box : Box} {equation : Sparse Rational 3} {depth : Nat}
 
-set_option genInjectivity false in
 /-- The five finite capacities of a closed polynomial curvature attempt. -/
 public structure CurvatureBudget where
   /-- Number of regular midpoint rounds in the original box and boundary. -/
@@ -50,7 +49,6 @@ public def quarter (budget : CurvatureBudget) : QuarterPeriod.Quadrature :=
 
 end CurvatureBudget
 
-set_option genInjectivity false in
 /-- Continue from the retained geometry only through actual closed topology and the original finite check.
 
 Each stage retains its original input and result. A stopped geometry or
@@ -78,7 +76,6 @@ public inductive CurvatureProgress (budget : CurvatureBudget) (request : Request
       (comparison : result.EulerOutcome request)
       (comparison_eq : comparison = result.checkEuler request)
 
-set_option genInjectivity false in
 /-- A complete bounded original-geometry attempt and the stage at which it finished. -/
 public structure CurvatureAttempt (box : Box) (equation : Sparse Rational 3) (budget : CurvatureBudget)
     (request : Request) where

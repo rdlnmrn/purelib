@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Rational.Budget.Weighted
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -44,18 +45,6 @@ theorem aggregationTolerance_le_one (count : Nat) (bound target : Coordinate) :
     aggregationTolerance count bound target ≤ 1 :=
       Basic.min_le_left ..
 
-open Purelib.Data.Rat in
-open Purelib.Riemann.Normalization in
-/-- The explicit squared-count and fourth-power interaction cost is nonnegative under the original nonnegative bound. -/
-private theorem cost_nonnegative (count : Nat) {bound : Coordinate} (boundNN : 0 ≤ bound) :
-    0 ≤ 2 * ((count : Coordinate)^2 + 16 * (count : Coordinate)^4 * bound)
-      :=
-  Arithmetic.mul_nonneg_direct (by decide +kernel) (add_nonneg
-    (Arithmetic.sq_nonneg_direct _)
-    (Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct (by decide +kernel)
-      (Arithmetic.pow_nonneg_direct (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le count)) 4))
-        boundNN))
-
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior in
 open Purelib.Data.Rat in
 open Purelib.Integration in
@@ -66,28 +55,8 @@ theorem aggregationTolerance_area_paid (count : Nat) {bound target : Coordinate}
     (boundNN : 0 ≤ bound) (positive : 0 < target) :
     2 * ((count : Coordinate)^2 + 16 * (count : Coordinate)^4 * bound) *
       aggregationTolerance count bound target < target := by
-  have costNN := cost_nonnegative count boundNN
-  have denominator := Arithmetic.add_pos_of_nonneg_of_pos_direct costNN (by
-      decide : (0 : Coordinate) < 1)
-  have localPos := PairedFragmentBlocks.fragmentLocalTolerance_positive count boundNN positive
-  have paid : (2 * ((count : Coordinate)^2 + 16 * (count : Coordinate)^4 *
-    bound) + 1) *
-      PairedFragmentBlocks.fragmentLocalTolerance count bound target = target := by
-    rw [Fraction.Field.mul_comm]
-    exact Fraction.Field.div_mul_cancel_of_ne _ _ denominator.ne'
-  have strict := Arithmetic.add_lt_add_left_direct localPos
-    (2 * ((count : Coordinate)^2 + 16 * (count : Coordinate)^4 * bound) *
-      PairedFragmentBlocks.fragmentLocalTolerance count bound target)
-  rw [Fraction.Field.add_comm _ (0 : Coordinate), Fraction.Field.zero_add] at strict
-  have exactPaid := strict.trans_eq ((show
-    2 * ((count : Coordinate)^2 + 16 * (count : Coordinate)^4 * bound) *
-      PairedFragmentBlocks.fragmentLocalTolerance count bound target +
-      PairedFragmentBlocks.fragmentLocalTolerance count bound target =
-    (2 * ((count : Coordinate)^2 + 16 * (count : Coordinate)^4 * bound) + 1)
-      *
-      PairedFragmentBlocks.fragmentLocalTolerance count bound target by ring1).trans paid)
-  exact (Arithmetic.mul_le_mul_of_nonneg_left_direct (Basic.min_le_right ..)
-    costNN).trans_lt exactPaid
+  exact Purelib.Approximation.Rational.Budget.Weighted.mul_lt_of_le_allowance positive
+    (PairedFragmentBlocks.fragmentCoefficient_nonnegative count boundNN) (Basic.min_le_right ..)
 
 open Purelib.Data.Rat
 open Purelib.Integration

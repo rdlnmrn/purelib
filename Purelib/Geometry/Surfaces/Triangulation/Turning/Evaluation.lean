@@ -52,7 +52,6 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
   {targetSurface : Surface.Triangulation.Manifold targetGluing targetOrders}
   {targetInputs : VectorData FaceData targetFaceCount} {target : Realization targetSurface targetInputs}
 
-set_option genInjectivity false in
 /-- Supplied common-parameter evaluation retains each original face's actual positive parameter map.
 
 The target parameter and original metric face bank remain indices. The stored dependent

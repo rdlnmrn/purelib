@@ -268,7 +268,6 @@ private theorem retained_candidate_close (differential : OddPowerDifferential ra
     retained.coefficient retained.coefficient_eq retained.paidStart retained.paidStart_eq retained.comparison
     processPossible
 
-set_option genInjectivity false in
 /-- The existing original arithmetic observation with its retained caller cache and stronger paid observation floor.
 
 The original apartness, process, comparison and both selected arithmetic

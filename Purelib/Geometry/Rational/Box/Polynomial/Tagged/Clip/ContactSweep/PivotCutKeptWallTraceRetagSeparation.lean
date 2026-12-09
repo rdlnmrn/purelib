@@ -63,7 +63,6 @@ namespace Motion
 
 variable {chord : OriginalChord current trace} {sides : chord.SidePath} (moved : chord.Motion sides)
 
-set_option genInjectivity false in
 /-- The endpoint controls of a directed edge, before and after the same one-vertex motion. -/
 private structure EdgeSweep where
   /-- The first vertex at the start of the motion. -/
@@ -219,7 +218,6 @@ private def decideAllowed (controls : VertexVector EdgeSweep chord.state.owner.b
     | isFalse proof => isFalse (fun h => h.elim (fun touches => touches apart) proof)
   else isTrue (.inl apart)
 
-set_option genInjectivity false in
 /-- Certified separation of all nonadjacent original boundary occurrences throughout the move. -/
 public structure BoundaryCertificate where
   /-- Every nonadjacent pair of the same original boundary bank has an exact swept projection separator. -/
@@ -243,7 +241,6 @@ public theorem disjoint (first last : Fin chord.state.owner.boundary.length)
 
 end BoundaryCertificate
 
-set_option genInjectivity false in
 /-- The boundary checker either separates all nonadjacent segments or retains an unresolved original pair. -/
 public inductive BoundaryCheck
   | clear (saved : moved.BoundaryCertificate)

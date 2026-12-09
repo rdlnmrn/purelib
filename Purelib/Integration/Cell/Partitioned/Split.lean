@@ -23,7 +23,6 @@ namespace Purelib.Integration.PartitionedCells
 open Purelib.Data.Rat
 open Purelib.Integration.Partition
 
-set_option genInjectivity false in
 /-- Proof that ordered children narrow the original indexed partitioned cells.
 
 The original partition, cells, child partition and actual functions remain

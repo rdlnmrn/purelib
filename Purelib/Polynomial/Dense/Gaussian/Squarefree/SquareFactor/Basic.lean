@@ -36,7 +36,6 @@ field.  This is not the squarefree radical, which would retain even factors.
 
 namespace Purelib.Polynomial.Dense.Gaussian.Squarefree.SquareFactor.Basic
 
-set_option genInjectivity false in
 /-- Cached executable factors and the finite coefficient identity relating
 them to the original input representation, including unnormalized inputs. -/
 structure Reduction (polynomial :

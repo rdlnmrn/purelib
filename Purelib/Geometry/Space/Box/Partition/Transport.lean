@@ -48,7 +48,6 @@ public inductive CutMap (mapping : Fin 3 → Rational → Rational) :
       (left : CutMap mapping below newBelow) (right : CutMap mapping above newAbove) :
       CutMap mapping (.split first below above) (.split last newBelow newAbove)
 
-set_option genInjectivity false in
 /-- An actual target partition with exact transport of its original stored cut tree. -/
 public structure Transported (mapping : Fin 3 → Rational → Rational)
     (source : box.Partition) (target : Box) where

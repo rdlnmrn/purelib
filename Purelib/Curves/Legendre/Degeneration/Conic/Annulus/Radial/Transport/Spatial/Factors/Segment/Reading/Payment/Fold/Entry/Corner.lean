@@ -108,7 +108,6 @@ attribute [local irreducible]
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- A complete corner result retains the original preceding terminal getter and next-segment entry cache. -/
 structure Result where
   /-- The identical original terminal Reading, Samples and derived previous endpoint comparison. -/

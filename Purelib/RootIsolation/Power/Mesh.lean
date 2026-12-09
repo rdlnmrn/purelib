@@ -220,7 +220,6 @@ theorem triangle_positive (faces : Faces vertices leaf member) {triangle : Orien
 
 end Faces
 
-set_option genInjectivity false in
 /-- A complete lifted ordinary-cell mesh retaining its original fibre bank, leaf circuits, triangles and incidence.
 
 Every original computed leaf keeps its materialized circuit and sheet

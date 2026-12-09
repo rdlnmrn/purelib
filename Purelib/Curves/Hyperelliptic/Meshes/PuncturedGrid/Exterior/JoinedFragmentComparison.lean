@@ -89,7 +89,6 @@ variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {b
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.JoinedFragmentComparison
 
-set_option genInjectivity false in
 /-- A retained owned fragment with an exact sample readback on the supplied vertex values.
 
 Equality of the cached increment lists preserves the original fragment's complete path data. -/

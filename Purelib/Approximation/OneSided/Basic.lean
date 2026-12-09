@@ -39,7 +39,6 @@ become an ordinary two-sided `BoundProcess`.
 
 namespace Purelib.Approximation
 
-set_option genInjectivity false in
 /-- Executable increasing rational lower evidence. Every state supplied by the process is compatible with its displayed
 initial lower bound, but no rate of increase and no limiting value are part of the data. -/
 structure LowerProcess where
@@ -54,7 +53,6 @@ structure LowerProcess where
 
 constructive_injectivity LowerProcess
 
-set_option genInjectivity false in
 /-- Executable decreasing rational upper evidence. Every state supplied by the process is compatible with its displayed
 initial upper bound, but no rate of decrease and no limiting value are part of the data. -/
 structure UpperProcess where

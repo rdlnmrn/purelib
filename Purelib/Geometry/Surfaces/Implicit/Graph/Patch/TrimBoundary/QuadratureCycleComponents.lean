@@ -22,7 +22,6 @@ open Boundary (ReadingRequest TurningTerms)
 variable {equation trim : Sparse Rational 3} {count : Nat} {bank : Fin count → ChartArc equation trim}
 variable {attempts : FaceAttempts bank} {closed : ClosedBank attempts}
 
-set_option genInjectivity false in
 /-- The actual bounded attempts on every original arc and their exact disjoint closed components.
 
 The original chart index owns the request, typed reading and terminal
@@ -83,7 +82,6 @@ private theorem orbitTerms (orbit : Orbit closed.permutation start) (complete : 
 
 end BoundaryBank
 
-set_option genInjectivity false in
 /-- The complete signed observation over the original closed chart bank.
 
 All four totals sum the original finite indices exactly once. The
@@ -109,7 +107,6 @@ public structure BoundaryBankTotal (saved : BoundaryBank closed request) where
   /-- The terminal connection allowance sums the same original retained fees. -/
   terminalConnection_eq : terminalConnection = sumFin fun index => (saved.rows.get index).allowance.2
 
-set_option genInjectivity false in
 /-- A bounded check identifies one unresolved original arc or returns all completed component totals. -/
 public inductive BoundaryBankOutcome (saved : BoundaryBank closed request) where
   /-- This original index retains the actual failed tag or refinement in its row. -/

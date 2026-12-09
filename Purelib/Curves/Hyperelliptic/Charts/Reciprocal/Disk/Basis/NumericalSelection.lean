@@ -40,7 +40,6 @@ open Purelib.Riemann.Integration.PreparedParentSplitSelection (parentAt)
 variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {differential :
   Purelib.Curves.Hyperelliptic.Differentials.Basic.Differential genus}
 
-set_option genInjectivity false in
 /-- The retained numerical input at one original parent position.
 
 The patch, model, anchor cover and basis covers belong to that exact parent, and the numerical bank keeps their acquired

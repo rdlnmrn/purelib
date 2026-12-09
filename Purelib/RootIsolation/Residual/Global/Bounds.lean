@@ -14,6 +14,7 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.LeadingDominance
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius
+import Purelib.Polynomial.Dense.Gaussian.Reciprocal.Bounds
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Dense.Gaussian.Coefficients.LeadingSplit
 import Purelib.Polynomial.Dense.Gaussian.Coefficients.Tail
@@ -32,9 +33,9 @@ open Purelib.Polynomial.Dense.Gaussian
 /-!
 # Coefficient bounds for global residual exclusion
 
-The leading-monomial estimate gives a positive residual threshold outside the
-coefficient-computed isolation square. Separate annular and far-field bounds
-use the original polynomial, its leading coefficient and the displayed sample.
+The reversed polynomial's clearance on the reciprocal disk pays the original
+positive threshold everywhere outside the coefficient-computed isolation square.
+Beyond twice the squared radius the leading-term estimate supplies a larger floor.
 -/
 
 namespace Purelib.RootIsolation.Residual.Global.Bounds
@@ -46,57 +47,19 @@ open Purelib.RootIsolation
 
 /-- A point outside the coefficient-computed closed square has larger squared norm.
 
-One of the four endpoint comparisons fails. The corresponding signed
-coordinate then exceeds the positive radius, while negation preserves its square. -/
+A point within the closed radial disk satisfies both signed coordinate bounds of the square. -/
 public theorem radiusSq_lt_normSq_of_not_largeSquare_contains
     (p : Basic.CanonicalCoefficients.CoefficientPolynomial) (sample :
       Gaussian.Basic.Canonical)
     (outside : ¬(Bounds.RootRadius.Box.largeSquareBox p).Contains sample) :
     Bounds.RootRadius.denseLargeSquareRadius p ^ 2 < Gaussian.Norm.Basic.normSq sample := by
-  let radius := Bounds.RootRadius.denseLargeSquareRadius p
-  have radiusPositive : 0 < radius := Bounds.RootRadius.denseLargeSquareRadius_pos p
-  by_cases left : -radius ≤ sample.re
-  · by_cases right : sample.re ≤ radius
-    · by_cases bottom : -radius ≤ sample.im
-      · by_cases top : sample.im ≤ radius
-        · exact (outside (by
-            change -radius ≤ sample.re ∧ sample.re ≤ radius ∧
-              -radius ≤ sample.im ∧ sample.im ≤ radius
-            exact ⟨left, right, bottom, top⟩)).elim
-        · have beyond : radius < sample.im := lt_of_not_ge top
-          change radius ^ 2 < sample.re ^ 2 + sample.im ^ 2
-          have bound := Bounds.Square.radius_sq_lt_normSq_of_lt radiusPositive beyond
-            (x := sample.im) (y := sample.re)
-          simpa only [Fraction.Field.add_comm] using bound
-      · have beyondNegative : sample.im < -radius := lt_of_not_ge bottom
-        have beyond : radius < -sample.im := by
-          have negated := Arithmetic.neg_lt_neg_direct
-            beyondNegative
-          calc
-            radius = -(-radius) := by ring1
-            _ < -sample.im := negated
-        change radius ^ 2 < sample.re ^ 2 + sample.im ^ 2
-        have bound := Bounds.Square.radius_sq_lt_normSq_of_lt radiusPositive beyond
-          (x := -sample.im) (y := sample.re)
-        have squareIdentity : (-sample.im) ^ 2 = sample.im ^ 2 := by ring1
-        rw [squareIdentity] at bound
-        simpa only [Fraction.Field.add_comm] using bound
-    · have beyond : radius < sample.re := lt_of_not_ge right
-      change radius ^ 2 < sample.re ^ 2 + sample.im ^ 2
-      exact Bounds.Square.radius_sq_lt_normSq_of_lt radiusPositive beyond
-  · have beyondNegative : sample.re < -radius := lt_of_not_ge left
-    have beyond : radius < -sample.re := by
-      have negated := Arithmetic.neg_lt_neg_direct
-        beyondNegative
-      calc
-        radius = -(-radius) := by ring1
-        _ < -sample.re := negated
-    change radius ^ 2 < sample.re ^ 2 + sample.im ^ 2
-    have bound := Bounds.Square.radius_sq_lt_normSq_of_lt radiusPositive beyond
-      (x := -sample.re) (y := sample.im)
-    have squareIdentity : (-sample.re) ^ 2 = sample.re ^ 2 := by ring1
-    rw [squareIdentity] at bound
-    exact bound
+  apply lt_of_not_ge
+  intro bounded
+  have real := Bounds.Square.signed_bounds_of_sq_le_sq (Bounds.RootRadius.denseLargeSquareRadius_pos p).le
+    ((le_add_of_nonneg_right (Arithmetic.sq_nonneg_direct sample.im)).trans bounded)
+  have imaginary := Bounds.Square.signed_bounds_of_sq_le_sq (Bounds.RootRadius.denseLargeSquareRadius_pos p).le
+    ((le_add_of_nonneg_left (Arithmetic.sq_nonneg_direct sample.re)).trans bounded)
+  exact outside ⟨real.1, real.2, imaginary⟩
 
 /-- Bound the leading monomial on the annulus ending at twice the squared square radius.
 
@@ -150,81 +113,57 @@ public theorem outsideResidualThreshold_pos
       (Arithmetic.mul_pos_direct (by decide)
         (annularLeadingUpper_pos degreePositive)))
 
-section
-/-- The leading monomial obeys the annular squared-norm bound.
+/-- The original annular quotient certifies every point in the closed exterior of the coefficient radius.
 
-The sample's squared-norm bound is raised to the original natural degree
-and scaled by the nonnegative squared norm of the leading coefficient. -/
-private theorem leadingNormSq_le_annularUpper
-    {p : Basic.CanonicalCoefficients.CoefficientPolynomial} (degreePositive : 0 < p.natDegree)
-    {sample : Gaussian.Basic.Canonical}
-    (normUpper : Gaussian.Norm.Basic.normSq sample ≤ 2 *
-      Bounds.RootRadius.denseLargeSquareRadius p ^ 2) :
-    Gaussian.Norm.Basic.normSq ((Coefficients.LeadingSplit.leadingMonomial
-      p).eval sample) ≤ annularLeadingUpper p := by
-  rw [Coefficients.LeadingSplit.leadingMonomial_eval degreePositive, Gaussian.Norm.Basic.normSq_mul,
-    Gaussian.Power.normSq_pow]
-  exact Arithmetic.mul_le_mul_of_nonneg_left_direct
-    (Arithmetic.pow_le_pow_direct (Gaussian.Norm.Basic.normSq_nonneg sample)
-      normUpper p.natDegree)
-    (Gaussian.Norm.Basic.normSq_nonneg p.leadingCoeff)
-end
-
-/-- The annular dominance gap gives an explicit residual lower bound between one and two squared large-square radii.
-
-The denominator uses the retained annular upper bound for the leading monomial. -/
-public theorem outside_residual_lower_annulus
-    {p : Basic.CanonicalCoefficients.CoefficientPolynomial} (degreePositive : 0 < p.natDegree)
-    {sample : Gaussian.Basic.Canonical}
-    (normLower : Bounds.RootRadius.denseLargeSquareRadius p ^ 2 ≤ Gaussian.Norm.Basic.normSq
-      sample)
-    (normUpper : Gaussian.Norm.Basic.normSq sample ≤ 2 *
-      Bounds.RootRadius.denseLargeSquareRadius p ^ 2) :
-    Bounds.LeadingDominance.largeSquareDominanceMargin p ^ 2 / (4 *
-      annularLeadingUpper p) ≤
+The radial power in reciprocal-disk clearance dominates its value on the boundary. The coefficient gap
+and the annular denominator compare against the leading monomial at that same radius. -/
+public theorem exterior_residual_lower {p : Basic.CanonicalCoefficients.CoefficientPolynomial}
+    (degreePositive : 0 < p.natDegree) {sample : Gaussian.Basic.Canonical}
+    (outside : Bounds.RootRadius.denseLargeSquareRadius p ^ 2 ≤ Gaussian.Norm.Basic.normSq sample) :
+    Bounds.LeadingDominance.largeSquareDominanceMargin p ^ 2 / (4 * annularLeadingUpper p) ≤
       Gaussian.Norm.Basic.normSq (p.eval sample) := by
-  let leading := (Coefficients.LeadingSplit.leadingMonomial p).eval sample
-  let lower := (Coefficients.Tail.lowerTermsPolynomial p).eval sample
+  let r := Bounds.RootRadius.denseLargeSquareRadius p ^ 2
+  let leading := Gaussian.Norm.Basic.normSq p.leadingCoeff
   let margin := Bounds.LeadingDominance.largeSquareDominanceMargin p
-  have marginPositive : 0 < margin :=
-    Bounds.LeadingDominance.largeSquareDominanceMargin_pos degreePositive
-  have gap : margin ≤ Gaussian.Norm.Basic.normSq leading - Gaussian.Norm.Basic.normSq lower := by
-    simpa only [leading, lower, margin] using
-      Bounds.LeadingDominance.largeSquare_radial_dominance_margin degreePositive normLower normUpper
-  have leadingPositive : 0 < Gaussian.Norm.Basic.normSq leading := by
-    have differenceLeLeading : Gaussian.Norm.Basic.normSq leading -
-        Gaussian.Norm.Basic.normSq lower ≤
-          Gaussian.Norm.Basic.normSq leading := by
-      calc
-        Gaussian.Norm.Basic.normSq leading -
-            Gaussian.Norm.Basic.normSq lower ≤
-              Gaussian.Norm.Basic.normSq leading - 0 :=
-          Arithmetic.sub_le_sub_left_direct
-            (Gaussian.Norm.Basic.normSq_nonneg lower) _
-        _ = Gaussian.Norm.Basic.normSq leading := by ring1
-    have gapLeLeading : margin ≤ Gaussian.Norm.Basic.normSq leading :=
-      gap.trans differenceLeLeading
-    exact marginPositive.trans_le gapLeLeading
-  have leadingUpper : Gaussian.Norm.Basic.normSq leading ≤ annularLeadingUpper p := by
-    simpa only [leading] using
-      leadingNormSq_le_annularUpper degreePositive normUpper
-  have denominatorOrder : 4 * Gaussian.Norm.Basic.normSq leading ≤
-      4 * annularLeadingUpper p :=
-    Arithmetic.mul_le_mul_of_nonneg_left_direct
-      leadingUpper (by decide)
-  have quotientOrder : margin ^ 2 / (4 * annularLeadingUpper p) ≤
-      margin ^ 2 / (4 * Gaussian.Norm.Basic.normSq leading) :=
-    Field.div_le_div_of_nonneg_left_direct
-      (Arithmetic.pow_nonneg_direct marginPositive.le 2)
-      (Arithmetic.mul_pos_direct (by decide) leadingPositive)
-      denominatorOrder
-  have sumLower := Gaussian.Norm.Bounds.normSq_add_lower_of_gap marginPositive gap
-  calc
-    margin ^ 2 / (4 * annularLeadingUpper p) ≤
-        margin ^ 2 / (4 * Gaussian.Norm.Basic.normSq leading) := quotientOrder
-    _ ≤ Gaussian.Norm.Basic.normSq (leading + lower) := sumLower
-    _ = Gaussian.Norm.Basic.normSq (p.eval sample) := by
-      rw [Coefficients.LeadingSplit.leadingMonomial_add_lowerTerms_eval degreePositive]
+  have radialNonnegative : 0 ≤ r := Arithmetic.sq_nonneg_direct _
+  have leadingNonnegative : 0 ≤ leading := Gaussian.Norm.Basic.normSq_nonneg _
+  have marginBound : margin ≤ leading * r ^ p.natDegree := by
+    have weight := Bounds.RootRadius.denseLowerCoefficientWeight_nonneg p
+    have smaller := Arithmetic.sub_le_sub_left_direct weight (leading * r)
+    have gap : leading * r - Bounds.RootRadius.denseLowerCoefficientWeight p ≤ leading * r :=
+      smaller.trans_eq (by ring1)
+    have degree : p.natDegree - 1 + 1 = p.natDegree :=
+      (Nat.add_comm _ _).trans (Data.Nat.Subtraction.add_sub_of_le degreePositive)
+    have powers := (congrArg (r ^ ·) degree).symm.trans (pow_succ r (p.natDegree - 1))
+    exact (Arithmetic.mul_le_mul_of_nonneg_right_direct gap
+      (Arithmetic.pow_nonneg_direct radialNonnegative (p.natDegree - 1))).trans_eq (by
+        rw [powers]; ring1)
+  have annular : leading * r ^ p.natDegree ≤ annularLeadingUpper p := by
+    have twice : r ≤ 2 * r := (le_add_of_nonneg_right radialNonnegative).trans_eq (by ring1)
+    exact Arithmetic.mul_le_mul_of_nonneg_left_direct (Arithmetic.pow_le_pow_direct radialNonnegative twice _)
+      leadingNonnegative
+  have floor : margin ^ 2 / (4 * annularLeadingUpper p) ≤ leading / 4 * r ^ p.natDegree := by
+    apply (Field.div_le_iff_pos (Arithmetic.mul_pos_direct (by decide) (annularLeadingUpper_pos degreePositive))).mpr
+    have paid := Arithmetic.mul_le_mul_direct marginBound (marginBound.trans annular)
+      (Bounds.LeadingDominance.largeSquareDominanceMargin_pos degreePositive).le
+      (Arithmetic.mul_nonneg_direct leadingNonnegative (Arithmetic.pow_nonneg_direct radialNonnegative _))
+    calc
+      _ = margin * margin := by ring1
+      _ ≤ (leading * r ^ p.natDegree) * annularLeadingUpper p := paid
+      _ = (leading / 4 * 4) * r ^ p.natDegree * annularLeadingUpper p := by
+        rw [Fraction.Field.div_mul_cancel_of_ne leading 4 (by decide)]
+      _ = _ := by ring1
+  exact floor.trans ((Arithmetic.mul_le_mul_of_nonneg_left_direct (Arithmetic.pow_le_pow_direct radialNonnegative
+    outside _) (Field.div_nonneg_direct leadingNonnegative (by decide))).trans
+      (Reciprocal.Bounds.exterior_lower p degreePositive sample outside))
+
+/-- The annular quotient bounds residuals between one and two squared coefficient radii. -/
+public theorem outside_residual_lower_annulus {p : Basic.CanonicalCoefficients.CoefficientPolynomial}
+    (degreePositive : 0 < p.natDegree) {sample : Gaussian.Basic.Canonical}
+    (normLower : Bounds.RootRadius.denseLargeSquareRadius p ^ 2 ≤ Gaussian.Norm.Basic.normSq sample) :
+    (normUpper : Gaussian.Norm.Basic.normSq sample ≤ 2 * Bounds.RootRadius.denseLargeSquareRadius p ^ 2) →
+    Bounds.LeadingDominance.largeSquareDominanceMargin p ^ 2 / (4 * annularLeadingUpper p) ≤
+      Gaussian.Norm.Basic.normSq (p.eval sample) := fun _ => exterior_residual_lower degreePositive normLower
 
 /-- Beyond twice the squared large-square radius, the polynomial's squared residual norm exceeds its computed dominance
 margin.
@@ -349,8 +288,7 @@ public theorem outside_residual_lower_far
 
 /-- A sample outside the large square has residual above the exclusion threshold.
 
-The sample's squared norm selects the annular or far-field estimate; the
-retained minimum lies below the matching lower bound in either case. -/
+The radial certificate applies to every point excluded by a coordinate of the square. -/
 public theorem outsideResidualThreshold_le_of_degree_pos
     {p : Basic.CanonicalCoefficients.CoefficientPolynomial} (degreePositive : 0 < p.natDegree)
     (sample : Gaussian.Basic.Canonical) (outside : ¬(Bounds.RootRadius.Box.largeSquareBox p).Contains
@@ -358,15 +296,7 @@ public theorem outsideResidualThreshold_le_of_degree_pos
     outsideResidualThreshold p ≤ Gaussian.Norm.Basic.normSq (p.eval sample) := by
   have normLower :=
     (radiusSq_lt_normSq_of_not_largeSquare_contains p sample outside).le
-  by_cases annular : Gaussian.Norm.Basic.normSq sample ≤
-      2 * Bounds.RootRadius.denseLargeSquareRadius p ^ 2
-  · exact (Basic.min_le_right _ _).trans
-      (outside_residual_lower_annulus degreePositive normLower annular)
-  · have far : 2 * Bounds.RootRadius.denseLargeSquareRadius p ^ 2 ≤ Gaussian.Norm.Basic.normSq
-      sample :=
-      (lt_of_not_ge annular).le
-    exact (Basic.min_le_left _ _).trans
-      (outside_residual_lower_far degreePositive far)
+  exact (Basic.min_le_right _ _).trans (exterior_residual_lower degreePositive normLower)
 
 /-- A sample outside a degree-at-least-two polynomial's large square pays the original outside threshold. -/
 public theorem outsideResidualThreshold_le

@@ -340,7 +340,6 @@ theorem determinant_ne_zero_of_endpointClear {n : Nat} {piece : RawPiece n}
       clear hClear zeroBound
   exact cert.determinant_ne_zero_at t ⟨Basic.le_refl t, Basic.le_refl t⟩
 
-set_option genInjectivity false in
 /-- Explicit finite transversality and local-resolution witness for one Hermitian polynomial piece at a
 fixed `clearanceBudget`.
 
@@ -490,7 +489,6 @@ theorem resolve_subinterval {n : Nat} {clearanceBudget : Nat}
 
 end TransversePieceWitness
 
-set_option genInjectivity false in
 /-- Explicit finite regularity witness for a singular transverse join between `leftPiece` and `rightPiece`
 at a fixed `clearanceBudget`. -/
 structure TransverseJoinWitness {n : Nat} (clearanceBudget : Nat)
@@ -679,7 +677,6 @@ theorem resolve_cuts {n : Nat} {clearanceBudget : Nat}
 
 end TransverseJoinWitness
 
-set_option genInjectivity false in
 /-- Complete inductive regularity witness along every piece and join of a checked chain. -/
 inductive TransversePathWitnessFrom {n : Nat} (clearanceBudget : Nat) :
     {piece : RawPiece n} → {tail : List (RawPiece n)} → Chain (piece :: tail) → Type where
@@ -825,7 +822,6 @@ theorem exists_plan {n : Nat} {clearanceBudget : Nat}
 
 end TransversePathWitnessFrom
 
-set_option genInjectivity false in
 /-- Complete finite transversality witness for a checked piecewise-polynomial Hermitian matrix path.
 
 Packages chain validation, both clear endpoint certificates, and an inductive regularity witness across
@@ -1122,7 +1118,6 @@ def TransversePieceWitness.ofUniformClearance {n : Nat} (clearanceBudget : Nat)
 
 /-! ## 4. Sufficiency and termination for higher-order isolated crossings (`prepareIsolated`) -/
 
-set_option genInjectivity false in
 /-- Explicit finite higher-order regularity witness for a single Hermitian polynomial piece at a fixed
 `clearanceBudget`, allowing arbitrary finite-order isolated crossings and tangencies. -/
 structure IsolatedPieceWitness {n : Nat} (clearanceBudget : Nat)
@@ -1274,7 +1269,6 @@ def ofUniformClearance {n : Nat} (clearanceBudget : Nat)
 
 end IsolatedPieceWitness
 
-set_option genInjectivity false in
 /-- Complete inductive isolated-crossing regularity witness along every piece and join of a checked chain. -/
 inductive IsolatedPathWitnessFrom {n : Nat} (clearanceBudget : Nat) :
     {piece : RawPiece n} → {tail : List (RawPiece n)} → Chain (piece :: tail) → Type where
@@ -1398,7 +1392,6 @@ theorem exists_plan {n : Nat} {clearanceBudget : Nat}
 
 end IsolatedPathWitnessFrom
 
-set_option genInjectivity false in
 /-- Complete finite isolated-crossing regularity witness for a checked piecewise-polynomial Hermitian path.
 
 Allows arbitrary finite-order isolated crossings and tangencies (`t²`, `t³`, mixed-order blocks) and

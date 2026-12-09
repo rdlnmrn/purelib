@@ -28,7 +28,6 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Computation.Query
 
-set_option genInjectivity false in
 /-- Retain an original source recording corresponding to this exact numerical observer state. -/
 structure Context (process : Gaussian.Process) (initial : process.State) (state : Observer.State) where
   /-- The actual original source states, refinement history and cached replies. -/ recording :
@@ -242,7 +241,6 @@ def admission (process : Gaussian.Process) (initial : process.State)
   let execution := execute process initial control registers fuel
   ⟨execution, execution.admitted⟩
 
-set_option genInjectivity false in
 /-- Retain an actual coded numerical source execution and its valid finite-code rational continuation. -/
 structure RationalExecution (process : Gaussian.Process) (initial : process.State)
     (control : List Frame) (registers : List Value) (fuel : Nat) where

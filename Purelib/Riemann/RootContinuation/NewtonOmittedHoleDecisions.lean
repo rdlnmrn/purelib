@@ -84,7 +84,6 @@ open Purelib.Curves.Hyperelliptic in
       (grid.faces.holes[hole.val]'hole.isLt).cell.box → fineMask excision position = false → False
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- A certified original omitted-hole absence or a matched retained hole with its allocated interface request.
 
 The present case retains the exact classified hole index, original side match and discarded selection equation; the

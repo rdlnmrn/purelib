@@ -33,7 +33,6 @@ variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial
 
 namespace EnergyPayments
 
-set_option genInjectivity false in
 /-- Actual fine rows, inverse Models and paid primitives at the one retained ordinary source request.
 
 The mesh keeps the original coarse fibres and ordered side refinements.

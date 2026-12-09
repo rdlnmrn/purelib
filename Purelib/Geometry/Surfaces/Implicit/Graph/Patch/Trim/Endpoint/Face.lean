@@ -21,7 +21,6 @@ variable {equation trim : Sparse Rational 3}
 variable {box nextBox : Box} {normal nextNormal : Fin 3}
 variable {patch : Patch equation box normal} {nextPatch : Patch equation nextBox nextNormal}
 
-set_option genInjectivity false in
 /-- One original finite joint endpoint on a literal physical face of its parent graph chart.
 
 The retained slice gives the original varying trim coordinate and the
@@ -182,7 +181,6 @@ public theorem SameFace.roots_agree {first last : Fin 3 → Rational} (before : 
 
 omit same
 
-set_option genInjectivity false in
 /-- The two retained original endpoint brackets share a checked finite transverse enclosure. -/
 public structure Join (exit : FaceEndpoint patch trim) (entry : FaceEndpoint nextPatch trim) where
   /-- The exact physical original wall and opposite incidences. -/
@@ -257,7 +255,6 @@ public theorem Join.normal_gap_le (joined : Join exit entry) {first last : Ratio
   exact patch.abs_trimNormalGap_le exit.slice.ranges exit.slice.transverse exit.slice.orientation
     both.1 both.2.1 both.2.2
 
-set_option genInjectivity false in
 /-- An endpoint join either keeps a common exact face enclosure or the first unpaid geometry. -/
 public inductive JoinOutcome (exit : FaceEndpoint patch trim) (entry : FaceEndpoint nextPatch trim)
   /-- The two selected planes differ. -/

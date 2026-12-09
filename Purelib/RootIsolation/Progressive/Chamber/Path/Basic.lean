@@ -33,7 +33,6 @@ namespace Purelib.RootIsolation.Progressive.Chamber.Path.Basic
 
 /-! ## Finite chamber paths and their monodromy -/
 
-set_option genInjectivity false in
 /-- A finite coefficient path is a finite inductive chain of certified
 chamber overlaps.  The endpoint indices remain dependent on their displayed
 frames, so unequal degrees cannot be joined accidentally. -/

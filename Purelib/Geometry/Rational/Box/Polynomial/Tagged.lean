@@ -26,7 +26,6 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Multivariate (Sparse)
 
-set_option genInjectivity false in
 /-- An actual point in the original closed rational box. -/
 structure Tagged (box : Box) where
   /-- The retained sampling point. -/

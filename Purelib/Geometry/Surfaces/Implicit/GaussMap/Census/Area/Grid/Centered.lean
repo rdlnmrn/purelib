@@ -40,7 +40,6 @@ public abbrev MidpointProposals (equation : Sparse Rational 3) (partition : ambi
         CenterProposal (NormalEquations.build (chartEquation axis equation) (midpointRay target depth index)).rows
           (rotated.partition.leaves.get (rotated.leaf leaf))
 
-set_option genInjectivity false in
 /-- An inverse atlas attempt using only the original geometry and a finite midpoint recipe.
 
 The attempt keeps both original midpoint obstructions and the census,

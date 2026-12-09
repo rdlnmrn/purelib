@@ -68,7 +68,6 @@ private theorem Inversion.time_order {first last t : Rational} {left right : Box
       positive.trans_eq (by ring1)
     exact Arithmetic.lt_of_sub_pos_direct (Arithmetic.positive_of_mul_pos_right_pos direct total)
 
-set_option genInjectivity false in
 /-- A triple tie of three actual pair occurrences on the same retained frame.
 
 The three pair certificates keep their own original boxes and window data.

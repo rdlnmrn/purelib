@@ -76,7 +76,6 @@ without expanding their dependent owners inside every record constructor.
     (parameter : Canonical) (scale : Fraction.Rational) (quarter : UnitCircuitQuarter) (positive : 0 < scale) : Prop :=
   ∀ time, path.point time = cofactor site parameter scale quarter positive time
 
-set_option genInjectivity false in
 /-- Original radial-quarter data retaining one full reference owner, its budget and the exact cubic-cofactor path. -/
 structure Data (site : Fin 2) (parameter : Canonical) (scale : Fraction.Rational) (quarter : UnitCircuitQuarter)
     (positive : 0 < scale) where
@@ -162,7 +161,6 @@ def build (site : Fin 2) (parameter : Canonical) (scale : Fraction.Rational) (qu
 
 end Data
 
-set_option genInjectivity false in
 /-- A complete original radial-quarter trace retaining its exact data and the actual accepted finite root moves. -/
 structure Quarter (site : Fin 2) (parameter : Canonical) (scale : Fraction.Rational) (quarter : UnitCircuitQuarter)
     (positive : 0 < scale) where
@@ -202,7 +200,6 @@ section ReadingFormation
 -- Keep the original intrinsic polynomial abstract while comparing independent field parameters.
 attribute [local irreducible] unitPolynomial
 
-set_option genInjectivity false in
 /-- One actual requested-time cubic reading retaining the original trace query and its full original lift.
 
 The cofactor owner is only reindexed by the original path reading equation.

@@ -1,8 +1,10 @@
 module
 
+public import Purelib.RootIsolation.Roots.CCL.Terminal.RealBracket
+
 public import Purelib.Dynamics.Interval.EndpointCover
 public import Purelib.Dynamics.Interval.RationalMap.Iterate
-import Purelib.Dynamics.Interval.RationalMap.IVT
+public import Purelib.Dynamics.Interval.RationalMap.IVT
 import Purelib.RootIsolation.Real.TotalBank
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
@@ -197,7 +199,6 @@ def compareRatEval (f : Map) {x t : CoherentNamed}
   | .inr (.inr hGt) =>
     exact .inr (.inr ((strict_lt_div hQPos pReal tReal qReal hGt).replaceSecond hDivEq).2.val)
 
-set_option genInjectivity false in
 /-- A filtered preimage site inside `source` hitting either `low` (`label = false`)
 or `high` (`label = true`). -/
 private structure RatHitSite (f : Map) (source : OwnedInterval)
@@ -371,17 +372,14 @@ private def filterRatTargetSites (f : Map) (source : OwnedInterval)
             | head => exact False.elim (strict_not_equiv hGt (hEq hQPos).symm)
             | tail _ hmT => exact tailCov s' hmT hInLo hInHi hEq⟩⟩
 
-/-- From `f(r) ≃ t` and `tOwner : Sidecar t`, prove `(homogSubst tOwner.polynomial d P Q)(r) ≃ 0`. -/
-private def homogSubst_vanishes_of_hit (f : Map) {r t : CoherentNamed}
+/-- The cleared preimage equation makes the homogenized target annihilator vanish at the original channel. -/
+private def homogSubst_vanishes_of_mulEq (f : Map) {r t : CoherentNamed}
     (tOwner : Sidecar t) (d : Nat) (hDeg : tOwner.polynomial.coeffs.length ≤ d + 1)
-    (hQPos : Strict (Coherence.exact 0) (polyEval f.den r))
-    (hHit : NamedEquivalent (f.eval r hQPos).name t.name) :
+    (hRel : NamedEquivalent (polyEval f.num r).name (t.mul (polyEval f.den r)).name) :
     NamedEquivalent
       (Horner.polynomialEval
         (homogSubst tOwner.polynomial d (gaussianPolynomial f.num) (gaussianPolynomial f.den)) r).name
       (Coherence.exact 0).name := by
-  have hRel : NamedEquivalent (polyEval f.num r).name (t.mul (polyEval f.den r)).name :=
-    (f.eval_mul_den r hQPos).symm.trans (coherentMul_respects _ _ _ _ hHit (NamedEquivalent.refl _))
   have hEval := homogSubst_gaussian_eval tOwner.polynomial d
     (gaussianPolynomial f.num) (gaussianPolynomial f.den) hDeg hRel
   have hZeroMul : NamedEquivalent
@@ -396,6 +394,17 @@ private def homogSubst_vanishes_of_hit (f : Map) {r t : CoherentNamed}
     exact hAg.trans ((Sequence.Equivalence.approximationEquivalentOfSamplesEq _ _ hS).toNamed.trans
       (CoherentEvaluation.exact_agrees 0).symm)
   exact hEval.trans ((coherentMul_respects _ _ _ _ tOwner.equation (NamedEquivalent.refl _)).trans hZeroMul)
+
+/-- Read a rational-map preimage bracket against its displayed homogenized target polynomial.
+
+At a singleton the saved cleared-denominator equation supplies the exact root, for any valid homogenizing degree. -/
+def RatPreimageResult.readBracket {f : Map} {u v t : CoherentNamed}
+    (output : Data.CCL.Name.RealBracket.Realization (RatPreimageResult f u v t) RatPreimageResult.root)
+    (owner : Sidecar t) (d : Nat) (covers : owner.polynomial.coeffs.length ≤ d + 1) (k : Nat) :
+    RootIsolation.Roots.CCL.Terminal.BracketReading
+      (homogSubst owner.polynomial d (gaussianPolynomial f.num) (gaussianPolynomial f.den)) output.bracket k :=
+  RootIsolation.Roots.CCL.Terminal.readRealization output
+    (homogSubst_vanishes_of_mulEq f owner d covers output.result.mulEq) k
 
 /-- Exclude an operationally real `r ∈ [source.left, source.right]` with `f(r) ≃ t` from being
 strictly separated from every site of `bank` (by `residualOfZero` + `TotalRealBank.noRootAway`). -/
@@ -416,7 +425,8 @@ private theorem refuteSeparatedRatRoot (f : Map) (source : OwnedInterval)
     (hHit : NamedEquivalent (f.eval r hQPos).name t.name)
     (sep : ∀ s ∈ bank.sites, Nonempty (Strict r s.channel) ∨ Nonempty (Strict s.channel r)) :
     False := by
-  have hZero := homogSubst_vanishes_of_hit f tOwner d hDeg hQPos hHit
+  have cleared := (f.eval_mul_den r hQPos).symm.trans (coherentMul_respects _ _ _ _ hHit (NamedEquivalent.refl _))
+  have hZero := homogSubst_vanishes_of_mulEq f tOwner d hDeg cleared
   have hDegPos := hDegPosOfRoot hZero
   let res := residualOfZero _ hDegPos hZero
   exact bank.noRootAway rReal res (strict_of_strict_weak loIn hLo) (strict_of_weak_strict hHi hiIn) sep
@@ -916,7 +926,6 @@ private theorem refuteEmptyRatHits (f : Map) (source : OwnedInterval)
         | .inl h => exact Or.inl ⟨h⟩
         | .inr h => exact Or.inr ⟨h⟩
 
-set_option genInjectivity false in
 /-- Certified single-step backward pullback of `inner ⊆ target` across `source` under a
 pole-clear rational map `f`. -/
 structure RationalPullbackStep (f : Map) (source target : OwnedInterval)

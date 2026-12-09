@@ -12,7 +12,6 @@ open Purelib.Geometry.Gaussian.UnitCircle.Basic
 /-- A Gaussian rational is admissible as a unit vertex when its squared norm is one. -/
 @[expose] public def Valid (code : Canonical) : Prop := Norm.Basic.normSq code = 1
 
-set_option genInjectivity false in
 /-- The result of checking a Gaussian rational for exact unit quadrance. -/
 public inductive Check (code : Canonical) where
   /-- The point has exact unit quadrance. -/ | valid (unit : Valid code)

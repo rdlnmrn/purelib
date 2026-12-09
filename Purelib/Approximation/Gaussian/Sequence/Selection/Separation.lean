@@ -29,7 +29,6 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 
 variable {count : Nat} {candidates : Fin count → ApproximationData}
 
-set_option genInjectivity false in
 /-- A retained tail-gap certificate for two same-index original candidate programs.
 
 The lower bound applies when the original bounded indices differ. Each input
@@ -124,7 +123,6 @@ def commonGap (entries : PairEntries candidates) : Fraction.Rational :=
 
 end PairEntries
 
-set_option genInjectivity false in
 /-- A materialized original pair matrix with its same-entry starting stage and gap summaries.
 
 The actual dependent entries remain stored. Both summaries retain defining

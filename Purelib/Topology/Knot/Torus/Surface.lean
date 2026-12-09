@@ -45,7 +45,6 @@ namespace Purelib.Topology.Knot.Torus.Surface
 def TorusInvariants.canonicalGenus (p q : Nat) : Nat := Torus.Basic.conductor
   p q / 2
 
-set_option genInjectivity false in
 /-- The specification equalities and Euler identity retained by a `CanonicalSurfaceCertificate`. -/
 structure CanonicalSurfaceCertificateLaws (singularity : Torus.Basic.PowerSingularity)
     (genus diskCount bandCount boundaryCount : Nat) : Prop where
@@ -61,7 +60,6 @@ structure CanonicalSurfaceCertificateLaws (singularity : Torus.Basic.PowerSingul
   eulerIdentity : 2 * genus + diskCount + boundaryCount = 2 + bandCount
 
 open Purelib.Topology.Knot.Torus.Surface in
-set_option genInjectivity false in
 /-- Finite cell-count certificate for the canonical positive-braid Seifert surface. It has `p` disks, `q(p-1)` bands,
 and one boundary component. The Euler equation is stored without natural-number subtraction. -/
 structure CanonicalSurfaceCertificate (singularity :

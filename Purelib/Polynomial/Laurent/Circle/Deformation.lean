@@ -39,7 +39,6 @@ open Rat.Fraction (Rational)
 open Rat.Fraction.Order
 open Purelib.Polynomial.Clearance.Circle (Certificate)
 
-set_option genInjectivity false in
 /-- A common positive original-symbol margin on every rational parameter and unit-boundary point. -/
 public structure Uniform (path : Path) where
   /-- The same rational quadrance payment is retained throughout the entire cell. -/
@@ -73,7 +72,6 @@ public def atParameter {path : Path} (uniform : Uniform path) (prepared : Path.P
 
 end Uniform
 
-set_option genInjectivity false in
 /-- A computed finite deformation schedule using one cached original coefficient-path budget.
 
 The width is the original shrinking-width payment and the positive interval
@@ -306,7 +304,6 @@ public def normalizedMargin {path : Path} (uniform : Uniform path)
 
 end Uniform
 
-set_option genInjectivity false in
 /-- Exact construction equalities for one cached parameter-symbol deformation evaluation. -/
 public structure EvaluationLaws {path : Path} (uniform : Uniform path) (parameter : Rational)
     (inside : Parameter parameter)
@@ -326,7 +323,6 @@ public structure EvaluationLaws {path : Path} (uniform : Uniform path) (paramete
   /-- The comparison is the original automatic builder on the same retained parents. -/
   result_eq : result = Circle.Comparison.prepare normalized paths clearance
 
-set_option genInjectivity false in
 /-- One original parameter symbol with its actual cached normalization and independent circle comparison.
 
 The whole-boundary margin excludes the zero preparation obstruction. The
@@ -474,7 +470,6 @@ public theorem index_eq {path : Path} {uniform : Uniform path} (prepared : Prepa
 
 end Evaluation
 
-set_option genInjectivity false in
 /-- A finite deformation comparison retaining the actual original endpoint constructions and sufficient schedule. -/
 public structure Comparison {path : Path} (uniform : Uniform path) where
   /-- The once-prepared finite Horner and mesh payments. -/

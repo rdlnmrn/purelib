@@ -31,7 +31,6 @@ def boxCoverScheme : Measure.CoverScheme Basic.Canonical Box where
   weight := Box.Content.boxContent
   weight_nonnegative := Box.Content.boxContent_nonneg
 
-set_option genInjectivity false in
 open Purelib.Geometry.Rational in
 /-- Retain an ordered finite list of rational boxes.
 

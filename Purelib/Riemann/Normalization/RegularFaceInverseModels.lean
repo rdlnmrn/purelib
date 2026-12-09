@@ -59,7 +59,6 @@ abbrev Clearance := Region.RegionClearance
 variable {polynomial : Polynomial} {box : InverseRootPolynomial.Box}
 
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- Defining equations and sign bounds for uniform regular-face inverse-root bounds. -/
 structure BoundsLaws (clearance : Clearance polynomial box)
     (slope seedSquared variation diameter : Coordinate) : Prop where
@@ -80,7 +79,6 @@ structure BoundsLaws (clearance : Clearance polynomial box)
   /-- The retained squared-diameter allowance is strictly positive. -/
   diameter_positive : 0 < diameter
 
-set_option genInjectivity false in
 /-- Cached scalar bounds for uniform inverse-root models on subboxes of a cleared original box.
 
 The polynomial Lipschitz bound and clearance determine a squared seed bound, variation and a positive allowed squared
@@ -253,7 +251,6 @@ structure CellGeometry {clearance : Clearance polynomial box} (bounds : Bounds c
     bounds.diameter
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- An inverse-root model on an original small subbox, retaining its center and exact seed.
 
 The model value is exactly the constant polynomial of the stored seed; its certificate comes from the original geometric
@@ -297,7 +294,6 @@ The original owner produces the retained inverse-root seed, which is passed unch
 end SeededCell
 
 open Purelib.Approximation.Rational in
-set_option genInjectivity false in
 /-- A dyadic box partition depth with a retained geometric smallness certificate for the original model bounds. -/
 structure Mesh {clearance : Clearance polynomial box} (bounds : Bounds clearance) where
   /-- The retained dyadic partition depth. -/ depth : Nat
@@ -340,7 +336,6 @@ theorem cells_small (mesh : Mesh bounds) {inner : Geometry.Rational.Box} (member
 
 end
 
-set_option genInjectivity false in
 /-- A retained mesh cell containing the original requested point, with its membership certificate. -/
 structure Located (mesh : Mesh bounds) (point : Gaussian) where
   /-- The retained original cell box selected from the mesh. -/ box : Geometry.Rational.Box

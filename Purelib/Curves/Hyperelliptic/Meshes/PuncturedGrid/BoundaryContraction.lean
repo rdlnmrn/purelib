@@ -180,7 +180,6 @@ end Purelib.Riemann.Meshes.LiftedPuncturedGrid
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryContraction
 
-set_option genInjectivity false in
 /-- Retain the contraction, its dense indexing, and the realized actual paired word together. Subsequent comparisons
 consume these exact caches. -/
 structure ContractedCutWord (lifted : LiftedPuncturedGrid base) where

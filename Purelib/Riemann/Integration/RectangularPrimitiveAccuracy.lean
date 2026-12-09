@@ -57,7 +57,6 @@ open Purelib.Riemann.Normalization.InverseModelEdgeTransition (line_one)
 open Purelib.Data.Gaussian.Basic.Canonical
 
 open Purelib.Approximation.Rational in
-set_option genInjectivity false in
 /-- Cached scale, bound and accuracy laws for `GridPrimitiveAccuracy`. -/
 structure GridPrimitiveAccuracyLaws {polynomial numerator : Polynomial} {ambient : Box}
     {clearance : RegionClearance polynomial ambient} (bounds : PrimitiveOverlapBounds clearance numerator)
@@ -74,7 +73,6 @@ structure GridPrimitiveAccuracyLaws {polynomial numerator : Polynomial} {ambient
   /-- The exact retained global bound is strictly below the original target. -/
   accurate : globalBound < target
 
-set_option genInjectivity false in
 /-- A paid rectangular primitive-gluing request retaining edge scale, grid scale and exact refinement depth.
 
 The cached local and global bounds retain their exact geometric formulas, and the global bound is strictly below the
@@ -400,7 +398,6 @@ end GridPrimitiveAccuracy
 
 open Purelib in
 open Purelib.Riemann.Branches in
-set_option genInjectivity false in
 /-- Original transition and gauge caches with their exact oriented primitives, anchors and additive offsets.
 
 Each retained stage is indexed by the preceding original cache, preserving the sheet choices and primitive ownership

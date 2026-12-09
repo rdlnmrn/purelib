@@ -105,7 +105,6 @@ variable (firstDifferential secondDifferential : Differential genus)
 
 namespace CrossingRequests
 
-set_option genInjectivity false in
 /-- The prepared original horizontal crossing request or its retained geometric separation obstruction. -/
 inductive HorizontalPrepared {first : mesh.LocatedFace firstPosition firstSheet}
     {nextPosition : Fin faces.regulars.length} : HorizontalOutcome request first nextPosition → Type 3
@@ -171,7 +170,6 @@ end CrossingRequests.HorizontalPrepared
 
 namespace CrossingRequests
 
-set_option genInjectivity false in
 /-- The prepared original vertical crossing request or its retained geometric separation obstruction. -/
 inductive VerticalPrepared {first : mesh.LocatedFace firstPosition firstSheet}
     {nextPosition : Fin faces.regulars.length} : VerticalOutcome request first nextPosition → Type 3 where
@@ -234,7 +232,6 @@ theorem allocated_index {first : mesh.LocatedFace firstPosition firstSheet} {nex
 
 end CrossingRequests.VerticalPrepared
 
-set_option genInjectivity false in
 /- Preserve the original CrossingRequests nominal name inside its original module. -/
 /-- The complete original classified crossing request bank and one common paid numerical stage.
 

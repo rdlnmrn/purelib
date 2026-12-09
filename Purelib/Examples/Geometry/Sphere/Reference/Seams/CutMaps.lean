@@ -1064,7 +1064,6 @@ namespace Nominal
 public theorem factor : Field.DeterminantFactor.Factorization Transition.pullback.source 1 Transition.sourceDensity :=
   Transition.source_factorization (boundaries.point 0 1 0) (boundaries.arc_overlap 0 0)
 
-set_option genInjectivity false in
 /-- Expression caches for one original metric and its actual determinant factor.
 
 The connection consumes the retained metric partials, the curvature consumes

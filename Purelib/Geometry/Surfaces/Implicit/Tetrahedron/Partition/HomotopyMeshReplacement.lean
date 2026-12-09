@@ -62,7 +62,6 @@ private def vertexReading (phase : RetainedMesh before) (face : Fin phase.flat.f
   let root := phase.flat.source face slot
   ((root.val.start, root.val.finish), root.position saved.ambient.proposal.positions)
 
-set_option genInjectivity false in
 /-- The two exact ordered words read from one retained phase excision. -/
 public structure CutReadings (saved : Samples source target shared) where
   /-- Both original endpoints of each original directed seam side. -/
@@ -101,7 +100,6 @@ public instance (saved : Samples source target shared) (early time late : Ration
   unfold NoOtherEvent
   cases saved.event vertex <;> infer_instance
 
-set_option genInjectivity false in
 /-- Two exact phase samples flank one actual simultaneous clock in the original unit interpolation interval. -/
 public structure EventWindow (saved : Samples source target shared) (early time late : Rational) : Prop where
   /-- Both samples are in range and strictly bracket the actual common event. -/
@@ -109,7 +107,6 @@ public structure EventWindow (saved : Samples source target shared) (early time 
   /-- No distinct original isolated event falls strictly between these samples. -/
   unique : ∀ vertex, NoOtherEvent saved early time late vertex
 
-set_option genInjectivity false in
 /-- The two exact regional cuts and their original checked phase readings. -/
 public structure ReplacementAttempt (region : EventRegion saved time axis)
     (firstPhase : RetainedMesh before) (lastPhase : RetainedMesh after) where
@@ -143,7 +140,6 @@ public instance (attempt : ReplacementAttempt region firstPhase lastPhase)
   unfold SameSeam
   infer_instance
 
-set_option genInjectivity false in
 /-- The original simultaneous event admits an exact finite region replacement at these two phase meshes. -/
 public structure Accepted (attempt : ReplacementAttempt region firstPhase lastPhase) where
   /-- The actual original last seam offset matching the retained first directed word. -/
@@ -164,7 +160,6 @@ public theorem Accepted.euler_eq {attempt : ReplacementAttempt region firstPhase
     lastPhase.mesh.owner.eulerCharacteristic = firstPhase.mesh.owner.eulerCharacteristic :=
   attempt.firstCut.checked.euler_eq_of_replacement attempt.lastCut.checked ready.regionEuler ready.exteriorEuler
 
-set_option genInjectivity false in
 /-- A comparison retains the actual unmatching seam, exterior or regional count, or a complete replacement. -/
 public inductive Comparison (attempt : ReplacementAttempt region firstPhase lastPhase) where
   /-- No original last cyclic position matches the full physical directed first seam. -/
@@ -199,7 +194,6 @@ public def compare (attempt : ReplacementAttempt region firstPhase lastPhase) : 
 
 end ReplacementAttempt
 
-set_option genInjectivity false in
 /-- A comparison of the already prepared endpoint meshes keeps its first retained exact obstruction. -/
 public inductive ReplacementCheck (region : EventRegion saved time axis)
     (before : MeshCheck initial proper) (after : MeshCheck final proper) where

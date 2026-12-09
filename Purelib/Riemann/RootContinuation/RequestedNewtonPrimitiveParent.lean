@@ -83,7 +83,6 @@ open Purelib.Data.Rat in
 open Purelib.Integration.Path in
 open Purelib.Riemann.Periods in
 open Purelib.Riemann.RootContinuation in
-set_option genInjectivity false in
 /-- A paired parent whose original area and both endpoint comparisons meet one target.
 
 The record retains its exact paired refinement, common model index and distinct primitive comparisons with

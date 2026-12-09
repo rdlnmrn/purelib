@@ -162,6 +162,17 @@ theorem intersection_refines_right {source : Fraction.Rational → Fraction.Rati
       reading.leftRange reading.rightRange reading.ranges_overlap
     exact ⟨refines.lower, refines.upper⟩
 
+/-- Independent frontiers for the same source have overlapping integral bounds.
+
+The sample of the retained common intersection belongs to both original enclosures. -/
+theorem integralBounds_overlap {source : Fraction.Rational → Fraction.Rational}
+    {left right : SourceFrontier source} (common : CommonReadings left right) :
+    (integralBound left.cells).Overlaps (integralBound right.cells) :=
+  let shared := integralBound common.intersection.cells
+  Rat.Interval.overlaps_of_common
+    (common.intersection_refines_left.contains shared.sample_contains)
+    (common.intersection_refines_right.contains shared.sample_contains)
+
 end Purelib.Integration.SourceFrontier.CommonReadings
 
 end

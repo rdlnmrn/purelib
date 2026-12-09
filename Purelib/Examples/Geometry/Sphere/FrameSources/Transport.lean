@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Examples.Geometry.Sphere.FrameSources
+public import Purelib.Examples.Geometry.Sphere.FrameSources.ChordPrograms
 public import Purelib.Examples.Geometry.Sphere.Reference.Seams.CutMaps
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
 import Purelib.RationalFunctions.Curve.Product

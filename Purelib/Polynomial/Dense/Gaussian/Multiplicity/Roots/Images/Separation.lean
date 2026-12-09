@@ -36,7 +36,6 @@ universe u
 
 variable {K : Type u} [CommRing K] [DecidableEq K]
 
-set_option genInjectivity false in
 /-- A diagonal original root pair or its retained indexed explicit difference inverse. -/
 inductive Pair (roots : List (Block K)) (leading : K) (inverses : Vec K roots.length)
     (first second : Fin roots.length) where
@@ -100,7 +99,6 @@ variable {entries : List PositiveEntry} {contexts : List (PositiveContext entrie
 variable {indices : List (Fin contexts.length)} {K : Type u} {ring : CommRing K} {equality : DecidableEq K}
 variable {function : Canonical → K}
 
-set_option genInjectivity false in
 /-- Actual original first-jet units and pairwise differences for one same cached final factor-root list. -/
 structure FirstJets (stages : Stages contexts indices K ring equality function) (images : Images stages)
     (position : Fin indices.length) where
@@ -173,7 +171,6 @@ abbrev CrossPairs {L : Type*} [CommRing L] [DecidableEq L]
   DependentProduct firstRoots fun first => DependentProduct secondRoots fun second =>
     Product.DifferenceInverse secondRoots (firstRoots.get first).point second none leading (inverses first)
 
-set_option genInjectivity false in
 /-- One original context-pair certificate and all actual same-owner cross-factor difference caches. -/
 structure Cross (stages : Stages contexts indices K ring equality function) (images : Images stages)
     (first second : Fin indices.length) where

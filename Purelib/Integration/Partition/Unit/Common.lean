@@ -61,7 +61,6 @@ open Purelib.Data.Rat
 open Purelib.Integration.Partition
 
 public section
-set_option genInjectivity false in
 /-- A common child interval with indexed containment certificates in both original partitions. -/
 structure CommonEntry (left right : Normalized) where
   /-- The retained common child interval. -/ child : Interval
@@ -102,7 +101,6 @@ theorem CommonEntry.eq_of_fields {left right : Normalized} (first second : Commo
     else .isFalse (fun equal => leftIndex (congrArg (fun entry => entry.leftOwner.index) equal))
   else .isFalse (fun equal => child (congrArg CommonEntry.child equal))
 
-set_option genInjectivity false in
 /-- A retained common partition whose child entries keep both original interval owners.
 
 The exact ordered child readback is certified equal to the common partition's cached interval list. -/

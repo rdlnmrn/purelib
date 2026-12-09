@@ -30,7 +30,6 @@ open Purelib.Topology.Surface.Triangulation (Subdivision Retriangulation)
 variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
   {prepared : Prepared input equation} {spatialDepth extraDepth : Nat} {quarter : QuarterPeriod.Quadrature}
 
-set_option genInjectivity false in
 /-- The actual signed residual of the original mesh reading and its independently counted Euler characteristic. -/
 public structure EulerComparison (reading : CurvatureReading prepared spatialDepth extraDepth quarter) where
   /-- The signed difference in full-turn units. -/
@@ -42,7 +41,6 @@ public structure EulerComparison (reading : CurvatureReading prepared spatialDep
   /-- The check squares the actual retained difference. -/
   squared_eq : squared = residual ^ 2
 
-set_option genInjectivity false in
 /-- The finite Euler comparison either pays the request or retains its unfulfilled inequality. -/
 public inductive EulerOutcome (reading : CurvatureReading prepared spatialDepth extraDepth quarter)
     (request : Request) where

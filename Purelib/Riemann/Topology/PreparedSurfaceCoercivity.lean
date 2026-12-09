@@ -201,7 +201,6 @@ theorem computedAffineTriangleError_exact_totalBudget
     _root_.zero_add]
   ring1
 
-set_option genInjectivity false in
 /-- The cached aggregate affine energy, total error budget, and primitive boundary area of a surface sample. -/
 structure AffineSurfaceAggregates where
   /-- The cached total signed affine face energy. -/
@@ -211,7 +210,6 @@ structure AffineSurfaceAggregates where
   /-- The cached primitive area on the retained triangulation boundary. -/
   boundaryArea : Gaussian
 
-set_option genInjectivity false in
 open Purelib.Algebra in
 open Purelib.Integration in
 open Purelib.Topology in
@@ -246,7 +244,6 @@ structure AffineSurfaceSampleLaws {vertexCount faceCount : Nat}
       (fun vertex => Energy.Polygon.energyPrimitivePoint (primitiveValue vertex))
       triangulation.boundary
 
-set_option genInjectivity false in
 open Purelib.Integration in
 open Purelib.Topology in
 /-- Finite affine surface readings with cached energy, error allowance and primitive boundary area.

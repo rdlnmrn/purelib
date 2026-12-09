@@ -28,7 +28,6 @@ public theorem polynomialAt_sameEndpoint {left right : Rational}
 
 namespace RootHinge
 
-set_option genInjectivity false in
 /-- The regular interval, root enclosure, baseline budget, schedule and fibre route for a hinge leg. -/
 public structure LegSetup (count : Nat) (next : Prepared family nextOrigin nextDirection nextInterval) where
   /-- The actual next interval has both original scalar floors. -/
@@ -42,7 +41,6 @@ public structure LegSetup (count : Nat) (next : Prepared family nextOrigin nextD
   /-- The exact next-leg fibre inputs at the retained original occurrences. -/
   route : RootFibreRoute (baseline.forProjection count) nextInterval.lower nextInterval.upper schedule.parts
 
-set_option genInjectivity false in
 /-- The next original affine leg, starting from the same labelled terminal owner family.
 
 Its initial fibre reads the previous leg's original cached input and

@@ -116,7 +116,6 @@ public instance {count : Nat} (labels : Fin count → Fin vertices) (boundary : 
     existsDecidable boundary.length _
   infer_instance
 
-set_option genInjectivity false in
 /-- A closed original owner is the union of two actual regions along their one complete directed simple seam.
 
 Both compact regions retain their exact original face and vertex labels.
@@ -141,7 +140,6 @@ public structure Excision (checked : Incidence gluing)
   rightBoundary : ExactBoundary last.vertex right.triangulation.boundary
     (fun index => (pairEdge owner (seam index)).reverse)
 
-set_option genInjectivity false in
 /-- A finite excision check retains its exact failed original condition or the complete verified split. -/
 public inductive ExcisionCheck (checked : Incidence gluing)
     (left : first.Accepted member) (right : last.Accepted (fun face => ¬ member face))

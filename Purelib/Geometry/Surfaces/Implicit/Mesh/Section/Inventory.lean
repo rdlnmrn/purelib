@@ -26,7 +26,6 @@ open Purelib.Geometry.Space.Tetrahedron
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 open EdgeRoot
 
-set_option genInjectivity false in
 /-- The complete oriented linear section of the original indexed tetrahedron. -/
 public structure SectionInventory {ambientCount : Nat} (tetrahedron : Fin 4 → Fin ambientCount)
     (values : Fin ambientCount → Rational) (positions : Fin ambientCount → Vector3 Rational) where

@@ -213,7 +213,6 @@ multiplicities and directions in the output list.
 public def splitAtEndpoints (edges : List Edge) : List Edge :=
   (edges.map Prod.fst ++ edges.map Prod.snd).foldl (fun remaining point => remaining.flatMap (splitAt point)) edges
 
-set_option genInjectivity false in
 /-- The two original fans' already canceled boundary, its further exact subdivision, and remaining unpaired edges. -/
 public structure Subdivision (first last : List CoordinateTriangle) where
   /-- The original unmatched directed edges before the endpoint subdivision. -/

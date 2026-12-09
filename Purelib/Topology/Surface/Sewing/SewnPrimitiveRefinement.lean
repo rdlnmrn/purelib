@@ -77,7 +77,6 @@ open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
 variable {vertexCount faceCount : Nat} {faces : Fin faceCount → Stokes.OrientedTriangle vertexCount}
 
-set_option genInjectivity false in
 /-- A checked rate for one actual original-face contact. No successful finite test or exact matching of its increments
 is required. -/
 structure ContactRate (faces : Fin faceCount → Stokes.OrientedTriangle vertexCount)
@@ -94,7 +93,6 @@ variable {family : Nat → Fin faceCount → PrimitiveSewing.PrimitiveValues 3}
   {indices : List (Fin faceCount)} {boundary : List (Stokes.OrientedEdge vertexCount)}
   {patch : Patch.CutPatch faces indices boundary} {assembly : CutPatch.Assembly faces patch}
 
-set_option genInjectivity false in
 /-- Checked geometric decay rates for the exact retained contact bank.
 
 The entry list reproduces every original contact, and its cached scale sum supplies a common bound for later family
@@ -143,7 +141,6 @@ theorem mismatch_le (rates : SewnPrimitiveRefinement.ContactRates contacts famil
 
 end ContactRates
 
-set_option genInjectivity false in
 /-- The index is chosen entirely from retained geometry and fixed rates. The floor permits reuse of an already selected
 surface triangulation. -/
 structure ContactRefinement {contacts : SewnPrimitiveContacts.ContactBank assembly} (rates :
@@ -177,7 +174,6 @@ theorem mismatch_lt (refinement : SewnPrimitiveRefinement.ContactRefinement rate
     contact.mismatch (family refinement.index) < request.tolerance :=
   (rates.mismatch_le refinement.index contact member).trans_lt refinement.accurate
 
-set_option genInjectivity false in
 /-- All three banks are actual executable data, not bounds on a recomputed sewing. Original face samples are
 materialized only at the selected index. -/
 structure Sample (refinement : SewnPrimitiveRefinement.ContactRefinement rates request floor) where

@@ -87,7 +87,6 @@ attribute [local irreducible]
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
 
-set_option genInjectivity false in
 /-- The retained source, mesh and original crop/gap preparation on one geometric execution.
 
 This structure keeps the actual source family and mesh word used by the crop and

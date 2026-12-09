@@ -40,7 +40,6 @@ open Purelib.Data.Fin (Check)
 
 variable {arity : Nat}
 
-set_option genInjectivity false in
 /-- The actual original occurrence table, interpreted channels, sidecars and indexed normalization.
 
 The finite conjugation count authenticates each actual channel against its
@@ -351,7 +350,6 @@ theorem mul_slots {first second : CoherentNamed} (left : Polynomial environment 
 
 end Polynomial
 
-set_option genInjectivity false in
 /-- Retain the actual original selected-generator certificate at the unchanged denominator channel. -/
 structure GeneratorInverse (channel : CoherentNamed) where
   /-- The finite arity of the original binding family. -/

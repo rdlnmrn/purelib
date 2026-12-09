@@ -47,7 +47,6 @@ theorem eval_single {R : Type} [CommRing R] (arity : Nat) (index : Fin arity) (e
         rewrite [pow_zero, one_mul, ih]
         rfl
 
-set_option genInjectivity false in
 /-- A bounded power of one original variable or a proved formal condition preventing that representation. -/
 inductive PowerView {arity : Nat} (monomial : Monomial arity) (index : Fin arity) (degree : Nat) where
   /-- Retain the actual bounded exponent and equality to the original monomial. -/
@@ -87,7 +86,6 @@ end Monomial
 
 namespace Terms
 
-set_option genInjectivity false in
 /-- The retained power inspection of every original term in its original list order. -/
 inductive PowerView {R : Type} {arity : Nat} (index : Fin arity) (degree : Nat) : List (Term R arity) → Type where
   /-- An empty original list has no pending coordinate obligations. -/
@@ -156,7 +154,6 @@ end Terms
 
 namespace Sparse
 
-set_option genInjectivity false in
 /-- Cached bounded powers retaining their original sparse polynomial, selected variable index and degree. -/
 structure PowerCoordinates {R : Type} [Zero R] {arity : Nat}
     (polynomial : Sparse R arity) (index : Fin arity) (degree : Nat) where
@@ -167,7 +164,6 @@ structure PowerCoordinates {R : Type} [Zero R] {arity : Nat}
 
 constructive_injectivity PowerCoordinates
 
-set_option genInjectivity false in
 /-- Cached coordinate success or the complete original inspection with all unresolved formal conditions. -/
 inductive PowerOutcome {R : Type} [Zero R] {arity : Nat}
     (polynomial : Sparse R arity) (index : Fin arity) (degree : Nat) where
@@ -178,7 +174,6 @@ inductive PowerOutcome {R : Type} [Zero R] {arity : Nat}
 
 constructive_injectivity PowerOutcome
 
-set_option genInjectivity false in
 /-- A complete finite power inspection retaining the actual original polynomial and request as executable data. -/
 structure PowerCheck {R : Type} [Zero R] {arity : Nat}
     (original : Sparse R arity) (requestedIndex : Fin arity) (requestedDegree : Nat) where

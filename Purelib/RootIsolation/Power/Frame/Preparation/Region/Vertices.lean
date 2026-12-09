@@ -90,7 +90,6 @@ theorem corners_mem (budget : Budget cell clearance degree) {leaf : Box}
 @[expose] def PointFibre (budget : Budget cell clearance degree) (point : Gaussian.Basic.Canonical) : Type 1 :=
   PSigma fun inside : cell.box.Contains point => Fibre budget point inside
 
-set_option genInjectivity false in
 /-- A shared prepared-fibre bank indexed by the same original cell budget and exact computed corner point spine.
 
 The stored coordinates are the original point spine's ordered duplicate

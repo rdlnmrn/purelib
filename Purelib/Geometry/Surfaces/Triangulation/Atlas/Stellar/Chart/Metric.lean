@@ -88,7 +88,6 @@ public theorem enclosure_height (triangle : Triangle) : triangle.enclosure.yLowe
     ring1
   exact triangle.positive.ne' zero
 
-set_option genInjectivity false in
 /-- A finite original metric inspection retains its triangle or enclosure witness.
 
 A failed expression sampled outside the triangle leaves the chart test

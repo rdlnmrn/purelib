@@ -145,7 +145,6 @@ private theorem gradient_nonzero {first : DerivativeRanges equation child} {poin
     · exact ⟨1, y⟩
   · exact ⟨0, x⟩
 
-set_option genInjectivity false in
 /-- A retained signed normal chart of one exact original radial section cell.
 
 The chart reads the original cached crossing midpoint's normal. The

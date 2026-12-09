@@ -1,20 +1,21 @@
 module
 
-public import Purelib.Geometry.Rational.Polygon.Collar.Interpolation
+public import Purelib.Geometry.Rational.Polygon.Collar
+import Purelib.Geometry.Rational.Polygon.Collar.Interpolation
 import Purelib.Geometry.Rational.Polygon.Collar.Width
-import Purelib.Data.Gaussian.Basic
+public import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Cast
-import Purelib.Data.Gaussian.Norm.Basic
+public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Bounds.Square
-import Purelib.Data.Rat.Fraction
+public import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Geometry.Rational.Affine
-import Purelib.Geometry.Rational.Affine.Triangle
+public import Purelib.Geometry.Rational.Affine
+public import Purelib.Geometry.Rational.Affine.Triangle
 import Purelib.Geometry.Rational.Affine.Triangle.Bounds
 import Purelib.Tactic.Ring
 

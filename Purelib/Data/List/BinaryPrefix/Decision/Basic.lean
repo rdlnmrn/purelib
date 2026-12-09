@@ -22,7 +22,6 @@ not assert that the CCL decoder preserves this symbolic valuation.
 
 namespace Purelib.Data.List.BinaryPrefix
 
-set_option genInjectivity false in
 /-- A finite binary decision tree for accepting or rejecting raw prefix continuations.
 
 Empty and full terminate with rejection and acceptance; a branch retains the

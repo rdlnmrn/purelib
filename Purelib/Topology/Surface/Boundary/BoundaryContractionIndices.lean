@@ -72,7 +72,6 @@ private theorem at_injective {vertices : List (Fin count)} (unique : vertices.No
   · exact equal
   · exact (Pairwise.pairwise_getElem unique _ _ last.isLt first.isLt after same.symm).elim
 
-set_option genInjectivity false in
 /-- A cached dense projection to the retained contracted representatives.
 
 For active source vertices, reading back the projected index agrees exactly with the original contraction's

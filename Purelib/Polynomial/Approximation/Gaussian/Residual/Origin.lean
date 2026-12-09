@@ -44,7 +44,6 @@ abbrev Initial {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
     (residual : Residual polynomial channel) :=
   Geometric.Preparation.Observation residual.source channel residual.equivalent
 
-set_option genInjectivity false in
 /-- Retain the original residual polynomial's coordinate power and same cofactor neighborhood.
 
 The source and channel remain the indices of the original residual.
@@ -183,7 +182,6 @@ private theorem Preparation.order_positive {polynomial : CoefficientPolynomial} 
       exact (not_lt_of_ge paid below).elim
   | succ previous => exact Nat.zero_lt_succ previous
 
-set_option genInjectivity false in
 /-- A certified original zero, actual whole-ball preparation, or the same finite unresolved observation.
 
 Each successful result retains its exact original construction equation.
@@ -225,7 +223,6 @@ def Preparation.inspect {polynomial : CoefficientPolynomial} {channel : Coherent
       initial.state initial.ball initial.readback separated) rfl
   else .inconclusive near separated
 
-set_option genInjectivity false in
 /-- The actual retained coefficient caches, original observation and its certified finite outcome.
 
 Inconclusive outcomes retain the same computed neighborhood and original
@@ -247,7 +244,6 @@ def inspect {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
   let outcome := preparation.inspect initial
   ⟨preparation, initial, outcome⟩
 
-set_option genInjectivity false in
 /-- Complete a retained original coefficient inspection, preserving its exact success or full localization fallback.
 
 The inconclusive branch retains the actual complete localization cache,

@@ -130,7 +130,6 @@ abbrev Entries (ceiling : Rational) (count : Nat) (epsilon : Rational) :=
 
 end InverseRequest
 
-set_option genInjectivity false in
 /-- One source-fixed common late index bounding every reciprocal-mode coefficient in a finite outside block.
 
 The supplied quadrance floor is strictly above one. Its reciprocal ceiling

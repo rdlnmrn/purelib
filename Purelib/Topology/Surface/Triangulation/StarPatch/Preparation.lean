@@ -30,7 +30,6 @@ open scoped Purelib.Topology.Surface.Triangulation.StarPatch
 variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
   {gluing : Gluing owner} {orders : VectorData (LinkOrder owner) vertexCount}
 
-set_option genInjectivity false in
 /-- A proper-arc request selects an original new vertex and four positions in the actual original word banks.
 
 Offsets and lengths are requests awaiting bounds and incidence checks. They
@@ -50,7 +49,6 @@ structure ArcRequest (vertexCount : Nat) where
 
 constructive_injectivity ArcRequest
 
-set_option genInjectivity false in
 /-- Retain both computed cuts of the same original frontier and original exhaustive new star.
 
 The complete original cut values are cached, including their retained prefix,
@@ -83,7 +81,6 @@ constructive_injectivity ArcCuts
   let newCut := Selection.WordBlock.cut original request.newOffset request.complementLength
   ⟨closed, oldCut, rfl, newCut, rfl⟩
 
-set_option genInjectivity false in
 /-- A precise failed condition for the requested original proper-arc attachment.
 
 Failures concern the same original request and retain every completed cut.
@@ -122,7 +119,6 @@ inductive ArcInvalid (surface : Manifold gluing orders) (vertices : List (Fin ve
 
 constructive_injectivity ArcInvalid
 
-set_option genInjectivity false in
 /-- A checked original proper-arc request retains both cuts and every condition needed by the actual patch constructor.
 
 The certificate retains the original request and word, rather than replacing

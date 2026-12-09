@@ -71,7 +71,6 @@ open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Riemann.Topology.PreparedSurfaceCoercivity
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Three nonnegative budgets for the two affine-error products and their mixed product.
 
 Each squared budget bounds one quarter of its exact product of original affine or increment-error allowances, retaining
@@ -498,7 +497,6 @@ end TriangleProductBudget
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- Cached affine and increment-error scales along one edge of a `PrimitiveTriangleBudget`. -/
 structure PrimitiveEdgeBudget {polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial}
     {siteCount index count : Nat} {patch : ContinuedNeighborhood polynomial siteCount}
@@ -515,7 +513,6 @@ structure PrimitiveEdgeBudget {polynomial : Basic.CanonicalCoefficients.Coeffici
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- Cached affine and increment-error budgets for one original primitive-basis triangle.
 
 The record keeps exact equations to both original edge increments, their separate product allowances and the sum of the

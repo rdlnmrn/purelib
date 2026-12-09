@@ -32,7 +32,6 @@ open Purelib.RationalFunctions.Multivariate (RationalFunction)
 open Purelib.LinearAlgebra.Coordinates2 (Matrix)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
-set_option genInjectivity false in
 /-- A varying symmetric metric with its original rational coefficient expressions. -/
 structure Field where
   /-- The original first diagonal coefficient. -/
@@ -243,7 +242,6 @@ theorem secondDerivative_commute (metric : Field) (point : Point Rational) (firs
     (RationalFunction.derivative_eval_commute first second (environment point) metric.xy)
     (RationalFunction.derivative_eval_commute first second (environment point) metric.yy)
 
-set_option genInjectivity false in
 /-- Retained first and second coefficient partials of the original symmetric field.
 
 The second bank differentiates the actual first-bank entries. Its original
@@ -294,7 +292,6 @@ theorem second_defined {metric : Field} (expressions : Expressions metric) (poin
 
 end Expressions
 
-set_option genInjectivity false in
 /-- The specification equalities retained by `Differential`. -/
 structure DifferentialLaws (metric : Field) (point : Point Rational) (expressions : Expressions metric)
     (form : Gram Rational) (inverse : Matrix Rational) (first : Data.Vector (Matrix Rational) 2)
@@ -310,7 +307,6 @@ structure DifferentialLaws (metric : Field) (point : Point Rational) (expression
     (second.get firstIndex).get secondIndex =
       ((expressions.second.get firstIndex).get secondIndex).coefficientMatrix point
 
-set_option genInjectivity false in
 /-- The exact first and second differential caches at an admitted original metric point.
 
 The original metric, point and admission evidence index all retained readings.

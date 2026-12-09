@@ -273,7 +273,6 @@ namespace Curve.RowPolynomials
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
     {curve : Curve sheets DegreeShape} {coefficients : GaussianVector curve.differentialDimension}
 
-set_option genInjectivity false in
 /-- The original unit-probe evaluation and its same cached product, defining value and cleared polynomial.
 
 The selected denominator is the one retained by the original nonzero full-vector

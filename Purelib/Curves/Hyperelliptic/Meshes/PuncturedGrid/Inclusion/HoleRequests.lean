@@ -178,7 +178,6 @@ theorem magnitude_nonnegative (fixed : FaceMagnitudeBank domains differential) (
     (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le _)) 2)
     (Arithmetic.mul_nonneg_direct (by decide) fixed.nonnegative)
 
-set_option genInjectivity false in
 /-- The opposite-sheet, two sheet chart-area, and increment-cancellation requests on one paired resplit boundary. -/
 structure IncludedHoleComparisons (fixed : FaceMagnitudeBank domains differential)
     (branch : BranchIsolation.Data.Index branches)
@@ -193,7 +192,6 @@ structure IncludedHoleComparisons (fixed : FaceMagnitudeBank domains differentia
   /-- The increment-cancellation request on the same paired enclosing boundary. -/
   total : IncrementRequest paired domains differential 0 totalTarget
 
-set_option genInjectivity false in
 /-- Target positivity and cached magnitude, allowance, and stage-readback laws for an included hole request. -/
 structure IncludedHoleRequestLaws (fixed : FaceMagnitudeBank domains differential)
     (branch : BranchIsolation.Data.Index branches) (target : Rational)
@@ -211,7 +209,6 @@ structure IncludedHoleRequestLaws (fixed : FaceMagnitudeBank domains differentia
   index_eq : index =
     max comparisons.opposite.index (max comparisons.zero.index (max comparisons.one.index comparisons.total.index))
 
-set_option genInjectivity false in
 /-- A paid comparison of either original enclosing-cell lap with its actual two-sheet contour on the enlarged grid.
 
 The same paired placement carries opposite-sheet, both source/chart and increment-cancellation requests; the retained
@@ -358,7 +355,6 @@ theorem OppositeStage (request : IncludedHoleRequest bank included fixed branch 
     (first : FirstPart request sample opposite) (second : SecondPart request sample opposite)
     (bound : Rational) : Prop := bound = 2 * (first.areaBound + 2 * (opposite.areaBound + second.areaBound))
 
-set_option genInjectivity false in
 /-- Owner-identity, residual/bound readback, and quarter-target payment laws for a hole-area realization. -/
 structure AreaRealizationLaws (request : IncludedHoleRequest bank included fixed branch target)
     (sample : AreaSample (current := current) (domains := domains) (differential := differential))
@@ -382,7 +378,6 @@ structure AreaRealizationLaws (request : IncludedHoleRequest bank included fixed
   /-- The complete retained area bound is paid by one quarter of the target. -/
   budget : areaBound ≤ target / 4
 
-set_option genInjectivity false in
 /-- The acquired two-sheet hole-area comparison retaining its exact request and reading parent.
 
 Both chart transfers reuse the source observations acquired by the opposite-sheet comparison, and the cached residual is

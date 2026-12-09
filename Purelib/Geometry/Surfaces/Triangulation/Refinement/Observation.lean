@@ -444,7 +444,6 @@ abbrev reading (bank : TargetBank (target := target) sources words comparisons h
 
 end TargetBank
 
-set_option genInjectivity false in
 /-- Retain the actual binary source fold and its synchronized geometric view.
 
 The first comparison derives the root reading from original chart/cut

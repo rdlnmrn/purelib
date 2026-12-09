@@ -62,7 +62,6 @@ variable {expression : Ascending.Rational.Basic.RationalPolynomial}
     ⟨cut, parent.1.interval.upper, beforeStop.le⟩
     ⟨afterStart.le, Purelib.Data.Rat.Fraction.Order.Basic.le_refl _⟩)
 
-set_option genInjectivity false in
 /-- Cached children of one actual original split resolution, adopting its original endpoint samples.
 
 The original parent and both actual child resolution words remain indices.

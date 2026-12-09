@@ -667,7 +667,6 @@ theorem cauchyIndex2_eq_two_of_deriv_neg {f : CoordinatePolynomial} {I : Interva
 
 /-! ### Hyperbolic periodic brackets: classification, uniqueness, and persistence -/
 
-set_option genInjectivity false in
 /-- Hyperbolic stability classification of a periodic bracket. -/
 inductive HyperbolicKind where
   /-- Strictly attracting: `-(1 - γ) ≤ (P^[n])'(x) ≤ 1 - γ` on `I₀`. -/
@@ -680,7 +679,6 @@ inductive HyperbolicKind where
 
 constructive_injectivity HyperbolicKind
 
-set_option genInjectivity false in
 /-- A certified hyperbolic periodic-orbit bracket for `P ∈ ℚ[X]` of period `n ≥ 1`.
 
 Retains the periodic bracket `orb`, strict properness `I₀.lower < I₀.upper`,

@@ -29,7 +29,6 @@ namespace Purelib.LinearAlgebra.Alternating
 
 variable {n : Nat}
 
-set_option genInjectivity false in
 /-- A concrete obstruction to the submitted integral normal-form claim.
 
 The alternatives identify reused coordinates, a failed pivot reduction, or a mismatching output entry after a valid

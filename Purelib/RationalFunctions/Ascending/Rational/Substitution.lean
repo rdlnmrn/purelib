@@ -155,7 +155,6 @@ theorem increment_compose (candidate map : RationalPolynomial) (start finish : C
 
 namespace Substitution
 
-set_option genInjectivity false in
 /-- Retain the actual transformed expressions with their same original integrand, candidate and rational-map owners. -/
 structure Computation (integrand candidate map : RationalPolynomial) where
   /-- The retained actual differential pullback. -/

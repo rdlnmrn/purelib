@@ -30,7 +30,6 @@ coefficients nonzero. -/
   | [] => true
   | (e, c) :: rest => decide (c ≠ 0) && isCanonicalFrom e rest
 
-set_option genInjectivity false in
 /-- Canonical univariate integral Laurent polynomial in `ℤ[A, A⁻¹]`, stored as a strictly
 ascending list of `(exponent, coefficient)` pairs with nonzero coefficients. -/
 structure LaurentInt where

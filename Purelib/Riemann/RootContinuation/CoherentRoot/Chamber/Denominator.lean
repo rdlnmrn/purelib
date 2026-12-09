@@ -46,7 +46,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Approximation
 
-set_option genInjectivity false in
 /-- The literal root denominator or the ordered constant-one-plus-root denominator. -/
 inductive Kind where
   /-- The original root atom itself is the denominator. -/
@@ -125,7 +124,6 @@ end Kind
 variable {start middle : ChamberFrame} {step : ChamberOverlap start middle} {index : start.Index}
 variable {originalSource : Root start index} {originalTarget : Root middle (step.matching.forward index)}
 
-set_option genInjectivity false in
 /-- One original point owner, its actual numerical program and that same root's polynomial sidecar.
 
 The original complete cache remains the provenance parent. A possibly distinct
@@ -286,7 +284,6 @@ end Point
 @[expose] def inspect (piece : InteriorStep step index originalSource originalTarget) (kind : Kind) :
     Box.PointExclusion piece.bridge.val.box kind.pole := Box.inspectPoint piece.bridge.val.box kind.pole
 
-set_option genInjectivity false in
 /-- The once computed spatial inspection of one original bridge and denominator syntax.
 
 The retained result comes from the same original finite membership test.
@@ -308,7 +305,6 @@ constructive_injectivity Inspection
 @[expose] def inspectPiece (piece : InteriorStep step index originalSource originalTarget) (kind : Kind) :
     Inspection piece kind := ⟨piece, rfl, inspect piece kind, rfl⟩
 
-set_option genInjectivity false in
 /-- An actual same-parameter reciprocal preparation or the retained unresolved original denominator.
 
 The inconclusive branch retains the original point/root cache and completed
@@ -334,7 +330,6 @@ constructive_injectivity PointOutcome
   | .apart clearance => .prepared point rfl (point.prepare kind clearance)
   | .inconclusive inside => .inconclusive point rfl (point.completed kind) rfl inside
 
-set_option genInjectivity false in
 /-- An exact operational pole at a retained original parameter and denominator occurrence.
 
 The actual completed child and its zero identity establish the obstruction.

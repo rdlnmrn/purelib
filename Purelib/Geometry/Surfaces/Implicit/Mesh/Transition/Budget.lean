@@ -26,7 +26,6 @@ variable {box : Box} {leftInput rightInput : SectionInput box} {equation : Spars
 private def secantMagnitude (saved : SecantRanges equation box) : Rational :=
   (saved 0).range.magnitude + (saved 1).range.magnitude + (saved 2).range.magnitude
 
-set_option genInjectivity false in
 /-- Positivity and payment laws for `ReturnBudget`. -/
 public structure ReturnBudgetLaws (left : Prepared leftInput equation) (right : Prepared rightInput equation)
     (saved : SecantRanges equation box) (requestedGap gap clockWidth residual : Rational) : Prop where
@@ -48,7 +47,6 @@ public structure ReturnBudgetLaws (left : Prepared leftInput equation) (right : 
   segment_paid : gap * ((saved 0).range.magnitude + (saved 1).range.magnitude + (saved 2).range.magnitude) ≤
     left.clearance.margin / 4
 
-set_option genInjectivity false in
 /-- Common exact bounds for sampling and returning from every original source face.
 
 The first residual pays both mesh clearances and an allowance on the

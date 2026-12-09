@@ -8,7 +8,6 @@ namespace Purelib.Data.Char.Presentation
 /-- A literal scalar code is valid exactly when it is a Unicode scalar value. -/
 @[expose] public def Valid (code : Nat) : Prop := code.isValidChar
 
-set_option genInjectivity false in
 /-- The checked result of a proposed natural Unicode scalar code. -/
 public inductive Check (code : Nat) where
   /-- The code is a valid scalar. -/ | valid (proof : Valid code)

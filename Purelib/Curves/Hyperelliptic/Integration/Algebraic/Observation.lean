@@ -42,7 +42,6 @@ These certificates are aligned cell-by-cell with the sheet-aware lifted path.
 
 namespace Purelib.Curves.Hyperelliptic.Integration.Algebraic.Observation.Basis
 
-set_option genInjectivity false in
 /-- Finite algebraic evidence behind one sampled differential value. The generally irrational sheet coordinate remains a
 coherent CCL name satisfying the curve equation operationally. The displayed rational integrand reading must be admitted
 by one explicit finite state of the named quotient. -/
@@ -69,7 +68,6 @@ structure AlgebraicObservation {genus : Nat}
 
 constructive_injectivity Purelib.Curves.Hyperelliptic.Integration.Algebraic.Observation.Basis.AlgebraicObservation
 
-set_option genInjectivity false in
 /-- Algebraic certificates for every displayed observation of one integration cell. This is useful finite diagnostic
 data, but a finite list of samples is not by itself a uniform integration certificate. -/
 inductive ObservationCertificates {genus :
@@ -118,7 +116,6 @@ same displayed lifted cycle and exposed through one finite request table.
 
 namespace Purelib.Curves.Hyperelliptic.Integration.Algebraic.Observation.Jets
 
-set_option genInjectivity false in
 /-- Finite algebraic evidence behind one sampled odd-power differential value. -/
 structure AlgebraicObservation {genus : Nat}
     (curve : Hyperelliptic.Basic.HyperellipticCurve genus)

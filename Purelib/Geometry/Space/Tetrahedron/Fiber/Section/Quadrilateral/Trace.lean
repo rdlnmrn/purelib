@@ -13,7 +13,6 @@ open Purelib.Data.Rat
 open Fraction (Rational)
 open Fraction.Order
 
-set_option genInjectivity false in
 /-- A scalar affine seam at the section crossing is bilinear in the two original edge coordinates. -/
 public structure Trace where
   /-- The constant coefficient. -/

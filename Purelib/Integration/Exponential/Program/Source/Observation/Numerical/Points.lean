@@ -36,7 +36,6 @@ abbrev Query := Sum Fraction.Rational Real.Observation.Query
 /-- One returned exact finite-source point or tagged Gaussian operation. -/
 abbrev Reply (depth : Nat) := Sum (SourcePoint (Horner.Real.finiteSource depth)) Real.Observation.Reply
 
-set_option genInjectivity false in
 /-- A wrong common-source owner, finite-source tag or tagged Gaussian operation. -/
 inductive Failure where
   /-- A reply belongs to the other original source owner. -/ | owner (requested : Query)

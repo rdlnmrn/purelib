@@ -80,7 +80,6 @@ public def HyperellipticCurve.prepareSuperellipticPeriods {genus : Nat}
     (curve : HyperellipticCurve genus) : SuperellipticPeriods curve :=
   curve.preparePeriods
 
-set_option genInjectivity false in
 /-- Joint recovery certificate pairing the general superelliptic period theorem on a hyperelliptic
 curve (`m = 2`) with the existing `PeriodTheorem.riemann_period_theorem` result on the same curve. -/
 public structure HyperellipticPeriodComparison {genus : Nat} (curve : HyperellipticCurve genus) where

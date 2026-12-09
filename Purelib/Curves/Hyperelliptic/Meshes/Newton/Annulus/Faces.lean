@@ -168,7 +168,6 @@ private theorem sum_unique {Alpha : Type} {count : Nat} (key : Alpha → Fin cou
         · exact (same equal).elim
         · exact ⟨entry, member, equal⟩
 
-set_option genInjectivity false in
 /-- The retained regular grid faces between one original Newton band and its selected hole.
 
 The exact filtered classification list and window retain the original grid and branch occurrence. -/
@@ -265,7 +264,6 @@ theorem point_covered (annulus : AnnularFaces grid index) {point :
   obtain ⟨face, member, equal⟩ := annulus.covers found.member included different
   exact ⟨face, member, by rw [equal]; exact found.contains⟩
 
-set_option genInjectivity false in
 /-- A retained original regular face containing the displayed point in the same annulus. -/
 structure Located (annulus : AnnularFaces grid index) (point :
   Basic.Canonical) where

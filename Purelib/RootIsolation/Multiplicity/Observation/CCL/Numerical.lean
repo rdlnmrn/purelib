@@ -176,22 +176,6 @@ def refineWith {m : Type → Type} [Monad m] (observation : FactorObservation in
   | exact => exact pure ⟨(), rfl⟩
   | higher => exact execute current epsilon positive
 
-/-- Lift the same higher numerical action through its original arithmetic process accuracy conversion.
-
-Exact arithmetic sites use their original unit-state refiner without invoking
-an irrelevant root action. Higher sites retain the original attached track and
-its exact current-state/radius reply.
--/
-def processStateHandler {m : Type → Type} [Monad m] (observation : FactorObservation input context)
-    (data : ObservationCCL observation) (index : ObservationIndex observation)
-    (execute : Handler m observation data index) :
-    Route.StateHandler m (Name.observationArithmeticName observation data index).process := by
-  cases observation with
-  | exact root degree oppositeAtRoot =>
-      let origin := Name.observationArithmeticName (.exact root degree oppositeAtRoot) data index
-      exact fun before target positive => pure ⟨origin.process.refine before target positive, rfl⟩
-  | higher => exact Process.stateHandler (data.trackAt index) execute
-
 /-- Observe the same original arithmetic reply without repeating a retained higher-track refinement. -/
 def processHandler {m : Type → Type} [Monad m] (observation : FactorObservation input context)
     (data : ObservationCCL observation) (index : ObservationIndex observation)

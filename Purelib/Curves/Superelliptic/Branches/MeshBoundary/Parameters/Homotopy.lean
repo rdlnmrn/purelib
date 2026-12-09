@@ -184,7 +184,6 @@ open Purelib.Data.Rat.Fraction.Order
   Fin.cast saved.positions_length.symm
     ⟨saved.keys.length - 1, Nat.sub_lt saved.keys_positive (by decide : 0 < 1)⟩
 
-set_option genInjectivity false in
 /-- One retained global base point, its quadrance/inverse and the common radial-comparison bounds.
 
 The original first native occurrence determines the normalizer. Its

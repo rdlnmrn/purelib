@@ -84,7 +84,6 @@ variable {genus count otherCount depth floor index : Nat} {curve : Basic.Hyperel
     (plan : CommonChartBank.ChartPlan regular common depth request.allowance floor
       i) : Nat := plan.geometry.tail.length
 
-set_option genInjectivity false in
 /-- Count-maximum, allowance-allocation and payment laws for a complete-bank fan request. -/
 structure FanBankRequestLaws (requested : Normalization.InverseRootPolynomial.Coordinate)
     (maximumEdges : Nat) (intervalAllowance fanAllowance :
@@ -110,7 +109,6 @@ structure FanBankRequestLaws (requested : Normalization.InverseRootPolynomial.Co
       ((maximumEdges : Normalization.InverseRootPolynomial.Coordinate) * fanAllowance) <
         intervalAllowance
 
-set_option genInjectivity false in
 /-- A complete-bank fan request paying both the interval count and the maximum retained edge count.
 
 Its two positive allowances are fixed from the original chart plans before fan acquisition. -/
@@ -225,7 +223,6 @@ theorem fanPaid (planned : FanBankRequest evaluated requested minimum) :
     CommonChartRadialJunctions.radialPotential evaluated radialDepth i (Fin.last
       (request.plans.get i).geometry.tail.length)
 
-set_option genInjectivity false in
 /-- Cached actual fans and their summed area, with the paid bound and exact open radial/arc boundary. -/
 structure Interval (planned : FanBankRequest evaluated requested
   minimum) (i : Fin common.intervals.length) where
@@ -308,7 +305,6 @@ theorem interval_boundary (planned : FanBankRequest evaluated
   requested minimum) :=
   Data.Vector.DependentVector (planned.Interval)
 
-set_option genInjectivity false in
 /-- The cached complete interval bank and total area with both its paid bound and exact boundary sum. -/
 structure Bank (planned : FanBankRequest evaluated requested
   minimum) where

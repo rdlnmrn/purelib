@@ -25,7 +25,6 @@ open Purelib.Polynomial
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- A proof-relevant finite list of whole-cell strict-sign certificates.
 
 The empty constructor retains the empty list. Each cons retains the exact

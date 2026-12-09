@@ -591,7 +591,6 @@ theorem Admits.squareDenominator {program : RefinementProgram} {source expressio
   rewrite [original] at domain ⊢
   exact source.squareDenominator_eval _ ((source.squareDenominator_defined_iff _).mp domain)
 
-set_option genInjectivity false in
 /-- Exact cache-origin and constructor-provenance equations for a retained rational source. -/
 structure RationalSourceLaws (expression : RationalExpression) (lower upper numeratorBound : Rational)
     (bounds : RationalBounds expression lower upper numeratorBound) (reciprocal : Rational)
@@ -608,7 +607,6 @@ structure RationalSourceLaws (expression : RationalExpression) (lower upper nume
   program_eq : program = ofRationalCaches expression lower upper numeratorBound reciprocal bounds
     reciprocal_eq scaledNumerator residual scaledNumerator_eq residual_eq block block_eq
 
-set_option genInjectivity false in
 /-- Exact retained quotient bounds and the original reciprocal-program construction caches.
 
 The existing rational expression and genuine whole-cell bounds remain

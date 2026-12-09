@@ -29,7 +29,6 @@ open Purelib.Data.Gaussian
 open Purelib.Geometry.Projective
 open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2
 
-set_option genInjectivity false in
 /-- Finite numerical cursor code retains its exact words, phase description and all cached chart data. -/
 structure Code where
   /-- The finite exact rational mode description. -/ mode : Mode.Code
@@ -59,7 +58,6 @@ theorem ext {left right : Code} (modeEq : left.mode = right.mode)
   cases adjugateEq
   rfl
 
-set_option genInjectivity false in
 /-- The numerical description certifies its mode bounds, exact original grammar and every retained cache. -/
 structure Valid (code : Code) : Prop where
   /-- The finite mode description has its phase's required numerical payments. -/ modeValid : code.mode.Valid
@@ -132,7 +130,6 @@ theorem exactCursor (code : Code) (valid : Valid code) (point : Basic.Canonical)
     change (Cursor.Image.Machine.image (code.interpret valid) code.mode.value).Equivalent (Line.Proj.affine point)
     exact (code.imageEq valid code.mode.value).symm ▸ represented
 
-set_option genInjectivity false in
 /-- Retain original frame and mode-realization parents beside their finite numerical cursor description. -/
 structure Description {original : Machine} (frame : Cursor.Image.Machine.Frame original)
     (realization : Mode.Exact.Realization original.mode) where

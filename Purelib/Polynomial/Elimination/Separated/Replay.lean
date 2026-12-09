@@ -79,7 +79,6 @@ open Preparation renaming Prepared -> SylvesterPreparation
   PolynomialMatrix.Evaluation.evalMatrix (Gaussian.Cast.Path.ofCoordinate parameter)
     (Sylvester.separatedSylvester p)
 
-set_option genInjectivity false in
 /-- A displayed solution of the evaluated separated Sylvester unit-column equation.
 
 The vector retains the original polynomial, positive degree, parameter and exact matrix-vector equation. -/
@@ -94,7 +93,6 @@ structure Column (p : CoefficientPolynomial) (positive : 0 < p.natDegree)
 
 constructive_injectivity Column
 
-set_option genInjectivity false in
 /-- A witnessed failure of the supplied vector to solve the evaluated unit-column equation.
 
 The failure keeps the computed product vector, its computation equality and the negated pointwise target equation. -/

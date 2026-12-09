@@ -29,7 +29,6 @@ namespace Purelib.Integration.Program.Gaussian.Cached.Prefix
 
 open Purelib.Integration.Program.Gaussian.Cached
 
-set_option genInjectivity false in
 /-- A retained prefix of lazy stage values indexed by the exact original program and cached stage count.
 
 Each appended thunk carries equality with its original program stage, preserving the previous cache as retained data. -/

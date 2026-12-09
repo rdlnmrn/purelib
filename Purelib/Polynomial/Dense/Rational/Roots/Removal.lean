@@ -18,7 +18,6 @@ open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
 open Purelib.Polynomial.Dense.Basic.DensePolynomial (isZero_false_of_eval_ne)
 open Purelib.Data.List.Membership (mem_cons)
 
-set_option genInjectivity false in
 /-- Exact succession of full linear-factor divisions at the listed points. -/
 inductive Removal : CoordinatePolynomial → List Rational → CoordinatePolynomial → Type where
   /-- Removing no factors retains the polynomial. -/

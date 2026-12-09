@@ -854,7 +854,6 @@ theorem Geometry.Rotations.Ternary.Basic.TernaryForm.SpecialOrthogonal.displacem
   ext <;> unfold SpecialOrthogonal.displacement Isometry.act
     Coordinates3.Vector.add Coordinates3.Vector.sub Coordinates3.Vector.scale Matrix3.rowMul <;> ring1
 
-set_option genInjectivity false in
 /-- A cached non-null seed whose displacement under a displayed rotation is also non-null.
 
 The seed is the original displayed vector, and both nonzero-quadrance witnesses refer to that same seed and its actual
@@ -1338,7 +1337,6 @@ def Algebra.Quadratic.Ternary.Basic.TernaryForm.nonNullDisplacementWitness [Deci
   · exact TernaryForm.nonNullDisplacementWitnessOf form rotation basisT
       displacedTZero twoNonzero
 
-set_option genInjectivity false in
 /-- A retained reflection normal classifying an isometry that fixes a displayed non-null vector.
 
 The normal remains perpendicular to the original fixed vector; its non-null certificate and matrix equality identify the
@@ -1633,7 +1631,6 @@ def Algebra.Quadratic.Ternary.Basic.TernaryForm.classifyFixedVectorReflection [D
         mirrorPerpendicular := differencePerpendicularFixed
         matrix_eq := matrixEq }
 
-set_option genInjectivity false in
 /-- A displayed rotation factored into two half turns about retained non-null axes.
 
 The original ordered axes and their quadrance certificates are cached together with equality of their row-order product
@@ -1802,7 +1799,6 @@ theorem
 
 end TwoHalfTurnFactorization
 
-set_option genInjectivity false in
 /-- An executable two-half-turn factorization for every displayed rotation of a ternary form.
 
 The factor function returns both original axes, their denominator certificates and the product equality for the actual
@@ -1847,7 +1843,6 @@ theorem
 
 end TwoHalfTurnGeneration
 
-set_option genInjectivity false in
 /-- A projective Clifford correspondence with executable rotation preimages and characterized fibers.
 
 The preimage retains the original non-null Clifford representative and its action equation. Equality of two actions is

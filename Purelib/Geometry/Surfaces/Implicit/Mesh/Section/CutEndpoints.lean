@@ -28,7 +28,6 @@ public instance (found : prepared.LocatedFace firstPoint) (position : Fin 3) :
 
 variable {proposal : MeshProposal prepared.flat.source}
 
-set_option genInjectivity false in
 /-- The two original oriented geometric endpoint observations retain their actual paired occurrences.
 
 Both observations come from the same prepared section as the mesh.
@@ -49,7 +48,6 @@ public structure CutEndpoints (mesh : SectionMesh proposal)
   /-- The last edge is read back in its same original oriented face corner. -/
   lastCorner : mesh.manifold.incidence.corner (.interior arc.exit arc.exitSide) = ⟨last.index, lastPosition⟩
 
-set_option genInjectivity false in
 /-- The endpoint check retains either the actual cut occurrences or the exact unsatisfied condition. -/
 public inductive CutEndpointOutcome (mesh : SectionMesh proposal)
     (first : prepared.LocatedFace firstPoint) (last : prepared.LocatedFace lastPoint)

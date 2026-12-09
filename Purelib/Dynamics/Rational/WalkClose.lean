@@ -44,7 +44,6 @@ open Purelib.Polynomial.Dense.Rational.Enclosure.Basic (evaluate evaluate_contai
 
 /-! ### Floored periodic brackets and basic scalar helpers -/
 
-set_option genInjectivity false in
 /-- A `RatPeriodicBracket P n` augmented with explicit positive lower-period floors `η_d > 0`
 on `orb.bracket` for every `0 < d < n`. -/
 structure FlooredPeriodicBracket (P : CoordinatePolynomial) (n : Nat) where
@@ -199,7 +198,6 @@ def edgeOrientation {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCycle P
     {u v : Fin (m - 1)} (_hadj : permAdj bc.perm u v = true) : Orientation :=
   if (bc.perm u.castSucc).val ≤ v.val ∧ v.val + 1 ≤ (bc.perm u.succ).val then .inc else .dec
 
-set_option genInjectivity false in
 /-- Output of a single-step pullback across edge `u → v` of `bc`'s covering graph. -/
 structure GraphStepResult {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCycle P m)
     (u v : Fin (m - 1)) (k1 : Nat) (K : Interval.Bounds) (orient : Orientation) where
@@ -470,7 +468,6 @@ def stepPullback {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCycle P m)
       rw [hl, neg_zero, add_zero] at h; exact h
     exact ⟨hLoG1.trans hm.1, hm.2.trans hHiG1⟩
 
-set_option genInjectivity false in
 /-- Valid `n`-step walk in `permAdj bc.perm` with precomputed composite orientation. -/
 structure GraphWalk {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCycle P m) (n : Nat) where
   /-- Sequence of `n + 1` vertices `w_0, …, w_n : Fin (m - 1)`. -/
@@ -492,7 +489,6 @@ def GraphWalk.orientation {P : CoordinatePolynomial} {m : Nat} {bc : RatBracketC
          fun s hs => w.stepAdj (s + 1) (Nat.succ_lt_succ hs)⟩
       o0.mul tail.orientation
 
-set_option genInjectivity false in
 /-- Output of pulling an interior target `K ⊂ int(bc.gapInterval kEnd (w.vert n))` back along `w`. -/
 structure GraphWalkPullback {P : CoordinatePolynomial} {m : Nat} {bc : RatBracketCycle P m}
     {n : Nat} (w : GraphWalk bc n) (kEnd : Nat) (K : Interval.Bounds) where
@@ -805,7 +801,6 @@ private def cycleMargin (M wG cap : Rational) (hMpos : 0 < M) (hwG : 0 < wG) (hc
   exact ⟨delta, hdeltaPos, h2delta, h4delta,
          lt_of_le_of_lt (Basic.min_le_right _ _) (Field.half_lt_self hcap), hM2d⟩
 
-set_option genInjectivity false in
 /-- Certified closed cycle on `bc`'s covering graph carrying a `SignChange (returnPoly P n) sub`
 and closed interior image boxes `imgBox s` at every step `s ≤ n`. -/
 structure ClosedGraphCycle {P : CoordinatePolynomial} {m n : Nat} (bc : RatBracketCycle P m)
@@ -1703,7 +1698,6 @@ private def scanLeftCenter (f : Nat → Nat) (c : Nat) (h0 : 0 < f 0) :
         have hNe := hNoFix (k + 1) (by omega0)
         scanLeftCenter f c h0 k (by omega0) (by omega0) hNoFix
 
-set_option genInjectivity false in
 /-- Output of discrete upward crossing search on a permutation. -/
 private structure CrossUpResult {k : Nat} (perm : Fin k → Fin k) (a u d : Nat) (hu : u + d < k) where
   idx : Nat
@@ -1731,7 +1725,6 @@ private def findCrossUp {k : Nat} (perm : Fin k → Fin k) (a : Nat) :
       else
         ⟨u, Nat.le_refl u, by omega0, hLo, by omega0⟩
 
-set_option genInjectivity false in
 /-- Output of discrete downward crossing search on a permutation. -/
 private structure CrossDownResult {k : Nat} (perm : Fin k → Fin k) (a u d : Nat) (hu : u + d < k) where
   idx : Nat

@@ -34,7 +34,6 @@ namespace WindowHistory
 /-- A window retains its original requested-scale index and original bad-window record. -/
 abbrev Entry (threshold : Fraction.Rational) := Σ requestedScale : Nat, Sharpness.BadWindow threshold requestedScale
 
-set_option genInjectivity false in
 /-- An original robust run or a placed robust run retained as one history segment.
 
 Each constructor keeps the complete original nominal run, its requested
@@ -171,7 +170,6 @@ theorem upperQuadrance_le_maximum_of_mem {threshold : Fraction.Rational}
 
 end WindowHistory
 
-set_option genInjectivity false in
 /-- Retain an ordered finite window history and one proper box preserving all its complete certificates.
 
 The segments retain the actual original runs and their numerical caches.
@@ -250,7 +248,6 @@ theorem ofRobustRun_length (certificate : Sharpness.IsSharperWindowThreshold thr
     (run : Run.FullyRobustRun threshold requestedScale count) : (ofRobustRun certificate run).windows.length = count :=
   (Segment.original (certificate := certificate) requestedScale count run).entries_length
 
-set_option genInjectivity false in
 /-- Retain a proper-box refinement of one original window history without changing any segment or window cache.
 
 The original history and exact child box index the refinement. Its result
@@ -314,7 +311,6 @@ end Refinement
 @[expose] def extensionScale (previous : WindowHistory threshold certificate) (requestedScale : Nat) : Nat :=
   Nat.max requestedScale (maximumUpperQuadrance previous.windows)
 
-set_option genInjectivity false in
 /-- Retain one requested finite extension together with its exact previous history and nested robust result.
 
 The additional segment's matrix pays the requested scale and every earlier
@@ -414,7 +410,6 @@ theorem earlierViolation {previous : WindowHistory threshold certificate} {reque
 
 end Extension
 
-set_option genInjectivity false in
 /-- A finite history-extension request gives the new scale floor and number of additional windows. -/
 structure Request where
   /-- The requested lower floor for the new upper-denominator scales. -/ requestedScale : Nat
@@ -425,7 +420,6 @@ structure Request where
   | [] => 0
   | request :: remaining => request.additionalCount + requestedWindowCount remaining
 
-set_option genInjectivity false in
 /-- Retain a finite path of requested extensions from one exact original robust history.
 
 The cached added windows and segments describe the exact suffixes of the

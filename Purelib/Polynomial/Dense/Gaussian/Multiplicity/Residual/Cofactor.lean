@@ -73,7 +73,6 @@ theorem positiveValue_split
       rw [Basis.Positive.positiveValue]
       ring1
 
-set_option genInjectivity false in
 /-- Explicit positive lower certificate for the omitted unit and all other
 factor values at one displayed sample. -/
 structure CofactorLower

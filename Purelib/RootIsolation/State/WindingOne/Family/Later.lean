@@ -50,7 +50,6 @@ variable {boundary : Curve.Boundary.Analysis.CurveBoundary p reference current d
 
 /-! ## Persistent later-state provider -/
 
-set_option genInjectivity false in
 /-- Finite numerical data supplying one later refinement and one executable
 track interface for every state in the winding family. -/
 structure LaterStateProvider

@@ -302,7 +302,11 @@ def image_equation {prepared : RootProducts curve} (charts : ComponentCoordinate
     (apart : Process.Apart.Possible.PossibleApart (CoherentNamed.ofApproximation input.toApproximation).name.process) :
     NamedEquivalent (Name.Coherent.Power.positivePower (charts.image component input output apart).2 (sheets - 1)).name
       (Horner.polynomialEval curve.polynomial (charts.image component input output apart).1).name :=
-  equation_of_unit_samples curve input apart output.geometric (fun index => output.sample_power_residual index)
+  (equation_of_unit_samples curve input apart output.geometric (fun index => output.sample_power_residual index)).trans
+    (Horner.horner_respects (progressiveBase curve input apart)
+      (baseOfParameter curve (input.prepared apart) (input.preparedApart apart)) (CoherentNamed.Coherence.exact 0)
+      (CoherentNamed.Coherence.exact 0) (preparedBase_equivalent curve input apart).symm
+      (NamedEquivalent.refl _) curve.polynomial.coeffs)
 
 end
 
@@ -409,7 +413,8 @@ def parameters_equivalent {prepared : RootProducts curve} (charts : ComponentCoo
       (charts.image component second secondOutput secondApart).2.name) :
     Equivalence.Equivalent first.toApproximation second.toApproximation :=
   parameters_equivalent_of_values curve (charts.coordinates component) first second firstOutput secondOutput
-    firstApart secondApart bases values
+    firstApart secondApart ((preparedBase_equivalent curve first firstApart).symm.trans
+      (bases.trans (preparedBase_equivalent curve second secondApart))) values
 
 /-- Prepare actual unit and ordinary caches at one nonzero parameter of the same retained component bank.
 
@@ -494,7 +499,7 @@ def image_exact {prepared : RootProducts curve} (charts : ComponentCoordinates p
   let input := GeometricApproximation.exact point
   have parameter : NamedEquivalent (input.prepared apart).name (CoherentNamed.Coherence.exact point).name :=
     (input.preparedEquivalent apart).symm.trans (Geometric.exact_equivalent point).symm
-  exact ⟨progressiveBase_exact curve point nonzero apart,
+  exact ⟨(preparedBase_equivalent curve input apart).trans (progressiveBase_exact curve point apart),
     valueOfParameter_exact_of_equivalent curve point nonzero (input.prepared apart) (input.preparedApart apart)
       parameter output.value coordinate.value unit⟩
 
@@ -829,9 +834,10 @@ def base_equivalent (result : charts.Reciprocal component input apart inside)
     (baseOne : curve.infinityBasePower = 1) :
     NamedEquivalent (charts.image component result.parameter result.output result.parameterApart).1.name
       (CoherentNamed.ofApproximation input.toApproximation).name :=
-  base_equivalent_of_reciprocal curve baseOne input apart result.parameter result.parameterApart (fun index =>
-    (congrArg (fun value : GeometricApproximation => value.sample index) result.1.property).trans
-      (input.reciprocal_sample apart index))
+  (preparedBase_equivalent curve result.parameter result.parameterApart).trans
+    (base_equivalent_of_reciprocal curve baseOne input result.parameter result.parameterApart (fun index =>
+      (congrArg (fun value : GeometricApproximation => value.sample index) result.1.property).trans
+        (input.reciprocal_sample apart index)))
 
 end Reciprocal
 

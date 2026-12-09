@@ -162,7 +162,6 @@ theorem outerFaces_indexed (region : LiftedBoundary.Lifted annulus lifted) :
   (Lifted.outerFaces region).geometry.indexed = region.outer :=
   Meshes.GridLiftedMesh.LiftedMesh.PathFaces.ofIndexed_indexed _ _ _ _ _
 
-set_option genInjectivity false in
 /-- Geometry and owner continuation are materialized once, before any
 differential or later face accuracy is chosen. Generated covers are accepted. -/
 structure OuterPreparation (region : LiftedBoundary.Lifted annulus lifted) where
@@ -243,7 +242,6 @@ theorem sources_project (prepared : OuterPreparation
   (differential : Fin genus) :=
   (grid.bands.entries.get index).forDifferential differential
 
-set_option genInjectivity false in
 /-- The original whole-path parent list is retained alongside its split
 caches, comparisons, and the common Newton reference stage. -/
 structure Comparison (prepared : OuterPreparation region)

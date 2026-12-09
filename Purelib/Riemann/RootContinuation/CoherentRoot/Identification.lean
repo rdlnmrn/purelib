@@ -25,7 +25,6 @@ open Purelib.Polynomial
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Geometry.Rational
 
-set_option genInjectivity false in
 /-- A root's original channel, retained assignment state and comparisons to a cached partition owner.
 
 Both comparisons consume the same retained intermediate root certificate. The
@@ -95,7 +94,6 @@ rerunning either isolation or the assignment-radius refinement.
 
 end Assignment
 
-set_option genInjectivity false in
 /-- A quantitative difference between original input roots assigned to distinct cached partition owners.
 
 The positive gap belongs to their actual original owner boxes. The two retained
@@ -135,7 +133,6 @@ namespace Assignment
 
 end Assignment
 
-set_option genInjectivity false in
 /-- A checked equality or quantitative distinction for two original roots in one prepared partition. -/
 inductive Comparison {polynomial : GaussianPolynomial} {ambient : Box} {count : Nat}
     {output : Exact.Basic.Output polynomial ambient count} {cache : Family output.tracks}
@@ -166,7 +163,6 @@ the finite coordinate-gap calculation at the actual selected owner boxes.
   else
     .distinct (left.distinguish right same)
 
-set_option genInjectivity false in
 /-- Two original root assignments and their checked equality or quantitative distinction. -/
 structure ComparisonResult {polynomial : GaussianPolynomial} {ambient : Box} {count : Nat}
     (output : Exact.Basic.Output polynomial ambient count) (cache : Family output.tracks)
@@ -181,7 +177,6 @@ structure ComparisonResult {polynomial : GaussianPolynomial} {ambient : Box} {co
 
 constructive_injectivity ComparisonResult
 
-set_option genInjectivity false in
 /-- An original coefficient-computed isolation with its cached coherent root family.
 
 The isolation retains the original polynomial and exact degree on its stated

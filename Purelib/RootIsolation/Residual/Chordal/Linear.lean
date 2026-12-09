@@ -146,7 +146,6 @@ theorem linearResidualThreshold_pos
         (Arithmetic.pow_pos_direct safePositive 2))
       (by decide))
 
-set_option genInjectivity false in
 /-- Output of the local residual-linear converse.  The construction retains
 the selected dyadic bracket in addition to the ordinary winding-one state and
 track returned by `ResidualChordalResult`. -/
@@ -183,7 +182,6 @@ structure LinearResidualChordalResult
 
 constructive_injectivity LinearResidualChordalResult
 
-set_option genInjectivity false in
 /-- Exact displayed zeros remain a separate finite terminal; the dyadic
 branch is used only when exact evaluation is nonzero. -/
 inductive LinearResidualChordalObservation
@@ -191,7 +189,7 @@ inductive LinearResidualChordalObservation
     (squarefree : SquarefreeCertificate p)
     (elimination : AxisEliminationCertificate p degreeBound)
     (current : WindingOneState p ambient)
-    (sample : Canonical) : Type where
+    (sample : Canonical) : Type 1 where
   /-- The displayed Gaussian sample evaluates exactly to zero. -/ | exact (evaluation : p.eval sample = 0)
   /-- Retain the original dyadic bracket, extracted track and residual-linear bounds. -/ | band
       (result : LinearResidualChordalResult squarefree elimination current

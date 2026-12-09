@@ -230,7 +230,6 @@ endpoint owners. -/
       (rightParent i) (joins.get i) allowance minimum)
       : Nat := plan.index
 
-set_option genInjectivity false in
 /-- Budget, allowance and stage-maximum laws for a linked junction schedule. -/
 structure LinkedRequestLaws (junctionTarget : Coordinate) (joins : InternalJoins request)
     (insertionScale allowance : Coordinate)
@@ -253,7 +252,6 @@ structure LinkedRequestLaws (junctionTarget : Coordinate) (joins : InternalJoins
   /-- The cached junction stage is exactly the maximum of the original retained plan stages. -/
   index_eq : index = junctions.maximum (junctionIndexWeight request)
 
-set_option genInjectivity false in
 /-- The complete paid junction schedule for the original retained parent boundary family.
 
 It keeps each sheet-aware endpoint join and pays both connector insertion and the whole junction error sum. -/
@@ -535,7 +533,6 @@ theorem Evaluation.linkedBoundary_eq (evaluated : request.Evaluation) :
   rw [← telescoping]
   ring1
 
-set_option genInjectivity false in
 /-- Floor, increment, error-readback and area-bound laws for a linked boundary certificate. -/
 structure LinkedRequest.CertificateLaws {junctionTarget : Coordinate}
     (linked : LinkedRequest request junctionTarget) (boundary : request.Evaluation)
@@ -559,7 +556,6 @@ structure LinkedRequest.CertificateLaws {junctionTarget : Coordinate}
   /-- The actual linked area satisfies the combined original boundary and junction target bound. -/
   bounded : normSq area < 2 * (requested + junctionTarget)
 
-set_option genInjectivity false in
 /-- The acquired original boundary family with every paid junction correction cached.
 
 Its actual error vector and complete linked area retain exact readbacks and the requested whole bound. -/

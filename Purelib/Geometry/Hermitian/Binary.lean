@@ -189,7 +189,6 @@ theorem hermitianForm_inverse_add_mul_normSq
         Gaussian.Basic.add_im, GaussianInt.toGaussian, ← Fraction.Cast.intCast_eq_fromInt]
       ring1
 
-set_option genInjectivity false in
 /-- Integral coefficient data for the finite Hermitian forms occurring in the Lakein recursion. -/
 structure IntegralHermitianForm where
   /-- The constant integral coefficient. -/ constant : Int

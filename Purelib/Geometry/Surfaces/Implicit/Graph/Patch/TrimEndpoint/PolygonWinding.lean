@@ -263,7 +263,6 @@ public theorem keptCornerPermutation_reverse (position : Fin orbit.length)
     Bijection.comp_forward, cyclicBijection_forward]
   rfl
 
-set_option genInjectivity false in
 /-- A normalized polygon corner retains both actual strict rays and its original comparison value. -/
 public structure KeptCorner (position : Fin orbit.length) where
   /-- The projected coordinate of the same original physical wall. -/

@@ -37,7 +37,6 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Geometry.Projective
 
-set_option genInjectivity false in
 /-- An actual cursor checkpoint retaining its original machine, caches and numerical tail enclosure. -/
 structure Snapshot where
   /-- The original quantitative mode, emitted word and pending queue at this checkpoint. -/ machine : Machine
@@ -153,7 +152,6 @@ theorem possible_inside (snapshot : Snapshot) {value : Basic.Canonical}
 
 end Snapshot
 
-set_option genInjectivity false in
 /-- One finite elementary cursor action with its actual positive refinement target when present. -/
 inductive Action where
   /-- Return one actual pending or newly emitted bit. -/ | bit
@@ -210,7 +208,6 @@ theorem run_exactCursor {origin : Process} {originState : origin.State} {machine
 
 end Action
 
-set_option genInjectivity false in
 /-- A chronological cursor history binds all original cached snapshots to their exact executed action path. -/
 structure History (initial : Snapshot) where
   /-- The actual current cached checkpoint. -/ current : Snapshot
@@ -383,10 +380,9 @@ theorem refine_source {initial : Snapshot} (history : History initial)
 
 /-- Execute one original bit action through exact source handlers and retain its complete chronological extension. -/
 def withNextBit {m : Type → Type} [Monad m] {α : Type} {initial : Snapshot} (history : History initial)
-    (stateHandler : Process.Route.StateHandler m history.current.source)
     (handler : Process.Route.Handler m history.current.source)
     (use : (next : History initial) → next = history.nextBit → m α) : m α :=
-  Step.withPreparation stateHandler handler history.current.machine history.current.route history.current.observation
+  Step.withPreparation handler history.current.machine history.current.route history.current.observation
     fun prepared same => use (history.ofStep prepared) (history.ofStep_eq_nextBit prepared same)
 
 /-- Execute one original numerical action through its exact source handler and retain the same complete history. -/
@@ -423,16 +419,16 @@ theorem nextBit_sourceCalls_mono {initial : Snapshot} (history : History initial
   rewrite [nextBit_sourceCalls]
   exact Nat.le_add_right _ _
 
-/-- Every bit action adds at most the seven actual calls of an inverse transition. -/
+/-- Every bit action adds at most the six actual calls of an inverse transition. -/
 theorem nextBit_sourceCalls_le {initial : Snapshot} (history : History initial) :
-    history.nextBit.sourceCalls ≤ history.sourceCalls + 7 := by
+    history.nextBit.sourceCalls ≤ history.sourceCalls + 6 := by
   rewrite [nextBit_sourceCalls]
   apply Nat.add_le_add_left
   rcases Step.prepare_sourceCalls history.current.machine history.current.route history.current.observation with
-    zero | three | seven
+    zero | three | six
   · rewrite [zero]; decide
   · rewrite [three]; decide
-  · rewrite [seven]; exact Nat.le_refl _
+  · rewrite [six]; exact Nat.le_refl _
 
 /-- An actual numerical refinement adds one original source refinement, ball read and witness read. -/
 theorem refine_sourceCalls {initial : Snapshot} (history : History initial)
@@ -546,13 +542,13 @@ original snapshot. Each continuation receives the complete original advanced
 history and its unchanged source owner, including all preceding paid work.
 -/
 def withAdvance {m : Type → Type} [Monad m] {α : Type} {initial : Snapshot} {source : Process}
-    (stateHandler : Process.Route.StateHandler m source) (handler : Process.Route.Handler m source) :
+    (handler : Process.Route.Handler m source) :
     (history : History initial) → history.current.source = source → (count : Nat) →
       ((next : History initial) → next = history.advance count → next.current.source = source → m α) → m α
   | history, sourceEq, 0, use => use history rfl sourceEq
   | history, sourceEq, count + 1, use =>
-      history.withNextBit (sourceEq.symm ▸ stateHandler) (sourceEq.symm ▸ handler) fun next same =>
-        withAdvance stateHandler handler next
+      history.withNextBit (sourceEq.symm ▸ handler) fun next same =>
+        withAdvance handler next
           (((congrArg (fun value : History initial => value.current.source) same).trans history.nextBit_source).trans
             sourceEq) count fun final finalEq finalSource =>
           use final (finalEq.trans (congrArg (fun value : History initial => value.advance count) same)) finalSource
@@ -564,23 +560,23 @@ theorem advance_sourceCalls_mono {initial : Snapshot} (history : History initial
   | zero => exact Nat.le_refl _
   | succ count induction => exact history.nextBit_sourceCalls_mono.trans (induction history.nextBit)
 
-/-- A counted traversal pays at most seven original source calls per requested bit.
+/-- A counted traversal pays at most six original source calls per requested bit.
 
-The exact retained payment remains zero, three or seven at each actual step;
+The exact retained payment remains zero, three or six at each actual step;
 this bound does not identify a bit with one source callback.
 -/
 theorem advance_sourceCalls_le {initial : Snapshot} (history : History initial) (count : Nat) :
-    (history.advance count).sourceCalls ≤ history.sourceCalls + 7 * count := by
+    (history.advance count).sourceCalls ≤ history.sourceCalls + 6 * count := by
   induction count generalizing history with
   | zero => exact Nat.le_refl _
   | succ count induction =>
       calc
-        (history.advance (count + 1)).sourceCalls ≤ history.nextBit.sourceCalls + 7 * count :=
+        (history.advance (count + 1)).sourceCalls ≤ history.nextBit.sourceCalls + 6 * count :=
           induction history.nextBit
-        _ ≤ (history.sourceCalls + 7) + 7 * count := Nat.add_le_add_right history.nextBit_sourceCalls_le _
-        _ = history.sourceCalls + 7 * (count + 1) := by
+        _ ≤ (history.sourceCalls + 6) + 6 * count := Nat.add_le_add_right history.nextBit_sourceCalls_le _
+        _ = history.sourceCalls + 6 * (count + 1) := by
           rewrite [Nat.mul_succ, Nat.add_assoc]
-          exact congrArg (Nat.add history.sourceCalls) (Nat.add_comm 7 (7 * count))
+          exact congrArg (Nat.add history.sourceCalls) (Nat.add_comm 6 (6 * count))
 
 /-- Every original earlier checkpoint survives the actual counted bit traversal. -/
 private theorem advance_earlier_specification {initial : Snapshot} (history : History initial)
@@ -643,12 +639,12 @@ the same original refinement. Both the complete resulting history and fixed
 original source identity are supplied to the continuation.
 -/
 def withRequest {m : Type → Type} [Monad m] {α : Type} {initial : Snapshot} {source : Process}
-    (stateHandler : Process.Route.StateHandler m source) (handler : Process.Route.Handler m source)
+    (handler : Process.Route.Handler m source)
     (history : History initial) (sourceEq : history.current.source = source)
     (epsilonSq : Fraction.Rational) (positive : 0 < epsilonSq) (count : Nat)
     (use : (next : History initial) → next = history.request epsilonSq positive count →
       next.current.source = source → m α) : m α :=
-  withAdvance stateHandler handler history sourceEq count fun advanced advancedEq advancedSource =>
+  withAdvance handler history sourceEq count fun advanced advancedEq advancedSource =>
     advanced.withRefinement (advancedSource.symm ▸ handler) (advanced.current.frame.cylinderBallTarget epsilonSq)
       (advanced.current.frame.cylinderBallTarget_pos positive) fun next same =>
         use next (by cases advancedEq; exact same)
@@ -688,7 +684,6 @@ theorem exactCursor {initial : Snapshot} (history : History initial) {origin : P
     Semantics.Basic.ExactCursor origin originState history.current.machine :=
   history.currentEq.symm ▸ Action.run_exactCursor initialCursor history.actions
 
-set_option genInjectivity false in
 /-- A cached rational tail realizes one original snapshot at a supplied common projective image. -/
 structure Realization (snapshot : Snapshot) (image : Line.GaussianLine) where
   /-- The actual original-chart pullback coordinates, computed once. -/ pulled : Line.GaussianLine
@@ -707,7 +702,6 @@ structure Realization (snapshot : Snapshot) (image : Line.GaussianLine) where
 
 namespace Realization
 
-set_option genInjectivity false in
 /-- A realized old snapshot has a finite cursor description with its same rational tail, words and chart caches. -/
 structure Continuation {snapshot : Snapshot} {image : Line.GaussianLine}
     (realization : Realization snapshot image) where
@@ -780,7 +774,6 @@ private theorem realizeSnapshots_projection {initial : Snapshot} (history : Hist
         (realizeSnapshots_projection history tail possible image imageEq remaining
           (fun entry member => retained entry (List.Mem.tail snapshot member)))
 
-set_option genInjectivity false in
 /-- One actual final rational witness and its common image realize every original checkpoint in the finite history. -/
 structure Survivor {initial : Snapshot} (history : History initial) where
   /-- The actual possible rational tail selected at the original current mode state. -/ tail : Basic.Canonical
@@ -815,7 +808,6 @@ def survive {initial : Snapshot} (history : History initial) : Survivor history 
 
 namespace Survivor
 
-set_option genInjectivity false in
 /-- The common history image has an explicit affine rational reading possible at its original Gaussian source state. -/
 structure Reading {initial : Snapshot} {history : History initial} (survivor : Survivor history)
     (origin : Process) (originState : origin.State) where

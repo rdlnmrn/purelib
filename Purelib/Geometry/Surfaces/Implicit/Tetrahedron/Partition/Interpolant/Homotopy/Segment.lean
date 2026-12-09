@@ -175,7 +175,6 @@ private theorem segmentValue_affine (shared : SegmentSplit.Common start finish)
   unfold value
   ring1
 
-set_option genInjectivity false in
 /-- One original common interval where the cached blend readings bracket zero. -/
 private structure Bracket {cuts : List Rational} (clocks : AxisPartition domain.lower domain.upper cuts)
     (observe : (clock : Rational) → domain.Contains clock → Rational) where
@@ -230,7 +229,6 @@ private def scanBracket {cuts : List Rational} (clocks : AxisPartition domain.lo
         (Arithmetic.lt_of_not_ge_direct bracketed) nonnegative
 termination_by structural _ _ walk _ _ _ _ _ _ => walk
 
-set_option genInjectivity false in
 /-- One exact zero of a blend, retaining both original tetrahedra through its common clock occurrence. -/
 public structure SegmentRoot (source : SectionVolume equation initial) (target : SectionVolume equation terminal)
     (shared : SegmentSplit.Common start finish) (proper : box.Proper) (time : Rational) where

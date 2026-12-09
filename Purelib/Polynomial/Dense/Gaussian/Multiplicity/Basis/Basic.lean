@@ -29,7 +29,6 @@ namespace Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Basic
 
 /-! ## Pairwise-coprime multiplicity basis -/
 
-set_option genInjectivity false in
 /-- One squarefree basis part with its strictly positive occurrence count. -/
 structure BasisEntry where
   /-- The retained normalized nonzero squarefree polynomial part. -/ part : Dense.Gaussian.Squarefree.Part

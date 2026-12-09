@@ -24,7 +24,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat
 open Purelib.Data.Gaussian.Basic (Canonical)
 
-set_option genInjectivity false in
 /-- One original box and tag with its exact source reading retained. -/
 structure Sample (source : Canonical → Rational) where
   /-- The original leaf box. -/
@@ -99,7 +98,6 @@ theorem samples_weighted_sum {box : Box} (mesh : Mesh box) (source : Canonical �
         lowerIH, upperIH]
       rfl
 
-set_option genInjectivity false in
 /-- Cached exact leaf observations and their signed total for one original mesh and source. -/
 structure Observation {box : Box} (mesh : Mesh box) (source : Canonical → Rational) where
   /-- The original ordered leaf readings. -/

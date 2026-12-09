@@ -158,7 +158,6 @@ private theorem seedOwner_clearance (root : Canonical) (nonzero : root ≠ 0) (s
   exact (acceleratedOwner_clearance root nonzero (splitOwner root nonzero separation)).trans
     (splitOwner_clearance root nonzero separation)
 
-set_option genInjectivity false in
 /-- One original known-root seed retaining its computed signed square, actual root owner and cached certificate. -/
 structure Seed (root : Canonical) where
   /-- The original signed-square geometry computed from the retained exact root. -/ separation : Separation root

@@ -26,7 +26,6 @@ open Purelib.Data.Rat.Fraction.Order
 
 universe u
 
-set_option genInjectivity false in
 /-- Original source-indexed reading caches for every retained adjunction in the same tower.
 
 The fixed radius is common to the whole finite chain. Each tail carries the

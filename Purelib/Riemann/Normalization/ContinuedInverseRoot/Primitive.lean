@@ -52,7 +52,6 @@ attribute [local irreducible] Riemann.RootContinuation.CertifiedSquareRoot.rawRo
 @[expose] def RootPossible (sample : Point patch point) (state : RootState sample) (root : Canonical) : Prop :=
   sample.certificate.value.name.process.Possible state root
 
-set_option genInjectivity false in
 /-- Owner, stage, root-possibility and cached-evaluation equalities for one original primitive reading. -/
 structure PrimitiveReadingLaws (sample : Point patch point) (depth : Nat)
     (model : Model polynomial patch.base.box) (powers : OddPowers model.value)
@@ -75,7 +74,6 @@ structure PrimitiveReadingLaws (sample : Point patch point) (depth : Nat)
   /-- The residual reading belongs to the same actual cached model. -/
   residual_eq : residual = model.residual.eval point
 
-set_option genInjectivity false in
 /-- A shared original root witness with cached scalar readings of one actual inverse-model stage.
 
 The model, its odd-power cache and the original point owner are retained. Both

@@ -37,7 +37,6 @@ open Purelib.Data
 
 open Purelib in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Retain a positive-weight original atom whose value crosses the exact distribution's supplied quantile level.
 
 Probability strictly below the retained threshold is less than the level, while cumulative probability at that threshold

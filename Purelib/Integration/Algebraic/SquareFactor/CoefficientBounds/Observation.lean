@@ -25,7 +25,6 @@ open Purelib.Computation.Query
 
 namespace Observation
 
-set_option genInjectivity false in
 /-- An original numerator or denominator evaluation at one retained rational path parameter. -/
 inductive Question where
   /-- Evaluate the original numerator at this exact path parameter. -/ | numerator (parameter : Coordinate)

@@ -29,7 +29,6 @@ open Purelib.Data.Gaussian
 open Purelib.Approximation.Gaussian.Division
 open Purelib.Riemann.RootContinuation
 
-set_option genInjectivity false in
 /-- Admitted quadratic coordinates retaining the actual numerical channel and original supplied root owner. -/
 structure Sidecar (channel : CoherentNamed) where
   /-- The actual original coherent generator. -/

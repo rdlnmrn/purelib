@@ -105,7 +105,6 @@ variable {base : FramedPuncturedGrid curve branches higher} {lifted :
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedStemTransport.LiftedPuncturedGrid.BasedBranchBank
 
-set_option genInjectivity false in
 /-- The actual direct connector and retained exterior stem, together with their southwest branch selection.
 
 Both paths retain their original grid endpoints; the cached finite branch count determines their relative sheet action.

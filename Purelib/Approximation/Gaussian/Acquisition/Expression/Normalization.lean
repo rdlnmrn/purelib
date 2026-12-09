@@ -236,7 +236,6 @@ theorem Construction.normalize_form {arity : Nat} {environment : Fin arity → A
       apply Annotated.normalizeWith_form
       exact congrArg₂ Multivariate.Sparse.mul (ih supported) (ih supported)
 
-set_option genInjectivity false in
 /-- An original retained compilation with its actual leaf table and cached polynomial comparison. -/
 structure Normalized {arity : Nat} (environment : Fin arity → Annotated) (expression : Expr arity) where
   /-- The original retained numerical compilation and all actual child annotations. -/

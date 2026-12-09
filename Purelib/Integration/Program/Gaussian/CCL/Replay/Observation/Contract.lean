@@ -115,7 +115,6 @@ end Contract
 
 namespace Contract
 
-set_option genInjectivity false in
 /-- Equivalent original program output names with separate certified observation contracts for both retained programs.
 
 The two programs and their exact records remain distinct; output-name equivalence does not assert equality of their

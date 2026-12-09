@@ -48,7 +48,6 @@ value, infinite carrier, limit, or choice of a value common to all states.
 
 namespace Purelib.Approximation.Gaussian.Process.Coherence.Basic
 
-set_option genInjectivity false in
 /-- A wholly finite certificate that all refinement branches of a process describe one progressively sharpened
 operational value. The factor four is the squared two-leg triangle bound needed when two readings are compared through
 one displayed finite centre. -/

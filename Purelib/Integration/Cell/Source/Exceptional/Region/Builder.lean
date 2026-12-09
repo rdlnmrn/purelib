@@ -31,7 +31,6 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.List.Rat.Linear
 open Purelib.Integration.Partition
 
-set_option genInjectivity false in
 /-- Retained accuracy request, regular variation budget, exceptional regions and region count. -/
 structure PreparationBudgets where
   /-- The original positive accuracy request. -/
@@ -45,7 +44,6 @@ structure PreparationBudgets where
   /-- The rational reading of the actual finite region count. -/
   count : Fraction.Rational
 
-set_option genInjectivity false in
 /-- Retained scale, mesh widths and normalized rational grid derived from a region preparation. -/
 structure PreparationMesh where
   /-- The positive magnitude-and-count scale. -/
@@ -57,7 +55,6 @@ structure PreparationMesh where
   /-- The actual normalized rational grid selected by the mesh. -/
   partition : Unit.Normalized
 
-set_option genInjectivity false in
 /-- Defining budget, region, scale, mesh and grid equations for `Preparation`. -/
 structure PreparationLaws {source : Fraction.Rational → Fraction.Rational}
     (modulus : Modulus source) (budgets : PreparationBudgets) (grid : PreparationMesh) : Prop where
@@ -78,7 +75,6 @@ structure PreparationLaws {source : Fraction.Rational → Fraction.Rational}
   /-- The partition is exactly the original grid for the retained mesh. -/
   partition_eq : grid.partition = Uniform.Grid.forWidth grid.mesh
 
-set_option genInjectivity false in
 /-- A request with its computed region budget, original regions and actual grid.
 
 The original source modulus remains the owner. Every cached region, count,
@@ -597,7 +593,6 @@ theorem frontier_width_lt {source : Fraction.Rational → Fraction.Rational}
 
 end Preparation
 
-set_option genInjectivity false in
 /-- A completed request retaining its selected regions, actual source frontier and paid width. -/
 structure Result {source : Fraction.Rational → Fraction.Rational}
     (modulus : Modulus source) where

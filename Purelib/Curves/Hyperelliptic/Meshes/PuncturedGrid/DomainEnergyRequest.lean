@@ -147,7 +147,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {domain : PeriodDomain models sheet} {box :
     Box}
 
-set_option genInjectivity false in
 /-- Target positivity, diameter, distance, Taylor, reading-allowance and mesh laws for `EnergyRequest`. -/
 structure EnergyRequestLaws (preflight : EnergyPreflight domain) (coarse : ObservationMesh domain.cuts box)
     (target diameter : InverseRootPolynomial.Coordinate)
@@ -171,7 +170,6 @@ structure EnergyRequestLaws (preflight : EnergyPreflight domain) (coarse : Obser
   /-- The retained mesh is exactly the original coarse mesh refined to the cached depth. -/
   mesh_eq : mesh = coarse.atDepth depth
 
-set_option genInjectivity false in
 /-- A paid spatial refinement and synchronized basis-model request for the original observation domain.
 
 The retained derivative bounds determine a finite mesh depth before the common model index; exact distance and

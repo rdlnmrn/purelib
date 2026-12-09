@@ -80,7 +80,6 @@ abbrev Assigned (preparation : Preparation input source) {current : Nat} {target
   Global.Assignment.AssignedResult input (preparation.source.sample request.index)
     (Preparation.localizationRadius target) preparation.boxes.isolation
 
-set_option genInjectivity false in
 /-- Seed, band, state and track-equality laws for `SeedCache`. -/
 structure SeedCacheLaws (preparation : Preparation input source) {current : Nat} {target : Rational}
     (request : Request preparation current target)
@@ -99,7 +98,6 @@ structure SeedCacheLaws (preparation : Preparation input source) {current : Nat}
   /-- The actual track retains the complete original seed track. -/
   track_eq : track = seed.track input.degreeAtLeastTwo
 
-set_option genInjectivity false in
 /-- An actual seed, its eight checked lines, and the original complete state and track. -/
 structure SeedCache (preparation : Preparation input source) {current : Nat} {target : Rational}
     (request : Request preparation current target) where
@@ -147,7 +145,6 @@ theorem SeedCache.track_eq {preparation : Preparation input source} {current : N
     cache.track = cache.seed.track input.degreeAtLeastTwo :=
   cache.laws.track_eq
 
-set_option genInjectivity false in
 /-- A complete assignment and owner-side paid request retained before reading its nearby result. -/
 structure Nearby (preparation : Preparation input source) {current : Nat} {target : Rational}
     (request : Request preparation current target) where
@@ -173,7 +170,6 @@ structure Nearby (preparation : Preparation input source) {current : Nat} {targe
 
 constructive_injectivity Nearby
 
-set_option genInjectivity false in
 /-- The original stable selection, with the complete retained anchor payment. -/
 structure Anchor (preparation : Preparation input source) where
   /-- The exact initial source coverage request at one sixteenth of the original gap. -/
@@ -187,7 +183,6 @@ structure Anchor (preparation : Preparation input source) where
 
 constructive_injectivity Anchor
 
-set_option genInjectivity false in
 /-- A particular independent-start comparison and both of its original localization payments. -/
 structure Compared (preparation : Preparation input source) (left right : Nat) (target : Rational) where
   /-- The actual original preparation, including its complete source and root family. -/
@@ -208,7 +203,6 @@ structure Compared (preparation : Preparation input source) (left right : Nat) (
 
 constructive_injectivity Compared
 
-set_option genInjectivity false in
 /-- One exact saved subrequest, including all completed operands before its unmet frontier. -/
 inductive Work (preparation : Preparation input source) : Type 1 where
   /-- Four original paired columns must supply the actual seed's eight lines. -/
@@ -233,7 +227,6 @@ inductive Work (preparation : Preparation input source) : Type 1 where
 
 constructive_injectivity Work
 
-set_option genInjectivity false in
 /-- An unfulfilled saved request with its original preparation, exact operands and loader failure.
 
 Absent and rejected saved artifacts both leave this request unresolved. The
@@ -260,7 +253,6 @@ private def capture {m : Type → Type} [Monad m] [MonadExceptOf IO.Error m]
   try return .ok (← action)
   catch error => return .error error
 
-set_option genInjectivity false in
 /-- An unresolved original complete-isolation request, before any localization or selected-root payment. -/
 structure IsolationStopped (input : FTA.Squarefree.Input polynomial) where
   /-- The actual original coefficient input, including its finite squarefree data. -/
@@ -408,7 +400,6 @@ def nearby (inputControl : WindingCheckpoint.Control IO) {α : Type} (preparatio
                   (preparation.request_locate_eq request).symm)
               use (.ok ⟨cached, assigned, assigned_eq, paid.val, paid.property, value, original⟩)
 
-set_option genInjectivity false in
 /-- A checked original sample at the actual returned comparison index, retaining all original parents. -/
 structure Observed (preparation : Preparation input source) (left right : Nat) (target : Rational) where
   /-- Retain the physical original preparation and its complete root family. -/

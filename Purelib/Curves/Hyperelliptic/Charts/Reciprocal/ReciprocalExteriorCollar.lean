@@ -14,6 +14,9 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Interval.Bounds
+public import Purelib.Geometry.Projective.Chordal.Basic
+import Purelib.Geometry.Projective.Chordal.Reciprocal
+import Purelib.Geometry.Projective.Chordal.Affine
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Boundary
 import Purelib.Geometry.Rational.Box.Square.Symmetric.Norm
@@ -197,6 +200,31 @@ theorem boundary_norm_bounds {source : Basic.Canonical} (boundary : OnBoxBoundar
   Symmetric.Norm.symmetric_boundary_norm_bounds
     (radius_positive curve).le boundary
 
+open Projective in
+/-- The closed neighborhood of infinity at the coefficient-derived radius of the original curve. -/
+@[expose] def Exterior (x : Line.GaussianLine) : Prop :=
+  Chordal.Basic.chordalSq x Line.Proj.omega ≤ 1 / (1 + radius curve ^ 2)
+
+open Projective in
+/-- The entire projective exterior reads in the original reciprocal disk, including its centre at infinity. -/
+theorem exterior_iff_inDisk {x : Line.GaussianLine} (valid : Line.Gaussian.Proj.HasNonzeroCoordinate x) :
+    Exterior curve x ↔ x.p ≠ 0 ∧ Reciprocal.Bounds.InDisk curve.polynomial (x.q / x.p) :=
+  Chordal.Reciprocal.exterior_iff_reciprocal valid (radius_square_positive curve)
+
+open Projective in
+/-- Every original outer-square boundary point admits its affine representative to the projective exterior. -/
+theorem boundary_exterior {source : Gaussian} (boundary : OnBoxBoundary (Ambient curve) source) :
+    Exterior curve (Line.Proj.affine source) :=
+  (Chordal.Affine.chordalSq_omega_le_iff (radius_square_positive curve).le).mpr (boundary_norm_bounds curve boundary).1
+
+open Projective in
+/-- A finite exterior source is nonzero and its inverse lies in the original closed disk. -/
+theorem affine_exterior_iff {source : Gaussian} :
+    Exterior curve (Line.Proj.affine source) ↔ source ≠ 0 ∧ Reciprocal.Bounds.InDisk curve.polynomial source⁻¹ := by
+  apply (exterior_iff_inDisk curve (Line.Gaussian.Proj.affine_hasNonzeroCoordinate source)).trans
+  change (source ≠ 0 ∧ Reciprocal.Bounds.InDisk _ (1 * source⁻¹)) ↔ _
+  rw [Basic.one_mul]
+
 /-- The reciprocal ratio of an original outer-boundary point lies between one half and one. -/
 theorem ratio_bounds {source : Basic.Canonical} (boundary : OnBoxBoundary (Ambient curve)
   source) :
@@ -329,14 +357,8 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar in
 /-- The inverse of every original outer-boundary point lies in the coefficient-certified reciprocal disk. -/
 theorem inverse_inDisk {source : Basic.Canonical} (boundary : OnBoxBoundary (Ambient curve)
   source) :
-    Reciprocal.Bounds.InDisk curve.polynomial source⁻¹ := by
-  have nonzero := PreparedExteriorReciprocal.boundary_nonzero boundary
-  change radius curve ^ 2 * Norm.Basic.normSq source⁻¹ ≤ 1
-  rw [inverse_norm curve boundary]
-  exact (Arithmetic.mul_le_mul_of_nonneg_right_direct
-    (boundary_norm_bounds curve boundary).1
-      (Field.inv_pos_direct (Norm.Basic.normSq_pos nonzero)).le).trans_eq
-      (Algebra.Field.ExplicitField.mul_inv_cancel _ (Norm.Basic.normSq_pos nonzero).ne')
+    Reciprocal.Bounds.InDisk curve.polynomial source⁻¹ :=
+  ((affine_exterior_iff curve).mp (boundary_exterior curve boundary)).2
 
 /-- Every unit-interval deformation stage remains inside the original certified reciprocal disk. -/
 theorem deform_inDisk {source : Basic.Canonical} (boundary : OnBoxBoundary (Ambient curve)
@@ -634,7 +656,6 @@ search or caller bound is needed, including when the patch contains the odd-degr
 Point evaluation consumes the stored scale; it does not reconstruct a
 coefficient radius or squarefree certificate for each rational sample. -/
 
-set_option genInjectivity false in
 /-- Exact defining equations tying the cached scale, inner square and clearance bounds of `Data` to `curve`. -/
 structure DataLaws (coefficientScale : Rational) (box : Rational.Box)
     (coordinateBound radicandBound : Rational) : Prop where
@@ -647,7 +668,6 @@ structure DataLaws (coefficientScale : Rational) (box : Rational.Box)
   /-- The cached radicand bound is exactly the original collar radicand floor. -/
   radicandBound_eq : radicandBound = radicandLower curve
 
-set_option genInjectivity false in
 /-- Cached geometry and quantitative clearance for the original reciprocal exterior collar.
 
 Exact equations bind the stored scale, inner box and coordinate and radicand bounds to this curve; point queries reuse

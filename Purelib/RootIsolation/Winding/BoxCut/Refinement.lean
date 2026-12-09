@@ -31,7 +31,6 @@ open Subdivision.Raw.Grid.Elimination (safeRawFourGrid)
 open Subdivision.Raw.Selection (firstNonzeroChild firstNonzeroChild_rawWinding_ne)
 open Owner.Local.Basic (LocalOwner)
 
-set_option genInjectivity false in
 /-- A nested local owner of the same radical, preserving the original polynomial's complete winding.
 
 A size predicate specifies independent side-length bounds for the returned rectangle. -/
@@ -138,7 +137,6 @@ private def halve (b : SingletonBox) :
     two_steps b.box.widthX_nonneg first.sized.1 second.sized.1,
     two_steps b.box.widthY_nonneg first.sized.2 second.sized.2⟩
 
-set_option genInjectivity false in
 /-- An exact Gaussian root at the midpoint or a nested rectangle with both side lengths at most halved. -/
 inductive RefineStep (b : SingletonBox) where
   /-- The point lies strictly inside the original box and vanishes on the original polynomial. -/

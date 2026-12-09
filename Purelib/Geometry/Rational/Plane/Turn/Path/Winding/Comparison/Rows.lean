@@ -22,7 +22,6 @@ open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.RationalFunctions.Curve.RationalCurve.Turning (Prepared)
 open Purelib.Geometry.Rational.Plane.Turn.Path.Winding (Comparison)
 
-set_option genInjectivity false in
 /-- The actual original curve, interval and complete preparation are kept together. -/
 public structure Root where
   /-- The original rational curve. -/

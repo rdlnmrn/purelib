@@ -115,7 +115,6 @@ attribute [local irreducible]
   ChordCycleBank.ChordCoordinate.stem
   ClosedCutCycle.basedWalk
 
-set_option genInjectivity false in
 /-- The original chord bank with its exact anchor, cached stems, actual source owners and based component walks.
 
 All fields use the same retained bank. Signed occurrence prefixes remain
@@ -298,7 +297,6 @@ attribute [local irreducible]
   pivot
   cycleRows
 
-set_option genInjectivity false in
 /-- Actual cycle-row chains and their genus-indexed oriented handles on one retained chord geometry.
 
 The matrix is computed once from the saved reduction, then every row and

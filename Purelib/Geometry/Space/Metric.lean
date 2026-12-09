@@ -21,7 +21,6 @@ public section
 namespace Purelib.Geometry.Space.Metric
 variable {K : Type*} [ExplicitField K]
 
-set_option genInjectivity false in
 /-- A displayed affine plane `n·x+c=0`. -/
 structure Plane3 (K : Type*) where
   /-- The retained normal vector in the affine plane equation. -/ normal : Coordinates3.Vector K
@@ -64,7 +63,6 @@ public section
 namespace Purelib.Geometry.Space.Metric
 variable {K : Type*} [ExplicitField K]
 
-set_option genInjectivity false in
 /-- A displayed affine line with one point and one direction. -/
 structure Line3 (K : Type*) where
   /-- A retained point on the displayed line. -/ point : Point3 K

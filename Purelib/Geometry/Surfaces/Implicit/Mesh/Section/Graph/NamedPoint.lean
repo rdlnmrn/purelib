@@ -36,7 +36,6 @@ variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
   {mesh : SectionMesh proposal} {components : ComponentPartition mesh.manifold.incidence}
   {point : PointApproximation box equation} {request : NeighborhoodScale equation box}
 
-set_option genInjectivity false in
 /-- One actual graph from the retained partition covers an entire productive tail.
 
 The selected finite observation uses the original mesh locator and
@@ -136,7 +135,6 @@ public def prepareWithinHalfRadius (covered : PartitionCover request prepared.se
     _ = _ := (congrArg (fun value => request.radius / 2 + value) balance).trans
       (Fraction.half_add_half request.radius)
 
-set_option genInjectivity false in
 /-- Outcome of checking the actual chart selected by one original finite observation. -/
 public inductive ClearanceStatus (covered : PartitionCover request prepared.sections)
     (original : PointLocation mesh components point) (stage : Nat)
@@ -149,7 +147,6 @@ public inductive ClearanceStatus (covered : PartitionCover request prepared.sect
   /-- The same original point needs a later stage for this measured clearance. -/
   | needsDepth (positive : 0 < clearance) (pending : stage < point.displacementDepth clearance)
 
-set_option genInjectivity false in
 /-- The exact original mesh observation, chart and clearance used in one bounded tail check. -/
 public structure Inspection (covered : PartitionCover request prepared.sections)
     (original : PointLocation mesh components point) (depth : Nat) where
@@ -208,7 +205,6 @@ public theorem read_gap_le (tail : GraphTail covered original) (stage : Nat) (la
       tail.chart.val.patch.liftAtAllowance (ratAbs (point.residual stage)) depth axis :=
   tail.chart.val.patch.pointRead_gap_le point stage (tail.contains stage later) depth axis
 
-set_option genInjectivity false in
 /-- Two finite depth floors pay every later graph reading of the same original tail. -/
 public structure Resolution (tail : GraphTail covered original) (tolerance : Rational) where
   /-- The productive input stage that pays the residual allowance. -/
@@ -231,7 +227,6 @@ variable {otherPoint : PointApproximation box equation} {otherRequest : Neighbor
   {otherCovered : PartitionCover otherRequest prepared.sections}
   {otherOriginal : PointLocation mesh components otherPoint}
 
-set_option genInjectivity false in
 /-- Two actual retained chart tails represent the same productive point at the requested tolerance.
 
 The stage floors name the unchanged original Cartesian streams. Each

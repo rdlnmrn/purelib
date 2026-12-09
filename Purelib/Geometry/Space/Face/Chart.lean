@@ -90,7 +90,6 @@ theorem gram_positive (first second : Vector3 Rational)
 
 end Chart
 
-set_option genInjectivity false in
 /-- A positive intrinsic chart indexed by its original rational spatial edges.
 
 The retained form is the computed Gram form of those edges. The positivity
@@ -114,7 +113,6 @@ namespace Chart
   let form := gram first second
   ⟨form, rfl, gram_positive first second noncollinear⟩
 
-set_option genInjectivity false in
 /-- Preparation of the original face yields a positive chart or proves its cross product vanishes. -/
 inductive Preparation (first second : Vector3 Rational) where
   /-- The actual spatial face has its retained positive intrinsic chart. -/

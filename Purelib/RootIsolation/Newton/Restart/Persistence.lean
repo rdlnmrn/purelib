@@ -4,6 +4,11 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
+public import Purelib.RootIsolation.FTA.Squarefree.Input
+public import Purelib.Geometry.Projective.Chordal.Box.Interior
+public import Purelib.Geometry.Projective.Chordal.Basic
+public import Purelib.Geometry.Projective.Line.Basic
+public import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Geometry.Rational.Box.Interior
 import Purelib.Geometry.Rational.Box.Square.Anchored
 import Purelib.Polynomial.Clearance.Box.ProtectedRadius
@@ -14,7 +19,7 @@ import Purelib.RootIsolation.Newton.Restart.Anchored.Budget
 import Purelib.RootIsolation.Newton.Restart.Anchored.Prepare
 public import Purelib.RootIsolation.Newton.Restart.Anchored.Seed
 import Purelib.RootIsolation.Newton.Restart.Seed.Basic
-public import Purelib.RootIsolation.Newton.Restart.Seed.State
+import Purelib.RootIsolation.Newton.Restart.Seed.State
 import Purelib.RootIsolation.Newton.Restart.Uniform.Anchored
 public import Purelib.RootIsolation.Newton.Restart.Uniform.Budget
 import Purelib.RootIsolation.State.WindingOne.Basic
@@ -30,11 +35,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Band.Basic
 import Purelib.Geometry.Rational.Box.Sample
-import Purelib.Polynomial.Clearance.Box.Boundary.Basic
-import Purelib.Polynomial.Clearance.Box.Boundary.Lines
-import Purelib.Polynomial.Clearance.Box.Line.Basic
-import Purelib.Polynomial.Clearance.Box.Line.Elimination.Band
-import Purelib.Polynomial.Clearance.Box.Line.Restriction
 import Purelib.Polynomial.Clearance.Box.Region.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
@@ -45,7 +45,6 @@ import Purelib.Polynomial.Dense.Gaussian.Derivative.Separation.Squarefree
 import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor
 import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Band.Parameters
 import Purelib.Polynomial.Elimination.Axis.Band
-import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.RootIsolation.Newton.Restart.Anchored.Basic
 import Purelib.RootIsolation.Newton.Restart.Seed.Geometry
 import Purelib.Tactic.Ring
@@ -67,6 +66,7 @@ open Purelib.Data
 open Purelib.Data.Rat
 
 open Purelib.Geometry.Rational
+open Purelib.Geometry.Projective
 
 open Purelib.Polynomial
 
@@ -75,23 +75,7 @@ open Purelib.RootIsolation
 section
 public section
 
-/-!
-# Comparing complete CCL profile children with winding-one states
-
-The complete profile refinement is parameterized by an arbitrary finite
-pairwise-separated box family.  This module instantiates that interface with
-the boxes carried by explicit finite winding-one states.  Every retained
-profile child is then compared with the actual numerical states, not with an
-unrelated list of boxes.
-
-An owned result records only a displayed Gaussian-rational curve sample in
-one state, together with its small polynomial residual and nonzero derivative.
-The sample-owner comparison remains pointwise and is never promoted to root
-existence.  A separate affine-family scan preserves the stronger semantics
-already computed for each profile: either displayed rational factor zeros are
-inside the dispatched box, or the complete rational non-pole event cylinder
-is outside it.  Neither alternative asserts that a factor zero exists.
--/
+/-! # Persistence of rational Newton anchors in later winding-one boxes -/
 
 namespace Purelib.RootIsolation.Newton.Restart.Persistence
 
@@ -104,9 +88,6 @@ theorem sample_inside_later_of_auxiliary_winding
     {p : CoefficientPolynomial} {ambient : Box}
     (degreeAtLeastTwo : 2 ≤ p.natDegree)
     (squarefree : SquarefreeCertificate p)
-    {degreeBound : Nat}
-    (elimination :
-      AxisEliminationCertificate p degreeBound)
     (track : WindingOneTrack p ambient)
     (container later auxiliary : WindingOneState p ambient)
     (laterRefines : later.box.Refines container.box)
@@ -129,30 +110,43 @@ theorem sample_inside_later_of_auxiliary_winding
         4 * ProtectedRadius.protectedBoundaryRadius p
           later.box later.clearance) :
     later.box.Contains sample := by
-  let rho :=
-    ProtectedRadius.protectedBoundaryRadius p later.box
-      later.clearance
-  let rhoPositive :=
-    ProtectedRadius.protectedBoundaryRadius_pos p
-      later.clearance later.proper
   let deep := Track.Protected.protectedRefinement track later
-  have deepInsideLater : deep.box.StrictInterior later.box := by
-    simpa only [deep, Track.Protected.protectedRefinement, rho, rhoPositive] using
-      track.strict later rho rhoPositive
-  have deepInsideContainer : deep.box.StrictInterior container.box :=
-    (Box.Refinement.StrictInterior.Boxes.trans_refines deepInsideLater) laterRefines
-  have notSeparated : ¬auxiliary.box.Separated deep.box :=
-    State.WindingOne.Comparison.not_separated_inside_winding_one degreeAtLeastTwo squarefree elimination
-      container auxiliary deep auxiliaryInside deepInsideContainer
+  have notSeparated := State.WindingOne.Comparison.not_separated_inside_winding_one
+    ⟨squarefree, degreeAtLeastTwo⟩ container auxiliary deep (Box.Refinement.StrictInterior.refines auxiliaryInside)
+    ((Track.Protected.protectedRefinement_refines track later).trans laterRefines)
   have margins := Track.Protected.protectedRefinement_margin
     ((by decide : (0 : Nat) < 2).trans_le degreeAtLeastTwo) track later
   exact Box.Interior.contains_sample_of_not_separated_of_protected_margin
     margins.1 margins.2.1 margins.2.2.1 margins.2.2.2
-      (by simpa only [rho] using auxiliaryLeft)
-      (by simpa only [rho] using auxiliaryRight)
-      (by simpa only [rho] using auxiliaryBottom)
-      (by simpa only [rho] using auxiliaryTop)
+      auxiliaryLeft
+      auxiliaryRight
+      auxiliaryBottom
+      auxiliaryTop
       (by simpa only [deep] using notSeparated)
+
+/-- A single squared-chordal comparison places a displayed sample in a later winding state.
+
+The reference is the rational overlap of the auxiliary box and the protected refinement of the later box.
+Closed containment in the common winding-one owner suffices for either input.
+-/
+theorem sample_inside_later_of_chordalGap {p : CoefficientPolynomial} {ambient auxiliaryAmbient : Box}
+    (input : FTA.Squarefree.Input p) (track : WindingOneTrack p ambient)
+    (container later : WindingOneState p ambient) (auxiliary : WindingOneState p auxiliaryAmbient)
+    (laterRefines : later.box.Refines container.box) (auxiliaryRefines : auxiliary.box.Refines container.box)
+    (sample : Canonical)
+    (paid : let witness := auxiliary.box.overlapPoint (Track.Protected.protectedRefinement track later).box
+      auxiliary.box.Contains witness → Chordal.Basic.chordalSq (Line.Proj.affine witness) (Line.Proj.affine sample) <
+        Chordal.Box.Interior.strictChordalGap later.box witness) : later.box.Contains sample := by
+  let deep := Track.Protected.protectedRefinement track later
+  have overlap := State.WindingOne.Comparison.not_separated_inside_winding_one input container auxiliary deep
+    auxiliaryRefines ((Track.Protected.protectedRefinement_refines track later).trans laterRefines)
+  have both := Box.contains_overlapPoint_of_not_separated overlap
+  have inside := both.2
+  let rho := ProtectedRadius.protectedBoundaryRadius p later.box later.clearance
+  have strict := track.strict later rho (ProtectedRadius.protectedBoundaryRadius_pos p later.clearance later.proper)
+  apply Chordal.Box.Interior.contains_of_chordalSq_lt_boundaryGap _ (paid both.1)
+  exact ⟨strict.left.trans_le inside.1, inside.2.1.trans_lt strict.right,
+    strict.bottom.trans_le inside.2.2.1, inside.2.2.2.trans_lt strict.top⟩
 
 /-- Concrete specialization for a winding band built from one displayed
 rational residual.  If its finite Newton radius is below the later state's
@@ -175,66 +169,13 @@ theorem residual_seed_anchor_inside_later
       4 * ProtectedRadius.protectedBoundaryRadius p
         later.box later.clearance) :
     later.box.Contains seed.source.anchor := by
-  let auxiliary := seed.state degreeAtLeastTwo
-  have bandBounds := seed.anchor_band_coordinate_bounds
-  have left : seed.source.anchor.re -
-        4 * ProtectedRadius.protectedBoundaryRadius p
-          later.box later.clearance ≤ auxiliary.box.xLower := by
-    calc
-      seed.source.anchor.re -
-          4 * ProtectedRadius.protectedBoundaryRadius p
-            later.box later.clearance ≤
-          seed.source.anchor.re - 3 * seed.radius :=
-        Arithmetic.sub_le_sub_left_direct radiusSmall seed.source.anchor.re
-      _ ≤ auxiliary.box.xLower := by
-        simpa only [auxiliary, Seed.state]
-          using bandBounds.1
-  have right : auxiliary.box.xUpper ≤ seed.source.anchor.re +
-        4 * ProtectedRadius.protectedBoundaryRadius p
-          later.box later.clearance := by
-    calc
-      auxiliary.box.xUpper ≤ seed.source.anchor.re + 3 * seed.radius := by
-        simpa only [auxiliary, Seed.state]
-          using bandBounds.2.1
-      _ = 3 * seed.radius + seed.source.anchor.re := by ring1
-      _ ≤ 4 * ProtectedRadius.protectedBoundaryRadius p
-          later.box later.clearance + seed.source.anchor.re :=
-        Arithmetic.add_le_add_right_direct radiusSmall
-          seed.source.anchor.re
-      _ = seed.source.anchor.re +
-          4 * ProtectedRadius.protectedBoundaryRadius p
-            later.box later.clearance := by ring1
-  have bottom : seed.source.anchor.im -
-        4 * ProtectedRadius.protectedBoundaryRadius p
-          later.box later.clearance ≤ auxiliary.box.yLower := by
-    calc
-      seed.source.anchor.im -
-          4 * ProtectedRadius.protectedBoundaryRadius p
-            later.box later.clearance ≤
-          seed.source.anchor.im - 3 * seed.radius :=
-        Arithmetic.sub_le_sub_left_direct radiusSmall seed.source.anchor.im
-      _ ≤ auxiliary.box.yLower := by
-        simpa only [auxiliary, Seed.state]
-          using bandBounds.2.2.1
-  have top : auxiliary.box.yUpper ≤ seed.source.anchor.im +
-        4 * ProtectedRadius.protectedBoundaryRadius p
-          later.box later.clearance := by
-    calc
-      auxiliary.box.yUpper ≤ seed.source.anchor.im + 3 * seed.radius := by
-        simpa only [auxiliary, Seed.state]
-          using bandBounds.2.2.2
-      _ = 3 * seed.radius + seed.source.anchor.im := by ring1
-      _ ≤ 4 * ProtectedRadius.protectedBoundaryRadius p
-          later.box later.clearance + seed.source.anchor.im :=
-        Arithmetic.add_le_add_right_direct radiusSmall
-          seed.source.anchor.im
-      _ = seed.source.anchor.im +
-          4 * ProtectedRadius.protectedBoundaryRadius p
-            later.box later.clearance := by ring1
-  exact sample_inside_later_of_auxiliary_winding degreeAtLeastTwo squarefree
-    elimination track current later auxiliary laterRefines
-      (seed.state_strict_current degreeAtLeastTwo) seed.source.anchor left
-      right bottom top
+  have band := seed.anchor_band_coordinate_bounds
+  have lower (coordinate : Fraction.Rational) := Arithmetic.sub_le_sub_left_direct radiusSmall coordinate
+  have upper (coordinate : Fraction.Rational) := Arithmetic.add_le_add_direct (le_refl coordinate) radiusSmall
+  exact sample_inside_later_of_auxiliary_winding degreeAtLeastTwo squarefree track current later
+    (seed.state degreeAtLeastTwo) laterRefines (seed.state_strict_current degreeAtLeastTwo) seed.source.anchor
+    ((lower _).trans band.1) (band.2.1.trans (upper _)) ((lower _).trans band.2.2.1)
+    (band.2.2.2.trans (upper _))
 
 /-- End-to-end automatic specialization: a displayed rational point strictly
 inside the selected container, with residual below the coefficient-computed

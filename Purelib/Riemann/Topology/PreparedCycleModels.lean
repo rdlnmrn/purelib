@@ -139,7 +139,6 @@ abbrev DyadicBank
   PreparedPath.DyadicBank depth
     rootDiameter rootDiameterPositive path owner
 
-set_option genInjectivity false in
 /-- Original polynomial cells certified along one exact lifted path.
 
 The uniform differential certificates retain the same curve, differential, ordered cells and lifted endpoints, so
@@ -311,7 +310,6 @@ theorem cellCount {genus : Nat}
 
 end CertifiedLift
 
-set_option genInjectivity false in
 /-- A closed lifted path with its exact original polynomial cells and differential certificates.
 
 The closed geometric owner and ordered cell list remain linked by the retained uniform path certificates for the same
@@ -339,7 +337,6 @@ namespace CertifiedClosedModel
 
 end CertifiedClosedModel
 
-set_option genInjectivity false in
 /-- An ambient rectangle, endpoints, and polynomial-clear connector for a prepared double path. -/
 structure PreparedDoublePathGeometry {genus : Nat} (curve : Basic.HyperellipticCurve genus) where
   /-- The rational rectangle containing the original connector. -/
@@ -351,7 +348,6 @@ structure PreparedDoublePathGeometry {genus : Nat} (curve : Basic.HyperellipticC
   /-- The original polynomial-clear connector between the retained endpoints. -/
   basePath : Geometry.ClearPath curve.polynomial ambient start finish
 
-set_option genInjectivity false in
 /-- A clear connector with retained forward and reverse dyadic root banks.
 
 Both banks use the exact original path and its reversal, a common selected depth and positive root diameter, while
@@ -691,7 +687,6 @@ theorem certifiedModel_cellCount_eq_dyadic {genus : Nat}
 
 end PreparedDoublePath
 
-set_option genInjectivity false in
 /-- An ambient rectangle, winding-one root-isolation state and its closed boundary path. -/
 structure PreparedBoundaryEndpoint {genus : Nat} (curve : Basic.HyperellipticCurve genus) where
   /-- The ambient rectangle for the original boundary path. -/
@@ -701,7 +696,6 @@ structure PreparedBoundaryEndpoint {genus : Nat} (curve : Basic.HyperellipticCur
   /-- The original clear boundary path based at the state box anchor. -/
   boundaryPath : Geometry.ClearPath curve.polynomial state.box state.box.anchor state.box.anchor
 
-set_option genInjectivity false in
 /-- Left and right winding-one boundary endpoints with their connecting clear path. -/
 structure PreparedBoundaryGeometry {genus : Nat} (curve : Basic.HyperellipticCurve genus) where
   /-- The left winding-one endpoint and boundary path. -/
@@ -713,7 +707,6 @@ structure PreparedBoundaryGeometry {genus : Nat} (curve : Basic.HyperellipticCur
   /-- The original clear path from the left box anchor to the right box anchor. -/
   connector : Geometry.ClearPath curve.polynomial connectorAmbient left.state.box.anchor right.state.box.anchor
 
-set_option genInjectivity false in
 /-- A selected dyadic depth, starting square-root owner and checked dyadic bank along one clear path. -/
 structure PreparedBoundaryBank {genus : Nat} {curve : Basic.HyperellipticCurve genus}
     {ambient : Box} {start finish : Gaussian}
@@ -726,7 +719,6 @@ structure PreparedBoundaryBank {genus : Nat} {curve : Basic.HyperellipticCurve g
   /-- The checked dyadic bank for the retained path and starting owner. -/
   checked : DyadicBank depth rootDiameter rootDiameterPositive path owner
 
-set_option genInjectivity false in
 /-- The original connector and two winding-one boundary paths with four retained root banks.
 
 The forward, right-boundary, reverse and left-boundary pieces keep distinct exact owners and selected dyadic depths,
@@ -1347,7 +1339,6 @@ theorem certifiedModel_cellCount_eq_dyadic {genus : Nat}
 
 end PreparedBoundaryDoublePath
 
-set_option genInjectivity false in
 /-- An original prepared bridge cycle or finite-cut boundary cycle.
 
 Each alternative retains its complete checked path data, root owners and geometric construction, keeping the two kinds
@@ -1489,7 +1480,6 @@ theorem directionalIntegralLower_sq_le_normSq_mul {genus : Nat}
   | bridge bridge => exact bridge.wedgeCharts_length _ _
   | finiteCut finiteCut => exact finiteCut.wedgeCharts_length _ _
 
-set_option genInjectivity false in
 /-- The two original differential cycle models with their common ordered wedge-chart list.
 
 The retained length equalities bind the same chart list separately to each exact model's cell list; the original curve
@@ -1671,7 +1661,6 @@ end RealizesRaw
 
 end PreparedCycleData
 
-set_option genInjectivity false in
 /-- The indexed family of original prepared cycle data.
 
 Each natural stage retains a complete original geometric cycle owner, from which its exact closed lift is read. -/
@@ -1702,7 +1691,6 @@ structure Realizes {genus : Nat}
 
 end CycleSchedule
 
-set_option genInjectivity false in
 /-- Original certified closed differential models with a matching executable integral program.
 
 The stagewise cell equalities bind each program model to its exact retained certified cell list, preserving the closed
@@ -1752,7 +1740,6 @@ identities. -/
 
 end Schedule
 
-set_option genInjectivity false in
 /-- An integral refinement program on one exact original geometric cycle schedule.
 
 The stagewise equations identify its cells with the same prepared cycle's certified model for the retained differential.
@@ -1803,7 +1790,6 @@ identities. -/
 
 end DifferentialSchedule
 
-set_option genInjectivity false in
 /-- Original consecutive constant-cell refinements with paid geometric step allowances.
 
 The record retains every exact stage-to-next-stage certificate, its nonnegative scale, the original initial allowance
@@ -1864,7 +1850,6 @@ comparison and sample-bound proofs. -/
 
 end SequentialCompatibleDifferentialCore
 
-set_option genInjectivity false in
 /-- Original strict-later constant-cell refinements with geometric model and comparison bounds.
 
 The retained model scale pays each exact stage allowance and all strict comparisons with the original factor-four bound.
@@ -1892,7 +1877,6 @@ structure StrictCompatibleDifferentialCore {genus : Nat}
 
 constructive_injectivity StrictCompatibleDifferentialCore
 
-set_option genInjectivity false in
 /-- Original weakly ordered constant-cell refinements with a common geometric comparison scale.
 
 Every retained certificate connects the exact earlier and later cycle models, including equal stages, and is paid at the
@@ -2029,7 +2013,6 @@ theorem refinements_comparisonAllowance_le {genus : Nat}
 
 end StrictCompatibleDifferentialCore
 
-set_option genInjectivity false in
 /-- Original compatible cycle refinements with paid model errors and a uniform sample bound.
 
 The record keeps the exact stage models and comparison witnesses, their nonnegative geometric scale and a separate
@@ -2232,7 +2215,6 @@ theorem sample_bounded {genus : Nat}
 
 end CompatibleDifferentialCore
 
-set_option genInjectivity false in
 /-- The two original indexed cycle-schedule families for the retained curve.
 
 The A and B families keep separate original genus indices and geometric data at every refinement stage. -/
@@ -2296,7 +2278,6 @@ theorem ofEq {genus : Nat} {curve : Basic.HyperellipticCurve genus}
 
 end SymplecticCycleRealization
 
-set_option genInjectivity false in
 /-- Original integral schedules for every standard differential and retained A or B cycle.
 
 Both finite indices keep their original order, and every entry is tied to the exact geometric cycle schedule for that
@@ -2315,7 +2296,6 @@ structure PeriodSchedules {genus : Nat}
 
 constructive_injectivity PeriodSchedules
 
-set_option genInjectivity false in
 /-- Original consecutive-refinement cores for every differential and retained A or B cycle.
 
 The dependent matrix keeps the exact original geometry and standard-differential indices in both period families. -/
@@ -2333,7 +2313,6 @@ structure SequentialCompatiblePeriodCores {genus : Nat}
 
 constructive_injectivity SequentialCompatiblePeriodCores
 
-set_option genInjectivity false in
 /-- Original bounded compatible schedules for every differential and retained A or B cycle.
 
 Each entry preserves its original geometric column, standard-differential row and exact refinement and sample-bound
@@ -2352,7 +2331,6 @@ structure CompatiblePeriodSchedules {genus : Nat}
 
 constructive_injectivity CompatiblePeriodSchedules
 
-set_option genInjectivity false in
 /-- Original strict-refinement cores for every differential and retained A or B cycle.
 
 The dependent period matrices preserve the original geometric families, row differentials and strict comparison
@@ -2371,7 +2349,6 @@ structure StrictCompatiblePeriodCores {genus : Nat}
 
 constructive_injectivity StrictCompatiblePeriodCores
 
-set_option genInjectivity false in
 /-- Original weak-order compatibility cores for every differential and retained A or B cycle.
 
 The dependent period matrices preserve the original geometric families, row differentials and exact comparison

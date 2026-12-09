@@ -208,7 +208,6 @@ public section
 
 namespace Purelib.Curves.Superelliptic
 
-set_option genInjectivity false in
 /-- The actual cell preparation, both retained triangle banks and their original complete polygon sewing.
 
 This nominal record keeps each construction's original mathematical owner and

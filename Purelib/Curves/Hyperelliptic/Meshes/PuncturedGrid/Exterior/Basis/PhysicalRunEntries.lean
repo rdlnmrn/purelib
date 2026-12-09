@@ -55,7 +55,6 @@ variable {retained : Preparation.CommonBasisPreparation prepared}
 
 namespace PhysicalRunEntries
 
-set_option genInjectivity false in
 /-- The geometry and scalar caps index the retained bank directly. No component
 assembly reacquires a side or changes its traversal or prepared numerical owner. -/
 structure PhysicalRunEntry (retained :

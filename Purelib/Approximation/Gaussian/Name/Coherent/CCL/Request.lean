@@ -142,7 +142,6 @@ end
 
 namespace Purelib.Approximation.Gaussian.Name.Coherent.CCL.Request
 
-set_option genInjectivity false in
 /-- Prefix, bit-count, exact-parser and squared-chordal cylinder laws for one scheduled cursor request. -/
 structure ScheduledRequestLaws (cursor : ChannelCursor)
     (schedule : List ChannelCursor.RequestStep)
@@ -168,7 +167,6 @@ structure ScheduledRequestLaws (cursor : ChannelCursor)
           (Machine.image (ChannelCursor.scheduledRequest cursor schedule target positive count).cursor.machine second)
         ≤ target
 
-set_option genInjectivity false in
 /-- Compatibility of persistent computations rooted in two operationally equivalent channels.
 
 Redundant output words need not be textually equal; the exact-parser fields say what each finite word denotes, while

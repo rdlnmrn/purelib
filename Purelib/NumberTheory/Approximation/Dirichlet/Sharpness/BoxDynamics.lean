@@ -54,7 +54,6 @@ measure and not a discretized minimal-vector transversal.
 
 namespace Purelib.NumberTheory.Approximation.Dirichlet.Sharpness.BoxDynamics
 
-set_option genInjectivity false in
 /-- A critical state carries the proof that its displayed rational source is
 inside the fully robust box.  A background state carries no such claim. -/
 inductive RobustSourceState

@@ -26,7 +26,6 @@ an explicit residual in `[-1,1]`; no stream or completed real is formed.
 namespace Purelib.Data.SignedDigit.Binary
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 open Purelib.Data.SignedDigit in
 /-- Retain a signed-digit word of the requested depth with its bounded residual and exact reconstruction.
 

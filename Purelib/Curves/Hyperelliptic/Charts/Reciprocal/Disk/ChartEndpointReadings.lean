@@ -85,7 +85,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   {index stage : Nat} {box : Geometry.Rational.Box} {sample :
     Primitives.Sample cap differential index box}
 
-set_option genInjectivity false in
 /-- An endpoint reading of the actual retained cap point at the supplied polynomial sample and reading stage. -/
 structure ReadingView (point : Point cap model parameter)
     (sample : Primitives.Sample cap differential index box) (stage : Nat) where
@@ -158,7 +157,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   {original : ParentCells.ComparedCell comparison source capSample
     depth}
 
-set_option genInjectivity false in
 /-- The original pair-request evaluation on the actual first and last cached chart readings.
 
 Coordinate and primitive-value equalities identify both retained endpoint readings with the complete chart path, without

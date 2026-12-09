@@ -12,7 +12,6 @@ open Purelib.Approximation.Gaussian.Enclosure.Ball.Data
 /-- A ball datum is admissible precisely when its squared radius is nonnegative. -/
 @[expose] public def Valid (code : BallData) : Prop := 0 ≤ code.radiusSq
 
-set_option genInjectivity false in
 /-- The result of checking the squared radius of original ball data. -/
 public inductive Check (code : BallData) where
   /-- The squared radius is nonnegative. -/ | valid (nonnegative : Valid code)

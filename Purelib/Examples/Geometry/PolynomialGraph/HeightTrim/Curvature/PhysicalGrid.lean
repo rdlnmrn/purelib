@@ -2,7 +2,11 @@ module
 
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Curvature.Truncation
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Contact
-public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.GridOverlap
+public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Observation
+public import Purelib.Integration.Box.Common.Tagged
+public import Purelib.Geometry.Rational.Box.Separation
+public import Purelib.Geometry.Rational.Box.Intersection
+public import Purelib.Algebra.FiniteSum.Fin
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Topology.Strips
 import Purelib.Integration.Partition.Unit.Chain
 import Purelib.Data.List.Membership

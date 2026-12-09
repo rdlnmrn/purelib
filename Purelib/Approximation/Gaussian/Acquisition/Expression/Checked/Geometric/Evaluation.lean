@@ -22,7 +22,6 @@ open Purelib.Approximation.Gaussian.Division (Prepared)
 
 variable {arity : Nat} {environment : Fin arity → Annotated}
 
-set_option genInjectivity false in
 /-- An original checked context retaining its completed geometric prefix and unvisited original right input. -/
 inductive Frame (environment : Fin arity → Annotated) : Expr arity → Expr arity → Type 2 where
   /-- A total unary parent retains its exact unfinished child syntax. -/
@@ -52,7 +51,6 @@ constructive_injectivity Frame
   | .right _ firstExpression first _ => some ⟨firstExpression, first⟩
   | .unary .. | .inverse .. | .left .. => none
 
-set_option genInjectivity false in
 /-- The first exact original inverse obstruction with its computed decision and geometric prefix. -/
 inductive Invalid (environment : Fin arity → Annotated) : Expr arity → Type 2 where
   /-- The retained original completed denominator's actual cached decision proves operational zero. -/
@@ -86,7 +84,6 @@ constructive_injectivity Invalid
     | some sibling => sibling :: first.prefix
     | none => first.prefix
 
-set_option genInjectivity false in
 /-- An exact original base compilation whose genuine used-leaf geometric contract was not supplied. -/
 structure BaseRequest (environment : Fin arity → Annotated) (expression : Basic.Expr arity) where
   /-- The complete actual original total compiler cache. -/
@@ -108,7 +105,6 @@ constructive_injectivity BaseRequest
 abbrev BaseRequest.compiled {expression : Basic.Expr arity} (request : BaseRequest environment expression) :=
   request.cached.compiled
 
-set_option genInjectivity false in
 /-- A missing original geometric contract or insufficient spatial condition with all original caches retained.
 
 The failed ball condition is only finite inconclusivity. Its cached algebraic
@@ -145,7 +141,6 @@ constructive_injectivity Request
     | some sibling => sibling :: first.prefix
     | none => first.prefix
 
-set_option genInjectivity false in
 /-- A certified common enclosure refinement of the same original denominator sample program.
 
 The new ball contains every reading of the unchanged program and carries genuine
@@ -172,7 +167,6 @@ constructive_injectivity ClearanceFill
   | .clearance child .. => ClearanceFill child
   | .through _ first => first.Fill
 
-set_option genInjectivity false in
 /-- A completed original spatial construction, exact first zero obstruction or retained finite request. -/
 inductive Outcome (environment : Fin arity → Annotated) (expression : Expr arity) : Type 2 where
   /-- Every supported original syntax node and required reciprocal condition was retained and realized. -/

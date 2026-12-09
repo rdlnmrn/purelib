@@ -22,7 +22,6 @@ namespace Purelib.RootIsolation.Progressive.Chamber.History
 
 open Purelib.Data.Gaussian
 
-set_option genInjectivity false in
 /-- A finite request history is the small-universe operational state exposed
 to the generic CCL process.  Replaying it deterministically reconstructs the
 proof-rich chamber state; the coefficient channels themselves remain fixed

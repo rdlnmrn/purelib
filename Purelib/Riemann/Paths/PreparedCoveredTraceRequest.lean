@@ -205,7 +205,6 @@ theorem acquired_sampleBound (cover : CoveredPeriodStage initial targets count m
   rw [acquired_sum_density]
   rfl
 
-set_option genInjectivity false in
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in

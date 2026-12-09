@@ -199,7 +199,6 @@ Their actual power-test computations determine both work components. -/
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Retain seven work charges and three occurrence counts for a finite root search.
 
 Endpoint divisor enumeration, rational normalization and duplicate removal have

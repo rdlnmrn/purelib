@@ -25,7 +25,6 @@ namespace Purelib.Data.CCL.Encoding.Cylinder.Projective
 
 open Purelib.Data.CCL.Encoding in
 open Purelib.Geometry.Projective in
-set_option genInjectivity false in
 /-- Retain a finite block realization with projective tail representatives and their exact compatible models.
 
 The base case stores a valid point. Each step keeps the tail for the current block's sector and realizes the remaining

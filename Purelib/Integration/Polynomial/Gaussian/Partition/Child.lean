@@ -35,7 +35,6 @@ open Purelib.Integration.Polynomial.Gaussian
 open Purelib.Polynomial
 
 open Purelib.Integration.Polynomial.Gaussian.Segment.Basic (PolynomialSegment)
-set_option genInjectivity false in
 /-- A retained subinterval, exact polynomial restriction, cell model and cached sample of one original polynomial
 segment.
 

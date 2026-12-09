@@ -32,7 +32,6 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Rotation
 open AlgebraicReading (projectedGap)
 
-set_option genInjectivity false in
 /-- The two actual retained input streams and their original endpoint gap caches for one crossing. -/
 public structure Crossing.Phase {first last : Rational} {leftBox rightBox : Box}
     (_crossing : Crossing first last leftBox rightBox) (left right : AlgebraicReading) where

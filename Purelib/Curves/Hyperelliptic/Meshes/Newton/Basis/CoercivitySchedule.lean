@@ -70,7 +70,6 @@ open Purelib.Data.Rat
 
 open Purelib.Riemann.Normalization
 
-set_option genInjectivity false in
 /-- Nominal six-component coercivity schedule payload, parameterized abstractly so structure generation does not
 duplicate the ambient hyperelliptic telescope. -/
 structure CoercivityBundle.{u₁, u₂, u₃, u₄, u₅, u₆} (Poly : Type u₁) (Roots : Poly → Type u₂)

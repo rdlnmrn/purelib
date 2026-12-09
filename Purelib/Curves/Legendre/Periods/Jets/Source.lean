@@ -44,7 +44,6 @@ open Purelib.Curves.Legendre.PicardFuchs
 open Purelib.Approximation.Rational
 open Purelib.Approximation.Rational.Geometric
 
-set_option genInjectivity false in
 /-- Cached reduction and source-derived defect budgets for one original Legendre connection row. -/
 structure ConnectionRowBudget {parameter : Canonical} {box : InverseRootPolynomial.Box}
     {clearance : RegionClearance (Paths.polynomial parameter) box}
@@ -62,7 +61,6 @@ structure ConnectionRowBudget {parameter : Canonical} {box : InverseRootPolynomi
 
 constructive_injectivity ConnectionRowBudget
 
-set_option genInjectivity false in
 /-- Cached reduction, weighted discrepancy coefficient and cubic defect budgets for the scalar Picard–Fuchs row. -/
 structure ScalarRowBudget {parameter : Canonical} {box : InverseRootPolynomial.Box}
     {clearance : RegionClearance (Paths.polynomial parameter) box}
@@ -85,7 +83,6 @@ structure ScalarRowBudget {parameter : Canonical} {box : InverseRootPolynomial.B
 
 constructive_injectivity ScalarRowBudget
 
-set_option genInjectivity false in
 /-- The shared regular-chart clearance, derivative and residual caches for all original Legendre differential relations.
 
 The original continued neighborhood and its initial Newton model remain
@@ -184,7 +181,6 @@ theorem scalarScale_le (cache : Cache patch) :
 
 end Cache
 
-set_option genInjectivity false in
 /-- A retained finite common Newton request and the original model tables constructed at that actual selected stage.
 
 The request uses the computed shared relation-defect budget. Only after

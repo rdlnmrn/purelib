@@ -344,7 +344,6 @@ variable (entry : ReciprocalReflection occurrences) {parameterDegree : Nat.Posit
   (inverse : {value : Canonical // value = entry.base⁻¹}) {referenceTwo : 2 ≤ parameterDegree.value}
   (actual : Loop.Prepared parameterDegree referenceTwo)
 
-set_option genInjectivity false in
 /-- The retained product and both selections for one original circuit-source label.
 
 This nominal record keeps the supplied source, anchor and target fibre as

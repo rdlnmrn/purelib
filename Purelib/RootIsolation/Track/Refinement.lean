@@ -119,10 +119,7 @@ state retains the original polynomial and ambient box. -/
       WindingOneState polynomial ambient
   | 0 => track.initial
   | index + 1 =>
-      track.refine (state track index)
-        (AccuracyRadius.accuracyRadius (stepTarget track index))
-        (AccuracyRadius.accuracyRadius_pos
-          (stepTarget_positive track index))
+      track.refineSquared (state track index) (stepTarget track index) (stepTarget_positive track index)
 
 /-- Each successive root box refines its immediate predecessor.
 
@@ -132,10 +129,7 @@ to the same predecessor state. -/
 public theorem state_succ_refines {polynomial : GaussianPolynomial} {ambient : Box}
     (track : WindingOneTrack polynomial ambient) (index : Nat) :
     (state track (index + 1)).box.Refines (state track index).box := by
-  exact track.nested (state track index)
-    (AccuracyRadius.accuracyRadius (stepTarget track index))
-    (AccuracyRadius.accuracyRadius_pos
-      (stepTarget_positive track index))
+  exact track.refineSquared_nested (state track index) (stepTarget track index) (stepTarget_positive track index)
 
 /-- Each successive root box lies strictly inside its same retained predecessor.
 
@@ -145,10 +139,7 @@ request, retaining both state owners and their complete box coordinates.
 public theorem state_succ_strict {polynomial : GaussianPolynomial} {ambient : Box}
     (track : WindingOneTrack polynomial ambient) (index : Nat) :
     (state track (index + 1)).box.StrictInterior (state track index).box := by
-  exact track.strict (state track index)
-    (AccuracyRadius.accuracyRadius (stepTarget track index))
-    (AccuracyRadius.accuracyRadius_pos
-      (stepTarget_positive track index))
+  exact track.refineSquared_strict (state track index) (stepTarget track index) (stepTarget_positive track index)
 
 end
 
@@ -203,17 +194,11 @@ public theorem state_diagonal_le {polynomial : GaussianPolynomial} {ambient : Bo
             (Rat.Fraction.Field.mul_one_direct _).symm
       rw [divideOne]
   | succ index =>
-      have accurate := track.accurate (state track index)
-        (AccuracyRadius.accuracyRadius (stepTarget track index))
-        (AccuracyRadius.accuracyRadius_pos
-          (stepTarget_positive track index))
-      have targetBound := AccuracyRadius.accuracyRadius_sq_lt
-        (stepTarget_positive track index)
-      exact accurate.trans targetBound.le
+      exact (track.refineSquared_accurate (state track index) (stepTarget track index)
+        (stepTarget_positive track index)).le
 
 namespace StateCache
 
-set_option genInjectivity false in
 /-- A finite cache entry tied to the exact deterministic root state.
 
 Its thunk is retained for reuse by the successor and repeated sample lookups, with an equality identifying the returned
@@ -275,20 +260,20 @@ the original index and complete deterministic state equation are preserved.
   index := entry.index + 1
   value := ⟨fun _ =>
     match cached.bind (fun entries => entries.find? (fun candidate => decide (candidate.index = entry.index + 1))) with
-    | none => track.refine entry.value.get
-        (AccuracyRadius.accuracyRadius (stepTarget track entry.index))
-        (AccuracyRadius.accuracyRadius_pos (stepTarget_positive track entry.index))
+    | none => track.refineSquared entry.value.get (stepTarget track entry.index) (stepTarget_positive track entry.index)
     | some retained => retained.value.get⟩
   value_eq := by
     cases cached with
     | none =>
-        change track.refine entry.value.get _ _ = state track (entry.index + 1)
+        change track.refineSquared entry.value.get (stepTarget track entry.index)
+          (stepTarget_positive track entry.index) = state track (entry.index + 1)
         rw [state, entry.value_eq]
     | some entries =>
         cases found : entries.find? (fun candidate => decide (candidate.index = entry.index + 1)) with
         | none =>
             change (match entries.find? (fun candidate => decide (candidate.index = entry.index + 1)) with
-              | none => track.refine entry.value.get _ _
+              | none => track.refineSquared entry.value.get (stepTarget track entry.index)
+                (stepTarget_positive track entry.index)
               | some retained => retained.value.get) = state track (entry.index + 1)
             rewrite [found]
             rw [state, entry.value_eq]
@@ -296,7 +281,8 @@ the original index and complete deterministic state equation are preserved.
             have accepted := Purelib.Data.List.Search.find?_eq_some_accepts_certificate found
             have index := of_decide_eq_true accepted
             change (match entries.find? (fun candidate => decide (candidate.index = entry.index + 1)) with
-              | none => track.refine entry.value.get _ _
+              | none => track.refineSquared entry.value.get (stepTarget track entry.index)
+                (stepTarget_positive track entry.index)
               | some retained => retained.value.get) = state track (entry.index + 1)
             rewrite [found]
             exact retained.value_eq.trans (congrArg (state track) index)
@@ -313,7 +299,8 @@ public theorem Entry.next_get_of_find {polynomial : GaussianPolynomial} {ambient
     (found : entries.find? (fun candidate => decide (candidate.index = entry.index + 1)) = some retained) :
     (entry.next (some entries)).value.get = retained.value.get := by
   change (match entries.find? (fun candidate => decide (candidate.index = entry.index + 1)) with
-    | none => track.refine entry.value.get _ _
+    | none => track.refineSquared entry.value.get (stepTarget track entry.index)
+      (stepTarget_positive track entry.index)
     | some retained => retained.value.get) = retained.value.get
   rewrite [found]
   rfl
@@ -327,7 +314,8 @@ public theorem Entry.next_none {polynomial : GaussianPolynomial} {ambient : Box}
           (AccuracyRadius.accuracyRadius (stepTarget track entry.index))
           (AccuracyRadius.accuracyRadius_pos (stepTarget_positive track entry.index))⟩
         value_eq := by
-          change track.refine entry.value.get _ _ = state track (entry.index + 1)
+          change track.refineSquared entry.value.get (stepTarget track entry.index)
+            (stepTarget_positive track entry.index) = state track (entry.index + 1)
           rw [state, entry.value_eq] } := rfl
 
 /-- Any checked retained bank preserves the whole original successor thunk, index and specification.
@@ -434,7 +422,6 @@ public theorem read_eq {polynomial : GaussianPolynomial} {ambient : Box}
         exact entry.value_eq.trans (congrArg (state track) equal)
       · exact ih
 
-set_option genInjectivity false in
 /-- Numerical state caches along the original ordered track spine. -/
 public inductive TrackCaches {polynomial : GaussianPolynomial} {ambient : Box} :
     List (WindingOneTrack polynomial ambient) → Type where

@@ -34,7 +34,6 @@ variable {K : Type*} [ExplicitField K]
 
 /-! ## Finite-field half-spread boundary -/
 
-set_option genInjectivity false in
 /-- Three displayed scalars whose squared sum is the indexed value.
 
 The record retains each coordinate and the exact sum-of-squares equality. -/
@@ -71,7 +70,6 @@ theorem vector_quadrance
 end ThreeSquares.ThreeSquareRepresentation
 
 open Purelib.Algebra.Field.Finite.Odd.ThreeSquares in
-set_option genInjectivity false in
 /-- An executable three-square representation for every requested scalar.
 
 Each result retains its three coordinates and their exact sum-of-squares certificate. -/

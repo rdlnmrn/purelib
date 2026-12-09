@@ -206,7 +206,6 @@ public theorem firstQuarterBelow_accurate (scale : Fraction.Rational)
   apply Search.scanFirstBelow_accurate scale target current
   exact Search.terminal_quarterRadius_lt scaleNonnegative targetPositive current
 
-set_option genInjectivity false in
 /-- Sign, defining-cache, stage-bound and accuracy laws for a bounded quarter-radius `Selection`. -/
 structure SelectionLaws (scale : Fraction.Rational) (current : Nat) (target quotient : Fraction.Rational)
     (ceiling fuel stage : Nat) (allowance : Fraction.Rational) : Prop where
@@ -231,7 +230,6 @@ structure SelectionLaws (scale : Fraction.Rational) (current : Nat) (target quot
   /-- The attained allowance strictly pays the original accuracy request. -/
   accurate : allowance < target
 
-set_option genInjectivity false in
 /-- A retained successful bounded quarter-radius search with the original scale, request and starting stage.
 
 The quotient, ceiling, finite fuel, returned stage and attained allowance

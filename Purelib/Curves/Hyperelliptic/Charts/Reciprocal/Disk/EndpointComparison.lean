@@ -132,7 +132,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   {regular : RegularBounds.Data cap} {owned : Point cap model
     parameter}
 
-set_option genInjectivity false in
 /-- Defining radicand and ceiling equalities retained by an endpoint comparison `Data`. -/
 structure DataLaws (regular : RegularBounds.Data cap) (owned : Point cap model parameter) (radicand : Gaussian)
     (inverseUpper productScale coefficientUpper : Coordinate) : Prop where
@@ -146,7 +145,6 @@ structure DataLaws (regular : RegularBounds.Data cap) (owned : Point cap model p
   coefficientUpper_eq : coefficientUpper = Basic.normSq ((parent.edge.point parameter)⁻¹ ^
     (1 - HyperellipticReciprocal.originOrder curve)) * regular.factorUpper
 
-set_option genInjectivity false in
 /-- The original endpoint radicand and inverse-product and coefficient ceilings.
 
 All cached bounds refer to the actual retained reciprocal root channel and shared regular cap model before choosing a

@@ -57,7 +57,6 @@ open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea coordinateTri
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Projective.Hermitian (HermitianForm distanceSqForm)
 
-set_option genInjectivity false in
 /-- A point on a bounded original edge or in the strict barycentric interior.
 
 The three edge cases retain their original endpoint order and include both
@@ -454,7 +453,6 @@ theorem children_area (parent : CoordinateTriangle) (inserted : Canonical)
 
 namespace DiagonalCrossing
 
-set_option genInjectivity false in
 /-- An original point with a bounded affine parameter on an original segment. -/
 structure SegmentPosition (query first last : Canonical) where
   /-- Parameter along the original ordered segment. -/
@@ -470,7 +468,6 @@ constructive_injectivity SegmentPosition
 
 end DiagonalCrossing
 
-set_option genInjectivity false in
 /-- A common bounded point on the two original diagonals of four ordered coordinates.
 
 Both fractions and the exact same intersection coordinate are retained.
@@ -847,7 +844,6 @@ private theorem replacePair_area (before between after : List CoordinateTriangle
         faceArea face + CoordinateFan.areaSum (rest ++ (newLeft :: (between ++ newRight :: after)))
       rw [retained]
 
-set_option genInjectivity false in
 /-- A cyclic diagonal flip replacing `(left, right)` with `(newLeft, newRight)` through a bounded crossing. -/
 structure DiagonalFlip (left right newLeft newRight : CoordinateTriangle) where
   /-- First vertex of the shared diagonal quad. -/
@@ -871,7 +867,6 @@ structure DiagonalFlip (left right newLeft newRight : CoordinateTriangle) where
 
 constructive_injectivity DiagonalFlip
 
-set_option genInjectivity false in
 /-- An ordered sequence of local insertions, cyclic presentations and flips in one original triangle.
 
 Each insertion replaces one displayed face occurrence; each flip replaces
@@ -1224,7 +1219,6 @@ theorem Refinement.area {original : CoordinateTriangle} {faces : List Coordinate
         (diagonalPair_area step.first step.second step.newFirst step.newSecond)
       exact same.symm.trans ih
 
-set_option genInjectivity false in
 /-- A selected original face occurrence with the exact executable weights of the query.
 
 The prefix and suffix retain the selected occurrence's position in the same
@@ -1271,7 +1265,6 @@ def locate (query : Canonical) : (faces : List CoordinateTriangle) →
           ⟨face :: selected.before, selected.parent, selected.after,
             congrArg (List.cons face) selected.split_eq, selected.weights⟩
 
-set_option genInjectivity false in
 /-- A point insertion prepared against the same previous ordered refinement.
 
 The cached location keeps the chosen original occurrence and its computed
@@ -1324,7 +1317,6 @@ variable {original : CoordinateTriangle} {faces : List CoordinateTriangle}
 
 end PointInsertion
 
-set_option genInjectivity false in
 /-- The four dependent original-box corner insertions and their cached intermediate refinements.
 
 Each successive insertion is indexed by the previous step's retained
@@ -1602,7 +1594,6 @@ def pointSweepFace (target : Canonical) (parent : CoordinateTriangle)
         simpa only [List.nil_append, List.append_nil] using
           (Refinement.insert [] [] parent target position .original)⟩
 
-set_option genInjectivity false in
 /-- Ordered per-occurrence membership decisions and the same cached local point refinements.
 
 The decision for each actual input face is retained together with the local
@@ -1936,7 +1927,6 @@ theorem Refinement.factor {original : CoordinateTriangle} {faces : List Coordina
 
 namespace DiagonalCrossing
 
-set_option genInjectivity false in
 /-- The executable bounded-segment membership decision for the same original coordinates. -/
 inductive SegmentDecision (query first last : Canonical) where
   /-- The computed original segment parameter and coordinate reading. -/
@@ -1984,7 +1974,6 @@ and coincident segments. A rejection excludes every bounded parameter.
           (vertices_inside (point first) (point last) (point last)).1
           (vertices_inside (point first) (point last) (point last)).2.1))
 
-set_option genInjectivity false in
 /-- The first original endpoint found on the other original bounded segment.
 
 If no endpoint is found, all four executable membership rejections are
@@ -2079,7 +2068,6 @@ theorem secondCollapsed_disjoint {a b c d : Canonical} (same : b = d)
   exact ⟨crossing.firstTime, crossing.firstLower, crossing.firstUpper,
     crossing.first_eq.symm.trans atSecond⟩
 
-set_option genInjectivity false in
 /-- The checked result of two proposed original-diagonal parameters.
 
 Each rejected branch proves the first violated candidate condition. A point
@@ -2138,7 +2126,6 @@ coordinates and proves they differ. Failure concerns the proposed parameters.
     else exact .firstAbove firstUpper
   else exact .firstBelow firstLower
 
-set_option genInjectivity false in
 /-- Cached determinant-quotient candidates for the two original diagonals.
 
 The original directions, offset and determinant bind both numerical
@@ -2179,7 +2166,6 @@ constructive_injectivity Parameters
   let secondTime := positionDeterminant offset first / denominator
   ⟨first, second, offset, ⟨rfl, rfl, rfl⟩, denominator, rfl, firstTime, secondTime, ⟨rfl, rfl⟩⟩
 
-set_option genInjectivity false in
 /-- A finite checked attempt using the same retained determinant-quotient candidates.
 
 A candidate rejection identifies only a violated computed candidate
@@ -2320,7 +2306,6 @@ candidate parameter identities, and are not selected by choice.
     (result : Check a b c d firstTime secondTime) : Decidable result.Accepted := by
   cases result <;> dsimp only [Accepted] <;> infer_instance
 
-set_option genInjectivity false in
 /-- A complete bounded-crossing decision tied to one nonparallel computed attempt.
 
 Success retains the exact checked crossing and its two computed parameter
@@ -2350,7 +2335,6 @@ No conclusion is drawn for a zero determinant.
   else
     exact .disjoint (fun crossing => accepted (work.accepts_of_crossing nonzero crossing))
 
-set_option genInjectivity false in
 /-- A bounded-crossing attempt with an explicit unresolved parallel case.
 
 The accepted result and any unresolved case both retain the same computed
@@ -2399,7 +2383,6 @@ otherwise the unresolved branch retains the zero determinants and failed check.
   else
     exact .disjoint (fun crossing => accepted (work.accepts_of_crossing zero crossing))
 
-set_option genInjectivity false in
 /-- The result of combining an original crossing attempt with the ordered endpoint search.
 
 The unresolved branch retains the same zero-determinant candidate, the
@@ -2482,7 +2465,6 @@ def Refinement.boundaryPeel {original : CoordinateTriangle} (before between afte
   .flip before between after left right ⟨apex, first, last⟩ ⟨first, middle, last⟩
     ⟨apex, first, middle, last, leftCycle, rightCycle, .inl rfl, .inl rfl, position.endpointCrossing apex⟩ previous
 
-set_option genInjectivity false in
 /-- An ordered side chain with each successive middle point bounded by the original first point and its successor.
 
 The first and last coordinates and every intermediate occurrence are retained.
@@ -2498,7 +2480,6 @@ inductive BoundaryChain (first : Canonical) : Canonical → Canonical → List C
 
 constructive_injectivity BoundaryChain
 
-set_option genInjectivity false in
 /-- The first rejected bounded position in an ordered side-chain attempt.
 
 A later failure retains every preceding computed bounded position and the
@@ -2529,7 +2510,6 @@ theorem BoundaryChain.Failure.reject {first current : Canonical} {rest : List Ca
       cases chain with
       | step _ _ tail => exact ih tail
 
-set_option genInjectivity false in
 /-- Exact result of checking one original ordered list for a bounded side chain. -/
 inductive BoundaryChain.Check (first current : Canonical) (rest : List Canonical) where
   /-- All actual successor positions were accepted and retained. -/
@@ -2841,7 +2821,6 @@ theorem cutFace_half {first last : Canonical} {triangle : CoordinateTriangle}
             | head => exact .inr ⟨!apex.2.val, halves.2.1⟩
             | tail _ impossible => nomatch impossible
 
-set_option genInjectivity false in
 /-- The actual line cuts and their local refinements for an ordered list of face occurrences.
 
 Every entry retains the original face, its full classification and branch
@@ -2994,7 +2973,6 @@ def LineCuts.refine {first last : Canonical} {faces : List CoordinateTriangle}
       simpa only [LineCuts.leaves, List.append_assoc] using following
 termination_by structural work
 
-set_option genInjectivity false in
 /-- Successive affine-line cuts of the same ordered face occurrences.
 
 Each stage retains its complete per-occurrence cuts. The next stage is
@@ -3460,7 +3438,6 @@ def LineSequence.locate_strict (box : Box) (proper : box.Proper) {original : Coo
   | inl contained => exact contained
   | inr exterior => exact (exterior query strict selected.weights.contains).elim
 
-set_option genInjectivity false in
 /-- A decision for one directed edge in an actual oriented face occurrence.
 
 A found edge retains the actual opposite coordinate and its cyclic face
@@ -3511,7 +3488,6 @@ constructive_injectivity EdgeDecision
       cases same
       exact ⟨rfl, rfl⟩
 
-set_option genInjectivity false in
 /-- One selected directed edge occurrence with its original ordered list decomposition. -/
 structure EdgeLocation (first last : Canonical) (faces : List CoordinateTriangle) where
   /-- The occurrences preceding the selected face. -/ before : List CoordinateTriangle
@@ -3589,7 +3565,6 @@ theorem EdgeLocation.collapsed_sides (vertex : Canonical) :
       _ = _ := (List.append_assoc preceding selected.before (selected.face :: selected.after)).symm
   exact ⟨preceding ++ selected.before, selected.face, selected.after, split, selected.opposite, selected.cycle⟩
 
-set_option genInjectivity false in
 /-- A selected original occurrence and its actual cached work inside one line-cut traversal.
 
 The constructors follow the retained traversal, so repeated equal faces are
@@ -3641,7 +3616,6 @@ theorem LineCuts.Entry.face_at {first last : Canonical} {face : CoordinateTriang
   | here => rfl
   | later _ _ _ ih => exact ih
 
-set_option genInjectivity false in
 /-- The original indexed selection returned by a retained line-cut traversal. -/
 structure LineCuts.Selection {first last : Canonical} {faces : List CoordinateTriangle}
     (work : LineCuts first last faces) (index : Fin faces.length) where
@@ -3961,7 +3935,6 @@ theorem crossingChildSource_seams :
 def crossingBoundarySource (index : Fin 5) : SewnPrimitiveContacts.SourceEdge 3 :=
   TriangleCut.sources[index.val]'(by change index.val < 5; exact index.isLt)
 
-set_option genInjectivity false in
 /-- Classification of one indexed crossing child side in the original patch.
 
 The perimeter index names an occurrence in the patch boundary; a seam index
@@ -4393,7 +4366,6 @@ theorem LineCuts.Entry.wholeSideSource_coordinates {first last : Canonical} {fac
     refine Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (fun empty => Fin.elim0 empty))) side <;> rfl
   exact sideReading.trans (congrArg (fun value => coordinateSide value side) outputReading)
 
-set_option genInjectivity false in
 /-- The actual whole or crossing branch used to follow one indexed side through a cut entry. -/
 inductive LineCuts.Entry.SideTrace {first last : Canonical} {face : CoordinateTriangle}
     {cut : AffineCut.Cut first last face}
@@ -4644,7 +4616,6 @@ theorem LineCuts.Entry.wholeSideSource_injective {first last : Canonical} {face 
   intro firstSide lastSide same
   exact congrArg SewnPrimitiveContacts.SourceEdge.first same
 
-set_option genInjectivity false in
 /-- The exact selected cut entry and branch trace for one original indexed side. -/
 structure LineCuts.SideStep {first last : Canonical} {faces : List CoordinateTriangle}
     (work : LineCuts first last faces) (side : IndexedSide faces) where
@@ -4718,7 +4689,6 @@ theorem LineCuts.Entry.sideDescendants_indexedSide {first last : Canonical} {fac
     exact indexedSide_eq_of_indices _ _ (Fin.ext same) rfl
   exact (congrArg work.sideDescendants parent.symm).trans (entry.parentSide_descendants side.val.first)
 
-set_option genInjectivity false in
 /-- Ordered cached side work for every original indexed side in one cut traversal. -/
 inductive LineCuts.SideBatch {first last : Canonical} {faces : List CoordinateTriangle}
     (work : LineCuts first last faces) : List (IndexedSide faces) → Type where

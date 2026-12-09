@@ -26,8 +26,6 @@ open Purelib.Data.Rat.Fraction.Order
 
 public section
 
-set_option genInjectivity false
-
 /-! ## Rational 3D points and segments -/
 
 /-- A point in rational three-dimensional space `ℚ³`. -/

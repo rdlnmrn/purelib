@@ -29,7 +29,6 @@ open Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 
 namespace Purelib.Approximation.Gaussian.Enclosure.Sector
 
-set_option genInjectivity false in
 /-- The two finite exact outcomes of the redundant loop controller.
 
 A unary outcome retains its whole-ball certificate. A sector outcome retains

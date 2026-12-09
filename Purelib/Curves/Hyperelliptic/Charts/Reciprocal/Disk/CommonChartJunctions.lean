@@ -113,7 +113,6 @@ namespace SourceChartRequest
   Gaussian.Name.Sampling.approximation
     (geometry.vertices.get 0).first.coordinates.coordinate.prepared.denominator.name
 
-set_option genInjectivity false in
 /-- A paid radial junction comparison between the original retained neighbouring chart coordinates.
 
 The two-polynomial coefficient bound fixes the scale and comparison budget before either endpoint is read. -/
@@ -157,7 +156,6 @@ constructive_injectivity RadialRequest
   let comparison := owners.first.coordinate.compare floor floor budget budgetPositive
   ⟨scale, rfl, nonnegative, budget, rfl, comparison, max comparison.leftIndex comparison.rightIndex, rfl⟩
 
-set_option genInjectivity false in
 /-- The original paired endpoint owners and three paid comparisons joining neighbouring common-cover charts. -/
 structure JunctionRequest (prepared : CommonChartSources.SourceChartRequest regular
   geometry sourceTarget sourceFloor)
@@ -351,7 +349,6 @@ theorem chart_accurate (request :
   rw [Gaussian.Norm.Basic.normSq_eq_canonical] at firstScalar secondScalar
   exact ⟨firstScalar, secondScalar⟩
 
-set_option genInjectivity false in
 /-- Both complete original chart acquisitions and their retained primitive, coordinate and chart junction bounds. -/
 structure Acquisition (request :
   JunctionRequest prepared next target

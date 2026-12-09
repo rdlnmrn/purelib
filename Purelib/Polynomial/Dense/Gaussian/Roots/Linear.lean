@@ -31,7 +31,6 @@ two-element coefficient list and carries its evaluation certificate.
 
 namespace Purelib.Polynomial.Dense.Gaussian.Roots.Linear
 
-set_option genInjectivity false in
 /-- Finite coefficient data and the exact rational root of a degree-one
 dense polynomial. -/
 structure RootData (p :

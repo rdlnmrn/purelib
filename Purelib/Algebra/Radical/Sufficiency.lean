@@ -3548,13 +3548,11 @@ theorem low_degree_represents_local_root_branch {n : Nat} (h1 : 1 ≤ n) (h4 : n
   reverse _ := trivial
   same _ _ := trivial
 
-set_option genInjectivity false in
 /-- A pair of indices in `Fin 4`, representing half of a `Fin 4 → Fin 4` map. -/
 private structure Pair4 where
   /-- First entry of the pair. -/ first : Fin 4
   /-- Second entry of the pair. -/ second : Fin 4
 
-set_option genInjectivity false in
 /-- A 4-tuple of indices in `Fin 4`, representing a map `Fin 4 → Fin 4`. -/
 private structure Vec4 where
   /-- Images of `0` and `1`. -/ lo : Pair4

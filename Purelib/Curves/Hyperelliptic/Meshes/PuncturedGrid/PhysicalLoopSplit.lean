@@ -131,7 +131,6 @@ end
 
 namespace PhysicalLoopSplit
 
-set_option genInjectivity false in
 /-- An exact decomposition of the original ordered boundary rows into exterior rows and weighted hole readings. -/
 structure RowSplit {α : Type u} {count : Nat} (word : α → List (OrientedEdge count))
     (exterior : List (List (OrientedEdge count))) (holes : List α) (rows : List (Int × List
@@ -186,7 +185,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {higher : 1 < curve.polynomial.natDegree} {base : Meshes.FramedPuncturedGrid curve branches higher}
   {lifted : Meshes.LiftedPuncturedGrid base}
 
-set_option genInjectivity false in
 /-- The retained exterior and hole decomposition of one original physical boundary-cycle reading.
 
 The cached coefficients refer to the original hole owners and certify equality for every supplied reading. -/

@@ -124,7 +124,6 @@ end
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- An original selected boundary side with its retained annular entry and two-sheet band references.
 
 The entry belongs to the exact excision, its boundary certificate preserves the original face and side, and the common

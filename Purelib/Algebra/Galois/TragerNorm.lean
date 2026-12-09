@@ -1129,7 +1129,6 @@ theorem ringDet_eq_zero_of_kernel_vec {K : Type*} [ExplicitField K] [DecidableEq
     rw [hSplit, sumFin_ite_eq j0]
   rw [hFull, hKer i, mul_zero]
 
-set_option genInjectivity false in
 /-- Simultaneous universal splitting ring for `m` (of degree `d`) and all `d` conjugates of monic `g`
 (of degree `k`) over `E = monogenicFieldExt hK m`. -/
 structure IteratedSplitWitness {K : Type u} [ExplicitField K] [DecidableEq K]
@@ -1160,7 +1159,6 @@ structure IteratedSplitWitness {K : Type u} [ExplicitField K] [DecidableEq K]
         (monicLowerCoeffs g g.natDegree i) =
       newtonCoeff (beta j) g.natDegree (Nat.le_refl _) i.val
 
-set_option genInjectivity false in
 private structure IteratedSplitPartial {K : Type u} [ExplicitField K] [DecidableEq K]
     (hK : CharZeroField K) (m : DensePolynomial K) (hNz : m.isZero = false)
     (hDeg : 1 ≤ m.natDegree) (hIrred : PolyIrreducible m)

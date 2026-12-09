@@ -57,7 +57,6 @@ def periodResult (family : RegularHyperellipticFamily) (parameter : Canonical)
 
 end RegularHyperellipticFamily
 
-set_option genInjectivity false in
 /-- One oriented Gaussian-rational affine parameter leg. -/
 structure AffineLeg where
   /-- Base point of the affine parametrization. -/
@@ -134,7 +133,6 @@ def continueLegRoots (family : RegularHyperellipticFamily) (leg : AffineLeg)
   let retained := prepareLegRegular family leg avoids
   ⟨retained, retained.property.continueRoots degreeGeTwo⟩
 
-set_option genInjectivity false in
 /-- An intrinsic finite piecewise-affine parameter path avoiding the family's singular locus.
 
 No root frames, clearances, subdivisions, or braid words are supplied by the
@@ -373,7 +371,6 @@ def followAdmissible (family : RegularHyperellipticFamily) (degreeGeTwo : 2 ≤ 
     ⟨.continued frame step arrival retained built rest.1,
       ⟨rest.2.val, (Following.terminalOwners_continued frame step arrival retained built rest.1).trans rest.2.property⟩⟩
 
-set_option genInjectivity false in
 /-- Complete Stage-1 prepared data for an intrinsic admissible hyperelliptic parameter path.
 
 For a stationary path, retains the regular fibre curve and its isolated branch
@@ -451,7 +448,6 @@ theorem words?_stationary (family : RegularHyperellipticFamily) (degreeGeTwo : 2
 
 end PreparedPath
 
-set_option genInjectivity false in
 /-- Exact coefficient-first obstruction on a raw affine leg list. -/
 structure RawLegObstruction (family : RegularHyperellipticFamily) (leg : AffineLeg) : Type 1 where
   /-- Coarse scalar preparation of the failing leg. -/

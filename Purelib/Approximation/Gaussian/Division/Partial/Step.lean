@@ -48,7 +48,6 @@ apartness witness indexed by the exact retained denominator state.
 
 namespace Purelib.Approximation.Gaussian.Division.Partial.Step
 
-set_option genInjectivity false in
 /-- One automatic inspection either finishes or performs exactly one certified refinement. There is deliberately no
 exclusion constructor. -/
 inductive StepResult (numerator denominator :

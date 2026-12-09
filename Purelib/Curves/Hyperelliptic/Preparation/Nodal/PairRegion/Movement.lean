@@ -32,7 +32,6 @@ open Winding.Box.Basic (quadrupledBoxWinding)
 variable {family : GaussianBivariate} {genus : Nat} {nodeParameter point : Canonical}
   {node : Node (atInner nodeParameter family) genus point}
 
-set_option genInjectivity false in
 /-- A single paid specialization step out of the original colliding fibre.
 
 The spatial region and its source floor come from the original node.

@@ -32,7 +32,6 @@ theorem derivative_eval_eq_unit_query (defining : CoordinatePolynomial) (x : Rat
 @[expose] def signQuery2 (defining queried : CoordinatePolynomial) (cut : Interval.Bounds) : Int :=
   reducedCauchyIndex2 (signQueryNumerator defining queried) defining cut.lower cut.upper
 
-set_option genInjectivity false in
 /-- The signed contribution at a cut selecting one distinct root. -/
 inductive RootSign where
   /-- The query gives a negative contribution. -/

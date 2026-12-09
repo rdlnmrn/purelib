@@ -293,7 +293,6 @@ theorem det_diag : {N : Nat} → (d : Fin N → S) →
 theorem det_id (N : Nat) : det (idMat (S := S) N) = 1 :=
   (det_diag (fun _ : Fin N => (1 : S))).trans (prodFin_one N)
 
-set_option genInjectivity false in
 /-- An alternating multilinear form on columns of `N × N` matrices over a commutative ring `S`. -/
 structure AltColForm (S : Type*) [CommRing S] (N : Nat) where
   /-- Scalar value on an `N × N` matrix. -/

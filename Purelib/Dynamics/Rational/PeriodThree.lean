@@ -43,7 +43,6 @@ open Purelib.Polynomial.Dense.Rational.Composition (compose eval_compose)
 
 /-! ### Ascending rational three-cycle covering -/
 
-set_option genInjectivity false in
 /-- Weak rational three-cycle covering: `a < b < c` in `ℚ` with
 `P(a) ≤ b`, `c ≤ P(b)`, and `P(c) ≤ a`.
 

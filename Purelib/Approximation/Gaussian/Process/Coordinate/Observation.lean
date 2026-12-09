@@ -22,7 +22,6 @@ open Purelib.Computation.Query
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- One actual Gaussian state refinement or ball readback. -/
 inductive Request (State : Type) where
   /-- Refine the displayed original state to a positive squared target. -/ | refine
@@ -40,7 +39,6 @@ constructive_injectivity Request
 /-- An original request paired with its certified state or ball reply. -/
 abbrev Reply (process : Process) := Σ request : Request process.State, Response process request
 
-set_option genInjectivity false in
 /-- A reply to a different original Gaussian process request. -/
 structure Invalid (State : Type) where
   /-- The request actually made by the paired construction. -/ requested : Request State
@@ -88,7 +86,6 @@ abbrev ReturnedState {process : Process} {origin : process.State} {read : Basic.
   ⟨State.requestWith coordinateSq previous tolerance positive next.val next.property ball.val ball.property,
     State.requestWith_eq coordinateSq previous tolerance positive next.val next.property ball.val ball.property⟩
 
-set_option genInjectivity false in
 /-- A failed coordinate request retains a successful refinement when its ball readback fails. -/
 inductive CoordinateFailure {process : Process} {origin : process.State}
     {read : Basic.Canonical → Fraction.Rational}

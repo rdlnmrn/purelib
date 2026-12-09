@@ -157,7 +157,6 @@ def PiecePerimeterTraces.rightPieces (pieces :
   RectangularOwnedPerimeterTraces.rightOwned (pieces.get (PieceIndices.pieceIndex (partitions.get position) (Fin.last
     (PieceIndices.columns (partitions.get position))) column))
 
-set_option genInjectivity false in
 /-- Exact boundary-trace concatenation laws for `FacePerimeterTraces`. -/
 structure FacePerimeterTracesLaws (energy : SurfaceRequest partitions coarse fixed error)
     (position : Fin grid.faces.regulars.length)
@@ -172,7 +171,6 @@ structure FacePerimeterTracesLaws (energy : SurfaceRequest partitions coarse fix
   /-- The retained right trace is exactly the concatenation of the actual original piece traces. -/
   right_eq : right = VertexTrace.concatenate pieces.rightPieces
 
-set_option genInjectivity false in
 /-- The four complete boundary traces of the original regular face.
 
 Each trace concatenates the retained piece traces with their actual model vertex owners and every intervening joining

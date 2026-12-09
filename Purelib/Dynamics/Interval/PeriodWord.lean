@@ -226,7 +226,6 @@ private theorem excludeBoundaryAbove {polynomial : CoefficientPolynomial}
     have earlier : 2 < (extra + 1) + 2 := Nat.add_lt_add_right (Nat.zero_lt_succ extra) 2
     exact above_not_weak outsideOrder secondSame (bBounds 2 one_le_two earlier).2
 
-set_option genInjectivity false in
 /-- Shared-boundary three-cycle data placing `P^[2](b)` strictly on the `A` side of `b`. -/
 inductive SharedBoundaryData (polynomial : CoefficientPolynomial)
     (a b : OwnedInterval) : Type 1 where
@@ -272,7 +271,6 @@ section PeriodWordDef
 
 attribute [local irreducible] wordChainInterval
 
-set_option genInjectivity false in
 /-- Retained pullback-chain evidence for `A B^(extra+1)` (1D real-axis fast chain or full unified chain). -/
 inductive WordEvidence (polynomial : CoefficientPolynomial)
     (a b : OwnedInterval)
@@ -300,7 +298,6 @@ constructive_injectivity WordEvidence
   | .fast chain => chain.interval
   | .full chain _ => wordChainInterval chain
 
-set_option genInjectivity false in
 /-- Complete exact-period orbit construction for period `extra + 2 ≥ 2`. -/
 structure PeriodWord (polynomial : CoefficientPolynomial)
     (a b : OwnedInterval)

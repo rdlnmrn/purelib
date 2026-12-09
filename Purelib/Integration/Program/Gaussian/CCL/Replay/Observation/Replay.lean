@@ -32,7 +32,6 @@ open Purelib.Integration.Program.Gaussian.CCL.Replay (Observation)
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- An explicit transcript mismatch or checked integration replay failure.
 
 Each original constructor retains its corresponding protocol or checked

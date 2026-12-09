@@ -101,7 +101,6 @@ inductive Execution : Nat → Option (Refinement current epsilon) → Prop where
       (zero : Gaussian.Basic.value (Derivative.Evaluation.derivativeEval p center) = 0) :
       Trace.Execution (inspected + 1) none
 
-set_option genInjectivity false in
 /-- A checked prefix of the original six-proposal search from the displayed
 seed.  The equation retains first-accepted semantics and every rejection. -/
 structure Pending where
@@ -137,7 +136,6 @@ def RejectedAt (center : Gaussian.Basic.Canonical) (inspected : Nat) : Prop :=
         center = Box.Grid.roundedCenter current.box epsilon bits proposal ∧
           Center.Basic.checkCenter elimination current epsilon center clearances = none
 
-set_option genInjectivity false in
 /-- The exact stopping reason and the actual number of candidates inspected.
 A zero derivative is distinguished from exhaustion of all six proposals. -/
 inductive Finished where
@@ -184,7 +182,6 @@ theorem Finished.equation (finished : Finished elimination current epsilon clear
   | exhausted inspected allInspected equation execution _ => exact equation
   | zeroDerivative center derivative inspected withinBudget derivativeEq zero equation execution _ => exact equation
 
-set_option genInjectivity false in
 /-- The candidate has already been rejected and its derivative checked.
 Only a saved next Newton value remains to be supplied. -/
 structure Rejected where
@@ -209,7 +206,6 @@ structure Rejected where
 
 constructive_injectivity Rejected
 
-set_option genInjectivity false in
 /-- One finite search-history inspection either finishes or retains a rejected nonstationary candidate.
 
 The latter still requires its checked next Newton value before the original search can continue. -/

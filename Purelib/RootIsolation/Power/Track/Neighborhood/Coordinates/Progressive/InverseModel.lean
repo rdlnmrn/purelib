@@ -119,7 +119,6 @@ variable (polynomial : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPol
   {ambient : Box} {track : Power.Track (polynomial.eval site.center) degree ambient}
   {neighborhood : Neighborhood polynomial degree site track}
 
-set_option genInjectivity false in
 /-- Observed center anchor, reciprocal and constant-value inverse-root Model on a centered box. -/
 structure InverseModelTail (polynomial : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial)
     (center : Canonical) (radius : Fraction.Rational) (radiusPos : 0 < radius)

@@ -39,7 +39,6 @@ public theorem groupedRefinement_flatMap (sides : List Occurrence) :
     (groupedRefinement sides).flatMap Prod.snd = refineAll sides :=
   flatten_groups _ sides
 
-set_option genInjectivity false in
 /-- A common refinement retains each original side, its actual subedges, and their reciprocal matches.
 
 Each source side is partitioned by exact same-line cuts. The retained

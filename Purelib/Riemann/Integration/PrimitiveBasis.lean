@@ -70,7 +70,6 @@ namespace PrimitiveBasis
 /-- A structural vector of Gaussian rational coefficients. -/
 abbrev Coefficients (count : Nat) := Gaussian.Energy.GaussianVector count
 
-set_option genInjectivity false in
 /-- A numerator polynomial with its retained local primitive model.
 
 Each entry stores the model at the same continuation patch and refinement index, allowing a structural vector to retain
@@ -82,7 +81,6 @@ structure NumeratorPrimitive {polynomial : Polynomial} {siteCount : Nat}
 
 constructive_injectivity NumeratorPrimitive
 
-set_option genInjectivity false in
 /-- A numerator polynomial with certified primitive derivative bounds.
 
 The bounds share the supplied inverse-root derivative data and do not depend on a later refinement index. -/
@@ -95,7 +93,6 @@ structure NumeratorDerivativeBudget {polynomial : Polynomial} {box : Box}
 constructive_injectivity NumeratorDerivativeBudget
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Cached numerator bounds and coefficient-independent error scales for a monomial primitive basis. -/
 structure BasisScales (count : Nat) where
   /-- The structural vector of cached numerator norm bounds. -/
@@ -113,7 +110,6 @@ structure BasisScales (count : Nat) where
 
 open Purelib.Algebra in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- Monomial evaluation and aggregate scale identities for a primitive basis or preflight bank. -/
 structure BasisScaleLaws {polynomial : Polynomial} {siteCount count : Nat}
     (patch : ContinuedNeighborhood polynomial siteCount) (scales : BasisScales count)
@@ -137,7 +133,6 @@ structure BasisScaleLaws {polynomial : Polynomial} {siteCount count : Nat}
 
 open Purelib.Riemann in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- A monomial numerator bank and cached bounds prepared before choosing a refinement index.
 
 The structural terms share one inverse-root derivative bound. Their numerator and remainder totals determine the Taylor,
@@ -270,7 +265,6 @@ def build {polynomial : Polynomial} {siteCount : Nat}
 end PrimitiveBasis.PrimitiveBasisPreflight
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- A retained bank of monomial primitive models at one continuation index.
 
 Its structural entries share the patch and index, with cached numerator bounds and exact aggregate scales that can be

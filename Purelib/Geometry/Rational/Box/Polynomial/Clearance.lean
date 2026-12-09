@@ -27,7 +27,6 @@ open Purelib.Geometry.Plane (Point)
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Polynomial.Bounds (Horner)
 
-set_option genInjectivity false in
 /-- Cache the original anchor reading, Horner fold and allowance for a single closed-box check. -/
 structure Sample (polynomial : Sparse Rational 2) (box : Box) where
   /-- The retained sparse Horner value and slope. -/

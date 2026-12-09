@@ -25,7 +25,6 @@ only after the caller supplies finite denominator apartness.  No completed
 input or root is selected.
 -/
 
-set_option genInjectivity false in
 /-- Exact rational specialization of both projective coordinates. -/
 structure ExactPair
     (evaluation : Gaussian.Projective.Basic.Pair)

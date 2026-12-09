@@ -84,7 +84,6 @@ variable (real : ∀ stage, (source.sample stage).im = 0)
 variable (sameReal : ∀ stage, (source.sample stage).re = (root.approximation.sample stage).re)
 variable (index : Fin pieces.length) (mesh : PieceCellMesh (pieces.get index))
 
-set_option genInjectivity false in
 /-- An original mesh cell and root-box stage whose entire real interval fits that cell. -/
 structure RootCellLocation where
   /-- The original root's cached stage. -/
@@ -214,7 +213,6 @@ theorem RootCellLocation.prepared_boundaries_not_zero
       prepared.rightBoundary.slice_not_zero rightClear rightPaid cache rightSlice root.value
         selected selectedAgreement selectedReal bounds⟩
 
-set_option genInjectivity false in
 /-- A bounded scan retains each inspected original root box and any unresolved cell boundary. -/
 inductive RootCellAttempt : Nat → Nat → Type where
   /-- No requested stage remains. -/

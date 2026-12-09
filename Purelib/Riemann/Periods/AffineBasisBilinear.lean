@@ -158,7 +158,6 @@ theorem SurfaceBudget.total_nonnegative (budget : SurfaceBudget basis) : 0 ≤ b
 open Purelib.Algebra in
 open Purelib.Data in
 open Purelib.Riemann.Periods.AffineBasisBilinear in
-set_option genInjectivity false in
 /-- Materialized bilinear allowances for every face of the same retained surface budget.
 
 The vector caches each triangle's coefficient-independent allowance, and the total retains the full face-incidence

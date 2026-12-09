@@ -33,7 +33,6 @@ namespace Purelib.Approximation.Request.PairedFloors
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Approximation.Gaussian.Equivalence (Comparison)
 
-set_option genInjectivity false in
 /-- Abstract the retained request types while storing their model and root floors explicitly in the comparison contract.
 This keeps elaboration independent of the concrete continuation process's state representation. -/
 structure RequestData (coefficientUpper productScale : Fraction.Rational)

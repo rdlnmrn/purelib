@@ -66,7 +66,6 @@ theorem unit_factor (matrix : Rectangular K (rows + 1) (columns + 1))
       1 * (-matrix row.succ 0 * matrix 0 column.succ + matrix 0 0 * matrix row.succ column.succ)
     ring0
 
-set_option genInjectivity false in
 /-- Unit-pivot, unit-scalar inverse, Schur-residual and block-reduction laws for a unit reduction. -/
 structure UnitReductionLaws (matrix : Rectangular K (rows + 1) (columns + 1))
     (leadingInverse : K) (source : SquareMatrix K (columns + 1)) (sourceInverse : ScaledInverse source)
@@ -83,7 +82,6 @@ structure UnitReductionLaws (matrix : Rectangular K (rows + 1) (columns + 1))
   /-- The actual original coordinate product has this leading identity and retained residual. -/
   reduction : Blocks.diagonal 1 residual = Rectangular.mul (Rectangular.mul target matrix) source
 
-set_option genInjectivity false in
 /-- One unit pivot with its actual coordinate changes and retained original residual.
 
 The original nonempty rectangle indexes every certificate. Both coordinate

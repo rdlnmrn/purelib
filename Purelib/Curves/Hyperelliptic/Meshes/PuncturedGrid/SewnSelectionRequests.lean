@@ -103,7 +103,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     FaceDomainBank frames faces.regulars}
   {differential : Differential genus}
 
-set_option genInjectivity false in
 /-- The original differential's magnitude references and covered sewing contacts on a retained shared face bank. -/
 structure SelectionAreaPreparation (patch : SewnPatch mesh.triangulation.faces)
     (domains : FaceDomainBank frames faces.regulars) (differential : Differential genus)
@@ -132,7 +131,6 @@ def build (patch : SewnPatch mesh.triangulation.faces) (domains : FaceDomainBank
   ⟨FaceMagnitudeBank.build domains differential, contacts.entries,
     fun _ member => contacts.entries_eq.symm ▸ member, ContactPreparations.ofAssembly contacts differential domains⟩
 
-set_option genInjectivity false in
 /-- A selected-area budget and complete paid contact request on the original preparation. -/
 structure Request (prepared : SelectionAreaPreparation
   patch domains differential) (target : Coordinate) (floor : Nat) where

@@ -75,7 +75,6 @@ theorem differential_factory (bounds : PrimitiveResidualBounds root residual pri
     bounds.differential = OddPowerDifferential.ofCoefficients polynomial bounds.coefficient 1 half :=
   packaged_differential_factory bounds
 
-set_option genInjectivity false in
 /-- Factory equalities for the cached inverse, powers, potential, density and spatial pullback of `Cell`. -/
 structure CellLaws (bounds : PrimitiveResidualBounds root residual primitive 0)
     {start finish : Gaussian} (coordinate : Spatial.Coordinate start finish)
@@ -94,7 +93,6 @@ structure CellLaws (bounds : PrimitiveResidualBounds root residual primitive 0)
   /-- The integration cell is the original complete pullback on the retained coordinate and density. -/
   pullback_eq : pullback = Spatial.Pullback.build coordinate density allowance nonnegative
 
-set_option genInjectivity false in
 /-- The complete inverse, powers, potential, density and original spatial cell at one actual finite stage.
 
 Every table retains its whole factory equation. The potential and density

@@ -21,7 +21,6 @@ open Purelib.Approximation.Gaussian.Acquisition (Annotated)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Polynomial.Multivariate
 
-set_option genInjectivity false in
 /-- A pair inspection retaining the complete original expression normalization and all original leaf owners. -/
 structure PairInspection {arity : Nat} {environment : Fin arity → Annotated} {expression : Expr arity}
     (normalized : Normalized environment expression)

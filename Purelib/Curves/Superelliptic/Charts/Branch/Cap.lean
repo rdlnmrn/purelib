@@ -211,7 +211,6 @@ end Point
 
 end Cap
 
-set_option genInjectivity false in
 /-- An original finite branch chart's strictly interior square cap with its retained geometric realizations.
 
 The same neighborhood family is retained as actual data with its literal

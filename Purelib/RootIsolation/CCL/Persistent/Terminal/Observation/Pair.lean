@@ -33,7 +33,6 @@ def secondCurrent (degreePositive : 0 < p.natDegree) (track : WindingOneTrack p 
     (current : State p ambient) (left : Canonical) : State p ambient :=
   (Point.resolvePoint degreePositive track current left).nextState current
 
-set_option genInjectivity false in
 /-- A candidate's evaluation/refinement request, retaining its correct original current-state index. -/
 inductive Question (degreePositive : 0 < p.natDegree) (track : WindingOneTrack p ambient)
     (current : State p ambient) (left : Canonical) where
@@ -55,7 +54,6 @@ instance {degreePositive : 0 < p.natDegree} {track : WindingOneTrack p ambient}
     | .first _, .second _ => .isFalse (fun equal => by cases equal)
     | .second _, .first _ => .isFalse (fun equal => by cases equal)
 
-set_option genInjectivity false in
 /-- An actual candidate receipt with its original point and numerical-state ownership. -/
 inductive Reply (degreePositive : 0 < p.natDegree) (track : WindingOneTrack p ambient)
     (current : State p ambient) (left : Canonical) where
@@ -64,7 +62,6 @@ inductive Reply (degreePositive : 0 < p.natDegree) (track : WindingOneTrack p am
   /-- Retain the second candidate's actual reply at the same original next state. -/ | second
       (reply : Refinement.Reply track (secondCurrent degreePositive track current left))
 
-set_option genInjectivity false in
 /-- A wrong-stage reply or the original point handler's typed invalidity. -/
 inductive Invalidity (degreePositive : 0 < p.natDegree) (track : WindingOneTrack p ambient)
     (current : State p ambient) (left : Canonical) where

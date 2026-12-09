@@ -58,7 +58,6 @@ open Purelib.Polynomial.Symmetric.Vieta
 
 public section
 
-set_option genInjectivity false in
 /-- Structural finite integer weight vector of length `m`. -/
 inductive IntVec : Nat → Type where
   /-- Empty integer weight vector in zero coordinates. -/

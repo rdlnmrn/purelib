@@ -26,7 +26,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 
 variable {equation : Sparse Rational 3} {box : Box} {partition : box.Partition}
 
-set_option genInjectivity false in
 /-- An oriented normal chart with its actual census on the reindexed physical partition. -/
 public structure Chart (equation : Sparse Rational 3) (partition : box.Partition) where
   /-- The pivot in physical coordinates. -/
@@ -75,7 +74,6 @@ private theorem degree_eq_sum (chart : Chart equation partition) :
   exact (chart.census.signedCount_eq_sum chart.positive).trans
     (sumFin_bijection order (fun index => chart.census.contribution index chart.positive)).symm
 
-set_option genInjectivity false in
 /-- A physical oriented direction admitted by both regular chart neighbourhoods. -/
 public structure Overlap (first last : Chart equation partition) where
   /-- The actual common direction in physical coordinates. -/
@@ -138,7 +136,6 @@ private theorem contribution_of_observation (chart : Chart equation partition) (
   rw [show name.positiveRay = _ from signs.1, show name.orientationPositive = _ from signs.2]
   exact signContribution_eq _ _ _
 
-set_option genInjectivity false in
 /-- The finite comparison at one actual physical partition leaf. -/
 public inductive LeafCheck (overlap : Overlap first last) (index : Fin partition.leaves.length) where
   /-- Both original leaf outcomes certify exclusion. -/
@@ -224,7 +221,6 @@ public theorem Overlap.degree_eq {overlap : Overlap first last}
   rw [first.degree_eq_sum, last.degree_eq_sum]
   exact sumFin_congr fun index => (checks.get index).contribution_eq (complete index)
 
-set_option genInjectivity false in
 /-- A sequence of certified finite chart transitions. -/
 public inductive Path (first : Chart equation partition) :
     {other : box.Partition} → Chart equation other → Type 1 where

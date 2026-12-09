@@ -98,7 +98,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   {data : UniformReciprocalModels.Data patch count} {cover :
     UniformReciprocalCover.Cover data}
 
-set_option genInjectivity false in
 /-- A cached shared-stage plan for one original source parent and its complete joined reciprocal cap path. -/
 structure StageRequest (prepared : Preparation regular cover)
     (sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget : Coordinate) (minimum
@@ -134,7 +133,6 @@ variable {prepared : Preparation regular cover}
   Coordinate}
   {minimum index depth readingIndex : Nat} {box : Geometry.Rational.Box}
 
-set_option genInjectivity false in
 /-- Stage-index, sample-transport and endpoint-readback laws for `Evaluation`. -/
 structure EvaluationLaws
     (request : StageRequest prepared sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget minimum)
@@ -160,7 +158,6 @@ structure EvaluationLaws
   /-- The last coordinate reading is exactly the one retained by the original cap comparison. -/
   last_coordinate : lastReading.coordinate = capEval.boundary.lastReading.coordinate
 
-set_option genInjectivity false in
 /-- The actual source request, shared cap sample and complete joined-cap evaluation with exact endpoint readbacks. -/
 structure Evaluation
     (request : StageRequest prepared sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget minimum)
@@ -246,7 +243,6 @@ end StageRequest
 
 namespace SideBank
 
-set_option genInjectivity false in
 /-- A complete dependent bank of numerical requests on the exact retained exterior-parent spine. -/
 inductive Requests (sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget :
   Coordinate) (minimum : Nat) :
@@ -322,7 +318,6 @@ variable {sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget
   {box : Geometry.Rational.Box} {sample :
     Primitives.Sample cap differential index box}
 
-set_option genInjectivity false in
 /-- Cached evaluations of all original parent requests using one supplied cap sample and shared reading stage. -/
 inductive Evaluations (sample : Primitives.Sample cap differential index box) (depth readingIndex : Nat) :
     {parents : List (CenteredEdge curve differential)} → {covers :

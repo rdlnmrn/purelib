@@ -137,7 +137,6 @@ public theorem selectDensity_source_support (rows : curve.RowPolynomials coeffic
   (selectDensity rows cap floor allowance positive).cap.strict_support_of_twice_radius_le cap
     (selectDensity_twice_radius_le rows cap floor allowance positive)
 
-set_option genInjectivity false in
 /-- The finer original cap and actual center polynomial paid for a specified density allowance.
 
 The cap refinement retains its complete original center realization and

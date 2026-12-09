@@ -445,7 +445,6 @@ theorem factorToeplitz_index (a b : Bool) :
   apply congrArg Neg.neg
   cases a <;> cases b <;> decide +kernel
 
-set_option genInjectivity false in
 /-- Retained 1D geometric comparison between `unitBox1D a b` and its rational-circle Laurent factor. -/
 structure FactorModel (a b : Bool) : Type 1 where
   /-- The retained Toeplitz recurrence and circle comparison for `factorSymbol a b`. -/
@@ -484,7 +483,6 @@ theorem FactorModel.index_eq_neg_boxWinding {a b : Bool} (m : FactorModel a b) :
 
 /-! ## Dimension-generic geometrically compared Laurent model via `Laurent.Toeplitz.Product` -/
 
-set_option genInjectivity false in
 /-- Product of geometrically compared 1D suspension Laurent factors over `Fin n`.
 Built directly from the canonicalized diagonal sign vectors `(sA, sB)` via
 `Laurent.Toeplitz.Product` (never from `signedFlow`). -/

@@ -21,7 +21,6 @@ namespace Purelib.Algebra.Field.SquareClass.Basic
 
 variable {K : Type*} [ExplicitField K]
 
-set_option genInjectivity false in
 /-- A displayed nonzero scalar representing a square class.
 
 The value and its nonzero certificate are retained directly, without a quotient or a selected canonical representative.

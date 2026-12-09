@@ -146,7 +146,6 @@ theorem coefficientPolynomial_nonzero {genus : Nat}
   exact dropWhile_not_empty_of_mem_nonzero
     (coefficientPolynomial coefficients).coeffs member coefficientNonzero
 
-set_option genInjectivity false in
 /-- A finite bounded scan finds a rational point at which both the numerator
 combination and the curve polynomial are nonzero. -/
 structure ClearEvaluation {genus : Nat}

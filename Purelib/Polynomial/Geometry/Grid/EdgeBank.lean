@@ -28,7 +28,6 @@ open Purelib.Polynomial
 
 universe u
 
-set_option genInjectivity false in
 /-- A stored payload bank with exact ordered-endpoint coverage of every original positive grid edge.
 
 The payload type retains its own mathematical owners. Coverage identifies

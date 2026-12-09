@@ -109,7 +109,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {source :
     Partition 0 1 cuts}
   {interval : PreparedAxisPartitions.Interval}
 
-set_option genInjectivity false in
 /-- The point may be internal to the complete grid edge or one of its endpoints. Its parameter is certified, not
 inferred from a shared coordinate.
 
@@ -178,7 +177,6 @@ theorem contained {start finish point : Data.Gaussian.Basic.Canonical} {edge : E
 
 end EdgePoint
 
-set_option genInjectivity false in
 /-- A retained complete original grid edge with certified positions of both oriented source-fragment endpoints.
 
 The retained edge carries certified parameters for both original fragment
@@ -331,7 +329,6 @@ variable {branches : Branches.BranchIsolation.Data curve} {higher : 1 <
   curve.polynomial.natDegree}
   {base : FramedPuncturedGrid curve branches higher}
 
-set_option genInjectivity false in
 /-- A regular incident face contains the original fragment endpoints.
 
 The retained incident face contains both original fragment endpoints.
@@ -423,7 +420,6 @@ theorem ofSelectedCell_location_heq (located : PrimitiveFragmentCell axes parent
 
 end RegularPrimitiveFragment
 
-set_option genInjectivity false in
 /-- Regular incident faces aligned with the original interval list.
 
 The recursive certificate aligns each original interval and fragment with
@@ -466,7 +462,6 @@ variable {axes : PrimitiveAxes base.bank.grid}
 
 end RegularPrimitiveFragments
 
-set_option genInjectivity false in
 /-- Regular incident faces aligned with the original splitting spine.
 
 The recursive certificate follows the retained parent and fragment spines.

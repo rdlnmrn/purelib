@@ -50,7 +50,6 @@ open Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance (st
 
 open Purelib.Polynomial in
 open Purelib.Riemann.Branches in
-set_option genInjectivity false in
 /-- The actual cached prepared owner with clearance sufficient for the original requested step.
 
 The cache retains its equality to canonical preparation, and the bound pays the variation between the original current
@@ -70,7 +69,6 @@ constructive_injectivity Accepted
 
 open Purelib.Polynomial in
 open Purelib.RootIsolation.SquareRoot.Clearance in
-set_option genInjectivity false in
 /-- The exact unsuccessful outcome of one bounded moving-recenter attempt.
 
 The report distinguishes an unavailable candidate, an unprepared candidate and insufficient candidate clearance,
@@ -96,7 +94,6 @@ constructive_injectivity MoveMiss
 
 open Purelib.Polynomial in
 open Purelib.RootIsolation.SquareRoot.Clearance in
-set_option genInjectivity false in
 /-- The unresolved result of checking preparation, strengthening and one subsequent moving recenter.
 
 The exhausted case retains the strengthened owner and its defining equation, failed clearance and the exact
@@ -119,7 +116,6 @@ constructive_injectivity LaterMiss
 
 open Purelib.Polynomial in
 open Purelib.RootIsolation.SquareRoot.Clearance in
-set_option genInjectivity false in
 /-- A retained strengthened or recentered owner that satisfies the original preparation and variation tests.
 
 Each alternative records the actual owner-producing operation and the conditions that led to that branch. -/
@@ -148,7 +144,6 @@ constructive_injectivity LaterAccepted
 
 open Purelib.Polynomial in
 open Purelib.RootIsolation.SquareRoot.Clearance in
-set_option genInjectivity false in
 /-- An unresolved readiness or coefficient-clearance test at the supplied owner.
 
 A clearance miss retains the actual strengthened owner, its defining equation and the failed bound. -/
@@ -169,7 +164,6 @@ constructive_injectivity MovedCoefficientMiss
 
 open Purelib.Polynomial in
 open Purelib.RootIsolation.SquareRoot.Clearance in
-set_option genInjectivity false in
 /-- The actual coefficient-strengthened owner with preparation and variation evidence.
 
 Its defining equality binds the retained owner to the original strengthening operation at the supplied radicand. -/
@@ -229,7 +223,6 @@ private theorem MovedCoefficientMiss.check_error
 
 open Purelib.Polynomial in
 open Purelib.RootIsolation.SquareRoot.Clearance in
-set_option genInjectivity false in
 /-- The exact unresolved branch of the bounded prepared-source procedure.
 
 The alternatives retain all attempted strengthening and recentering results, or the checked proposal's unavailable or
@@ -270,7 +263,6 @@ inductive Miss {polynomial : GaussianPolynomial} {ambient : Box}
 constructive_injectivity Miss
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- Exact input, variation, and moving-budget identities for an inconclusive bounded preparation report. -/
 structure InconclusiveLaws {polynomial : GaussianPolynomial} {ambient : Box}
     {start finish : Gaussian} (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish)
@@ -293,7 +285,6 @@ structure InconclusiveLaws {polynomial : GaussianPolynomial} {ambient : Box}
   movingBudget_eq : movingBudget = 2
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- An unresolved bounded preparation attempt tied to its original source, endpoint and request.
 
 The report retains the exact variation bound, the two-step moving budget and the branch-specific unresolved evidence. It

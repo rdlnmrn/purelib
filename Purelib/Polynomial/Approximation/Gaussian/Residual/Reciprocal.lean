@@ -94,7 +94,6 @@ end Reciprocal
 
 variable {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
 
-set_option genInjectivity false in
 /-- Defining provenance, exclusion, and pointwise-inverse laws for a retained reciprocal residual cache. -/
 structure Reciprocal.Laws (original : Residual polynomial channel) (prepared : Prepared channel)
     (input : Residual polynomial channel) (annihilator : CoefficientPolynomial) (residualScale : Rational)
@@ -119,7 +118,6 @@ structure Reciprocal.Laws (original : Residual polynomial channel) (prepared : P
   /-- Every actual inverse sample is the inverse of the same retained original tail sample. -/
   result_sample : ∀ index, result.sample index = (tail.sample index)⁻¹
 
-set_option genInjectivity false in
 /-- One reciprocal computation retaining the original residual, successful denominator preparation and paid exclusion.
 
 The comparison computes the actual tail floor from whole-ball apartness.

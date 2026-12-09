@@ -34,7 +34,6 @@ public theorem quote_read (code : Code) : quote (read code) = code := by
   | .isTrue equal => .isTrue ((quote_read left).symm.trans ((congrArg quote equal).trans (quote_read right)))
   | .isFalse unequal => .isFalse (fun equal => unequal (congrArg read equal))
 
-set_option genInjectivity false in
 /-- A unit-cell validity check retains the original evidence or the failed bound. -/
 public inductive Check (interval : Interval) where
   /-- The interval has the original positive-length unit validity evidence. -/

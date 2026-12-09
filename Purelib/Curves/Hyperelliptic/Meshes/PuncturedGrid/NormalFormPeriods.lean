@@ -105,7 +105,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 namespace NormalFormPeriods.CutCycleProgramBank
 
-set_option genInjectivity false in
 /-- A homogeneous cache entry packages its integer row with the period whose type records those exact weights. -/
 structure WeightedRow (components : ComponentSamples bank differential) where
   /-- The retained original integer coefficient vector for this cached period. -/ weights :
@@ -136,7 +135,6 @@ def negate (row : WeightedRow
 
 end NormalFormPeriods.CutCycleProgramBank.WeightedRow
 
-set_option genInjectivity false in
 /-- Cached periods for the exact integer rows of an original alternating normal form.
 
 Every retained row keeps its actual coefficient vector and shares the original component streams; the certificate ties

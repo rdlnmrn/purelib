@@ -119,7 +119,6 @@ end AnnularTerm
 
 namespace SewnSample
 
-set_option genInjectivity false in
 /-- The actual retained excision with cached paired remaining and physical-boundary areas.
 
 Its annuli are exactly the original paired terms, and both areas use the same original sewn values. -/

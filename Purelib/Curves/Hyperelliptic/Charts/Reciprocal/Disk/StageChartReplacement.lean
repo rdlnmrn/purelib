@@ -90,7 +90,6 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
   {request : SideRequests.StageRequest prepared sourceTarget reciprocalTarget
     coefficientTarget totalTarget areaTarget minimum}
 
-set_option genInjectivity false in
 /-- The original replacement charts and a reading stage shared with the retained synchronized parent request. -/
 structure ChartPlan (request : SideRequests.StageRequest prepared sourceTarget
   reciprocalTarget coefficientTarget totalTarget areaTarget minimum)
@@ -105,7 +104,6 @@ structure ChartPlan (request : SideRequests.StageRequest prepared sourceTarget
 
 constructive_injectivity ChartPlan
 
-set_option genInjectivity false in
 /-- The actual chart replacement of the original synchronized parent evaluation.
 
 Keep the retained source cells, endpoint-reading identity, junction stages and paid area comparison. -/

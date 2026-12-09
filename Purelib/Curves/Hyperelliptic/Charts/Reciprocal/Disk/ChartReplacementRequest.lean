@@ -52,7 +52,6 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
     UniformReciprocalCover.Cover data}
 
 -- Preserve the original ChartReplacementRequest.ChartReplacementRequest nominal path.
-set_option genInjectivity false in
 /-- An independently paid chart replacement for the original retained parent and endpoint owners.
 
 The original edge count fixes the local comparison allowance without rebuilding source requests. -/

@@ -47,7 +47,6 @@ open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_zero)
 
 variable {source target : Nat} {labels : Fin source → Fin target} {ambient : List (Stokes.OrientedEdge target)}
 
-set_option genInjectivity false in
 /-- An actual retained cut path whose projection is a supported closed surface path.
 
 The original cut endpoints remain distinct data; only their projected labels are required to agree. -/
@@ -115,7 +114,6 @@ theorem increment_eq (cycle : CutCycleChains.ClosedCutCycle labels ambient) (pri
 
 end ClosedCutCycle
 
-set_option genInjectivity false in
 /-- A finite chain is a materialized bank of actual closed paths with integer multiplicities. Negative weights reverse
 integration orientation; different base vertices do not require artificial connecting paths. -/
 structure CutCycleChain (labels : Fin source → Fin target) (ambient : List (Stokes.OrientedEdge target)) where

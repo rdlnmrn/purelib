@@ -29,7 +29,6 @@ bounds are therefore exact finite calculations, not existence theorems.
 
 namespace Purelib.Measure
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- Retain one exact payload occurrence with an unrestricted rational signed weight. -/
 structure SignedWeighted (α : Type) where
@@ -38,7 +37,6 @@ structure SignedWeighted (α : Type) where
 
 constructive_injectivity SignedWeighted
 
-set_option genInjectivity false in
 /-- Represent finite signed content by its exact ordered list of signed weighted occurrences.
 
 Repeated payloads retain separate weights and positions. Positive, negative and variation readbacks operate on these

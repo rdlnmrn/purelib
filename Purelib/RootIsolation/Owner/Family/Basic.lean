@@ -22,7 +22,6 @@ and count remain the original correctness-bearing parameters of the family.
 namespace Purelib.RootIsolation.Owner.Family.Basic
 open Purelib.Data.Gaussian
 
-set_option genInjectivity false in
 /-- An explicitly indexed, pairwise-separated family of local root owners.
 
 Each original finite index retains its actual local owner for the same

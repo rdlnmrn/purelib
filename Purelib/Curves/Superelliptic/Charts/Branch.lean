@@ -131,7 +131,6 @@ refines its own occurrence once to pay that same inverse Taylor budget.
 
 end Realization
 
-set_option genInjectivity false in
 /-- The complete original branch-root family equipped with its own coordinate neighborhoods.
 
 The original positive-degree root result is retained as a field. Its actual
@@ -400,7 +399,6 @@ retained by the neighborhood family.
           exact Owner.Local.Fibre.Neighborhood.Coordinate (realization.get index).fibre (point ^ sheets)
             ((realization.get index).fibre.power_inside ⟨sheets, positive⟩ point inside)
 
-set_option genInjectivity false in
 /-- One original branch inverse coordinate retaining its complete original data.
 
 The original neighborhood family, branch index and point remain indices.

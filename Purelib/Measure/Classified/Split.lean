@@ -28,7 +28,6 @@ def Status.Refines (child parent : Status) : Prop :=
   | .outside => child = .outside
   | .unresolved => True
 
-set_option genInjectivity false in
 /-- Retain finite classified children of one exact parent, with conservation of its weight and refinement of its status.
 
 The child payload type may differ from the parent's. Conservation and status refinement bind the exact child list to the

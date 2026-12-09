@@ -33,7 +33,6 @@ namespace Purelib.Data.Relation
 
 universe u v w x y
 
-set_option genInjectivity false in
 /-- One finite refinement between displayed fibres. The continuation family may contain zero, one, or several new
 labels. `covers` stores an explicit old owner for every new label, and `persists` certifies each displayed edge. -/
 structure Refinement

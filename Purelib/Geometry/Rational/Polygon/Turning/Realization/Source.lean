@@ -263,7 +263,6 @@ def cellPrograms (actual : AxisPartition 0 1 (Line.Radial.cuts (point base) (poi
 
 end Construction
 
-set_option genInjectivity false in
 /-- Original-segment source caches retain the actual curve, preparation, independent scan, partition and admitted cells.
 
 This exact dependent structure keeps each same original owner and index. It

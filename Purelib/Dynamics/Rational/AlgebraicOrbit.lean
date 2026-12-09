@@ -35,7 +35,6 @@ abbrev Signs (map : CoordinatePolynomial) (period : Nat) (interval : Interval.Bo
     if positive i then 0 < (evaluate (iterPoly map i.val) interval).lower
     else (evaluate (iterPoly map i.val) interval).upper < 0
 
-set_option genInjectivity false in
 /-- A strict sign itinerary for the original iterate polynomials on the selected interval. -/
 structure Itinerary (map : CoordinatePolynomial) (period : Nat) (interval : Interval.Bounds) where
   /-- True selects the positive half-axis and false selects the negative half-axis. -/
@@ -72,7 +71,6 @@ abbrev GcdClearance (map : CoordinatePolynomial) (period : Nat) (interval : Inte
   ∀ i : Fin (period - 1), period % (i.val + 1) = 0 →
     ¬ (evaluate (GCD.gcd (returnPoly map period) (returnPoly map (i.val + 1))) interval).Contains 0
 
-set_option genInjectivity false in
 /-- Either proper-divisor gcd clearances or a separating strict sign itinerary certify minimality. -/
 inductive Minimality (map : CoordinatePolynomial) (period : Nat) (interval : Interval.Bounds) :
     Option (Itinerary map period interval) → Type
@@ -85,7 +83,6 @@ inductive Minimality (map : CoordinatePolynomial) (period : Nat) (interval : Int
 
 constructive_injectivity Minimality
 
-set_option genInjectivity false in
 /-- One exact orbit given by the unique root of a return polynomial in a rational interval.
 
 All coordinates use the same root: coordinate `i` is represented by `P^[i](X)`.
@@ -272,7 +269,6 @@ theorem Orbit.shorter_ne_zero {map : CoordinatePolynomial} {period : Nat}
   rw [eval_returnPoly, returns]
   ring1
 
-set_option genInjectivity false in
 /-- A failed attempt identifies the check that could not certify the proposed orbit. -/
 inductive Obstruction (map : CoordinatePolynomial) (period : Nat) (interval : Interval.Bounds) where
   /-- The left endpoint is itself a root. -/

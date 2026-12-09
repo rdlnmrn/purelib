@@ -307,7 +307,6 @@ theorem prepared_total_bound (sample : Acquisition.Sample acquired preparation o
     sample.connection.summary.total (allowance^2 * coefficientNormSq coefficients)
     integralBound refinementBound (chartBound.trans chartPaid) reversed).trans_eq (by ring1)
 
-set_option genInjectivity false in
 /-- The actual prepared child integrals compared with one cached connected parent trace.
 
 Weighted increments and both signed area and total discrepancies are cached with exact readbacks and their distinct

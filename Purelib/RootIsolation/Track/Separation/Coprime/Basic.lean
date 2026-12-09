@@ -28,7 +28,6 @@ public section
 
 namespace Purelib.RootIsolation.Track.Separation.Coprime.Basic
 
-set_option genInjectivity false in
 /-- A finite refined track box that excludes one displayed exact root of a
 coprime factor.
 
@@ -46,7 +45,6 @@ structure ExactTrackSeparation
 
 constructive_injectivity ExactTrackSeparation
 
-set_option genInjectivity false in
 /-- Explicit pair-dependent refinements witnessing separation of two
 coprime shrinking tracks.  These finite witnesses establish distinct sites;
 all later refinements preserve the separation.

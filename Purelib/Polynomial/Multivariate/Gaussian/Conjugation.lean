@@ -103,7 +103,6 @@ end Sparse
 
 namespace Gaussian.Normalized
 
-set_option genInjectivity false in
 /-- Actual conjugated channels and both retained finite interpretation constructions.
 
 The original side contains the supplied normalization's exact stored

@@ -99,7 +99,6 @@ open Purelib.Data.Rat.Fraction.Compatibility
 variable {owners : SourceRequests.BasisSourceOwners regular anchor} {target :
   InverseRootPolynomial.Coordinate} {floor : Nat}
 
-set_option genInjectivity false in
 /-- Select every source-to-pullback threshold before sampling the basis bank. -/
 structure BasisPrimitiveRequest (owners : SourceRequests.BasisSourceOwners
   regular anchor) (target : InverseRootPolynomial.Coordinate) (floor : Nat) where

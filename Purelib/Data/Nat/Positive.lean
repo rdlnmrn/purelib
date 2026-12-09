@@ -28,7 +28,6 @@ CCL arithmetic and never complete an input, logarithm, or root stream.
 
 namespace Purelib.Data.Nat.Positive
 
-set_option genInjectivity false in
 /-- A natural value retained together with a proof that it is positive.
 
 The positive field rules out zero while preserving the supplied natural degree as

@@ -87,7 +87,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
   {request : ConnectedRequest prepared totalTarget
     areaTarget minimum}
 
-set_option genInjectivity false in
 /-- A paid chart replacement request preserving an original complete connected exterior path.
 
 The actual parent requests retain their existing source obligations and determine shared model and depth floors. -/
@@ -123,7 +122,6 @@ variable {target : Coordinate} {index : Nat} {box :
   {sample : Primitives.Sample cap differential index box} {charts :
     ChartRequest request target}
 
-set_option genInjectivity false in
 /-- The actual chart plans consuming one retained cap sample and their shared reading floor. -/
 structure Plan (charts : ChartRequest request target)
   (sample : Primitives.Sample cap differential index box) where
@@ -147,7 +145,6 @@ namespace Plan
 variable {depth readingIndex : Nat} {plan :
   Plan charts sample}
 
-set_option genInjectivity false in
 /-- The actual connected chart replacement and its preserved original-path guarantees.
 
 The original evaluation and parent replacements share their retained samples; exact total readback and separate area
@@ -222,7 +219,6 @@ supplied paid stages. -/
 
 end Plan
 
-set_option genInjectivity false in
 /-- The acquired cap sample, exact chart plan and complete connected replacement at retained sufficient stages. -/
 structure Acquisition (charts : ChartRequest request target)
   (depthFloor : Nat) where

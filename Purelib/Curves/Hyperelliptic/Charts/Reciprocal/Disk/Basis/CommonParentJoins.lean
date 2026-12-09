@@ -122,7 +122,6 @@ variable {genus count otherCount : Nat} {curve : HyperellipticCurve genus}
 
 namespace BasisCommonParentBank
 
-set_option genInjectivity false in
 /-- A physical join between two retained common-parent requests and its paid restoration request.
 
 Both endpoint owners come from the original requests, and the next parent supplies the restoration target. -/
@@ -261,7 +260,6 @@ private theorem physicalJoins {parents : List (CenteredEdge curve differential)}
   | _, .cons _ _ _ (.cons _ _ _ _), _, bank, joins =>
       max joins.1.request.index (stage _ _ bank.2 joins.2)
 
-set_option genInjectivity false in
 /-- The complete common-parent request bank, junctions and shared polynomial threshold.
 
 Both cover banks retain the original parent list, and the cached threshold pays every parent and join. -/

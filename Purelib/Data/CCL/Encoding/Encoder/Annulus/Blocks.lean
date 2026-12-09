@@ -35,7 +35,6 @@ namespace Purelib.Data.CCL.Encoding.Encoder.Annulus.Blocks
 open Purelib.Data.CCL.Encoding in
 open Purelib.Data.ComplexContinuedFraction.Encoding in
 open Purelib.Geometry.Projective in
-set_option genInjectivity false in
 /-- Retain the continuation blocks and projective tail of an annulus fraction.
 
 The tail belongs to the fraction's exact selected sector, realizes the retained continuation list and models the same
@@ -62,7 +61,6 @@ public section
 namespace Purelib.Data.CCL.Encoding.Encoder.Annulus.Blocks
 
 open Purelib.Data.CCL.Encoding in
-set_option genInjectivity false in
 /-- Retain one emitted regular block and the exact next normalized annulus. -/
 structure AnnulusStep where
   /-- The computed regular block for the next normalization. -/ block : Block.Basic.SourceEncodingEncoderBlockAlias

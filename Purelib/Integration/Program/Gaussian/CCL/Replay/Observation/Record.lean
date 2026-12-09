@@ -48,7 +48,6 @@ open Purelib.CCL.Progressive.IntegrationReplay
 open Purelib.Integration.CertifiedProgram (Request InvalidRequest)
 
 open Purelib.Integration.Program.Gaussian.CCL.Replay in
-set_option genInjectivity false in
 /-- A retained successful observation and exact query transcript for one original program, request and bit count.
 
 The value and trace equations bind both retained outputs to the same original observation computation. -/

@@ -105,7 +105,6 @@ public theorem floor_lower : (boxes : List Box) → (certificates : Certificates
 
 end Certificates
 
-set_option genInjectivity false in
 /-- A common quantitative gap retained from the same original separated box list.
 
 The original coordinate certificates are materialized once. The displayed

@@ -37,7 +37,6 @@ face indices, including those whose checks need further work.
 public abbrev FacePeriodResult (depth : Nat) (face : Fin faces) :=
   LoopsPeriodPreparation (mesh.triangles face).boundaryLoop (charts.observed (mesh.source face)) depth
 
-set_option genInjectivity false in
 /-- All finite geometry and metric preparations for the current mesh faces. -/
 public structure FacePeriodPreparation (depth : Nat) where
   /-- The selected bounded producer for the original mesh's face rows. -/

@@ -25,7 +25,6 @@ namespace Purelib.RootIsolation.FTA.Positive.CCL.Basic
 open Purelib.Polynomial
 open Purelib.RootIsolation
 
-set_option genInjectivity false in
 /-- A positive-degree result retains an exact CCL terminal or a higher-degree active root family.
 
 The linear constructor stores the original polynomial's exact terminal and

@@ -72,7 +72,6 @@ private theorem readSteps_cast {first other : ChartPath.Contact} {contacts : Lis
   cases same
   rfl
 
-set_option genInjectivity false in
 /-- The full loop keeps the original cut-side contact, apex link and actual ordered signed chart paths. -/
 structure TransverseLoop (saved : LinearCharts curve degree)
     (incoming outgoing : saved.FanLocation endpoint) where

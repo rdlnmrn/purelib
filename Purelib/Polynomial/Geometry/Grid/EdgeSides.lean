@@ -70,7 +70,6 @@ end Riemann.Meshes.GridLiftedDualSteps.GridSide
 
 namespace Polynomial.Geometry.Grid.EdgeSides
 
-set_option genInjectivity false in
 /-- A cell side with the orientation of the requested grid edge. -/
 structure EdgeCell (grid : ClearGrid polynomial ambient) (start finish : Gaussian.Basic.Canonical)
   where
@@ -237,7 +236,6 @@ namespace EdgeSides
 
 end EdgeSides
 
-set_option genInjectivity false in
 /-- The incident cells of an oriented grid edge.
 
 A frame edge retains one cell and frame membership of both endpoints; an interior edge retains two distinct incident

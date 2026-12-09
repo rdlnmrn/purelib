@@ -37,7 +37,6 @@ variable {Chart : Type} {sheets count : Nat}
 
 local notation "Bank" => EndpointBank Chart sheets count polynomialAt rootAt
 
-set_option genInjectivity false in
 /-- An admitted original edge with its exact primitive and retained numerical construction.
 
 Both endpoints use the same chart primitive. The formal certificate retains

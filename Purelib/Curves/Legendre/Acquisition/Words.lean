@@ -116,14 +116,9 @@ def rational {tau : CoherentNamed} (input : State.Input tau) (source : RationalS
     .exact ⟨source, word, rfl, Words.Rational.inspect source
       (FractionalWords.Periods.periodBraidMatrices word)⟩⟩
 
-/-- Prepare the original word using retained evidence before requesting a numerical inspection.
-
-Reuse a cached provider, then retained separation, then supported rational provenance; otherwise preserve the exact
-result of signed acquisition. -/
-def acquire {tau : CoherentNamed} (input :
-  State.Input tau) (word : SeparatedWords.Word) (delta : Rational) (positive
-  : 0 < delta) :
-    Report input word delta :=
+/-- Use retained word evidence first and call the supplied numerical inspection only for unresolved provenance. -/
+def acquireWithNumerical {tau : CoherentNamed} (input : State.Input tau) (word : SeparatedWords.Word)
+    (delta : Rational) (inspect : Unit → Report input word delta) : Report input word delta :=
   match input.provider with
   | some provider => prepare (State.Step.unchanged
     input .cached) provider word delta
@@ -137,7 +132,12 @@ def acquire {tau : CoherentNamed} (input :
         | .provider provider => prepare
             (State.Step.unchanged input .rational) provider word delta
         | .rational reading => rational input reading word delta
-        | .unresolved _ => numerical input word delta positive
+        | .unresolved _ => inspect ()
+
+/-- Prepare the original word, refining its source only if the retained evidence leaves it unresolved. -/
+def acquire {tau : CoherentNamed} (input : State.Input tau) (word : SeparatedWords.Word) (delta : Rational)
+    (positive : 0 < delta) : Report input word delta :=
+  acquireWithNumerical input word delta (fun _ => numerical input word delta positive)
 
 /-- A cached original rational reading bypasses symbolic inspection and preserves the entire numerical state. -/
 theorem acquire_cached_rational {tau : CoherentNamed} (input : State.Input tau)
@@ -145,7 +145,7 @@ theorem acquire_cached_rational {tau : CoherentNamed} (input : State.Input tau)
     (uncached : input.provider = none) (unseparated : input.separation = none)
     (word : SeparatedWords.Word) (delta : Rational) (positive : 0 < delta) :
     acquire input word delta positive = rational input reading word delta := by
-  unfold acquire
+  unfold acquire acquireWithNumerical
   rewrite [uncached, unseparated, cached]
   rfl
 
@@ -168,7 +168,7 @@ theorem acquire_zero_root {tau : CoherentNamed} (input : State.Input tau)
   cases uncached
   change separation = none at unseparated
   cases unseparated
-  unfold acquire
+  unfold acquire acquireWithNumerical
   dsimp only
   cases cachedReading with
   | some reading => exact ⟨rfl, rfl⟩
@@ -222,7 +222,7 @@ private theorem start_exact_properties (input : Annotated) (value : Canonical)
   obtain ⟨sidecar, selected, same⟩ := input.rationalValue_evidence value known
   have sidecarReal : sidecar.value.im = 0 := (congrArg Canonical.im same).trans real
   have nonreal : ¬ sidecar.value.im ≠ 0 := fun unequal => unequal sidecarReal
-  unfold acquire State.start
+  unfold acquire acquireWithNumerical State.start
   dsimp only
   rewrite [selected]
   unfold Provenance.infer
@@ -258,7 +258,7 @@ private theorem start_rational_properties (input : Annotated) (value : Canonical
   have sidecarNonreal : sidecar.value.im ≠ 0 := by
     intro zero
     exact nonreal ((congrArg Canonical.im same).symm.trans zero)
-  unfold acquire State.start
+  unfold acquire acquireWithNumerical State.start
   dsimp only
   rewrite [selected]
   unfold Provenance.infer

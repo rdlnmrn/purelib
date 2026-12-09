@@ -26,7 +26,6 @@ open Purelib.Curves.Hyperelliptic.Family
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Dense.Bivariate.Resultant (derivativeResultant)
 
-set_option genInjectivity false in
 /-- The complete algebraic connection at one regular parameter. The retained fibre, infinity jet,
 squarefree preparation, rows and primitives use the same original coefficients. -/
 structure AlgebraicFibreConnection (family : RegularHyperellipticFamily) (parameter : Canonical)
@@ -116,7 +115,6 @@ theorem row_coefficient_eq (conn : AlgebraicFibreConnection family parameter lea
 
 end AlgebraicFibreConnection
 
-set_option genInjectivity false in
 /-- The exact connection at every regular parameter of the original family. -/
 structure AlgebraicConnectionResult (family : RegularHyperellipticFamily) where
   /-- Construct the full `AlgebraicFibreConnection` package at any regular parameter in `family.region`. -/

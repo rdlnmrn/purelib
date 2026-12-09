@@ -250,7 +250,6 @@ theorem ownerPath_chainRaw (budget : PreparedTraceBudget segment left right)
         (subdivision.requests.map fun request => segment.pointAt request.endpoint.parameter) := by
   rw [ownerPath_vertices budget subdivision fits, traceVertices_chainRaw]
 
-set_option genInjectivity false in
 /-- A retained budgeted subdivision together with its original owner path and exact trace-vertex equation.
 
 The original starting owner, terminal owner and request list remain those of the stored subdivision, with each request's

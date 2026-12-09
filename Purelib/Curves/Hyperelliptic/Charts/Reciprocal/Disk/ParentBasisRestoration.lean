@@ -160,7 +160,6 @@ variable {energies : BasisEnergyData
     coefficients joinTarget}
   {endpointTarget joining : Coordinate}
 
-set_option genInjectivity false in
 /-- Retained source value, restored value and radial potential for one endpoint. -/
 structure RestoredEndpoint where
   /-- The retained source endpoint value. -/
@@ -170,7 +169,6 @@ structure RestoredEndpoint where
   /-- The cached restored endpoint potential. -/
   potentialValue : Gaussian
 
-set_option genInjectivity false in
 /-- Source-joining, chart-endpoint and radial-potential laws for one restored endpoint. -/
 structure RestoredEndpointLaws (coefficients : GaussianVector genus)
     (endpointTarget joining : Coordinate)
@@ -182,7 +180,6 @@ structure RestoredEndpointLaws (coefficients : GaussianVector genus)
   /-- The endpoint potential retains the actual radial value and endpoint transport. -/
   potential_eq : restoredPotential = potential radialValue sampleValue restoredValue
 
-set_option genInjectivity false in
 /-- The endpoint-restored parent trace and its retained source comparisons.
 
 The cached core summary reuses the actual chart path, while both radial potentials and all endpoint detours remain
@@ -417,7 +414,6 @@ theorem trace_lower (restored :
 
 end EndpointRestoration
 end BasisBoundarySample
-set_option genInjectivity false in
 /-- One scalar target pays internal cell and junction errors, endpoint restoration, and incoming joins, before any
 polynomial or coefficient choice. -/
 structure ParentBasisRestorationAllowance (count : Nat) (allowance : Coordinate) where

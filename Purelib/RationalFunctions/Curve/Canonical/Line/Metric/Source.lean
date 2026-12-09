@@ -46,7 +46,6 @@ open Radial
 
 namespace MetricSources
 
-set_option genInjectivity false in
 /-- An actual affine-interval expression retains its exact quotient caches, constructed program and completed head.
 
 The original endpoint and parameter values remain indices. The stored
@@ -225,7 +224,6 @@ private theorem canonical_norm_bounds {parameter : Rational} (source : Diamond.S
   rewrite [source.curves_eq side, source.floor_eq, source.ceiling_eq]
   exact Diamond.side_norm_bounds parameter source.positive side time start stop
 
-set_option genInjectivity false in
 /-- Positivity, coefficient realization, inverse identity and positive orientation of the Gram map. -/
 structure MapData (form : Gram Rational) (map inverse : Matrix2.Invertible Rational) : Prop where
   /-- The original supplied Gram principal minors are positive. -/
@@ -237,7 +235,6 @@ structure MapData (form : Gram Rational) (map inverse : Matrix2.Invertible Ratio
   /-- The same original supplied map is positively oriented. -/
   oriented : 0 < map.matrix.determinant
 
-set_option genInjectivity false in
 /-- Retained forward and inverse diamond vertices, curve readback, whole preparations and axis partitions. -/
 structure VertexPartitions (map inverse : Matrix2.Invertible Rational)
     (curves : VectorData RationalCurve 4) where
@@ -258,7 +255,6 @@ structure VertexPartitions (map inverse : Matrix2.Invertible Rational)
   /-- The independently computed inverse-image event partitions. -/
   targetPartitions : Diamond.PartitionBank preimages
 
-set_option genInjectivity false in
 /-- Defining equations tying the shared Gram denominator bounds, reciprocal and contraction block to `form`. -/
 structure DenominatorScheduleLaws (form : Gram Rational) (lower upper reciprocal : Rational) (block : Nat) : Prop where
   /-- The lower bound uses the same original Gram trace and quadrance. -/
@@ -270,7 +266,6 @@ structure DenominatorScheduleLaws (form : Gram Rational) (lower upper reciprocal
   /-- The schedule belongs to those same actual denominator bounds. -/
   block_eq : block = Geometric.Contraction.block lower upper
 
-set_option genInjectivity false in
 /-- Shared Gram image denominator bounds, reciprocal ceiling and geometric contraction block. -/
 structure DenominatorSchedule (form : Gram Rational) where
   /-- The shared genuine image denominator lower bound. -/
@@ -284,7 +279,6 @@ structure DenominatorSchedule (form : Gram Rational) where
   /-- Defining equations for the shared denominator bounds, reciprocal and contraction block. -/
   laws : DenominatorScheduleLaws form lower upper reciprocal block
 
-set_option genInjectivity false in
 /-- Retained image-cell programs, whole-side interval sources and independently cut canonical cell sources. -/
 structure ProgramBanks (form : Gram Rational) (curves : VectorData RationalCurve 4)
     (canonical : Diamond.Source form.determinant)
@@ -308,7 +302,6 @@ structure ProgramBanks (form : Gram Rational) (curves : VectorData RationalCurve
       form.determinant (cellAt (targetPartitions.get side) entry).lower
       (cellAt (targetPartitions.get side) entry).upper canonical.floor canonical.ceiling))
 
-set_option genInjectivity false in
 /-- Retained forward midpoint quadrants, cell homographies, normalized homographies and radial floors. -/
 structure ForwardTables (form : Gram Rational) (curves : VectorData RationalCurve 4)
     (vertices : VectorData Canonical 4) (sourcePartitions : Diamond.PartitionBank vertices)
@@ -336,7 +329,6 @@ structure ForwardTables (form : Gram Rational) (curves : VectorData RationalCurv
   minima_retained : ∀ occurrence : Diamond.Occurrence vertices sourcePartitions,
     (minima.get occurrence.1) occurrence.2 = (cells.get occurrence.1).minimum occurrence.2
 
-set_option genInjectivity false in
 /-- Retained inverse-cell quadrant and homography tables together with the exhaustive occurrence pairing. -/
 structure InversePairing (form : Gram Rational) (map inverse : Matrix2.Invertible Rational)
     (curves : VectorData RationalCurve 4) (mapData : MapData form map inverse)
@@ -362,7 +354,6 @@ structure InversePairing (form : Gram Rational) (map inverse : Matrix2.Invertibl
 
 end MetricSources
 
-set_option genInjectivity false in
 /-- Actual metric-image and canonical refinement sources retain their original geometric and program parents.
 
 The two independent axis partitions, radial parameter tables and exhaustive

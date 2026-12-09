@@ -66,7 +66,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     request.grid.faces.regulars} {floor : Nat}
 
 open Purelib.Curves in
-set_option genInjectivity false in
 /-- Retain shared Newton and contact budgets for the actual sewn paired increment polygon.
 
 The original paired primitive comparison and cut request use quarter-target allowances on the same prepared annulus and

@@ -104,7 +104,6 @@ public abbrev AffineProjectionStep (volume : SectionVolume equation partition)
   { step : Rational // volume.affineDirectionalSlope leaf index direction ≠ 0 ∧
     step = -(volume.affineExtension leaf index point) / volume.affineDirectionalSlope leaf index direction }
 
-set_option genInjectivity false in
 /-- The result of projecting along one line into the specified original sampled tetrahedron.
 
 The unsuccessful cases retain the actual obstruction in the chosen
@@ -227,7 +226,6 @@ namespace TriangleTransfer
 
 variable {other : box.Partition} {sourceLeaf : Fin partition.leaves.length} {corners : Fin 3 → Fin 3 → Rational}
 
-set_option genInjectivity false in
 /-- The checked whole-triangle transfer into one specified original target tetrahedron.
 
 A refusal retains the first failing source corner and its signed
@@ -244,7 +242,6 @@ public inductive Inspection (volume : SectionVolume equation partition) (next : 
   | obstructed (corner : Fin 3) (result : AffineProjection next targetLeaf index (corners corner) direction)
       (failure : result.Obstructed)
 
-set_option genInjectivity false in
 /-- A once-checked affine corner zero in the specified target occurrence. -/
 private structure CornerProjection (next : SectionVolume equation other) (targetLeaf : Fin other.leaves.length)
     (index : Fin 6) (point direction : Fin 3 → Rational) where

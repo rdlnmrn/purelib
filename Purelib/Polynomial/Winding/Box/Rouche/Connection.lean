@@ -37,7 +37,6 @@ namespace Purelib.Polynomial.Winding.Box.Rouche.Connection
 
 /-! ## Rouché-connected rational owner boxes -/
 
-set_option genInjectivity false in
 /-- One oriented finite Rouché comparison on one displayed rational box. -/
 structure OrientedRouche
     (base target : CoefficientPolynomial) (box : Box) where
@@ -50,7 +49,6 @@ structure OrientedRouche
 
 constructive_injectivity OrientedRouche
 
-set_option genInjectivity false in
 /-- A symmetric record that the two polynomial readings are joined on one
 rational box by a finite Rouché calculation.  Equality is the zero-length
 piece; the two oriented cases make path reversal data-preserving. -/

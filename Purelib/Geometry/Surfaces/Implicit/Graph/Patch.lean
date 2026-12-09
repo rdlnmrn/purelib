@@ -25,7 +25,6 @@ open Purelib.Geometry.Plane (Point)
 open Purelib.Geometry.Space (Box)
 open Purelib.Polynomial.Multivariate (Sparse)
 
-set_option genInjectivity false in
 /-- The original secant intervals and two opposing face evaluations of one box. -/
 public structure PatchTests (equation : Sparse Rational 3) (box : Box) (normal : Fin 3) where
   /-- The three original axis secant enclosures. -/
@@ -57,7 +56,6 @@ public instance {secants : Bounds} (orientation : StrictSign secants) (upper : B
 
 end PatchTests
 
-set_option genInjectivity false in
 /-- A regular implicit graph over the two original transverse intervals of its box.
 
 The normal axis has one uniform signed secant throughout the box. Its two
@@ -75,7 +73,6 @@ public structure Patch (equation : Sparse Rational 3) (box : Box) (normal : Fin 
 
 namespace PatchTests
 
-set_option genInjectivity false in
 /-- Outcome of checking a single original box for a covered implicit graph.
 
 An unresolved result retains its original bounds and all decisions made.

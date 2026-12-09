@@ -25,7 +25,6 @@ open Purelib.Polynomial
 public section
 open Purelib.Data.Gaussian.Basic.Canonical
 
-set_option genInjectivity false in
 /-- Retain the compiled child polynomial and its exact unit-parameter integral.
 
 The source and endpoints index this original cache. Specification equalities

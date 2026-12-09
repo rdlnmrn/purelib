@@ -245,7 +245,6 @@ public theorem face_decode (mesh : Mesh budget) (coordinates : Coordinates mesh)
   have same : encode mesh coordinates position = index := encode_decode mesh coordinates index
   exact (congrArg mesh.triangulation.faces same.symm).trans (face_encode mesh coordinates position)
 
-set_option genInjectivity false in
 /-- The original point Coordinate, family and both saved programs at one retained leaf/sheet/half position.
 
 This structure retains the complete original Coordinate explicitly,

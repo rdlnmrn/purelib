@@ -134,7 +134,6 @@ variable {source target : UnitVertex} {degree : RootDegree} {degreeTwo : 2 ≤ d
   (roots : Unit.Move.Path.Preparation.Prepared.Roots move last.roots)
   (label : Fin degree.value) (leftStart rightStart : Nat)
 
-set_option genInjectivity false in
 /-- The saved original endpoint programs, dyadic target word and all ordered paid point steps. -/
 public structure MovePointPath
     (packet : EdgeMoveEndpoints first last move roots label leftStart rightStart)
@@ -251,7 +250,6 @@ section
 
 universe u
 
-set_option genInjectivity false in
 /-- Actual endpoint programs, ordered clock word and shared paid point steps. -/
 public structure AnchoredPointPath {left right : GaussianPolynomial}
     (bridge : OwnerBridge left right) (inputs : InteriorStep.Inputs bridge)

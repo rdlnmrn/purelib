@@ -1,11 +1,9 @@
 module
-import Purelib.Approximation.CCL.Cylinder.Spread
 public import Purelib.Approximation.CCL.Prefix.Observation
 import Purelib.Approximation.Rational.Budget.Dyadic
 import Purelib.Data.CCL.Encoding.Block.Basic
 import Purelib.Data.CCL.Encoding.Cylinder.Basic
 import Purelib.Data.Rat.Distance.Basic
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Projective.Chordal.Basic
 import Purelib.Geometry.Projective.Line.Basic
 public import Purelib.Measure.Classified.Threshold
@@ -14,7 +12,6 @@ import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Tactic.Ring
 
 open Purelib
 
@@ -65,35 +62,11 @@ theorem completedPrefixProbeBound_thresholdResolved_of_margin
       (Prefix.completedPrefixProbeBound blocks witness witnessRealizes probe factor
         factorPositive.le sensitive)
       threshold := by
-  let radius := factor * Cylinder.cylinderSpread blocks
-  have radiusNonnegative : 0 ≤ radius :=
-    Fraction.Order.Arithmetic.mul_nonneg_direct factorPositive.le
-      (Cylinder.cylinderSpread_nonneg blocks)
-  have widthSmall := Prefix.completedPrefixProbeBound_width_lt_requested
-    witness witnessRealizes probe factor factorPositive sensitive
-    margin marginPositive enough
-  have radiusSmall : radius < margin := by
-    calc
-      radius = radius + 0 := by ring1
-      _ ≤ radius + radius := add_le_add le_rfl radiusNonnegative
-      _ = 2 * radius := by ring1
-      _ = (Prefix.completedPrefixProbeBound blocks witness witnessRealizes probe
-          factor factorPositive.le sensitive).width := by
-        rw [Prefix.completedPrefixProbeBound_width]
-      _ < margin := widthSmall
-  change threshold ≤ probe witness - radius ∨
-    probe witness + radius < threshold
-  rcases separated with inside | outside
-  · apply Or.inl
-    have shifted := Fraction.Order.Arithmetic.sub_le_sub_right_direct
-      ((Fraction.Order.Arithmetic.add_lt_add_left_direct
-        radiusSmall threshold).le.trans inside) radius
-    calc
-      threshold = (threshold + radius) - radius := by ring1
-      _ ≤ probe witness - radius := shifted
-  · apply Or.inr
-    exact (Fraction.Order.Arithmetic.add_lt_add_left_direct
-      radiusSmall (probe witness)).trans_le outside
+  exact Measure.ThresholdResolved.of_margin
+    (Prefix.completedPrefixProbeBound_contains blocks witness witnessRealizes probe factor
+      factorPositive.le sensitive witnessRealizes)
+    (Prefix.completedPrefixProbeBound_width_lt_requested witness witnessRealizes probe factor
+      factorPositive sensitive margin marginPositive enough) separated
 
 end Purelib.Approximation.CCL.Prefix
 

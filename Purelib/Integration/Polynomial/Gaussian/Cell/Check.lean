@@ -21,7 +21,6 @@ completed object is consulted by these comparisons.
 
 namespace Purelib.Integration.Polynomial.Gaussian.Cell.Check
 
-set_option genInjectivity false in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 /-- The executable parameter, reading and error data of an original local polynomial observation.
@@ -36,7 +35,6 @@ deriving DecidableEq
 
 constructive_injectivity LocalView
 
-set_option genInjectivity false in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Polynomial.Gaussian.Cell in
@@ -143,7 +141,6 @@ theorem cellView_injective (first second : Basic.CellModel)
 
 end
 
-set_option genInjectivity false in
 open Purelib.Integration.Polynomial.Gaussian.Cell in
 /-- Retained unequal executable views certifying that the restored cell differs from the original source.
 

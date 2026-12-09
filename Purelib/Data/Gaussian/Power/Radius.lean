@@ -25,7 +25,6 @@ open Purelib.Data.Vector.Scan
 open Purelib.Algebra.FiniteSum.Fin
 open Purelib.Algebra.FiniteSum.Rational.Order
 
-set_option genInjectivity false in
 /-- Nonnegativity and caching specification equalities for finite radius and growth power tables. -/
 structure RadiusLaws (count : Nat) (radius : Rational)
     (powers : Vector Rational (count + 1)) (powerTotal growth : Rational)
@@ -43,7 +42,6 @@ structure RadiusLaws (count : Nat) (radius : Rational)
   /-- The growth total consumes the same stored finite table. -/
   growthTotal_eq : growthTotal = sumFin (fun index : Fin count => growthPowers index.castSucc)
 
-set_option genInjectivity false in
 /-- Cached finite powers and their totals for one nonnegative squared-radius bound.
 
 The radius and finite count remain indices. Both power tables retain the

@@ -173,7 +173,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {parents : List (CenteredEdge curve differential)} {extra :
     List Purelib.Riemann.Normalization.InverseRootPolynomial.Gaussian}
 
-set_option genInjectivity false in
 /-- The numerical fields are cached together with their actual request and mesh readback. Alternative generated caches
 use these same exact contracts. -/
 structure RequestedFragments (mesh : PreparedParentSplitting.PreparedSplitMesh cuts parents extra) (bounds :

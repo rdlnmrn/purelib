@@ -136,7 +136,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   {comparison : ArcSamples.Data regular cell} {target :
     Coordinate} {floor : Nat}
 
-set_option genInjectivity false in
 /-- Cached coordinate, scalar-energy and basis-energy bounds, scales and floor indices for `AreaRequest`. -/
 structure AreaScaleData (comparison : ArcSamples.Data regular cell) where
   /-- The cached uniform reference-coordinate polynomial bounds. -/
@@ -156,7 +155,6 @@ structure AreaScaleData (comparison : ArcSamples.Data regular cell) where
   /-- The cached spatial floor paying both scalar and basis energy targets. -/
   energyFloor : Nat
 
-set_option genInjectivity false in
 /-- Cached spatial, angular, cost, tolerance, coordinate-step and mesh data for `AreaRequest`. -/
 structure AreaMeshData (comparison : ArcSamples.Data regular cell)
     (owners : ParentOwners.OwnedEndpoints regular cell) (target : Coordinate) (floor : Nat)
@@ -174,7 +172,6 @@ structure AreaMeshData (comparison : ArcSamples.Data regular cell)
   /-- The cached dyadic chart mesh retaining the actual original endpoint owners. -/
   mesh : Mesh regular owners.model spatial.depth tolerance floor
 
-set_option genInjectivity false in
 /-- Coordinate-target, coordinate-floor and energy-scale definition laws for `AreaRequest`. -/
 structure AreaScaleLaws (comparison : ArcSamples.Data regular cell) (target : Coordinate) (floor : Nat)
     (scales : AreaScaleData comparison) : Prop where
@@ -201,7 +198,6 @@ structure AreaScaleLaws (comparison : ArcSamples.Data regular cell) (target : Co
       max (Search.firstQuarterBelow scales.energyScale scales.coordinateFloor target)
         (Search.firstQuarterBelow scales.basisScale scales.coordinateFloor target)
 
-set_option genInjectivity false in
 /-- Energy-payment, count, cost and tolerance-allocation laws for `AreaRequest`. -/
 structure AreaToleranceLaws (comparison : ArcSamples.Data regular cell)
     (owners : ParentOwners.OwnedEndpoints regular cell) (target : Coordinate) (floor : Nat)
@@ -229,7 +225,6 @@ structure AreaToleranceLaws (comparison : ArcSamples.Data regular cell)
   /-- The finite chart area cost times tolerance is strictly below the quarter-area target. -/
   paid : meshData.cost * meshData.tolerance < target / 4
 
-set_option genInjectivity false in
 /-- Orientation, padded-disk, mesh-width, coordinate-step and endpoint-owner laws for `AreaRequest`. -/
 structure AreaGeometryLaws (comparison : ArcSamples.Data regular cell)
     (owners : ParentOwners.OwnedEndpoints regular cell) (target : Coordinate) (floor : Nat)
@@ -252,7 +247,6 @@ structure AreaGeometryLaws (comparison : ArcSamples.Data regular cell)
   /-- The retained last chart endpoint has exactly the original last owner. -/
   last_owner : meshData.mesh.last.point = owners.last
 
-set_option genInjectivity false in
 /-- A finite request for the full retained arc-area and cap-chart polygon comparison.
 
 The cached spatial depth and vertex tolerance pay primitive area, coordinate clearance, angular orientation and both
@@ -594,7 +588,6 @@ variable {index depth stage : Nat} {box : Geometry.Rational.Box}
   {request : AreaRequest comparison owners target
     floor} {minimum : Nat}
 
-set_option genInjectivity false in
 /-- Cached actual chart vertices and coordinate polynomial with full original-path comparison certificates. -/
 structure Evaluation (charts : ChartMesh request.mesh capSample minimum)
     (original : ParentCells.ComparedCell comparison source capSample depth) (stage : Nat) where

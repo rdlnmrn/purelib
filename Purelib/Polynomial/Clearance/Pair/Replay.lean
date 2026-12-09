@@ -45,7 +45,6 @@ namespace Purelib.Polynomial.Clearance.Pair.Replay
 
 open Fraction.Order
 
-set_option genInjectivity false in
 /-- Two displayed rational-polynomial cofactors proposed for an exact Bezout identity.
 
 The coefficient tables are untrusted input until checked against the original polynomial pair. -/
@@ -120,7 +119,6 @@ public theorem bound_le_values {p q : Basic.CoordinatePolynomial} (coprime :
         (add_nonneg (Arithmetic.sq_nonneg_direct _) (Arithmetic.sq_nonneg_direct _))
     _ = _ := mul_comm _ _
 
-set_option genInjectivity false in
 /-- Exact evidence explaining rejection of a proposed clearance witness or requested bound.
 
 The alternatives retain a nonpositive request, a failed coefficient identity, or the checked cofactors and computed
@@ -143,7 +141,6 @@ inductive Failure where
 
 constructive_injectivity Failure
 
-set_option genInjectivity false in
 /-- Retain checked cofactors and their computed bound for downstream use.
 
 The same checked cofactors, computed majorant and original interval identify the reconstructed certificate and its exact

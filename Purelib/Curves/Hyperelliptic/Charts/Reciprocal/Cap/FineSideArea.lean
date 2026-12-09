@@ -246,7 +246,6 @@ stage. -/
         charts.2.1.first.request.prepared.coordinates ×
         EndpointJoinData charts.2
 
-set_option genInjectivity false in
 /-- Operational joins belong to the actual retained endpoints of the fine polygons. The endpoint records certify their
 positions in those polygons. -/
 structure EndpointJoins {parents : List (Parent curve differential)} {bank : Bank cap differential
@@ -483,7 +482,6 @@ variable {first last : InverseRootPolynomial.Gaussian}
   {owner : Riemann.Topology.SquareRootContinuationChain.Owner
     ((HyperellipticReciprocal.polynomial curve).eval first)}
 
-set_option genInjectivity false in
 /-- A shared polynomial-stage request for separate original cap-side chart polygons.
 
 The retained parent and child requests pay both internal path areas and the polygon of parent totals, preserving the
@@ -527,7 +525,6 @@ theorem floor_le (request : SeparatedAreaRequest data totalTarget
   rw [request.index_eq]
   exact request.polynomial.floor_le.trans (Data.Nat.Order.le_max_left _ _)
 
-set_option genInjectivity false in
 /-- Cached polynomial, fine-chart, polygon, integration and block data for `Evaluation`. -/
 structure EvaluationData (request : SeparatedAreaRequest data totalTarget areaTarget floor)
     (capSample : Primitives.Sample cap differential index box) where
@@ -548,7 +545,6 @@ structure EvaluationData (request : SeparatedAreaRequest data totalTarget areaTa
   /-- The actual original direct refinement blocks on the retained parent cache. -/
   blocks : DirectBlockRefinement data.cache.parents
 
-set_option genInjectivity false in
 /-- Path, polygon, integration and refinement-block readback laws for `Evaluation`. -/
 structure EvaluationReadbackLaws (request : SeparatedAreaRequest data totalTarget areaTarget floor)
     (capSample : Primitives.Sample cap differential index box)
@@ -564,7 +560,6 @@ structure EvaluationReadbackLaws (request : SeparatedAreaRequest data totalTarge
   /-- The refinement blocks are exactly those of the original polynomial comparison. -/
   blocks_eq : payload.blocks = payload.polynomial.blocks
 
-set_option genInjectivity false in
 /-- Count, chart-area decomposition, integration-total and paid-target laws for `Evaluation`. -/
 structure EvaluationComparisonLaws (request : SeparatedAreaRequest data totalTarget areaTarget floor)
     (capSample : Primitives.Sample cap differential index box)
@@ -583,7 +578,6 @@ structure EvaluationComparisonLaws (request : SeparatedAreaRequest data totalTar
   /-- The actual original chart and integration areas satisfy the requested area target. -/
   area_close : Basic.normSq (payload.chart.area - payload.right.area) < areaTarget
 
-set_option genInjectivity false in
 /-- Cached original fine polygons, endpoint joins and integration-path summaries.
 
 Exact source and block readbacks retain the original computation, while the chart decomposition includes both internal

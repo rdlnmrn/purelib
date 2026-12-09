@@ -56,7 +56,6 @@ private def locateTargetSheet (payments : SourcePayments saved initial requested
     ((congrArg (targetTablePosition payments payments.endpoints source) same).trans
       (targetTablePosition_tableSheet payments payments.endpoints source position))⟩
 
-set_option genInjectivity false in
 /-- The paid higher-root selection and the exact original signed target in its retained component. -/
 public structure Higher (payments : SourcePayments saved initial requested)
     (source : Fin saved.sources.positions.length) (component : Fin prepared.components.components.length)

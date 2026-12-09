@@ -106,7 +106,6 @@ theorem interval_inside (regular : parameter ≠ criticalValue site)
   ClearBoxPaths.Route (Paths.polynomial parameter) (box site parameter quarter first regular)
     (coordinate site parameter 2 quarter positive first) (coordinate site parameter 2 quarter positive last)
 
-set_option genInjectivity false in
 /-- Factory equalities for the retained reading caches, sharp clearance and spatial route of one spatial block. -/
 structure GeometryLaws (reading : Reading actual first firstInside) (targetReading : Reading actual last lastInside)
     (regular : parameter ≠ criticalValue site) (payment : (last - first) ^ 2 ≤ quarterRadius 1 7)
@@ -127,7 +126,6 @@ structure GeometryLaws (reading : Reading actual first firstInside) (targetReadi
     (source_inside (positive := positive) regular)
     (target_inside (positive := positive) regular payment)
 
-set_option genInjectivity false in
 /-- The two original Reading caches and whole sharp-clearance/route factories retained for one actual spatial block.
 
 Each value is an existing parent container. The exact field equations bind
@@ -683,7 +681,6 @@ attribute [local irreducible] Readings.ofLeg Readings.Samples.build Readings.Edg
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add
 
-set_option genInjectivity false in
 /-- Factory equalities for the retained reading, sample, edge and chain banks of one sampled root trace. -/
 structure RootTraceLaws (leg : Leg site parameter quarter) {budgetAccuracy : Leg.TraceAccuracy leg}
     (budget : Leg.TraceBudget leg budgetAccuracy)
@@ -707,7 +704,6 @@ structure RootTraceLaws (leg : Leg site parameter quarter) {budgetAccuracy : Leg
   /-- The complete retained Chain is the original direct fold of the same stored Edge bank. -/
   chain_eq : chain = Readings.Edges.chain edges
 
-set_option genInjectivity false in
 /-- An exact cache view of one original sampled Chain and its actual retained vertex and edge banks.
 
 Only original dependent containers, original Reading/ResidualObservation/
@@ -990,7 +986,6 @@ attribute [local irreducible] Readings.ofLeg Geometries.build cover
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add
 
-set_option genInjectivity false in
 /-- Factory equalities for the retained leg, readings, geometries, source attachment and covered chain. -/
 structure CoverageLaws (original : Leg site parameter quarter) (leg : Leg site parameter quarter)
     (readings : Readings leg.actual (0 :: times) times_inside)
@@ -1009,7 +1004,6 @@ structure CoverageLaws (original : Leg site parameter quarter) (leg : Leg site p
   chain_eq : chain = cover 0 times times_inside readings leg.regular _ times_steps times_payment
     geometries source.attached.owner
 
-set_option genInjectivity false in
 /-- One original quarter and all its actual reading, geometry, attachment and covered-chain caches.
 
 Every component is an existing owner/container. Factory equalities link the

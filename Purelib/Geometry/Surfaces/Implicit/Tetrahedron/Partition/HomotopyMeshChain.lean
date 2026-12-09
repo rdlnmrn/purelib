@@ -69,7 +69,6 @@ public theorem eventWindow (phases : PhaseMeshes saved proper)
     exact phases.eventTime_unique_between pair ((saved.mem_events time).mpr ⟨vertex, event⟩)
       between.1 between.2
 
-set_option genInjectivity false in
 /-- An axial attempt keeps the exact regional inspection and any ensuing mesh comparison.
 
 The region is indexed by the shared event of two consecutive original
@@ -113,7 +112,6 @@ private def firstAxis {phases : PhaseMeshes saved proper} {pair : Fin (phases.cl
     | false => exact (absent seen).elim
     | true => exact some ⟨axis, seen⟩
 
-set_option genInjectivity false in
 /-- The paid axial comparison or an actual changed-cell fallback using the same phase meshes. -/
 public inductive EventCheck (phases : PhaseMeshes saved proper)
     (pair : Fin (phases.clocks.intervals.length - 1))
@@ -160,7 +158,6 @@ public def EventCheck.eulerAgreement {phases : PhaseMeshes saved proper}
       some ⟨first.euler?_eq.trans ((congrArg some same).trans last.euler?_eq.symm)⟩
   | _ => none
 
-set_option genInjectivity false in
 /-- Original attempts on each of the three axes at every actual interior event.
 
 An unresolved event keeps all three original results, including any
@@ -279,7 +276,6 @@ public structure Agreement (chain : phases.Chain) : Prop where
   /-- Each original interior clock retained an accepted replacement. -/
   crossed : ∀ pair, (chain.acceptedEvent pair).isSome = true
 
-set_option genInjectivity false in
 /-- The finished phase comparison or an original unresolved mesh or event.
 
 The result is indexed by the entire original chain. All unresolved midpoint

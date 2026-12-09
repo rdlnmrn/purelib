@@ -64,7 +64,6 @@ variable {denominatorMargin : Fraction.Rational}
 variable {marginPositive : 0 < denominatorMargin}
 variable {atom : Geometry.Projective.Hermitian.Atom}
 
-set_option genInjectivity false in
 /-- One nonzero child in the full requested refinement of one attached
 condition-profile boundary event. -/
 structure BoundaryCompleteRequestEntry

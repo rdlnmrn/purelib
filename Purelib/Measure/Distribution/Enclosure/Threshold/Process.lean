@@ -5,6 +5,7 @@ import Purelib.Measure.Distribution.Basic
 public import Purelib.Measure.Weighted.Enclosure.Process
 public import Purelib.Measure.Classified.FixedLawProcess
 import Purelib.Measure.Classified.Basic
+import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Measure.Classified.Threshold
 public import Purelib.Measure.Distribution.Enclosure.Threshold
 import Purelib.Measure.Event.RationalOrder
@@ -64,6 +65,37 @@ def toThresholdClassificationProcess {α : Type}
   refinesInitial state atom member :=
     thresholdStatus_refines (process.refinesInitial state atom member)
 
+/-- Form threshold probability bounds using the original request at a supplied resolving width. -/
+def thresholdBoundAtBudget {α : Type}
+    {distribution : Distribution α}
+    (process : Measure.PointwiseEnclosureProcess distribution)
+    (threshold : Fraction.Rational)
+    (budget : Fraction.Rational → Fraction.Rational)
+    (budgetPositive : ∀ epsilon, 0 < epsilon → 0 < budget epsilon)
+    (requestResolved : ∀ state epsilon positive atom,
+      atom ∈ distribution.atoms →
+        ThresholdResolved
+          (process.ranges (process.request state (budget epsilon) (budgetPositive epsilon positive)) atom.item)
+          threshold) : Approximation.BoundProcess where
+  State := process.State
+  bound state := eventBound
+    (distribution.thresholdFrontier (process.ranges state) threshold)
+  initial := process.initial
+  request state epsilon positive := process.request state (budget epsilon) (budgetPositive epsilon positive)
+  request_refines state epsilon positive :=
+    distribution.thresholdFrontier_eventBound_refines
+      (process.ranges (process.request state (budget epsilon) (budgetPositive epsilon positive)))
+      (process.ranges state) threshold
+      (process.request_refines state (budget epsilon) (budgetPositive epsilon positive))
+  accurate state epsilon positive := by
+    rw [distribution.thresholdFrontier_width_eq_zero_of_resolved]
+    · exact positive
+    · exact requestResolved state epsilon positive
+  refinesInitial state :=
+    distribution.thresholdFrontier_eventBound_refines
+      (process.ranges state) (process.ranges process.initial) threshold
+      (process.refinesInitial state)
+
 /-- Read the original enclosure states as threshold probability bounds when every request resolves all retained atom
 ranges.
 
@@ -77,25 +109,27 @@ def toThresholdBoundProcess {α : Type}
       atom ∈ distribution.atoms →
         ThresholdResolved
           (process.ranges (process.request state epsilon positive) atom.item)
-          threshold) : Approximation.BoundProcess where
-  State := process.State
-  bound state := eventBound
-    (distribution.thresholdFrontier (process.ranges state) threshold)
-  initial := process.initial
-  request := process.request
-  request_refines state epsilon positive :=
-    distribution.thresholdFrontier_eventBound_refines
-      (process.ranges (process.request state epsilon positive))
-      (process.ranges state) threshold
-      (process.request_refines state epsilon positive)
-  accurate state epsilon positive := by
-    rw [distribution.thresholdFrontier_width_eq_zero_of_resolved]
-    · exact positive
-    · exact requestResolved state epsilon positive
-  refinesInitial state :=
-    distribution.thresholdFrontier_eventBound_refines
-      (process.ranges state) (process.ranges process.initial) threshold
-      (process.refinesInitial state)
+          threshold) : Approximation.BoundProcess :=
+  thresholdBoundAtBudget process threshold id (fun _ positive => positive) requestResolved
+
+/-- A uniform positive gap from the threshold resolves every atom after one finite enclosure request.
+
+The returned process requests half of the supplied margin on the original state.
+Every resulting interval admits the original reading and has width strictly below
+the gap, so its event probability has zero unresolved weight. -/
+def toThresholdBoundProcessOfMargin {α : Type} {distribution : Distribution α}
+    (process : Measure.PointwiseEnclosureProcess distribution) (threshold margin : Fraction.Rational)
+    (positive : 0 < margin) (value : α → Fraction.Rational)
+    (admitted : ∀ state atom, atom ∈ distribution.atoms →
+      (process.ranges state atom.item).Contains (value atom.item))
+    (separated : ∀ atom, atom ∈ distribution.atoms →
+      threshold + margin ≤ value atom.item ∨ value atom.item + margin ≤ threshold) :
+    Approximation.BoundProcess :=
+  thresholdBoundAtBudget process threshold (fun _ => margin / 2)
+    (fun _ _ => Fraction.Order.Field.div_pos_direct positive (by decide))
+    fun state _ _ atom member => ThresholdResolved.of_margin (admitted _ atom member)
+      ((process.accurate state _ _ atom member).trans_lt (Fraction.Order.Field.half_lt_self positive))
+      (separated atom member)
 
 /-- The exact threshold-process bound contains the original event probability of any observable admitted by that state's
 retained ranges. -/

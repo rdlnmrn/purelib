@@ -115,7 +115,6 @@ theorem normSq_lower_of_half_error {lower : Fraction.Rational} {linear error : B
 open Purelib.Data.Rat in
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- Cached derivative margin, Taylor coefficient and positive scale for the original squarefree polynomial on its
 retained box.
 
@@ -179,7 +178,6 @@ open Purelib.Data.Rat in
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial.Dense.Gaussian in
 open Purelib.RootIsolation in
-set_option genInjectivity false in
 /-- An original extracted Newton band with retained Taylor smallness and radius allowance.
 
 The exact squarefree profile and winding-state owner index the extraction output and both scalar certificates. -/

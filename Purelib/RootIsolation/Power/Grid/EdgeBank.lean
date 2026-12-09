@@ -38,7 +38,6 @@ variable {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Box}
 
 namespace EdgeBank
 
-set_option genInjectivity false in
 /-- One original grid edge with its cached finite transport and exact stored endpoint matching.
 
 The original edge retains its line and endpoint witnesses. Its transport
@@ -114,7 +113,6 @@ theorem lookup_mem (key : Gaussian.Basic.Canonical × Gaussian.Basic.Canonical) 
 
 end Entry
 
-set_option genInjectivity false in
 /-- A stored actual edge path with its orientation and exact requested endpoint identities.
 
 Backward traversal retains the original forward path data and uses its

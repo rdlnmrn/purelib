@@ -39,7 +39,6 @@ different unresolved atom.
 
 namespace Purelib.Geometry.Projective.Hermitian.Formula.Box
 
-set_option genInjectivity false in
 /-- Reinspection after resolving an identically-zero atom either certifies the entire formula or exposes a genuinely
 different boundary. -/
 inductive UniversalResolution

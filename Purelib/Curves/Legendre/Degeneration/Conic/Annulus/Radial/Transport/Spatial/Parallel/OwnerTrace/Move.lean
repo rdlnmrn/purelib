@@ -429,7 +429,6 @@ attribute [local irreducible] OwnerBudget.accuracy
   Entry.next CoherentRoot.StateCache.first
   Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- The original refined TraceBudget with its actual source clearance and numerical preparation floor retained once.
 
 The coarse budget's entire original Horner cache is consumed unchanged. Its
@@ -839,7 +838,6 @@ variable
   {reading : Reading leg.actual first firstInside} {targetReading : Reading leg.actual last lastInside}
   {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
 
-set_option genInjectivity false in
 /-- The actual preparation, paid move, signed comparison and OwnerLink caches for one retained chart edge.
 
 This structure retains the original operation values, not a second
@@ -1559,7 +1557,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   DensePolynomial.eval
   Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- The retained actual move and its once-built original seed, neighborhood, target point and signed root link.
 
 This structure retains the complete supplied OwnerMove and original cache
@@ -1913,7 +1910,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- The original source reading, actual paid source-to-seed comparison and its exact retained anchor.
 
 This structure binds the complete original factory results. One reference is
@@ -1951,7 +1947,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- One original primitive target together with its once-computed signed source Point and fixed source reference.
 
 This structure retains complete original factory values and equations on the
@@ -2319,7 +2314,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- The original parent and fixed source, scalar Reading, actual interior move and same-patch Point retained together.
 
 This structure retains these original values together with their whole factory

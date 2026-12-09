@@ -70,7 +70,6 @@ open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
 open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
 open Purelib.Riemann.RootContinuation
 
-set_option genInjectivity false in
 /-- A joined boundary cycle with exact owner traces and unit boundary windings.
 
 The four traces retain the original prepared banks; both owner-boundary paths carry quadrupled winding four, while the
@@ -191,7 +190,6 @@ floor and starts at the preceding bank's exact terminal owner. -/
 
 end TracedBoundaryDoublePath
 
-set_option genInjectivity false in
 /-- A joined boundary cycle with retained endpoint root names and their return equivalence.
 
 Exact name identities link both stored names to the original initial and final owners; the comparison preserves their
@@ -233,7 +231,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus}
   rw [← tour.lastRoot_eq, ← tour.firstRoot_eq]
   exact tour.rootReturn
 
-set_option genInjectivity false in
 /-- An inconclusive return check retaining the exact attempted joined tour.
 
 The owner-specific report and rejection equality describe this finite attempt without asserting that the original root

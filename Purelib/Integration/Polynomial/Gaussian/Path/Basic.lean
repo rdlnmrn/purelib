@@ -21,7 +21,6 @@ coefficient before multiplication by the complex path displacement.
 namespace Purelib.Integration.Polynomial.Gaussian.Path.Basic
 
 open Purelib.Integration.Polynomial.Gaussian.Cell in
-set_option genInjectivity false in
 /-- An ordered finite list of original Gaussian polynomial integration cells.
 
 The carrier retains each cell's endpoints, polynomial, allowance and observations without imposing a separate

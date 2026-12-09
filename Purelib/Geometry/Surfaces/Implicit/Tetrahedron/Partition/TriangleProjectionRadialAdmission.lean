@@ -23,7 +23,6 @@ variable {box other : Box} {partition : box.Partition} {otherPartition : other.P
   {equation otherEquation : Sparse Rational 3} {volume : SectionVolume equation partition}
   {next : SectionVolume otherEquation otherPartition} {center : Vector3 Rational}
 
-set_option genInjectivity false in
 /-- One original sampled volume with a strict common centre and unique positive ray zeros.
 
 The retained data keeps the original centre location and reading, the
@@ -47,7 +46,6 @@ public structure Admission (volume : SectionVolume equation partition) (center :
 
 namespace Admission
 
-set_option genInjectivity false in
 /-- A sampled volume's checked radial admission or the precise first failed original test. -/
 public inductive Inspection (volume : SectionVolume equation partition) (center : Vector3 Rational) where
   /-- The indicated coordinate of the proposed centre is outside its strict open interval. -/
@@ -86,7 +84,6 @@ public theorem boundary (saved : Admission volume center) : volume.PositiveBound
 /-- The finite original cell certificate pays the actual positive ray uniqueness premise. -/
 public theorem unique (saved : Admission volume center) : Admitted volume center := admitted saved.cells
 
-set_option genInjectivity false in
 /-- A forward root of one admitted volume, retaining its exact original centre and boundary readbacks. -/
 public structure RayHit (saved : Admission volume center) (direction : Fin 3 → Rational) where
   /-- The actual original ray exit and both endpoint locations and readings. -/

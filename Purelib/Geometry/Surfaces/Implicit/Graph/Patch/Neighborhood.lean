@@ -536,7 +536,6 @@ public theorem inspect_neighborhood (inside : outer.StrictContains point)
       .certified (neighborhood inside regular small enough) (neighborhood_tests inside regular small enough) :=
   inspect_certifies _ (neighborhood_tests inside regular small enough)
 
-set_option genInjectivity false in
 /-- Common positive clearance and derivative scales for the same outer polynomial box. -/
 public structure NeighborhoodScale (equation : Sparse Rational 3) (outer : Box) where
   /-- The requested distance of each anchor from the outer walls. -/

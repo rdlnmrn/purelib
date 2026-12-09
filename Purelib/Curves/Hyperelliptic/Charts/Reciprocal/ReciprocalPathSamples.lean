@@ -99,7 +99,6 @@ theorem point_one (cell : CellModel) : point
     simp only [Scale.scale_re, Scale.scale_im, CellModel.displacement,
       Basic.add_re, Basic.add_im, Basic.sub_re, Basic.sub_im] <;> ring1
 
-set_option genInjectivity false in
 /-- Endpoint nonvanishing and reciprocal readback laws for a reciprocal cell sample. -/
 structure CellLaws (source : CellModel) (constant : source.ConstantCertificate)
     (start finish coefficient sample : Gaussian) : Prop where
@@ -116,7 +115,6 @@ structure CellLaws (source : CellModel) (constant : source.ConstantCertificate)
   /-- The cached sample equals its retained reciprocal displacement times transformed coefficient. -/
   sample_eq : sample = (finish - start) * coefficient
 
-set_option genInjectivity false in
 /-- Endpoint sample data. Nonvanishing between endpoints is a separate path obligation, discharged for the fixed
 exterior by `parent_point_nonzero` in `PreparedExteriorReciprocal`; it does not follow from these two checks. -/
 structure Cell (source : CellModel) where
@@ -241,7 +239,6 @@ theorem error_bound (reading : Cell source) {density lower
 
 end Cell
 
-set_option genInjectivity false in
 /-- One occurrence per actual source cell. All reciprocal values and coefficients are cached in the retained spine. -/
 inductive Cells : List CellModel → Type
   /-- The empty source cell list has no reciprocal sample data. -/ | nil :

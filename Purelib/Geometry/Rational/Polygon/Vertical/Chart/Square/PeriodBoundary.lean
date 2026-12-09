@@ -48,7 +48,6 @@ variable {loops : List (List (Point Rational))} {saved : Prepared loops} {triang
     (slot : Fin triangles.mesh.triangulation.boundary.length) : Corner triangles.mesh.triangulation :=
   surface.manifold.incidence.corner (.boundary slot)
 
-set_option genInjectivity false in
 /-- The two actual directed projective half-side jets of each original exterior occurrence. -/
 structure SquareBoundaryJets (surface : triangles.Surface) where
   /-- The first square half-side leaves the original initial vertex. -/

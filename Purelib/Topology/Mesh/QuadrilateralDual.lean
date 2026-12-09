@@ -28,7 +28,6 @@ open Purelib.Topology.Mesh.IndexedQuadrilaterals (IndexedQuadrilateral)
 
 variable {vertexCount faceCount : Nat}
 
-set_option genInjectivity false in
 /-- Locate both triangles of a quadrilateral in a retained finite face bank.
 
 The two bounded indices come with exact equations identifying their faces with the prescribed subdivision triangles. -/

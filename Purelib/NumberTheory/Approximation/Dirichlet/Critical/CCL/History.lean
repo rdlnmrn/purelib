@@ -40,7 +40,6 @@ open Purelib.Geometry.Rational
 open Purelib.NumberTheory.Approximation
 open Purelib.NumberTheory.Approximation.Dirichlet.Critical
 
-set_option genInjectivity false in
 /-- Retain one proper joint enclosure for the exact window history, exposed raw CCL prefix and rational witness.
 
 The original window segments and prefix parser caches remain separate
@@ -99,14 +98,12 @@ theorem violation (history : History threshold certificate) (entry : Robust.Wind
     1 < threshold * Window.SourceBound.dirichletWindowQuadrance history.point entry.2.lower entry.2.upper :=
   history.robust.uniformViolation history.point (history.boxEq ▸ history.point_inside) entry member
 
-set_option genInjectivity false in
 /-- A joint extension request gives the scale floor and exact additional window and bit counts. -/
 structure Request where
   /-- The lower denominator-scale floor requested for every new window. -/ requestedScale : Nat
   /-- The exact number of additional windows requested beyond the current history. -/ additionalWindows : Nat
   /-- The exact number of additional raw bits requested beyond the exposed word. -/ additionalBits : Nat
 
-set_option genInjectivity false in
 /-- Box-refinement, construction-specification and target-owner laws for a joint history extension. -/
 structure ExtensionLaws (previous : History threshold certificate) (request : Request)
     (windowGrowth : Robust.WindowHistory.Extension previous.robust request.requestedScale request.additionalWindows)
@@ -128,7 +125,6 @@ structure ExtensionLaws (previous : History threshold certificate) (request : Re
   /-- The resulting state retains the actual final prefix enclosure from the finite bit path. -/
   nextPrefix : next.enclosure = prefixPath.result
 
-set_option genInjectivity false in
 /-- Retain the actual joint construction extending one original state beyond its earlier window and bit reserves.
 
 The new homographic window placement, refined original prefix, finite bit
@@ -327,7 +323,6 @@ theorem earlierViolation {previous : History threshold certificate} {request : R
 
 end Extension
 
-set_option genInjectivity false in
 /-- Retain the actual construction of an initial finite window and raw-bit reserve with a proper continuation box.
 
 The original fully robust run is constructed once. Its actual window owner

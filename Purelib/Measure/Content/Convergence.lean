@@ -115,7 +115,6 @@ theorem integral_separation_lt_of_dominator {α : Type}
 
 end
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- Retain a nonnegative pointwise error envelope for the exact candidate and target observables over their original
 content.
@@ -170,7 +169,6 @@ theorem accurate {α : Type} {content : Content α}
 
 end IntegralErrorBudget
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- Retain an approximation below its target with a nonnegative pointwise remainder bounding their exact gap.
 

@@ -17,7 +17,6 @@ open Purelib.Topology.Polygon.Stokes (Triangulation)
 variable {vertices faces : Nat} {owner : Triangulation vertices faces} {gluing : Gluing owner}
   {member : Fin faces → Prop} (incidence : Incidence gluing)
 
-set_option genInjectivity false in
 /-- Checking the original selected region obtains its actual induced boundary or a retained failure.
 
 A unique boundary cycle gives a candidate seam at original paired slot
@@ -39,7 +38,6 @@ public inductive ExcisionPreparation (member : Fin faces → Prop) [DecidablePre
       (extra : Nat) (entries : Fin (extra + 1) → OrientedPair owner)
       (attempt : ExcisionCheck incidence region.accepted exterior.accepted entries)
 
-set_option genInjectivity false in
 /-- Two original selections with the certified seam recovered from their retained original incidence. -/
 public structure SelectedExcision (member : Fin faces → Prop) where
   /-- The actual compact selected region. -/

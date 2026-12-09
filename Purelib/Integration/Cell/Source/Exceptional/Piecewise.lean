@@ -22,7 +22,6 @@ open Purelib.Approximation.Rational
 open Purelib.Data.Rat
 open Purelib.Integration.Partition
 
-set_option genInjectivity false in
 /-- A bounded rational source with effective variation on each original subdivision piece.
 
 Each piece uses its own computed positive radius and its own variation law.

@@ -45,7 +45,6 @@ open Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Curves.Hyperelliptic.Branches in
-set_option genInjectivity false in
 /-- A raw symplectic basis or a retained ordered geometric period bank.
 
 The ordered case keeps its original bank and geometric-basis certificate; its cycle readback is tied to that same

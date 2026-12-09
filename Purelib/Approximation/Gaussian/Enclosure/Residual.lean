@@ -148,7 +148,6 @@ def apartOfCenter (ball :
           _ = Basic.normSq value * 2 :=
             Fraction.Field.mul_comm _ _ }
 
-set_option genInjectivity false in
 /-- The two finite residual outcomes. -/
 inductive Decision (ball :
     Ball) (target :

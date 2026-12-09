@@ -94,7 +94,6 @@ theorem exponentCoefficient_eq_intCast (primitive : OddPowerDifferential radican
     rewrite [Cast.intCast_im]
     rfl
 
-set_option genInjectivity false in
 /-- Polynomial-derivative and Leibniz differential specification laws for an odd-power derivative. -/
 structure SpecificationLaws (polynomial : CoefficientPolynomial)
     (primitive : OddPowerDifferential polynomial)
@@ -120,7 +119,6 @@ structure SpecificationLaws (polynomial : CoefficientPolynomial)
     OddPowerDifferential.ofCoefficients polynomial (primitive.numerator * polynomialDerivative)
       (primitive.denominatorPairs + 1) (primitive.scale * exponentCoefficient primitive / 2)
 
-set_option genInjectivity false in
 /-- Cached spatial derivative data for one original odd-power function and its exact defining curve polynomial.
 
 The original primitive, scale, numerator and exponent remain indices.

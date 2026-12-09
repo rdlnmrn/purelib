@@ -185,7 +185,6 @@ private theorem degree_norm : Norm.Basic.normSq (Primitives.degree curve :
   · rw [Primitives.degree, branch]
     decide
 
-set_option genInjectivity false in
 /-- Uniform bounds for the original cap inverse and differential residual over the reciprocal disk.
 
 The padded disk and initial residual polynomial are retained once, together with exact leading-coefficient and

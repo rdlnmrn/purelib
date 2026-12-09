@@ -29,7 +29,6 @@ open Purelib.Integration.Polynomial.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 
-set_option genInjectivity false in
 /-- Local primitive comparisons following the exact original lifted path and original ordered integration cells.
 
 Each local primitive may belong to a different chart. Its endpoint errors
@@ -155,7 +154,6 @@ theorem follows (chain : Cells endpoint localBound endpointBound cells path) : L
 
 end Cells
 
-set_option genInjectivity false in
 /-- Per-stage shared-vertex primitive comparisons on one original whole integration program.
 
 The actual stage path and cells remain indexed by the original program.

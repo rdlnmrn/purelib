@@ -35,7 +35,6 @@ an infinite-field extensionality argument.
 
 namespace Purelib.Polynomial.Dense.Rational.Bezout.Basic
 
-set_option genInjectivity false in
 /-- Explicit finite Bézout data.  Keeping the two cofactors in the certificate
 lets determinant and Euclidean constructions share the same clearance path. -/
 structure CoprimeCertificate (p q :
@@ -80,7 +79,6 @@ theorem eval_ne_zero {p q :
   · exact Or.inl hp
 end CoprimeCertificate
 
-set_option genInjectivity false in
 /-- Two untrusted finite cofactors proposed for a coordinate-polynomial unit identity. -/
 structure Proposal where
   /-- The proposed coefficient of the first polynomial. -/ left : CoordinatePolynomial
@@ -98,7 +96,6 @@ def ofCertificate {p q : CoordinatePolynomial} (certificate : CoprimeCertificate
 def combination (proposal : Proposal) (p q : CoordinatePolynomial) : CoordinatePolynomial :=
   (proposal.left * p + proposal.right * q).normalize
 
-set_option genInjectivity false in
 /-- A proposed cofactor identity fails its exact finite coefficient comparison.
 
 The retained product is the actual normalized combination. This rejects the

@@ -20,7 +20,6 @@ open Purelib.Approximation.Gaussian.Enclosure (Ball)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open InteriorStep.Expression (Program)
 
-set_option genInjectivity false in
 /-- Once-computed expression programme paired with its exact defining equation for one interior piece. -/
 structure ComputedProgram {start middle : ChamberFrame} {step : ChamberOverlap start middle}
     {index : start.Index} {source : Root start index} {target : Root middle (step.matching.forward index)}
@@ -33,7 +32,6 @@ structure ComputedProgram {start middle : ChamberFrame} {step : ChamberOverlap s
 
 constructive_injectivity ComputedProgram
 
-set_option genInjectivity false in
 /-- Actual common programmes for every occurrence of one exact original prepared trace.
 
 Each piece retains its complete original parent, computed expression result,
@@ -116,7 +114,6 @@ namespace Pieces
       | some request => Sum.inl request :: tail)
 termination_by structural pieces
 
-set_option genInjectivity false in
 /-- All positive original programmes or the first actual unresolved occurrence beside the complete retained tree. -/
 inductive Reading {expression : Checked.Expr 1} {displayed : Canonical → Fin 2 → Ball}
     {start finish : ChamberFrame} {path : ChamberPath start finish} {index : start.Index}
@@ -145,7 +142,6 @@ def read {expression : Checked.Expr 1} {displayed : Canonical → Fin 2 → Ball
           | .requested first => .requested (.inr first))
 termination_by structural pieces
 
-set_option genInjectivity false in
 /-- A cached reading retaining its complete original trace programme and exact defining computation. -/
 structure Decision {expression : Checked.Expr 1} {displayed : Canonical → Fin 2 → Ball}
     {start finish : ChamberFrame} {path : ChamberPath start finish} {index : start.Index}
@@ -249,7 +245,6 @@ end
 
 end Pieces
 
-set_option genInjectivity false in
 /-- Every computed original piece programme or the exact existing missing-interior request.
 
 Absence is a request for genuine prepared input, not evidence of a pole or

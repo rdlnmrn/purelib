@@ -176,6 +176,37 @@
     (require! (#{0 1} flag) "invalid compacted module-system flag")
     {:module-system (= 1 flag) :imports (imports-at parts imports root)}))
 
+(defn defines-top-level-main?
+  "Return true when the compacted `.olean` exports a top-level `main` constant."
+  [path]
+  (when (and path (fs/regular-file? path))
+    (try
+      (with-open [input (RandomAccessFile. (str path) "r")]
+        (let [part (open-part input)
+              parts [part]
+              {:keys [root format]} part
+              [fields] (ctor parts root Long/MAX_VALUE 0 (compact/module-fields format) 1)
+              const-names (nth fields 1)
+              [arr-part arr-off] (locate parts const-names root)
+              header (read-bytes arr-part arr-off 24)]
+          (when (= 246 (bit-and 255 (.get header 7)))
+            (let [count (.getLong header 8)
+                  data (read-bytes arr-part (+ arr-off 24) (* count 8))]
+              (boolean
+                (some (fn [index]
+                        (let [addr (.getLong data (int (* 8 index)))]
+                          (when (and (not= 1 addr) (zero? (mod addr 8)))
+                            (let [[np no] (locate parts addr const-names)
+                                  nb (read-bytes np no 24)]
+                              (when (and (= 1 (.get nb 7)) (= 2 (.get nb 6)) (= 1 (.getLong nb 8)))
+                                (let [[sp so] (locate parts (.getLong nb 16) addr)
+                                      sh (read-bytes sp so 32)]
+                                  (when (and (= 249 (bit-and 255 (.get sh 7))) (= 5 (.getLong sh 8)))
+                                    (let [sb (read-bytes sp (+ so 32) 5)]
+                                      (= "main" (file/utf8 (java.util.Arrays/copyOf (.array sb) 4)))))))))))
+                      (range count)))))))
+      (catch Exception _ false))))
+
 (defn- read-headers [observed]
   (letfn [(read-tail [parts headers observed]
             (if-let [[path] (first observed)]

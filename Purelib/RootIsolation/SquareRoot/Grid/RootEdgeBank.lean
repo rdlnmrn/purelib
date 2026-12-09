@@ -41,7 +41,6 @@ open Purelib.RootIsolation
 variable {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Box} {grid :
   Geometry.Grid.ClearGrid polynomial ambient}
 
-set_option genInjectivity false in
 /-- One cached reversible root transport with its exact Gaussian endpoints and original frame-bank membership.
 
 The connection retains both actual endpoint frames and the prepared transport rows between them. -/
@@ -154,7 +153,6 @@ open Purelib.RootIsolation
 variable {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Box} {grid :
   Geometry.Grid.ClearGrid polynomial ambient}
 
-set_option genInjectivity false in
 /-- A root edge bank retains cached connections and exact coverage of the grid's positive edges.
 
 Both coverage witnesses identify ordered endpoint keys in the stored list.

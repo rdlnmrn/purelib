@@ -32,7 +32,6 @@ not introduce a completed zero between rational endpoints.
 
 namespace Purelib.Polynomial.Dense.Rational.CauchyIndex.EventPartition.Certified
 
-set_option genInjectivity false in
 /-- One coefficient-computed finite event partition together with the exact
 telescoping identity for all emitted leaf indices. -/
 structure ClassifiedPartition

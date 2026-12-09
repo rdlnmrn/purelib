@@ -52,7 +52,6 @@ variable (state : Exact.State.IsolationState p ambient)
   (nonnegative : ∀ region ∈ state.regions, 0 ≤ Winding.Box.Basic.quadrupledBoxWinding p region.box)
   (positive : 0 < Winding.Box.Region.Sum.totalRaw state.regions)
 
-set_option genInjectivity false in
 /-- Source association is supplied by checking the exact ordered extraction
 trace of the canonically selected positive region. -/
 structure StepInput (request : Option Data.Rat.Fraction.Rational := none) where

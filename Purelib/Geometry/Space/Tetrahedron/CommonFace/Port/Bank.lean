@@ -15,7 +15,6 @@ open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 
 variable {first last : Fin 4 → Vector3 Rational}
 
-set_option genInjectivity false in
 /-- One original directed port occurrence supplied by a local overlap cell. -/
 public structure DirectedPort where
   /-- The original affine port weights in the tetrahedron's actual vertex order. -/
@@ -23,7 +22,6 @@ public structure DirectedPort where
   /-- True for an outgoing port in the original directed arc. -/
   exit : Bool
 
-set_option genInjectivity false in
 /-- An exact candidate preserves original direction and a checked geometric attempt. -/
 public inductive PortAttempt (face : CommonFace first last) (left right : DirectedPort)
     (leftLabels rightLabels : Fin 4 → Bool) where
@@ -76,7 +74,6 @@ public def inspect (face : CommonFace first last) (left right : DirectedPort)
 
 end PortAttempt
 
-set_option genInjectivity false in
 /-- The finite candidate bank retains every original ordered pair of opposite-cell occurrences.
 
 Even equal port coordinates keep their individual original occurrence
@@ -115,7 +112,6 @@ public abbrev Accepts (bank : PortBank face left right leftLabels rightLabels)
     (a : Fin left.length) (b : Fin right.length) : Prop :=
   (bank.atPair a b).Accepted
 
-set_option genInjectivity false in
 /-- Both original directions retain their exact searches on one unchanged feasible-pair bank. -/
 public structure Assembly (bank : PortBank face left right leftLabels rightLabels) where
   /-- The exact finite match inspection for each original first occurrence. -/

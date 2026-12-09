@@ -46,7 +46,6 @@ attribute [local irreducible]
   Purelib.RationalFunctions.Curve.RationalCurve.point
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- The actual substituted table, both original primitive caches and both paid quarter banks on one original circuit.
 
 The nominal record retains the original C product and circuit as its

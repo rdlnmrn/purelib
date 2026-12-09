@@ -84,7 +84,6 @@ instance {form : Gram Rational} {size : Nat} (sectors : Fin size → Sector form
   unfold FanRayChecks Contains Plane.Sector.Contains
   infer_instance
 
-set_option genInjectivity false in
 /-- The exact geometric condition violated at one original sector index.
 
 The two join rays belong to the actual next occurrence. A repeated cut
@@ -119,7 +118,6 @@ private def fanRayFailure {form : Gram Rational} {size : Nat} (sectors : Fin siz
     · exact .notPositive gate
   · exact .notCollinear line
 
-set_option genInjectivity false in
 /-- A finite exact comparison of the original cyclic sector rays and their selected cut.
 
 Success covers all original rows. Failure retains the first original index

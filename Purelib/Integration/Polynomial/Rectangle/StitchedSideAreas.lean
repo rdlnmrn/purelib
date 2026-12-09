@@ -20,7 +20,6 @@ attribute [local congr] Purelib.Algebra.FiniteSum.Fin.sumFin_congr
 
 open Purelib.Data.Gaussian in
 open Purelib.Topology.Polygon in
-set_option genInjectivity false in
 /-- An area reading with its exact starting and finishing primitive points.
 
 The entry can be joined to another entry by adding the area of the explicit edge between their retained boundary points.

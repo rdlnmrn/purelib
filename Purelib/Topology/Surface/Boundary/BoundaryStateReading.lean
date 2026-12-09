@@ -135,7 +135,6 @@ open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
-set_option genInjectivity false in
 open Purelib.Topology.Surface.Boundary in
 /-- A table of states indexed by the original cut vertices. The prefix readback ties every edge to the actual, ordered
 transition trace. -/

@@ -169,7 +169,6 @@ variable {evaluated : Evaluation charts
   {parameters : Parameters energyDepth} {radius :
     Coordinate}
 
-set_option genInjectivity false in
 /-- A finite radial refinement and polynomial energy sample on one actual retained cap-path segment.
 
 The segment keeps its original path membership; the radial refinement follows its retained endpoint coordinates in the
@@ -313,7 +312,6 @@ theorem boundary_sum (entries : List
 
 end ArcEnergy
 
-set_option genInjectivity false in
 /-- Cached radial boundary area and total local energy error for `RequestedEnergy`. -/
 structure RequestedEnergySummary where
   /-- The cached sum of actual retained radial boundary areas. -/
@@ -321,7 +319,6 @@ structure RequestedEnergySummary where
   /-- The cached sum of actual retained local energy errors. -/
   error : Coordinate
 
-set_option genInjectivity false in
 /-- Segment-projection, triangle-count, area-sum and error-sum readback laws for `RequestedEnergy`. -/
 structure RequestedEnergyReadbackLaws (evaluated : Evaluation charts original stage)
     (energyTarget : Coordinate) (energyFloor : Nat)
@@ -346,7 +343,6 @@ structure RequestedEnergyReadbackLaws (evaluated : Evaluation charts original st
   error_eq :
     summary.error = coordinateSum (entries.map (fun entry => entry.polynomial.surface.errorBudget))
 
-set_option genInjectivity false in
 /-- Paid error-budget, imaginary-area lower bound and radial boundary-sum laws for `RequestedEnergy`. -/
 structure RequestedEnergyBoundLaws (evaluated : Evaluation charts original stage)
     (energyTarget : Coordinate) (energyFloor : Nat)
@@ -371,7 +367,6 @@ structure RequestedEnergyBoundLaws (evaluated : Evaluation charts original stage
       radialArea capSample.primitive.value.eval energyRequest.depth evaluated.vertices.last.root.coordinate -
       radialArea capSample.primitive.value.eval energyRequest.depth evaluated.vertices.first.root.coordinate
 
-set_option genInjectivity false in
 /-- A paid finite radial-energy evaluation on every actual segment of the original chart path.
 
 The request retains its coefficient bounds, refinement parameters and complete entry list; exact count, area and error

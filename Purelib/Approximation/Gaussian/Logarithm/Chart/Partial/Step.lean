@@ -49,7 +49,6 @@ logarithm domain.
 
 namespace Purelib.Approximation.Gaussian.Logarithm.Chart.Partial.Step
 
-set_option genInjectivity false in
 /-- One operation-specific finite step. `blocked` exposes an exact typed requirement at the unchanged state. -/
 inductive StepResult
     (sourceInput targetInput : Coherent.CoherentNamed)
@@ -75,7 +74,6 @@ constructive_injectivity StepResult
   .ready (extension.transport source)
     { extension := extension, output_eq := rfl }
 
-set_option genInjectivity false in
 /-- The ordinary ready branch computed by satisfying one exact requirement. This package is convenient for a parent
 dependency scheduler: it contains no spurious progressed or blocked alternatives. -/
 structure Satisfied

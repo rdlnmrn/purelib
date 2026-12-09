@@ -35,7 +35,6 @@ abbrev Query := Sum (Runner.Question left) (Sum (Runner.Question right) (Observa
 /-- An original source-owner reply for the corresponding runner or aligned comparison. -/
 abbrev Reply := Sum (Runner.Reply left) (Sum (Runner.Reply right) (Observation.Independent.Reply alignment))
 
-set_option genInjectivity false in
 /-- The first original runner or aligned-source failure, retaining every completed earlier runner. -/
 inductive Failure where
   /-- A left-runner request received another operation's reply. -/ | leftOwner (question : Runner.Question left)
@@ -50,7 +49,6 @@ inductive Failure where
 
 constructive_injectivity Failure
 
-set_option genInjectivity false in
 /-- Two returned original runners and the actual aligned comparison of their returned path states. -/
 structure Result where
   /-- The actual returned original left runner, including its selected compilation and receipt bank. -/ left :

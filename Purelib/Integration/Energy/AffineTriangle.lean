@@ -365,7 +365,6 @@ end
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- One nonnegative rational allowance bounding one quarter of a squared-norm product. -/
 structure ProductBudget (left right : Basic.Canonical) where
   /-- The retained nonnegative error allowance. -/
@@ -378,7 +377,6 @@ structure ProductBudget (left right : Basic.Canonical) where
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Energy in
-set_option genInjectivity false in
 /-- Three nonnegative budgets certifying affine primitive-triangle increment errors.
 
 The exact coefficient and both ordered triples of coordinate and primitive vertices are indexed; each retained budget

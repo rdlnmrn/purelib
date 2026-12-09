@@ -29,7 +29,6 @@ private def decideChecked {intervals : List Interval} {child : Interval}
   | .afterFinish invalid => .isFalse (fun valid => invalid valid.2.2)
   | .accepted valid => .isTrue valid
 
-set_option genInjectivity false in
 /-- A common-entry proposal succeeds or retains the first invalid parent check. -/
 public inductive Check (left right : Normalized) (code : Code) where
   /-- The proposed left parent is invalid for this child. -/

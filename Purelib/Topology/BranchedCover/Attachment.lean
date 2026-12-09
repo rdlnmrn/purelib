@@ -20,7 +20,6 @@ namespace Purelib.Topology.BranchedCover.Attachment
 open Purelib.Data.Fin.Cyclic
 open Purelib.Data.List
 
-set_option genInjectivity false in
 /-- A lifted edge with its original base index and finite sheet label. -/
 structure Edge (sheets baseCount : Nat) where
   /-- The bounded index of the original base edge. -/
@@ -30,7 +29,6 @@ structure Edge (sheets baseCount : Nat) where
 
 constructive_injectivity Edge
 
-set_option genInjectivity false in
 /-- The upper or lower hemisphere of the base sphere. -/
 inductive Hemisphere : Type
   /-- The upper hemisphere. -/
@@ -40,7 +38,6 @@ inductive Hemisphere : Type
 
 constructive_injectivity Hemisphere
 
-set_option genInjectivity false in
 /-- A lifted hemisphere face with its original sheet label. -/
 structure Face (sheets : Nat) where
   /-- The original hemisphere supporting the face. -/
@@ -50,7 +47,6 @@ structure Face (sheets : Nat) where
 
 constructive_injectivity Face
 
-set_option genInjectivity false in
 /-- A sheet-labelled finite cyclic edge walk with exact endpoint incidence.
 
 The retained edge family projects to every base index. The finish of each
@@ -82,7 +78,6 @@ constructive_injectivity CyclicAttachment
     attachment.edges.length = baseCount :=
   Purelib.Data.List.OfFn.Basic.length_ofFn
 
-set_option genInjectivity false in
 /-- Enumerated lifted cells with a retained cyclic boundary for every face.
 
 The original vertex type and endpoint maps index the record. Enumeration and

@@ -99,7 +99,6 @@ def ParentFragment
     position).numerical.originals)
     (coefficients := coefficients) data
 
-set_option genInjectivity false in
 /-- An original physical fragment retaining its canonical parent position and that parent's identical primitive bank. -/
 structure IndexedFragment where
   /-- The fragment's original bounded parent position in the retained occurrence. -/ parent : Fin

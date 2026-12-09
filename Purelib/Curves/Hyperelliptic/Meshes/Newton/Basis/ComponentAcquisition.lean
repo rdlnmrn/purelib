@@ -139,7 +139,6 @@ variable {bounds : Charts.Reciprocal.ReciprocalPaddedInverse.UniformBounds regul
       (shared.source.select firstIndex) acquired.geometry.spatial.refined outer) → Nat)
   (energyFloor faceFloor : Nat)
 
-set_option genInjectivity false in
 /-- Numerical banks are acquired once, independently of the coefficient vector.
 The selected cap sample is read from the retained basis polynomial bank. -/
 structure ComponentAcquisition where

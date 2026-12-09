@@ -36,7 +36,6 @@ open Purelib.Integration.Path.NoisyPathArea (LengthErrorBudget)
 open Purelib.Integration.Path.NoisyPathArea.LengthErrorBudget (build)
 
 
-set_option genInjectivity false in
 /-- A finite length-error budget whose tolerance is at most the displayed request target.
 
 The original trace count and total length allowance remain indices of the retained budget. -/

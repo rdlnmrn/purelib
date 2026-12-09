@@ -37,7 +37,6 @@ simultaneous midpoint, and a collision-free triple-projection vertex.
 
 namespace Purelib.Polynomial.Dense.Gaussian.Split.Lattice
 
-set_option genInjectivity false in
 /-- A finite exact simple-root vertex.  Pairwise distinct displayed factors
 are the squarefree certificate used by this split model.
 

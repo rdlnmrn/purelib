@@ -36,7 +36,6 @@ namespace Purelib.Polynomial.Dense.Rational.Division.Replay
 
 open Purelib.Polynomial.Dense.Basic.DensePolynomial
 
-set_option genInjectivity false in
 /-- A supplied quotient and remainder for one rational polynomial division.
 
 The record contains data only; the replay checker verifies normalization, strict remainder degree and the exact
@@ -47,7 +46,6 @@ structure Witness where
 
 constructive_injectivity Witness
 
-set_option genInjectivity false in
 /-- A specific failed condition of a supplied division witness.
 
 Each branch retains evidence of a normalization, degree or coefficient-identity failure for the original inputs and
@@ -65,7 +63,6 @@ inductive Invalid (p q : Basic.CoordinatePolynomial) (witness : Witness)
 
 constructive_injectivity Invalid
 
-set_option genInjectivity false in
 /-- Retain the supplied data and the equality to the original remainder.
 The quotient identity remains available independently of that equality. -/
 structure Step (p q : Basic.CoordinatePolynomial) where

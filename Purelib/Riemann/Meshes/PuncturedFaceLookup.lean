@@ -39,7 +39,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches
     higher}
 
-set_option genInjectivity false in
 open Purelib.Curves in
 open Purelib.Polynomial in
 /-- A regular-face payload with its exact position in the retained regular list.
@@ -77,7 +76,6 @@ theorem castCell_heq {regulars : List (RegularFace bank)}
 
 end RegularLocation
 
-set_option genInjectivity false in
 open Purelib.Curves in
 open Purelib.Polynomial in
 /-- A branch-hole payload with its exact position in the retained hole list.
@@ -92,7 +90,6 @@ structure HoleLocation (holes : List (BranchHole bank)) (cell : Cell curve.polyn
 
 constructive_injectivity HoleLocation
 
-set_option genInjectivity false in
 open Purelib.Curves in
 open Purelib.Polynomial in
 /-- A complete regular-face or branch-hole lookup result for the actual queried cell.

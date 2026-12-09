@@ -34,7 +34,6 @@ open Purelib.RootIsolation.Owner.Local
 open Purelib.Approximation.Gaussian
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 
-set_option genInjectivity false in
 /-- A positive target square for the polynomial inverse belonging to one original winding owner.
 
 The original owner and its local derivative certificate remain indices.

@@ -84,7 +84,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
     Differential genus} {index : Nat} {box :
     Rational.Box}
 
-set_option genInjectivity false in
 /-- Cached coefficient and Taylor-remainder ceilings for one original cap primitive on a fixed rectangle.
 
 The default rectangle contains the reciprocal disk; both bounds retain the exact existing polynomial sample without

@@ -64,7 +64,6 @@ open Purelib.Data.Rat.Fraction.Order
 variable {sourceForm middleForm targetForm : Gram Rational}
   {source : Sector sourceForm} {middle : Sector middleForm} {target : Sector targetForm}
 
-set_option genInjectivity false in
 /-- One retained positive rational ray-scaling correspondence under a linear chart map. -/
 structure RayScaling (matrix : Matrix2 Rational) (sourceRay targetRay : Point Rational) where
   /-- The retained positive source-ray scale factor. -/
@@ -76,7 +75,6 @@ structure RayScaling (matrix : Matrix2 Rational) (sourceRay targetRay : Point Ra
 
 constructive_injectivity RayScaling
 
-set_option genInjectivity false in
 /-- An actual oriented isometry of the two original half-open sectors, with independent positive ray factors.
 
 Both original Corner views remain indices. The retained matrix and Gram
@@ -935,7 +933,6 @@ theorem isometries_original {original : Sector form} {first last : List (Sector 
           (original.weight target.corner.right / original.weight source.corner.right)
           geometry.1 geometry.2.1 geometry.2.2.1 geometry.2.2.2) := by rfl
 
-set_option genInjectivity false in
 /-- The two original cut families, both stored subdivisions, both actual grafts and their aligned sector maps.
 
 This nominal container retains the existing partition, refinement and dependent

@@ -33,7 +33,6 @@ open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply vector_ext)
 
 /-! ## Section 1: Truncated polynomial ring `TruncPoly R D` -/
 
-set_option genInjectivity false in
 /-- Truncated polynomial `∑_{i ≤ D} vec i * Y^i` in `R[Y]/(Y^{D+1})`. -/
 structure TruncPoly (R : Type*) (D : Nat) where
   /-- Coefficient vector of length `D + 1`. -/
@@ -982,7 +981,6 @@ private theorem evalAscMatrix_ofFn_col0 {R : Type*} [CommRing R] {m : Nat} (c : 
   have h := hGen (m + 1) (Nat.le_refl _) v i
   rw [dite_eq_left i.isLt] at h; exact h
 
-set_option genInjectivity false in
 /-- Monic quotient ring `R[T]/(T^{m+1} + ∑ c_i T^i)` represented as vectors of length `m + 1`. -/
 structure MonicQuot (R : Type*) (m : Nat) (c : Fin (m + 1) → R) where
   /-- Coordinate vector in the power basis `1, T, ..., T^m`. -/
@@ -1302,7 +1300,6 @@ theorem MonicQuot.gen_is_root {R : Type*} [CommRing R] {m : Nat} (c : Fin (m + 1
 
 /-! ## Section 3: Universal monic splitting ring and Bézout distinct-root units -/
 
-set_option genInjectivity false in
 /-- Non-degeneracy, ring-homomorphism and monic splitting laws for a universal splitting witness. -/
 structure SplitWitnessLaws.{u} (R : Type u) [CommRing R] (n : Nat) (c : Fin n → R)
     (Carrier : Type u) [CommRing Carrier] (hom : R → Carrier) (roots : Fin n → Carrier) : Prop where
@@ -1321,7 +1318,6 @@ structure SplitWitnessLaws.{u} (R : Type u) [CommRing R] (n : Nat) (c : Fin n �
   /-- Exact monic factorization: `hom (c i)` matches `newtonCoeff roots n _ i`. -/
   splits : ∀ i : Fin n, hom (c i) = newtonCoeff roots n (Nat.le_refl n) i.val
 
-set_option genInjectivity false in
 /-- Universal splitting ring over `[CommRing R]` for a monic degree-`n` polynomial `X^n + ∑ c_i X^i`. -/
 structure SplitWitness.{u} (R : Type u) [CommRing R] (n : Nat) (c : Fin n → R) where
   /-- Extension commutative ring carrier. -/

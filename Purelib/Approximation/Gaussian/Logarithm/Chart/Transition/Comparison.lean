@@ -1,4 +1,5 @@
 module
+public import Purelib.Approximation.Gaussian.Equivalence.NamedComparison
 
 public import Purelib.Approximation.Gaussian.Logarithm.Chart.Partial.Run
 public import Purelib.Approximation.Gaussian.Logarithm.Chart.Transport.Congruence
@@ -23,6 +24,8 @@ comparisons; agreement of exponentials supplies no branch identification.
 public section
 namespace Purelib.Approximation.Gaussian.Logarithm.Chart.Transition.Comparison
 
+open Purelib.Approximation.Gaussian.Equivalence (NamedComparison)
+
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.Refinement
@@ -30,7 +33,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Logarithm.Chart
 open Purelib.Approximation.Gaussian.Provenance
 
-set_option genInjectivity false in
 /-- A transported logarithm retaining its original anchor, target and exact preparation state. -/
 structure Prepared (sourceInput target : CoherentNamed)
     (source : Anchored.AnchoredChart sourceInput) : Type 2 where
@@ -124,7 +126,6 @@ def transitionsEquivalent {leftSource rightSource leftTarget rightTarget : Coher
 
 end Prepared
 
-set_option genInjectivity false in
 /-- Branch alignment evidence between the original anchors of two preparations. -/
 structure Alignment {leftSource rightSource : CoherentNamed}
     (leftAnchor : Anchored.AnchoredChart leftSource)
@@ -155,7 +156,6 @@ end Alignment
     (right : Prepared rightSource rightTarget rightAnchor) : Type :=
   NamedEquivalent left.output.output.name right.output.output.name
 
-set_option genInjectivity false in
 /-- A request for alignment of these exact original chart anchors. -/
 inductive AlignmentRequest {leftSource rightSource : CoherentNamed}
     (leftAnchor : Anchored.AnchoredChart leftSource)
@@ -197,7 +197,7 @@ both ready preparations remain the inputs and retain their completed work.
 @[expose] def AlgebraicOutput {leftSource rightSource leftTarget rightTarget : CoherentNamed}
     {leftAnchor : Anchored.AnchoredChart leftSource} {rightAnchor : Anchored.AnchoredChart rightSource}
     (left : Prepared leftSource leftTarget leftAnchor) (right : Prepared rightSource rightTarget rightAnchor)
-    (comparison : Algebraic.Comparison leftTarget rightTarget) : Type :=
+    (comparison : NamedComparison leftTarget rightTarget) : Type :=
   match comparison with
   | .equal _ => Except (AlignmentRequest leftAnchor rightAnchor) (OutputEquivalent left right)
   | .distinct _ _ => PUnit
@@ -222,7 +222,6 @@ distinct targets retain their original difference preparation and rejection. -/
   | .equal inputs => exact comparePrepared left right inputs alignment
   | .distinct _ _ => exact PUnit.unit
 
-set_option genInjectivity false in
 /-- Two bounded chart preflights retaining original starts, budgets and both terminal certificates.
 
 Each terminal payload records readiness, a safety-certified overlap request, or

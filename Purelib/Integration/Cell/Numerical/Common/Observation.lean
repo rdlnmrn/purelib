@@ -34,7 +34,6 @@ abbrev Selected {source : Fraction.Rational → BoundProcess} (cached : List (Nu
   {point : NumericalPoint.Observation source query.val query.val.start request //
     point = NumericalPoint.atStartCached source cached query.val query.property request}
 
-set_option genInjectivity false in
 /-- A returned point observation and its original requested interval. -/
 structure Reply {source : Fraction.Rational → BoundProcess} (cached : List (NumericalPoint source))
     (request : AccuracyRequest) where
@@ -43,7 +42,6 @@ structure Reply {source : Fraction.Rational → BoundProcess} (cached : List (Nu
 
 constructive_injectivity Reply
 
-set_option genInjectivity false in
 /-- A numerical point reply for an interval other than the requested common child. -/
 structure Invalid where
   /-- The requested common-child interval. -/ requested : Query

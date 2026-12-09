@@ -232,7 +232,6 @@ namespace Based
 variable (reading : Word.Path bank) (index : Word.Path.Index bank)
   (source : AngularSource (reading.entry index) factory) (unit : Traversal.Preparation source)
 
-set_option genInjectivity false in
 /-- Retained local map, based map, horizontal restriction, differential and turning preparation data. -/
 structure PreparationData where
   /-- The same once-converted original local unit-traversal map. -/
@@ -246,7 +245,6 @@ structure PreparationData where
   /-- The same based turning preparation without another cleared-table construction. -/
   prepared : Turning.Prepared horizontal.curve 0 1
 
-set_option genInjectivity false in
 /-- Exact factory equations certifying all five retained based-traversal caches. -/
 structure PreparationLaws (values : PreparationData) : Prop where
   /-- The adopted local map retains the complete original preparation conversion equation. -/
@@ -260,7 +258,6 @@ structure PreparationLaws (values : PreparationData) : Prop where
   /-- The based preparation consumes the same retained original quotient Differential. -/
   prepared_eq : values.prepared = Turning.Prepared.ofDifferential values.data 0 1
 
-set_option genInjectivity false in
 /-- Retain the based map conversion, horizontal curve, formal Differential and preparation exactly once.
 
 The local map is converted from the supplied original unit preparation.
@@ -589,7 +586,6 @@ def clearance (saved : Preparation reading index source unit) (positive : 0 < de
     (fun time _ => denominator_lower saved positive time)
     (fun time _ => point_lower saved positive time)
 
-set_option genInjectivity false in
 /-- Retain the same based preparation, actual clearance and independently completed scan once.
 
 This scanner belongs to the cumulative based path. Its original local unit

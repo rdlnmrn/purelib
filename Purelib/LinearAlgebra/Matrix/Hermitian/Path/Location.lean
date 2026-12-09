@@ -13,7 +13,6 @@ namespace Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-set_option genInjectivity false in
 /-- A location retains the original list position and its two interval inequalities. -/
 inductive Location {n : Nat} : List (RawPiece n) → Rational → Type where
   /-- The parameter lies in the first original piece. -/

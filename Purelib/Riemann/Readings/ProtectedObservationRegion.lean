@@ -64,7 +64,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 open Purelib in
 open Purelib.Curves.Hyperelliptic.Branches in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- A retained clear observation region below the original branch-cell bank.
 
 The record keeps a denominator neighborhood at the original ambient anchor, the finite minimum vertical branch gap, and

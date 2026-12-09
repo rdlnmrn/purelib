@@ -56,7 +56,6 @@ abbrev Fraction := GaussianInt.Fraction
 /-- The retained Gaussian integer numerator-denominator pair type. -/
 abbrev Pair := GaussianInt.Pair.Basic.ConvergentPair
 
-set_option genInjectivity false in
 /-- One displayed state of the rational consecutive-minimal-vector
 transversal. -/
 structure State (source : Best.Successor.Dynamics.Fraction) where

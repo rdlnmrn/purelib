@@ -5,7 +5,8 @@ public import Purelib.Dynamics.Interval.Entropy.SeparatedSet
 public import Purelib.Dynamics.Interval.Itinerary.Pullback
 public import Purelib.Dynamics.Interval.Markov.Graph
 public import Purelib.Approximation.Gaussian.Geometric
-import Purelib.Data.Rat.Interval.Bounds
+public import Purelib.Data.CCL.Name.RealBracket
+import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.ApproxLe
 import Purelib.Approximation.Gaussian.Equivalence.Observation
 import Purelib.Approximation.Gaussian.Name.Coherent.Conjugation
 import Purelib.Approximation.Gaussian.Name.Coherent.RealProjection
@@ -13,6 +14,9 @@ import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealComparisonOrder
 import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
+import Purelib.Approximation.Rational.Budget.Dyadic
+import Purelib.Data.Rat.Dyadic
+import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Rat.Bounds.Square
@@ -187,7 +191,6 @@ private theorem abs_le_sq_add_one (v : Rational) : -(v ^ 2 + 1) ≤ v ∧ v ≤ 
 
 /-! ### `RationalTower`: productive operationally real CCL channel from nested rational brackets -/
 
-set_option genInjectivity false in
 /-- A nested contracting sequence of closed rational intervals `[u_k, v_k]` halving at every step. -/
 structure RationalTower : Type 1 where
   /-- Initial enclosing rational bracket `[u_0, v_0]`. -/
@@ -206,19 +209,24 @@ constructive_injectivity RationalTower
 
 namespace RationalTower
 
-/-- Transitive nesting: `bracket (k + d)` refines `bracket k`. -/
-theorem refines_add (t : RationalTower) (k : Nat) : (d : Nat) → (t.bracket (k + d)).Refines (t.bracket k)
-  | 0 => ⟨le_refl _, le_refl _⟩
-  | d + 1 =>
-    let ih := t.refines_add k d
-    let step := t.nested (k + d)
-    ⟨ih.1.trans step.1, step.2.trans ih.2⟩
+/-- Regard the exact halving tower as a contracting bracket on its original interval program. -/
+@[expose] def realBracket (t : RationalTower) : Data.CCL.Name.RealBracket where
+  initial := t.initial
+  interval := t.bracket
+  startsInside := by rw [t.zero_eq]; exact ⟨le_rfl, le_rfl⟩
+  nested := t.nested
+  contracts k := by
+    rw [quarterRadius_sq_eq]
+    exact (congrArg (fun w => w ^ 2) (t.width_eq k)).le
 
-/-- Transitive nesting for arbitrary `i ≤ j`: `bracket j` refines `bracket i`. -/
+/-- Transitive nesting for arbitrary `i ≤ j`. -/
 theorem refines_of_le (t : RationalTower) {i j : Nat} (hij : i ≤ j) :
-    (t.bracket j).Refines (t.bracket i) := by
-  have hAdd : i + (j - i) = j := Nat.add_sub_of_le hij
-  exact hAdd ▸ t.refines_add i (j - i)
+    (t.bracket j).Refines (t.bracket i) :=
+  t.realBracket.refines hij
+
+/-- The interval after `d` more steps refines the retained interval at stage `k`. -/
+theorem refines_add (t : RationalTower) (k d : Nat) : (t.bracket (k + d)).Refines (t.bracket k) :=
+  t.refines_of_le (Nat.le_add_right k d)
 
 /-- Every stage-`k` bracket refines `initial`. -/
 theorem refines_initial (t : RationalTower) (k : Nat) : (t.bracket k).Refines t.initial :=
@@ -226,22 +234,7 @@ theorem refines_initial (t : RationalTower) (k : Nat) : (t.bracket k).Refines t.
 
 /-- Productive `GeometricApproximation` sampling `(t.bracket k).lower` at stage `k`. -/
 def source (t : RationalTower) : GeometricApproximation :=
-  { sample := fun k => realPoint (t.bracket k).lower
-    errorScale := (t.initial.upper - t.initial.lower) ^ 2
-    errorScale_nonneg := sq_nonneg_direct _
-    later_close := fun {i j} hij => by
-      rw [normSq_realPoint_sub, quarterRadius_sq_eq]
-      have hRef := t.refines_of_le hij
-      have hJInI : (t.bracket i).Contains (t.bracket j).lower :=
-        ⟨hRef.1, (t.bracket j).valid.trans hRef.2⟩
-      have hIInI : (t.bracket i).Contains (t.bracket i).lower := ⟨le_refl _, (t.bracket i).valid⟩
-      exact (sq_diff_le_width_sq hJInI hIInI).trans (le_of_eq (congrArg (fun z => z ^ 2) (t.width_eq i)))
-    centerBound := t.initial.squareBound
-    centerBound_nonneg := t.initial.squareBound_nonneg
-    sample_bounded := fun k => by
-      rw [normSq_realPoint_eq]
-      have hRef := t.refines_initial k
-      exact t.initial.sq_le_squareBound ⟨hRef.1, (t.bracket k).valid.trans hRef.2⟩ }
+  t.realBracket.source
 
 /-- Productive operationally real `CoherentNamed` channel determined by `t`. -/
 @[expose] def channel (t : RationalTower) : CoherentNamed :=
@@ -249,40 +242,13 @@ def source (t : RationalTower) : GeometricApproximation :=
 
 /-- Operational realness of `t.channel` (every sample has zero imaginary part). -/
 def isReal (t : RationalTower) : NamedEquivalent t.channel.name t.channel.conj.name :=
-  (CoherentNamed.conj_geometricWith t.source t.source (NamedEquivalent.refl _) (fun _ => by
-    apply Gaussian.Basic.ext
-    · rfl
-    · change (0 : Rational) = -0; decide)).symm
+  t.realBracket.isReal
 
 /-- `t.channel` satisfies `ApproxLe` lower and upper bounds against every stage-`k` rational bracket. -/
 def inBracket (t : RationalTower) (k : Nat) :
     ApproxLe (Coherence.exact (realPoint (t.bracket k).lower)) t.channel ×
     ApproxLe t.channel (Coherence.exact (realPoint (t.bracket k).upper)) :=
-  ⟨⟨fun eps epsPos => ⟨(Coherence.exact (realPoint (t.bracket k).lower)).name.state, k,
-      ⟨fun hv => hv, fun {v} hv => let ⟨m, _, hm⟩ := hv; ⟨m, Nat.zero_le m, hm⟩, fun {x y} hx hy => by
-        obtain ⟨j, hkj, hyEq⟩ := hy
-        have hxEq : x = realPoint (t.bracket k).lower := hx
-        have hRef := t.refines_of_le hkj
-        rw [hxEq, hyEq]
-        change (t.bracket k).lower ≤ (t.bracket j).lower + eps
-        have hAdd : (t.bracket j).lower ≤ (t.bracket j).lower + eps := by
-          have h := rat_add_le_add_left epsPos.le (t.bracket j).lower
-          have e : (t.bracket j).lower + 0 = (t.bracket j).lower := by ring1
-          rwa [e] at h
-        exact hRef.1.trans hAdd⟩⟩⟩,
-   ⟨fun eps epsPos => ⟨k, (Coherence.exact (realPoint (t.bracket k).upper)).name.state,
-      ⟨fun {v} hv => let ⟨m, _, hm⟩ := hv; ⟨m, Nat.zero_le m, hm⟩, fun hv => hv, fun {x y} hx hy => by
-        obtain ⟨j, hkj, hxEq⟩ := hx
-        have hyEq : y = realPoint (t.bracket k).upper := hy
-        have hRef := t.refines_of_le hkj
-        rw [hxEq, hyEq]
-        change (t.bracket j).lower ≤ (t.bracket k).upper + eps
-        have hLe : (t.bracket j).lower ≤ (t.bracket k).upper := (t.bracket j).valid.trans hRef.2
-        have hAdd : (t.bracket k).upper ≤ (t.bracket k).upper + eps := by
-          have h := rat_add_le_add_left epsPos.le (t.bracket k).upper
-          have e : (t.bracket k).upper + 0 = (t.bracket k).upper := by ring1
-          rwa [e] at h
-        exact hLe.trans hAdd⟩⟩⟩⟩
+  t.realBracket.inBracket k
 
 end RationalTower
 
@@ -406,7 +372,7 @@ theorem iterLipData_sub_sq_le (polynomial : CoefficientPolynomial) (span : Bound
 `iterateScalar polynomial j (t.bracket k).lower` lies within `C * width k` of `[lo, hi]`,
 then `iterateChannel polynomial j t.channel` satisfies `ApproxLe` against `lo` and `hi`. -/
 def approxLe_iterate_of_rational_bounds (polynomial : CoefficientPolynomial) (t : RationalTower)
-    (j K : Nat) (lo hi : Rational) (C : Rational) (_hCNonneg : 0 ≤ C)
+    (j K : Nat) (lo hi : Rational) (C : Rational)
     (hNear : ∀ k, K ≤ k →
       lo - C * ((t.bracket k).upper - (t.bracket k).lower) ≤ iterateScalar polynomial j (t.bracket k).lower ∧
       iterateScalar polynomial j (t.bracket k).lower ≤ hi + C * ((t.bracket k).upper - (t.bracket k).lower)) :
@@ -414,66 +380,22 @@ def approxLe_iterate_of_rational_bounds (polynomial : CoefficientPolynomial) (t 
     ApproxLe (iterateChannel polynomial j t.channel) (Coherence.exact (realPoint hi)) := by
   let evalSrc := iterEvalSource polynomial j t.source
   let evalEq := iterEvalSource_agrees polynomial t.source j
-  let W := t.initial.upper - t.initial.lower
-  let scale := (C * W) ^ 2
-  have hScaleNonneg : 0 ≤ scale := sq_nonneg_direct _
-  have hEvalBound : ApproxLe (Coherence.exact (realPoint lo))
-        (CoherentNamed.ofApproximation evalSrc.toApproximation) ×
-      ApproxLe (CoherentNamed.ofApproximation evalSrc.toApproximation)
-        (Coherence.exact (realPoint hi)) := by
-    refine ⟨⟨fun eps epsPos => ?_⟩, ⟨fun eps epsPos => ?_⟩⟩
-    · let k0 := K + (Nat.log2 (Rounding.Floor.ceilNat (scale / eps ^ 2)) + 1)
-      have hKLe : K ≤ k0 := Nat.le_add_right K _
-      have hSmall : quarterRadius scale k0 < eps ^ 2 :=
-        Search.terminal_quarterRadius_lt hScaleNonneg (pow_pos_direct epsPos 2) K
-      refine ⟨(Coherence.exact (realPoint lo)).name.state, k0,
-        ⟨fun hv => hv, fun {v} hv => let ⟨m, _, hm⟩ := hv; ⟨m, Nat.zero_le m, hm⟩, fun {x y} hx hy => ?_⟩⟩
-      obtain ⟨m, hk0m, hyEq⟩ := hy
-      have hxEq : x = realPoint lo := hx
-      have hKm : K ≤ m := hKLe.trans hk0m
-      have hSample : evalSrc.sample m = realPoint (iterateScalar polynomial j (t.bracket m).lower) :=
-        iterEvalSource_sample polynomial t.source m rfl j
-      rw [hxEq, hyEq]; change (realPoint lo).re ≤ (evalSrc.sample m).re + eps
-      rw [hSample]
-      change lo ≤ iterateScalar polynomial j (t.bracket m).lower + eps
-      have hBnd := (hNear m hKm).1
-      have hSlackSq : (C * ((t.bracket m).upper - (t.bracket m).lower)) ^ 2 ≤ eps ^ 2 := by
-        rw [t.width_eq m]
-        have hEq : (C * (W / (2 : Rational) ^ m)) ^ 2 = ((C * W) / (2 : Rational) ^ m) ^ 2 := by
-          rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]; ring1
-        rw [hEq, ← quarterRadius_sq_eq (C * W) m]
-        exact (quarterRadius_antitone hScaleNonneg hk0m).trans hSmall.le
-      have hSlackLe : C * ((t.bracket m).upper - (t.bracket m).lower) ≤ eps :=
-        (Rat.Bounds.Square.signed_bounds_of_sq_le_sq epsPos.le hSlackSq).2
-      have h1 := add_le_add_right_direct hBnd (C * ((t.bracket m).upper - (t.bracket m).lower))
-      have eL : lo - C * ((t.bracket m).upper - (t.bracket m).lower) +
-          C * ((t.bracket m).upper - (t.bracket m).lower) = lo := by ring1
-      rw [eL] at h1
-      exact h1.trans (rat_add_le_add_left hSlackLe _)
-    · let k0 := K + (Nat.log2 (Rounding.Floor.ceilNat (scale / eps ^ 2)) + 1)
-      have hKLe : K ≤ k0 := Nat.le_add_right K _
-      have hSmall : quarterRadius scale k0 < eps ^ 2 :=
-        Search.terminal_quarterRadius_lt hScaleNonneg (pow_pos_direct epsPos 2) K
-      refine ⟨k0, (Coherence.exact (realPoint hi)).name.state,
-        ⟨fun {v} hv => let ⟨m, _, hm⟩ := hv; ⟨m, Nat.zero_le m, hm⟩, fun hv => hv, fun {x y} hx hy => ?_⟩⟩
-      obtain ⟨m, hk0m, hxEq⟩ := hx
-      have hyEq : y = realPoint hi := hy
-      have hKm : K ≤ m := hKLe.trans hk0m
-      have hSample : evalSrc.sample m = realPoint (iterateScalar polynomial j (t.bracket m).lower) :=
-        iterEvalSource_sample polynomial t.source m rfl j
-      rw [hxEq, hyEq]; change (evalSrc.sample m).re ≤ (realPoint hi).re + eps
-      rw [hSample]
-      change iterateScalar polynomial j (t.bracket m).lower ≤ hi + eps
-      have hBnd := (hNear m hKm).2
-      have hSlackSq : (C * ((t.bracket m).upper - (t.bracket m).lower)) ^ 2 ≤ eps ^ 2 := by
-        rw [t.width_eq m]
-        have hEq : (C * (W / (2 : Rational) ^ m)) ^ 2 = ((C * W) / (2 : Rational) ^ m) ^ 2 := by
-          rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]; ring1
-        rw [hEq, ← quarterRadius_sq_eq (C * W) m]
-        exact (quarterRadius_antitone hScaleNonneg hk0m).trans hSmall.le
-      have hSlackLe : C * ((t.bracket m).upper - (t.bracket m).lower) ≤ eps :=
-        (Rat.Bounds.Square.signed_bounds_of_sq_le_sq epsPos.le hSlackSq).2
-      exact hBnd.trans (rat_add_le_add_left hSlackLe _)
+  let stage := fun (eps : Rational) (_ : 0 < eps) => t.realBracket.widthStage C K eps
+  have hEvalBound := RealOrder.ApproxLe.ofSampleBounds evalSrc lo hi stage (fun eps positive m later => by
+    have afterK := (t.realBracket.widthStage_ge C K eps).trans later
+    have slack := t.realBracket.widthStage_accurate C positive later
+    have near := hNear m afterK
+    have sample : evalSrc.sample m = realPoint (iterateScalar polynomial j (t.bracket m).lower) :=
+      iterEvalSource_sample polynomial t.source m rfl j
+    rw [sample]
+    constructor
+    · have translated := add_le_add_right_direct near.1 (C * (t.bracket m).width)
+      have cancel : lo - C * ((t.bracket m).upper - (t.bracket m).lower) + C * (t.bracket m).width = lo := by
+        unfold Interval.Bounds.width
+        ring1
+      rw [cancel] at translated
+      exact translated.trans (rat_add_le_add_left slack _)
+    · exact near.2.trans (rat_add_le_add_left slack _))
   exact ⟨hEvalBound.1.replaceRight evalEq.symm, hEvalBound.2.replaceLeft evalEq.symm⟩
 
 /-- General `ApproxLe` lifting for `RationalTower` against arbitrary `CoherentNamed` bounds `lo, hi`:
@@ -491,22 +413,15 @@ def approxLe_iterate_of_witnesses (polynomial : CoefficientPolynomial) (t : Rati
       ApproxLe (iterateChannel polynomial j (z k)) hi) :
     ApproxLe lo (iterateChannel polynomial j t.channel) ×
     ApproxLe (iterateChannel polynomial j t.channel) hi := by
-  let W := t.initial.upper - t.initial.lower
-  let padSpan : Bounds :=
-    ⟨t.initial.lower - 1, t.initial.upper + 1, by
-      have h1 : t.initial.lower - 1 ≤ t.initial.lower := by
-        have h := sub_le_sub_left_direct (show (0 : Rational) ≤ 1 by decide) t.initial.lower
-        have e : t.initial.lower - 0 = t.initial.lower := by ring1
-        rwa [e] at h
-      have h2 : t.initial.upper ≤ t.initial.upper + 1 := by
-        have h := rat_add_le_add_left (show (0 : Rational) ≤ 1 by decide) t.initial.upper
-        have e : t.initial.upper + 0 = t.initial.upper := by ring1
-        rwa [e] at h
-      exact h1.trans (t.initial.valid.trans h2)⟩
+  have lowerPad : t.initial.lower - 1 ≤ t.initial.lower :=
+    (sub_le_sub_left_direct (by decide : (0 : Rational) ≤ 1) t.initial.lower).trans_eq (by ring1)
+  have upperPad : t.initial.upper ≤ t.initial.upper + 1 :=
+    (add_zero _).symm.trans_le (rat_add_le_add_left (by decide : (0 : Rational) ≤ 1) _)
+  let padSpan : Bounds := ⟨t.initial.lower - 1, t.initial.upper + 1, lowerPad.trans (t.initial.valid.trans upperPad)⟩
   let Lsq := (iterLipData polynomial padSpan j).2
   have hLsqNonneg : 0 ≤ Lsq := iterLipData_nonneg polynomial padSpan j
-  let lipScale := Lsq * (2 * W) ^ 2
-  have hLipScaleNonneg : 0 ≤ lipScale := mul_nonneg_direct hLsqNonneg (sq_nonneg_direct _)
+  let factor := 2 * Lsq
+  have factorNonneg : 0 ≤ factor := mul_nonneg_direct (by decide) hLsqNonneg
   let evalXSrc := iterEvalSource polynomial j t.source
   let evalXEq := iterEvalSource_agrees polynomial t.source j
   let evalXCh := CoherentNamed.ofApproximation evalXSrc.toApproximation
@@ -519,74 +434,31 @@ def approxLe_iterate_of_witnesses (polynomial : CoefficientPolynomial) (t : Rati
       PLift (∀ {i mZ : Nat}, k ≤ i → mZ0 ≤ mZ →
         ((iterEvalSource polynomial j srcZ).sample mZ).re - (evalXSrc.sample i).re ≤ half ∧
         (evalXSrc.sample i).re - ((iterEvalSource polynomial j srcZ).sample mZ).re ≤ half) := fun half halfPos => by
-    let k := K + (Nat.log2 (Rounding.Floor.ceilNat (lipScale / half ^ 2)) + 1)
-    have hKk : K ≤ k := Nat.le_add_right K _
-    have hSmall : quarterRadius lipScale k < half ^ 2 :=
-      Search.terminal_quarterRadius_lt hLipScaleNonneg (pow_pos_direct halfPos 2) K
+    let allowance := half ^ 2 / 2
+    have positive : 0 < allowance := Fraction.half_positive (pow_pos_direct halfPos 2)
+    let paid := t.realBracket.stageForSquaredWidth factor factorNonneg K allowance positive
+    let k := paid.val
+    have hKk : K ≤ k := paid.property.1
     let srcZ := RealProjection.source (z k)
     let zProj := CoherentNamed.ofApproximation srcZ.toApproximation
     let zEq : NamedEquivalent (z k).name zProj.name := RealProjection.equivalent (z k) (zReal k)
     let wk := (t.bracket k).upper - (t.bracket k).lower
-    have hL1Pos : 0 < Lsq + 1 := add_pos_of_nonneg_of_pos_direct hLsqNonneg (by decide)
-    let d2 : Rational := half / (2 * (Lsq + 1))
-    have hd2Pos : 0 < d2 := div_pos_direct halfPos (mul_pos_direct (by decide) hL1Pos)
-    let delta : Rational := if d2 ≤ 1 then d2 else 1
-    have hDeltaPos : 0 < delta := by
-      dsimp only [delta]; by_cases h : d2 ≤ 1
-      · rw [ite_eq_left h]; exact hd2Pos
-      · rw [ite_eq_right h]; decide
-    have hDeltaLe1 : delta ≤ 1 := by
-      dsimp only [delta]; by_cases h : d2 ≤ 1
-      · rw [ite_eq_left h]; exact h
-      · rw [ite_eq_right h]
-    have hDeltaLeD2 : delta ≤ d2 := by
-      dsimp only [delta]; by_cases h : d2 ≤ 1
-      · rw [ite_eq_left h]
-      · rw [ite_eq_right h]; exact (lt_of_not_ge h).le
-    have hLsqDelta : Lsq * (2 * delta) ^ 2 ≤ half ^ 2 := by
-      have h2d : 2 * delta ≤ half / (Lsq + 1) := by
-        have h := mul_le_mul_of_nonneg_left_direct hDeltaLeD2 (show (0 : Rational) ≤ 2 by decide)
-        have eR : 2 * d2 = half / (Lsq + 1) := by
-          dsimp only [d2]
-          rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct,
-              Fraction.Field.inv_mul_direct 2 (Lsq + 1)]
-          have h2inv : (2 : Rational) * (2 : Rational)⁻¹ = 1 := by decide
-          calc 2 * (half * ((2 : Rational)⁻¹ * (Lsq + 1)⁻¹))
-              = (2 * (2 : Rational)⁻¹) * (half * (Lsq + 1)⁻¹) := by ring1
-            _ = 1 * (half * (Lsq + 1)⁻¹) := by rw [h2inv]
-            _ = half * (Lsq + 1)⁻¹ := by ring1
-        rwa [eR] at h
-      have h2dNonneg : 0 ≤ 2 * delta := mul_nonneg_direct (by decide) hDeltaPos.le
-      have hSq := pow_le_pow_direct h2dNonneg h2d 2
-      have hMul := mul_le_mul_of_nonneg_left_direct hSq hLsqNonneg
-      have hL1Sq : Lsq ≤ (Lsq + 1) ^ 2 := by
-        have h0 : 0 ≤ Lsq ^ 2 + Lsq + 1 :=
-          rat_add_nonneg (rat_add_nonneg (sq_nonneg_direct Lsq) hLsqNonneg) (by decide)
-        have e : (Lsq + 1) ^ 2 - Lsq = Lsq ^ 2 + Lsq + 1 := by ring1
-        rw [← e] at h0; exact le_of_sub_nonneg_direct h0
-      have hFrac : Lsq * (half / (Lsq + 1)) ^ 2 ≤ half ^ 2 := by
-        have hSqPos : 0 < (Lsq + 1) ^ 2 := pow_pos_direct hL1Pos 2
-        have hInv : ((Lsq + 1)⁻¹) ^ 2 = ((Lsq + 1) ^ 2)⁻¹ := by
-          have e1 : ((Lsq + 1)⁻¹) ^ 2 = (Lsq + 1)⁻¹ * (Lsq + 1)⁻¹ := by ring1
-          have e2 : (Lsq + 1) ^ 2 = (Lsq + 1) * (Lsq + 1) := by ring1
-          rw [e1, e2]
-          exact (Fraction.Field.inv_mul_direct (Lsq + 1) (Lsq + 1)).symm
-        have hEq : (half / (Lsq + 1)) ^ 2 = half ^ 2 * ((Lsq + 1) ^ 2)⁻¹ := by
-          rw [Fraction.Field.div_eq_mul_inv_direct]
-          calc (half * (Lsq + 1)⁻¹) ^ 2
-              = half ^ 2 * ((Lsq + 1)⁻¹) ^ 2 := by ring1
-            _ = half ^ 2 * ((Lsq + 1) ^ 2)⁻¹ := by rw [hInv]
-        rw [hEq]
-        have hInvNonneg : 0 ≤ ((Lsq + 1) ^ 2)⁻¹ := (inv_pos_direct hSqPos).le
-        have hStep := mul_le_mul_of_nonneg_right_direct hL1Sq hInvNonneg
-        have hCancel : (Lsq + 1) ^ 2 * ((Lsq + 1) ^ 2)⁻¹ = 1 :=
-          Fraction.Field.mul_inv_cancel ((Lsq + 1) ^ 2) hSqPos.ne'
-        rw [hCancel] at hStep
-        have hMulF := mul_le_mul_of_nonneg_left_direct hStep (sq_nonneg_direct half)
-        have eL : half ^ 2 * (Lsq * ((Lsq + 1) ^ 2)⁻¹) = Lsq * (half ^ 2 * ((Lsq + 1) ^ 2)⁻¹) := by ring1
-        have eR : half ^ 2 * 1 = half ^ 2 := by ring1
-        rw [eL, eR] at hMulF; exact hMulF
-      exact hMul.trans hFrac
+    let depth := Search.firstQuarterBelow factor 0 allowance
+    let delta := (1 / 2 : Rational) ^ depth
+    have hDeltaPos : 0 < delta := pow_pos_direct (by decide) _
+    have hDeltaLe1 : delta ≤ 1 := Approximation.Rational.Budget.Dyadic.half_pow_le_one _
+    have deltaBound : factor * delta ^ 2 ≤ allowance := by
+      have small := Search.firstQuarterBelow_accurate factor factorNonneg 0 allowance positive
+      rw [quarterRadius_eq_mul_pow] at small
+      exact (congrArg (factor * ·) (Rat.Dyadic.half_pow_sq depth)).trans_le small.le
+    have widthBound : factor * wk ^ 2 ≤ allowance := paid.property.2.le
+    have movement : Lsq * (wk + delta) ^ 2 ≤ half ^ 2 := by
+      calc
+        _ ≤ Lsq * (2 * (wk ^ 2 + delta ^ 2)) :=
+          mul_le_mul_of_nonneg_left_direct (Rat.Bounds.Square.add_sq_le_two wk delta) hLsqNonneg
+        _ = factor * wk ^ 2 + factor * delta ^ 2 := by dsimp only [factor]; ring1
+        _ ≤ allowance + allowance := add_le_add_direct widthBound deltaBound
+        _ = half ^ 2 := Fraction.half_add_half _
     let zIn := zInBracket k hKk
     let zLo := zIn.1.replaceRight zEq
     let zHi := zIn.2.replaceLeft zEq
@@ -606,17 +478,8 @@ def approxLe_iterate_of_witnesses (polynomial : CoefficientPolynomial) (t : Rati
       exact h
     have hRefInit := t.refines_initial k
     have hRefI := t.refines_of_le hki
-    have hXInPad : padSpan.Contains (t.bracket i).lower := by
-      have h1 : t.initial.lower - 1 ≤ t.initial.lower := by
-        have h := sub_le_sub_left_direct (show (0 : Rational) ≤ 1 by decide) t.initial.lower
-        have e : t.initial.lower - 0 = t.initial.lower := by ring1
-        rwa [e] at h
-      have h2 : t.initial.upper ≤ t.initial.upper + 1 := by
-        have h := rat_add_le_add_left (show (0 : Rational) ≤ 1 by decide) t.initial.upper
-        have e : t.initial.upper + 0 = t.initial.upper := by ring1
-        rwa [e] at h
-      exact ⟨h1.trans (hRefInit.1.trans hRefI.1),
-             ((t.bracket i).valid.trans (hRefI.2.trans hRefInit.2)).trans h2⟩
+    have hXInPad : padSpan.Contains (t.bracket i).lower :=
+      ⟨lowerPad.trans (hRefInit.1.trans hRefI.1), ((t.bracket i).valid.trans (hRefI.2.trans hRefInit.2)).trans upperPad⟩
     have hZInPad : padSpan.Contains (srcZ.sample mZ).re :=
       ⟨(sub_le_sub_direct hRefInit.1 hDeltaLe1).trans hLoZ,
        hHiZ.trans (add_le_add_direct hRefInit.2 hDeltaLe1)⟩
@@ -633,38 +496,8 @@ def approxLe_iterate_of_witnesses (polynomial : CoefficientPolynomial) (t : Rati
           dsimp only [wk]; ring1
         rwa [eL] at h2
       exact sq_le_sq_of_signed hL hU
-    have hWkBound : Lsq * (2 * wk) ^ 2 ≤ half ^ 2 := by
-      have hEqW : (2 * wk) ^ 2 = (2 * W / (2 : Rational) ^ k) ^ 2 := by
-        dsimp only [wk]; rw [t.width_eq k, Fraction.Field.div_eq_mul_inv_direct,
-          Fraction.Field.div_eq_mul_inv_direct]; ring1
-      have hEqLip : Lsq * (2 * wk) ^ 2 = quarterRadius lipScale k := by
-        rw [hEqW, ← quarterRadius_sq_eq (2 * W) k, quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
-        dsimp only [lipScale]; ring1
-      rw [hEqLip]; exact hSmall.le
-    have hQuad : 2 * (wk + delta) ^ 2 ≤ (2 * wk) ^ 2 + (2 * delta) ^ 2 := by
-      have hSq : 0 ≤ 2 * (wk - delta) ^ 2 := mul_nonneg_direct (by decide) (sq_nonneg_direct _)
-      have hAdd := add_le_add_right_direct hSq (2 * (wk + delta) ^ 2)
-      have eL : 0 + 2 * (wk + delta) ^ 2 = 2 * (wk + delta) ^ 2 := by ring1
-      have eR : 2 * (wk - delta) ^ 2 + 2 * (wk + delta) ^ 2 = (2 * wk) ^ 2 + (2 * delta) ^ 2 := by ring1
-      rw [eL, eR] at hAdd; exact hAdd
-    have hLipSq : (iterateScalar polynomial j (t.bracket i).lower -
-        iterateScalar polynomial j (srcZ.sample mZ).re) ^ 2 ≤ half ^ 2 := by
-      have h1 := iterLipData_sub_sq_le polynomial padSpan hXInPad hZInPad j
-      have h2 := mul_le_mul_of_nonneg_left_direct hDiffLe hLsqNonneg
-      have h3 : (wk + delta) ^ 2 ≤ (2 : Rational)⁻¹ * ((2 * wk) ^ 2 + (2 * delta) ^ 2) := by
-        have hH := mul_le_mul_of_nonneg_left_direct hQuad (show (0 : Rational) ≤ (2 : Rational)⁻¹ by decide)
-        rwa [half_mul_two] at hH
-      have h4 : Lsq * ((2 : Rational)⁻¹ * ((2 * wk) ^ 2 + (2 * delta) ^ 2)) ≤ half ^ 2 := by
-        have hSum := add_le_add_direct hWkBound hLsqDelta
-        have hH := mul_le_mul_of_nonneg_left_direct hSum (show (0 : Rational) ≤ (2 : Rational)⁻¹ by decide)
-        have eL : (2 : Rational)⁻¹ * (Lsq * (2 * wk) ^ 2 + Lsq * (2 * delta) ^ 2) =
-            Lsq * ((2 : Rational)⁻¹ * ((2 * wk) ^ 2 + (2 * delta) ^ 2)) := by ring1
-        have eR : (2 : Rational)⁻¹ * (half ^ 2 + half ^ 2) = half ^ 2 := by
-          have h2 : (2 : Rational)⁻¹ * (2 * half ^ 2) = half ^ 2 := half_mul_two (half ^ 2)
-          have e : half ^ 2 + half ^ 2 = 2 * half ^ 2 := by ring1
-          rw [e]; exact h2
-        rw [eL, eR] at hH; exact hH
-      exact h1.trans (h2.trans ((mul_le_mul_of_nonneg_left_direct h3 hLsqNonneg).trans h4))
+    have hLipSq := (iterLipData_sub_sq_le polynomial padSpan hXInPad hZInPad j).trans
+      ((mul_le_mul_of_nonneg_left_direct hDiffLe hLsqNonneg).trans movement)
     have hLipBnd := Rat.Bounds.Square.signed_bounds_of_sq_le_sq halfPos.le hLipSq
     have hSampleX : evalXSrc.sample i = realPoint (iterateScalar polynomial j (t.bracket i).lower) :=
       iterEvalSource_sample polynomial t.source i rfl j
@@ -764,7 +597,6 @@ def approxLe_iterate_of_witnesses (polynomial : CoefficientPolynomial) (t : Rati
     leftReal := sub.leftReal, rightReal := sub.rightReal
     order := sub.order }
 
-set_option genInjectivity false in
 /-- One certified single-step covering link `src → tgt` under `polynomial`, recording both
 endpoint covering and forward point containment `P(src) ⊆ tgt`. -/
 structure CoverLink (polynomial : CoefficientPolynomial) (src tgt : OwnedInterval) : Type 2 where
@@ -791,7 +623,6 @@ def coverLinkOfStep {polynomial : CoefficientPolynomial} {outer tgt : OwnedInter
       let ⟨nxt, eq⟩ := step.stepPoint pt'
       ⟨⟨nxt.channel, nxt.owner, nxt.real, nxt.lower, nxt.upper⟩, eq⟩ }
 
-set_option genInjectivity false in
 /-- Finite chain of single-step `CoverLink`s of length `n` from `A` to `B`. -/
 inductive LinkChain (polynomial : CoefficientPolynomial) : Nat → OwnedInterval → OwnedInterval → Type 2 where
   /-- Zero-step identity chain on `I`. -/
@@ -1234,7 +1065,6 @@ def buildAvoidChain {input : Input} (ref : RefinedThreeCycle input) (k : Nat) :
     let outer := LinkChain.liftPoint (sub := mid2) endPt
     eq ▸ ⟨outer.lower, outer.upper⟩⟩⟩
 
-set_option genInjectivity false in
 /-- State of a contracting `LinkChain` inside a rational bracket `bracket`. -/
 structure BoxedChain {input : Input} (ref : RefinedThreeCycle input) (len : Nat) : Type 2 where
   /-- Current algebraic subinterval `J ⊆ R0`. -/
@@ -1672,33 +1502,33 @@ def refinedChannel_visits {input : Input} (ref : RefinedThreeCycle input) (σ : 
       ApproxLe (Coherence.exact (realPoint (t.bracket m).lower)) (z m) ×
       ApproxLe (z m) (Coherence.exact (realPoint (t.bracket m).upper)) := fun m _ =>
     let bc := stageBoxedChain ref σ m
-    ⟨ApproxLe.ofWeak bc.inBracket.1,
-     ApproxLe.ofWeak (WeakThenWeak.build (.inl bc.interval.order) bc.inBracket.2).bound⟩
+    ⟨RealOrder.ApproxLe.ofWeak bc.inBracket.1,
+     RealOrder.ApproxLe.ofWeak (WeakThenWeak.build (.inl bc.interval.order) bc.inBracket.2).bound⟩
   refine ⟨?_, ?_, ?_, ?_⟩
   · exact approxLe_iterate_of_witnesses input.polynomial t (approachIndex3 k) (k + 1) _ _ z zReal zInB
       (fun m hm => by
         let v := (stageVisits ref σ k (stageWitness_in_stage ref σ hm)).1
         have hCh : (stageWitness_in_stage ref σ hm).channel = z m := stageWitness_in_stage_channel ref σ hm
         rw [← hCh]
-        exact ⟨ApproxLe.ofWeak v.1, ApproxLe.ofWeak v.2⟩)
+        exact ⟨RealOrder.ApproxLe.ofWeak v.1, RealOrder.ApproxLe.ofWeak v.2⟩)
   · exact approxLe_iterate_of_witnesses input.polynomial t (divergeIndex3 k) (k + 1) _ _ z zReal zInB
       (fun m hm => by
         let v := (stageVisits ref σ k (stageWitness_in_stage ref σ hm)).2.1
         have hCh : (stageWitness_in_stage ref σ hm).channel = z m := stageWitness_in_stage_channel ref σ hm
         rw [← hCh]
-        exact ⟨ApproxLe.ofWeak v.1, ApproxLe.ofWeak v.2⟩)
+        exact ⟨RealOrder.ApproxLe.ofWeak v.1, RealOrder.ApproxLe.ofWeak v.2⟩)
   · exact approxLe_iterate_of_witnesses input.polynomial t (avoidIndex3 k) (k + 1) _ _ z zReal zInB
       (fun m hm => by
         let v := (stageVisits ref σ k (stageWitness_in_stage ref σ hm)).2.2.1
         have hCh : (stageWitness_in_stage ref σ hm).channel = z m := stageWitness_in_stage_channel ref σ hm
         rw [← hCh]
-        exact ⟨ApproxLe.ofWeak v.1, ApproxLe.ofWeak v.2⟩)
+        exact ⟨RealOrder.ApproxLe.ofWeak v.1, RealOrder.ApproxLe.ofWeak v.2⟩)
   · exact approxLe_iterate_of_witnesses input.polynomial t (avoidIndex3 k + (k + 1)) (k + 1) _ _ z zReal zInB
       (fun m hm => by
         let v := (stageVisits ref σ k (stageWitness_in_stage ref σ hm)).2.2.2
         have hCh : (stageWitness_in_stage ref σ hm).channel = z m := stageWitness_in_stage_channel ref σ hm
         rw [← hCh]
-        exact ⟨ApproxLe.ofWeak v.1, ApproxLe.ofWeak v.2⟩)
+        exact ⟨RealOrder.ApproxLe.ofWeak v.1, RealOrder.ApproxLe.ofWeak v.2⟩)
 
 /-- `(refinedTower ref σ).channel` lies inside `[ref.partition.hullLower, ref.partition.hullUpper]`. -/
 def refinedChannel_inHull {input : Input} (ref : RefinedThreeCycle input) (σ : Nat → Bool) :
@@ -1712,15 +1542,15 @@ def refinedChannel_inHull {input : Input} (ref : RefinedThreeCycle input) (σ : 
       ApproxLe (Coherence.exact (realPoint (t.bracket m).lower)) (z m) ×
       ApproxLe (z m) (Coherence.exact (realPoint (t.bracket m).upper)) := fun m _ =>
     let bc := stageBoxedChain ref σ m
-    ⟨ApproxLe.ofWeak bc.inBracket.1,
-     ApproxLe.ofWeak (WeakThenWeak.build (.inl bc.interval.order) bc.inBracket.2).bound⟩
+    ⟨RealOrder.ApproxLe.ofWeak bc.inBracket.1,
+     RealOrder.ApproxLe.ofWeak (WeakThenWeak.build (.inl bc.interval.order) bc.inBracket.2).bound⟩
   let rHull := ref.partition.regionInHull (refRegion ref 0)
   exact approxLe_iterate_of_witnesses input.polynomial t 0 0
     ref.partition.hullLower ref.partition.hullUpper z zReal zInB
     (fun m _ =>
       let bc := stageBoxedChain ref σ m
-      ⟨ApproxLe.ofWeak (WeakThenWeak.build rHull.1 bc.inR0.1).bound,
-       ApproxLe.ofWeak (WeakThenWeak.build
+      ⟨RealOrder.ApproxLe.ofWeak (WeakThenWeak.build rHull.1 bc.inR0.1).bound,
+       RealOrder.ApproxLe.ofWeak (WeakThenWeak.build
          (WeakThenWeak.build (.inl bc.interval.order) bc.inR0.2).bound rHull.2).bound⟩)
 
 end Purelib.Dynamics.Interval.Chaos

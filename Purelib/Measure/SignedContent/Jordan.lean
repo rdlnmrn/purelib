@@ -35,7 +35,6 @@ namespace Purelib.Measure
 
 namespace SignedContent
 
-set_option genInjectivity false in
 /-- Retain mutually singular positive contents whose measurement difference is the exact signed content.
 
 The eventwise decomposition identity and an explicit separating event refer to the same original signed content and the

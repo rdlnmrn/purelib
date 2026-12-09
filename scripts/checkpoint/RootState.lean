@@ -41,7 +41,6 @@ namespace RootStateCheckpoint
 
 open IntegrationCheckpoint
 
-set_option genInjectivity false in
 /-- Serialized root-box and clearance data with explicit optional ambient bounds.
 
 Missing legacy ambient bounds remain incomplete inputs and are never reconstructed from an unrelated boundary bound. -/
@@ -54,7 +53,6 @@ deriving Json.ToJson, Json.FromJson
 
 constructive_injectivity RawData
 
-set_option genInjectivity false in
 /-- A later point query can reconstruct its nonstationary transport from the saved source state. This records the actual
 request, not a guessed step.
 
@@ -84,7 +82,6 @@ constructive_injectivity TransportRequest
     (state : PreparedRootStateReplay.State parameter ambient) : RawData :=
   encode (PreparedRootStateReplay.capture state)
 
-set_option genInjectivity false in
 /-- A scalar decoding, coordinate-count or interval-order failure for a saved box. -/
 inductive BoxFailure where
   /-- An invalid exact scalar encoding. -/ | field (failure : InvalidData)
@@ -113,7 +110,6 @@ Failure retains the invalid field, wrong coordinate list or exact unordered inte
     else .error (.horizontal xl xu x)
   else .error (.arity values count)
 
-set_option genInjectivity false in
 /-- A certified invalidity or missing-data condition for the original saved root record. -/
 inductive Failure (raw : RawData) where
   /-- The original record explicitly omits its ambient-line bounds. -/ | missingAmbientBounds (omitted :

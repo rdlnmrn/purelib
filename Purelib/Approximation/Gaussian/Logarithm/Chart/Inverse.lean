@@ -12,12 +12,10 @@ import Purelib.Approximation.Gaussian.Logarithm.Chart.Branch
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Coherent
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Name
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Reduction
-import Purelib.Approximation.Gaussian.Logarithm.Chart.Reduction.Comparison
 public import Purelib.Approximation.Gaussian.Logarithm.Chart.Reduction.Reconstruction
-import Purelib.Approximation.Gaussian.Logarithm.Chart.Reduction.Synchronized
 public import Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Inverse.Law
-import Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Inverse.Scale
 import Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Local.Domain
+import Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Inverse.Scale
 import Purelib.Approximation.Gaussian.Name.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -224,10 +222,7 @@ The unconditional construction below supplies this hypothesis. -/
       correctionCoherent)
     scaledChartReconstructs
 
-/-- A synchronized reduced reference may be used to discharge the last rational resampling step.
-
-Möbius sensitivity transports operational equality from the actual stateful quotient to the reference before its scaled
-chart is identified with the original input. -/
+/-- An independently supplied equivalent reduced name also suffices when its scaled chart reconstructs the input. -/
 @[expose] def actualExp_chartedLog_named_equivalent_of_reducedReference
     (input reference : Named) (chart : Chart input)
     (referenceDisk :
@@ -257,33 +252,6 @@ chart is identified with the original input. -/
     (NamedEquivalent.trans
       reconstructedEquivalent referenceReconstructs)
 
-/-- Factored synchronized-reference interface accepting the finite comparison from the original independently sampled
-quotient as an explicit input.
-
-The comparison is constructed below. -/
-@[expose] def actualExp_chartedLog_named_equivalent_of_synchronizedReduced
-    (input : Named) (chart : Chart input)
-    (certificate : Branch.BranchCertificate input chart)
-    (inputCoherent :
-      Process.Coherence.Basic.Coherent input.process)
-    (correctionCoherent :
-      Process.Coherence.Basic.Coherent
-        chart.correction.process)
-    (reducedEquivalent : NamedEquivalent
-      (Reduction.reduced input chart.factor
-        chart.denominatorApart)
-      (Synchronized.synchronizedReducedNamed input chart certificate)) :
-    NamedEquivalent
-      (Progressive.Range.Name.named
-        (Name.named input chart))
-      input :=
-  actualExp_chartedLog_named_equivalent_of_reducedReference
-    input (Synchronized.synchronizedReducedNamed input chart certificate) chart
-    (Reconstruction.synchronizedReducedDisk input chart certificate) certificate
-    correctionCoherent reducedEquivalent
-    (Reconstruction.synchronizedScaledChart_reconstructsInput
-      input chart certificate inputCoherent)
-
 /-- Full arbitrary-input anchored exponential--logarithm inverse.
 
 Every hypothesis is finite operational data: input and correction coherence, the displayed chart, and its anchored
@@ -299,10 +267,8 @@ branch certificate. -/
       (Progressive.Range.Name.named
         (Name.named input chart))
       input :=
-  actualExp_chartedLog_named_equivalent_of_synchronizedReduced
-    input chart certificate inputCoherent correctionCoherent
-      (Comparison.reduced_equivalent_synchronizedReduced
-        input chart certificate inputCoherent)
+  actualExp_chartedLog_named_equivalent_of_scaledChart input chart certificate correctionCoherent
+    (Reconstruction.scaledChart_reconstructsInput input chart certificate inputCoherent)
 
 /-- Alternative factored sufficiency interface: once the anchored product is related to the original input process, the
 actual global exponential/logarithm round trip follows immediately. -/

@@ -78,7 +78,6 @@ attribute [local irreducible]
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
-set_option genInjectivity false in
 /-- Factory and composition laws for the four paid circuit realizations and closing seam. -/
 structure CacheLaws
     (first : Input.Realization firstInput sourceOwner agreement)
@@ -116,7 +115,6 @@ structure CacheLaws
   /-- The final comparison composes the SAME original closing witness and original initial source agreement. -/
   returnEquivalent_eq : returnEquivalent = closing.joined.trans agreement
 
-set_option genInjectivity false in
 /-- Four actual paid realizations retain the same original ordered continuation and closing factories.
 
 Each Input retains its whole original Steps quarter or actual numerical

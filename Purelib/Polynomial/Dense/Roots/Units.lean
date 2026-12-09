@@ -29,7 +29,6 @@ open Purelib.Polynomial.Dense.Division
 variable {K : Type*} [CommRing K] [DecidableEq K]
 variable {polynomial : DensePolynomial K}
 
-set_option genInjectivity false in
 /-- One original block's actual synthetic quotient and its retained root unit.
 
 The normalized original polynomial and original bounded block index fix the

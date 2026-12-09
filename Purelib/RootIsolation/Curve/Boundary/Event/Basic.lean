@@ -53,7 +53,6 @@ of that computed family.  No root set or completed parameter is introduced.
 
 namespace Purelib.RootIsolation.Curve.Boundary.Event.Basic
 
-set_option genInjectivity false in
 /-- One chart-local event together with its exact provenance in the complete
 analysis list of the dispatched boundary. -/
 structure BoundaryEventEntry

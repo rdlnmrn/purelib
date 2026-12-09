@@ -176,7 +176,6 @@ private theorem projectedEuler (projected : PairBank.Projected seams resolved)
 
 open PairBank (Projected)
 
-set_option genInjectivity false in
 /-- Retained projected source seams, certified target-edge tilings, and coherent endpoint vertex names. -/
 public structure SeamTiling (bank : TargetBank images)
     (ready : ∀ child, bank.Located child) (rightMesh : SectionMesh nextProposal) where
@@ -193,7 +192,6 @@ public structure SeamTiling (bank : TargetBank images)
   /-- The actual endpoint occurrences identify exactly the same original vertices on both sides. -/
   coherent : ∀ first last, projected.EndpointNamesAgree first last
 
-set_option genInjectivity false in
 /-- Retained induced compact face regions and their certified winding and triangle-outline patches. -/
 public structure RegionPatches (bank : TargetBank images)
     (ready : ∀ child, bank.Located child) (rightMesh : SectionMesh nextProposal) where
@@ -204,7 +202,6 @@ public structure RegionPatches (bank : TargetBank images)
   /-- Every compact patch has a certified winding and triangle outline. -/
   admitted : ∀ label, patches.Admitted label
 
-set_option genInjectivity false in
 /-- Retained closed-manifold certificate and vertex-link orders for the cut source stage. -/
 public structure ClosedSource (stage : AffineCut.Stage original originalPoints) where
   /-- The original cut stage's checked vertex-link orders. -/
@@ -214,7 +211,6 @@ public structure ClosedSource (stage : AffineCut.Stage original originalPoints) 
   /-- The actual source stage has no unpaired boundary slots. -/
   closed : stage.owner.boundary.length = 0
 
-set_option genInjectivity false in
 /-- A projected Euler comparison using exact seam intervals and compact region topology.
 
 Each compact region retains its checked winding and outline in its original
@@ -249,7 +245,6 @@ public theorem TopologyComparison.euler_eq_of_sameStage
     otherMesh.euler = rightMesh.euler :=
   first.euler_eq_owner.symm.trans last.euler_eq_owner
 
-set_option genInjectivity false in
 /-- The result of checking a projected Euler comparison, retaining the actual failed stage. -/
 public inductive TopologyOutcome (bank : TargetBank images)
     (ready : ∀ child, bank.Located child) (rightMesh : SectionMesh nextProposal) where
@@ -317,7 +312,6 @@ public def compareTopology (bank : TargetBank images) (ready : ∀ child, bank.L
                 regions := { regions := regions, patches := patches, admitted := admitted }
                 source := { orders := source.val.1, manifold := admittedSource, closed := closed } }
 
-set_option genInjectivity false in
 /-- The finite projected comparison of a closed source stage and a checked implicit mesh.
 
 Every source face belongs to its actual target patch. The certificates
@@ -348,7 +342,6 @@ public theorem Comparison.euler_eq_of_sameStage
     otherMesh.euler = rightMesh.euler :=
   first.euler_eq_owner.symm.trans last.euler_eq_owner
 
-set_option genInjectivity false in
 /-- The result of checking a projected comparison, with the original data at the failed stage. -/
 public inductive ComparisonOutcome (bank : TargetBank images)
     (ready : ∀ child, bank.Located child) (rightMesh : SectionMesh nextProposal) where

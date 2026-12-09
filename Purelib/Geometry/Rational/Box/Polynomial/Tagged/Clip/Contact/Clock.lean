@@ -159,7 +159,6 @@ public theorem strict_mono (observed : saved.Clock) {time first last : Rational}
     · exact cut.turn.horizontal.ranges.oriented_lt _ cut.turn.horizontal.regular across firstInside lastInside before
     · exact cut.turn.vertical.ranges.oriented_lt _ cut.turn.vertical.regular across firstInside lastInside before
 
-set_option genInjectivity false in
 /-- A retained original interior root bracket or the exact two observations that failed to straddle zero. -/
 public inductive FiberCheck (time : Rational) (rootDepth : Nat)
   | bracketed (bracket : Bracket (value saved time) 0)

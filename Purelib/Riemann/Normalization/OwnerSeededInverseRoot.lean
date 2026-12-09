@@ -116,7 +116,6 @@ theorem seed_residual_le {parameter root : Basic.Canonical} (nonzero : parameter
 end
 
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- An inverse-root seed tied to an original root owner and a retained sample inside its initial box.
 
 The value is exactly the sample divided by the original parameter, and both its square-root residual and inverse-root
@@ -138,7 +137,6 @@ constructive_injectivity Seed
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- A root sample inside the original owner's initial box with the requested squared-residual bound.
 
 The exact parameter, owner and rational residual request index the retained
@@ -343,7 +341,6 @@ theorem seed_small_on_box {polynomial : Polynomial} {count : Nat}
 open Purelib.Data.Rat in
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- An original observation site and root-owned seed with a positive centered box and certified inverse-root model.
 
 The radius remains below the site radius, and the model's polynomial is exactly the constant polynomial of the retained

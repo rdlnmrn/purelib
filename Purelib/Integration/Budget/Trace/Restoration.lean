@@ -23,7 +23,6 @@ namespace Purelib.Integration.Budget.Trace.Restoration
 
 open Purelib.Integration.Path.IncrementArea (Coordinate)
 
-set_option genInjectivity false in
 open Purelib.Approximation.Rational in
 open Purelib.Integration.Path in
 /-- A positive source allowance and exact common target paying the original trace-restoration cost.

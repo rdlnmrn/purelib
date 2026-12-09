@@ -40,7 +40,6 @@ def cubicReal {polynomial : GaussianPolynomial} {ambient : Box}
     Equivalence.NamedEquivalent root.value.name (Name.Coherent.CoherentNamed.conj root.value).name :=
   (root.cubicRegion parameter floor same nonnegative positive).real
 
-set_option genInjectivity false in
 /-- The exact polynomial and current original box explain a finite cubic reality check. -/
 inductive CubicOutcome {polynomial : GaussianPolynomial} {ambient : Box}
     {track : WindingOneTrack polynomial ambient} (root : CertifiedName track)
@@ -56,7 +55,6 @@ inductive CubicOutcome {polynomial : GaussianPolynomial} {ambient : Box}
 
 constructive_injectivity CubicOutcome
 
-set_option genInjectivity false in
 /-- One once read original root-state box and its typed current-stage reality outcome. -/
 structure CubicAttempt {polynomial : GaussianPolynomial} {ambient : Box}
     {track : WindingOneTrack polynomial ambient} (root : CertifiedName track)
@@ -107,7 +105,6 @@ def quadraticReal {polynomial : GaussianPolynomial} {ambient : Box}
     Equivalence.NamedEquivalent root.value.name (Name.Coherent.CoherentNamed.conj root.value).name :=
   (root.quadraticRegion parameter floor same nonnegative positive).real
 
-set_option genInjectivity false in
 /-- The exact polynomial and current original box explain a finite quadratic reality check. -/
 inductive QuadraticOutcome {polynomial : GaussianPolynomial} {ambient : Box}
     {track : WindingOneTrack polynomial ambient} (root : CertifiedName track)
@@ -123,7 +120,6 @@ inductive QuadraticOutcome {polynomial : GaussianPolynomial} {ambient : Box}
 
 constructive_injectivity QuadraticOutcome
 
-set_option genInjectivity false in
 /-- One once read original root-state box and its typed current-stage reality outcome. -/
 structure QuadraticAttempt {polynomial : GaussianPolynomial} {ambient : Box}
     {track : WindingOneTrack polynomial ambient} (root : CertifiedName track)

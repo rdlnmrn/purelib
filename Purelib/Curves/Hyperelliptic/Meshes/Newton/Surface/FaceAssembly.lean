@@ -214,7 +214,6 @@ theorem localBoundary_eq (perimeters : Perimeters
 end FaceAssembly.Perimeters
 
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.FaceAssembly in
-set_option genInjectivity false in
 /-- Exact corner readback, defect and exterior decomposition laws for `FaceAssembly`. -/
 structure FaceAssemblyLaws (perimeters : Perimeters assemblies)
     (position : Fin grid.faces.regulars.length)
@@ -236,7 +235,6 @@ structure FaceAssemblyLaws (perimeters : Perimeters assemblies)
     exterior + seams + cornerTotal
 
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.FaceAssembly in
-set_option genInjectivity false in
 /-- Cached face exterior and the exact internal defect, with every side and corner tied to the original piece
 assemblies. -/
 structure FaceAssembly (perimeters : Perimeters assemblies)

@@ -50,7 +50,7 @@ zero `Approximation.*`, zero quotients, zero axioms):
   quantitative rational Euler product error bound `≤ 1 / ((k - 1) * P^(k - 1))` for `P < 2^(K + 1)`.
 - Exact Tier 1 `RatAnalyticElement` seeds `expRat` (`exp(z) = ∑ z^k / k!`) and `twoAtanhRat`
   (`2 atanh(z) = ∑_{odd k} 2 z^k / k`) together with the exact rational Cayley logarithm argument
-  `natLogArg n = (n - 1) / (n + 1)` so Tier 2 complex Dirichlet series require zero `CCL`.
+  `natLogArg n = (n - 1) / (n + 1)` for the positive-integer logarithm.
 -/
 
 namespace Purelib.NumberTheory.Dirichlet
@@ -2189,7 +2189,8 @@ public theorem eulerProdGeom_sub_dirichletLPartial_le {q : Nat} (χ : DirichletC
 private theorem nat_fact_pos (k : Nat) : 0 < Nat.factorial k :=
   Nat.factorial_pos k
 
-private theorem nat_pow_div_fact_le_peak (m : Nat) (hm : 1 ≤ m) :
+/-- For `m ≥ 1`, every ratio `m ^ k / k!` is bounded by its peak `m ^ m`. -/
+public theorem nat_pow_div_fact_le_peak (m : Nat) (hm : 1 ≤ m) :
     ∀ k : Nat, ((m : Nat) : Rational) ^ k / ((Nat.factorial k : Nat) : Rational) ≤
       ((m : Nat) : Rational) ^ m := by
   -- Prove `m^k ≤ m^m * k!` in `Nat` directly!

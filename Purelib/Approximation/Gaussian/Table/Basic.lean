@@ -26,7 +26,6 @@ space, infimum, completed vector, or quantified family of all coefficients.
 
 namespace Purelib.Approximation.Gaussian.Table.Basic
 
-set_option genInjectivity false in
 /-- A displayed finite coefficient or coordinate table. -/
 structure ChannelTable where
   /-- The displayed finite list of coherent Gaussian coefficient or coordinate channels. -/ channels : List

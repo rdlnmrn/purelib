@@ -22,7 +22,6 @@ open Purelib.Data.Vector (DependentMatrix)
 open Purelib.Data.List.Pairwise
 open Purelib.Polynomial.Dense.Gaussian
 
-set_option genInjectivity false in
 /-- The original identity or actual coprimality certificate of an ordered pair of retained factors. -/
 inductive CoprimePair (entries : List PositiveEntry) (first second : Fin entries.length) where
   /-- Equal original factor-list indices retain their identity. -/

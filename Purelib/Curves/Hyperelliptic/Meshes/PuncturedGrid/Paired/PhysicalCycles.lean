@@ -127,7 +127,6 @@ variable {integral : Topology.Surface.Cut.IntegralPairing.CutBoundaryWord
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodCoordinates.CutRow.OnChords
 
-set_option genInjectivity false in
 /-- The original corrected A and B rows expressed in complete physical boundary-loop coordinates. -/
 structure LoopRows
   (data : row.OnChords chords)
@@ -204,7 +203,6 @@ variable {cut : CutBank prepared}
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodCoordinates.CutBank.OnChords
 
-set_option genInjectivity false in
 /-- One shared original physical boundary decomposition with all retained genus-indexed A/B loop rows. -/
 structure Loops (data
   : cut.OnChords) where

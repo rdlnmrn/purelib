@@ -58,7 +58,6 @@ The proposition retains an existential scale together with its nonzero and unit-
   ∃ factor : K, factor ≠ 0 ∧
     (Proportion.scale factor proportion.toProportion).norm = 1
 
-set_option genInjectivity false in
 /-- Retain an executable nonzero scale producing a unit-norm representative.
 
 The factor is stored as data with its nonzero certificate and the exact norm-one equation. -/

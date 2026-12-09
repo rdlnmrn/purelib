@@ -77,7 +77,6 @@ private abbrev RingJets :=
 /-- The actual retained directed successor at one exterior slot. -/
 private def next (slot : Slot) : Slot := boundary.traversal.forward slot
 
-set_option genInjectivity false in
 /-- The equal-speed axis choices of a genuine corner in the original exterior order. -/
 private structure AxisChoices where
   /-- The original incoming ray is vertical. -/

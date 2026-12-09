@@ -41,7 +41,6 @@ so there is no unbounded search and no completed limit in the interface.
 namespace Purelib.Approximation.Gaussian.Process
 section Process
 
-set_option genInjectivity false in
 /-- Uniform apartness of every finite denominator enclosure. -/
 structure Apart (process : Process)
   where

@@ -43,7 +43,6 @@ variable {polynomial : Geometry.ClearPath.GaussianPolynomial} {baseAmbient : Box
 
 namespace Mesh.EdgeBank
 
-set_option genInjectivity false in
 /-- One actual directed move between two original coordinates of the same cached lifted vertex bank.
 
 Both endpoints retain their original coordinate memberships. The actual
@@ -233,7 +232,6 @@ theorem matching_backward (first last : Entry vertices) (atLeastTwo : 2 ≤ degr
   rewrite [first.matching.forward_backward] at returned
   exact returned
 
-set_option genInjectivity false in
 /-- A materialized complete primitive reading of one same original directed edge entry.
 
 The entry and supplied lifted primitive family remain indices. Its stored
@@ -409,7 +407,6 @@ end Faces
 
 namespace Mesh
 
-set_option genInjectivity false in
 /-- The complete original directed leaf-side move bank of one retained lifted cell mesh.
 
 The mesh remains the original nominal parent. Its exact leaf order and
@@ -437,7 +434,6 @@ theorem entry_mem (bank : EdgeBank mesh) (leaf : Faces.Leaf mesh.vertices) (incl
     (entry : Entry mesh.vertices) (side : entry ∈ leaf.2.edgeEntries) : entry ∈ bank.entries :=
   bank.entries_eq.symm ▸ Flatten.mem_flatMap.mpr ⟨leaf, included, side⟩
 
-set_option genInjectivity false in
 /-- The complete cached primitive readings of one same original directed mesh edge bank.
 
 Every reading retains its original entry and the supplied lifted primitive

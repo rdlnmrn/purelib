@@ -25,7 +25,6 @@ namespace CellModel
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Polynomial.Gaussian.Cell in
 open Purelib.Polynomial.Ascending in
-set_option genInjectivity false in
 /-- A retained Gaussian coefficient whose constant polynomial is the exact original cell polynomial. -/
 structure ConstantCertificate (cell :
   Basic.CellModel) where

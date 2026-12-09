@@ -7,7 +7,6 @@ public import Purelib.Data.CCL.Transducer.Emission.Residual
 import Purelib.Data.CCL.Transducer.Mode.Basic
 
 public import Purelib.Approximation.Gaussian.Process.Route.Request
-import Purelib.Approximation.Gaussian.Process.Apart.Based
 import Purelib.Data.CCL.Transducer.Emission.Initial.Budget
 import Purelib.Data.CCL.Encoding.Padding.Residual
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -61,9 +60,9 @@ theorem prepare_emission_eq {source : Process} (mode : Mode) (route : Process.Ro
   | loop current => exact Emission.Loop.prepare_emission_eq current route
   | residual current => exact Emission.Residual.prepare_emission_eq current route
 
-/-- Every actual emission pays three source calls or the seven-call residual inverse transition. -/
+/-- Every actual emission pays three source calls or the six-call residual inverse transition. -/
 theorem prepare_sourceCalls {source : Process} (mode : Mode) (route : Process.Route source mode.process) :
-    (prepare mode route).sourceCalls = 3 ∨ (prepare mode route).sourceCalls = 7 := by
+    (prepare mode route).sourceCalls = 3 ∨ (prepare mode route).sourceCalls = 6 := by
   cases mode with
   | initial current => exact Or.inl (Emission.Initial.prepare_sourceCalls current route)
   | low current => exact Or.inl (Emission.Low.prepare_sourceCalls current route)
@@ -82,7 +81,7 @@ open Purelib.Data.CCL.Encoding
 open Purelib.Data.Rat
 
 variable {m : Type → Type} [Monad m] {source : Process} {α : Type}
-variable (stateHandler : Process.Route.StateHandler m source) (handler : Process.Route.Handler m source)
+variable (handler : Process.Route.Handler m source)
 
 /-- Prepare the original initial branch from one handled source refinement. -/
 private def withInitial (current : Mode.Basic.InitialState) (route : Process.Route source current.process)
@@ -108,7 +107,9 @@ private def withLoop (current : Mode.Basic.LoopState) (route : Process.Route sou
   use { prepared with sourceCalls := receipt.sourceCalls + prepared.sourceCalls }
     (Loop.prepare_eq_fromRefinement current route receipt).symm
 
-/-- Handle the original padding decision and the distinct state-only inverse setup when required. -/
+attribute [local irreducible] Loop.prepare Process.Gamma.Inverse.Scale.normalizedInverseProcess
+
+/-- Handle the original padding decision and reuse its same separated base for the inverse loop. -/
 private def withResidual (current : Mode.Basic.ResidualState) (route : Process.Route source current.process)
     (use : (prepared : Emission.Prepared source) → prepared = Residual.prepare current route → m α) : m α := do
   let target := Padding.Residual.paddingTarget (current.count + 1)
@@ -132,40 +133,18 @@ private def withResidual (current : Mode.Basic.ResidualState) (route : Process.R
         exact fresh.symm)
   | .apart certificate =>
       let original := receipt.observation.ballEq ▸ certificate
-      let apart := Process.Apart.Based.possibleApartOfBall current.process receipt.state original
-      let retained ← route.refineStateWith stateHandler receipt.state (apart.lowerSq / 12) apart.twelfth_pos
-      let next := Residual.apartLoopStateOfRefinement current receipt.state persists original retained
-      let inverseRoute : Process.Route source next.val.process :=
-        (congrArg Mode.Basic.LoopState.process next.property).symm ▸
-          (.inverse route receipt.state original current.count)
-      withLoop handler next.val inverseRoute fun nested same => do
-        let prepared : Emission.Prepared source :=
-          ⟨nested.emission, nested.route, nested.observation,
-            receipt.sourceCalls + (route.calls + nested.sourceCalls)⟩
-        use prepared (by
-          have transfer : ∀ (state : Mode.Basic.LoopState)
-              (stateEq : state = Residual.apartLoopState current receipt.state persists original)
-              (value : Emission.Prepared source),
-              value = Loop.prepare state ((congrArg Mode.Basic.LoopState.process stateEq).symm ▸
-                (.inverse route receipt.state original current.count)) →
-              value = Loop.prepare (Residual.apartLoopState current receipt.state persists original)
-                (.inverse route receipt.state original current.count) := by
-            intro state stateEq value valueEq
-            cases stateEq
-            exact valueEq
-          have nestedEq : nested = Loop.prepare (Residual.apartLoopState current receipt.state persists original)
-              (.inverse route receipt.state original current.count) := transfer next.val next.property nested same
+      let next := Residual.apartLoopState current receipt.state persists original
+      withLoop handler next (.inverse route receipt.state original current.count) fun nested same =>
+        use { nested with sourceCalls := receipt.sourceCalls + nested.sourceCalls } (by
           rewrite [selectedEq] at fresh
-          dsimp only [prepared]
-          rewrite [nestedEq]
-          exact fresh.symm)
+          exact (congrArg (fun p : Emission.Prepared source =>
+            { p with sourceCalls := receipt.sourceCalls + p.sourceCalls }) same).trans fresh.symm)
 
 /-- Prepare one complete original emission through supplied exact source handlers.
 
 The observed handler supplies one retained state, ball and witness for each
-original decision request. Inverse setup uses the separate state-only handler
-at its unchanged target. The continuation receives the complete original
-preparation, including its nominal next route and exact source-call payment.
+original decision request. The inverse reuses the state returned by the residual observation.
+The continuation receives the next route and the exact source-call payment.
 -/
 public def withPreparation (mode : Mode) (route : Process.Route source mode.process)
     (use : (prepared : Emission.Prepared source) → prepared = prepare mode route → m α) : m α :=
@@ -173,6 +152,6 @@ public def withPreparation (mode : Mode) (route : Process.Route source mode.proc
   | .initial current => withInitial handler current route use
   | .low current => withLow handler current route use
   | .loop current => withLoop handler current route use
-  | .residual current => withResidual stateHandler handler current route use
+  | .residual current => withResidual handler current route use
 
 end Purelib.Data.CCL.Transducer.Emission.Step

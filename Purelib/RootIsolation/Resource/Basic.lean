@@ -57,7 +57,6 @@ The resulting `T` and `B` are finite recurrences in displayed input data.
 
 namespace Purelib.RootIsolation.Resource.Basic
 
-set_option genInjectivity false in
 /-- Operation-count bounds for coefficient clearing, eliminants, subdivision, safe cuts and winding. -/
 structure StageThreeStepResourcesWithin (input : Resource.Input.StageThreeInput) (steps : Nat) : Prop where
   /-- The original coefficient-clearing operation count fits the supplied step bound. -/
@@ -78,7 +77,6 @@ structure StageThreeStepResourcesWithin (input : Resource.Input.StageThreeInput)
   windingSteps :
     refinementWindingStepBudget input.elimination input.state input.depth ≤ steps
 
-set_option genInjectivity false in
 /-- Magnitude bounds for vertical and horizontal eliminants, safe evaluation and separated Bézout data. -/
 structure StageThreeEliminationResourcesWithin (input : Resource.Input.StageThreeInput) : Prop where
   /-- The retained vertical eliminant coefficients fit the combined magnitude budget. -/
@@ -99,7 +97,6 @@ structure StageThreeEliminationResourcesWithin (input : Resource.Input.StageThre
     (Elimination.Separated.Bezout.separatedData (id input.horizontalPolynomial))
     (Resource.Budget.stageThreeMagnitudeBudget input)
 
-set_option genInjectivity false in
 /-- Magnitude and bit-width bounds for cleared coefficients, refined box and inspected winding boxes. -/
 structure StageThreeBoxResourcesWithin (input : Resource.Input.StageThreeInput) (bits : Nat) : Prop where
   /-- The original coefficient denominator-clearing scale fits the combined magnitude budget. -/
@@ -126,7 +123,6 @@ structure StageThreeBoxResourcesWithin (input : Resource.Input.StageThreeInput) 
   /-- The supplied bit count is exactly the width of the combined original magnitude budget. -/
   bitBudget : Data.Nat.BitWidth.natWidth (Resource.Budget.stageThreeMagnitudeBudget input) = bits
 
-set_option genInjectivity false in
 /-- Checked operation and magnitude bounds for the original finite raw-isolation calculation.
 
 The certificate covers retained elimination and Bézout data, coefficient clearing, safe evaluation, refined coordinates

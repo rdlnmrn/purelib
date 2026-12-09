@@ -24,7 +24,6 @@ open Purelib.Riemann.RootContinuation.CoherentRoot
 variable {polynomial : GaussianPolynomial} {ambient : Box}
     {track : WindingOneTrack polynomial ambient}
 
-set_option genInjectivity false in
 /-- The exact outcome of checking the original root track's initial vertical interval. -/
 inductive RootBox (track : WindingOneTrack polynomial ambient) where
   /-- The initial box is strictly above the real axis. -/

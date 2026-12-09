@@ -137,7 +137,6 @@ abbrev ProfileRelation
     (leaf.request epsilon).cell.interval.Contains parameter →
     entry.1.eval parameter < 0
 
-set_option genInjectivity false in
 /-- One relation is either nonnegative at every displayed rational parameter
 where the profile factor evaluates exactly to zero, or strictly negative
 throughout the entire rational request interval. -/
@@ -226,7 +225,6 @@ sample's strict sign across the whole request. -/
               apartWidthLe parameterInside sampleInside)
             samplePositive).le)
 
-set_option genInjectivity false in
 /-- Finite scan result for a displayed sublist of the profile relations. -/
 inductive RootRelationsClassification
     {p : CoefficientPolynomial} {box : Box} {form :
@@ -360,7 +358,6 @@ theorem relationsNonnegativeAt_iff_listedHolds
     ⟨fun holds => profiled.mp (aligned.mp holds),
       fun holds => aligned.mpr (profiled.mpr holds)⟩
 
-set_option genInjectivity false in
 /-- The complete requested profile event is classified semantically: every
 aligned denominator/box relation is nonnegative at every displayed rational
 profile root, or one fixed aligned relation is strictly negative at every
@@ -445,7 +442,6 @@ denominator choice is needed to determine the profile-root signs. -/
     ⟨le_rfl,
       (leaf.request (Sign.profileSignWidth analysis)).cell.proper.le⟩
 
-set_option genInjectivity false in
 /-- Affine meaning of the total profile classification.  The inside branch
 is conditional on a supplied displayed rational factor zero; it asserts no
 root existence.  The outside branch excludes every displayed non-pole

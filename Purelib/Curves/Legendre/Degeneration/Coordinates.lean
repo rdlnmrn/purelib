@@ -127,7 +127,6 @@ private def recoverPair (first second : CoherentNamed) :
     decide +kernel
   exact ⟨sum.compare a sumForms, difference.compare b differenceForms⟩
 
-set_option genInjectivity false in
 /-- Defining parent-retention and arithmetic-program equalities for one nodal coordinate-channel bundle. -/
 structure CoordinateChannelsLaws (site : Fin 2) (parameter point : Canonical)
     (source : CoherentNamed) (unit : Owner ((unitPolynomial site).eval point))
@@ -145,7 +144,6 @@ structure CoordinateChannelsLaws (site : Fin 2) (parameter point : Canonical)
   /-- The second conic coordinate retains its defining arithmetic operation. -/
   minus_eq : minus = (Coherence.exact (coordinate site parameter point)).add ordinate.neg
 
-set_option genInjectivity false in
 /-- Actual nodal coordinate programs for an original coherent curve ordinate and retained cofactor owner.
 
 The original ordinate may be zero. Its curve-square comparison and the same
@@ -386,7 +384,6 @@ section
 -- Keep the original scalar operations folded only during record and equality-helper formation.
 attribute [local irreducible] Data.Rat.Fraction.add Data.Rat.Fraction.mul Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- Cached nodal coordinate programs retaining the complete original cubic and cofactor owners.
 
 The two owner equalities preserve the input parents, and the root caches are

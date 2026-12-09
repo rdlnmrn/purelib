@@ -23,7 +23,6 @@ open Purelib.RootIsolation.SquareRoot.Owner.Transport (castOwnerParameter)
 variable {polynomial : GaussianPolynomial} {finish : Canonical}
     {last : Owner (polynomial.eval finish)}
 
-set_option genInjectivity false in
 /-- A literal original tail, with its actual source point and complete stored source Owner. -/
 structure Suffix (last : Owner (polynomial.eval finish)) where
   /-- The exact retained source point of the original tail. -/

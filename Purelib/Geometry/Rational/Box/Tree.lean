@@ -20,7 +20,6 @@ namespace Purelib.Geometry.Rational.Box
 open Purelib.Data.Gaussian
 open Purelib.Data.List
 
-set_option genInjectivity false in
 /-- A finite full binary tree retains nested separated boxes and a nonzero rational sample at each leaf. -/
 inductive Tree : Box → Nat → Type where
   /-- A depth-zero tree retains one exact sample of its original box. -/ | leaf (box : Box)

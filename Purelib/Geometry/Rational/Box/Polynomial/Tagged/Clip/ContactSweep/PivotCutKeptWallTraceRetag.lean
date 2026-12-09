@@ -380,7 +380,6 @@ private theorem sideAt_of_ends (sides : chord.SidePath) (index : Fin (chord.inte
     (Arithmetic.sub_pos_direct later.2.2)).trans_le floor
   exact ⟨fixed first earlier.1 later.1, fixed last earlier.2.1 later.2.1, Arithmetic.lt_of_sub_pos_direct positive⟩
 
-set_option genInjectivity false in
 /-- Exact orientation certificate for the retained endpoint move.
 
 The endpoints of every wall-side comparison and every original
@@ -467,7 +466,6 @@ public theorem other_read (vertex : Fin chord.state.vertexCount) (different : ve
 
 end Motion
 
-set_option genInjectivity false in
 /-- A bounded terminal move either succeeds or retains the actual failed side or face observation. -/
 public inductive MotionCheck (sides : chord.SidePath)
   | ready (receipt : chord.Motion sides)

@@ -362,7 +362,6 @@ section
 variable
   {leftCount rightCount : Nat} {box : Box} {mesh : Mesh box} {density : Canonical → Rational}
 
-set_option genInjectivity false in
 /-- The two observation words and signed discrepancy paid by one actual physical cover. -/
 structure SignedMaskComparison (original : Observation mesh density)
     (left : Fin leftCount → Canonical → Prop) [∀ cell tag, Decidable (left cell tag)]

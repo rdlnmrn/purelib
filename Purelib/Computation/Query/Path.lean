@@ -13,7 +13,6 @@ namespace Purelib.Computation.Query.Path
 
 universe u
 
-set_option genInjectivity false in
 /-- One request following its exact retained chronological request path. -/
 structure Question (Request : Type u) where
   /-- The preceding requests in their original order, including repetitions. -/ previous : List Request

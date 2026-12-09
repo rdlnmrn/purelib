@@ -52,7 +52,6 @@ def nontrivialSquareClass :
   nonzero := SquareClasses.FiniteOddFieldPresentation.nonsquare_ne_zero
     (SquareClasses.FiniteOddFieldPresentation.chosenNonsquare presentation).noRoot
 
-set_option genInjectivity false in
 /-- Certify which of two displayed representatives matches a nonzero value.
 
 The trivial case retains a square root; the nontrivial case retains the no-root proof and an explicit nonzero

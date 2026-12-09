@@ -1,7 +1,6 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Distance.Power
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -46,51 +45,39 @@ for the root-free L2 prefix-stability interface.
 
 namespace Purelib.Geometry.Projective.Chordal.Probe
 
-/-- Squared output separation of the nonconstant `omega`-distance probe is at most twice the squared chordal separation
-of its valid inputs. -/
-theorem chordalOmegaProbe_squaredSensitive :
-    SquaredProbeSensitive chordalOmegaProbe 2 := by
+open Fraction.Order
+
+/-- Optimal sensitivity `1`: squared output separation of the `omega`-distance probe is at most the
+squared chordal separation of its valid inputs. -/
+theorem chordalOmegaProbe_squaredSensitive_one :
+    SquaredProbeSensitive chordalOmegaProbe 1 := by
   intro left right leftValid rightValid
   let leftWeight := Proj.weight left
   let rightWeight := Proj.weight right
   let denominator := leftWeight * rightWeight
   let first := left.q * right.p
   let second := right.q * left.p
-  have leftWeightPositive : 0 < leftWeight :=
-    Proj.weight_pos leftValid
-  have rightWeightPositive : 0 < rightWeight :=
-    Proj.weight_pos rightValid
+  have leftWeightPositive : 0 < leftWeight := Proj.weight_pos leftValid
+  have rightWeightPositive : 0 < rightWeight := Proj.weight_pos rightValid
   have denominatorPositive : 0 < denominator :=
-    Fraction.Order.Arithmetic.mul_pos_direct leftWeightPositive
-      rightWeightPositive
+    Arithmetic.mul_pos_direct leftWeightPositive rightWeightPositive
   have probeDifference : chordalOmegaProbe left - chordalOmegaProbe right =
-      (Basic.normSq first - Basic.normSq second) / denominator
-        := by
+      (Basic.normSq first - Basic.normSq second) / denominator := by
     rw [chordalSq_omega_eq_weight, chordalSq_omega_eq_weight]
-    change Basic.normSq left.q / leftWeight - Basic.normSq
-      right.q / rightWeight =
-      (Basic.normSq first - Basic.normSq second) / (leftWeight *
-        rightWeight)
+    change Basic.normSq left.q / leftWeight - Basic.normSq right.q / rightWeight =
+      (Basic.normSq first - Basic.normSq second) / (leftWeight * rightWeight)
     calc
-      Basic.normSq left.q / leftWeight - Basic.normSq right.q /
-        rightWeight =
-          (Basic.normSq left.q * rightWeight -
-            Basic.normSq right.q * leftWeight) /
-              (leftWeight * rightWeight) :=
-        Fraction.Field.div_sub_div_direct
-          (Basic.normSq left.q) leftWeight (Basic.normSq
-            right.q) rightWeight
+      Basic.normSq left.q / leftWeight - Basic.normSq right.q / rightWeight =
+          (Basic.normSq left.q * rightWeight - Basic.normSq right.q * leftWeight) /
+            (leftWeight * rightWeight) :=
+        Fraction.Field.div_sub_div_direct (Basic.normSq left.q) leftWeight (Basic.normSq right.q) rightWeight
           leftWeightPositive.ne' rightWeightPositive.ne'
-      _ = (Basic.normSq first - Basic.normSq second) /
-          (leftWeight * rightWeight) := by
-        apply congrArg (fun numerator =>
-          numerator / (leftWeight * rightWeight))
-        dsimp only [first, second, leftWeight, rightWeight,
-          Proj.weight]
+      _ = (Basic.normSq first - Basic.normSq second) / (leftWeight * rightWeight) := by
+        apply congrArg (fun numerator => numerator / (leftWeight * rightWeight))
+        dsimp only [first, second, leftWeight, rightWeight, Proj.weight]
         rw [Basic.normSq_mul, Basic.normSq_mul]
         ring1
-  have crossIdentity : first - second =
-      -(Proj.cross left right) := by
+  have crossIdentity : first - second = -(Proj.cross left right) := by
     apply Data.Gaussian.Basic.ext <;>
       dsimp only [first, second, Proj.cross] <;>
       simp only [Data.Gaussian.Basic.sub_re, Data.Gaussian.Basic.sub_im, Data.Gaussian.Basic.mul_re,
@@ -98,74 +85,74 @@ theorem chordalOmegaProbe_squaredSensitive :
       ring1
   have numeratorBound :
       (Basic.normSq first - Basic.normSq second) ^ 2 ≤
-        2 * Basic.normSq (Proj.cross left right) * denominator := by
-    have differenceBound := Data.Gaussian.normSq_difference_sq_le_two_mul first second
-    rw [crossIdentity, Basic.normSq_neg] at differenceBound
-    calc
-      (Basic.normSq first - Basic.normSq second) ^ 2 ≤
-          2 * Basic.normSq (Proj.cross left right) *
-            (Basic.normSq first + Basic.normSq second) :=
-              differenceBound
-      _ ≤ 2 * Basic.normSq (Proj.cross left right) *
-          denominator :=
-        Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
-          (crossProductNorms_le_weightProduct left right)
-          (Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
-            (Basic.normSq_nonneg (Proj.cross left right)))
+        Basic.normSq (Proj.cross left right) * denominator := by
+    let p := Basic.normSq first
+    let q := Basic.normSq second
+    let r := Basic.normSq left.p * Basic.normSq right.p + Basic.normSq left.q * Basic.normSq right.q
+    let d := first.re * second.re + first.im * second.im
+    let s := Basic.normSq (first - second)
+    have hr : 0 ≤ r :=
+      add_nonneg (Arithmetic.mul_nonneg_direct (Basic.normSq_nonneg _) (Basic.normSq_nonneg _))
+        (Arithmetic.mul_nonneg_direct (Basic.normSq_nonneg _) (Basic.normSq_nonneg _))
+    have hDen : denominator = p + q + r := by
+      dsimp only [denominator, leftWeight, rightWeight, Proj.weight, p, q, r, first, second]
+      rw [Basic.normSq_mul, Basic.normSq_mul]; ring1
+    have hPQ : (Basic.normSq left.p * Basic.normSq right.p) * (Basic.normSq left.q * Basic.normSq right.q) = p * q := by
+      dsimp only [p, q, first, second]; rw [Basic.normSq_mul, Basic.normSq_mul]; ring1
+    have hDet : p * q - d ^ 2 = (first.re * second.im - first.im * second.re) ^ 2 := by
+      dsimp only [p, q, d]; rw [Basic.normSq, Basic.normSq]; ring1
+    have hR2 : r ^ 2 - (2 * d) ^ 2 =
+        (Basic.normSq left.p * Basic.normSq right.p - Basic.normSq left.q * Basic.normSq right.q) ^ 2 +
+        4 * (p * q - d ^ 2) := by
+      rw [← hPQ]; dsimp only [r]; ring1
+    have h2d : 2 * d ≤ r :=
+      Arithmetic.le_of_sq_le_sq_direct hr (Arithmetic.le_of_sub_nonneg_direct (by
+        rw [hR2, hDet]
+        exact add_nonneg (Arithmetic.sq_nonneg_direct _)
+          (Arithmetic.mul_nonneg_direct (by decide) (Arithmetic.sq_nonneg_direct _))))
+    have hS : s = p + q - 2 * d := by
+      dsimp only [s, p, q, d]
+      rw [Basic.normSq, Basic.normSq, Basic.normSq, Data.Gaussian.Basic.sub_re, Data.Gaussian.Basic.sub_im]
+      ring1
+    have hGap : 0 ≤ s * denominator - (p - q) ^ 2 := by
+      have hId : s * denominator - (p - q) ^ 2 =
+          4 * (p * q - d ^ 2) + s * (r - 2 * d) := by
+        rw [hDen, hS]; ring1
+      rw [hId, hDet]
+      exact add_nonneg
+        (Arithmetic.mul_nonneg_direct (by decide) (Arithmetic.sq_nonneg_direct _))
+        (Arithmetic.mul_nonneg_direct (Basic.normSq_nonneg _) (Arithmetic.sub_nonneg_direct h2d))
+    have hBound := Arithmetic.le_of_sub_nonneg_direct hGap
+    change (p - q) ^ 2 ≤ Basic.normSq (Proj.cross left right) * denominator
+    have hsEq : s = Basic.normSq (Proj.cross left right) := by
+      dsimp only [s]; rw [crossIdentity, Basic.normSq_neg]
+    rwa [hsEq] at hBound
   have quotientSquare :
-      ((Basic.normSq first - Basic.normSq second) / denominator)
-        ^ 2 =
-        (Basic.normSq first - Basic.normSq second) ^ 2 /
-          denominator ^ 2 := by
-    calc
-      ((Basic.normSq first - Basic.normSq second) / denominator)
-        ^ 2 =
-          ((Basic.normSq first - Basic.normSq second) /
-            denominator) *
-            ((Basic.normSq first - Basic.normSq second) /
-              denominator) := by ring1
-      _ = ((Basic.normSq first - Basic.normSq second) *
-          (Basic.normSq first - Basic.normSq second)) /
-            (denominator * denominator) :=
-        Fraction.Field.div_mul_div_direct _ _ _ _
-      _ = (Basic.normSq first - Basic.normSq second) ^ 2 /
-          (denominator * denominator) := by
-        apply congrArg (fun numerator =>
-          numerator / (denominator * denominator))
-        ring1
-      _ = (Basic.normSq first - Basic.normSq second) ^ 2 /
-          denominator ^ 2 := by
-        apply congrArg (fun divisor =>
-          (Basic.normSq first - Basic.normSq second) ^ 2 /
-            divisor)
-        ring1
-  rw [NaturalLp.rationalSeparation_sq, probeDifference,
-    quotientSquare, Basic.chordalSq_eq_cross]
+      ((Basic.normSq first - Basic.normSq second) / denominator) ^ 2 =
+        (Basic.normSq first - Basic.normSq second) ^ 2 / denominator ^ 2 := by
+    rw [pow_two, pow_two, pow_two, Fraction.Field.div_mul_div_direct]
+  rw [NaturalLp.rationalSeparation_sq, probeDifference, quotientSquare, Basic.chordalSq_eq_cross, one_mul]
   have denominatorSquarePositive : 0 < denominator ^ 2 :=
-    Fraction.Order.Arithmetic.pow_pos_direct denominatorPositive 2
-  apply (Fraction.Order.Field.div_le_iff_pos
-    denominatorSquarePositive).2
+    Arithmetic.pow_pos_direct denominatorPositive 2
+  apply (Fraction.Order.Field.div_le_iff_pos denominatorSquarePositive).2
   calc
-    (Basic.normSq first - Basic.normSq second) ^ 2 ≤
-        2 * Basic.normSq (Proj.cross left right) * denominator :=
+    (Basic.normSq first - Basic.normSq second) ^ 2 ≤ Basic.normSq (Proj.cross left right) * denominator :=
       numeratorBound
-    _ = (2 *
-        (Basic.normSq (Proj.cross left right) / denominator)) *
-          denominator ^ 2 := by
-      rw [pow_two]
-      have cancel := Fraction.Field.div_mul_cancel_of_ne
-        (Basic.normSq (Proj.cross left right)) denominator
-        denominatorPositive.ne'
-      have replaceCancel := congrArg (fun value =>
-        2 * value * denominator) cancel
+    _ = (Basic.normSq (Proj.cross left right) / denominator) * denominator ^ 2 := by
       calc
-        2 * Basic.normSq (Proj.cross left right) * denominator =
-            2 * ((Basic.normSq (Proj.cross left right) /
-              denominator) * denominator) * denominator :=
-          replaceCancel.symm
-        _ = (2 *
-            (Basic.normSq (Proj.cross left right) / denominator)) *
-              (denominator * denominator) := by ring1
+        Basic.normSq (Proj.cross left right) * denominator =
+            (Basic.normSq (Proj.cross left right) / denominator * denominator) * denominator := by
+          rw [Fraction.Field.div_mul_cancel_of_ne _ _ denominatorPositive.ne']
+        _ = (Basic.normSq (Proj.cross left right) / denominator) * denominator ^ 2 := by ring1
+
+/-- Squared output separation of the nonconstant `omega`-distance probe is at most twice the squared chordal separation
+of its valid inputs. -/
+theorem chordalOmegaProbe_squaredSensitive :
+    SquaredProbeSensitive chordalOmegaProbe 2 := by
+  intro left right leftValid rightValid
+  exact (chordalOmegaProbe_squaredSensitive_one left right leftValid rightValid).trans
+    (Arithmetic.mul_le_mul_of_nonneg_right_direct (by decide : (1 : Fraction.Rational) ≤ 2)
+      (Chordal.Basic.chordalSq_nonneg left right))
 
 end Purelib.Geometry.Projective.Chordal.Probe
 

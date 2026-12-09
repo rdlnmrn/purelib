@@ -78,7 +78,6 @@ variable (result : Closure.Result execution) (row : Row)
 variable {baseStart baseFinish : LiftedPoint 2} (sourcePath : LiftedPath 2 baseStart baseFinish)
 variable (currentStage : Nat) (request : AccuracyRequest)
 
-set_option genInjectivity false in
 attribute [local irreducible] Paths.polynomial in
 /-- Joint source/observation allocation retains the actual count, search, targets and complete original observer caches.
 

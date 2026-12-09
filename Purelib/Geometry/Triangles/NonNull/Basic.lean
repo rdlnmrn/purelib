@@ -32,7 +32,6 @@ section
 namespace Purelib.Geometry.Triangles.NonNull.Basic
 variable {K : Type*} [ExplicitField K]
 
-set_option genInjectivity false in
 /-- A noncollinear triangle with distinct vertices and three certified non-null side lines.
 
 These retained endpoint inequalities and non-nullness proofs determine all three vertex spreads without reconstructing

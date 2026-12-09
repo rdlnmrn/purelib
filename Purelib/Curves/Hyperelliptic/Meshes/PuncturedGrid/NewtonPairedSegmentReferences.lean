@@ -96,7 +96,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 
 open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
 
-set_option genInjectivity false in
 /-- Retained parent cache, primitive reference and readiness law for one differential side of a paired reference. -/
 structure PairedReferenceSide (prepared : Face.SegmentPreparation models sheet segment)
     (domain : Face.Periods.PeriodDomain models sheet) (differential : Differentials.Basic.Differential genus)
@@ -108,7 +107,6 @@ structure PairedReferenceSide (prepared : Face.SegmentPreparation models sheet s
   /-- The original reference is ready by the retained common stage. -/ later :
     reference.budget.grid.index ≤ index
 
-set_option genInjectivity false in
 /-- Two original differential references sharing one covered segment and retained face domain.
 
 Keep each differential's parent cache and reference request with one stage sufficient for both. -/

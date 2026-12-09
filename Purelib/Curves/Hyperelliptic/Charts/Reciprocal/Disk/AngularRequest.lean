@@ -84,7 +84,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   {regular : RegularBounds.Data cap} {comparison :
     ArcSamples.Data regular cell}
 
-set_option genInjectivity false in
 /-- Specification equalities and positivity bounds for an angular margin request. -/
 structure AngularRequestLaws (depth : Nat) (lower upper angular normUpper width margin : Coordinate) :
     Prop where
@@ -104,7 +103,6 @@ structure AngularRequestLaws (depth : Nat) (lower upper angular normUpper width 
   /-- The retained reciprocal-arc margin is strictly positive. -/
   positive : 0 < margin
 
-set_option genInjectivity false in
 /-- A positive angular margin retained before reciprocal chart vertex acquisition.
 
 The original source orientation, norm ceiling and dyadic width determine the margin; the opposite orientation keeps a

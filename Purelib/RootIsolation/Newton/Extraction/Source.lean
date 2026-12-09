@@ -32,7 +32,6 @@ indexed by the original current box and accuracy request.
 
 namespace Purelib.RootIsolation.Newton.Extraction.Source
 
-set_option genInjectivity false in
 /-- The retained finite raw-winding source at the requested Newton threshold.
 
 The source is indexed by the original squarefree certificate, current state

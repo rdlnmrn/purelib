@@ -39,7 +39,6 @@ universe u
 
 -- Trace proofs recurse directly on the retained stage constructors.
 set_option genSizeOf false in
-set_option genInjectivity false in
 /-- The paid original tower realizations producing one exact retained common endpoint.
 
 The next context consumes the current tower's same cached final reading.
@@ -91,7 +90,6 @@ variable
   {radii : Fin contexts.length → Rational} {parent : Weight K} {gain target tolerance : Rational}
   {parameters : Parameters radii stages parent gain}
 
-set_option genInjectivity false in
 /-- A cached common final reading with the original paid realization at every factor tower.
 
 The endpoint is stored directly for executable access. Its trace certifies

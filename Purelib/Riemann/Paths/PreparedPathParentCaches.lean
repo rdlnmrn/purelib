@@ -96,7 +96,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {ambient :
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Curves.Hyperelliptic.Integration in
-set_option genInjectivity false in
 /-- A retained covered parent list with its original prepared-path identity.
 
 The cache fixes the differential and sheet, retains the actual centered parents, and identifies them with the original
@@ -660,7 +659,6 @@ end RequestRows
 
 end ParentCaches
 
-set_option genInjectivity false in
 /-- The entire supplied covered-block chain with its actual parent caches and original paid primitive-sum request.
 
 This exact nominal view retains existing owners and request types. Every local

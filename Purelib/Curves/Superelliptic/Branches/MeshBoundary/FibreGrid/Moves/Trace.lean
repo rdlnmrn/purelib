@@ -224,7 +224,6 @@ private def moveAtPositions (moves : Moves grid) (mix : Fin moves.original.word.
   cases bRead
   exact ⟨move, rfl⟩
 
-set_option genInjectivity false in
 /-- The total row program, its retained target tail and same-cache node/move views with their packed original trace.
 
 All numerical caches are values. The program is the same original H at the
@@ -955,7 +954,6 @@ theorem base_data (cache : CachedColumn entry index budget word physical first)
 
 end CachedColumn
 
-set_option genInjectivity false in
 /-- One original packed row with its whole supplied source and target column values. -/
 structure OwnedRow {entry : ReciprocalReflection occurrences}
     {budget : Preparation.Budget entry.floor entry.ceiling parameterDegree} {depth : Nat}
@@ -1086,7 +1084,6 @@ end RowPair
       (FibreGrid.ColumnMoves.matching word parts
         (columnMoves.get (Fin.Cyclic.Successor.cyclicSuccessor saved.keys_positive index))).forward label)}
 
-set_option genInjectivity false in
 /-- One actual reflected-perimeter calculation with all source columns, Moves and row traces retained once.
 
 The original q and chord stages enter only as supplied retained scalar

@@ -50,7 +50,6 @@ large rational expression obtained by polynomial evaluation.
 
 namespace Purelib.RootIsolation.SquareRoot.Clearance.CachedBounds.Small
 
-set_option genInjectivity false in
 /-- A cached exact boundary-clearance calculation whose four side bounds are
 all at least `5/8`. -/
 structure DirectClearanceFiveEighths (parameter :

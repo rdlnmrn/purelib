@@ -85,7 +85,6 @@ abbrev Owner := Topology.SquareRootContinuationChain.Owner
 /-- The original operational equivalence certificate between retained Gaussian names. -/
 abbrev NamedEquivalent := Approximation.Gaussian.Equivalence.NamedEquivalent
 
-set_option genInjectivity false in
 /-- A target-parameter root owner whose initial box lies strictly inside both original source-owner boxes.
 
 The record keeps the two original source owners as indices and retains separate strict interior witnesses for the single

@@ -101,7 +101,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 namespace PhysicalOccurrenceSchedule
 
-set_option genInjectivity false in
 /-- The piece count comes from the physical mesh's selected perimeter side. Query selection precedes source refinement;
 no fine values enter this data. -/
 structure PhysicalOccurrencePreparation (request : PhysicalSourceRequest prepared other target
@@ -156,7 +155,6 @@ namespace PhysicalOccurrenceSchedule
 
 end PhysicalOccurrenceSchedule
 
-set_option genInjectivity false in
 /-- Common physical-depth, numerical-stage, and cap-depth laws for a physical occurrence schedule. -/
 structure PhysicalOccurrenceScheduleLaws
     (request : PhysicalSourceRequest prepared other target minimum floor)
@@ -184,7 +182,6 @@ structure PhysicalOccurrenceScheduleLaws
   depth_ge : ∀ i, (prepared.occurrences[i.val]'i.isLt).piece.mesh.depth +
     max (entries.get i).sources.plan.parents.depth (entries.get i).refinement.depth ≤ depth
 
-set_option genInjectivity false in
 /-- All occurrences use one physical depth and numerical stage. The cap arc depth additionally includes each retained
 source partition's initial depth. -/
 structure PhysicalOccurrenceSchedule (request : PhysicalSourceRequest prepared other target

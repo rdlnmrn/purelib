@@ -14,7 +14,7 @@ public meta import Lean.Elab.Deriving.Basic
 public meta import Lean.Elab.Deriving.Util
 -- Public meta handler bodies retain the original field-key producer in this execution phase.
 public meta import Lean.Elab.Deriving.FromToJson
-public import Purelib.Data.Json.Codec -- shake: keep
+import Purelib.Data.Json.Codec -- shake: keep
 import Init.Data.String.Defs
 
 /-!

@@ -20,7 +20,6 @@ namespace Purelib.Data.Json
 
 universe u v
 
-set_option genInjectivity false in
 /-- Decode a finite JSON value into its retained typed data.
 
 Failure retains the original diagnostic text. Container decoders stop at the
@@ -31,7 +30,6 @@ public class FromJson (Alpha : Type u) where
 
 constructive_injectivity FromJson
 
-set_option genInjectivity false in
 /-- Encode typed data into its finite JSON value.
 
 The representation uses original decimal scalars, ordered arrays and finite

@@ -18,7 +18,6 @@ variable {root : Box} {mesh : Mesh root} {model : Sparse Rational 2}
 variable {source : Canonical → Rational} {original : Observation mesh source} {depth : Nat}
 variable {saved : ClipObservation original model} (bank : PieceBank saved depth)
 
-set_option genInjectivity false in
 /-- The original arc occurrence and the two exact incidence keys read from its retained endpoints. -/
 public structure Endpoints where
   /-- The original local-result index. -/
@@ -53,7 +52,6 @@ public def matchingExits (table : List bank.Endpoints) (key : ContactPort.Key ×
     List (Fin bank.rows.length) :=
   (table.filter fun row => decide (row.exit = key)).map Endpoints.index
 
-set_option genInjectivity false in
 /-- The original finite contact walk retains its stopped occurrence or checked closed original order. -/
 public inductive Discovery (seed : Fin bank.rows.length) (table : List bank.Endpoints)
   | localUnresolved (reached : List (Fin bank.rows.length)) (index : Fin bank.rows.length)

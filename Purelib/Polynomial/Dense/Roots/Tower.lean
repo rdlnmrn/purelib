@@ -31,7 +31,6 @@ abbrev StageScalar {K : Type u} [CommRing K] [DecidableEq K] {polynomial : Dense
 
 end Tower
 
-set_option genInjectivity false in
 /-- A finite chain of actual source-dependent adjunctions ending at degree zero.
 
 The retained coefficient ring is indexed at every stage. Each recursive

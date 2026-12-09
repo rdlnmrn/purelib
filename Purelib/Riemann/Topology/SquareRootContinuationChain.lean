@@ -88,7 +88,6 @@ abbrev WindingOneTrack := RootIsolation.Track.Basic.WindingOneTrack
 
 open Purelib.Polynomial.Power in
 open Purelib.Riemann.RootContinuation in
-set_option genInjectivity false in
 /-- A nonzero radicand with its original ambient box and certified square-root track.
 
 The track remains indexed by the quadratic polynomial of the retained parameter, preserving the selected root under
@@ -580,7 +579,6 @@ open Purelib.Riemann.Branches in
 
 end Owner
 
-set_option genInjectivity false in
 /-- A radicand paired dependently with its certified square-root owner.
 
 The original Gaussian parameter indexes the exact retained square-root track and its ambient box; the dependent owner is
@@ -616,7 +614,6 @@ to advance to this target. The result contains that exact advanced owner. -/
 end PackedOwner
 
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- A finite continuation chain retaining the exact owner before and after each clearance-bounded step.
 
 Each target is nonzero, and the tail starts from the actual advanced owner produced using that step's displacement
@@ -728,7 +725,6 @@ same computed owner. -/
 
 end Chain
 
-set_option genInjectivity false in
 /-- A finite continuation chain retaining its original choice of independently isolated sheet.
 
 The chain starts at the owner determined by the same nonzero source and retained sheet index. -/

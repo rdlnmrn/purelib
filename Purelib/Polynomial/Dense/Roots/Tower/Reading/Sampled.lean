@@ -53,7 +53,6 @@ variable
   {parent : Weight K} {gain radius target tolerance : Rational}
   {parameters : Parameters tower parent gain radius}
 
-set_option genInjectivity false in
 /-- An actual original tower reading together with its ordered original sample correspondence. -/
 structure Sampled (budget : Budget parameters target tolerance) {embed : Canonical → K}
     (reading : GaussianReading parent embed) (gain_eq : reading.gain = gain)

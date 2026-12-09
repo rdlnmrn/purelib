@@ -80,7 +80,6 @@ end
 
 open Purelib.Data in
 open Purelib.Geometry in
-set_option genInjectivity false in
 /-- An explicit positive radius separating two centered squares.
 
 The certificate applies to every smaller positive half-width at the same retained centers. -/

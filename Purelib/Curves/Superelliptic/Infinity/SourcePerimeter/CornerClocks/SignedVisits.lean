@@ -110,7 +110,6 @@ namespace SourceVertexPayments
 
 variable {branch : BranchPayments retained saved.radius} {bank : Fibres.ParameterBank saved requested}
 
-set_option genInjectivity false in
 /-- The ordered clock word with its original signed Point, q owner and four slot checks at each clock. -/
 structure CornerVisitWord
     (payments : SourceVertexPayments saved branch source coordinates sheet initial requested bank) where

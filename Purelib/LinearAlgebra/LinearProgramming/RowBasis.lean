@@ -23,7 +23,6 @@ structure RowRepresentation (p : Program r n) (matrix : Fin m → Fin n → Rati
   /-- The same combinations give their right-hand sides. -/
   read_rhs : ∀ i, rhs i = dot (weights i) p.rhs
 
-set_option genInjectivity false in
 /-- A feasible row system with a displayed basic column in each row and its original equation multipliers. -/
 structure RowBasis (p : Program r n) (m : Nat) where
   /-- The column held by each row. -/

@@ -177,7 +177,6 @@ variable {covers : BasisSourceCovers parent}
   {numerical : BasisSourceLocations.SampleBank
     covers index}
 
-set_option genInjectivity false in
 /-- Both polygons and their signed discrepancy are cached on the acquired cell. The source summary is inherited from the
 retained vertex combinations. -/
 structure SourcePolygon (evaluated : Evaluation charts original stage)
@@ -327,7 +326,6 @@ variable {edges : List ParameterEdge} {bank :
   Owners bank}
   {requests : ChartRequests target floor owners}
 
-set_option genInjectivity false in
 /-- Keep the selected basis plans with the one shared root acquisition. -/
 structure Acquisition (prepared : ParentBasisSourcePreparation covers endpointTarget
   allowance sourceFloor requests)

@@ -114,7 +114,6 @@ theorem prepared_eq_of_attempt_value
       exact prepared_eq_checked_of_not_ready segment current source request
         notReady accepted attempt carries
 
-set_option genInjectivity false in
 /-- Retained reasons why the first raw-source replay route has not produced an accepted cache.
 
 Keep the actual readiness readings, failed attempt equation or noncarrying candidate without asserting failure of the

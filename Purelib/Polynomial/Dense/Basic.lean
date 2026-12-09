@@ -26,7 +26,6 @@ namespace Purelib
 
 namespace Polynomial.Dense.Basic
 
-set_option genInjectivity false in
 /-- A finite high-to-low coefficient list. -/
 structure DensePolynomial (K : Type*) where
   /-- The retained finite coefficient list, from highest degree to constant term. -/ coeffs : List K

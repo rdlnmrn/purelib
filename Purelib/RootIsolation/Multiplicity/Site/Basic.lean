@@ -40,7 +40,6 @@ provides both protections simultaneously.
 
 namespace Purelib.RootIsolation.Multiplicity.Site.Basic
 
-set_option genInjectivity false in
 /-- Input for one higher-degree multiplicity site.  `source` is the
 normalized same-side cofactor represented by the complete multiplicity
 decomposition; `opposite` is the other reduced cofactor. -/

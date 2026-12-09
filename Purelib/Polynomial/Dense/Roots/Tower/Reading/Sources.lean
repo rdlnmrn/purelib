@@ -68,7 +68,6 @@ theorem targets_length (budget : Budget parameters target tolerance) (scale cap 
 
 end Budget
 
-set_option genInjectivity false in
 /-- Specification equalities and sign bounds for a cached `LeadingScale`. -/
 structure LeadingScaleLaws (coefficient coefficientInverse : Canonical)
     (inverseNorm denominator scale : Rational) : Prop where
@@ -87,7 +86,6 @@ structure LeadingScaleLaws (coefficient coefficientInverse : Canonical)
   /-- The same scale is positive. -/
   scalePositive : 0 < scale
 
-set_option genInjectivity false in
 /-- Cached leading-coefficient inverse, inverse norm, unit-margin denominator, and source-to-generator scale. -/
 structure LeadingScale (coefficient : Canonical) where
   /-- The once-computed inverse of the original Gaussian leading coefficient. -/
@@ -148,7 +146,6 @@ variable {K : Type u} [ring : CommRing K] [equality : DecidableEq K] {polynomial
 variable {tower : Tower K ring equality polynomial} {parent : Weight K} {gain radius target tolerance : Rational}
 variable {parameters : Parameters tower parent gain radius}
 
-set_option genInjectivity false in
 /-- Cached source targets and their sufficient original interpolation schedule.
 
 The original tower budget and its proof-only scalar-leading invariant remain

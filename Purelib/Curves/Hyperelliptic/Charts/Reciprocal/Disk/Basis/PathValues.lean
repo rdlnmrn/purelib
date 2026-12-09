@@ -149,7 +149,6 @@ open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
 
 namespace PathValues
 
-set_option genInjectivity false in
 /-- Paired source/chart increments on the actual retained segment list. The source total and every increment error are
 certified without normalizing coefficients or suppressing the polygon's area. -/
 structure BasisPathValues (polynomials : RegularBasisPolynomials cap index box)
@@ -297,7 +296,6 @@ variable {depth : Nat} {mesh : Mesh regular model depth
   {original : ChartMesh.Evaluation charts sample
     readingStage}
 
-set_option genInjectivity false in
 /-- The extreme source combinations and complete increment certificate, owned by the original acquired mesh path. -/
 structure PathValues (evaluated : Evaluation plan bank original)
     (coefficients : GaussianVector genus) where

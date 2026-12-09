@@ -117,7 +117,6 @@ public theorem term_eq_spatialWeight (original : CurvatureObservation seed spati
 variable {original : CurvatureObservation seed spatialDepth extraDepth quarter} {cover : List Box}
   {row column : Fin original.cells.length}
 
-set_option genInjectivity false in
 /-- An edit decision on an exact original spatial cell under a supplied external enclosure.
 
 A separated cell preserves the original signed number. A cell that
@@ -206,7 +205,6 @@ public theorem value_eq_grid (original : CurvatureObservation seed spatialDepth 
   apply congrArg (fun value : Rational => value / quarter.fullTurnDenominator)
   exact sumFin_congr (fun row => sumFin_congr (original.term_eq_spatialWeight row))
 
-set_option genInjectivity false in
 /-- A finite boundary edit of one original lifted face, in the same full-turn units.
 
 Both endpoints of the signed error interval and the edited reading use

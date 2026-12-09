@@ -58,7 +58,6 @@ variable {firstBanks lastBanks firstVertices lastVertices : Nat}
 
 namespace PhysicalComparison
 
-set_option genInjectivity false in
 /-- Both original sewn period measurements retained alongside their exact indices. -/
 public structure Originals (before : PeriodSamples firstRegion metric grid clock firstDepth)
     (after : PeriodSamples lastRegion metric grid clock lastDepth) where
@@ -67,7 +66,6 @@ public structure Originals (before : PeriodSamples firstRegion metric grid clock
   /-- The original second measurement with its actual chart and boundary tags. -/
   afterSample : {actual : PeriodSamples lastRegion metric grid clock lastDepth // actual = after}
 
-set_option genInjectivity false in
 /-- The specification equalities retained by `Residuals`. -/
 public structure ResidualsLaws (before : PeriodSamples firstRegion metric grid clock firstDepth)
     (after : PeriodSamples lastRegion metric grid clock lastDepth)
@@ -82,7 +80,6 @@ public structure ResidualsLaws (before : PeriodSamples firstRegion metric grid c
   /-- The corner difference is read using the two original measurements. -/
   corners_eq : corners = before.corners - after.corners
 
-set_option genInjectivity false in
 /-- Exact signed area, smooth boundary and corner residuals against the shared physical observation. -/
 public structure Residuals (before : PeriodSamples firstRegion metric grid clock firstDepth)
     (after : PeriodSamples lastRegion metric grid clock lastDepth)
@@ -136,7 +133,6 @@ end Residuals
 
 end PhysicalComparison
 
-set_option genInjectivity false in
 /-- One common physical observation supplies the two original native curvature residuals.
 
 The same selected metric, auxiliary period and independent physical region
@@ -288,7 +284,6 @@ public theorem accuracy (comparison : PhysicalComparison before after mesh) (req
 
 end PhysicalComparison
 
-set_option genInjectivity false in
 /-- The exact original measurements pay the comparison, or report the unresolved numerical obligations.
 
 Both outcomes retain the same common physical observation and both

@@ -20,7 +20,6 @@ variable {vertices faceCount : Nat} {owner : Stokes.Triangulation vertices faceC
     (Fin.cases (oldVertex (newVertex vertices))
       (Fin.cases (newVertex (vertices + 1)) (fun _ => oldVertex (oldVertex edge.finish))))
 
-set_option genInjectivity false in
 /-- An actual two-point refinement of one original directed paired occurrence. -/
 public structure Three (selected : Fin owner.internalEdges.length) (reversed : Bool) where
   /-- The same whole original triangulation after the two edge splits. -/

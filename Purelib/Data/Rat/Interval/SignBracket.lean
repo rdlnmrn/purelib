@@ -1,5 +1,7 @@
 module
 
+import Purelib.Data.Rat.Bounds.Half
+
 public import Purelib.Data.Rat.Interval.Bisection
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Interval.Refinement
@@ -23,7 +25,6 @@ namespace Purelib.Data.Rat.Interval.SignBracket
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
 
-set_option genInjectivity false in
 /-- A rational interval whose endpoints bracket zero for the same function.
 
 The left value is nonpositive and the right value is nonnegative. The
@@ -114,16 +115,6 @@ theorem iterate_lower_inside {f : Fraction.Rational → Fraction.Rational}
   have refines := iterate_later_refines bracket order
   exact ⟨refines.1, (iterate later bracket).interval.valid.trans refines.2⟩
 
-/-- Squaring a rational half divides the square by four. -/
-private theorem half_square (value : Fraction.Rational) :
-    (value / 2) ^ 2 = value ^ 2 * (1 / 4) := by
-  have half : value / 2 = value * (1 / 2) := by
-    change value * (2 : Fraction.Rational)⁻¹ = value * (1 * (2 : Fraction.Rational)⁻¹)
-    rw [Fraction.Field.one_mul]
-  rw [half, Fraction.Field.mul_pow_direct]
-  have quarter : (1 / 2 : Fraction.Rational) ^ 2 = 1 / 4 := by decide
-  rw [quarter]
-
 /-- The squared width of the indexed bracket is the original quarter-radius schedule. -/
 theorem iterate_width_sq {f : Fraction.Rational → Fraction.Rational} :
     ∀ (count : Nat) (bracket : Bracket f),
@@ -134,7 +125,7 @@ theorem iterate_width_sq {f : Fraction.Rational → Fraction.Rational} :
   | count + 1, bracket => by
       change (iterate count bracket.bisect).interval.width ^ 2 = _
       rw [iterate_width_sq count bracket.bisect, bracket.bisect_width,
-        quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow, half_square, pow_succ]
+        quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow, Rat.Bounds.Half.square_half, pow_succ]
       ring1
 
 /-- Any later lower endpoint is within the earlier squared-width allowance. -/

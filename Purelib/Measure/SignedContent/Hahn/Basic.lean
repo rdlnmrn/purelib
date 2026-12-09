@@ -31,7 +31,6 @@ namespace SignedContent
 
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- Retain a Boolean event separating nonnegative from nonpositive weights in the exact signed occurrence list.
 
 Selection implies a nonnegative original weight and rejection implies a nonpositive one. The certificate is supplied

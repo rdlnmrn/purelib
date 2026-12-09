@@ -139,7 +139,6 @@ section
 attribute [local irreducible]
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- One named reconstruction with its paid base tail and signed cubic re-lift.
 
 The comparison with the original exact base and normalized ordinate remains

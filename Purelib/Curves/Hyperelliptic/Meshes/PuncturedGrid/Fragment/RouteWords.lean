@@ -123,7 +123,6 @@ containing edge, while its face and sheet remain those of that lookup. -/
   exact RouteWords.directedRoute mesh piece.occurrence.side.edge supported
     (RouteWords.routeForward piece)
 
-set_option genInjectivity false in
 /-- Route requests aligned with an original partial word.
 
 Each spine entry keeps its original occurrence, chosen route and contact
@@ -173,7 +172,6 @@ order. -/
   | _, .nil => 0
   | _, .cons _ _ budget tail => max (RouteContacts.RouteContact.Budget.index budget) tail.index
 
-set_option genInjectivity false in
 /-- One actual bounded request occurrence, retaining its complete route, contact and selected numerical budget. -/
 structure Entry (piece : RootedWords.LiftedFragment axes domains mesh source count target)
     (polynomial : Option (Ordinary curve.polynomial) := none) where
@@ -451,7 +449,6 @@ theorem accurate {pieces : List (RootedWords.LiftedFragment axes domains
 
 end RouteRequests
 
-set_option genInjectivity false in
 /-- A whole-word transport request caches the selected scalar floor.
 
 The request keeps the original fragment word and local allowance. Its
@@ -556,7 +553,6 @@ variable {pieces : List (RootedWords.LiftedFragment axes domains mesh source
   {budgets : Face.CommonMeshes.FaceMeshBudgets source points tolerance domains}
     {numerics : Face.PrimitiveData.FacePrimitiveBank source numericalIndex domains}
 
-set_option genInjectivity false in
 /-- The cached selected-route values and their total with the original whole-word transport bound.
 
 The retained values follow the original selected-route word. Their sum

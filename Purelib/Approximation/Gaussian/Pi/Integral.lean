@@ -7,11 +7,7 @@ public import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Integration.Cell.Source.Comparison.Intersection
 import Purelib.Integration.Cell.Source.Comparison.Weights
-import Purelib.Data.Rat.Interval.Comparison
-import Purelib.Data.Rat.Bounds.Abs
-import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Gaussian.RationalEmbedding
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
 /-!
@@ -59,13 +55,8 @@ public theorem refine_eq (state : Source.boundProcess.State) (target : Fraction.
 Their common source refinement gives one explicit rational point in both
 intervals, regardless of how either history was independently refined. -/
 public theorem bounds_overlap (left right : Source.boundProcess.State) :
-    (Source.boundProcess.bound left).Overlaps (Source.boundProcess.bound right) := by
-  change (integralBound left.1.cells).Overlaps (integralBound right.1.cells)
-  let common := SourceFrontier.commonReadings left.1 right.1
-  let shared := integralBound common.intersection.cells
-  exact Interval.overlaps_of_common
-    (common.intersection_refines_left.contains shared.sample_contains)
-    (common.intersection_refines_right.contains shared.sample_contains)
+    (Source.boundProcess.bound left).Overlaps (Source.boundProcess.bound right) :=
+  (SourceFrontier.commonReadings left.1 right.1).integralBounds_overlap
 
 /-- Compare the selected history answer with a reading of an independent source frontier.
 
@@ -109,44 +100,8 @@ public theorem answer_endpoint_difference_le_mesh (state : Source.boundProcess.S
 
 The pairwise comparison uses an explicit common source refinement; a bound
 process's individual refinement laws alone do not provide this agreement. -/
-@[expose] public def coherent : Process.Coherence.Basic.Coherent process where
-  allowance state := (Source.boundProcess.bound state).width ^ 2
-  allowance_nonneg _ := Arithmetic.sq_nonneg_direct _
-  ball_radius_le _ := le_rfl
-  possible_close := by
-    intro leftState rightState leftValue rightValue leftPossible rightPossible
-    change ∃ candidate : Fraction.Rational,
-      (Source.boundProcess.bound leftState).Contains candidate ∧
-        leftValue = RationalEmbedding.realPoint candidate at leftPossible
-    change ∃ candidate : Fraction.Rational,
-      (Source.boundProcess.bound rightState).Contains candidate ∧
-        rightValue = RationalEmbedding.realPoint candidate at rightPossible
-    rcases leftPossible with ⟨left, leftInside, rfl⟩
-    rcases rightPossible with ⟨right, rightInside, rfl⟩
-    have absolute := Interval.abs_sub_le_of_overlaps leftInside rightInside (bounds_overlap leftState rightState)
-    have squared := Arithmetic.pow_le_pow_direct
-      (Arithmetic.abs_nonneg_direct (left - right)) absolute 2
-    rw [Bounds.Abs.abs_sq_direct] at squared
-    rw [RationalEmbedding.realPoint_sub, RationalEmbedding.normSq_realPoint]
-    have widthSquares : 0 ≤ (Source.boundProcess.bound leftState).width ^ 2 +
-        (Source.boundProcess.bound rightState).width ^ 2 := by
-      have both := Arithmetic.add_le_add_direct
-        (Arithmetic.sq_nonneg_direct (Source.boundProcess.bound leftState).width)
-        (Arithmetic.sq_nonneg_direct (Source.boundProcess.bound rightState).width)
-      simpa only [Fraction.Field.zero_add] using both
-    calc
-      (left - right) ^ 2 ≤
-          ((Source.boundProcess.bound leftState).width + (Source.boundProcess.bound rightState).width) ^ 2 := squared
-      _ ≤ 2 * ((Source.boundProcess.bound leftState).width ^ 2 +
-          (Source.boundProcess.bound rightState).width ^ 2) := Bounds.Square.add_sq_le_two _ _
-      _ ≤ 4 * ((Source.boundProcess.bound leftState).width ^ 2 +
-          (Source.boundProcess.bound rightState).width ^ 2) :=
-        Arithmetic.mul_le_mul_of_nonneg_right_direct (by decide) widthSquares
-  accuracyRequest target := target
-  accuracyRequest_pos positive := positive
-  refine_accurate := by
-    intro state target _ request positive small
-    exact (process.accurate state request positive).trans small
+@[expose] public def coherent : Process.Coherence.Basic.Coherent process :=
+  Process.RationalBound.coherent Source.boundProcess bounds_overlap
 
 /-- The original persistent circle-source history as a coherent real Gaussian name. -/
 @[expose] public def named : Name.Coherent.CoherentNamed :=

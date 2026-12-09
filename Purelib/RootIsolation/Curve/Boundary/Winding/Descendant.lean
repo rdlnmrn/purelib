@@ -327,7 +327,6 @@ theorem family_descendant_sample_residual_lt
     family index family.clearanceTarget_pos sample contains
   exact belowTarget.trans_le (family.clearanceTarget_le_stateAt index)
 
-set_option genInjectivity false in
 /-- Total classification of one common rational descendant sample.  The
 owned branch identifies one actual winding state and proves strict
 containment there; the outside branch rejects the same sample from every

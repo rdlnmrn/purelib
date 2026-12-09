@@ -19,7 +19,6 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Geometry.Space.Metric (Plane3)
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 
-set_option genInjectivity false in
 /-- A proposed vertex match and finite plane bank for two original tetrahedra. -/
 public structure Proposal (first last : Fin 4 → Vector3 Rational) where
   /-- The proposed bijection from first to last vertex indices. -/
@@ -48,7 +47,6 @@ public def checkedPlanes {proposal : Proposal first last} (attempt : proposal.At
     (accepted : ∀ index, (attempt.get index).Accepted) : Fin proposal.planeCount → Separation first last :=
   fun index => ((attempt.get index).checkedPlane (accepted index)).val
 
-set_option genInjectivity false in
 /-- The matched face or the original condition that prevented certification. -/
 public inductive Outcome (proposal : Proposal first last) (attempt : proposal.Attempt) where
   /-- The certified face retains the actual submitted indices and shared vertices. -/

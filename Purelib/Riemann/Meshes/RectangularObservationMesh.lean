@@ -121,7 +121,6 @@ end
 
 namespace Purelib.Riemann.Meshes.RectangularObservationMesh
 
-set_option genInjectivity false in
 /-- An ordered list of observation boxes with their original model owners.
 
 Each constructor retains a column, row and refinement proof for one exact box; later triangle occurrences reuse that
@@ -219,7 +218,6 @@ end
 namespace Purelib.Riemann.Meshes.RectangularObservationMesh
 
 open Purelib.Geometry in
-set_option genInjectivity false in
 /-- A finite observation triangulation retaining its coarse cuts and original model owners.
 
 The cached refined boxes and triangles carry exact construction equations, while the owned surface retains their actual

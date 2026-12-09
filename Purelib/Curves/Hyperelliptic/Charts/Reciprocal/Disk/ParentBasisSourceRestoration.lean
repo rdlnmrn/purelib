@@ -204,7 +204,6 @@ end BasisBoundarySample
 
 namespace BasisBoundarySample
 
-set_option genInjectivity false in
 /-- Retain the acquired direct-to-chart estimates with the restored path. Both ends are needed when this parent is
 joined to its neighbours. -/
 structure SourceRestoration

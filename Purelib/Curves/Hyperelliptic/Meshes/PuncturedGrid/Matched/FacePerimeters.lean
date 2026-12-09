@@ -143,7 +143,6 @@ namespace FacePerimeters
 
 end FacePerimeters
 
-set_option genInjectivity false in
 /-- One cached perimeter assembly per retained regular face and sheet.
 
 Every crossing reads these same assemblies and perimeters on the supplied numerical bank. -/

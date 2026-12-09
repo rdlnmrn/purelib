@@ -872,7 +872,6 @@ private theorem complexSlopeFold_contains {X Y : Bounds} {x y : Rational}
         (ivSub_contains (SlopeHorner.ivMul_contains ha hx) (SlopeHorner.ivMul_contains hb hy)) hv)
       (SlopeHorner.ivAdd_contains (SlopeHorner.ivMul_contains ha hy) (SlopeHorner.ivMul_contains hb hx))
 
-set_option genInjectivity false in
 /-- Precomputed ambient complex-slope certificate enabling O(1)-clearance refinement at arbitrary precision. -/
 private structure ComplexSlopeCert (f : CoordinatePolynomial) (ambient : Box) where
   slopePos : Bool

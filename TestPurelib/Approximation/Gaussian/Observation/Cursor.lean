@@ -2,6 +2,10 @@ module
 
 import Purelib.Approximation.Gaussian.Observation.Cursor.Observer.Source
 import TestPurelib.Approximation.Gaussian.Observation.Enclosure
+import Purelib.Approximation.Gaussian.Division.Partial.CCL.Separation
+import Purelib.Geometry.Projective.Chordal.Enclosure.Infinity
+import Purelib.Calculus.Analytic.ComplexVal.Cursor
+import Purelib.Calculus.Analytic.ComplexVal.Division
 import Purelib.Approximation.Gaussian.Observation.Cursor.Check
 
 /-!
@@ -194,7 +198,7 @@ private def mixed : List Cursor.Observer.Instruction :=
 
 The exact point `(1, 1/2)` selects north-east and leaves residual `(0, -1/2)`.
 Its five-bit initial chunk pays three calls. Draining its queue pays none;
-the next residual step prepares the inverse and its loop chunk for seven
+the next residual step prepares the inverse and its loop chunk for six
 calls. Refinement then pays three, and repeated recalls reuse the old cache.
 -/
 private def checkAccounting : IO Unit := do
@@ -216,14 +220,33 @@ private def checkAccounting : IO Unit := do
       decide (drained.reply.cursor.emitted = [false, false, false, false, true]) do
     throw (IO.userError "pending sector bits reread the source or changed the original chunk")
   let inverse := (Cursor.Source.request drained (.bits 1)).next
-  unless inverse.sourceCalls == 12 && inverse.reply.cursor.pending.length == 3 &&
+  unless inverse.sourceCalls == 11 && inverse.reply.cursor.pending.length == 3 &&
       decide (inverse.reply.cursor.emitted = [false, false, false, false, true, false]) do
-    throw (IO.userError "residual inverse transition lost its seven actual source calls or loop chunk")
+    throw (IO.userError "residual inverse transition lost its six actual source calls or loop chunk")
   let refined := (Cursor.Source.request inverse (.enclosure target (by decide))).next
-  unless refined.sourceCalls == 15 && refined.reply.cursor.pending.length == 3 &&
+  unless refined.sourceCalls == 14 && refined.reply.cursor.pending.length == 3 &&
       decide (refined.reply.cursor.emitted = inverse.reply.cursor.emitted) &&
       decide (refined.reply.allowanceSq < target) do
     throw (IO.userError "productive enclosure refinement changed its three calls or cached pending bits")
+  let channel := Name.Coherent.CoherentNamed.Coherence.exact point
+  let source := Name.Coherent.Refinement.State.initial channel
+  match Division.Partial.CCL.Cursor.prepareSeparated source (Cursor.Source.Recording.start refined) initialCursor with
+  | .prepared _ _ => pure ()
+  | _ => throw (IO.userError "the retained inverse chart did not prepare its original nonzero denominator")
+  let disk := refined.chordalEnclosure
+  match disk.readInterval 0 1 ⟨0, 1, by decide⟩, disk.readInterval 1 0 ⟨2, 3, by decide⟩,
+      disk.readInterval 1 0 ⟨-2, -1, by decide⟩ with
+  | .inside _, .below _, .above _ => pure ()
+  | _, _, _ => throw (IO.userError "cached inverse-chart reply lost the coordinates of (1, 1/2)")
+  have positive : 0 < target := by decide
+  let precise := (Cursor.Source.request refined
+    (.enclosure (target * target) (Fraction.Order.Arithmetic.mul_pos_direct positive positive))).next
+  let parameterDisk := precise.chordalEnclosure
+  match parameterDisk.inspectReciprocalPower 2 (3/4), parameterDisk.inspectReciprocalPower 2 (1/3) with
+  | .within _, .beyond _ =>
+    unless decide (precise.reply.cursor.emitted = refined.reply.cursor.emitted) do
+      throw (IO.userError "ramified cursor observation changed its original committed word")
+  | _, _ => throw (IO.userError "cached cursor misclassified the reciprocal square of (1, 1/2)")
   let instructions : List Cursor.Observer.Instruction :=
     [.bits (.literal (.natural 1)), .bits (.literal (.natural 4)), .bits (.literal (.natural 1)),
       .refine (.literal (.rational target)), .recall (.literal (.natural 0)),
@@ -231,7 +254,7 @@ private def checkAccounting : IO Unit := do
   let result := Cursor.Observer.Source.continueExecution origin [.block instructions] [] 40 initialCursor
   let execution := result.execution
   unless execution.requestCount == 4 && execution.numerical.trace.length == 6 &&
-      execution.sourceCalls == 15 && execution.sourceCallsSinceStart == 13 &&
+      execution.sourceCalls == 14 && execution.sourceCallsSinceStart == 12 &&
       execution.context.recording.current.reply.cursor.emitted.length == 6 do
     throw (IO.userError "productive execution changed fresh work, cumulative work or zero-cost repeated recalls")
   match execution.outcome with
@@ -250,7 +273,7 @@ private def checkAccounting : IO Unit := do
       .returnValue (.unary .length (.variable 0))]
   let continued := Cursor.Observer.Source.continueExecution drained [.block later] [] 40 initialCursor
   unless continued.execution.requestCount == 2 && continued.execution.numerical.trace.length == 4 &&
-      continued.execution.sourceCalls == 15 && continued.execution.sourceCallsSinceStart == 10 do
+      continued.execution.sourceCalls == 14 && continued.execution.sourceCallsSinceStart == 9 do
     throw (IO.userError "a nonempty productive origin was recharged or lost its earlier paid work")
   match continued.execution.outcome with
   | .returned (.natural 6) => pure ()
@@ -279,6 +302,25 @@ private def checkAccounting : IO Unit := do
   | .returned (.natural 7), .returned (.natural 7) => pure ()
   | _, _ => throw (IO.userError "query-free productive execution or snapshot restart changed its return value")
 
+open Purelib.Calculus.Analytic in
+/-- Read the same analytic rational from two prefixes and prepare its original denominator at the sharp modulus five. -/
+private def checkAnalytic : IO Unit := do
+  let point : Basic.Canonical := ⟨3, 4⟩
+  let value := ComplexVal.ofGaussian point
+  for bits in [0, 5] do
+    let reading := (ComplexVal.ofChannel value.toChannel bits).approx (1 / 2) (by decide)
+    unless decide (reading = point) do throw (IO.userError "finite analytic cursor changed an exact affine reading")
+  let prepared := value.prepareDivision (radius := 5) (by decide)
+    ((ComplexVal.normGe_ofGaussian_iff point (by decide)).mpr (by decide))
+  let retained := (ComplexVal.ofChannel prepared.denominator 5).toChannel
+  let original : prepared.denominator.name.process.State := retained.name.state
+  let witness := prepared.denominator.name.process.witness original
+  unless decide (0 < Data.Gaussian.Norm.Basic.normSq witness.val) do
+    throw (IO.userError "returning the prepared channel lost its nonzero state witness")
+  let ball := prepared.denominator.name.process.ball prepared.denominator.name.state
+  unless decide (ball.center = point) && decide (0 < prepared.apart.certificate.lowerSq) do
+    throw (IO.userError "division lost the original analytic reading or its positive whole-ball floor")
+
 /-- Check exact empty observations, partial prefixes, queued bits, repeated queries and reply-dependent requests. -/
 public def run : IO Unit := do
   check 0 0 [.returnValue (.literal (.bit true))] 10 0 none
@@ -291,7 +333,19 @@ public def run : IO Unit := do
   checkSource loose (Request.ofPositive 1 (by decide)) 0 0 mixed 100 6 (some 8)
   checkSource loose (Request.ofPositive 1 (by decide)) 0 1
     (Cursor.Observer.prefixEnclosureComparison 3 1) 30 2 none
+  let zero := Name.Coherent.CoherentNamed.Coherence.exact 0
+  let state := Name.Coherent.Refinement.State.initial zero
+  let machine := Machine.initial zero.name.process state.source
+  let cursor := Machine.Semantics.Basic.ExactCursor.initial zero.name.process state.source
+  let snapshot := Machine.Snapshot.ofFrame (Cursor.Image.Machine.Frame.ofMachine machine)
+    (Machine.Grammar.initial_invariant _ _)
+  let history := (Machine.History.start snapshot).advance 5
+  let recording := Cursor.Source.Recording.start (Cursor.Source.State.ofHistory history)
+  match Division.Partial.CCL.Cursor.prepareSeparated state recording cursor with
+  | .unresolvedCursor _ => pure ()
+  | _ => throw (IO.userError "the finite cursor for zero should report an unpaid chordal margin")
   checkAccounting
+  checkAnalytic
   IO.print "mixed cursors: eight whole-history replays and exact productive source payments passed\n"
 
 end TestPurelib.Approximation.Gaussian.Observation.Cursor

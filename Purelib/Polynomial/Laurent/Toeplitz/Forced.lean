@@ -690,7 +690,6 @@ end SequenceSolvers
 
 /-! ## Forced boundary-problem outcome types and certified solver -/
 
-set_option genInjectivity false in
 /-- Normal-form kernel and cokernel dimensions agreed with the retained `Toeplitz.Comparison`. -/
 structure NormalFormDimensions {source : LaurentPolynomial} {normalized : Normalized source}
     {paths : Boundary.Substitutions normalized.polynomial} {clearance : Boundary.Clearance paths}
@@ -710,7 +709,6 @@ structure NormalFormDimensions {source : LaurentPolynomial} {normalized : Normal
   /-- Defect `cokerDim - kernelDim` equals the Toeplitz index. -/
   defect_eq : (cokerDim : Int) - (kernelDim : Int) = comparison.index
 
-set_option genInjectivity false in
 /-- Certified particular decaying solution and full homogeneous inside-mode kernel basis for
 a compatible forced half-line Toeplitz equation `T_f u = g`. -/
 structure AffineSolutionSpace {Scalar : Type} [CommRing Scalar]
@@ -744,7 +742,6 @@ structure AffineSolutionSpace {Scalar : Type} [CommRing Scalar]
     (∀ t : Nat, forcing.length - poleOrder ≤ t → applyPoly insidePoly u t = 0) →
     ∃ coords : Vec Scalar kernelDim, ∀ n : Nat, u n = particular n + kernelSeq coords n
 
-set_option genInjectivity false in
 /-- Typed outcome of solving the finitely supported forced half-line scalar Laurent–Toeplitz
 problem `T_f u = g` with original zero-left boundary and decaying inside-mode tail conventions,
 directly retaining its comparison with the original `RootRecurrence` normal form. -/

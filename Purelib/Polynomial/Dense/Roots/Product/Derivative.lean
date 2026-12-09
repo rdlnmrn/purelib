@@ -204,7 +204,6 @@ abbrev InverseAt (blocks : List (Block K)) (point : K) (target : Fin blocks.leng
   {value : K // (point - (blocks[target.val]'target.isLt).point) * value = 1}
 
 omit [DecidableEq K] in
-set_option genInjectivity false in
 /-- One actual excluded-factor product and its same original difference-unit inverse.
 
 The original block list, bounded target and optional extra original deletion

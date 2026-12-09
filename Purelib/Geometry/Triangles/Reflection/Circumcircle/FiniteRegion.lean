@@ -41,7 +41,6 @@ variable {K : Type*} [Algebra.Field.ExplicitField K]
 
 /-! ## The reflected-circle correspondence after Example 25.1 -/
 
-set_option genInjectivity false in
 /-- The finite data needed to construct the three reflections in the sides of a non-null reference triangle. -/
 structure ReflectionTriangleData (K : Type*)
   [Algebra.Field.ExplicitField K]

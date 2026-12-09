@@ -93,7 +93,6 @@ theorem closedPath_crossings (actual : Reference common) (enumeration : CornerEn
     (actual.closedPath enumeration).crossings = owner.eulerCharacteristic :=
   (closedPath_crossings_proof actual enumeration).trans (actual.crossings enumeration)
 
-set_option genInjectivity false in
 /-- Actual source data retain one complete endpoint anchor and both original source-tree and observation payloads. -/
 structure Observation (actual : Reference common) (enumeration : CornerEnumeration surface)
     (canonical : Diamond.Source parameter) (period : CoherentNamed × GeometricApproximation) where

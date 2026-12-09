@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Triangulation.Turning.Path.Source
-public import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical.Word
+public import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical.Word.Inputs
 public import Purelib.Geometry.Rational.Box.Polynomial.Rational.Sewing.Exterior.Green
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
@@ -719,7 +719,6 @@ inductive BoundaryKind where
   /-- Each coarse side reads the original directed group of fine occurrences. -/
   | grouped
 
-set_option genInjectivity false in
 /-- The original coarse face and its executable subdivision retain the same fine mesh and cell word. -/
 structure Subdivision {vertexCount count : Nat} (cells : VectorData (IndexedQuadrilateral vertexCount) count)
     (word : List (Fin count)) where
@@ -786,7 +785,6 @@ namespace BoundaryKind
 
 end BoundaryKind
 
-set_option genInjectivity false in
 /-- Compare independently retained connection programmes to their actual grouped fine paths. -/
 structure GroupedObservations {vertexCount count : Nat}
     {cells : VectorData (IndexedQuadrilateral vertexCount) count} {word : List (Fin count)}
@@ -840,7 +838,6 @@ def GroupedObservations.sew {vertexCount count : Nat}
     (fun pair member => opposite pair (Eq.mpr (congrArg (fun word => pair ∈ word) saved.pairs_original) member))
     coarsePrograms coarse saved.observations coarseWhole saved.fine saved.rows saved.compared
 
-set_option genInjectivity false in
 /-- Retained six coframe-image curves, preparations, scans, source programmes and observations. -/
 structure WordSegments (parameter : Rational) where
   /-- The six independent original coframe-image curve parents. -/
@@ -854,7 +851,6 @@ structure WordSegments (parameter : Rational) where
   /-- Their complete original observations, including the retained comparison controllers. -/
   observations : ∀ index, (programs index).Observation
 
-set_option genInjectivity false in
 /-- Retained canonical period source, programme and period view for a six-segment coframe word. -/
 structure WordPeriodData (parameter : Rational) where
   /-- The original canonical source in the same actual quadratic units. -/
@@ -864,7 +860,6 @@ structure WordPeriodData (parameter : Rational) where
   /-- The original period output and geometric stream. -/
   periodView : CoherentNamed × GeometricApproximation
 
-set_option genInjectivity false in
 /-- Retained six-segment coframe word, source caches, canonical period, closed path and full lift. -/
 structure WordBundle (parameter : Rational) where
   /-- The six coframe-image curves, preparations, scans, source programmes and observations. -/
@@ -925,7 +920,6 @@ abbrev periodView {parameter : Rational} (bundle : WordBundle parameter) :
 
 end WordBundle
 
-set_option genInjectivity false in
 /-- Retained cell-side admission, singleton or grouped boundary labels and physical-to-cell alignment. -/
 structure BoundaryAlignment {parameter : Rational} (kind : BoundaryKind) (filling : GreenFilling)
     (physicalMetric : PhysicalMetric parameter)
@@ -965,7 +959,6 @@ structure BoundaryAlignment {parameter : Rational} (kind : BoundaryKind) (fillin
 
 end WordPhysicalInputs
 
-set_option genInjectivity false in
 /-- Independent original coframe-word and physical face construction inputs.
 
 The retained word source caches derive the endpoint-period reading from

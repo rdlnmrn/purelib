@@ -56,7 +56,6 @@ theorem related_included
     (congrArg (fun value : FramedPuncturedGrid curve branches higher => value.bank.grid) factory))
     related.included
 
-set_option genInjectivity false in
 /-- Exact factory identities tying every retained cache of a clearance refinement to its canonical builder. -/
 structure ClearanceRefinementLaws
     (additional : List (FromStates.BranchState curve.polynomial (Cuts.Ambient curve)))
@@ -84,7 +83,6 @@ structure ClearanceRefinementLaws
     edges := edges
     mesh := GridLiftedMesh.LiftedMesh.build vertices edges fineBase.faces }
 
-set_option genInjectivity false in
 /-- Related bank/base and original extended root caches with their complete actual factories.
 
 The appended frame list is literally empty. Old frames and connection rows

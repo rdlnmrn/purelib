@@ -102,7 +102,6 @@ public theorem lines_iff (restricted : Bank planes source)
       rw [← same, edgeSide_eq_level]
       exact inward
 
-set_option genInjectivity false in
 /-- The exact local clip of an original chart triangle by its actual spatial halfspaces.
 
 An outward constant records the original obstructing facet. All other

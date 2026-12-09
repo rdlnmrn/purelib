@@ -44,7 +44,6 @@ abbrev EdgeCount (genus : Nat) := 2 * genus + 3
 abbrev EdgeVector (genus : Nat) :=
   Data.Vector Int (EdgeCount genus)
 
-set_option genInjectivity false in
 /-- Integral coefficients on all lifted even-model edges. -/
 structure EdgeChain (genus : Nat) where
   /-- The original integral edge coefficients on sheet zero. -/ sheetZero :
@@ -106,7 +105,6 @@ theorem ext {genus : Nat} {left right : EdgeChain genus}
 
 end EdgeChain
 
-set_option genInjectivity false in
 /-- Exact vertex-boundary equations: totals agree at every ramified vertex, and the two sheet coefficients close
 separately at unramified infinity. -/
 structure Cycle {genus : Nat} (chain : EdgeChain genus) : Type where
@@ -607,7 +605,6 @@ theorem realize_boundary_iff_zero {genus : Nat}
     exact ⟨OddSymplecticHomology.realize coordinate,
       (OddCellularHomology.isBoundary_iff_isFaceBoundary _).mp oddBoundary, rfl⟩
 
-set_option genInjectivity false in
 /-- A finite symplectic basis certificate for the even-degree cellular quotient.
 
 It retains the actual cycle equations, explicit face-boundary decomposition, uniqueness of standard coordinates and the

@@ -72,7 +72,6 @@ private theorem sum_cast {first last : Nat} (equal : first = last) (value : Fin 
   cases equal
   rfl
 
-set_option genInjectivity false in
 /-- Retained boundary-piece indices on two vertically adjacent original faces.
 
 The selected pieces have equal horizontal extent and exactly matching upper and lower boundary coordinates. -/
@@ -194,7 +193,6 @@ extents. -/
 
 end HorizontalPieces
 
-set_option genInjectivity false in
 /-- Retained boundary-piece indices on two horizontally adjacent original faces.
 
 The selected pieces have equal vertical extent and exactly matching right and left boundary coordinates. -/

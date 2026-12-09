@@ -78,7 +78,6 @@ attribute [local irreducible] PendingHead PendingObservation Progressed progress
   HeadDecision SelectedZero headWork headFrame preparedFrame
   HeadPreparation RetainedHead headAction PreparedAction RowActionIdentity actionOutput actionEvidence
 
-set_option genInjectivity false in
 /-- An actual zero denominator found in the selected retained work.
 
 The head case retains the exact row decision and its selected obstruction.

@@ -49,7 +49,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
   {parameters : Purelib.Integration.Path.Dyadic.RadialTriangles.Parameters depth}
 
 open Purelib.Curves in
-set_option genInjectivity false in
 /-- Cache homogeneous primitive basis values on the actual oriented root-coordinate fan.
 
 The retained affine basis reads both primitive values and face coefficients at the original ramified coordinates. -/

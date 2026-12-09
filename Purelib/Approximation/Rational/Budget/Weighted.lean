@@ -102,6 +102,21 @@ theorem mul_allowance_lt {target weight : Fraction.Rational}
       unfold allowance
       exact Fraction.Field.div_mul_cancel_of_ne _ _ denominatorPositive.ne'
 
+/-- Increasing a nonnegative weight decreases the allowance for a fixed nonnegative target. -/
+theorem allowance_antitone {target first last : Fraction.Rational}
+    (targetNonnegative : 0 ≤ target) (firstNonnegative : 0 ≤ first) (ordered : first ≤ last) :
+    allowance target last ≤ allowance target first :=
+  Field.div_le_div_of_nonneg_left_direct targetNonnegative
+    (Arithmetic.add_pos_of_nonneg_of_pos_direct firstNonnegative (by decide))
+    (Arithmetic.add_le_add_direct ordered le_rfl)
+
+/-- Any component cost bounded by the allocation pays the positive target, including a capped allocation. -/
+theorem mul_lt_of_le_allowance {target weight component : Fraction.Rational}
+    (positive : 0 < target) (nonnegative : 0 ≤ weight) (bounded : component ≤ allowance target weight) :
+    weight * component < target :=
+  (Arithmetic.mul_le_mul_of_nonneg_left_direct bounded nonnegative).trans_lt
+    (mul_allowance_lt positive nonnegative)
+
 end Purelib.Approximation.Rational.Budget.Weighted
 
 end

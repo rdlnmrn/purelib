@@ -300,7 +300,6 @@ theorem combination_bounds (pairs : ChildPairs acquired) (column : Fin (2 ^ (com
     qNonnegative),
     right.trans_eq (by ring1)⟩
 
-set_option genInjectivity false in
 /-- Retain the complete combined pair list and both one-pass summaries. -/
 structure Weighted (pairs : ChildPairs acquired) where
   /-- The retained complete list of coefficient-weighted source and integral increment pairs. -/ values : List

@@ -345,7 +345,6 @@ def closeOccurrences
     (sources covered attempt.prepared chain) (attempt.boundaryKey 0) key) attempt.boundaryKey_last)
     (OccurrenceEntries.admissions covered attempt.prepared chain attempt.boundaryKey entries)
 
-set_option genInjectivity false in
 /-- Retain the old attempt and computed occurrence admissions before the same original Stage consumes them.
 
 The old point-only check outcomes remain unchanged data. This distinct

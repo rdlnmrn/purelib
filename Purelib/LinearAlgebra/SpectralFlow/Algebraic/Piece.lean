@@ -20,7 +20,6 @@ open Purelib.LinearAlgebra.Matrix.Hermitian (SignCounts)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.RootIsolation.Sturm.Count.Basic (cellCount2)
 
-set_option genInjectivity false in
 /-- A determinant cut and the computed matrix negative inertias at its regular endpoints. -/
 structure MatrixEvent {n : Nat} (piece : RawPiece n) (h : CoefficientHermitian piece) where
   /-- The isolating cut of the signed determinant polynomial. -/
@@ -117,7 +116,6 @@ theorem refine_readback (c : Cell) (fits : c.interval.Refines e.detEvent.cell.in
   have same := e.counts_on_subcell (e.detEvent.refine c fits two) fits
   exact ⟨(e.detEvent.refine_readback c fits two).1, congrArg₂ (fun a b : Nat => (a : Int) - b) same.1.symm same.2.symm⟩
 
-set_option genInjectivity false in
 /-- One bisection either exhibits the exact rational singular matrix or halves the original cut. -/
 inductive BisectStep (e : MatrixEvent piece h) where
   /-- The displayed interior rational parameter has singular evaluated matrix. -/
@@ -143,7 +141,6 @@ def bisect : BisectStep e := by
 
 end MatrixEvent
 
-set_option genInjectivity false in
 /-- All isolated matrix events in one regular-endpoint cell, with their determinant inventory
 and the sum of their signed matrix jumps. -/
 structure MatrixInventory {n : Nat} (piece : RawPiece n) (h : CoefficientHermitian piece)

@@ -89,7 +89,6 @@ def polynomialEventSigns
       leaf.interval :=
   (polynomialEventResolution event eventNonzero curve box root leaf member).signs
 
-set_option genInjectivity false in
 /-- One aligned event record for a nontrivial box-edge polynomial. -/
 structure ConditionEvent
     (event : RationalPolynomial) (eventNonzero : event.isZero = false)

@@ -120,7 +120,6 @@ theorem atStage_succ {pairs : Fin 3} {numerator : Coefficients}
       (Data.Rat.Fraction.Order.Field.div_pos_direct
         (quarterRadius_pos (by decide +kernel) _) (by decide +kernel)) := packaged_atStage_succ request stage
 
-set_option genInjectivity false in
 /-- Factory equalities for the cached inverse, powers, primitive and pullback of `PolynomialModel`. -/
 structure PolynomialModelLaws
     (request : UniformRequest bounds 0 (differential.numerator.scale differential.scale) floor (allowance / 4))
@@ -139,7 +138,6 @@ structure PolynomialModelLaws
   /-- The complete retained pullback is the original factory on the same coordinate and coefficient cache. -/
   pullback_eq : pullback = Spatial.Pullback.build coordinate primitive.coefficient allowance positive.le
 
-set_option genInjectivity false in
 /-- The original inverse, shared powers, primitive and pullback caches at one paid ordinary request.
 
 The actual numerator is retained in the full spatial polynomial. Every

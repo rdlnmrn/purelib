@@ -268,7 +268,6 @@ namespace Seam
 
 end Seam
 
-set_option genInjectivity false in
 /-- An oriented metric transition across one original paired cell in its supplied original common parameter.
 
 The original realization, parameter-map bank and cell remain indices. The two

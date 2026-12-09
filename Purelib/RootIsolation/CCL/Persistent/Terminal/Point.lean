@@ -43,7 +43,6 @@ coefficient-computed winding-one refinement that excludes that point.
 
 namespace Purelib.RootIsolation.CCL.Persistent.Terminal.Point
 
-set_option genInjectivity false in
 /-- A same-prefix refinement that proves the previously terminal displayed
 sample is no longer in the numerical box. -/
 structure Escaped
@@ -58,7 +57,6 @@ structure Escaped
 
 constructive_injectivity Escaped
 
-set_option genInjectivity false in
 /-- Result of inspecting a local affine-terminal decision. -/
 inductive Resolution
     {p : CoefficientPolynomial} {ambient : Box}
@@ -99,7 +97,6 @@ track request while the existing persistent prefix is retained. -/
               exact Track.Exclusion.Point.refinePastPoint_excludes
                 degreePositive track current.numerical sample.point root })
 
-set_option genInjectivity false in
 /-- Result of resolving one fixed affine point against a winding-one state.
 An exact root is returned only when the point is in the current box;
 otherwise the returned state finitely certifies that the point is outside. -/

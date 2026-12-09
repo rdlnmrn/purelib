@@ -83,7 +83,6 @@ attribute [local irreducible]
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
-set_option genInjectivity false in
 /-- The three boundary split caches of one append-indexed closed observation spine. -/
 structure QuarterSplits where
   /-- The complete retained first boundary split, including both whole old child spines. -/
@@ -96,7 +95,6 @@ structure QuarterSplits where
   third : Primitive.Spine.Split (expression := expression) (accuracy := accuracy)
     traced.third traced.fourth
 
-set_option genInjectivity false in
 /-- Factory equalities tying an aligned observation spine and its three boundary splits to the supplied spine. -/
 structure QuartersLaws (spine : Aligned (expression := expression) (accuracy := accuracy) traced)
     (caches : QuarterSplits (expression := expression) (accuracy := accuracy) traced) : Prop where
@@ -111,7 +109,6 @@ structure QuartersLaws (spine : Aligned (expression := expression) (accuracy := 
   /-- The final split consumes the SAME complete original second suffix. -/
   third : caches.third = Primitive.Spine.split traced.third traced.fourth caches.second.after
 
-set_option genInjectivity false in
 /-- Three actual original split caches retain every complete quarter view of this SAME old whole spine. -/
 structure Quarters where
   /-- The SAME entire old observation execution at the exact original append index. -/

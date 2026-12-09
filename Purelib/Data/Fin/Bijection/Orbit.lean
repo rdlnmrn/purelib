@@ -66,7 +66,6 @@ theorem return_within_count (bijection : Bijection count count) (start : Fin cou
   have bound := Purelib.Data.Fin.Cardinality.fin_card_le_of_injective_direct readings injective
   exact Nat.not_succ_le_self count bound
 
-set_option genInjectivity false in
 /-- A cached original orbit has its actual first-return length and every original ordered index.
 
 The pointwise iteration table specifies the retained list. Minimality excludes

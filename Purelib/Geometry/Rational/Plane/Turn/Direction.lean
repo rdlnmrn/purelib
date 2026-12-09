@@ -30,7 +30,6 @@ open Fraction.Order
 
 attribute [local instance high] Purelib.Algebra.Group.Negation.subNegZeroMonoid
 
-set_option genInjectivity false in
 /-- A directed rational pair with L1 norm one in its original quadratic parameter. -/
 structure Direction (parameter : Rational) where
   /-- The retained normalized pair in the original parameter. -/
@@ -330,7 +329,6 @@ theorem multiply_right_cancel (positive : 0 < parameter) (left right last : Dire
   rewrite [multiply_comm positive left last, multiply_comm positive right last] at same
   exact multiply_left_cancel positive last left right same
 
-set_option genInjectivity false in
 /-- A checked original pair is zero or has its retained L1 norm and canonical direction. -/
 inductive Preparation (value : Pair Rational parameter) where
   /-- The supplied original pair violates nonzero-ray admission. -/

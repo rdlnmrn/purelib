@@ -66,7 +66,6 @@ attribute [local irreducible]
   ClearSegment.pointAt
   Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub Purelib.Data.Rat.Fraction.mul
 
-set_option genInjectivity false in
 /-- Actual original factor queries, reindexed complete Owners and one stored full product at a physical segment point.
 
 Whole query-factory identities preserve both completed preparation caches.

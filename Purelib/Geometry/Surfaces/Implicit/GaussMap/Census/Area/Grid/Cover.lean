@@ -27,7 +27,6 @@ open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Triangulation (Gluing LinkOrder Manifold)
 
-set_option genInjectivity false in
 /-- A mixed-depth cover by actual dyadic rectangles of an original inverse target.
 
 Each leaf either keeps an original checked inverse cell or records that

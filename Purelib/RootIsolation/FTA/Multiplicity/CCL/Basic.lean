@@ -27,7 +27,6 @@ layer in `Purelib.RootIsolation.Isolation.GeneralBoxFTA`.
 
 namespace Purelib.RootIsolation.FTA.Multiplicity.CCL.Basic
 
-set_option genInjectivity false in
 /-- One pairwise-coprime squarefree basis factor and its CCL-coupled isolation. -/
 structure CCLFactor where
   /-- The original retained squarefree factor. -/ factor : Dense.Gaussian.Squarefree.Decomposition.Basic.Factor
@@ -37,7 +36,6 @@ structure CCLFactor where
 
 constructive_injectivity CCLFactor
 
-set_option genInjectivity false in
 /-- Total CCL-coupled result for an arbitrary displayed polynomial. -/
 inductive CCLResult (p : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial) where
   /-- The original polynomial is identically zero. -/ | zero (certificate : p.isZero = true)

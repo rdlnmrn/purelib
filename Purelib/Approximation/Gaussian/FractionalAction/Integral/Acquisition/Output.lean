@@ -73,7 +73,6 @@ state. The transport proof is shared by both construction routes.
 
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Output
 
-set_option genInjectivity false in
 /-- A cached integral matrix, its dependent preparation and the corresponding coherent output.
 
 The matrix satisfies the supplied specification; the output equality identifies the cached executable value with

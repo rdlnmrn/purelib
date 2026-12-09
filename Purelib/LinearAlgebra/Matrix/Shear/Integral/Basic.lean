@@ -30,7 +30,6 @@ namespace Purelib.LinearAlgebra.Matrix.Integral
 
 variable {n : Nat}
 
-set_option genInjectivity false in
 /-- A shear fixes its two distinguished coordinates. -/
 structure Shear (first last : Fin n) where
   /-- The retained integral correction coefficients for the first pivot. -/ left : Data.Vector Int n

@@ -30,7 +30,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 variable {model : Sparse Rational 2} {source} {cell : ClipCell model source} {contactDepth : Nat}
 variable (piece : ContactPiece cell contactDepth)
 
-set_option genInjectivity false in
 /-- A positive original contact window admits exactly the affine filling of its two retained root observations. -/
 public structure FilledWindow (window : Bounds) (rootDepth : Nat) where
   /-- The original transverse interval is positive. -/
@@ -63,7 +62,6 @@ public def slabs (cuts : List Rational) : GraphStrip.Slabs saved.strip cuts :=
 
 end FilledWindow
 
-set_option genInjectivity false in
 /-- The window check keeps either the actual strip or the original unresolved endpoint test. -/
 public inductive WindowCheck (window : Bounds) (rootDepth : Nat)
   | ready (saved : FilledWindow piece window rootDepth)
@@ -147,7 +145,6 @@ private theorem transportFiber {first last : Rational} (same : first = last) {ro
   cases same
   exact actual
 
-set_option genInjectivity false in
 /-- The exact ordered affine filling attempts for a positive original central clock.
 
 The central window index is that of the original dyadic chain. Each
@@ -257,7 +254,6 @@ public theorem FilledWindow.dyadic_adjacent_cancel (domain : Bounds) (clockDepth
     first.exitCut piece sideDepth coefficient + last.entryCut piece sideDepth coefficient = 0 :=
   FilledWindow.adjacent_cancel piece first last (nextLower domain clockDepth index next) sideDepth coefficient
 
-set_option genInjectivity false in
 /-- The original contact piece retains its attempted central windows or a precise unresolved original clock. -/
 public inductive FillingCheck (clockDepth rootDepth : Nat)
   | ready (clock : piece.Clock) (saved : WindowBank piece clock clockDepth rootDepth)

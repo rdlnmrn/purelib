@@ -63,7 +63,6 @@ theorem reading_contains (start finish : Gaussian) (slope time : Coordinate)
 @[expose] def velocity (start finish : Gaussian) (slope : Coordinate) : Coordinate :=
   (Rotation.rotate slope finish).re - (Rotation.rotate slope start).re
 
-set_option genInjectivity false in
 /-- A retained crossing computes an interior affine time with nonzero projected velocity.
 
 The stored reading is the exact projection at that time on the original

@@ -21,7 +21,6 @@ open Purelib.RationalFunctions.Curve.Canonical.Circle
 open Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Clearance.Circle (Margin)
 
-set_option genInjectivity false in
 /-- Defining normalization, constructor and winding-agreement laws for `Comparison`. -/
 public structure ComparisonLaws {polynomial : CoefficientPolynomial} (paths : Boundary.Substitutions polynomial)
     (clearance : Boundary.Clearance paths) (margin : Margin paths clearance)
@@ -42,7 +41,6 @@ public structure ComparisonLaws {polynomial : CoefficientPolynomial} (paths : Bo
   /-- The actual independent integer winding equals the complete multiplicity-weighted inside count. -/
   winding_eq : reading.winding = (inventory.insideCount : Int)
 
-set_option genInjectivity false in
 /-- An independently computed winding compared with the complete original radial multiplicity inventory.
 
 The original whole-boundary paths and clearance remain indices. The result

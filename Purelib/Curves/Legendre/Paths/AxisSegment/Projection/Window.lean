@@ -28,7 +28,6 @@ open Purelib.Data.Rat
 open Purelib.Data.Gaussian.Coordinates
 open Fraction.Order
 
-set_option genInjectivity false in
 /-- An original anchor frame, its stored moving-root sides and radius, and the parameter interval they certify.
 
 The existing objects retain their original parameter and frame indices.

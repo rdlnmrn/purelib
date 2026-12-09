@@ -1,21 +1,22 @@
 module
 
-public import Purelib.Curves.Superelliptic.Branches.BoundaryStrip
-import Purelib.Curves.Superelliptic.Branches.BoundaryCurve
+import Purelib.Curves.Superelliptic.Branches.BoundaryStrip
+public import Purelib.Curves.Superelliptic.Branches.BoundaryStrip.Inputs
+public import Purelib.Curves.Superelliptic.Branches.BoundaryCurve
 import Purelib.Curves.Superelliptic.Branches.ParameterPath.Directions.Curve
 import Purelib.Curves.Superelliptic.Branches.PolygonCollar.Geometry
-import Purelib.Curves.Superelliptic.Branches.PolygonCollar.Balanced.Separation
+public import Purelib.Curves.Superelliptic.Branches.PolygonCollar.Balanced.Separation
 import Purelib.Curves.Superelliptic.Branches.Holes.Overlap
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Geometric.Apart
 import Purelib.Approximation.Gaussian.Geometric.Equivalence
-import Purelib.Approximation.Gaussian.Equivalence
+public import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Nat.Order
-import Purelib.Data.Rat.Fraction
+public import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

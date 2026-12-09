@@ -134,7 +134,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {differential : Differential genus} {weights :
     Data.Vector Int base.faces.holes.length}
 
-set_option genInjectivity false in
 /-- Target positivity, cache-reuse, and stage-readback laws for a physical hole request. -/
 structure HolePhysicalRequestLaws
     (prepared : BoundaryContactPreparations lifted.cutPolygon.patch lifted.cutBoundaryPairs
@@ -159,7 +158,6 @@ structure HolePhysicalRequestLaws
   /-- The common stage is the maximum of the supplied floor and retained row maximum. -/
   index_eq : index = max floor maximum
 
-set_option genInjectivity false in
 /-- One shared positive request for all weighted physical branch-hole corrections.
 
 The original coefficient mass allocates one per-hole allowance; every retained one-sided cut word uses the same path and

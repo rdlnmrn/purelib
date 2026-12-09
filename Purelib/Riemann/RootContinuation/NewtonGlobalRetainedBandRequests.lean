@@ -139,7 +139,6 @@ open Purelib.Curves.Hyperelliptic in
   ∀ sheet, (references.get sheet).index ≤ index
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- Certified band boundary with retained sheet requests.
 
 Keeps the actual excision entry and membership witness, the regular-side boundary relation, and a common index for its

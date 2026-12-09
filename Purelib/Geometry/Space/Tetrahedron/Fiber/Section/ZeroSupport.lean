@@ -68,7 +68,6 @@ public theorem signedParts_read (point : Barycentric) (values : Fin 4 → Ration
     rw [ite_eq_right notPositive, ite_eq_right notNegative, zero, Normalization.sub_zero, mul_zero]
   · rw [ite_eq_left positive, ite_eq_right (fun negative => positive.2 negative.1), Normalization.sub_zero]
 
-set_option genInjectivity false in
 /-- Exact matching of the signed magnitudes of the original affine zero.
 
 The same original row index supplies the negative vertex and the same
@@ -209,7 +208,6 @@ private theorem edgeCoefficient_mul {amount negative positive : Rational}
       _ = (amount / positive) * positive + (amount / positive) * negative := by rw [first, last]
       _ = _ := by dsimp only [gap]; ring1
 
-set_option genInjectivity false in
 /-- A prospective vertex token stores the actual tetrahedral point and its checked convex coefficient.
 
 An unoccupied token has coefficient zero. Occupied original vertex tokens
@@ -382,7 +380,6 @@ private theorem point_weight_parts (point : Barycentric) (values : Fin 4 → Rat
     apply Fraction.Field.mul_right_cancel_of_ne positive.ne'
     exact Fraction.Field.div_mul_cancel_of_ne _ _ positive.ne'
 
-set_option genInjectivity false in
 /-- A finite original corner and edge bank recovers every original barycentric weight of an affine zero.
 
 The original corner tokens only retain level-zero vertices. An ordered

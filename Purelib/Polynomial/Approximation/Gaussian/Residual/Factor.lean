@@ -46,7 +46,6 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 
 variable {channel : CoherentNamed} {annihilator left right : CoefficientPolynomial}
 
-set_option genInjectivity false in
 /-- One certified factor of the original annihilator on the same original parameter channel.
 
 The complementary factor is apart on every retained later original sample.
@@ -107,7 +106,6 @@ def FactorResidual.ofFloor (root : Residual annihilator channel)
       root.scale / floor, Field.div_nonneg_direct root.scale_nonnegative floorPositive.le, bound⟩
   exact ⟨other, product, start, floor, floorPositive, otherLower, residual, rfl, rfl⟩
 
-set_option genInjectivity false in
 /-- Direct geometric evaluations of one factor and its Bézout coefficient on the original root program. -/
 structure FactorSide (root : Residual annihilator channel) (factor bezout : CoefficientPolynomial) where
   /-- The original Bézout coefficient evaluated on the same parameter sample program. -/
@@ -117,7 +115,6 @@ structure FactorSide (root : Residual annihilator channel) (factor bezout : Coef
 
 constructive_injectivity FactorSide
 
-set_option genInjectivity false in
 /-- A fixed finite factor observation on the original retained parameter samples.
 
 The same two original coefficient programs and two Bézout coefficients
@@ -286,7 +283,6 @@ def rightResidual (observed : FactorObservation root factorization squarefree)
     (observed.later_lower left observed.leftEval.source.val observed.leftEval.source.property
       (Basic.le_max_left _ _) lower)
 
-set_option genInjectivity false in
 /-- The selected vanishing factor of the original squarefree product. -/
 inductive Selection (observed : FactorObservation root factorization squarefree) where
   /-- The right factor is apart on the original tail, leaving the left factor as annihilator. -/

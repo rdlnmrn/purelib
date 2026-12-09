@@ -68,7 +68,6 @@ public instance (surface : Manifold gluing orders) (side : Fin 3)
   unfold AtCorner
   infer_instance
 
-set_option genInjectivity false in
 /-- The actual boundary location of one original triangle corner, or its exact failed finite search. -/
 public inductive CornerAttempt (intervals : BoundaryIntervals regions ready rightMesh label)
     (surface : Manifold gluing orders) (side : Fin 3) where
@@ -87,7 +86,6 @@ public def locateCorner (intervals : BoundaryIntervals regions ready rightMesh l
     if present : intervals.AtCorner surface side index then .found index present
     else (rejected present).elim
 
-set_option genInjectivity false in
 /-- The three actual original corner occurrences and all remaining straight successor observations. -/
 public structure Outline (intervals : BoundaryIntervals regions ready rightMesh label)
     (surface : Manifold gluing orders) where
@@ -105,7 +103,6 @@ public theorem Outline.corner_injective {surface : Manifold gluing orders} (outl
   intro first last same
   exact (outline.original first).1.symm.trans ((congrArg intervals.side same).trans (outline.original last).1)
 
-set_option genInjectivity false in
 /-- Report an absent original triangle corner or any actual unmatched nonstraight boundary occurrence. -/
 public inductive Outcome (intervals : BoundaryIntervals regions ready rightMesh label)
     (surface : Manifold gluing orders) where

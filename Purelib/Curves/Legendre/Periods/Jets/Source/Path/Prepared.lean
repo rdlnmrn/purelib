@@ -77,7 +77,6 @@ theorem finish_inside (patch : PreparedPatch parent) (count : Nat)
 theorem cost_nonnegative (parent : CenteredEdge (Fibre.frameCurve frame) basis) : 0 ≤ cost parent :=
   Norm.Basic.normSq_nonneg _
 
-set_option genInjectivity false in
 /-- The complete original parent-source cache on one GIVEN continued neighborhood.
 
 The original physical parent and both exact endpoint containments index

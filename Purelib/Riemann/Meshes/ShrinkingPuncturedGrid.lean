@@ -67,7 +67,6 @@ namespace BranchCellBank
 open Purelib in
 open Purelib.Data.Rat in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A framed refinement of the original branch-cell bank with strictly interior holes and a retained radius bound.
 
 The new grid includes the original coordinates, while every branch index keeps its original cell owner and exact
@@ -188,7 +187,6 @@ end Shrunk
 open Purelib in
 open Purelib.Curves.Hyperelliptic.Branches in
 open Purelib.Polynomial.Clearance.Box in
-set_option genInjectivity false in
 /-- The original ambient polynomial boundary clearance retained before branch-cell shrinking requests. -/
 structure ShrinkingPreparation (original : BranchCellBank curve branches higher) where
   /-- The retained original polynomial clearance on the ambient box boundary. -/ clearance :

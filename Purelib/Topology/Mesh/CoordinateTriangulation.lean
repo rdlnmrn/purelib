@@ -30,7 +30,6 @@ open Purelib.Topology.Polygon
 
 namespace CoordinateTriangulation
 
-set_option genInjectivity false in
 /-- The finite geometric input for one oriented face.
 
 The three Gaussian rational coordinates retain their cyclic order. Coordinate indexing uses these exact values without
@@ -116,7 +115,6 @@ end CoordinateTriangulation
 
 namespace CoordinateTriangulation
 
-set_option genInjectivity false in
 /-- Total first-occurrence lookup with an exact coordinate readback equation.
 
 The bounded index belongs to the original vertex bank and reads the requested Gaussian rational coordinate. Repeated
@@ -184,7 +182,6 @@ Each lookup consumes the corresponding membership proof and preserves the given 
 
 end CoordinateTriangulation
 
-set_option genInjectivity false in
 /-- Cache all indexed faces, their coordinate realization, and their certified incidence. Generated data may use a
 smaller deduplicated vertex bank: only these exact semantic equations, not a particular lookup algorithm, are required.
 

@@ -99,7 +99,6 @@ variable {occurrence :
   {leftFixed : PuncturedGrid.Face.MagnitudeBank.FaceMagnitudeBank domains leftDifferential}
     {rightFixed : PuncturedGrid.Face.MagnitudeBank.FaceMagnitudeBank domains rightDifferential}
   {error : Fraction.Rational} {floor : Nat}
-set_option genInjectivity false in
 /-- The actual conjugate receipt for an original paired regular-region request.
 
 It retains the original conjugate cut sample and the cached occurrence polygon on the same numerical readings and sewn

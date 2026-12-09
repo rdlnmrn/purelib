@@ -31,7 +31,6 @@ These are finite tables, not function spaces or infinite formal series.
 
 namespace Purelib.Polynomial.Ascending.Rational.Jet.Basic
 
-set_option genInjectivity false in
 /-- A finite one-variable Taylor jet, represented by its displayed
 low-to-high rational coefficient list. -/
 structure TaylorJet where

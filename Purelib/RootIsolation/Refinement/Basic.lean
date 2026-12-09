@@ -24,7 +24,6 @@ public section
 
 namespace Purelib.RootIsolation
 
-set_option genInjectivity false in
 /-- Cached successful refinement with every numerical track obligation.
 
 The original raw-winding current state and rational accuracy request index the retained winding-one result, its strict

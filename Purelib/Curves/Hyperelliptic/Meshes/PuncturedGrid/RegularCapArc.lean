@@ -139,7 +139,6 @@ variable {prepared :
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks.LiftedMesh.SegmentComparison.RegularCapRequest
   in
-set_option genInjectivity false in
 /-- The retained uniform inverse-arc request attached to the original regular cap comparison.
 
 Its minimum polynomial depth pays the original segment mesh and both uniform preparation refinements. -/
@@ -176,7 +175,6 @@ value across all occurrences. -/
   request sample arcTarget) (fine : Nat) : Nat :=
   arc.minimumDepth + (fine - arc.uniform.depth)
 
-set_option genInjectivity false in
 /-- The original cap evaluation is an input, so surface aggregation keeps its exact source, root readings, and area
 cache. -/
 structure Evaluation (arc :

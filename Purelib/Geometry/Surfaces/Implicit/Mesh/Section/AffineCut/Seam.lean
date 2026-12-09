@@ -207,7 +207,6 @@ private theorem same_zero_on_edge (plane : Plane3 Rational) (start finish : Vect
     segmentPoint start finish first = segmentPoint start finish last :=
   congrArg (segmentPoint start finish) (zero_clock_unique plane start finish different first last firstZero lastZero)
 
-set_option genInjectivity false in
 /-- An exact plane crossing on a retained original paired edge.
 
 The directed edge is selected in the same original mesh. Both possible
@@ -276,7 +275,6 @@ public theorem EdgeCrossing.point_eq_of_pair (first last : EdgeCrossing mesh pla
   let edge := (Slot.interior pair false : Slot mesh.owner).edge
   (oldPosition prepared proposal edge.start, oldPosition prepared proposal edge.finish)
 
-set_option genInjectivity false in
 /-- The exact plane cut of one original paired edge in its stored forward direction.
 
 A constant level keeps its exact equality. A nonconstant root either lies

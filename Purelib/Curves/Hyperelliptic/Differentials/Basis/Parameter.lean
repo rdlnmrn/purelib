@@ -29,7 +29,6 @@ variable {genus : Nat} (curve : HyperellipticCurve genus) (jet : InfinityCoeffic
 variable (preparation : Preparation curve.polynomial curve.squarefree)
 variable (input : OddPowerDifferential curve.polynomial)
 
-set_option genInjectivity false in
 /-- The original exact primitives and finite infinity decomposition of one derivative differential.
 
 The denominator chain retains its original squarefree curve and input.

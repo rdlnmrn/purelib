@@ -3,6 +3,7 @@ module
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Parameter
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Source
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Parameter.Diamond
+import Purelib.RationalFunctions.Curve.Canonical.Circle.Parameter.Diamond.Homography
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Parameter.Diamond.Program
 import Purelib.Integration.Program.Gaussian.Rational
 import Purelib.Data.Rat.Fraction.Cast
@@ -33,6 +34,20 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond (Source)
 open Purelib.Geometry.Plane (Quadrant)
+
+/-- The images of `-1` and `1` under `(t + 1)/(2t)` span the quarter diamond across a pole at zero. -/
+example :
+    let matrix : Purelib.LinearAlgebra.Coordinates2.Matrix Rational := ⟨1, 1, 2, 0⟩
+    (Parameter.Diamond.value 0 - Parameter.Diamond.value 1) ^ 2 ≤
+      64 * Purelib.Geometry.Projective.Chordal.Transport.transportCoefficient
+        (matrix.map Gaussian.RationalEmbedding.realPoint) * ((-1 : Rational) - 1) ^ 2 := by
+  let matrix : Purelib.LinearAlgebra.Coordinates2.Matrix Rational := ⟨1, 1, 2, 0⟩
+  have first : Purelib.Geometry.Projective.Homography.Parameter.value matrix (-1) = 0 := by decide +kernel
+  have last : Purelib.Geometry.Projective.Homography.Parameter.value matrix 1 = 1 := by decide +kernel
+  have bound := Parameter.Diamond.homography_displacement_bound_of_defined matrix (-1) 1
+    (by decide +kernel) (by decide +kernel) (by rw [first]; decide +kernel) (by rw [last]; decide +kernel)
+  rw [first, last] at bound
+  exact bound
 
 /-- The first actual restoring expression connects the original zero and one-third cuts. -/
 theorem first_endpoints :

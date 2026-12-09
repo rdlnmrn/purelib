@@ -100,7 +100,6 @@ theorem readings_positive (boundary : exteriors.HoleBoundary neighbors hole) {bo
 
 end Separation
 
-set_option genInjectivity false in
 /-- Original boundary hulls, complete ordered pair checks and their retained common positive squared-gap summary.
 
 The original boundary remains the owner. Both successful and absent pair

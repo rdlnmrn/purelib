@@ -111,7 +111,6 @@ variable {genus index : Nat} {curve : Basic.HyperellipticCurve genus}
   {overlap : Coordinates.Overlap cap point owner} {box :
     Rational.Box}
 
-set_option genInjectivity false in
 /-- One original basis polynomial's endpoint and chart request on the exact retained root overlap.
 
 Both entries retain the same root overlap, original basis sample and positive chart-reading target. -/
@@ -132,7 +131,6 @@ constructive_injectivity BasisChartEntry
   Data.Vector.DependentVector (fun row : Fin genus =>
     BasisChartEntry overlap (polynomials.get row) target floor)
 
-set_option genInjectivity false in
 /-- A coefficient-independent chart comparison request retaining all original basis endpoints and one sufficient common
 stage.
 
@@ -181,7 +179,6 @@ theorem floor_le (request : BasisChartRequest overlap
   rw [request.stage_eq]
   exact Data.Nat.Order.le_max_left _ _
 
-set_option genInjectivity false in
 /-- The direct endpoint values and chart values share exactly the supplied
 root reading; their discrepancy budget is cached for all coefficient vectors.
 
@@ -391,7 +388,6 @@ variable {genus count otherCount index : Nat} {curve : Basic.HyperellipticCurve 
   {target : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat} {box : Rational.Box}
   {sample : Cap.Primitives.Sample cap other index box}
 
-set_option genInjectivity false in
 /-- The source request precedes polynomial selection. Only owner transport
 is selected afterwards, and it changes the reading stage, not the polynomials. -/
 structure SourceEndpointTransport (joined : ArcOwners.Join anchor source)
@@ -528,7 +524,6 @@ variable {genus anchorCount : Nat} {curve : Basic.HyperellipticCurve genus} {dif
     model parameter}
   {regular : RegularBounds.Data cap}
 
-set_option genInjectivity false in
 /-- Retained source boundary parent, patch, model data, edge and cell for one standard differential row. -/
 structure BasisSourceCell (curve : Basic.HyperellipticCurve genus) (row : Fin genus) where
   /-- The original standard differential's retained boundary parent. -/
@@ -545,7 +540,6 @@ structure BasisSourceCell (curve : Basic.HyperellipticCurve genus) (row : Fin ge
   /-- The retained edge cell. -/
   cell : UniformReciprocalCover.Cell data edge
 
-set_option genInjectivity false in
 /-- A row keeps its own source preparation, cell and root model, with a
 certified join to the anchor geometry used by the homogeneous energy fan. -/
 structure BasisSourceOwner (regular : RegularBounds.Data cap)
@@ -640,7 +634,6 @@ variable {owners : BasisSourceOwners regular
   Data.Vector.DependentVector (fun row => EndpointComparison.Request (owners.get
     row).bounds tolerance floor)
 
-set_option genInjectivity false in
 /-- A genus-paid source comparison request retaining every basis row's own source owner and a common sufficient stage.
 -/
 structure BasisSourceRequest (owners : BasisSourceOwners
@@ -689,7 +682,6 @@ variable {index : Nat} {box : Rational.Box} {polynomials :
     SourceEndpointTransport (owners.get row).joined
     (request.entries.get row) (charts.entries.get row).endpoint)
 
-set_option genInjectivity false in
 /-- The actual basis chart requests and their source transports with one shared sufficient stage. -/
 structure ChartRequest (request : BasisSourceRequest owners
   target floor)
@@ -725,7 +717,6 @@ variable {request : BasisSourceRequest owners
       (request.entries.get row) (charts.entries.get row).endpoint
   ⟨charts, transports, max charts.stage (transports.maximum fun _ transport => transport.stage), rfl⟩
 
-set_option genInjectivity false in
 /-- The actual chart evaluation and cached original source values with their rowwise transport bounds. -/
 structure Evaluation (charts : ChartRequest
   request polynomials minimum)
@@ -795,7 +786,6 @@ variable {charts :
   polynomials}
   {coordinate : InverseRootPolynomial.Gaussian} {stage : Nat}
 
-set_option genInjectivity false in
 /-- Cache the two endpoint combinations used by restoration. Both readbacks
 remain tied to the original per-row source samples and shared root readings. -/
 structure Combination (evaluated :

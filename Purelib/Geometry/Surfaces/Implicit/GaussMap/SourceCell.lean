@@ -3,6 +3,7 @@ module
 public import Purelib.Geometry.Surfaces.Implicit.Curvature.Area.Patch
 public import Purelib.Geometry.Surfaces.Implicit.Curvature.Period.GaussMapProjectiveAtlasVariation
 import Purelib.Data.Fin.Cases
+import Purelib.Data.Rat.Interval.Radius
 import Purelib.Data.Rat.Interval.Arithmetic.Width
 import Purelib.Geometry.Rational.Box.Dimensions
 import Purelib.Geometry.Rational.Box.Sample
@@ -172,7 +173,6 @@ public theorem ambientGap_le (patch : Patch equation ambient normal) {source : B
           patch.orientation.margin_pos.le))
     exact paid.trans ((Basic.le_max_right _ _).trans (Basic.le_max_right _ _))
 
-set_option genInjectivity false in
 /-- The retained anchor lift and equation residual sampled from one original source cell. -/
 public structure AnchorSample (patch : Patch equation ambient normal) (source : Box) where
   /-- The original source cell lies over the same patch used to produce the lift. -/
@@ -188,7 +188,6 @@ public structure AnchorSample (patch : Patch equation ambient normal) (source : 
   /-- The cached residual is the original equation evaluation. -/
   residual_eq : residual = ratAbs (equation.eval point)
 
-set_option genInjectivity false in
 /-- The ambient and normal entry displacement bounds over one original source cell. -/
 public structure NormalMotion (patch : Patch equation ambient normal) (first : DerivativeRanges equation ambient)
     (source : Box) (anchorResidual residual : Rational) (derivative : Fin 3 → Rational) where
@@ -206,7 +205,6 @@ public structure NormalMotion (patch : Patch equation ambient normal) (first : D
   /-- The computed normal error is nonnegative even if no query is submitted. -/
   normalMotion_nonneg : 0 ≤ normalMotion
 
-set_option genInjectivity false in
 /-- The exact lift, normal and finite motion data from one original source cell.
 
 The original patch and original cell index the observation. The
@@ -323,16 +321,6 @@ public theorem project_gap_le (saved : Attempt patch first source) (positive : 0
   let center := saved.chart.point
   Box.Square.Centered.Affine.centeredSquare ⟨center.x, center.y⟩ saved.radius (saved.radius_nonneg positive)
 
-/-- Absolute offsets give the two ordinary signed endpoint bounds. -/
-private theorem signedGap {center point radius : Rational} (gap : ratAbs (point - center) ≤ radius) :
-    center - radius ≤ point ∧ point ≤ center + radius := by
-  have first := (Basic.le_max_left (point - center) _).trans gap
-  have last := (Basic.le_max_right (point - center) _).trans gap
-  have reversed : center - point ≤ radius := (show center - point = -(point - center) by ring1).trans_le last
-  exact ⟨Arithmetic.sub_le_iff_le_add_direct.mpr
-    ((Arithmetic.sub_le_iff_le_add_direct.mp reversed).trans_eq (by ring1)),
-      (Arithmetic.sub_le_iff_le_add_direct.mp first).trans_eq (by ring1)⟩
-
 /-- Every matching ambient query maps into the retained square, including exact original zeros. -/
 public theorem image_contains (saved : Attempt patch first source) (positive : 0 < saved.pivotFloor)
     {point : Fin 3 → Rational} (pointIn : ambient.Contains point)
@@ -340,7 +328,9 @@ public theorem image_contains (saved : Attempt patch first source) (positive : 0
     (small : ratAbs (equation.eval point) ≤ saved.residual) :
     (saved.image positive).Contains ⟨(saved.project point).x, (saved.project point).y⟩ := by
   have paid := saved.project_gap_le positive pointIn projected small
-  exact ⟨(signedGap paid.1).1, (signedGap paid.1).2, (signedGap paid.2).1, (signedGap paid.2).2⟩
+  have first := Interval.Radius.centered_contains (saved.radius_nonneg positive) paid.1
+  have last := Interval.Radius.centered_contains (saved.radius_nonneg positive) paid.2
+  exact ⟨first.1, first.2, last.1, last.2⟩
 
 /-- The enclosure also contains the actual finite lift at any original source tag with a paid bracket error.
 

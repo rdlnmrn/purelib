@@ -101,7 +101,6 @@ theorem chart_local_le_square {depth floor sourceFloor : Nat} {target allowance 
       (Arithmetic.add_le_add_direct weightNonnegative (le_refl _)))
       (Arithmetic.sq_nonneg_direct _))
 
-set_option genInjectivity false in
 /-- Retained restoration, depth-refinement, coordinate and arc requests for `BasisCommonParentRequest`. -/
 structure BasisCommonGeometryData (common : CommonCover.BasisCommonCover cover covers minimum)
     (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
@@ -116,7 +115,6 @@ structure BasisCommonGeometryData (common : CommonCover.BasisCommonCover cover c
   /-- The arc requests using those same coordinates and basis bounds. -/
   arcs : CommonArcRequest.BasisCommonArcRequest common basis coordinates allowance
 
-set_option genInjectivity false in
 /-- Cached chart allowance, chart, connector, prepared-area and threshold data for `BasisCommonParentRequest`. -/
 structure BasisCommonChartData (common : CommonCover.BasisCommonCover cover covers minimum)
     (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
@@ -138,7 +136,6 @@ structure BasisCommonChartData (common : CommonCover.BasisCommonCover cover cove
   /-- The cached stage floor for acquiring the actual chart readings. -/
   readingFloor : Nat
 
-set_option genInjectivity false in
 /-- Allowance-positivity, chart-budget and threshold laws for `BasisCommonParentRequest`. -/
 structure BasisCommonParentRequestLaws (common : CommonCover.BasisCommonCover cover covers minimum)
     (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
@@ -163,7 +160,6 @@ structure BasisCommonParentRequestLaws (common : CommonCover.BasisCommonCover co
     chartData.readingFloor =
       max floor (CommonJunctions.Junctions.stage chartData.charts.requests chartData.connectors.junctions)
 
-set_option genInjectivity false in
 /-- A complete common-parent geometric and numerical request on the original shared cover.
 
 It retains coordinate and arc refinements, restoration and chart allowances, physical connector requests and the

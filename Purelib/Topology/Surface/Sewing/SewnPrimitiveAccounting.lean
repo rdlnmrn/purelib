@@ -67,7 +67,6 @@ open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Algebra.FiniteSum.Rational.Squares (coordinateSum)
 
-set_option genInjectivity false in
 /-- The finite geometry controlling inherited sewing errors.
 
 Depth counts right-ancestor translations, factor bounds total contact charge, and faces retains the number of original

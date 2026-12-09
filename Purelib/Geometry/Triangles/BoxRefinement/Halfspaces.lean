@@ -56,7 +56,6 @@ private theorem inHalf_corner (edge : Canonical × Canonical) (face : Coordinate
   · exact second.symm ▸ inside.2.1
   · exact third.symm ▸ inside.2.2
 
-set_option genInjectivity false in
 /-- A clipped leaf retains exactly the original leaf corners satisfying every inward halfspace.
 
 The selected original slots can have zero through three points. Their
@@ -126,7 +125,6 @@ public theorem contains_of_sides (cell : HalfspaceCell lines face) {query : Poin
 
 end HalfspaceCell
 
-set_option genInjectivity false in
 /-- The exact closed clip of one original triangle by an ordered bank of directed lines.
 
 The intermediate cut sequence stays local to this triangle. The clipped

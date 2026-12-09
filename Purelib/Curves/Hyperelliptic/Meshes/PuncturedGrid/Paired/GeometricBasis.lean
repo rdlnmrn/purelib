@@ -86,7 +86,6 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms.Pre
   ∀ {word : List (OrientedEdge lifted.vertices.count)} (row : ClosedCoordinates word
     cut.integral), BasisCoordinates cut row
 
-set_option genInjectivity false in
 /-- The cut, its standard table, and the executable spanning constructor share one program owner. -/
 structure GeometricBasis where
   /-- The actual certified cut on the retained corrected period-program owner. -/ cut : CutBank
@@ -124,7 +123,6 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank (Paired
 
 variable {genus : Nat} {curve : HyperellipticCurve genus}
 
-set_option genInjectivity false in
 /-- Genus zero carries its finite base case; positive genus retains the actual certified cut basis. -/
 inductive GeometricBasis : PairedPeriodBank curve → Type 4 where
   /-- Retain the finite genus-zero base case for the empty period bank. -/ | empty (zero : genus = 0) :

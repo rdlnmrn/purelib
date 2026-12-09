@@ -54,7 +54,6 @@ private theorem product_error_le {weight : Weight K} {scalar : Canonical → K}
       reading.error * (weight.value left * weight.value right) by ring1).trans_le bounded) :
         reading.error * weight.value left * weight.value right ≤ reading.error * (leftWeight * rightWeight))
 
-set_option genInjectivity false in
 /-- The original matrix and input vector retain source-weight bounds and cached finite product-error coefficients.
 
 The supplied bounds certify original source payloads and contain no reading.
@@ -230,7 +229,6 @@ theorem output_bound (retained : Application weight matrix values) {scalar : Can
 
 end Application
 
-set_option genInjectivity false in
 /-- Cached additional input-model errors for the same original matrix action.
 
 The original product-error cache is reused. Fixed gain and a nonnegative

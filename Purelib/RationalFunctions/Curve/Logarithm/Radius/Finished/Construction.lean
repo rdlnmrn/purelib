@@ -115,7 +115,6 @@ open Purelib.RationalFunctions.Curve.RationalCurve.Turning (Prepared)
 
 namespace RadiusWitness
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `UnitProgramData`. -/
 structure UnitProgramData where
   /-- Retained witness component `unit`. -/
@@ -134,7 +133,6 @@ structure UnitProgramData where
   compared_eq : compared = Comparison.output_equivalent_geometric_ofObservations unit.program head view head_eq
     view_eq
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `UnitCalibrationData`. -/
 structure UnitCalibrationData (unitProgram : UnitProgramData) where
   /-- Retained witness component `unitCalibrationContext`. -/
@@ -152,7 +150,6 @@ structure UnitCalibrationData (unitProgram : UnitProgramData) where
   /-- Retained witness component `unitRowOriginal`. -/
   row_eq : row = Dyadic.Name.Calibration.unitReading calibration periodName period_eq
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `WordBaseData`. -/
 structure WordBaseData where
   /-- Retained witness component `curve`. -/
@@ -174,7 +171,6 @@ structure WordBaseData where
   /-- Retained witness component `positionsOriginal`. -/
   positions_eq : positions = word.positions
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `WordDerivativeData`. -/
 structure WordDerivativeData (wordBase : WordBaseData) where
   /-- Retained witness component `partials`. -/
@@ -196,7 +192,6 @@ structure WordDerivativeData (wordBase : WordBaseData) where
   /-- Retained witness component `lastOriginal`. -/
   terminalTime_eq : (Word.Oriented.terminal wordBase.word).time = wordBase.stop
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `WordParamData`. -/
 structure WordParamData (wordBase : WordBaseData) where
   /-- Retained witness component `factor`. -/
@@ -218,7 +213,6 @@ structure WordParamData (wordBase : WordBaseData) where
   /-- Retained witness component `inside`. -/
   inside : ∀ index time, 0 ≤ time → time ≤ 1 → 0 ≤ parameter index time ∧ parameter index time ≤ 1
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `WordBoundsData`. -/
 structure WordBoundsData (wordBase : WordBaseData) (wordParam : WordParamData wordBase) where
   /-- Retained witness component `tangentBound`. -/
@@ -236,7 +230,6 @@ structure WordBoundsData (wordBase : WordBaseData) (wordParam : WordParamData wo
   remainder : ∀ index x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → (wordParam.parameter index x - wordParam.parameter index
     y - wordParam.tangent index y * (x - y)) ^ 2 ≤ remainderBound index * (x - y) ^ 4
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `WordIntegralData`. -/
 structure WordIntegralData (wordBase : WordBaseData) where
   /-- Retained witness component `path`. -/
@@ -262,7 +255,6 @@ structure WordIntegralData (wordBase : WordBaseData) where
   projection_eq : projected = (GeometricApproximation.exact Gaussian.Constants.inverseTwoI).mul (sourceGeometric.sub
     sourceGeometric.conj)
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `CoverBankData`. -/
 structure CoverBankData (wordBase : WordBaseData) (wordDeriv : WordDerivativeData wordBase) (wordIntegral :
     WordIntegralData wordBase) where
@@ -286,7 +278,6 @@ structure CoverBankData (wordBase : WordBaseData) (wordDeriv : WordDerivativeDat
   /-- Retained witness component `referenceGeometricOriginal`. -/
   referenceGeometric_eq : wordIntegral.referenceGeometric = bank.whole.program.geometric
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `CoverNormData`. -/
 structure CoverNormData (wordBase : WordBaseData) (wordDeriv : WordDerivativeData wordBase) (wordParam :
     WordParamData wordBase) (wordBounds : WordBoundsData wordBase wordParam) (wordIntegral : WordIntegralData
@@ -325,7 +316,6 @@ structure CoverNormData (wordBase : WordBaseData) (wordDeriv : WordDerivativeDat
   normalized_eq : ∀ index : Fin normalized.length, normalized[index.val]'index.isLt = Partition.Affine.normalize
     ⟨wordBase.start, wordBase.stop⟩ reciprocal reciprocal_eq (coverBank.physical (Fin.cast count_eq index))
 
-set_option genInjectivity false in
 /-- Exact provenance equalities for `CoverOutputData`. -/
 structure CoverOutputDataLaws (wordBase : WordBaseData) (wordDeriv : WordDerivativeData wordBase)
     (wordParam : WordParamData wordBase) (wordBounds : WordBoundsData wordBase wordParam)
@@ -349,7 +339,6 @@ structure CoverOutputDataLaws (wordBase : WordBaseData) (wordDeriv : WordDerivat
     coverNorm.normalized_eq coverWord coverWord_eq leafOutput leafOutput_eq wordIntegral.referenceGeometric
     leafGeometric coverBank.referenceGeometric_eq leafGeometric_eq
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `CoverOutputData`. -/
 structure CoverOutputData (wordBase : WordBaseData) (wordDeriv : WordDerivativeData wordBase) (wordParam :
     WordParamData wordBase) (wordBounds : WordBoundsData wordBase wordParam) (wordIntegral : WordIntegralData
@@ -416,7 +405,6 @@ theorem coverComparison_eq {wordBase : WordBaseData} {wordDeriv : WordDerivative
 
 end CoverOutputData
 
-set_option genInjectivity false in
 /-- Grouped witness bundle `WordCoverBundle`. -/
 structure WordCoverBundle where
   /-- Retained `UnitProgramData` sub-bundle. -/
@@ -440,7 +428,6 @@ structure WordCoverBundle where
   /-- Retained `CoverOutputData` sub-bundle. -/
   coverOutput : CoverOutputData wordBase wordDeriv wordParam wordBounds wordIntegral coverBank coverNorm
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `StageChartData`. -/
 structure StageChartData where
   /-- Retained witness component `stageCount`. -/
@@ -459,7 +446,6 @@ structure StageChartData where
   /-- Retained witness component `stagePartials_original`. -/
   partials_eq : ∀ occurrence side, partials occurrence side = (preparations occurrence side).edge.derivatives
 
-set_option genInjectivity false in
 /-- Exact provenance equalities for `StageFrameData`. -/
 structure StageFrameDataLaws (charts : StageChartData)
     (pivots transverses pivotDerivatives transverseDerivatives :
@@ -477,7 +463,6 @@ structure StageFrameDataLaws (charts : StageChartData)
   transverseDerivatives_eq : ∀ occurrence side, transverseDerivatives occurrence side = Dense.Derivative.derivative
     (transverses occurrence side)
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `StageFrameData`. -/
 structure StageFrameData (charts : StageChartData) where
   /-- Retained witness component `stagePivots`. -/
@@ -521,7 +506,6 @@ theorem transverseDerivatives_eq {charts : StageChartData} (data : StageFrameDat
 
 end StageFrameData
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `StageCellData`. -/
 structure StageCellData (charts : StageChartData) (frame : StageFrameData charts) where
   /-- Retained witness component `stageRadii`. -/
@@ -547,7 +531,6 @@ structure StageCellData (charts : StageChartData) (frame : StageFrameData charts
   exitPoints_eq : ∀ occurrence, exitPoints occurrence = (charts.curves occurrence 0).point (charts.intervals
     occurrence 0).upper
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `StageQuotientData`. -/
 structure StageQuotientData (charts : StageChartData) (frame : StageFrameData charts) (cells : StageCellData charts
     frame) where
@@ -576,7 +559,6 @@ structure StageQuotientData (charts : StageChartData) (frame : StageFrameData ch
   radiusBounds : ∀ occurrence, Turn.Path.HalfPlane.ratioRadius (values occurrence 0).numeratorBounds (floors
     occurrence 0) ≤ cells.radii occurrence
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `StageProgramData`. -/
 structure StageProgramData (charts : StageChartData) where
   /-- Retained witness component `stagePrograms`. -/
@@ -592,7 +574,6 @@ structure StageProgramData (charts : StageChartData) where
   /-- Retained witness component `stageTargetHeads_original`. -/
   chordHeads_eq : ∀ occurrence, chordHeads occurrence = (programs occurrence 1).output
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `StageAffineData`. -/
 structure StageAffineData (charts : StageChartData) (programs : StageProgramData charts) where
   /-- Retained witness component `stageRaw`. -/
@@ -611,7 +592,6 @@ structure StageAffineData (charts : StageChartData) (programs : StageProgramData
   /-- Retained witness component `stageSourceProgramsOriginal`. -/
   sourcePrograms_eq : ∀ index, programs.programs index 0 = (sources index).program
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `StageChordMetricData`. -/
 structure StageChordMetricData (charts : StageChartData) (frame : StageFrameData charts) (cells : StageCellData
     charts frame) where
@@ -635,7 +615,6 @@ structure StageChordMetricData (charts : StageChartData) (frame : StageFrameData
   /-- Retained witness component `stageChordExpressions`. -/
   expressions : Fin charts.count → RationalPolynomial
 
-set_option genInjectivity false in
 /-- Exact provenance equalities for `StageChordSeriesData`. -/
 structure StageChordSeriesDataLaws (charts : StageChartData) (frame : StageFrameData charts)
     (cells : StageCellData charts frame) (chordMetric : StageChordMetricData charts frame cells)
@@ -656,7 +635,6 @@ structure StageChordSeriesDataLaws (charts : StageChartData) (frame : StageFrame
   residual_eq : ∀ index, residual index = Reciprocal.residual (chordMetric.expressions index).denominator
     (reciprocal index)
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `StageChordSeriesData`. -/
 structure StageChordSeriesData (charts : StageChartData) (frame : StageFrameData charts) (cells : StageCellData
     charts frame) (chordMetric : StageChordMetricData charts frame cells) where
@@ -715,7 +693,6 @@ theorem residual_eq {charts : StageChartData} {frame : StageFrameData charts}
 
 end StageChordSeriesData
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `StageCommonData`. -/
 structure StageCommonData (charts : StageChartData) (frame : StageFrameData charts) (cells : StageCellData charts
     frame) (quotients : StageQuotientData charts frame cells) (programs : StageProgramData charts) (chordMetric :
@@ -750,7 +727,6 @@ structure StageCommonData (charts : StageChartData) (frame : StageFrameData char
   /-- Retained witness component `stageCommonOriginal`. -/
   common_eq : ∀ index, programs.common index = (commonSources index).program.scale (⟨1 / 2, 0⟩ : Canonical)
 
-set_option genInjectivity false in
 /-- Grouped witness bundle `StageGeometryBundle`. -/
 structure StageGeometryBundle where
   /-- Retained `StageChartData` sub-bundle. -/
@@ -772,7 +748,6 @@ structure StageGeometryBundle where
   /-- Retained `StageCommonData` sub-bundle. -/
   common : StageCommonData charts frame cells quotients programs chordMetric chordSeries
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `StageVertexData`. -/
 structure StageVertexData (stageGeom : StageGeometryBundle) : Type 1 where
   /-- Retained witness component `stageVertex`. -/
@@ -792,7 +767,6 @@ structure StageVertexData (stageGeom : StageGeometryBundle) : Type 1 where
   /-- Retained witness component `stageRadialCurvesOriginal`. -/
   radialCurves_eq : ∀ index, radialCurves index = Line.segment (point (starts index)) (point (finishes index))
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `StageRadialBankData`. -/
 structure StageRadialBankData (stageGeom : StageGeometryBundle) (vertices : StageVertexData stageGeom) where
   /-- Retained witness component `stageRadialWhole`. -/
@@ -821,7 +795,6 @@ structure StageRadialBankData (stageGeom : StageGeometryBundle) (vertices : Stag
   /-- Retained witness component `stageChordProgramsOriginal`. -/
   chordPrograms_eq : ∀ index, chordPrograms index = stageGeom.programs.programs index 1
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `StageWordOutputData`. -/
 structure StageWordOutputData (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) (vertices :
     StageVertexData stageGeom) (radialBank : StageRadialBankData stageGeom vertices) where
@@ -845,7 +818,6 @@ structure StageWordOutputData (wordCover : WordCoverBundle) (stageGeom : StageGe
   radialOutput_eq : radialOutput = RefinementProgram.outputSum (radialOccurrences.map (fun occurrence =>
     (radialBank.programs.get occurrence.1) occurrence.2))
 
-set_option genInjectivity false in
 /-- Exact provenance equalities for `StageRadialHeadData`. -/
 structure StageRadialHeadDataLaws (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle)
     (vertices : StageVertexData stageGeom) (radialBank : StageRadialBankData stageGeom vertices)
@@ -867,7 +839,6 @@ structure StageRadialHeadDataLaws (wordCover : WordCoverBundle) (stageGeom : Sta
   radialGeometric_eq : radialGeometric = RefinementProgram.geometricSum (wordOutput.radialOccurrences.map (fun
     occurrence => (radialBank.programs.get occurrence.1) occurrence.2))
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `StageRadialHeadData`. -/
 structure StageRadialHeadData (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) (vertices :
     StageVertexData stageGeom) (radialBank : StageRadialBankData stageGeom vertices) (wordOutput :
@@ -932,7 +903,6 @@ theorem radialGeometric_eq {wordCover : WordCoverBundle} {stageGeom : StageGeome
 
 end StageRadialHeadData
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `StageComparisonData`. -/
 structure StageComparisonData (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) (vertices :
     StageVertexData stageGeom) (radialBank : StageRadialBankData stageGeom vertices) (wordOutput :
@@ -1042,7 +1012,6 @@ structure StageComparisonData (wordCover : WordCoverBundle) (stageGeom : StageGe
     wordOutput.sourceOutput_eq wordOutput.chordOutput_eq sourceGeometric radialHeads.chordGeometric
     sourceGeometric_eq sourceChordGeometric_eq
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `StageControllerData`. -/
 structure StageControllerData (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) (vertices :
     StageVertexData stageGeom) (radialBank : StageRadialBankData stageGeom vertices) (wordOutput :
@@ -1066,7 +1035,6 @@ structure StageControllerData (wordCover : WordCoverBundle) (stageGeom : StageGe
   radialController_eq : radialController = comparison.radialComparison.onOutputs wordOutput.chordOutput
     wordOutput.radialOutput radialFields.1 radialFields.2
 
-set_option genInjectivity false in
 /-- Grouped witness bundle `StageRadialBundle`. -/
 structure StageRadialBundle (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) where
   /-- Retained `StageVertexData` sub-bundle. -/
@@ -1082,7 +1050,6 @@ structure StageRadialBundle (wordCover : WordCoverBundle) (stageGeom : StageGeom
   /-- Retained `StageControllerData` sub-bundle. -/
   controllers : StageControllerData wordCover stageGeom vertices radialBank wordOutput radialHeads comparison
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `CanonicalScanData`. -/
 structure CanonicalScanData (wordCover : WordCoverBundle) where
   /-- Retained witness component `canonicalChords`. -/
@@ -1107,7 +1074,6 @@ structure CanonicalScanData (wordCover : WordCoverBundle) where
   /-- Retained witness component `canonicalLastPointOriginal`. -/
   exitPoint_eq : exitPoint = chords.points (Fin.last chords.word.length)
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `CanonicalMatrixData`. -/
 structure CanonicalMatrixData (wordCover : WordCoverBundle) (scan : CanonicalScanData wordCover) where
   /-- Retained witness component `canonicalFirstDefined`. -/
@@ -1136,7 +1102,6 @@ structure CanonicalMatrixData (wordCover : WordCoverBundle) (scan : CanonicalSca
   /-- Retained witness component `canonicalMinimumOriginal`. -/
   minimum_eq : ∀ index, minimum.get index = CellPrograms.minima (radial.get index)
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `CanonicalProgramData`. -/
 structure CanonicalProgramData (wordCover : WordCoverBundle) (scan : CanonicalScanData wordCover) (matrices :
     CanonicalMatrixData wordCover scan) where
@@ -1167,7 +1132,6 @@ structure CanonicalProgramData (wordCover : WordCoverBundle) (scan : CanonicalSc
   /-- Retained witness component `canonicalPeriodOriginal`. -/
   period_eq : period = source.periodProgram
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `CanonicalEndpointData`. -/
 structure CanonicalEndpointData (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) (stageRadial :
     StageRadialBundle wordCover stageGeom) (scan : CanonicalScanData wordCover) (matrices : CanonicalMatrixData
@@ -1196,7 +1160,6 @@ structure CanonicalEndpointData (wordCover : WordCoverBundle) (stageGeom : Stage
   /-- Retained witness component `canonicalLastFold`. -/
   exitFold : CoherentNamed × GeometricApproximation
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `CanonicalFoldLawData`. -/
 structure CanonicalFoldLawData (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) (stageRadial :
     StageRadialBundle wordCover stageGeom) (scan : CanonicalScanData wordCover) (matrices : CanonicalMatrixData
@@ -1226,7 +1189,6 @@ structure CanonicalFoldLawData (wordCover : WordCoverBundle) (stageGeom : StageG
   /-- Retained witness component `canonicalQuartersOriginal`. -/
   quarters_eq : ∀ index, quarters index = (programs.source.programs index).output
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `CanonicalOutputData`. -/
 structure CanonicalOutputData (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) (stageRadial :
     StageRadialBundle wordCover stageGeom) (scan : CanonicalScanData wordCover) (matrices : CanonicalMatrixData
@@ -1252,7 +1214,6 @@ structure CanonicalOutputData (wordCover : WordCoverBundle) (stageGeom : StageGe
   /-- Retained witness component `canonicalPeriodOutputOriginal`. -/
   periodOutput_eq : endpoints.periodFold.1 = RefinementProgram.outputSum programs.source.word
 
-set_option genInjectivity false in
 /-- Exact provenance equalities for `CanonicalReadingData`. -/
 structure CanonicalReadingDataLaws (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle)
     (stageRadial : StageRadialBundle wordCover stageGeom) (scan : CanonicalScanData wordCover)
@@ -1327,7 +1288,6 @@ structure CanonicalReadingDataLaws (wordCover : WordCoverBundle) (stageGeom : St
   wholeProjected_eq : wholeProjected = (coveredPair.2.trans stageRadial.controllers.sourceController).trans
     stageRadial.controllers.radialController
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `CanonicalReadingData`. -/
 structure CanonicalReadingData (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) (stageRadial :
     StageRadialBundle wordCover stageGeom) (scan : CanonicalScanData wordCover) (matrices : CanonicalMatrixData
@@ -1463,7 +1423,6 @@ theorem wholeProjected_eq {wordCover : WordCoverBundle} {stageGeom : StageGeomet
 
 end CanonicalReadingData
 
-set_option genInjectivity false in
 /-- Grouped witness bundle `CanonicalBundle`. -/
 structure CanonicalBundle (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) (stageRadial :
     StageRadialBundle wordCover stageGeom) where
@@ -1482,7 +1441,6 @@ structure CanonicalBundle (wordCover : WordCoverBundle) (stageGeom : StageGeomet
   /-- Retained `CanonicalReadingData` sub-bundle. -/
   reading : CanonicalReadingData wordCover stageGeom stageRadial scan matrices programs endpoints foldLaws outputs
 
-set_option genInjectivity false in
 /-- Exact provenance equalities for `RadiusExprData`. -/
 structure RadiusExprDataLaws (wordCover : WordCoverBundle)
     (numerator denominator numeratorDeriv denominatorDeriv : DensePolynomial Rational) : Prop where
@@ -1495,7 +1453,6 @@ structure RadiusExprDataLaws (wordCover : WordCoverBundle)
   /-- Retained witness component `radiusDenominatorDerivativeOriginal`. -/
   denominatorDeriv_eq : denominatorDeriv = Dense.Derivative.derivative denominator
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `RadiusExprData`. -/
 structure RadiusExprData (wordCover : WordCoverBundle) where
   /-- Retained witness component `radiusConjugated`. -/
@@ -1537,7 +1494,6 @@ theorem denominatorDeriv_eq {wordCover : WordCoverBundle} (data : RadiusExprData
 
 end RadiusExprData
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `RadiusRangeData`. -/
 structure RadiusRangeData where
   /-- Retained witness component `radiusLowerValue`. -/
@@ -1561,7 +1517,6 @@ structure RadiusRangeData where
   /-- Retained witness component `radiusReferenceBounds`. -/
   referenceBounds : RefinementProgram.RationalBounds expression refMin refMax referenceBound
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `RadiusKernelData`. -/
 structure RadiusKernelData (wordCover : WordCoverBundle) (expr : RadiusExprData wordCover) (range : RadiusRangeData)
     where
@@ -1593,7 +1548,6 @@ structure RadiusKernelData (wordCover : WordCoverBundle) (expr : RadiusExprData 
     Cell.Oriented.radiusTangent expr.numerator expr.denominator expr.numeratorDeriv expr.denominatorDeriv
     range.factor (wordCover.wordBase.word.step index) time ^ 2 ≤ tangentBound index
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `RadiusEndpointData`. -/
 structure RadiusEndpointData (wordCover : WordCoverBundle) (expr : RadiusExprData wordCover) (range :
     RadiusRangeData) (kernel : RadiusKernelData wordCover expr range) where
@@ -1631,7 +1585,6 @@ structure RadiusEndpointData (wordCover : WordCoverBundle) (expr : RadiusExprDat
   endpointSource : RefinementProgram.AffineSource range.expression endpointInterval endpointMin endpointMax
     endpointBound
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `RadiusTraceData`. -/
 structure RadiusTraceData (wordCover : WordCoverBundle) (expr : RadiusExprData wordCover) (range : RadiusRangeData)
     (kernel : RadiusKernelData wordCover expr range) (endpoint : RadiusEndpointData wordCover expr range kernel)
@@ -1659,7 +1612,6 @@ structure RadiusTraceData (wordCover : WordCoverBundle) (expr : RadiusExprData w
   endpointComparison : Equivalence.NamedEquivalent endpointOutput.name (PeriodMatrix.geometricNamed
     endpointGeometric).name
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `RadiusPaymentData`. -/
 structure RadiusPaymentData (wordCover : WordCoverBundle) (expr : RadiusExprData wordCover) (range :
     RadiusRangeData) (kernel : RadiusKernelData wordCover expr range) (endpoint : RadiusEndpointData wordCover expr
@@ -1702,7 +1654,6 @@ structure RadiusPaymentData (wordCover : WordCoverBundle) (expr : RadiusExprData
   /-- Retained witness component `radiusLastNorm`. -/
   exitNorm : Rational
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `RadiusNormData`. -/
 structure RadiusNormData (wordCover : WordCoverBundle) (expr : RadiusExprData wordCover) (range : RadiusRangeData)
     (kernel : RadiusKernelData wordCover expr range) (endpoint : RadiusEndpointData wordCover expr range kernel)
@@ -1729,7 +1680,6 @@ structure RadiusNormData (wordCover : WordCoverBundle) (expr : RadiusExprData wo
   /-- Retained witness component `radiusDifference`. -/
   difference : CoherentNamed
 
-set_option genInjectivity false in
 /-- Exact provenance equalities for `RadiusPairData`. -/
 structure RadiusPairDataLaws (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle)
     (stageRadial : StageRadialBundle wordCover stageGeom)
@@ -1821,7 +1771,6 @@ structure RadiusPairDataLaws (wordCover : WordCoverBundle) (stageGeom : StageGeo
     (coveredPairOriginal := canonical.reading.coveredPair_eq) (wholeProjectedOriginal :=
     canonical.reading.wholeProjected_eq)
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `RadiusPairData`. -/
 structure RadiusPairData (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) (stageRadial :
     StageRadialBundle wordCover stageGeom) (canonical : CanonicalBundle wordCover stageGeom stageRadial) (expr :
@@ -1988,7 +1937,6 @@ theorem angularCompared_eq {wordCover : WordCoverBundle} {stageGeom : StageGeome
 
 end RadiusPairData
 
-set_option genInjectivity false in
 /-- Grouped witness bundle `RadiusBundle`. -/
 structure RadiusBundle (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) (stageRadial :
     StageRadialBundle wordCover stageGeom) (canonical : CanonicalBundle wordCover stageGeom stageRadial) where
@@ -2009,7 +1957,6 @@ structure RadiusBundle (wordCover : WordCoverBundle) (stageGeom : StageGeometryB
   /-- Retained `RadiusPairData` sub-bundle. -/
   pairs : RadiusPairData wordCover stageGeom stageRadial canonical expr range kernel endpoint trace payment norms
 
-set_option genInjectivity false in
 /-- Exact provenance equalities for `ReadingPotentialData`. -/
 structure ReadingPotentialDataLaws (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle)
     (stageRadial : StageRadialBundle wordCover stageGeom)
@@ -2030,7 +1977,6 @@ structure ReadingPotentialDataLaws (wordCover : WordCoverBundle) (stageGeom : St
     Gaussian.Constants.half) entryName) (CoherentNamed.mul (CoherentNamed.Coherence.exact
     Gaussian.Constants.imaginaryUnit) canonical.endpoints.entryFold.1)
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `ReadingPotentialData`. -/
 structure ReadingPotentialData (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) (stageRadial :
     StageRadialBundle wordCover stageGeom) (canonical : CanonicalBundle wordCover stageGeom stageRadial) (radius :
@@ -2096,7 +2042,6 @@ theorem entryPotential_eq {wordCover : WordCoverBundle} {stageGeom : StageGeomet
 
 end ReadingPotentialData
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `ReadingGroupingData`. -/
 structure ReadingGroupingData (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) (stageRadial :
     StageRadialBundle wordCover stageGeom) (canonical : CanonicalBundle wordCover stageGeom stageRadial) (radius :
@@ -2136,7 +2081,6 @@ structure ReadingGroupingData (wordCover : WordCoverBundle) (stageGeom : StageGe
     := radius.pairs.difference_eq) potentials.entryName_eq potentials.exitName_eq) canonical.reading.reading_eq
     potentials.period_eq potentials.entryPotential_eq exitPotential_eq reading_eq
 
-set_option genInjectivity false in
 /-- Grouped witness bundle `ReadingAssemblyBundle`. -/
 structure ReadingAssemblyBundle (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) (stageRadial :
     StageRadialBundle wordCover stageGeom) (canonical : CanonicalBundle wordCover stageGeom stageRadial) (radius :
@@ -2146,7 +2090,6 @@ structure ReadingAssemblyBundle (wordCover : WordCoverBundle) (stageGeom : Stage
   /-- Retained `ReadingGroupingData` sub-bundle. -/
   grouping : ReadingGroupingData wordCover stageGeom stageRadial canonical radius potentials
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `FinishObservationData`. -/
 structure FinishObservationData (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) (stageRadial :
     StageRadialBundle wordCover stageGeom) (canonical : CanonicalBundle wordCover stageGeom stageRadial) (radius :
@@ -2184,7 +2127,6 @@ structure FinishObservationData (wordCover : WordCoverBundle) (stageGeom : Stage
     canonical.outputs.entryOutput canonical.foldLaws.quarters_eq canonical.outputs.entryOutput_eq
     canonical.endpoints.entryRaw canonical.outputs.entryRawOutput canonical.foldLaws.entryRaw_eq
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `FinishFoldComparedData`. -/
 structure FinishFoldComparedData (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) (stageRadial :
     StageRadialBundle wordCover stageGeom) (canonical : CanonicalBundle wordCover stageGeom stageRadial) (radius :
@@ -2216,7 +2158,6 @@ structure FinishFoldComparedData (wordCover : WordCoverBundle) (stageGeom : Stag
   /-- Retained witness component `normZeroOriginal`. -/
   normZero_eq : normZero = Positive.Coherent.one_ofOutput onePositive assembly.potentials.entryName normUnit_eq
 
-set_option genInjectivity false in
 /-- Exact provenance equalities for `FinishZeroData`. -/
 structure FinishZeroDataLaws (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle)
     (stageRadial : StageRadialBundle wordCover stageGeom)
@@ -2239,8 +2180,7 @@ structure FinishZeroDataLaws (wordCover : WordCoverBundle) (stageGeom : StageGeo
     fold.1.name (PeriodMatrix.geometricNamed fold.2).name) foldCompared.firstCompared
     obs.firstObservationFold.symm)) obs.firstObservationFold
   /-- Retained witness component `seedZeroOriginal`. -/
-  seedZero_eq : seedZero = (Arithmetic.Add.coherentAdd_zero_right _).trans (Chart.Primitive.localOutput_zero 1
-    Chart.Anchor.Unit.exactOneAnchor.chart (of_decide_eq_true rfl))
+  seedZero_eq : seedZero = Chart.Primitive.unitOutput_zero
   /-- Retained witness component `potentialZeroOriginal`. -/
   potentialZero_eq : potentialZero = unitPotentialZero assembly.potentials.entryName canonical.endpoints.entryFold.1
     assembly.potentials.entryPotential assembly.potentials.entryPotential_eq foldCompared.normZero prefixZero
@@ -2258,7 +2198,6 @@ structure FinishZeroDataLaws (wordCover : WordCoverBundle) (stageGeom : StageGeo
     foldCompared.normZero foldCompared.normZero_eq prefixZero prefixZero_eq seedZero seedZero_eq
     assembly.potentials.entryPotential assembly.potentials.entryPotential_eq potentialZero potentialZero_eq
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `FinishZeroData`. -/
 structure FinishZeroData (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) (stageRadial :
     StageRadialBundle wordCover stageGeom) (canonical : CanonicalBundle wordCover stageGeom stageRadial) (radius :
@@ -2308,8 +2247,7 @@ theorem seedZero_eq {wordCover : WordCoverBundle} {stageGeom : StageGeometryBund
     {obs : FinishObservationData wordCover stageGeom stageRadial canonical radius assembly}
     {foldCompared : FinishFoldComparedData wordCover stageGeom stageRadial canonical radius assembly obs}
     (data : FinishZeroData wordCover stageGeom stageRadial canonical radius assembly obs foldCompared) :
-    data.seedZero = (Arithmetic.Add.coherentAdd_zero_right _).trans (Chart.Primitive.localOutput_zero 1
-      Chart.Anchor.Unit.exactOneAnchor.chart (of_decide_eq_true rfl)) :=
+    data.seedZero = Chart.Primitive.unitOutput_zero :=
   data.laws.seedZero_eq
 
 /-- Retained witness component `potentialZeroOriginal`. -/
@@ -2351,7 +2289,6 @@ theorem initialCalibration_eq {wordCover : WordCoverBundle} {stageGeom : StageGe
 
 end FinishZeroData
 
-set_option genInjectivity false in
 /-- Retained witness bundle for `FinishCompletionData`. -/
 structure FinishCompletionData (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) (stageRadial :
     StageRadialBundle wordCover stageGeom) (canonical : CanonicalBundle wordCover stageGeom stageRadial) (radius :
@@ -2380,7 +2317,6 @@ structure FinishCompletionData (wordCover : WordCoverBundle) (stageGeom : StageG
     (Word.Oriented.terminal wordCover.wordBase.word)))) (unitSeedCalibration (BranchAt.output
     wordCover.wordBase.first) assembly.potentials.entryPotential seed_eq zeros.initialCalibration)
 
-set_option genInjectivity false in
 /-- Grouped witness bundle `FinishCalibrationBundle`. -/
 structure FinishCalibrationBundle (wordCover : WordCoverBundle) (stageGeom : StageGeometryBundle) (stageRadial :
     StageRadialBundle wordCover stageGeom) (canonical : CanonicalBundle wordCover stageGeom stageRadial) (radius :
@@ -3220,7 +3156,6 @@ variable {traceCompared : Equivalence.NamedEquivalent
 
 section Finished
 
-set_option genInjectivity false in
 /-- Erased witnesses of the exact original radius/source/FTC factory at its retained programme and lift owners.
 
 The sole constructor supplies the original word, Integral, geometry,
@@ -3507,8 +3442,7 @@ variable
   (seedZero :
     NamedEquivalent Chart.Anchor.Unit.exactOneAnchor.output.name (CoherentNamed.Coherence.exact 0).name)
   (seedZeroOriginal :
-    seedZero = (Arithmetic.Add.coherentAdd_zero_right _).trans
-    (Chart.Primitive.localOutput_zero 1 Chart.Anchor.Unit.exactOneAnchor.chart (of_decide_eq_true rfl)))
+    seedZero = Chart.Primitive.unitOutput_zero)
   (potentialZero :
     NamedEquivalent firstPotential.name (CoherentNamed.Coherence.exact 0).name)
   (potentialZeroOriginal :

@@ -128,7 +128,6 @@ column. -/
     vget a index * (cut.rows.get index).a.span.physical column + vget b index * (cut.rows.get index).b.span.physical
       column)
 
-set_option genInjectivity false in
 /-- Coefficients and physical remainder are computed once and tied to the original closed word. -/
 structure BasisCoordinates where
   /-- The cached integral coefficients of the original A rows. -/ a : Data.Vector Int genus

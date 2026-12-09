@@ -426,7 +426,6 @@ open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
 open Purelib.Riemann.Branches
 open Purelib.Riemann.RootContinuation
 
-set_option genInjectivity false in
 /-- Variation bounds supporting continuation of one original root owner through its fresh and bridge-tail clearances. -/
 public structure VariationCongruenceSide
     {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
@@ -445,7 +444,6 @@ public structure VariationCongruenceSide
     SquareRootTrackEquivalence.bridgeTailClearance
       (segment.pointAt_eval_ne_zero left.parameter left.inside) owner
 
-set_option genInjectivity false in
 /-- Seven strict variation bounds needed to compare continuation of two original root owners.
 
 The bounds separately retain both source clearances, both fresh-owner clearances, both bridge-tail clearances, and the

@@ -37,7 +37,6 @@ that same prepared denominator.
         { result : Separation channel // result = observed.separation (Separation.conjugateGap_positive prepared)
           (Separation.conjugateGap_paid prepared) }
 
-set_option genInjectivity false in
 /-- Both actual original channels and the same cached algebraic difference decision.
 
 The comparison retains the complete conjugated and original sidecars as its

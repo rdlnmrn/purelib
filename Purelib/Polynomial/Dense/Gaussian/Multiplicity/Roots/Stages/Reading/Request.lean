@@ -28,7 +28,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 
 universe u
 
-set_option genInjectivity false in
 /-- A backward budget retaining each same original factor tower's actual request.
 
 The final target and initial tolerance remain indices. Each current tower
@@ -86,7 +85,6 @@ theorem target_positive (budget : Budget parameters target tolerance) : 0 < targ
 
 end Budget
 
-set_option genInjectivity false in
 /-- A computed initial tolerance with all same original factor-tower requests.
 
 The original parameter chain and final error target remain indices. The

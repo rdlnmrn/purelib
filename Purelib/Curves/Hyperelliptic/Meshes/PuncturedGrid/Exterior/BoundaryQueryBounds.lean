@@ -298,7 +298,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     ExteriorProgram.SurfacePreparation
     regular domains program}
 
-set_option genInjectivity false in
 /-- Readback and nonnegativity laws for cached paired source geometry bounds. -/
 structure SourceGeometryLaws (prepared : ExteriorProgram.SurfacePreparation regular domains program)
     (other : Differential genus)
@@ -322,7 +321,6 @@ structure SourceGeometryLaws (prepared : ExteriorProgram.SurfacePreparation regu
   /-- The cached uniform trace density is nonnegative. -/
   density_nonnegative : 0 ≤ density
 
-set_option genInjectivity false in
 /-- Cache the covers and uniform coefficients before choosing source indices. The subsequent closed bank consumes these
 very covers. -/
 structure SourceGeometry (prepared : ExteriorProgram.SurfacePreparation regular domains program) (other :

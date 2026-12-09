@@ -31,7 +31,6 @@ open Purelib.Data.Gaussian
 
 /-! ### The certified finite chamber loop -/
 
-set_option genInjectivity false in
 /-- A displayed rational parameter together with its exact unit-norm certificate. -/
 structure UnitVertex where
   /-- The retained Gaussian rational point. -/ value : Data.Gaussian.Basic.Canonical

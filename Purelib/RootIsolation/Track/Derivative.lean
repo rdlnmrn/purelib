@@ -93,7 +93,6 @@ theorem approximation_sample (track : Basic.WindingOneTrack polynomial ambient)
         ((Nat.Order.max_eq_natMax (baseIndex track separation) later).symm ▸
           Nat.Order.le_max_left (baseIndex track separation) later)).trans_lt floorSmall)).le
 
-set_option genInjectivity false in
 /-- A prepared division-safe derivative paired with its retained residual sampling floor.
 
 The source track, local separation certificate and root name index the
@@ -118,7 +117,6 @@ structure PreparedDerivative (source : Basic.WindingOneTrack polynomial ambient)
 
 constructive_injectivity PreparedDerivative
 
-set_option genInjectivity false in
 /-- Source, state-cache, root-name and geometric-input laws for `Coordinate`. -/
 structure CoordinateLaws (track : Basic.WindingOneTrack polynomial ambient)
     (source : Basic.WindingOneTrack polynomial ambient)
@@ -133,7 +131,6 @@ structure CoordinateLaws (track : Basic.WindingOneTrack polynomial ambient)
   /-- The geometric samples are the original track's geometric view. -/
   input_eq : input = CoherentRoot.geometric track
 
-set_option genInjectivity false in
 /-- An original root coordinate with a prepared derivative from the same retained sampling cache.
 
 The track and its local separation certificate remain indices. The root

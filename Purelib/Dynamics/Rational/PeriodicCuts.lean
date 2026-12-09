@@ -77,7 +77,6 @@ def multiplierTest (f : CoordinatePolynomial) (k : Nat) : CoordinatePolynomial :
   let d := Derivative.derivative (iterPoly f k)
   d * d - DensePolynomial.constant 1
 
-set_option genInjectivity false in
 /-- A return cut and the cached sign of its squared multiplier relative to one. -/
 structure ReturnCut (f : CoordinatePolynomial) (k : Nat) where
   /-- The return-polynomial zero with its multiplicity. -/
@@ -211,7 +210,6 @@ theorem orbitExactPeriod_spec {f : CoordinatePolynomial} {k : Nat} (orbit : Alge
       ∀ d : Fin (k - 1), iterateMap (evalPolyRing r.embedding.ringMap f) (d.val + 1) r.point ≠ r.point :=
   ReturnCut.cutExactPeriod_spec (orbitToSingletonCut orbit) r
 
-set_option genInjectivity false in
 /-- All fixed points of an iterate on a regular interval, in increasing order, with their multipliers classified. -/
 structure Inventory (f : CoordinatePolynomial) (k : Nat) (cell : Interval.Proper.Cell) where
   /-- Complete algebraic inventory of the return polynomial. -/

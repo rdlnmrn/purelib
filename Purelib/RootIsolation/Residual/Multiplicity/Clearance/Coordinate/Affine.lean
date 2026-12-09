@@ -105,7 +105,6 @@ def rootChannel {entry : Gaussian.Multiplicity.Basis.Positive.PositiveEntry} {fa
   | .linear (data := linear) _ => CoherentNamed.Coherence.exact linear.point
   | .higher _ root _ => root.value
 
-set_option genInjectivity false in
 /-- A certified zero of the original Gaussian polynomial along the retained affine interval. -/
 inductive AffineObstruction (data : Data polynomial origin direction span) : Type 1 where
   /-- Both path coordinates vanish at the displayed original parameter. -/

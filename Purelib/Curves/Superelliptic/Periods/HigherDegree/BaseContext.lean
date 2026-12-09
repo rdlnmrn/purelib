@@ -23,7 +23,6 @@ open RootProducts.ComponentCoordinates
 open ReciprocalPreparation
 open BoundaryGrid
 
-set_option genInjectivity false in
 /-- Curve, certified branch neighborhoods, and saved infinity chart data. -/
 public structure BaseCharts where
   /-- Sheet count `m ≥ 2`. -/
@@ -41,7 +40,6 @@ public structure BaseCharts where
   /-- Reference differential row polynomials. -/
   refRows : curve.RowPolynomials (referenceCoefficients curve)
 
-set_option genInjectivity false in
 /-- Nominal context record bundling the curve, branch grid, ordinary mesh, and energy floors. -/
 public structure BaseContext where
   /-- Curve, branch neighborhoods, and infinity chart data. -/

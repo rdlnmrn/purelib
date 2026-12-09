@@ -64,7 +64,6 @@ def word (entries : List (BoundaryWord.CutWordEntry labels generators)) : List (
   entries.map fun entry => entry.letter.coefficients
 
 open Purelib.Topology.Surface.Cut.WordArea.CutWordArea in
-set_option genInjectivity false in
 /-- Exact readback laws for the modeled increment, finish, drift, local error and area correction of `Step`. -/
 structure StepLaws (primitive : Fin source → Stokes.PrimitivePoint) (values : Fin count → Stokes.PrimitivePoint)
     (entry : BoundaryWord.CutWordEntry labels generators)
@@ -84,7 +83,6 @@ structure StepLaws (primitive : Fin source → Stokes.PrimitivePoint) (values : 
     Stokes.edgeArea drift increment + Stokes.edgeArea (primitive entry.edge.start) error
 
 open Purelib.Topology.Surface.Cut.WordArea.CutWordArea in
-set_option genInjectivity false in
 /-- Executable quantities for one cut-word comparison step.
 
 The original cut entry and signed-generator increment determine the modeled
@@ -333,7 +331,6 @@ def generatorValues (boundary : BoundaryWord.CutBoundaryWord labels edges) (prim
       (boundary.alphabet.generators index).start)
 
 open Purelib.Topology.Surface.Cut.WordArea in
-set_option genInjectivity false in
 /-- The specification equalities retained by an `AreaSample`. -/
 structure AreaSampleLaws (boundary : CutBoundaryWord labels edges) (primitive : Fin source → PrimitivePoint)
     (start : PrimitivePoint) (values : Data.Vector PrimitivePoint boundary.alphabet.count)
@@ -351,7 +348,6 @@ structure AreaSampleLaws (boundary : CutBoundaryWord labels edges) (primitive : 
   closedCorrection_eq : closedCorrection = correction - edgeArea start errorTotal
 
 open Purelib.Topology.Surface.Cut.WordArea in
-set_option genInjectivity false in
 /-- Cached comparison of the original cut primitive with its signed-generator word.
 
 The sample retains generator increments, ordered steps, local area corrections and total endpoint error, together with

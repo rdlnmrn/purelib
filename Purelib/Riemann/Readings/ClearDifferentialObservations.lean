@@ -79,7 +79,6 @@ abbrev Owner := Topology.SquareRootContinuationChain.Owner
 
 open Purelib.Curves in
 open Purelib.Geometry in
-set_option genInjectivity false in
 /-- An integration cell certified against one lifted differential edge.
 
 The record identifies the exact endpoints and retains every algebraic observation certificate for the chosen
@@ -353,7 +352,6 @@ def inheritedEndpointSample {genus : Nat}
 open Purelib.Riemann in
 open Purelib.Curves in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- Certified integration cells aligned with a retained clear-segment subdivision.
 
 The ordered cell list carries differential and sheet certificates for the exact lifted geometric path. -/

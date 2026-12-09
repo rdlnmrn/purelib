@@ -119,7 +119,6 @@ variable (prepared : BoundaryPreparation preparation first second (requested / 1
 /-- The retained exterior source request at one 128th of the original cut-boundary target. -/
 @[expose] def CutBoundarySources (minimum : Nat) := ExteriorSourceRequest prepared (requested / 128) minimum
 
-set_option genInjectivity false in
 /-- Retained source, endpoint and side-bank requests for one cut-boundary comparison.
 
 The record keeps the exact depth-refined preparation, its equality to the source refinement, both interface
@@ -269,7 +268,6 @@ theorem accurate (positive : 0 < requested)
   exact ⟨retained.trans retainedPaid, cut.trans cutPaid⟩
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- One retained numerical cache with both cut-boundary comparison certificates.
 
 The readings consume the exact cache at the request's common stage and separately certify its retained-area and
@@ -403,7 +401,6 @@ end CutBoundaryRequest
 end BoundaryPreparation
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- A boundary preparation, its exact request and one certified cached comparison sample.
 
 All retained owners share the original Newton preparation, differential pair, positive-scale target, radius and

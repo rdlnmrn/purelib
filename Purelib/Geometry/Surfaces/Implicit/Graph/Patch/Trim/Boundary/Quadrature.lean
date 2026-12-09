@@ -47,7 +47,6 @@ public theorem clockFiber_base (firstClock : Bool) (time : Rational)
   dsimp only
   exact ite_eq_left rfl
 
-set_option genInjectivity false in
 /-- The one original strict solve direction shared by all tags of a clocked trim reading.
 
 The clock's complement is the solved coordinate. The retained secants
@@ -95,7 +94,6 @@ public theorem SolveDirection.clockSlice_forward {firstClock : Bool} (saved : So
   rw [Slice.boundaryForward_eq, saved.clockSlice_clock]
   rfl
 
-set_option genInjectivity false in
 /-- Both original polynomial jets and the three finite depths for one boundary quadrature. -/
 public structure ReadingRequest (patch : Patch equation box normal) (trim : Sparse Rational 3) where
   /-- The retained ambient derivative ranges of the graph equation. -/
@@ -128,7 +126,6 @@ public theorem ReadingRequest.ofEquations_period (patch : Patch equation box nor
     (period : Quadrature) (clockDepth heightDepth solveDepth : Nat) :
     (ReadingRequest.ofEquations patch trim period clockDepth heightDepth solveDepth).period = period := (rfl)
 
-set_option genInjectivity false in
 /-- The signed angular and connection readings, using the same period normalization. -/
 public structure TurningTerms where
   /-- The frame angular term. -/
@@ -153,7 +150,6 @@ variable {request : ReadingRequest patch trim} {firstClock : Bool} {solve : Boun
 variable {direction : SolveDirection patch trim firstClock} {time : Rational}
   {inside : (box.axis (clockAxis normal firstClock)).Contains time}
 
-set_option genInjectivity false in
 /-- A successful sample retains the original sign tests, final bracket and signed turning readings.
 
 The bracket and its two observations are indexed by the exact slice at
@@ -206,7 +202,6 @@ public theorem geodesic_eq (sample : Sample direction request solve time inside)
 
 end Sample
 
-set_option genInjectivity false in
 /-- The first unresolved operation at an actual boundary tag. -/
 public inductive Unresolved (direction : SolveDirection patch trim firstClock) (request : ReadingRequest patch trim)
     (solve : Bounds) (time : Rational)
@@ -247,7 +242,6 @@ public def inspectTag (direction : SolveDirection patch trim firstClock) (reques
       .error (.refinement original (fun _ => observed) span nested retained remaining positive available
         step blocked read)
 
-set_option genInjectivity false in
 /-- The attempted original interval list retains the successful prefix and exact first unresolved cell.
 
 Each row is indexed by the actual clock cell. A stopped row keeps its
@@ -348,7 +342,6 @@ namespace Adjacent
 
 variable {observed : Observation slopes}
 
-set_option genInjectivity false in
 /-- A central quadrature for an actual adjacent-wall arc, retaining the unresolved terminal span.
 
 The exact bracket on the original terminal wall is retained as an input

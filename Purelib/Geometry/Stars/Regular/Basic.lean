@@ -40,7 +40,6 @@ namespace Purelib.Geometry.Stars.Regular.Basic
 
 variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
 
-set_option genInjectivity false in
 /-- A finite regular star of requested order. The two closing equations are exactly the data needed to continue the
 second-order reflection recurrence periodically; pairwise nonparallelism ranges only over the finite prefix. -/
 structure RegularStar (K : Type*) [Algebra.Field.ExplicitField K]

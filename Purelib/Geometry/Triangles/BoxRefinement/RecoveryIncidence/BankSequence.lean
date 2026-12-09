@@ -32,7 +32,6 @@ abbrev RecoveryBankRequest := (Canonical × Canonical) × Nat
   | _, _, _, _, .recovered .. => isTrue trivial
   | _, _, _, _, .clear _ _ _ _ _ _ _ _ _ next => next.recoveredDecision
 
-set_option genInjectivity false in
 /-- Ordered bounded attempts retaining the exact intervening banks.
 
 A stopped run retains its request and unvisited suffix. Only a recovered run

@@ -7,6 +7,7 @@ import Purelib.LinearAlgebra.Matrix.Basic
 
 import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Riemann.Integration.ScalarTailLower
+import Purelib.Riemann.Periods.PeriodMatrix.SynchronizedQuotient.Cursor
 import Init.Core
 import Init.Data.Nat.Basic
 import Init.Prelude
@@ -174,5 +175,16 @@ theorem positive_clearance : 0 < PeriodMatrix.scalarTailClearanceAt matrix separ
 theorem retained_scalar_nonzero (stage : Nat) (later : separated.anchor ≤ stage) :
     (PeriodMatrix.canonicalScaledInverse matrix).scalar.sample stage ≠ 0 :=
       separated.sample_nonzero_of_anchor_le stage later
+
+/-- The actual shared denominator cursor keeps the initial zero at its original stage. -/
+theorem homogeneous_cursor_scalar_zero :
+    ((SynchronizedFactors.prepare matrix matrix).cursorAt 0).denominator.originReading = 0 := by
+  rw [SynchronizedFactors.cursorAt_scalar, scalar_zero]
+
+/-- At the later certified anchor, the same cursor construction has a separated denominator. -/
+theorem homogeneous_cursor_scalar_nonzero :
+    ((SynchronizedFactors.prepare matrix matrix).cursorAt separated.anchor).denominator.originReading ≠ 0 := by
+  rw [SynchronizedFactors.cursorAt_scalar]
+  exact retained_scalar_nonzero separated.anchor (Nat.le_refl _)
 
 end TestPurelib.LinearAlgebra.Matrix.Approximation.ScalarTailLower

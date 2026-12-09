@@ -34,7 +34,6 @@ open Purelib.Topology.Mesh.DualWalks
 
 open Purelib.Topology.Polygon.Stokes (OrientedTriangle)
 
-set_option genInjectivity false in
 /-- One supplied step of a finite dual-face route.
 
 It identifies the next face and the boundary positions to be checked on the current and next faces. -/
@@ -49,7 +48,6 @@ namespace DualWalk
 
 variable {vertexCount faceCount : Nat}
 
-set_option genInjectivity false in
 open Purelib.Topology.Mesh.Replay in
 /-- A precise failure of the supplied finite path. A tail failure retains the valid preceding step, so its location is
 certified without a replay. -/
@@ -117,7 +115,6 @@ namespace DualConnection
 
 variable {vertexCount faceCount : Nat}
 
-set_option genInjectivity false in
 open Purelib.Topology.Mesh.Replay in
 open Purelib.Topology.Mesh.Replay.DualReplay in
 /-- The failing target and its exact raw path are tied together by the dependent type. Earlier successful walks are

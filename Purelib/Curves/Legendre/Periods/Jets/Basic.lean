@@ -32,7 +32,6 @@ open Purelib.Curves.Legendre
 open Purelib.Curves.Legendre.Periods
 open Purelib.Geometry.Path.Gaussian.Lifted
 
-set_option genInjectivity false in
 /-- Both differential channels and their symbolic derivatives are certified on one shared lifted cycle.
 
 The differential index selects the numerator, never a different cycle. The

@@ -84,7 +84,6 @@ variable (targetInside : parameterBox.Contains (⟨target, 0⟩ : Canonical))
 variable (site : Multiplicity.Site.Basic.TrackSiteInput (atParameter piece.entries ⟨source, 0⟩) opposite)
 variable {epsilon : Rational} (positive : 0 < epsilon) (budget : Nat)
 
-set_option genInjectivity false in
 /-- A finite attempt to inspect a nearby spectrum on an original protected site.
 
 A failed variation payment retains its precise inequality. A paid attempt

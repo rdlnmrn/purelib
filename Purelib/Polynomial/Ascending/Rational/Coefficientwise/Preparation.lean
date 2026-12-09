@@ -38,7 +38,6 @@ private theorem coefficient_beyond : ∀ (coefficients : List Rational) (degree 
   | _ :: _, 0, bound => False.elim (Nat.not_succ_le_zero _ bound)
   | _ :: remaining, degree + 1, bound => coefficient_beyond remaining degree (Nat.le_of_succ_le_succ bound)
 
-set_option genInjectivity false in
 /-- Paired original coefficient readings materialized once at their same bounded degrees. -/
 structure Readings (left right : CoefficientPolynomial) where
   /-- The retained scalar pairs in original degree order. -/
@@ -79,7 +78,6 @@ theorem different {left right : CoefficientPolynomial} (readings : Readings left
 
 end Readings
 
-set_option genInjectivity false in
 /-- A complete finite coefficient comparison retains its exact original reading bank and success or failure witness. -/
 inductive Preparation (left right : CoefficientPolynomial) where
   /-- Every original cached coefficient pair agrees. -/

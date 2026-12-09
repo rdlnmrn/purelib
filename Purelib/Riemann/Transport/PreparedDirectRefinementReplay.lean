@@ -178,7 +178,6 @@ theorem localBlockAtCenter_eq {genus : Nat} {curve : Hyperelliptic.Basic.Hyperel
 
 open Purelib.Curves in
 open Purelib.Curves.Hyperelliptic.Differentials in
-set_option genInjectivity false in
 /-- Retained canonical center states indexed by an actual checked direct mesh.
 
 Leaf certificates identify the full original centers, and split constructors preserve the exact left and right mesh
@@ -253,7 +252,6 @@ end
 
 open Purelib.Curves in
 open Purelib.Curves.Hyperelliptic.Differentials in
-set_option genInjectivity false in
 /-- Canonical leaf centers indexed by the actual checked meshes of an ordered parent bank.
 
 The dependent list preserves each original parent and mesh, including the common depth and diameter. -/

@@ -23,7 +23,6 @@ open Purelib.RootIsolation
   | .unsupported _ _ _ _ => none
   | .assigned _ _ _ _ assignment => some assignment.selected.selection.owner
 
-set_option genInjectivity false in
 /-- A complete map or an unresolved entry of the same retained assignment cache.
 
 The successful function reads an owner for every original source index and

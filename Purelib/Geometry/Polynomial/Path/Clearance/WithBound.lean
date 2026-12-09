@@ -21,7 +21,6 @@ interval and an equality specifying that certificate's rational bound.
 
 namespace Purelib.Geometry.Polynomial.Path.Clearance.WithBound
 
-set_option genInjectivity false in
 /-- A polynomial-pair clearance certificate with a prescribed bound.
 
 Retain the actual certificate for the two polynomials on the given interval and an equality identifying its bound with

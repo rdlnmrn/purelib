@@ -97,7 +97,6 @@ private theorem originalCombinedTail_eq {tau : CoherentNamed} {matrix : Integral
   exact (congrArg (fun value => Eq.ndrec (motive := fun channel => FoldPreparations channel remaining)
     value action.1.property.symm) actualTail).trans (restoreActualTail action.1.property tail)
 
-set_option genInjectivity false in
 /-- The actual combined inspection retained with its original cursor and payload. -/
 structure CombinedObservation {tau : CoherentNamed} {input : Provenance.Algebraic.Sidecar tau}
     {matrix : IntegralMatrix} {remaining : List IntegralMatrix}

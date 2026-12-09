@@ -112,7 +112,6 @@ private theorem halfPow_lt_of_computed_depth {target : Rational} (positive : 0 <
   rw [quarterRadius_eq_mul_pow, one_mul, ← Dyadic.half_pow_sq] at below
   exact Bounds.Square.lt_of_sq_lt_sq_of_nonneg positive.le below
 
-set_option genInjectivity false in
 /-- An exact finite parameter grid with sufficient depth for both prepared clearances.
 
 The grid retains its same original pair of convex weight tuples, and

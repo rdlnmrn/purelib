@@ -21,7 +21,6 @@ open Purelib.Data.Rat.Fraction
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
 open Purelib.Geometry.Rational
 
-set_option genInjectivity false in
 /-- The two traversal signs for a monotone route on the original rectangle. -/
 structure Orientation where
   /-- Traverse the real coordinate from its upper endpoint when true. -/

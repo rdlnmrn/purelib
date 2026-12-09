@@ -104,7 +104,6 @@ public theorem ray_two : JacobianTriangle.ray (realization := reference.realizat
   have retained := reference.edgeVector_eq (⟨1, 2⟩ : Corner Quadrilateral.disk)
   exact retained.trans (by apply Point.ext <;> decide)
 
-set_option genInjectivity false in
 /-- An exact view couples one original side field, preparation and complete filled-boundary parent chain. -/
 public structure SideCaches (first last : Canonical) (vector : Point Rational) (lower : Rational) where
   /-- The retained Jacobian contraction field on the unit box for this side. -/
@@ -123,7 +122,6 @@ public structure SideCaches (first last : Canonical) (vector : Point Rational) (
       Grid.FilledBoundary prepared.val Normalization.unit_proper prepared.property :=
   ⟨actual.prepared, actual.filled⟩
 
-set_option genInjectivity false in
 /-- The analogous exact exterior view retains the original two ray indices and every boundary-cache parent. -/
 public structure CornerCaches (vertex : Canonical) (left right : Point Rational) (lower : Rational) where
   /-- The retained Jacobian exterior-corner field on the unit box. -/

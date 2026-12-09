@@ -125,7 +125,6 @@ open Purelib.Riemann.Normalization.InverseRootPolynomial (Gaussian)
 
 open Purelib.Data.Rat.Fraction.Compatibility
 
-set_option genInjectivity false in
 /-- Retain the actual physical banks and their acquired parent certificates for
 assembly over the disconnected surface components. -/
 structure PhysicalCertificate (sample :

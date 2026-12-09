@@ -49,7 +49,6 @@ theorem basisFamilyLoss_common (counts : List Nat) (allowance : IncrementArea.Co
 
 open Purelib.Approximation.Rational in
 open Purelib.Integration.Path in
-set_option genInjectivity false in
 /-- A positive retained common allowance and exact aggregate loss bounded by the original family target.
 
 The allowance respects the supplied ceiling and the weighted target budget, preserving the original parent count and
@@ -83,9 +82,7 @@ open Purelib.Integration.Path in
   exact ⟨ceiling, allowance, rfl, Fraction.Order.Basic.lt_min ceilingPositive (Budget.Weighted.allowance_positive
     positive weightNonnegative),
     (4 * (parentCount : IncrementArea.Coordinate)) * allowance, rfl,
-    (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct (Fraction.Order.Basic.min_le_right _ _)
-      weightNonnegative).trans
-      (Budget.Weighted.mul_allowance_le positive.le weightNonnegative)⟩
+    (Budget.Weighted.mul_lt_of_le_allowance positive weightNonnegative (Fraction.Order.Basic.min_le_right ..)).le⟩
 
 open Purelib.Integration in
 open Purelib.Data.Rat in

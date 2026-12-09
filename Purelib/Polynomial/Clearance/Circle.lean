@@ -101,7 +101,6 @@ public theorem lower {polynomial : CoefficientPolynomial} (paths : Boundary.Subs
     rw [reciprocalCircle_denominatorAt]
     exact denominator_bound inside
 
-set_option genInjectivity false in
 /-- A positive uniform polynomial residual bound on the whole rational unit circle. -/
 public structure Certificate (polynomial : CoefficientPolynomial) where
   /-- The retained original-polynomial quadrance margin. -/ bound : Rational
@@ -259,7 +258,6 @@ public theorem nonzero {polynomial : CoefficientPolynomial} (clearance : Certifi
 
 end Certificate
 
-set_option genInjectivity false in
 /-- A quantitative margin read from the same retained whole-circle chart certificate.
 
 The original paths and certificate remain indices. The coefficient-computed

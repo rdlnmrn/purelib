@@ -178,7 +178,6 @@ theorem compose_secondDerivative (metric : Field) {map : RationalMap} (expressio
   · exact coefficient_secondDerivative_compose _ _ _ mapDefined metricDefined.2.1 outer inner
   · exact coefficient_secondDerivative_compose _ _ _ mapDefined metricDefined.2.2 outer inner
 
-set_option genInjectivity false in
 /-- A rational metric pullback retains the original target metric and original map expression bank as indices.
 
 The composed target coefficients are cached once. The transposed Jacobian

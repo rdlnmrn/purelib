@@ -30,7 +30,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data
 
-set_option genInjectivity false in
 /-- The specification equalities retained by a `PolynomialBoundary`. -/
 structure PolynomialBoundaryLaws (box : Box) (horizontal vertical : Sparse Rational 2)
     (bottom right top left : CoefficientPolynomial) : Prop where
@@ -43,7 +42,6 @@ structure PolynomialBoundaryLaws (box : Box) (horizontal vertical : Sparse Ratio
   /-- The left cache is the actual original left-side restriction. -/
   left_eq : left = Sparse.vertical box.xLower vertical
 
-set_option genInjectivity false in
 /-- Cached actual side polynomials of the same original rational box and original polynomial one-form components.
 
 Each cached restriction is indexed by the original box and component tables.

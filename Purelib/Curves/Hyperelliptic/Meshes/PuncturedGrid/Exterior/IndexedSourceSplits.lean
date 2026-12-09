@@ -111,7 +111,6 @@ theorem indexedEntry_member (evaluated :
     entry => entry.plan.parent)
     (Charts.Reciprocal.Disk.PairedSourceRequests.Evaluation.source_parents evaluated) index
 
-set_option genInjectivity false in
 /-- An original paired source occurrence crossing the supplied half-open projected axis interval.
 
 Its finite index retains duplicates and identifies the parent whose endpoint bounds contain the query. -/

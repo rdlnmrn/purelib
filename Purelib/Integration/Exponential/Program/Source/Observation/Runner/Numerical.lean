@@ -32,7 +32,6 @@ open Purelib.Integration.NumericalFrontier.Continuous.Observation
 open Purelib.Integration.NumericalFrontier.Common.Observation
 open Purelib.Integration.SourceFrontier
 
-set_option genInjectivity false in
 /-- An original production request, a saved numerical history and their point budget. -/
 structure Input (policy rightPolicy : Geometry.Policy) (schedule rightSchedule : PositiveStride)
     (extraDepth rightExtra : Nat) where
@@ -122,7 +121,6 @@ abbrev HistoryExecution := Basic.Execution (Continuation.Query (Prepared input))
   (Continuation.Reply (Prepared input) (NumericalBank input) input.numericalRequest)
   (Except (Continuation.Failure (Prepared input)) Real.integrationProcess.State)
 
-set_option genInjectivity false in
 /-- An actual successful numerical history and its returned next state. -/
 structure NumericalDone where
   /-- The original ordered numerical history execution. -/ execution : HistoryExecution input
@@ -158,7 +156,6 @@ abbrev CommonExecution (production : Full.Result input.production) (numerical : 
     (Except (CommonFailure input production numerical)
       (CommonReadings (exactFrontier input production) numerical.state.1 input.pointRequest))
 
-set_option genInjectivity false in
 /-- The original tagged numerical operation failed at its actual outer or Gaussian boundary. -/
 inductive NumericalSourceFailure where
   /-- The displayed numerical operation received a different outer operation's reply. -/ | operation
@@ -174,7 +171,6 @@ abbrev NumericalStop := Progress.FiniteHistoryStop input.numerical input.numeric
 abbrev NumericalProgressExecution := Basic.Execution (Question input) (Reply input)
   (Except (NumericalStop input) (HistoryExecution input))
 
-set_option genInjectivity false in
 /-- The first failed operation with all already completed original owners. -/
 inductive Failure where
   /-- A production operation received another operation's reply. -/ | productionOperation
@@ -196,7 +192,6 @@ inductive Failure where
       (rightBank : List (NumericalPoint Horner.Real.source))
       (right_eq : rightBank = Bank.extend input.pointRequest input.rightBank failure.reason.rightAdded)
 
-set_option genInjectivity false in
 /-- Both actual original executions, their common readings and updated original-owner point banks. -/
 structure Result where
   /-- The actual original production runner and its retained selected frontier. -/ production :

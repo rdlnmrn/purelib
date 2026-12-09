@@ -27,7 +27,6 @@ variable {ambient : Space.Box} {input : SectionInput ambient} {equation : Sparse
   {target : Box} {depth : Nat} {samples : AtlasVertices original vertexDepth}
   {attempts : ProjectionAttempts original cornerDepth} {inverse : InverseAtlas samples depth target}
 
-set_option genInjectivity false in
 /-- The original projected and inverse atlas share a retained comparison on every actual leaf.
 
 Each source row is clipped at the root and against the exact dyadic
@@ -107,7 +106,6 @@ public theorem abs_sub_euler_le (saved : Transport attempts inverse)
   exact (Bounds.Abs.abs_add_le_direct _ _).trans (Arithmetic.add_le_add_direct
     ((Bounds.Abs.abs_add_le_direct _ _).trans (Arithmetic.add_le_add_direct source (Basic.le_refl _))) countPaid)
 
-set_option genInjectivity false in
 /-- The exact comparison either pays the requested square or retains a certified finite shortfall. -/
 public inductive RequestInspection (saved : Transport attempts inverse) (request : Request) where
   /-- The retained allowance pays the original squared request and certifies the original reading. -/

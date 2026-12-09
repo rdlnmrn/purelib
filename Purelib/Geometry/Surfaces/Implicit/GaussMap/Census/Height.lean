@@ -28,7 +28,6 @@ variable {equation : Sparse Rational 3} {ray : Point Rational} {box cell : Box}
   {system : NormalEquations equation ray} {partition : box.Partition}
   {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
 
-set_option genInjectivity false in
 /-- The actual mesh vertex representing an original signed normal-preimage name.
 
 The physical point of the retained vertex belongs to the strict interior

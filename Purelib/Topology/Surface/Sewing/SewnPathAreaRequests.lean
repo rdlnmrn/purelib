@@ -83,7 +83,6 @@ variable {vertexCount faceCount : Nat} {faces : Fin faceCount → OrientedTriang
   {indices : List (Fin faceCount)} {boundary : List (OrientedEdge vertexCount)}
   {patch : CutPatch faces indices boundary} {assembly : CutPatch.Assembly faces patch}
 
-set_option genInjectivity false in
 /-- A retained tolerance request for the area of a complete sewn path.
 
 The request records its occurrence count, source-increment magnitude, quartic amplification and a subordinate path

@@ -32,7 +32,6 @@ open Purelib.RootIsolation.SquareRoot.Clearance.QuadraticLineClearance.Owner (ac
 
 open Purelib.Polynomial.Power in
 open Purelib.RootIsolation in
-set_option genInjectivity false in
 /-- One cached original quadratic isolation result supplying both independent square-root owners.
 
 The record keeps the nonzero parameter certificate and an exact equation to the original degree-two isolation

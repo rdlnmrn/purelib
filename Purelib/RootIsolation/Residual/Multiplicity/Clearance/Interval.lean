@@ -23,7 +23,6 @@ open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive (PositiveEntr
 open Purelib.Polynomial.Dense.Gaussian.Squarefree (Decomposition)
 open Purelib.Riemann.RootContinuation
 
-set_option genInjectivity false in
 /-- An original factor root on the closed real interval. -/
 public inductive IntervalRoot {entry : PositiveEntry} (interval : Bounds) : Factor entry → Type 1 where
   /-- The exact coefficient root of the retained linear factor lies on the interval. -/

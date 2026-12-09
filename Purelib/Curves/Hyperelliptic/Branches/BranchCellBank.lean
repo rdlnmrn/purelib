@@ -63,7 +63,6 @@ open Purelib.Polynomial.Geometry.Grid.Extension (CoordinateInclusion)
 
 namespace BranchCellBank
 
-set_option genInjectivity false in
 /-- One cached original branch box and its certified grid location.
 
 The location is indexed by the exact retained original winding-one state. It supplies the selected grid face and the
@@ -78,7 +77,6 @@ constructive_injectivity BranchCellRow
 
 end BranchCellBank
 
-set_option genInjectivity false in
 /-- A materialized location for every branch index. Coordinate inclusion retains the initial tour geometry while
 allowing additional certified lines, including an enclosing frame and smaller branch neighborhoods.
 

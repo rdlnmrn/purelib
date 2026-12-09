@@ -235,7 +235,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     FacePrimitiveBank differential index domains}
   {localTarget localArea arcTarget : Coordinate} {floor : Nat}
 
-set_option genInjectivity false in
 /-- The dependent complete arc plan bank on the original exterior request list.
 
 Every entry preserves its actual regular request and the shared cap sample, so later selection reuses the prepared

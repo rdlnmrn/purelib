@@ -22,7 +22,6 @@ open Purelib.LinearAlgebra.Matrix.Hermitian
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization
 
-set_option genInjectivity false in
 /-- A closed parameter cell retaining its original piece and domain bounds. -/
 structure ParameterCell {n : Nat} (piece : RawPiece n) where
   /-- The left cell endpoint. -/
@@ -42,7 +41,6 @@ constructive_injectivity ParameterCell
 @[expose] def ParameterCell.variation {n : Nat} {piece : RawPiece n} (cell : ParameterCell piece) : Rational :=
   piece.variationSlope (parameterBox cell.lower cell.upper cell.ordered) * (cell.upper - cell.lower) ^ 2
 
-set_option genInjectivity false in
 /-- The boundary test retains its actual computed inverse or unresolved reason. -/
 inductive BoundaryOutcome {n : Nat} {matrix : SquareMatrix Canonical n} {hermitian : IsHermitian matrix}
     (prepared : EndpointPreparation matrix hermitian) (variation : Rational) where
@@ -72,7 +70,6 @@ constructive_injectivity BoundaryOutcome
       else
         exact .unresolved clear observed paid
 
-set_option genInjectivity false in
 /-- An exact boundary witness retains the coefficient bound and original matrix scan. -/
 structure BoundaryWitness {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
     (cell : ParameterCell piece) (boundary : Rational) where

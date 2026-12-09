@@ -391,7 +391,6 @@ variable {rootVertices rootFaces : Nat} {Ambient : Type u} {Observation : Fin ro
   {original : Stokes.Triangulation rootVertices rootFaces} {charts : Charts rootFaces Ambient Observation}
   {vertices faces : Nat}
 
-set_option genInjectivity false in
 /-- The retained individual quadrature values of the current triangles and their exact total.
 
 The density input uses original chart coordinates and original closed-domain

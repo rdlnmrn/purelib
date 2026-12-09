@@ -227,7 +227,6 @@ public theorem mesh_boundary (row : RefinedCyclicRow positive interior index) :
 
 end RefinedCyclicRow
 
-set_option genInjectivity false in
 /-- Actual cyclic rows, their stored mesh views and one retained original boundary cancellation.
 
 Each row patch is prepared once before assembly. The final boundary cancellation consumes only the assembled row

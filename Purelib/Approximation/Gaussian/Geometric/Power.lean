@@ -40,6 +40,35 @@ theorem power_sample (input : GeometricApproximation) (count index : Nat) :
   | succ count ih =>
       rw [power, GeometricApproximation.mul_sample, ih, _root_.pow_succ]
 
+/-- Raise a single reading to a finite power using the movement and magnitude bounds of the geometric product. -/
+@[expose] def samplePower (input : GeometricApproximation) (m : Nat) : GeometricApproximation :=
+  let bounds := input.power m
+  { bounds with
+    sample := fun i => input.sample i ^ m
+    later_close := fun {i j} order => by
+      rw [← input.power_sample m j, ← input.power_sample m i]
+      exact bounds.later_close order
+    sample_bounded := fun i => by
+      rw [← input.power_sample m i]
+      exact bounds.sample_bounded i }
+
+/-- Single-reading evaluation preserves the whole geometric power, including its original movement schedule. -/
+theorem samplePower_eq_power (input : GeometricApproximation) (m : Nat) :
+    input.samplePower m = input.power m := by
+  have same (k : Nat) : (fun i => input.sample i ^ k) = (input.power k).sample := by
+    induction k with
+    | zero => rfl
+    | succ k ih => exact congrArg (fun f i => f i * input.sample i) ih
+  have fields (left right : GeometricApproximation) (samples : left.sample = right.sample)
+      (scale : left.errorScale = right.errorScale) (bound : left.centerBound = right.centerBound) : left = right := by
+    cases left
+    cases right
+    cases samples
+    cases scale
+    cases bound
+    rfl
+  exact fields _ _ (same m) rfl rfl
+
 /-- The retained geometric power's sample bound is the corresponding finite power of the original sample bound. -/
 theorem power_centerBound (input : GeometricApproximation) (count : Nat) :
     (input.power count).centerBound = input.centerBound ^ count := by
@@ -111,5 +140,14 @@ no geometric power is reconstructed to obtain the comparison schedule.
     NamedEquivalent (input.power count).toApproximation.toNamed
       (Name.Coherent.Power.namedPower (CoherentNamed.ofApproximation input.toApproximation) count).name :=
   input.power_equivalent_namedPower_of_samples count (input.power count) (input.power_sample count)
+
+/-- Equivalent named and geometric inputs give equivalent powers at every finite exponent. -/
+def namedPower_agrees (input : CoherentNamed) (source : GeometricApproximation)
+    (same : NamedEquivalent input.name source.toApproximation.toNamed) (exponent : Nat) :
+    NamedEquivalent (Name.Coherent.Power.namedPower input exponent).name
+      (source.pow exponent).toApproximation.toNamed :=
+  (Name.Coherent.Power.namedPower_respects input (CoherentNamed.ofApproximation source.toApproximation)
+    same exponent).trans (source.power_equivalent_namedPower_of_samples exponent (source.pow exponent)
+      (source.pow_sample exponent)).symm
 
 end Purelib.Approximation.Gaussian.Geometric.GeometricApproximation

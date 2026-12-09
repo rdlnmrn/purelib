@@ -32,7 +32,6 @@ end History
 
 end Observation
 
-set_option genInjectivity false in
 /-- An executable arbitrary-accuracy name whose results remain finite observations. -/
 structure ProgressiveObservation (α : Type)
     (distance : α → α → Fraction.Rational) where

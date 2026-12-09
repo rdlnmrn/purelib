@@ -24,7 +24,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 
 variable {K : Type*} [CommRing K] {dimension : Nat} {generator : SquareMatrix K dimension}
 
-set_option genInjectivity false in
 /-- Cached scalar weights of the original generator and its same original bounded power table.
 
 The complete retained vector and its sum are executable data. The defining

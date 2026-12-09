@@ -81,7 +81,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     coarseDepth) fixed meshTarget}
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- The four retained omitted-hole decisions for one original regular face. -/
 structure OmittedHoleRow (excision : AllHoleExcision grid lifted) (traces :
   PerimeterTraceBank request)
@@ -190,7 +189,6 @@ end OmittedHoleRow
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- A retained omitted-hole decision row for every original regular face with one common reference stage.
 
 The dependent vector preserves original face indices, and the common stage bounds the exact retained stage of every row.

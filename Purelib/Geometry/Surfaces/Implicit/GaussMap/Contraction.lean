@@ -2,7 +2,7 @@ module
 import Purelib.Data.Fin.Check
 
 public import Purelib.Geometry.Surfaces.Implicit.GaussMap.Preimages
-public import Purelib.Geometry.Surfaces.Implicit.PolynomialSystem.Contraction.Iteration
+public import Purelib.Geometry.Surfaces.Implicit.PolynomialSystem.Contraction.Reading
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Tactic.Ring
@@ -31,7 +31,6 @@ variable {system : NormalEquations equation ray}
 @[expose] public def InteriorImage (attempt : Contraction.Attempt system.rows box) (axis : Fin 3) : Prop :=
   (box.axis axis).lower < (attempt.image axis).lower ∧ (attempt.image axis).upper < (box.axis axis).upper
 
-set_option genInjectivity false in
 /-- A signed preimage given by a finite rational name inside its original box.
 
 The original correction approaches a common zero to any positive rational
@@ -188,10 +187,17 @@ public theorem exactRoot_point (saved : NamedPreimage system box) (point : Vecto
     (zero : PolynomialSystem.evaluate system.rows point = Vector3.zero) :
     (saved.exactRoot point inside zero).point = point := (rfl)
 
+/-- Retain the full original normal-equation reading so later coordinate or residual requests resume at this point. -/
+@[expose] public def reading (saved : NamedPreimage system box) (tolerance : Rational) :
+    saved.certificate.toMap.Reading :=
+  let depth := saved.certificate.requestDepth tolerance + 1
+  ⟨depth, saved.certificate.iterate saved.attempt.seed depth,
+    ⟨saved.attempt.seed, saved.certificate.iterate_toMap saved.attempt.seed depth⟩⟩
+
 /-- Read the actual retained rational point at a finite depth sufficient for the positive request. -/
 public def read (saved : NamedPreimage system box) (tolerance : Rational) :
     {point : Vector3 Rational // box.Contains (spatialCoordinate point)} :=
-  saved.certificate.iterate saved.attempt.seed (saved.certificate.requestDepth tolerance + 1)
+  (saved.reading tolerance).point
 
 /-- The requested point belongs to the actual inward image interval of every axis. -/
 public theorem read_image_contains (saved : NamedPreimage system box) (tolerance : Rational) (axis : Fin 3) :
@@ -214,7 +220,8 @@ public theorem read_strictInside (saved : NamedPreimage system box) (tolerance :
 public theorem read_residual (saved : NamedPreimage system box) {tolerance : Rational} (positive : 0 < tolerance)
     (axis : Fin 3) : Fraction.abs (spatialCoordinate (PolynomialSystem.evaluate system.rows
       (saved.read tolerance).val) axis) ≤ tolerance :=
-  saved.certificate.residual_le_request saved.attempt.seed positive (Nat.le_succ _) axis
+  (saved.reading tolerance).residual positive
+    ((saved.certificate.requestDepth_toMap tolerance).trans_le (Nat.le_succ _)) axis
 
 /-- Independently checked names in the same original box agree to an explicit multiple of their residual budgets. -/
 public theorem read_close (first last : NamedPreimage system box) {firstRequest lastRequest : Rational}
@@ -245,7 +252,6 @@ end NamedPreimage
   | .wide _ => True
   | .image _ _ => True
 
-set_option genInjectivity false in
 /-- The fixed attempt either proves a signed preimage name or keeps its original obstruction. -/
 public inductive NamedCheck (attempt : Contraction.Attempt system.rows box) where
   /-- The name retains the same certified original correction attempt. -/

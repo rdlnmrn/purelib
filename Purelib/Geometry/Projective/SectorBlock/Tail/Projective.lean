@@ -23,7 +23,6 @@ section
 @[expose] public section
 namespace Purelib.Geometry.Projective.SectorBlock.Tail
 
-set_option genInjectivity false in
 /-- A compatible tail may be carried by any valid homogeneous pair equivalent to the canonical affine or terminal model.
 This is the form produced by an integral decoder without choosing a projective normalization. -/
 structure ProjectiveTail (sector : Data.ComplexContinuedFraction.Encoding.Sector)

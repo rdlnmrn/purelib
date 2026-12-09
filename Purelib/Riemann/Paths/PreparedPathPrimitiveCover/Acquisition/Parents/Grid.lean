@@ -84,7 +84,6 @@ variable (parents : Parents basis sheet count retained)
 variable (first : (Cuts.Ambient curve).Contains start)
 variable (last : (Cuts.Ambient curve).Contains finish)
 
-set_option genInjectivity false in
 /-- Exact original grid partitions, locations and classifications of the same complete stored paid parents.
 
 The nearest SplitPrimitiveRequest also stores newly evaluated primitive

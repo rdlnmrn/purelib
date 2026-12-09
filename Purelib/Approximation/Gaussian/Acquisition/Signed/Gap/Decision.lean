@@ -54,7 +54,6 @@ namespace Purelib.Approximation.Gaussian.Acquisition.Signed.Gap.Decision
 namespace Gap
 end Gap
 
-set_option genInjectivity false in
 /-- A signed result at the exact retained acquisition state.
 
 The alternatives retain either positivity of its cached ball or a negative certificate for the original channel at the

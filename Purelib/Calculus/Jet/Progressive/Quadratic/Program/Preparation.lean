@@ -39,21 +39,15 @@ open Purelib.Calculus.Jet.Progressive.Quadratic.Program.Basic
 open Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Preparation
 open Purelib.Calculus.Jet.Preparation.Diagnostic
 open Purelib.Data
-/-- Construct a reciprocal calculation from supplied apartness or report the missing bound.
+/-- Prepare the original indexed reciprocal calculation from supplied floors or a synchronized projective inspection. -/
+def decideReciprocal {increment : Nat → Canonical} (calculation : Calculation increment)
+    (evidence : Automatic.AutomaticReciprocalEvidence calculation.trace) : Decision (Calculation increment) :=
+  evidence.prepare calculation.reciprocal
 
-Supplied evidence contains uniform positive lower bounds for both base and output quadrances. Missing base or output
-evidence returns the corresponding diagnostic. -/
-def decideReciprocal {increment : Nat →
-  Canonical}
-    (calculation : Calculation increment) :
-    Automatic.AutomaticReciprocalEvidence
-        calculation.trace → Decision (Calculation increment)
-  | .supplied baseLower outputLower basePositive outputPositive
-      baseApart outputApart =>
-      .accepted (calculation.reciprocal baseLower outputLower basePositive
-        outputPositive baseApart outputApart)
-  | .missingBaseApartness => .rejected .denominatorApartness
-  | .missingOutputApartness => .rejected .outputApartness
+/-- Prepare the indexed division program using the denominator's retained reciprocal evidence. -/
+def decideDivision {increment : Nat → Canonical} (numerator denominator : Calculation increment)
+    (evidence : Automatic.AutomaticReciprocalEvidence denominator.trace) : Decision (Calculation increment) :=
+  evidence.prepare (numerator.div denominator)
 
 /-- Construct an exponential calculation from supplied unit-disk evidence.
 

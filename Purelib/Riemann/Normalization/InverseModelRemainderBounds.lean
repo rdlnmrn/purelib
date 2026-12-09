@@ -36,7 +36,6 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Rational.Geometric
 
-set_option genInjectivity false in
 /-- Ceiling and square-residual scale equalities for `RemainderBounds`. -/
 structure RemainderBoundsLaws {polynomial : Polynomial} {box : Box}
     {clearance : RegionClearance polynomial box} {initial : Model polynomial box}
@@ -52,7 +51,6 @@ structure RemainderBoundsLaws {polynomial : Polynomial} {box : Box}
   cubicScale_eq : cubicScale =
     2 * (coefficientUpper * inverseCube + (2 * (4 + 1 / 16)) * root.inverseUpper) * initial.bound
 
-set_option genInjectivity false in
 /-- Retain weighted linear and cubic square-residual budgets at one original inverse model.
 
 The coefficient ceiling is computed once on the original box. Both scales

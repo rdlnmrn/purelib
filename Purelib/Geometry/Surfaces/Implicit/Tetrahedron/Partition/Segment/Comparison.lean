@@ -64,7 +64,6 @@ private theorem ofEqualCoordinates_projectedCoordinate {other : Fin 3 → Ration
 
 end FiberLocation
 
-set_option genInjectivity false in
 /-- The exact segment comparison of the two original admitted observations. -/
 public structure ObservationComparison (clearance : volume.Clearance) (saved : SecantRanges equation box)
     (firstValue : { value : Rational // value = equation.eval first })
@@ -103,7 +102,6 @@ public theorem ObservationComparison.distance_le_gap {clearance : volume.Clearan
     (volume.segmentProjectionRate_le_gapRate_mul resolved proper clearance comparison.split
       comparison.residual.bound halfPaid gap gapNonnegative close axis))
 
-set_option genInjectivity false in
 /-- The residual test either covers the original request or records its unmet clearance. -/
 public inductive ObservationComparisonOutcome (clearance : volume.Clearance) (saved : SecantRanges equation box)
     (firstValue : { value : Rational // value = equation.eval first })

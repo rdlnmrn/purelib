@@ -33,7 +33,6 @@ section
 
 namespace Purelib.Measure.AtomicChange
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- Retain a nonnegative rational density transporting all integrals between the same source and target contents.
 

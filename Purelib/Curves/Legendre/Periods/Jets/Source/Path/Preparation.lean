@@ -30,7 +30,6 @@ variable {firstSample : ContinuedNeighborhood.Point patch start.coordinate}
 variable {lastSample : ContinuedNeighborhood.Point patch finish.coordinate}
 variable {allowance firstAllocation lastAllocation target : Rational}
 
-set_option genInjectivity false in
 /-- One actual source selection, six physical cell models, the original Cell and its paid six-channel query.
 
 Both endpoint plans are attached to the same retained model stage. The

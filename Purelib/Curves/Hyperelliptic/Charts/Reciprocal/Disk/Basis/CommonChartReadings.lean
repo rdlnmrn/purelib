@@ -129,7 +129,6 @@ variable {interval : BasisCommonInterval cover
   {request : BasisIntervalChartRequest
     interval regular depth target sourceTarget floor sourceFloor}
 
-set_option genInjectivity false in
 /-- The actual anchor sample and acquired chart readings for one common interval.
 
 The retained sample equality binds evaluation to the original anchor bank, while all basis transports consume the same

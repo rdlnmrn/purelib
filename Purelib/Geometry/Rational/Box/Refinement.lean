@@ -121,6 +121,15 @@ theorem contains {inner outer :
   exact ⟨hxLower.trans hzxLower, hzxUpper.trans hxUpper,
     hyLower.trans hzyLower, hzyUpper.trans hyUpper⟩
 
+/-- Preservation of all possible points implies coordinate refinement, as witnessed by the two opposite corners. -/
+theorem of_contains {inner outer : Rational.Box}
+    (preserves : ∀ {z}, inner.Contains z → outer.Contains z) : inner.Refines outer := by
+  have lower := preserves (z := ⟨inner.xLower, inner.yLower⟩)
+    ⟨le_rfl, inner.x_valid, le_rfl, inner.y_valid⟩
+  have upper := preserves (z := ⟨inner.xUpper, inner.yUpper⟩)
+    ⟨inner.x_valid, le_rfl, inner.y_valid, le_rfl⟩
+  exact ⟨lower.1, upper.2.1, lower.2.2.1, upper.2.2.2⟩
+
 end Refines
 
 end Box

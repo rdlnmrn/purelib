@@ -65,7 +65,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
 
 open Purelib.Curves in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- Retain primitive coverage and root tracing on one prepared subdivision.
 
 The coverage keeps the original source owner and sheet, and the trace budget certifies that its exact subdivision

@@ -162,7 +162,6 @@ private def collectFin {n : Nat} {α : Fin n → Type} (f : ∀ i : Fin n, Optio
 
 /-! ## Certified period package for a concrete curve -/
 
-set_option genInjectivity false in
 /-- Complete certified computational period result for a curve `curve : HyperellipticCurve (g + 1)`.
 
 Retains the fast branch isolation, one-pass `FramedPuncturedGrid`, certified `TourBankCert`,

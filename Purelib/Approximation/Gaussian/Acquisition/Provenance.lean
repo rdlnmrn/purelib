@@ -57,7 +57,6 @@ allocation, certificate-size, or general-polynomial separation bounds.
 
 namespace Purelib.Approximation.Gaussian.Acquisition
 
-set_option genInjectivity false in
 /-- Retained exact evidence at the original coherent numerical channel.
 
 Each constructor keeps its own mathematical owner and operational comparison.

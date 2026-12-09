@@ -47,7 +47,6 @@ abbrev ClockBounds (clocks : UnitParameter → UnitParameter × UnitParameter) :
     Fraction.abs ((clocks first).1.val - (clocks last).1.val) ≤ slope * Fraction.abs (first.val - last.val) ∧
     Fraction.abs ((clocks first).2.val - (clocks last).2.val) ≤ slope * Fraction.abs (first.val - last.val)}
 
-set_option genInjectivity false in
 /-- A native face path between two of its original retained contact occurrences.
 
 Each query belongs to the actual local clock pair for its parameter. A

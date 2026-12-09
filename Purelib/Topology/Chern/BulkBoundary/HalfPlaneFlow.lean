@@ -715,7 +715,6 @@ theorem leftHalf_dominates_of_certifiedWidth {L n : Nat} {r C ε : Rational}
 
 /-! ## Half-plane zero modes, signed edge inventories, and strip edge splitting -/
 
-set_option genInjectivity false in
 /-- A certified geometrically decaying zero mode of the half-plane block-Toeplitz operator
 `T_{H(·, z₂)}` (`halfPlaneAction H z₂ psi = 0`). -/
 structure HalfPlaneZeroMode {n : Nat} (H : Symbol n) (z₂ : Canonical) where
@@ -756,7 +755,6 @@ theorem halfPlaneZeroMode_strip_properties {n : Nat} {H : Symbol n} {z₂ : Cano
     rw [strip_matches_halfPlane_interior H L z₂ m.psi x hInt]
     exact m.zeroMode x.val
 
-set_option genInjectivity false in
 /-- One certified chiral edge crossing of `H` along `z₂ ∈ S¹_ℚ` with explicit half-plane zero mode. -/
 structure EdgeCrossing {n : Nat} (H : Symbol n) where
   /-- Rational unit-circle momentum `z₂ ∈ S¹_ℚ` where the edge band crosses `E = 0`. -/
@@ -792,7 +790,6 @@ theorem sumEdgeCrossings_append {n : Nat} {H : Symbol n}
         (c.chirality * (c.multiplicity : Int) + sumEdgeCrossings rest) + sumEdgeCrossings ys
       rw [ih]; omega0
 
-set_option genInjectivity false in
 /-- Complete certified half-plane edge-crossing inventory of an `n`-band Bloch symbol `H`. -/
 structure EdgeFlowInventory {n : Nat} (H : Symbol n) where
   /-- Ordered finite list of certified chiral edge crossings along `S¹_ℚ`. -/
@@ -804,7 +801,6 @@ constructive_injectivity EdgeFlowInventory
 @[expose] def halfPlaneEdgeFlow {n : Nat} {H : Symbol n} (inv : EdgeFlowInventory H) : Int :=
   sumEdgeCrossings inv.crossings
 
-set_option genInjectivity false in
 /-- Certified left/right edge separation of the finite-width strip Hamiltonian `H_L(z₂)` at a
 certified width `L ≥ minWidth`, pairing the left-edge crossing inventory with its exact
 half-plane counterpart and opposite-chirality right-edge partner (zero total closed-strip flow). -/

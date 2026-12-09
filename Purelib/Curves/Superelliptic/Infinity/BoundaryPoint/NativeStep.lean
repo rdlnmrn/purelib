@@ -62,7 +62,6 @@ attribute [local irreducible] NativeStep.TailEquation NativeStep.TailInside Nati
   NativeStep.PointAt NativeStep.DegreeRead NativeStep.BudgetAt
   NativeStep.ParameterLower NativeStep.EndpointFibre NativeStep.MoveBetween NativeStep.Index
 
-set_option genInjectivity false in
 /-- The actual moved target's saved quotient tail, physical comparison and native-index readback.
 
 The original edge owns its same paid floor, contained geometric tail,

@@ -89,7 +89,6 @@ abbrev selectedIndex (index : (Source sourceUnit degree degreeTwo).Index) :=
   (Rebase sourceUnit targetUnit degree degreeTwo small).matching.forward
     (movedIndex sourceUnit targetUnit degree degreeTwo small index)
 
-set_option genInjectivity false in
 /-- The three actual original selected bridge records, retained with their complete selector readbacks.
 
 Each bridge belongs to its original overlap and bounded source occurrence.
@@ -139,7 +138,6 @@ def boxes {index : (Source sourceUnit degree degreeTwo).Index}
     rfl⟩
 
 attribute [local irreducible] Purelib.Polynomial.Power.Gaussian.rootPolynomial in
-set_option genInjectivity false in
 /-- The actual source owner, complete matching and selected robust source used by the original three bridges.
 
 The matching retains its actual assignment-radius state and selected bounded
@@ -288,7 +286,6 @@ def ofTrace {index : (Source sourceUnit degree degreeTwo).Index}
             selectedReading robustReading time inside)
         ⟨third.interior, Trace.Interior.prepareNil rest⟩⟩⟩
 
-set_option genInjectivity false in
 /-- A retained original trace, bridge parents and genuine all-parameter interior construction.
 
 Both the cached bridge computation and the actual interior family carry their

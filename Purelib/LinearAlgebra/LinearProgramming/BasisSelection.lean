@@ -97,7 +97,6 @@ end Basis
 
 variable (p : Program m n) (B : Basis m n)
 
-set_option genInjectivity false in
 /-- A nonsingular basis with a cached unit-scaled inverse of its original columns. -/
 structure BasisInverse where
   /-- The retained inverse matrix and its two multiplication identities. -/
@@ -142,7 +141,6 @@ theorem dictionary_label (pos : ∀ i, lexPos (F.perturbation i)) (i : Fin m) :
 
 end BasisInverse
 
-set_option genInjectivity false in
 /-- Classification of a candidate basis into singular, nonsingular with a failing row, or lexicographically feasible. -/
 inductive BasisSelection where
   /-- The original basis column matrix has determinant zero. -/

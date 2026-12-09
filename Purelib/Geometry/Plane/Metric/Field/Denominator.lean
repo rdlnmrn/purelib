@@ -381,7 +381,6 @@ public def affineGeodesicQuotient (saved : Admission metric domain)
     ring1
   rw [actual]
 
-set_option genInjectivity false in
 /-- Retain all four original quotient denominator floors of a coordinate matrix. -/
 private structure MatrixFloors (domain : Point Rational → Prop) (matrix : Matrix (RationalFunction 2)) where
   /-- The denominator floor of the upper-left matrix entry. -/

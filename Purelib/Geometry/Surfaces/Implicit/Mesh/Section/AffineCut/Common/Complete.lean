@@ -97,7 +97,6 @@ private theorem sweep_allLocated (mesh : SectionMesh proposal) :
   exact final.2.2.2.allLocated (sweep_geometry mesh (sufficientFuel shared) start regular)
     (trace.sufficientFuel_not_exhausted (Stage.start_planes mesh.manifold.incidence points))
 
-set_option genInjectivity false in
 /-- The complete retained common cut of one original closed mesh over both ambient partitions. -/
 public structure Completed (mesh : SectionMesh proposal) (target : box.Partition) where
   /-- The common refinement of both ambient partitions. -/

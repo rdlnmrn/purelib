@@ -39,7 +39,6 @@ open Purelib.RationalFunctions.Multivariate (RationalFunction)
 public abbrev BoxDomain (box : Box) (point : Point Rational) : Prop :=
   box.Contains ⟨point.x, point.y⟩
 
-set_option genInjectivity false in
 /-- Five original scalar readings whose positivity certifies the metric. -/
 public inductive Obligation where
   /-- The original first coefficient's squared denominator. -/
@@ -93,7 +92,6 @@ public def quotientVariation (input : RationalFunction 2) (box : Box)
     numerator.slope * box.diagonalSq
   else Quotient.differenceBound numerator sample.horner sample.squaredFloor * box.diagonalSq
 
-set_option genInjectivity false in
 /-- A leaf's unresolved test retains the original quotient and its actual failed margin.
 
 The denominator check retains its original sample and failed clearance.
@@ -113,7 +111,6 @@ public inductive Margin (input : RationalFunction 2) (box : Box) where
       (variation_eq : variation = quotientVariation input box sample)
       (unpaid : value ≤ 0 ∨ value ^ 2 / 4 < variation)
 
-set_option genInjectivity false in
 /-- A failed check retains its exact parameter box and its original metric expression. -/
 public structure Unresolved (pullback : Obligation → RationalFunction 2) where
   /-- The original metric obligation that remained unresolved. -/
@@ -123,7 +120,6 @@ public structure Unresolved (pullback : Obligation → RationalFunction 2) where
   /-- The actual failed margin retained on that box. -/
   margin : Margin (pullback obligation) box
 
-set_option genInjectivity false in
 /-- A physical point witnessing failure of metric domain or positive definiteness. -/
 public structure Violation (domain : Point Rational → Prop) (metric : Field) where
   /-- The physical point where the original metric is excluded. -/
@@ -152,7 +148,6 @@ public abbrev QuotientFloor (input : RationalFunction 2) (box : Box) :=
   {floor : Rational // 0 < floor ∧
     ∀ tag, box.Contains tag → floor ≤ input.eval (environment (⟨tag.re, tag.im⟩ : Point Rational))}
 
-set_option genInjectivity false in
 /-- A whole-box floor or the retained unresolved leaf checks for that same quotient. -/
 public inductive FloorSearch (input : RationalFunction 2) (box : Box) where
   /-- The original quotient has a certified floor. -/
@@ -284,7 +279,6 @@ public def Unresolved.scan (pullback : Obligation → RationalFunction 2) {box :
   let check (obligation : Obligation) := (checkMesh (pullback obligation) mesh).issues obligation
   check .xxDenominator ++ check .xyDenominator ++ check .yyDenominator ++ check .first ++ check .determinant
 
-set_option genInjectivity false in
 /-- The original bounded metric inspection and all its unresolved leaf obligations. -/
 public structure Attempt (box : Box) (pullback : Obligation → RationalFunction 2) (depth : Nat) where
   /-- The original parameter mesh used for the metric tests. -/
@@ -296,7 +290,6 @@ public structure Attempt (box : Box) (pullback : Obligation → RationalFunction
   /-- The unresolved checks are precisely those of the same preparation. -/
   unresolved_eq : unresolved = Unresolved.scan pullback mesh
 
-set_option genInjectivity false in
 /-- A bounded metric inspection either certifies all the floors or retains its actual failure. -/
 public inductive Check (domain : Point Rational → Prop) (box : Box)
     (pullback : Obligation → RationalFunction 2) (metric : Field) (depth : Nat) where

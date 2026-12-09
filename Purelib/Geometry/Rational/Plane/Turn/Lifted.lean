@@ -19,7 +19,6 @@ namespace Purelib.Geometry.Rational.Plane.Turn
 
 open Purelib.Data.Rat.Fraction (Rational)
 
-set_option genInjectivity false in
 /-- A normalized directed turn and signed winding in its original positive quadratic parameter. -/
 structure Lifted (parameter : Rational) where
   /-- Positivity of the retained original parameter. -/

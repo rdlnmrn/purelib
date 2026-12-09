@@ -92,7 +92,6 @@ public theorem reference_contains (weights : Fin 3 → Rational) (nonnegative : 
     (nonnegative 0) (nonnegative 1) (nonnegative 2) total ?_
   apply Point.ext <;> dsimp only [Affine.affineCombinationThree, reference, parameter, point] <;> ring1
 
-set_option genInjectivity false in
 /-- The checked cover and strict-interior separation of the actual right-face children.
 
 Both finite scans retain their original indexed occurrences. A compatible
@@ -109,7 +108,6 @@ public structure Coverage (rows : ∀ child, TargetFaceRows right index (childre
   /-- All ordered distinct pairs met the exact separation tests. -/
   separated : ∀ first last, ((pairs.get first).get last).Complete
 
-set_option genInjectivity false in
 /-- Verify the right-face chart against a bank of original admitted target children. -/
 public inductive Outcome (rows : ∀ child, TargetFaceRows right index (children child)) where
   /-- The exact chart was covered and every distinct child pair was separated. -/

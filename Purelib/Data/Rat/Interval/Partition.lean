@@ -24,7 +24,6 @@ open Purelib.Data.List
 open Purelib.Data.Rat
 
 @[expose] public section
-set_option genInjectivity false in
 /-- An ordered pair of rational endpoint readings without an ordering assumption. -/
 structure Interval where
   /-- The retained starting endpoint. -/ start : Fraction.Rational

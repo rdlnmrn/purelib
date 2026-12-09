@@ -163,7 +163,6 @@ private theorem root_sample (first last : Reading) (index : Fin 2) (sample : Nat
     rw [GeometricApproximation.neg_sample]
     ring1
 
-set_option genInjectivity false in
 /-- A degree-two indexed characteristic family at one retained coherent parameter.
 
 The two indices retain the ordered zero-factor roots, and their equations use the actual

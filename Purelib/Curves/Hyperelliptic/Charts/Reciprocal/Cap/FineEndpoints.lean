@@ -80,7 +80,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
     Geometry.Rational.Box}
   {capSample : Primitives.Sample cap differential index box}
 
-set_option genInjectivity false in
 /-- An original endpoint request with its cached evaluation on the exact retained cap sample. -/
 structure RetainedPoint (comparison : TerminalComparison.Data terminal differential)
     (source : PolynomialPullback.Sample terminal.preparation capSample) (point : Gaussian)

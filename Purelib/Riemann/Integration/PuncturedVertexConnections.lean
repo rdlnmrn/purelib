@@ -65,7 +65,6 @@ theorem onGrid (entry : StarEntry base point) : entry.cell ∈ base.bank.grid.ce
 
 open Purelib.Curves.Hyperelliptic.Branches in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- An actual star entry whose retained cell is the specified original cell.
 
 The entry and its list membership are stored with an exact cell equality, preserving the original classification owner.
@@ -121,7 +120,6 @@ namespace PuncturedVertexConnections
 
 open Purelib.Data.Gaussian in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- An original incident cell with its exact regular-grid location.
 
 The retained corner and regular-list index refer to the same original cell at the specified vertex. -/
@@ -210,7 +208,6 @@ theorem eq_of_cell (first last : RegularIncident base point)
   rfl
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- Two original incident steps connected through a retained regular middle cell.
 
 Both ordered steps use the actual incident-cell owners at the same vertex. -/

@@ -88,9 +88,9 @@ public def target_images_equivalent
   have imageRead : entry.image = charts.image position.1 incoming unit apart := entry.selected_image_eq
   let compared := compareAffineImages curve incoming reference apart sourceCache.2
     unit.value sourceCache.1.value units same
-  exact ⟨compared.1.transport
+  exact ⟨(compared.1.trans (preparedBase_equivalent curve reference sourceCache.2)).transport
       (congrArg (fun names : CoherentNamed × CoherentNamed => names.1.name) imageRead.symm) rfl,
-    compared.2.transport
+    (compared.2.trans (valueSamples_equivalent curve reference sourceCache.2 sourceCache.1.geometric)).transport
       (congrArg (fun names : CoherentNamed × CoherentNamed => names.2.name) imageRead.symm) rfl⟩
 
 end SourcePayments.Radial.BottomRightSelection

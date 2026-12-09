@@ -51,7 +51,6 @@ same retained feedback vector; an empty dimension has no row or column.
 
 end Companion
 
-set_option genInjectivity false in
 /-- Degree, normalization, leading-unit, feedback, and matrix specification laws for a `Companion`. -/
 structure CompanionLaws (polynomial : DensePolynomial K) (coefficients : List K) (leadingInverse : K)
     (feedback : Data.Vector K polynomial.natDegree) (matrix : SquareMatrix K polynomial.natDegree) : Prop where
@@ -72,7 +71,6 @@ structure CompanionLaws (polynomial : DensePolynomial K) (coefficients : List K)
   /-- The cached matrix consumes this same retained feedback vector. -/
   matrix_eq : matrix = Companion.matrixOfFeedback feedback
 
-set_option genInjectivity false in
 /-- A positive-degree original polynomial with its actual lower-coefficient, feedback and companion-matrix caches.
 
 The original polynomial determines every index through its natural degree.

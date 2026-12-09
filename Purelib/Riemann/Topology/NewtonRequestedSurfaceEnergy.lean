@@ -116,7 +116,6 @@ open Purelib.Data.Rat in
 
 open Purelib.Data in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- A paid surface-wide bank of original piece requests at a common depth and stage.
 
 The nested entries retain their original regular-face and piece indices, preflights and coarse meshes. Exact depth
@@ -246,7 +245,6 @@ open Purelib.Riemann.Readings in
 open Purelib.Algebra in
 open Purelib.Data in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- The nested original piece budgets with their cached finite surface total.
 
 The entries preserve every retained face and piece index and the exact sampled affine basis; the total equation names

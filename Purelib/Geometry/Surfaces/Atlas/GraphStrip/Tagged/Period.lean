@@ -443,7 +443,6 @@ private theorem uniformPeriodReading_later_sq_le {box : Box} {determinant coeffi
     (Arithmetic.add_le_add_direct charge (Basic.le_refl (quarterRadius (4 * (radius * content) ^ 2) earlier)))
     (by decide +kernel)).trans_eq rate)
 
-set_option genInjectivity false in
 /-- An actual coupled spatial and period reading with an arbitrary positive squared error request.
 
 The saved period grid supplies the spatial depth and the same original
@@ -492,7 +491,6 @@ reading and its later counterparts on the same box.
   exact (uniformPeriodReading_later_sq_le determinantBounds coefficientBounds lower positive determinantLower
     (depth_eq ▸ ordered)).trans_lt (request.later_accurate (Nat.le_refl request.stage))
 
-set_option genInjectivity false in
 /-- The original coupled native result with its independently sampled physical image.
 
 The native selection owns the period grid and the common original depth.

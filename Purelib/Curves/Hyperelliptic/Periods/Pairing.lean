@@ -418,7 +418,6 @@ complete synchronized cycle sum. -/
     Comparison.ofCoherentNamed_output_equivalent
       (periodPairingCycleProgramSumValue data row column)
 
-set_option genInjectivity false in
 /-- The only closure datum needed by the canonical finite Stokes boundary: the explicitly accumulated cycle-term
 primitive returns operationally to its displayed starting zero. Edge programs, endpoints, FTC identities, and the
 comparison with the period matrix are all derived. -/
@@ -764,7 +763,6 @@ diagonal. -/
 
 end StokesClosure
 
-set_option genInjectivity false in
 /-- Minimal independent first-relation data: diagonal entries are automatic, and skew-symmetry reconstructs the lower
 triangle, so only strict upper-triangular primitive closures are supplied. -/
 structure UpperTriangularStokesClosure {genus : Nat}

@@ -35,7 +35,6 @@ and no completed or infinite carrier is used.
 
 namespace Purelib.RootIsolation.Newton.Extraction.Separated.Source
 
-set_option genInjectivity false in
 /-- A retained raw source box meeting the original separated-Newton diagonal threshold.
 
 The source remains indexed by the current box, its original derivative separation and clearance, and the requested

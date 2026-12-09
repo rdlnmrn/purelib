@@ -159,7 +159,6 @@ variable {bounds : Charts.Reciprocal.ReciprocalPaddedInverse.UniformBounds regul
 
   (excision : AllHoles.Excision.AllHoleExcision allocated.family.single.grid lifted)
 
-set_option genInjectivity false in
 /-- The face acquisition is delayed until the remaining-band request has computed its floor. -/
 structure RemainingAcquisition where
   /-- The remaining-boundary comparison request on the original excision and acquired perimeter traces. -/ remaining :

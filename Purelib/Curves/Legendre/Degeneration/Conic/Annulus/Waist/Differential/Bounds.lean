@@ -1,7 +1,10 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
-public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist
+public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Coordinates
+public import Purelib.Curves.Legendre.Degeneration.Conic.Point
+public import Purelib.Curves.Legendre.Degeneration.Coordinates
+public import Purelib.Approximation.Gaussian.Name.Coherent.Transport
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Tangent
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
 public import Purelib.Data.Cached
@@ -47,7 +50,6 @@ open Purelib.Algebra.Quadratic (Pair)
 
 variable {radicand : Pair.Polynomial.Coefficients}
 
-set_option genInjectivity false in
 /-- The four raw cached polynomial and norm measurements on a labelled waist. -/
 structure RawBounds where
   /-- The original numerator's joint value and slope fold on the original spatial patch. -/
@@ -61,7 +63,6 @@ structure RawBounds where
 
 constructive_injectivity RawBounds
 
-set_option genInjectivity false in
 /-- The five derived magnitude and movement multipliers computed from the raw waist measurements. -/
 structure DerivedBounds where
   /-- The computed squared-magnitude bound for numerator times logarithmic velocity. -/
@@ -77,7 +78,6 @@ structure DerivedBounds where
 
 constructive_injectivity DerivedBounds
 
-set_option genInjectivity false in
 /-- Exact specification equalities linking raw and derived waist bounds to their original expressions. -/
 structure DataLaws (site : Fin 2) (parameter : Canonical) (differential : OddPowerDifferential radicand)
     (raw : RawBounds) (derived : DerivedBounds) : Prop where
@@ -101,7 +101,6 @@ structure DataLaws (site : Fin 2) (parameter : Canonical) (differential : OddPow
   /-- The root-movement slope consumes `derived.numeratorBound`. -/
   rootSlope_eq : derived.rootSlope = 512 * derived.numeratorBound
 
-set_option genInjectivity false in
 /-- Cached magnitude and two-movement coefficient budgets for an original differential on a labelled waist.
 
 The original site, parameter and differential remain indices. The polynomial

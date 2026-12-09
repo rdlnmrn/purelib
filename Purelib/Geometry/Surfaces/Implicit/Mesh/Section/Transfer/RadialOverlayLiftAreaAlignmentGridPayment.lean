@@ -110,7 +110,6 @@ public def payQuarterGap (saved : Inspection firstMass lastMass firstChild lastC
     exact saved.abs_quarterGap_le firstMatched lastMatched allowance
       (fun left right leaf => (paid left right leaf).property)⟩
 
-set_option genInjectivity false in
 /-- The comparison of the original native contributions to one common child.
 
 A rejected match retains the exact shared grid, the original failing

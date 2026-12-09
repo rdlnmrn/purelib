@@ -766,7 +766,6 @@ theorem le_maxRatList {xs : List Rational} {x : Rational} (hMem : x ∈ xs) : x 
 
 /-! ## Shared scalar extension and radial-bound sub-records -/
 
-set_option genInjectivity false in
 /-- Nontriviality and injective ring-homomorphism laws for a `ScalarExtension`. -/
 structure ScalarExtensionLaws (Scalar : Type) [CommRing Scalar] (embed : Canonical → Scalar) : Prop where
   /-- Nontriviality `1 ≠ 0` in `Scalar`. -/
@@ -784,7 +783,6 @@ structure ScalarExtensionLaws (Scalar : Type) [CommRing Scalar] (embed : Canonic
   /-- Embedding is injective. -/
   embed_injective : Function.Injective embed
 
-set_option genInjectivity false in
 /-- Retained finite commutative splitting algebra together with its injective ring
 embedding from `Canonical`. -/
 structure ScalarExtension where
@@ -857,7 +855,6 @@ theorem embed_pow (ext : ScalarExtension) (a : Canonical) (k : Nat) :
 
 end ScalarExtension
 
-set_option genInjectivity false in
 /-- Certified radial quadrance ceiling `< 1` for inside roots and floor `> 1` for outside roots. -/
 structure RadialBounds where
   /-- Certified radial quadrance ceiling `< 1` for all inside roots. -/
@@ -873,7 +870,6 @@ structure RadialBounds where
 
 /-! ## Direct factorization of a nonzero-constant polynomial recurrence -/
 
-set_option genInjectivity false in
 /-- Monic inside core polynomial factor `P_-(z) = ∏_{inside} (z - λ_i)^{m_i}` with its degree and ordered blocks. -/
 structure CoreInsideFactor (extension : ScalarExtension) where
   /-- Number of inside roots counted with multiplicity. -/
@@ -887,7 +883,6 @@ structure CoreInsideFactor (extension : ScalarExtension) where
   /-- `poly` is monic of exact degree `degree`. -/
   poly_monic : IsMonic poly degree
 
-set_option genInjectivity false in
 /-- Outside Wiener–Hopf polynomial factor `P_+(z) = c * ∏_{outside} (z - μ_j)^{n_j}`
 together with its ordered outside root blocks and explicit unit inverse of `P_+(0)`. -/
 structure OutsideFactor (extension : ScalarExtension) (leadingCoeff : Canonical) where
@@ -902,7 +897,6 @@ structure OutsideFactor (extension : ScalarExtension) (leadingCoeff : Canonical)
   /-- Exact unit identity `poly.eval 0 * constInv = 1`. -/
   const_unit : poly.eval 0 * constInv = 1
 
-set_option genInjectivity false in
 /-- Finite Wiener–Hopf polynomial splitting `P(z) = P_-(z) P_+(z)` for a boundary-clear
 normalized polynomial `P` with `P(0) ≠ 0`, constructed directly over its retained
 `RootRecurrence` splitting algebra. -/
@@ -1165,7 +1159,6 @@ end CoreFactorization
 
 /-! ## Complete finite Wiener–Hopf factorization for any boundary-clear scalar Laurent symbol -/
 
-set_option genInjectivity false in
 /-- Monic inside Wiener–Hopf polynomial factor `P_-(z) = z^{zeroMultiplicity} * P_{-,core}(z)`
 together with its zero-root compensation and ordered nonzero-root inside blocks. -/
 structure InsideFactor (extension : ScalarExtension) (zeroMultiplicity : Nat) where
@@ -1190,7 +1183,6 @@ structure InsideFactor (extension : ScalarExtension) (zeroMultiplicity : Nat) wh
   /-- `poly` is monic of exact degree `degree`. -/
   poly_monic : IsMonic poly degree
 
-set_option genInjectivity false in
 /-- Explicit finite Wiener–Hopf factorization `f(z) = z^w f_-(z) f_+(z)` of a boundary-clear
 scalar Laurent symbol, retaining algebraic root blocks, zero-root compensation, an explicit
 unit inverse of `f_+(0)`, and certified radial tail bounds. -/

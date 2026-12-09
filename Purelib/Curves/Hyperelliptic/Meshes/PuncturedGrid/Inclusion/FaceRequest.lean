@@ -168,7 +168,6 @@ section
 attribute [local irreducible] IncludedRequest.Fragments IncludedRequest.Entries
   IncludedRequest.Indices IncludedRequest.Count
 
-set_option genInjectivity false in
 /-- The retained primitive, fragment and scalar requests for an included original regular face.
 
 The scalar floor is fixed before acquiring the original parent primitives, and the retained fragment count pays every
@@ -245,7 +244,6 @@ The retained cover fixes the piece count before its scalar floor is imposed on t
   included frames sheet source differential minimum target domains)
     (extra : List Gaussian) := FaceScalarBudgets.meshes (request.points extra) request.scalars
 
-set_option genInjectivity false in
 /-- The shared meshes and actual retained primitive sum for an included original face.
 
 All meshes consume the supplied numerical bank, and the cached sum carries its paid scalar error bound. -/

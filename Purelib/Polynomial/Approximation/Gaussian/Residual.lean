@@ -9,7 +9,6 @@ import Purelib.Approximation.Gaussian.Sequence.Constant
 public import Purelib.Polynomial.Dense.Gaussian.LinearFactor
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Algebra.Ring.Normalization
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
@@ -27,7 +26,6 @@ public section
 namespace Purelib.Polynomial.Approximation.Gaussian
 
 open Purelib
-open Purelib.Algebra.Ring
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
@@ -38,7 +36,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 
-set_option genInjectivity false in
 /-- One retained quantitative polynomial residual program linked to its unchanged original coherent channel.
 
 The certificate keeps the actual sample program and scale rather than only an
@@ -94,21 +91,33 @@ theorem cast_polynomial_source {first second : CoefficientPolynomial} {channel :
   cases same
   rfl
 
+/-- A shrinking residual on any retained geometric realization forces the coherent polynomial evaluation to vanish.
+
+The computed operational comparison uses the stated polynomial and the original channel.
+There is no degree restriction and no exact-root test on individual samples.
+-/
+def eval_equiv_zero_of_residual_bound (polynomial : CoefficientPolynomial) (channel : CoherentNamed)
+    (source : GeometricApproximation) (equivalent : NamedEquivalent channel.name source.toApproximation.toNamed)
+    (scale : Rational) (nonnegative : 0 ≤ scale)
+    (bound : ∀ index, normSq (polynomial.eval (source.sample index)) ≤ quarterRadius scale index) :
+    NamedEquivalent (Horner.polynomialEval polynomial channel).name (CoherentNamed.Coherence.exact 0).name :=
+  (CoherentEvaluation.evaluate_agrees polynomial channel source equivalent).trans
+    (Sequence.Name.Exact.equivalent_zero_of_residual_bound (Evaluation.evaluate polynomial source).toApproximation
+      scale nonnegative bound)
+
 /-- Quantitative all-index residuals imply operational polynomial zero on the unchanged original coherent channel. -/
 def equation {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
     (residual : Residual polynomial channel) :
-    NamedEquivalent (Horner.polynomialEval polynomial channel).name (CoherentNamed.Coherence.exact 0).name := by
-  let evaluated := Evaluation.evaluate polynomial residual.source
-  have bound : ∀ index, normSq (evaluated.toApproximation.sample index - 0) ≤
-      quarterRadius residual.scale index := by
-    intro index
-    change normSq (polynomial.eval (residual.source.sample index) - 0) ≤ _
-    rewrite [Normalization.sub_zero]
-    exact residual.bound index
-  let zero := Sequence.Equivalence.equivalent_constant evaluated.toApproximation 0 residual.scale
-    residual.scale_nonnegative bound
-  let agreement := CoherentEvaluation.evaluate_agrees polynomial channel residual.source residual.equivalent
-  exact agreement.trans (zero.toNamed.trans (Sequence.Name.Exact.exact_toConstantNamed 0).symm)
+    NamedEquivalent (Horner.polynomialEval polynomial channel).name (CoherentNamed.Coherence.exact 0).name :=
+  eval_equiv_zero_of_residual_bound polynomial channel residual.source residual.equivalent
+    residual.scale residual.scale_nonnegative residual.bound
+
+/-- If the channel agrees with an exact reading, its annihilator vanishes at that reading. -/
+theorem eval_eq_zero_of_exact {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
+    (residual : Residual polynomial channel) {point : Canonical}
+    (reading : NamedEquivalent channel.name (CoherentNamed.Coherence.exact point).name) :
+    polynomial.eval point = 0 :=
+  Horner.eval_eq_of_exact polynomial reading residual.equation
 
 /-- An exact Gaussian channel retains its computed degree-one polynomial and zero residual sample program. -/
 @[expose] def exact (point : Canonical) : Residual (Dense.Gaussian.LinearFactor.linearFactor point)

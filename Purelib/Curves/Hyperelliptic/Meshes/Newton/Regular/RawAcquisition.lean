@@ -89,7 +89,6 @@ variable {newSheet : Fin 2} {floor : Nat}
   (raw : RawRequest.RegularRawRequest prepared observations preparation radius
     regular newSheet floor)
 
-set_option genInjectivity false in
 /-- Retain the complete regular raw samples and the numerical banks they consume at one stage.
 
 The polynomial bank and primitive cache are stored together with the sample package indexed by those exact banks. -/

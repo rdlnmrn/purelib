@@ -22,7 +22,6 @@ representative is selected from an equivalence class.
 
 namespace Purelib.Measure
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- Retain a rational observable together with its exact evaluation through the original finite event signature.
 

@@ -50,7 +50,6 @@ open Purelib.Data.Gaussian
 
 /-! ### Returned rational power lifts -/
 
-set_option genInjectivity false in
 /-- Fully finite evidence attached to one returned owner after
 `additional+1` positive parameter circuits.  The source is a rational
 polygonal sample lift.  Its power is compared, edge by edge, with the

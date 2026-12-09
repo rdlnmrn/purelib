@@ -29,7 +29,6 @@ open _root_.Purelib.Polynomial.Dense.Basic renaming CoefficientPolynomial -> Den
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Data
 
-set_option genInjectivity false in
 /-- A finite certificate that two dense Gaussian polynomials are coprime.
 
 The original completed Euclidean result and both scaled coefficient polynomials

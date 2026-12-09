@@ -265,7 +265,6 @@ theorem siteAnchor_ne {polynomial : CanonicalCoefficients.CoefficientPolynomial}
         (boxes.trackAt right).initial.box.contains_anchor
 
 open Purelib.Curves.Hyperelliptic.Branches.BranchIsolation in
-set_option genInjectivity false in
 /-- The original degree-complete finite family of retained branch tracks.
 
 Persistent arithmetic and coherent names share the exact retained anchors. Higher-degree tracks keep their original

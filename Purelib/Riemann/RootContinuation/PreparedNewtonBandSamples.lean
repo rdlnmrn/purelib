@@ -321,7 +321,6 @@ theorem dyadic_prepared_integral_rate (fixed : DifferentialProfile profile diffe
 
 end Sample
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial.Dense.Gaussian in
@@ -349,7 +348,6 @@ structure PreparedBandRequest {p : Basic.CanonicalCoefficients.CoefficientPolyno
 
 constructive_injectivity PreparedBandRequest
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial.Dense.Gaussian in
@@ -377,7 +375,6 @@ structure PreparedBandSelection {p : Basic.CanonicalCoefficients.CoefficientPoly
 
 constructive_injectivity PreparedBandSelection
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- A positive retained band request size bounded by the original radius and one, with exact rate payment. -/
 structure PreparedBandBudget (rate target radius : Fraction.Rational) where

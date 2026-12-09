@@ -43,7 +43,6 @@ The retained state and line clearances determine its exact eight-cell grid.
 
 namespace Purelib.RootIsolation.Exact.Extraction
 
-set_option genInjectivity false in
 /-- Retain one extracted winding-one track and its original eight-cell complement.
 
 The supplied positive region indexes the retained grid. Its center is the

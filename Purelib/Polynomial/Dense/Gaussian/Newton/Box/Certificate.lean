@@ -36,7 +36,6 @@ nonzero-winding box has an explicitly small rational residual.
 
 namespace Purelib.Polynomial.Dense.Gaussian.Newton.Box.Certificate
 
-set_option genInjectivity false in
 /-- Proof-bearing finite output of the small raw-winding Newton step, using
 only the displayed derivative-separation resource actually consumed by the
 calculation. -/

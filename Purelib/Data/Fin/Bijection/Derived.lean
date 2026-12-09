@@ -15,7 +15,6 @@ public section
 
 namespace Purelib.Data.Fin.Bijection
 
-set_option genInjectivity false in
 /-- A finite-index permutation action closed under pointwise agreement.
 
 Membership concerns the original two-sided bijections. The closure fields

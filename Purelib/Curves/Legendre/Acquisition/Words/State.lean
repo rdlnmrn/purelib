@@ -54,7 +54,6 @@ open Purelib.Approximation.Gaussian.Provenance.Rational.Basic (RationalSidecar)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Basic (Provider)
 
-set_option genInjectivity false in
 /-- The retained search state and optional semantic evidence for word preparation.
 
 Provenance, an all-matrix preparation provider and unsigned imaginary separation remain separate optional data tied to
@@ -97,7 +96,6 @@ inductive Route where
     near-boundary evidence. -/ | near
   deriving DecidableEq
 
-set_option genInjectivity false in
 /-- A retained word-preparation update with its route and persistence guarantees.
 
 The update preserves exact provenance and the request index, and every possible value at its new source remains possible

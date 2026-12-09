@@ -137,7 +137,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- A cached original increment and error bound compared to one retained numerical value.
 
 Exact readbacks identify the expected increment and error formula, while the stored inequality concerns their actual
@@ -152,7 +151,6 @@ structure IncrementComparison (expected actual : Basic.Canonical) (error : Fract
 
 constructive_injectivity IncrementComparison
 
-set_option genInjectivity false in
 /-- An original prepared patch with containment of the exact parent endpoint.
 
 The neighborhood count and original parent remain indices of the retained patch and finish witness. -/
@@ -175,7 +173,6 @@ attribute [local irreducible] differentialNumerator movement quarterRadius
   Purelib.Polynomial.Dense.Basic.DensePolynomial.scale
   CenteredEdge.model PreparedPatch.neighborhood
 
-set_option genInjectivity false in
 /-- The original covered patch, indexed model and certified increment comparison.
 
 The record retains the actual neighborhood owner and model index together with the exact prepared-child
@@ -254,7 +251,6 @@ open Purelib.Curves.Hyperelliptic in
       other parent) :=
   ⟨patch.bounds, patch.seed⟩
 
-set_option genInjectivity false in
 /-- Primitive comparisons for both differential rows of the original paired-parent bank.
 
 Each head retains the same count and model index for its actual first and second refinements; the tail stays indexed by

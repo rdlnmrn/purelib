@@ -273,7 +273,6 @@ theorem errors_bounded (shared : CommonMeshes.FaceSharedMeshes budgets numerics)
       rw [Aggregate.countCoordinate_eq] at tailScalar
       exact (Fraction.Order.Arithmetic.add_le_add_direct firstScalar tailScalar).trans_eq (by ring1)
 
-set_option genInjectivity false in
 /-- Value-readback, count, allowance and comparison-bound laws for `MeshWordReadings`. -/
 structure MeshWordReadingsLaws (shared : CommonMeshes.FaceSharedMeshes budgets numerics)
     (assigned : GridLiftedMesh.LiftedMesh.PathFaces mesh path)
@@ -295,7 +294,6 @@ structure MeshWordReadingsLaws (shared : CommonMeshes.FaceSharedMeshes budgets n
   /-- The original corner and shared-mesh totals satisfy the retained complete-word bound. -/
   accurate : Gaussian.Norm.Basic.normSq (cornerValue - value) ≤ bound
 
-set_option genInjectivity false in
 /-- Paired cached word readings on the retained face occurrences.
 
 Both lists retain reversed edges and repeated sheets in the original order.

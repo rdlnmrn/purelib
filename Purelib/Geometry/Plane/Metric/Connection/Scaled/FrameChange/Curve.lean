@@ -221,7 +221,6 @@ namespace Trace
 
 end Trace
 
-set_option genInjectivity false in
 /-- Specification and source-indexed reading laws for a retained coordinate trace. -/
 structure CoordinateTraceLaws (change : FrameChange scaled pullback) {curve : RationalCurve}
     {start stop : Rational} (prepared : Turning.Prepared curve start stop)
@@ -248,7 +247,6 @@ structure CoordinateTraceLaws (change : FrameChange scaled pullback) {curve : Ra
       ((partials.get 0).get 1).eval (Point.environment (⟨time, 0⟩ : Point Rational))⟩ : Point Rational) =
       change.coordinateTangent (prepared.chartPoint time) (prepared.chartTangent time)
 
-set_option genInjectivity false in
 /-- Retained source map, clearing, composite frame-coordinate map, first-partial banks and source-indexed readings. -/
 structure CoordinateTrace (change : FrameChange scaled pullback) {curve : RationalCurve} {start stop : Rational}
     (prepared : Turning.Prepared curve start stop) where
@@ -318,7 +316,6 @@ theorem coordinateFirst {change : FrameChange scaled pullback} {curve : Rational
 
 end CoordinateTrace
 
-set_option genInjectivity false in
 /-- Retained horizontal restriction, output curve preparation, derivative bank and coordinate-to-output laws. -/
 structure OutputCurveTrace {change : FrameChange scaled pullback} {curve : RationalCurve} {start stop : Rational}
     {prepared : Turning.Prepared curve start stop} (coordinate : CoordinateTrace change prepared) where
@@ -348,7 +345,6 @@ structure OutputCurveTrace {change : FrameChange scaled pullback} {curve : Ratio
 
 constructive_injectivity OutputCurveTrace
 
-set_option genInjectivity false in
 /-- Retained composed frame forms, bivariate contraction integrand and horizontal univariate expression. -/
 structure IntegrandTrace {change : FrameChange scaled pullback} {curve : RationalCurve} {start stop : Rational}
     {prepared : Turning.Prepared curve start stop} (coordinate : CoordinateTrace change prepared) where
@@ -371,7 +367,6 @@ structure IntegrandTrace {change : FrameChange scaled pullback} {curve : Rationa
 
 constructive_injectivity IntegrandTrace
 
-set_option genInjectivity false in
 /-- A retained quotient-curve realization of the original frame change along one original prepared curve.
 
 The original frame change and source preparation remain indices. The bank
@@ -1499,7 +1494,6 @@ def relativeFormula (sourcePartials : RationalMap.FirstDerivatives)
       (RationalFunction.mul mixed ((sourcePartials.get 0).get 1)),
     RationalFunction.mul density ((sourcePartials.get 0).get 1)⟩
 
-set_option genInjectivity false in
 /-- The relative curve retains three actual scalar compositions and the same source clearing and derivative owners.
 
 Only missing relative-frame map, derivative and prepared-curve data are
@@ -2393,7 +2387,6 @@ def physicalFormula (value : Relative trace sourceDensity) : RationalMap :=
     RationalFunction.div
       (RationalFunction.add (RationalFunction.mul first.x last.y) (RationalFunction.mul first.y last.x)) clearing⟩
 
-set_option genInjectivity false in
 /-- A physical-frame curve retains only its missing quotient map, first bank and complete prepared restriction.
 
 The original Trace and Relative cache remain indices. No programme, head,

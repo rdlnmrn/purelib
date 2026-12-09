@@ -35,7 +35,6 @@ open Purelib.Polynomial
 open Purelib.RationalFunctions
 open Purelib.RootIsolation
 
-set_option genInjectivity false in
 /-- One common safe split.  Its cut avoids every member of every reduced
 chain used by the aligned classifiers.
 
@@ -134,7 +133,6 @@ certificates. -/
       leftContracts := contraction.1
       rightContracts := contraction.2 }
 
-set_option genInjectivity false in
 /-- Finite common binary subdivision syntax.
 
 Each terminal constructor stores its original proper cell. Every split
@@ -320,7 +318,6 @@ public theorem build_cellEventCount_sum
       exact (Data.List.Fold.sum_append Data.Int.Arithmetic.zero_add
         Data.Int.Arithmetic.add_assoc _ _).symm
 
-set_option genInjectivity false in
 /-- The retained result of the original deterministic leaf-location program.
 
 The selected original leaf is retained together with its occurrence

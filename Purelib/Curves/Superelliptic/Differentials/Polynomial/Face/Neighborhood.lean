@@ -64,7 +64,6 @@ variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial
   {prepared : FaceEvaluation rows nonzero budget mesh coordinates} {polynomial : CoefficientPolynomial}
   {current : Nat} {sampled : Sampling prepared polynomial current}
 
-set_option genInjectivity false in
 /-- Actual canonical mixed/factor/reference streams and their same-index sample product. -/
 structure CoefficientStreams (coefficient factor reference : CoherentNamed) : Type where
   /-- The canonical geometric stream for the full mixed coefficient name. -/
@@ -108,7 +107,6 @@ end CoefficientStreams
     {first : GeometricApproximation.ApartTail streams.first.val //
       first.1 = product.val.1 ∧ first.2.lowerSq = product.val.2.lowerSq / (1 + streams.second.val.centerBound)}
 
-set_option genInjectivity false in
 /-- Retain the original full mixed sum, its same common sheet power, actual streams, paid tails and one saved reading.
 
 The coefficient is the unchanged ordered sum. No termwise norm sum replaces

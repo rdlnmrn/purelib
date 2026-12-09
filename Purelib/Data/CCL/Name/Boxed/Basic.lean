@@ -25,7 +25,6 @@ open Purelib.Data.CCL.Encoding in
 open Purelib.Data.Gaussian in
 open Purelib.Data.List in
 open Purelib.Geometry.Rational in
-set_option genInjectivity false in
 /-- Retain an inhabited nonzero CCL word cylinder and a rational box enclosing all its possible values.
 
 The certificate stores the exact word, a nonzero represented Gaussian witness and the enclosing box. Its enclosure proof
@@ -74,14 +73,29 @@ end Certificate
 
 end Purelib.Data.CCL.Name.Boxed.Basic
 
-end
+namespace Purelib.Data.CCL.Name.Boxed
 
-section
-@[expose] public section
+open Encoding.Parser.Semantics.Prefix (Represented)
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Geometry.Rational (Box)
 
-namespace Purelib.CCL.Translation
-namespace Ball
-end Ball
-end Purelib.CCL.Translation
+/-- An inhabited raw word whose entire cylinder, including a possible zero, lies in the requested box. -/
+structure Cover (word : List Bool) (box : Box) where
+  /-- A nonzero representative of this exact word. -/
+  witness : Canonical
+  /-- The representative can witness an ordinary boxed-name certificate. -/
+  nonzero : witness ≠ 0
+  /-- The retained word represents this witness. -/
+  represented : Represented word witness
+  /-- Every represented point belongs to the target. -/
+  contains : ∀ {z}, Represented word z → box.Contains z
+
+constructive_injectivity Cover
+
+/-- Take the ordinary boxed certificate with the same word, target and retained witness. -/
+def Cover.certificate {word : List Bool} {box : Box} (cover : Cover word box) : Basic.Certificate :=
+  ⟨word, box, cover.witness, cover.nonzero, cover.represented, fun _ => cover.contains⟩
+
+end Purelib.Data.CCL.Name.Boxed
 
 end

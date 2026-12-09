@@ -84,7 +84,6 @@ in the original constructive rational carrier. -/
 theorem oneInside :
     (0 : Coordinate) <= 1 ∧ (1 : Coordinate) <= 1 := by decide
 
-set_option genInjectivity false in
 /-- Two original Gaussian names with their operational equivalence certificate.
 
 The bridge retains both endpoints of the equivalence rather than replacing either name with a chosen common

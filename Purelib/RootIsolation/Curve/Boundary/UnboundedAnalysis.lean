@@ -39,7 +39,6 @@ provenance and equality ownership.
 
 namespace Purelib.RootIsolation.Curve.Boundary.Unbounded
 
-set_option genInjectivity false in
 /-- Total finite analysis corresponding to each kind of boundary
 description. -/
 inductive Outcome (p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial)
@@ -68,7 +67,6 @@ inductive Outcome (p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPol
 
 constructive_injectivity Outcome
 
-set_option genInjectivity false in
 /-- A boundary description paired with its executed analysis. -/
 structure AnalyzedBoundary
     (p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial) (reference :

@@ -25,7 +25,6 @@ open Purelib.Data.List
 private theorem intervalEdges_length (segments : Nat) : (intervalEdges segments).length = segments :=
   OfFn.Basic.length_ofFn
 
-set_option genInjectivity false in
 /-- Two triangulations retain one connected common edge interval in opposite orientations.
 
 In both original vertex banks, the common interval occupies the initial

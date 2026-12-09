@@ -31,7 +31,6 @@ complex value.
 
 namespace Purelib.Approximation.Gaussian
 
-set_option genInjectivity false in
 /-- A finite certified expression package. The public constructors below compute the coherent output and increment this
 explicit finite node count. -/
 structure Expression where

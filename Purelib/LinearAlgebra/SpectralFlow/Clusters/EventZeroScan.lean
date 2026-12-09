@@ -27,7 +27,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Riemann.RootContinuation.CoherentRoot (GaussianPolynomial Box WindingOneTrack CertifiedName)
 open Purelib.RootIsolation
 
-set_option genInjectivity false in
 /-- Consecutive coefficient zeros or the first unresolved exact division.
 
 The list is the original ascending coefficient list. Each successful entry retains the same

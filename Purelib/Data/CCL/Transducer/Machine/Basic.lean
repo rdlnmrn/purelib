@@ -25,7 +25,6 @@ namespace Purelib.Data.CCL.Transducer
 
 open Purelib.Data.CCL.Transducer in
 open Purelib.Data.List in
-set_option genInjectivity false in
 /-- Retain a transducer mode with its emitted prefix and exact pending bit queue.
 
 The mode keeps its original process owner and dependent certificates. The two words distinguish bits already returned

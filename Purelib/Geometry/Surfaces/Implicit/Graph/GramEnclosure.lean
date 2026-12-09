@@ -25,7 +25,6 @@ open Interval.Arithmetic (reciprocal reciprocal_contains)
 open Purelib.Geometry.Plane.Metric (Gram)
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 
-set_option genInjectivity false in
 /-- The three induced Gram coefficients and their determinant enclosed at the same original gradient.
 
 The gradient intervals use the graph coordinate order, with the dependent

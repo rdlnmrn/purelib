@@ -39,7 +39,6 @@ input or root is selected.
 
 open Purelib.Approximation
 
-set_option genInjectivity false in
 /-- One original Horner step's retained coefficient, numerical product and updated accumulator.
 
 The view stores existing coherent-name owners and exact construction equations.
@@ -265,6 +264,13 @@ and initial accumulator. -/
     (CoherentNamed.Coherence.exact 0)
     polynomial.coeffs
 
+/-- Evaluating the same coefficient table on equivalent inputs gives equivalent named values. -/
+def polynomialEval_respects (polynomial : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial)
+    {left right : CoherentNamed} (same : NamedEquivalent left.name right.name) :
+    NamedEquivalent (polynomialEval polynomial left).name (polynomialEval polynomial right).name :=
+  horner_respects left right (CoherentNamed.Coherence.exact 0) (CoherentNamed.Coherence.exact 0)
+    same (NamedEquivalent.refl _) polynomial.coeffs
+
 /-- At a displayed rational input, CCL Horner evaluation retains the exact polynomial value.
 
 The original ordered coefficient list is folded from the exact zero
@@ -279,6 +285,15 @@ with its terminating rational readback. -/
       (Gaussian.Name.Basic.Named.exact
         (polynomial.eval input)) := by
   exact horner_exact input 0 polynomial.coeffs
+
+/-- Exact input and output readings of a coherent Horner evaluation give the literal polynomial value. -/
+theorem eval_eq_of_exact (p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial)
+    {channel : CoherentNamed} {point value : Gaussian.Basic.Canonical}
+    (reading : NamedEquivalent channel.name (CoherentNamed.Coherence.exact point).name)
+    (evaluated : NamedEquivalent (polynomialEval p channel).name (CoherentNamed.Coherence.exact value).name) :
+    p.eval point = value := by
+  have actual := (polynomialEval_exact p point).symm.trans ((polynomialEval_respects p reading).symm.trans evaluated)
+  exact actual.constant_samples_eq _ value (fun _ => rfl) (fun _ => rfl)
 
 end
 

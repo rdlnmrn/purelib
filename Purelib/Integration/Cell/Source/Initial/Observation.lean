@@ -19,7 +19,6 @@ namespace Purelib.Integration.SourceFrontier.Initial.Observation
 open Purelib.Computation.Query
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- A target-source reply at a tag other than the requested rational point. -/
 structure InvalidTag where
   /-- The rational target point actually requested. -/ requested : Fraction.Rational

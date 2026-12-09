@@ -35,7 +35,6 @@ open Purelib.Integration.SourceFrontier.Comparison.Observation
 open Purelib.Integration.SourceFrontier.Continuous
 open Purelib.Integration.SourceFrontier.Continuous.Observation
 
-set_option genInjectivity false in
 /-- An original retained exponential runner request and one independent comparison-stage request. -/
 structure Input (policy rightPolicy : Geometry.Policy) (schedule rightSchedule : PositiveStride)
     (extraDepth rightExtra : Nat) where
@@ -119,7 +118,6 @@ instance : DecidableEq (Selected input) := by
   intro first second
   exact isTrue (Subtype.ext (first.property.trans second.property.symm))
 
-set_option genInjectivity false in
 /-- One original fresh-stage, saved-frontier or common-comparison source request. -/
 inductive SourceOperation (selected : Selected input) where
   /-- A fresh original stage or its common comparison. -/ | fresh
@@ -172,7 +170,6 @@ instance : DecidableEq (Question input) := by
         exact isTrue rfl
       · exact isFalse (fun equal => same (by cases equal; rfl))
 
-set_option genInjectivity false in
 /-- A fresh-stage, saved-frontier or common-comparison reply with its original owner. -/
 inductive SourceResponse (selected : Selected input) where
   /-- The original two-stage source reply. -/ | fresh
@@ -196,7 +193,6 @@ abbrev ModelExecution := Receipt.Cache.Certified (Model.modelSource input.retain
 abbrev ModelReadState :=
   Receipt.Cache.ReadState (Model.modelSource input.retained) input.receiptBank (Question input) (Reply input)
 
-set_option genInjectivity false in
 /-- The certified model execution and the read state that actually produced it.
 
 The trace equality binds the projected execution to the same ordered receipt
@@ -297,7 +293,6 @@ theorem CertifiedModelRead.firstReceipt_index (read : CertifiedModelRead input)
 /-- The original successful runner record indexed by its exact retained program. -/
 abbrev Recorded := Record.Recorded input.retained.program input.request input.count
 
-set_option genInjectivity false in
 /-- The first invalid operation or actual original runner failure in the combined construction. -/
 inductive Failure where
   /-- A model miss received a wrong operation or a receipt for another original index. -/ | model
@@ -322,7 +317,6 @@ inductive Failure where
       (step : Producer.Continuation (producer (Horner.Real.finiteModulus saved.receipt.selection.depth)) saved.left)
       (invalid : Comparison.Observation.Failure)
 
-set_option genInjectivity false in
 /-- The actual runner record and selected receipt from one completed model acquisition. -/
 structure Chosen where
   /-- The complete logical receipt execution and actual updated bank. -/ completed : CachedExecution input
@@ -340,7 +334,6 @@ abbrev SavedStep (saved : Runner.Saved input.retained input.right) :=
   Continuation.CertifiedStep (Horner.Real.finiteModulus saved.receipt.selection.depth)
     saved.left saved.leftBank input.accuracy
 
-set_option genInjectivity false in
 /-- The actual fresh comparison, reused saved comparison or certified saved-frontier refinement. -/
 inductive SourceProgress (chosen : Chosen input) : Runner.Saved input.retained input.right → Type where
   /-- Both original stage constructions supplied this actual common comparison. -/ | fresh
@@ -370,7 +363,6 @@ inductive SourceProgress (chosen : Chosen input) : Runner.Saved input.retained i
   | _, .reused _ _ _ _ => true
   | _, _ => false
 
-set_option genInjectivity false in
 /-- The actual runner, selected receipt, retained source frontiers and common comparison. -/
 structure Result extends Chosen input where
   /-- The actual retained source frontiers, banks and common comparison. -/ comparison :

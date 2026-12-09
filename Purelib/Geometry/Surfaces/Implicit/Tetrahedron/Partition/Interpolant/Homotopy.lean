@@ -36,7 +36,6 @@ variable {box : Box} {first last : box.Partition} {equation : Sparse Rational 3}
   {source : SectionVolume equation first} {target : SectionVolume equation last}
   {shared : CommonRefinement first last}
 
-set_option genInjectivity false in
 /-- The two actual original affine readings of one common ambient vertex.
 
 Both original locations retain their tetrahedra and exact barycentric
@@ -107,7 +106,6 @@ private theorem generated_inside (partition : box.Partition)
   rw [read, leaf.tetrahedronVertices_eq, spatialCoordinate_assembled coordinate axis]
   exact leaf.tetrahedronCoordinate_contains (modNat cell) axis slot
 
-set_option genInjectivity false in
 /-- The finite original endpoint samples indexed by one checked common ambient vertex bank.
 
 The common box refinement retains both original leaf parents. Its

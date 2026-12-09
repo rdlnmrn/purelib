@@ -36,7 +36,6 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.RootIsolation.Residual
 open Purelib.Riemann.RootContinuation
 
-set_option genInjectivity false in
 /-- A retained original sample program with its computed coefficient-localization data and residual scale.
 
 The decomposition concerns the original polynomial's exact normalization,
@@ -149,7 +148,6 @@ theorem factor_eq_ofResidual (polynomial : CoefficientPolynomial) (degreePositiv
 
 variable {polynomial : CoefficientPolynomial} {original : GeometricApproximation}
 
-set_option genInjectivity false in
 /-- Specification equalities and scan bounds for one finite residual-localization observation. -/
 structure ObservationLaws (preparation : Preparation polynomial original) (current : Nat)
     (epsilon target : Rational) (index : Nat) (sample : Canonical) : Prop where
@@ -169,7 +167,6 @@ structure ObservationLaws (preparation : Preparation polynomial original) (curre
   /-- The actual normalized original polynomial reading meets the same computed target. -/
   residualSmall : normSq (polynomial.normalize.eval sample) < target
 
-set_option genInjectivity false in
 /-- One actual finite refinement request and its same-sample original multiplicity localization.
 
 The result retains the computed target, returned index and exact original

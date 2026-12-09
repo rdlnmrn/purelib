@@ -27,7 +27,6 @@ variable (leftState : (producer leftModulus).integrationProcess.State)
 variable (rightState : (producer rightModulus).integrationProcess.State)
 variable (leftRequest rightRequest pointRequest budget : AccuracyRequest)
 
-set_option genInjectivity false in
 /-- A joint request retains the actual returned certified histories and their common question. -/
 structure JointQuery where
   /-- The actual returned certified left history state. -/
@@ -99,7 +98,6 @@ variable (equivalent : ∀ point, 0 ≤ point → point ≤ 1 → OperationalEqu
 variable (leftCoherent : ∀ point, 0 ≤ point → point ≤ 1 → (leftSource point).Coherent)
 variable (rightCoherent : ∀ point, 0 ≤ point → point ≤ 1 → (rightSource point).Coherent)
 
-set_option genInjectivity false in
 /-- A joint reply retains the certified histories that own its point or joint observation. -/
 structure JointReply where
   /-- The actual returned certified left history state. -/
@@ -118,7 +116,6 @@ abbrev Reply :=
       (JointReply leftModulus rightModulus leftState rightState leftRequest rightRequest pointRequest budget
         equivalent leftCoherent rightCoherent))
 
-set_option genInjectivity false in
 /-- A complete comparison retains both actual returned histories as its original owners. -/
 structure Result where
   /-- The actual returned certified left history state. -/
@@ -128,7 +125,6 @@ structure Result where
   /-- The complete joint comparison result for those returned history states. -/
   result : Joint.Result left.val.1 right.val.1 pointRequest budget
 
-set_option genInjectivity false in
 /-- A wrong operation or a typed failure from either history or the actual joint comparison. -/
 inductive Failure where
   /-- A reply named a different displayed operation. -/ | operation

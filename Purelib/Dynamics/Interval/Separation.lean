@@ -35,7 +35,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Name.Coherent.RealOrder (Strict)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
-set_option genInjectivity false in
 /-- An owned positive rational separation between two real orbit coordinates.
 
 The directed strict order retains the actual comparison states and positive

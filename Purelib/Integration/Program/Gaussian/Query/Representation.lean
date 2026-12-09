@@ -7,6 +7,7 @@ import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Process.Apart
 import Purelib.Approximation.Gaussian.Process.Apart.Possible
 public import Purelib.Approximation.Gaussian.Process.Apart.Preparation
+public import Purelib.Approximation.Gaussian.Process.Homography.Affine
 public import Purelib.Approximation.Gaussian.Process.Based
 import Purelib.Approximation.Gaussian.Process.Basic
 public import Purelib.Approximation.Gaussian.Process.Division
@@ -36,9 +37,8 @@ open Purelib.Approximation.Gaussian.Enclosure.Ball.Data
 
 A representation retains the original cached program, numerical recipe and
 certified process together with their state-index map. Its equations compare
-center bounds, exact retained ball readings and refinement indices. The six
-original constructors transport these same owners through source, based,
-translated, scaled, apartness-prepared and divided processes.
+center bounds, exact retained ball readings and refinement indices.
+The retained witness is the numerical ball center at every represented state.
 -/
 
 namespace Purelib.Integration.Program.Gaussian.Query.Representation
@@ -46,7 +46,6 @@ namespace Purelib.Integration.Program.Gaussian.Query.Representation
 open Purelib.Approximation.Gaussian in
 open Purelib.CCL.Progressive in
 open Purelib.Integration.Program.Gaussian.Cached in
-set_option genInjectivity false in
 /-- An exact representation of an approximation process by a recipe over one retained cached integration program.
 
 The state-index map preserves the original center bound, ball readings and refinement indices, keeping both process and
@@ -60,6 +59,8 @@ public structure Represents (program : Basic.CachedProgram) (recipe : Process.Re
     BallData.ofBall (process.ball state) =
     recipe.transform (BallData.ofBall (IntegrationReplay.reading (IntegrationReplay.control program)
       (index state) (program.stage (index state))).ball)
+  /-- The original finite stage witness is the center read by the numerical recipe. -/
+  witness_eq : ∀ state, (process.witness state).val = (process.ball state).center
   /-- Original process refinement maps to the exact recipe-refined source index. -/ refine_eq : ∀ state target positive,
     index (process.refine state target positive) =
     recipe.refine (IntegrationReplay.control program) (index state) target
@@ -78,6 +79,7 @@ stage-index identity, center bound and refinement equations. -/
   where
   index := fun index => index
   bound_eq := rfl
+  witness_eq := fun _ => rfl
   ball_eq := fun _ => rfl
   refine_eq := fun _ _ _ => rfl
 
@@ -116,6 +118,7 @@ original states and the same program. -/
     Represents program recipe (Process.Based.based process base) where
   index state := representation.index state.source
   bound_eq := representation.bound_eq
+  witness_eq state := representation.witness_eq state.source
   ball_eq state := representation.ball_eq state.source
   refine_eq state target positive := representation.refine_eq state.source target positive
 
@@ -136,6 +139,8 @@ same scalar formulas and original source-index map. -/
     (representation : Represents program recipe process) (shift : Basic.Canonical) :
     Represents program (recipe.translated (IntegrationReplay.control program) shift)
       (Process.Translation.translate process shift) where
+  witness_eq state := by
+    exact (congrArg (· - shift) (representation.witness_eq state)).trans (Data.Gaussian.Basic.sub_eq_add_neg _ _)
   index := representation.index
   bound_eq := by
     simp only [Process.Recipe.translated, Process.Recipe.centerBound,
@@ -162,6 +167,7 @@ accuracy targets agree at the same original process states. -/
     (representation : Represents program recipe process) (factor : Basic.Canonical) :
     Represents program (recipe.scaled (IntegrationReplay.control program) factor)
       (Process.mul (Process.exact factor) process) where
+  witness_eq state := congrArg (factor * ·) (representation.witness_eq state.2)
   index state := representation.index state.2
   bound_eq := by
     simp only [Process.Recipe.scaled, Process.Recipe.centerBound,
@@ -201,6 +207,7 @@ the corresponding common target and preserves their ball readings. -/
     Represents program (.apart recipe apart.lowerSq) (Process.Apart.Preparation.apartify apart) where
   index state := representation.index state.source
   bound_eq := representation.bound_eq
+  witness_eq state := representation.witness_eq state.source
   ball_eq state := representation.ball_eq state.source
   refine_eq := by
     intro state target positive
@@ -244,6 +251,7 @@ bound, cached center bound and original refinement-target formula. -/
     (apart : Process.Apart process) :
     Represents program (recipe.divided numerator apart.lowerSq)
       (Process.div (Process.exact numerator) process apart) where
+  witness_eq state := congrArg (numerator / ·) (representation.witness_eq state.2)
   index state := representation.index state.2
   bound_eq := by
     simp only [Process.Recipe.divided, Process.Recipe.centerBound,
@@ -266,6 +274,37 @@ bound, cached center bound and original refinement-target formula. -/
     dsimp only [Process.Recipe.refine, Process.Recipe.sourceTarget,
       Process.Recipe.divided]
     rw [Basic.Canonical.Norm.Comparison.normSqFromReduced_eq]
+
+open Purelib.Approximation.Gaussian in
+open Purelib.Data.Gaussian in
+open Purelib.Geometry.Projective in
+/-- Read the affine inverse ball from a centered source observation on its separated chart. -/
+public theorem scaledInverse_ofBall {process : Process} {base : process.State} {scale : Basic.Canonical}
+    (chart : Process.Homography.DenominatorFloor process base (Line.Matrix.invert scale))
+    (s : Process.Based.BasedState process base)
+    (centered : (process.witness s.source).val = (process.ball s.source).center) :
+    BallData.ofBall (chart.inverseAffine.ball s) =
+      (BallData.ofBall (process.ball s.source)).scaledInverse scale chart.coefficient := by
+  apply BallData.ext
+  · exact (Process.Homography.DenominatorFloor.invert_value scale _).trans
+      (congrArg (fun z => (scale * z)⁻¹) centered)
+  · rfl
+
+open Purelib.Approximation.Gaussian in
+open Purelib.Data.Gaussian in
+open Purelib.Geometry.Projective in
+open Purelib.Integration.Program.Gaussian.Cached in
+/-- A separated inverse retains the source index, and its numerical ball uses the represented center witness. -/
+@[expose] public def inverseAffine {program : Basic.CachedProgram} {recipe : Process.Recipe} {process : Process}
+    (representation : Represents program recipe process) {base : process.State} {scale : Basic.Canonical}
+    (chart : Process.Homography.DenominatorFloor process base (Line.Matrix.invert scale)) :
+    Represents program (.inverse recipe scale chart.coefficient chart.lowerSq⁻¹) chart.inverseAffine where
+  index s := representation.index s.source
+  bound_eq := rfl
+  witness_eq _ := rfl
+  refine_eq s target _ := representation.refine_eq s.source (target / chart.coefficient) _
+  ball_eq s := (scaledInverse_ofBall chart s (representation.witness_eq s.source)).trans
+    (congrArg (fun d : BallData => d.scaledInverse scale chart.coefficient) (representation.ball_eq s.source))
 
 end Represents
 

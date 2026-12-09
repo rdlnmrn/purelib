@@ -106,7 +106,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential other :
     (plan : BoundaryPlanAt original allowance i) :
       Nat := plan.request.index
 
-set_option genInjectivity false in
 /-- Budget, allowance and stage-maximum laws for an open-boundary request bank. -/
 structure BoundaryBankRequestLaws (requested blockScale allowance : Coordinate)
     (plans : DependentVector (BoundaryPlanAt original allowance)) (index : Nat) : Prop where
@@ -128,7 +127,6 @@ structure BoundaryBankRequestLaws (requested blockScale allowance : Coordinate)
   /-- The model stage is the exact maximum of the original request stage and retained plan stages. -/
   index_eq : index = max original.index (plans.maximum (boundaryIndexWeight original))
 
-set_option genInjectivity false in
 /-- One positive open-boundary request for the exact original parent family.
 
 The cached block scale and parent-count allowances pay all retained parent boundaries before common cap samples or
@@ -290,7 +288,6 @@ theorem shared (externalFloor : Nat) (firstCap : Primitives.Sample cap different
   sumFin (fun i => sumFin (FanBankRequest.ConnectorArea (evaluated := entries.get i)) +
     FanBankRequest.OuterRadialBoundary (evaluated := entries.get i) (certificates.get i).fanRequest.fan.depth)
 
-set_option genInjectivity false in
 /-- The shared cap sample pair acquired once for the retained parent boundary family. -/
 structure EvaluationCaps where
   /-- The first original cap sample shared by every retained parent. -/
@@ -298,7 +295,6 @@ structure EvaluationCaps where
   /-- The second original cap sample shared by every retained parent. -/
   otherCap : Primitives.Sample cap other request.index collar.box
 
-set_option genInjectivity false in
 /-- Cached open-boundary area, source area, restoration correction and open-end totals. -/
 structure EvaluationTotals where
   /-- The cached sum of all original certified open-boundary areas. -/
@@ -310,7 +306,6 @@ structure EvaluationTotals where
   /-- The cached complete original connector and radial-end correction. -/
   openEnds : Gaussian
 
-set_option genInjectivity false in
 /-- Shared-cap, external-reading-floor and common-radial-depth laws for an open-boundary evaluation. -/
 structure EvaluationSharingLaws (caps : EvaluationCaps request) (entries : request.Entries)
     (externalFloor : Nat) (certificates : request.Certificates entries) (radialDepth : Nat) : Prop where
@@ -321,7 +316,6 @@ structure EvaluationSharingLaws (caps : EvaluationCaps request) (entries : reque
   /-- All actual parent certificates use exactly the retained common radial depth. -/
   commonDepth : request.CommonRadialDepth entries certificates radialDepth
 
-set_option genInjectivity false in
 /-- Total readback, bound and decomposition laws for an open-boundary evaluation. -/
 structure EvaluationTotalLaws (entries : request.Entries) (certificates : request.Certificates entries)
     (totals : EvaluationTotals) : Prop where
@@ -338,7 +332,6 @@ structure EvaluationTotalLaws (entries : request.Entries) (certificates : reques
   /-- The certified area is the original source area minus restoration correction plus all retained open ends. -/
   decomposition : totals.area = totals.sourceArea - totals.correction + totals.openEnds
 
-set_option genInjectivity false in
 /-- The acquired original parent boundary family with shared caps and a common radial mesh.
 
 Cached source, correction and open-end sums retain their exact decomposition, with no assumption that different parents

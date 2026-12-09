@@ -141,7 +141,6 @@ attribute [local irreducible]
   Purelib.Polynomial.Dense.Basic.DensePolynomial.mulPolynomial
   PrimitiveOverlapBounds.build PrimitiveEdgeAnchor.build
 
-set_option genInjectivity false in
 /-- Exact original transition, overlap-bound and primitive-anchor caches on these two actual selected cells. -/
 structure Preparation (covered : EndInside leftData rightData leftReadings rightReadings leftFirst rightFirst
     (finish := finish)) where
@@ -192,7 +191,6 @@ def prepare (covered : EndInside leftData rightData leftReadings rightReadings l
     (rightData.primitives.dense (rightReadings.owners rightFirst).column (rightReadings.owners rightFirst).row).value
   ⟨bounds, rfl, edge, rfl, anchor, rfl⟩
 
-set_option genInjectivity false in
 /-- The finite coverage outcome of a junction attempt: either a retained preparation or an uncovered proof. -/
 inductive AttemptOutcome where
   /-- Both selected old cells contain the finish endpoint, retaining the exact original preparation cache. -/
@@ -205,7 +203,6 @@ inductive AttemptOutcome where
   | uncovered (outside : ¬EndInside leftData rightData leftReadings rightReadings leftFirst rightFirst
       (finish := finish))
 
-set_option genInjectivity false in
 /-- Retained domain primitive bank and point readings for one side of a junction attempt. -/
 structure SideBank {face : RegularFace bank} {models : FaceModels frames face} {sheet : Fin 2}
     {domain : PeriodDomain models sheet} {form : Differential genus} {stage size : Nat}
@@ -221,7 +218,6 @@ structure SideBank {face : RegularFace bank} {models : FaceModels frames face} {
   /-- The retained readings are literally the supplied `readings`. -/
   observed_eq : observed = readings
 
-set_option genInjectivity false in
 /-- Retained domain primitive banks and point readings for both sides of a junction attempt. -/
 structure RetainedBanks where
   /-- The retained left domain primitive bank and point readings. -/
@@ -229,7 +225,6 @@ structure RetainedBanks where
   /-- The retained right domain primitive bank and point readings. -/
   right : SideBank rightData rightReadings
 
-set_option genInjectivity false in
 /-- Retained continued-neighborhood sample and face entry for one side of a junction attempt. -/
 structure SideEntry {face : RegularFace bank} {models : FaceModels frames face}
     {origin : Canonical} {count : Nat} {patch : ContinuedNeighborhood curve.polynomial count}
@@ -243,7 +238,6 @@ structure SideEntry {face : RegularFace bank} {models : FaceModels frames face}
   /-- The retained entry is literally the supplied `entry`. -/
   faceEntry_eq : faceEntry = entry
 
-set_option genInjectivity false in
 /-- Retained continued-neighborhood samples, face entries and stationary owner join of a junction attempt. -/
 structure RetainedJoin where
   /-- The retained left continued-neighborhood sample and face entry. -/
@@ -255,7 +249,6 @@ structure RetainedJoin where
   /-- The retained join is literally the supplied `joined`. -/
   ownerJoin_eq : ownerJoin = joined
 
-set_option genInjectivity false in
 /-- Retained start-reading indices, comparison endpoints and numerical stage indices of a junction attempt. -/
 structure RetainedCoordinates where
   /-- The retained pair of start reading indices. -/
@@ -271,7 +264,6 @@ structure RetainedCoordinates where
   /-- The retained stage indices are literally `(leftIndex, rightIndex)`. -/
   stageIndices_eq : stageIndices = (leftIndex, rightIndex)
 
-set_option genInjectivity false in
 /-- The finite preparation outcome retains both complete old domains, observations and literal junction inputs.
 
 Success keeps the actual transition/anchor caches. Inconclusivity retains
@@ -414,7 +406,6 @@ section EndpointReadings
 variable (leftLast : Fin leftSize) (rightLast : Fin rightSize)
 variable (leftFinish : leftPoints leftLast = finish) (rightFinish : rightPoints rightLast = finish)
 
-set_option genInjectivity false in
 /-- Exact index, endpoint, aligned-value, error and bound laws for `EndpointErrors`. -/
 structure EndpointErrorsLaws (indices : Fin leftSize × Fin rightSize)
     (aligned values : Canonical × Canonical) (bound : Rational) : Prop where
@@ -440,7 +431,6 @@ structure EndpointErrorsLaws (indices : Fin leftSize × Fin rightSize)
   bound_eq : bound =
     4 * Norm.Basic.normSq values.1 + 4 * prepared.charge + 2 * Norm.Basic.normSq values.2
 
-set_option genInjectivity false in
 /-- Retain actual endpoint occurrences and their two computed ownership errors with the full finite comparison bound.
 
 The source reading values, selected-cell aligned endpoints and original

@@ -37,7 +37,6 @@ open Purelib.Approximation.Gaussian.Enclosure
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Exactly the executable numerical fields of a ball.
 
 The Gaussian centre and rational squared-radius datum retain no hidden
@@ -89,6 +88,10 @@ denominator data. -/
   ⟨numerator / ball.center,
     (2 * (Comparison.normSqFromReduced numerator * ball.radiusSq)) / (lowerSq * Comparison.normSqFromReduced
       ball.center)⟩
+
+/-- Read the reciprocal of a scaled center with the inverse chart's retained squared-radius coefficient. -/
+@[expose] public def scaledInverse (ball : BallData) (factor : Canonical) (coefficient : Fraction.Rational) :
+    BallData := ⟨(factor * ball.center)⁻¹, coefficient * ball.radiusSq⟩
 
 /-- Numerical translation agrees with reading back certified subtraction of the exact shift ball.
 

@@ -37,7 +37,6 @@ open Purelib.Algebra.Quadratic (Pair)
 variable {radicand : Pair.Polynomial.Coefficients}
 variable {targetRadicand : Pair.Polynomial.Coefficients}
 
-set_option genInjectivity false in
 /-- One actual retained scalar cell and its full requested-time source on an identical prepared parallel quarter.
 
 The original quarter, differential budget and accuracy request remain
@@ -219,7 +218,6 @@ theorem reweight_span (piece : Piece data actual accuracy) {nextDifferential : O
 
 end Piece
 
-set_option genInjectivity false in
 /-- Actual cached midpoint splits following the original ordered scalar cells of one identical prepared quarter.
 
 Each head retains the completed split of its exact original parent. The

@@ -42,7 +42,6 @@ open Purelib.Geometry.Rational
 
 namespace Geometry.PolynomialClearanceCover
 
-set_option genInjectivity false in
 /-- An original retained clearance leaf paired with its interval and actual refinement depth.
 
 The retained source index links each cached leaf to the same original coordinate tables. Its displayed interval and
@@ -154,7 +153,6 @@ end Geometry.PolynomialClearanceCover
 
 namespace Geometry.PolynomialClearanceCover
 
-set_option genInjectivity false in
 /-- A stopped finite run, with an exact cached failure list.  Every reported
 leaf is certified nonpositive, and every such leaf from the run is listed.
 

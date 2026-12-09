@@ -60,7 +60,6 @@ theorem ProjectedEdgePair.members {pair : ProjectedEdgePairs.ProjectedEdgePair l
         exact ⟨List.mem_cons_of_mem _ (List.mem_cons_of_mem _ tail.1),
           List.mem_cons_of_mem _ (List.mem_cons_of_mem _ tail.2)⟩
 
-set_option genInjectivity false in
 /-- One original projected edge pair with its retained endpoint-jump paths. -/
 structure CutJumpEntry (labels : Fin source → Fin target) (boundary : List (Stokes.OrientedEdge source)) where
   /-- Original projected edge pair whose two endpoint jumps are represented. -/ pair :
@@ -69,7 +68,6 @@ structure CutJumpEntry (labels : Fin source → Fin target) (boundary : List (St
 
 constructive_injectivity CutJumpEntry
 
-set_option genInjectivity false in
 open Purelib.Topology.Surface.Cut in
 /-- Ordered endpoint-jump paths for every original cut pair.
 

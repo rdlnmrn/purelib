@@ -174,7 +174,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
     BasedBranchBank owner.lifted}
   {domains : Domains owner}
 
-set_option genInjectivity false in
 /-- The mixed stem area request: the opposite-sheet area comparison and both chart transfers run on the conjugate-linear
 value. -/
 structure ValueStemAreaRequest (bank : BasedBranchBank owner.lifted)
@@ -293,7 +292,6 @@ realization. -/
     (bound : Fraction.Rational) : Prop :=
   bound = 2 * (outward.areaBound + 2 * (opposite.areaBound + other.areaBound))
 
-set_option genInjectivity false in
 /-- Owner-identity, residual, bound and target-payment laws for `Realization`. -/
 structure RealizationLaws
     (request : ValueStemAreaRequest (owner := owner) bank leftFixed rightFixed coefficient branch sheet target)
@@ -318,7 +316,6 @@ structure RealizationLaws
   /-- The retained composition bound fits the requested stem-area target. -/
   budget : areaBound ≤ target
 
-set_option genInjectivity false in
 /-- The actual stem composition retains all three child realizations. Their middle owners are the exact source
 observations from one opposite realization, not arbitrary scalar observations with matching estimates. -/
 structure Realization
@@ -512,7 +509,6 @@ private theorem walk_magnitude (magnitude : Fraction.Rational) (nonnegative : 0 
     simpa only [Basic.normSq_eq_canonical] using h
   · rw [Map.length_map, owner.lifted.edges.indexedEdges_length]
 
-set_option genInjectivity false in
 /-- A corrected branch-stem request for a retained mixed value.
 
 The area and endpoint requests share the original mesh owner, differential pair, coefficient and stem placement. -/
@@ -699,7 +695,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
     BasedBranchBank owner.lifted}
   {domains : Domains owner}
 
-set_option genInjectivity false in
 /-- Every retained branch label paired with its actual starting sheet. -/
 inductive ValueStemRequests (bank : BasedBranchBank owner.lifted)
     {leftDifferential rightDifferential : Differential genus}
@@ -770,7 +765,6 @@ variable {sheet : Fin 2} {ordered :
   Ordered bank
   sheet} {paired : Paired ordered}
 
-set_option genInjectivity false in
 /-- The complete mixed-value corrected stem request bank.
 
 It retains all paired-row and terminal branch labels with their actual sheets and one paid aggregate allowance. -/

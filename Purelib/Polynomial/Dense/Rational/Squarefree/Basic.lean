@@ -55,7 +55,6 @@ abbrev SquarefreeCertificate (p :
   Dense.Rational.Bezout.Basic.CoprimeCertificate p
     (Dense.Derivative.derivative p)
 
-set_option genInjectivity false in
 /-- One positive-degree squarefree occurrence. -/
 structure Factor where
   /-- The retained rational polynomial for this squarefree occurrence. -/ polynomial :

@@ -79,7 +79,6 @@ private theorem normSq_le_maximum (center : Canonical) :
   exact (Arithmetic.add_le_add_direct (Bounds.Square.sq_le_sq_of_bounds realLower bounds.1)
     (Bounds.Square.sq_le_sq_of_bounds imaginaryLower bounds.2.2.1)).trans_eq (by ring1)
 
-set_option genInjectivity false in
 /-- Two original outside sides with their exact opposite-centre and zero margins on one signed square. -/
 private structure Sides (center : Canonical) (radius : Fraction.Rational) (positive : 0 < radius) where
   /-- The original opposite-centre exclusion witness. -/
@@ -173,7 +172,6 @@ private def imaginaryNegative (center : Canonical) (radius : Fraction.Rational) 
       zero := .top zeroLess
       zero_margin := by change (0 - (center.im + radius)) ^ 2 = _; rewrite [coordinate]; ring1 }
 
-set_option genInjectivity false in
 /-- A computed original signed square separating zero and the opposite of its nonzero centre. -/
 structure Separation (center : Canonical) where
   /-- The computed positive original half-width. -/ radius : Fraction.Rational

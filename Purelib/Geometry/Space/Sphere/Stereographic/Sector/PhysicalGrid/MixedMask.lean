@@ -248,7 +248,6 @@ instance insideDecidable (box : Box) (quarter : Quadrant) (point : Canonical) :
 instance outsideDecidable (box : Box) (quarter : Quadrant) (point : Canonical) :
     Decidable (Outside box quarter point) := inferInstanceAs (Decidable (_ ∧ _))
 
-set_option genInjectivity false in
 /-- Two actual rational points in one original box with opposite sector membership. -/
 structure Witness (box : Box) (quarter : Quadrant) where
   /-- The inside point. -/

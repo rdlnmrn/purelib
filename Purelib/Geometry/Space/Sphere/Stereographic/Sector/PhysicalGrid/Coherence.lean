@@ -158,7 +158,6 @@ theorem approximation_later (quarter : Quadrant) {earlier later : Nat} (ordered 
   exact GeometricApproximation.later_close_of_adjacent _ _ adjacentScale_nonnegative
     (gaussianSample_adjacent quarter) ordered
 
-set_option genInjectivity false in
 /-- A positive request retains its computed original depth and original physical grid reading.
 
 The quarter-radius selection pays all later original readings at the same depth.

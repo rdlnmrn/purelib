@@ -18,7 +18,6 @@ fallback is used in these regressions.
 
 namespace TestPurelib.Elab.ConstructiveInjectivity
 
-set_option genInjectivity false in
 /-- Two original scalar coordinates for a simple constructor-generation check.
 
 The two coordinates have different scalar types. Their generated implication
@@ -38,7 +37,6 @@ private theorem pairCertificate (a : Nat) (b : Int) (c : Nat) (d : Int) :
     Pair.mk a b = Pair.mk c d ↔ a = c ∧ b = d :=
   Pair.mk.injEq a b c d
 
-set_option genInjectivity false in
 /-- A bounded original index and its explicit traversal orientation.
 
 The original finite count remains a parameter of both constructors. The
@@ -58,7 +56,6 @@ private theorem signedCertificate {count : Nat} (a b : Fin count) (s t : Bool) :
     Signed.mk a s = Signed.mk b t ↔ a = b ∧ s = t :=
   Signed.mk.injEq a s b t
 
-set_option genInjectivity false in
 /-- A scalar coordinate retaining its arbitrary original positivity certificate.
 
 The natural coordinate indexes its supplied positivity proof. Distinct proof
@@ -78,7 +75,6 @@ private theorem positiveCertificate (a b : Nat) (p : 0 < a) (q : 0 < b) :
     PositiveCoordinate.mk a p = PositiveCoordinate.mk b q ↔ a = b :=
   PositiveCoordinate.mk.injEq a p b q
 
-set_option genInjectivity false in
 /-- A retained type and value require the original heterogeneous field comparison.
 
 The value field depends on the retained carrier type. Its constructor
@@ -97,7 +93,6 @@ private theorem typedCertificate (A B : Type) (a : A) (b : B) :
     Typed.mk A a = Typed.mk B b ↔ A = B ∧ HEq a b :=
   Typed.mk.injEq A a B b
 
-set_option genInjectivity false in
 /-- An indexed constructor family retains its original correctness-bearing length.
 
 The original constructor length indexes the recursive tail. The head and tail
@@ -120,7 +115,6 @@ private theorem indexedCertificate {Carrier : Type} {count : Nat}
     Indexed.cons a s = Indexed.cons b t ↔ a = b ∧ s = t :=
   Indexed.cons.injEq a s b t
 
-set_option genInjectivity false in
 /-- A private original datatype exercises preservation of constructor visibility.
 
 Its coordinate remains private fixture data. Constructor certificate generation
@@ -138,7 +132,6 @@ private theorem hiddenCertificate (a b : Nat) :
     Hidden.mk a = Hidden.mk b ↔ a = b :=
   Hidden.mk.injEq a b
 
-set_option genInjectivity false in
 /-- A datatype retaining only proof data has no original nonproof field certificate.
 
 The original proposition is a parameter and the stored evidence is proof data.
@@ -160,7 +153,6 @@ proof irrelevance identifies the records without a scalar injectivity API. -/
 private theorem proofOnlyCertificate (statement : Prop) (first second : statement) :
     ProofOnly.mk first = ProofOnly.mk second := rfl
 
-set_option genInjectivity false in
 mutual
   /-- A finite mutual tree retaining its original right child. -/
   inductive LeftTree where
@@ -201,7 +193,6 @@ run_cmd Lean.Elab.Command.liftCoreM do
     | .thmInfo _ => pure ()
     | _ => throwError "constructor certificate is not an opaque theorem: {name}"
 
-set_option genInjectivity false in
 /-- A family whose later constructor deliberately already has an implication. -/
 inductive AtomicCollision where
   /-- The earlier constructor must receive no partial API after rejection. -/
@@ -242,7 +233,6 @@ private def notDatatype : Nat := 0
 #guard_msgs (error, substring := true) in
 constructive_injectivity notDatatype
 
-set_option genInjectivity false in
 /-- An inductive proposition is outside the datatype certificate interface. -/
 private inductive Predicate : Prop where
   /-- The proposition's only witness. -/
@@ -252,7 +242,6 @@ private inductive Predicate : Prop where
 #guard_msgs (error, substring := true) in
 constructive_injectivity Predicate
 
-set_option genInjectivity false in
 /-- An unsafe datatype cannot acquire safe constructor certificates. -/
 private unsafe inductive UnsafeOwner where
   /-- The retained unsafe scalar payload. -/

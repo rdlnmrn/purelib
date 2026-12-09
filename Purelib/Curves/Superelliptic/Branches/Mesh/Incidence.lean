@@ -162,7 +162,6 @@ theorem cellAt_boundary (meshes : identified.Meshes)
   (Stokes.Triangulation.cast_boundary (same face).symm (meshes.exteriorCell face)).trans
     (meshes.exteriorCell_boundary face)
 
-set_option genInjectivity false in
 /-- Size, cell-view, assembly and cancellation laws for the ordinary-cell incidence triangulation. -/
 structure IncidenceLaws (meshes : identified.Meshes)
     (sizes : Data.Vector Nat faces.regulars.length)
@@ -183,7 +182,6 @@ structure IncidenceLaws (meshes : identified.Meshes)
   /-- The final triangulation uses this same stored cancellation without rerunning it. -/
   triangulation_eq : triangulation = combined.withBoundaryCancellation cancellation
 
-set_option genInjectivity false in
 /-- Retained ordinary-cell assembly, exact original face counts and one certified cancellation of their exterior words.
 
 The original mapped cell family remains the parent. Every count and cell

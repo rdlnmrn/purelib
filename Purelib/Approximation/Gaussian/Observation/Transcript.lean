@@ -27,7 +27,6 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Computation.Query
 
-set_option genInjectivity false in
 /-- A positive rational squared-error request with its exact positivity certificate. -/
 structure Request where
   /-- The displayed rational squared-error target. -/ targetSq : Fraction.Rational
@@ -45,7 +44,6 @@ instance : DecidableEq Request := fun left right =>
     .isTrue (by cases left; cases right; cases equal; rfl)
   else .isFalse (fun same => equal (congrArg Request.targetSq same))
 
-set_option genInjectivity false in
 /-- Exact target checking returns a certified request or the violated positivity condition. -/
 inductive Check (targetSq : Fraction.Rational) where
   /-- The same displayed target has a positive request certificate. -/ | valid
@@ -79,7 +77,6 @@ namespace Question
 
 end Question
 
-set_option genInjectivity false in
 /-- A certified common rational reading of one exact numerical enclosure trace.
 
 Every occurrence retains containment and strict target accuracy. Consistency
@@ -147,7 +144,6 @@ theorem answer_eq_path_ball (process : Gaussian.Process) (initial : process.Stat
   rewrite [stateAfter_append]
   rfl
 
-set_option genInjectivity false in
 /-- Retain the actual current process state and its exact chronological request path.
 
 The cached state belongs to the original process and initial state. Its
@@ -260,7 +256,6 @@ theorem initial_sourceCalls (process : Gaussian.Process) (state : process.State)
 
 end Snapshot
 
-set_option genInjectivity false in
 /-- One actual source transition and its cached numerical reply.
 
 Both original process states, the exact path question and the original ball
@@ -329,7 +324,6 @@ theorem accurate {process : Gaussian.Process} {initial : process.State}
 
 end Occurrence
 
-set_option genInjectivity false in
 /-- A chronological source recording retaining the original states and exact ordered numerical trace.
 
 Every recorded transition lies on the actual executed refinement spine.
@@ -350,7 +344,6 @@ structure Recording (process : Gaussian.Process) (initial : process.State) where
 
 namespace Recording
 
-set_option genInjectivity false in
 /-- Retain the actual new snapshot, cached occurrence and complete recording of one source request.
 
 The request is executed once. All projections consume the same original

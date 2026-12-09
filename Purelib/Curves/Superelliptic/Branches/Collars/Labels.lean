@@ -40,7 +40,6 @@ variable {prepared : LiftedMeshes domains.val.bank ⟨sheets, neighborhoods.shee
     (hole : Fin prepared.faces.holes.length) : Nat :=
   (saved.2.2.get hole).geometry.collar.count
 
-set_option genInjectivity false in
 /-- The original hole count, actual local-count table, retained size lookup and one family total.
 
 The lookup is retained as a value together with its scalar table readback.

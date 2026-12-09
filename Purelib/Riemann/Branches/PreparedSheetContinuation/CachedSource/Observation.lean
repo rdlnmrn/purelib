@@ -55,7 +55,6 @@ def channelEquivalent (cached : CachedSource segment current owner request)
     (polynomial.eval (segment.pointAt current.parameter)) => certificate.value.name) root_eq
   exact NamedEquivalent.transport rfl retainedName.symm (agreement.trans cached.sourceEquivalent)
 
-set_option genInjectivity false in
 /-- Actual original channel requests and their retained paid comparison after one exact cached preparation.
 
 The existing request objects preserve their original states, finite witnesses,

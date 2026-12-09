@@ -662,7 +662,6 @@ theorem addBigonTwoCircles_writhe (diagram : LinkDiagram) (hTwo : 2 ≤ diagram.
 
 /-! ## Reidemeister III triangle slide (exact 6-cycle conjugation) -/
 
-set_option genInjectivity false in
 /-- Distinctness, common-sign, and internal-edge laws for a Reidemeister III triangle configuration. -/
 structure R3ConfigLaws (diagram : LinkDiagram)
     (a b c : Fin diagram.crossings) (sign : CrossingSign) : Prop where
@@ -685,7 +684,6 @@ structure R3ConfigLaws (diagram : LinkDiagram)
   /-- Internal edge `under b → under c`. -/
   edgeBC : diagram.glue.forward (underPort b) = underPort c
 
-set_option genInjectivity false in
 /-- Certified Reidemeister III triangle configuration inside a `LinkDiagram`: three distinct
 crossings `a, b, c` of common sign `sign` connected internally as `over a → over b`,
 `under a → over c`, and `under b → under c`. -/
@@ -848,7 +846,6 @@ theorem slideR3_componentCount (diagram : LinkDiagram) (cfg : R3Config diagram) 
 
 /-! ## Reidemeister equivalence on planar link diagrams -/
 
-set_option genInjectivity false in
 /-- One elementary Reidemeister move or crossing-relabeling isomorphism between planar link diagrams. -/
 inductive Move : LinkDiagram → LinkDiagram → Prop
   /-- Relabel crossing indices via an explicit diagram isomorphism. -/

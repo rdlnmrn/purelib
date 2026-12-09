@@ -82,7 +82,6 @@ theorem symm {count : Nat} {left right : List (Stokes.OrientedEdge count)} (orde
 
 end EdgeReordering
 
-set_option genInjectivity false in
 /-- A specified occurrence of an edge in an ordered boundary.
 
 The retained prefix and suffix identify the exact occurrence even when
@@ -152,7 +151,6 @@ theorem rest_path (split : BoundarySplit boundary) {anchor : Fin count}
   cases last with
   | cons remaining => exact PathBoundary.PathEndpoints.append remaining first
 
-set_option genInjectivity false in
 /-- A selected occurrence retains its exact requested position.
 
 The selected boundary split stores the original prefix, edge and suffix.

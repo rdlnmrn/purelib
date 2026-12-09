@@ -69,7 +69,6 @@ variable {left right epsilon : Rational} (positive : 0 < epsilon) (budget : Nat)
 variable (ordered : left ≤ right) (height : Rational) (heightPositive : 0 < height)
 variable (proper : (spectralRectangle left right height ordered heightPositive).Proper)
 
-set_option genInjectivity false in
 /-- Comparison retains the exact first cached spectrum of an original piece join.
 
 The second original spectrum remains in the join's next cell preparation.
@@ -148,7 +147,6 @@ theorem PieceJoinRootComparison.multiplicity
   spectrumIndexTransport_multiplicity comparison.first.val join.nextPrepared.leftBoundary.spectrum
     (join.samePolynomial positive budget ordered height heightPositive proper) index
 
-set_option genInjectivity false in
 /-- An original join either retains its index comparison or lacks the first cached spectrum. -/
 inductive PieceJoinIncidence
     (join : PieceJoinAttempt (n := n) positive budget ordered height heightPositive proper) : Type 1 where

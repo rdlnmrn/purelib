@@ -90,7 +90,6 @@ def mul_agreesWith (left right : CoherentNamed) (first second target : Geometric
     (Sequence.Arithmetic.Multiplication.Bridge.mulToNamed_equivalent_pointwise first.toApproximation
       second.toApproximation target.toApproximation sample_eq)
 
-set_option genInjectivity false in
 /-- One ordered finite power fold retaining each actual named channel, sample program and comparison.
 
 Every positive node retains its previous prefix. Its complete channel and

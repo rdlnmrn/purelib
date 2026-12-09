@@ -38,7 +38,6 @@ namespace Purelib.Polynomial.Dense.Gaussian.Newton.Box.Majorants
 
 /-! ## A-priori majorants for progressive-coefficient continuation -/
 
-set_option genInjectivity false in
 /-- Finite upper bounds sufficient to run the Newton construction with a
 radius and final clearance that can be bounded before the displayed
 polynomial is revealed. -/

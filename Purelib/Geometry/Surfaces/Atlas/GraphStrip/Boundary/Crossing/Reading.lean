@@ -81,7 +81,6 @@ public theorem cornerReading_sub_le (earlier later : Cut crossing) (ordered : ea
 
 end Cut
 
-set_option genInjectivity false in
 /-- One actual finite reading of a supplied original smooth coefficient inside an uncertainty enclosure.
 
 The rational clock interval and all its original tags are retained.

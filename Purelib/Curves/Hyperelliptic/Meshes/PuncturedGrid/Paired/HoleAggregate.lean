@@ -156,7 +156,6 @@ end PeriodPrograms.Prepared
 
 namespace HoleAggregate.Prepared
 
-set_option genInjectivity false in
 /-- A paid aggregate request for the original corrected hole excursions and complete physical-hole list.
 
 It retains every actual starting sheet, the original stem-label order and one dependent physical-hole request bank. -/

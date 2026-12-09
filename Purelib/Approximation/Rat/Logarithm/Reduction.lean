@@ -41,6 +41,25 @@ On the displayed interval from one half to two, this maps the input into the int
 @[expose] def reducedArgument (x : Fraction.Rational) : Fraction.Rational :=
   (x - 1) / (x + 1)
 
+/-- The inverse Cayley transform recovers the original rational wherever the reduction denominator is nonzero. -/
+theorem cayley_reducedArgument {x : Fraction.Rational} (defined : x + 1 ≠ 0) :
+    (1 + reducedArgument x) / (1 - reducedArgument x) = x := by
+  have cancel := Fraction.Field.div_mul_cancel_of_ne (x - 1) (x + 1) defined
+  change reducedArgument x * (x + 1) = x - 1 at cancel
+  have denominator : (1 - reducedArgument x) * (x + 1) = 2 := by
+    rw [_root_.sub_mul, Fraction.Field.one_mul, cancel]
+    ring1
+  have numerator : (1 + reducedArgument x) * (x + 1) = 2 * x := by
+    rw [_root_.add_mul, Fraction.Field.one_mul, cancel]
+    ring1
+  have nonzero : 1 - reducedArgument x ≠ 0 := fun zero => by
+    rw [zero, Fraction.Field.zero_mul_direct] at denominator
+    exact (by decide : (0 : Fraction.Rational) ≠ 2) denominator
+  apply Fraction.Field.mul_right_cancel_of_ne nonzero
+  rw [Fraction.Field.div_mul_cancel_of_ne _ _ nonzero]
+  apply Fraction.Field.mul_right_cancel_of_ne defined
+  rw [numerator, Fraction.Field.mul_assoc, denominator, Fraction.Field.mul_comm]
+
 /-- Square the rational reduced logarithm argument. -/
 @[expose] def squaredArgument (x : Fraction.Rational) : Fraction.Rational :=
   reducedArgument x ^ 2

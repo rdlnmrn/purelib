@@ -26,7 +26,6 @@ open Purelib.Data.Rat
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Elimination.Separated
 
-set_option genInjectivity false in
 /-- A retained original quadratic whose normalized coefficients are real and have no linear term. -/
 structure Shape (p : CoefficientPolynomial) where
   /-- The original leading Gaussian coefficient. -/ leading : Gaussian.Basic.Canonical
@@ -110,7 +109,6 @@ theorem Shape.propose_eq {p : CoefficientPolynomial} (source : Shape p) (paramet
   rewrite [Fraction.square_eq_mul parameter]
   rfl
 
-set_option genInjectivity false in
 /-- The complete finite outcome of the quadratic proposal rule on an original separated system.
 
 An unavailable rule retains the actual normalized coefficients and its exact

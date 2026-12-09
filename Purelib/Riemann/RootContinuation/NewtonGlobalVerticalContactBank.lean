@@ -123,7 +123,6 @@ numerical floor. -/
     matching (compatible.vertical first last matching) allowance floor
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Cached conditional vertical contact and request index.
 
 For a fixed face pair and source sheet, retains the prepared contact whenever the side relation holds and its exact
@@ -177,7 +176,6 @@ variable {allowance : Rational} {floor : Nat}
   ∀ first last sheet, (((entries.get first).get last).get sheet).index ≤ index
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Complete vertical contact bank with a common index.
 
 Retains every face-pair and sheet entry, with an index above the entries, surface request and requested floor. -/

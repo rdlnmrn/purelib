@@ -102,7 +102,6 @@ def separated {polynomial : GaussianPolynomial} {ambient : Box} {count : Nat}
   ⟨gap, gapPositive, fun _ => 0, fun first second different firstIndex secondIndex _ _ =>
     gapLower first second different firstIndex secondIndex⟩
 
-set_option genInjectivity false in
 /-- One original squarefree isolation, root family and sample program with its quantitative residual budget.
 
 The same stored box result owns every selected root index. The original source
@@ -350,7 +349,6 @@ theorem request_locate_eq (preparation : Preparation input original)
   cases indexEq
   rfl
 
-set_option genInjectivity false in
 /-- A stable original root index selected from the retained source residual program and same cached root family. -/
 structure Selection (preparation : Preparation input original) where
   /-- The actual source anchor and localized original candidate used for stable selection. -/

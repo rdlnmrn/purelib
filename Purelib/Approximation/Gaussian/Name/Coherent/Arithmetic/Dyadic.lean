@@ -1,5 +1,9 @@
 module
 import Purelib.Approximation.Gaussian.Equivalence
+public import Purelib.Approximation.Gaussian.Name.DyadicReduction
+import Purelib.Approximation.Gaussian.Arithmetic.Mul
+import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
+import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Exact
 import Purelib.Approximation.Gaussian.Sequence.Name
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Name.Arithmetic
@@ -59,6 +63,19 @@ range reduction, repeated squaring, and the finite correction arithmetic.
 These are statements about every finite rational process branch.  They do not
 assert that a completed exponential or logarithm value has been selected.
 -/
+
+/-- Multiplying the actual automatically reduced name by its retained power of two recovers the input. -/
+def restoreScaledInput (input : CoherentNamed) :
+    NamedEquivalent (Named.mul (Named.exact ((2 ^ DyadicReduction.rangeExponent input.name : Nat) : Basic.Canonical))
+      (DyadicReduction.scaledInput input.name)) input.name := by
+  let scale : Basic.Canonical := ((2 ^ DyadicReduction.rangeExponent input.name : Nat) : Basic.Canonical)
+  let inverse := DyadicReduction.inverseDyadic input.name
+  have factors := Exact.exactMul_named_equivalent scale inverse
+  rw [show scale * inverse = 1 from DyadicReduction.denominator_mul_inverseDyadic input.name] at factors
+  exact (Laws.coherentMul_assoc (Coherence.exact scale) (Coherence.exact inverse) input).symm.trans
+    ((Product.Congruence.coherentMul_respects ((Coherence.exact scale).mul (Coherence.exact inverse))
+      (Coherence.exact 1) input input factors (NamedEquivalent.refl _)).trans
+        (Gaussian.Arithmetic.Mul.coherentMul_one_left input))
 
 /-- One explicit halving of an arbitrary coherent progressive input. -/
 @[expose] def halfScaled (input : CoherentNamed) : CoherentNamed :=

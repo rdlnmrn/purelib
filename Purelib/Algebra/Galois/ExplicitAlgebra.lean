@@ -188,7 +188,6 @@ theorem unflattenVec_rowSlice {K : Type*} {d1 d2 : Nat} (x : Vec K (d1 * d2)) :
 
 /-! ## Finite-rank commutative algebras and explicit field extensions -/
 
-set_option genInjectivity false in
 /-- An explicit rank-`d` commutative unital `K`-algebra on `Vec K d`. -/
 structure FinAlgebra (K : Type*) [CommRing K] (d : Nat) where
   /-- Multiplicative unit vector. -/
@@ -208,7 +207,6 @@ structure FinAlgebra (K : Type*) [CommRing K] (d : Nat) where
 
 constructive_injectivity FinAlgebra
 
-set_option genInjectivity false in
 /-- Element wrapper for a `FinAlgebra K d`, carrying a canonical `CommRing` structure. -/
 structure AlgElem {K : Type*} [CommRing K] {d : Nat} (A : FinAlgebra K d) where
   /-- Underlying coordinate vector in `Vec K d`. -/
@@ -399,7 +397,6 @@ theorem FinAlgebra.mul_expand {K : Type*} [CommRing K] {d : Nat} (A : FinAlgebra
 
 /-! ## Explicit finite field extensions `FinFieldExt K d` -/
 
-set_option genInjectivity false in
 /-- An explicit finite-degree field extension of `[ExplicitField K]` on `Vec K d`. -/
 structure FinFieldExt (K : Type*) [ExplicitField K] (d : Nat) extends FinAlgebra K d where
   /-- Explicit multiplicative inverse on `Vec K d`. -/
@@ -508,7 +505,6 @@ end FinFieldExt
 
 /-! ## Algebra homomorphisms, embeddings, and isomorphisms -/
 
-set_option genInjectivity false in
 /-- A unital `K`-algebra homomorphism between two finite-rank `K`-algebras. -/
 structure AlgHom {K : Type*} [CommRing K] {d1 d2 : Nat}
     (A : FinAlgebra K d1) (B : FinAlgebra K d2) where
@@ -594,7 +590,6 @@ theorem map_evalDense (f : AlgHom A B) (p : DensePolynomial K) (x : AlgElem A) :
 
 end AlgHom
 
-set_option genInjectivity false in
 /-- An injective `K`-algebra homomorphism. -/
 structure AlgEmbedding {K : Type*} [CommRing K] {d1 d2 : Nat}
     (A : FinAlgebra K d1) (B : FinAlgebra K d2) extends AlgHom A B where
@@ -610,7 +605,6 @@ constructive_injectivity AlgEmbedding
   toAlgHom := g.toAlgHom.comp f.toAlgHom
   injective h := f.injective (g.injective h)
 
-set_option genInjectivity false in
 /-- An explicit `K`-algebra isomorphism between two finite-rank `K`-algebras. -/
 structure AlgIso {K : Type*} [CommRing K] {d1 d2 : Nat}
     (A : FinAlgebra K d1) (B : FinAlgebra K d2) where
@@ -2048,7 +2042,6 @@ theorem radicalStepLift_gen {K : Type*} [CommRing K] {d dC : Nat}
 
 attribute [local irreducible] tensorAlg radicalStepAlg
 
-set_option genInjectivity false in
 /-- A denominator-free sequential pure radical tower over `K` of height `h` and rank `rank`,
 realizing the explicit finite-rank `K`-algebra `A : FinAlgebra K rank`. -/
 inductive PureRadicalTower (K : Type*) [CommRing K] :

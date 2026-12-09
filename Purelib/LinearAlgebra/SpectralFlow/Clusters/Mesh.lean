@@ -15,7 +15,6 @@ open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 
 variable {n : Nat} {piece : RawPiece n}
 
-set_option genInjectivity false in
 /-- A nonempty finite chain of adjacent original parameter cells.
 
 The endpoint indices retain the exact displayed interval; each cell retains
@@ -120,7 +119,6 @@ abbrev FullCellPreparation (cell : ParameterCell piece) :=
   CellCountPreparation positive budget ordered height heightPositive proper
     (hermitian := hermitian) (cell := cell) cell.upper ⟨cell.ordered, le_rfl⟩
 
-set_option genInjectivity false in
 /-- One actual finite preparation for every cell of an original mesh. -/
 inductive MeshPreparation : {first last : Rational} → CellMesh piece first last → Type 1 where
   /-- Retain the actual preparation of the last cell. -/
@@ -194,7 +192,6 @@ def MeshPreparation.head : {first last : Rational} → {mesh : CellMesh piece fi
   | _, _, _, .single prepared => prepared
   | _, _, _, .cons prepared _ => prepared
 
-set_option genInjectivity false in
 /-- An adjacent pair of original cells and their actual retained preparations. -/
 structure MeshLink where
   /-- The first original cell. -/

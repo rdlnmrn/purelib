@@ -105,7 +105,6 @@ public theorem lookup_appended_first (base : Gaussian.Basic.Canonical)
 
 end RootFrames.RootFrameEntry
 
-set_option genInjectivity false in
 /-- A finite bank of retained root frames covering every original grid vertex.
 
 The coverage witness indexes the actual stored entries, so queries reuse their owners. -/
@@ -299,7 +298,6 @@ public theorem restrict_frameAt {small : Box} (frames : RootFrames grid)
 
 end
 
-set_option genInjectivity false in
 /-- The local four-side grid and its SAME old root-frame entries are retained with complete original factory laws. -/
 public structure CellRestriction {baseGrid : Geometry.Grid.ClearGrid polynomial ambient}
     (original : RootFrames baseGrid) (sourceCell : Geometry.Grid.ClearGrid.Cell polynomial ambient)

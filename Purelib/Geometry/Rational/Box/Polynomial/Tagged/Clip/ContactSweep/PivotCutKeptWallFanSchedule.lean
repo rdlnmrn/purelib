@@ -18,7 +18,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Topology.Polygon.Stokes (Triangulation)
 open Purelib.Topology.Surface.Triangulation
 
-set_option genInjectivity false in
 /-- Retained parent and child cells, sweep axis and refinement depths for a wall replay request. -/
 public structure RequestSpec (model : Sparse Rational 2) (source : Canonical → Rational) where
   /-- The three original same-source cells. -/
@@ -34,7 +33,6 @@ public structure RequestSpec (model : Sparse Rational 2) (source : Canonical →
   /-- The actual endpoint refinement depth of both original turn children. -/
   childDepth : Nat
 
-set_option genInjectivity false in
 /-- One requested original wall retains the full local directed cut and its checked geometry. -/
 public structure Request (model : Sparse Rational 2) (source : Canonical → Rational) where
   /-- Retained parent and child cells, sweep axis and refinement depths. -/
@@ -91,7 +89,6 @@ public def ofWall {model : Sparse Rational 2} {source} {cell lowCell highCell : 
 
 end Request
 
-set_option genInjectivity false in
 /-- A replay state retains the current exact global mesh, point bank and original component words. -/
 public structure State {vertices faces : Nat} (original : Triangulation vertices faces) where
   /-- The exact current vertex count. -/
@@ -122,7 +119,6 @@ public def ofManifold {owner : Triangulation vertices (faces + 1)} {gluing : Glu
   ⟨vertices, faces, owner, gluing, surface.incidence, vectorOfFn read,
     BoundaryWord.ofComponents components, .retain⟩
 
-set_option genInjectivity false in
 /-- Start from one actual prepared manifold with an exact empty-mesh outcome. -/
 public inductive Start (original : Triangulation vertices faces)
   | empty (zero : faces = 0)
@@ -191,7 +187,6 @@ public theorem euler_eq (current : State original) :
 
 end State
 
-set_option genInjectivity false in
 /-- An ordered replay retains the actual intermediate steps and the precise first unresolved request. -/
 public inductive Run {vertices faces : Nat} {original : Triangulation vertices faces}
     {model : Sparse Rational 2} {source : Canonical → Rational} :

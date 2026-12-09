@@ -328,7 +328,6 @@ end Helpers
 
 /-! ## Projective points, projective lines, incidence, join, and meet -/
 
-set_option genInjectivity false in
 /-- A projective point in `ℙ²(K)`, represented by a displayed nonzero `3`-vector. -/
 @[ext]
 structure P2Point (K : Type*) [ExplicitField K] where
@@ -337,7 +336,6 @@ structure P2Point (K : Type*) [ExplicitField K] where
 
 constructive_injectivity P2Point
 
-set_option genInjectivity false in
 /-- A projective line in `ℙ²(K)`, represented by a displayed nonzero covector. -/
 @[ext]
 structure P2Line (K : Type*) [ExplicitField K] where
@@ -480,7 +478,6 @@ end ProjectiveOps
 
 /-! ## Explicit `3 × 3` matrices and denominator-free `PGL₃(K)` actions -/
 
-set_option genInjectivity false in
 /-- An explicit `3 × 3` matrix over `K`, stored as three row vectors. -/
 @[ext]
 structure Mat3 (K : Type*) where
@@ -740,7 +737,6 @@ theorem mulVec_ne_zero {M : Mat3 K} (hDet : M.det ≠ 0) {v : Vec3 K} (hv : v �
 
 end Mat3
 
-set_option genInjectivity false in
 /-- An invertible projective transformation in `PGL₃(K)`. -/
 @[ext]
 structure PGL3 (K : Type*) [ExplicitField K] where

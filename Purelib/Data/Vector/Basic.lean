@@ -24,7 +24,6 @@ open scoped Purelib.Data.Nat
 
 universe u
 
-set_option genInjectivity false in
 /-- Retain a finite vector as a structural spine indexed by its exact natural length.
 
 The empty and cons constructors store each entry directly. Lookup follows the

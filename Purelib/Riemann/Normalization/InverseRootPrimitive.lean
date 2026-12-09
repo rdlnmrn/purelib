@@ -58,7 +58,6 @@ open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- A retained polynomial primitive for a numerator times an indexed original odd inverse-root power.
 
 The original continued neighborhood, numerator, refinement index and pair

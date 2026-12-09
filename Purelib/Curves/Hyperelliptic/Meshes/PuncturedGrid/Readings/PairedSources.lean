@@ -90,7 +90,6 @@ theorem pairs_second : ∀ {start finish : Gaussian.Basic.Canonical} {walk : Wal
     (paired : Parent walk) (sheet : Fin 2) (retained : Sources owner) : Prop :=
   retained = paired.sources sheet
 
-set_option genInjectivity false in
 /-- Parent, pair, projection and count identity laws for `Selection`. -/
 structure SelectionLaws {start finish : Gaussian.Basic.Canonical} {walk : Walk owner start finish}
     (paired : Parent walk) (left right : Fin 2)
@@ -113,7 +112,6 @@ structure SelectionLaws {start finish : Gaussian.Basic.Canonical} {walk : Walk o
   /-- The retained paired-entry list has exactly the cached original count. -/
   entries_count : entries.length = count
 
-set_option genInjectivity false in
 /-- A cached reading of the original paired sources.
 
 Retain the actual parent, paired entries, both projections and count with their defining identities. -/

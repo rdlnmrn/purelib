@@ -129,7 +129,6 @@ private theorem evalAt_linear_lip (polynomial : CoefficientPolynomial) (sp : Bou
       evalAt polynomial y - evalAt polynomial x := by ring1
   rw [eL, eR] at h; exact h
 
-set_option genInjectivity false in
 /-- Monotonicity and endpoint covering laws for a strictly disjoint two-region `{A, B}` system. -/
 structure MonotoneABLaws (polynomial : CoefficientPolynomial) (a0 a1 b0 b1 : Rational) : Prop where
   /-- `P` is strictly increasing on `A = [a0, a1]`. -/
@@ -145,7 +144,6 @@ structure MonotoneABLaws (polynomial : CoefficientPolynomial) (a0 a1 b0 b1 : Rat
   /-- Upper covering endpoint `b1 ≤ P(b0)` for `B → B`. -/
   cov_b0 : b1 ≤ evalAt polynomial b0
 
-set_option genInjectivity false in
 /-- Certified strictly disjoint monotone two-region `{A, B}` covering system for a rational
 polynomial `polynomial`: `A = [a0, a1] < B = [b0, b1]`, increasing on `A`, decreasing on `B`,
 with `P(A) ⊇ B` and `P(B) ⊇ A ∪ B`. -/
@@ -580,7 +578,6 @@ private theorem abAdmissible_append (w blk : List Bool)
           change abAdmissible (true :: (tail ++ blk)) = true
           exact ih hAdm hLastTail
 
-set_option genInjectivity false in
 /-- Pure-rational state of a contracting `{A, B}` itinerary bracket. -/
 structure ABState (polynomial : CoefficientPolynomial) (sys : MonotoneABSystem polynomial) : Type 1 where
   /-- Current admissible `{A, B}` itinerary prefix (starts at `A`, ends at `B` when nonempty). -/
@@ -1267,9 +1264,8 @@ def abChannel_visits (σ : Nat → Bool) (k : Nat) :
       ApproxLe (Coherence.exact (realPoint (sys.regLo sym))) (iterateChannel polynomial r t.channel) ×
       ApproxLe (iterateChannel polynomial r t.channel) (Coherence.exact (realPoint (sys.regHi sym))) := by
     let cd := (sys.trackConstants r).2
-    have hcdNonneg : 0 ≤ cd := (sys.trackConstants_nonneg r).2
     exact approxLe_iterate_of_rational_bounds polynomial t r (smallStage cd)
-      (sys.regLo sym) (sys.regHi sym) cd hcdNonneg
+      (sys.regLo sym) (sys.regHi sym) cd
       (fun m hmSmall => by
         have hm : k + 1 ≤ m := (Nat.le_add_right (k + 1) _).trans hmSmall
         let st := sys.stageABState σ m
@@ -1322,9 +1318,8 @@ def abChannel_visits (σ : Nat → Bool) (k : Nat) :
     let r := abApproachIndex k
     let cw := (sys.trackConstants r).1
     let cd := (sys.trackConstants r).2
-    have hC : 0 ≤ cd + cw := rat_add_nonneg (sys.trackConstants_nonneg r).2 (sys.trackConstants_nonneg r).1
     exact approxLe_iterate_of_rational_bounds polynomial t r (smallStage cd) app.bracket.lower app.bracket.upper
-      (cd + cw) hC (fun m hmSmall => by
+      (cd + cw) (fun m hmSmall => by
         have hm : k + 1 ≤ m := (Nat.le_add_right (k + 1) _).trans hmSmall
         let st := sys.stageABState σ m
         obtain ⟨blkH, tail, hLenH, hEqW⟩ := decompWord m hm

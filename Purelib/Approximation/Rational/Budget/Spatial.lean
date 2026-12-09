@@ -45,7 +45,6 @@ There is no refinement-uniform Taylor bound or successful-search assumption.
 
 namespace Purelib.Approximation.Rational.Budget.Spatial
 
-set_option genInjectivity false in
 /-- Retained numeric choices and payment bounds for a spatial refinement.
 
 The preparation floor is evaluated after choosing the positive root-diameter

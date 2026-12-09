@@ -23,7 +23,6 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Geometry.Rational
 
-set_option genInjectivity false in
 /-- Retain a positive centred square and its explicit parabolic sampling arc inside one original box.
 
 The original centre and positive radius determine the two coordinate

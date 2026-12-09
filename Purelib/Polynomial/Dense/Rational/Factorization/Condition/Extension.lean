@@ -39,7 +39,6 @@ from finite coefficient candidates, never from evaluation over a carrier.
 
 namespace Purelib.Polynomial.Dense.Rational.Factorization
 
-set_option genInjectivity false in
 /-- Complete finite refinements of one existing condition profile by an
 additional displayed list.  Every output keeps the old relations, descended
 through the new gcd pieces, and prepends the new relations. -/

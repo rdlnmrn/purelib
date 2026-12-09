@@ -22,7 +22,6 @@ open Purelib.RootIsolation.Sturm.Count.Basic (sturmRootCount2)
 open FactorAt (negativeInertia)
 open Purelib.Data.Rat.Sign.Basic (sign)
 
-set_option genInjectivity false in
 /-- The left and right orders at a single scalar join, each on its original polynomial. -/
 structure Join (left right : CoordinatePolynomial) (r : Rational) where
   /-- The incoming factor at the join. -/

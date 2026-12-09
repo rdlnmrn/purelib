@@ -80,7 +80,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars}
   {bounds : Charts.Reciprocal.ReciprocalPaddedInverse.UniformBounds regular.padded}
 
-set_option genInjectivity false in
 /-- A component's covers are retained before choosing the common source
 coefficient tolerance and depth floor. -/
 structure TraceComponent where
@@ -115,7 +114,6 @@ theorem originBound_nonnegative (basis : Charts.Reciprocal.ReciprocalPaddedBasis
 variable (basis : Charts.Reciprocal.ReciprocalPaddedBasisBounds.BasisBounds bounds)
   (errorTarget : Coordinate) (positive : 0 < errorTarget)
 
-set_option genInjectivity false in
 /-- Keep each allocation, including its finite depth computation, as data. -/
 structure Allocated where
   /-- The original component and common source-cover preparation. -/ owner :
@@ -239,7 +237,6 @@ end TraceComponent
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal in
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid in
-set_option genInjectivity false in
 /-- Budget payment, readback, and entry-compatibility laws for a scheduled complete-surface request. -/
 structure ScheduledRequestLaws (prepared : ExteriorProgram.AllSurfacePreparation regular domains differential)
     (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
@@ -274,7 +271,6 @@ structure ScheduledRequestLaws (prepared : ExteriorProgram.AllSurfacePreparation
       (2 + 8 * basis.coefficient) positive
       (TraceComponent.originBound_nonnegative basis)).coverFloor ≤ coverFloor
 
-set_option genInjectivity false in
 /-- A complete-surface request with internally selected source tolerances.
 The squared component count pays the norm-squared error of their sum. -/
 structure ScheduledRequest (prepared :

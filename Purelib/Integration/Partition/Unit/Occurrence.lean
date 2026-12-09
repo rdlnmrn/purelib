@@ -64,7 +64,6 @@ public theorem eq_iff_index_entry_eq {cuts : Code} (left right : Selected cuts) 
   · intro equal
     exact eq_of_index_eq left right equal.1
 
-set_option genInjectivity false in
 /-- A proposed position is accepted or rejected with its concrete reason. -/
 public inductive Check (cuts : Code) (position : Nat) where
   /-- The proposed position is outside the original list. -/
@@ -110,7 +109,6 @@ public def recognize (cuts : Code) (position : Nat) : Decidable (Valid cuts posi
 public def EntryValid (cuts : Code) (position : Nat) (entry : Fraction.Rational) : Prop :=
   ∃ selected : Selected cuts, selected.index.val = position ∧ selected.entry = entry
 
-set_option genInjectivity false in
 /-- A proposed occurrence pair is accepted or rejected with its original position-check result. -/
 public inductive EntryCheck (cuts : Code) (position : Nat) (entry : Fraction.Rational) where
   /-- The original position checker rejects the proposed position. -/

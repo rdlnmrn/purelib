@@ -74,7 +74,6 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence (coherentAdd_respects)
 
-set_option genInjectivity false in
 /-- Three original cached quotients share one actual paid denominator and one retained affine reading.
 
 This nominal structure contains only existing preparations, quotient owners,

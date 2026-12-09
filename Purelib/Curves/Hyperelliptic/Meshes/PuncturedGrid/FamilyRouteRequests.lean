@@ -81,7 +81,6 @@ theorem target_positive (budget : Cut.PeriodFamilies.PrimitiveFamily.Budget fami
   exact (Fraction.Order.Arithmetic.mul_pos_direct allocation.periodTarget_positive (by
       decide : (0 : Fraction.Rational) < 4)).trans_eq equal
 
-set_option genInjectivity false in
 /-- Canonical chart requests for every retained component route word.
 
 The dependent request vector follows the original finite component family and

@@ -40,7 +40,6 @@ public section
 
 namespace Purelib.RootIsolation.Sturm.Track.Refinement
 
-set_option genInjectivity false in
 /-- One selected nonzero-count child and its geometric certificates.
 
 The original state indexes the selected refined nonzero-event state. The exact finite refinement operation retains its

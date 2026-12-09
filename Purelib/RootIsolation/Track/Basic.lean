@@ -1,5 +1,6 @@
 module
 
+public import Purelib.Data.Rat.Bounds.AccuracyRadius
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
@@ -32,7 +33,6 @@ public section
 
 namespace Purelib.RootIsolation.Track.Basic
 
-set_option genInjectivity false in
 /-- A total finite shrinking track, with strict nesting available in addition
 to ordinary nesting and the displayed squared-diagonal request.
 
@@ -53,6 +53,32 @@ structure WindingOneTrack (p : Polynomial.Dense.Gaussian.Basic.CanonicalCoeffici
     (refine current epsilon positive).box.diagonalSq ≤ epsilon ^ 2
 
 constructive_injectivity WindingOneTrack
+
+namespace WindingOneTrack
+
+open Bounds.AccuracyRadius
+open Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
+
+variable {p : CoefficientPolynomial} {ambient : Box} (track : WindingOneTrack p ambient)
+    (current : State.WindingOne.Basic.WindingOneState p ambient) (target : Fraction.Rational) (positive : 0 < target)
+
+/-- Refine the original winding state to a strict squared-diagonal target using a rational radius. -/
+@[expose] def refineSquared : State.WindingOne.Basic.WindingOneState p ambient :=
+  track.refine current (accuracyRadius target) (accuracyRadius_pos positive)
+
+/-- The box returned for a squared target refines the original input box. -/
+theorem refineSquared_nested : (track.refineSquared current target positive).box.Refines current.box :=
+  track.nested current _ _
+
+/-- The box returned for a squared target lies strictly inside the original input box. -/
+theorem refineSquared_strict : (track.refineSquared current target positive).box.StrictInterior current.box :=
+  track.strict current _ _
+
+/-- The refined box's squared diagonal is strictly below the requested target. -/
+theorem refineSquared_accurate : (track.refineSquared current target positive).box.diagonalSq < target :=
+  (track.accurate current _ _).trans_lt (accuracyRadius_sq_lt positive)
+
+end WindingOneTrack
 
 end Purelib.RootIsolation.Track.Basic
 

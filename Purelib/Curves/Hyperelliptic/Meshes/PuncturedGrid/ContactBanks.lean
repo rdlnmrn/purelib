@@ -73,7 +73,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {patch : Topology.Surface.Cut.Patch.CutPatch mesh.triangulation.faces indices boundary} {assembly :
     Topology.Surface.Cut.Patch.CutPatch.Assembly mesh.triangulation.faces patch}
 
-set_option genInjectivity false in
 /-- The original positive-contact preparations aligned with every retained contact occurrence.
 
 Keep their actual source owners and the supplied differential and shared domain bank. -/
@@ -113,7 +112,6 @@ variable {contacts : List (SewnPrimitiveContacts.SourceContact mesh.triangulatio
   ContactPreparations.build contacts.entries
     (Topology.Mesh.SourceContactPositivity.ContactBank.positive contacts) differential domains
 
-set_option genInjectivity false in
 /-- The cached maximum includes every occurrence, including repeated
 contacts, and preserves an independently selected lower index. -/
 structure Request (prepared : ContactPreparations contacts differential

@@ -154,7 +154,6 @@ theorem eval_polyMatMul {n : Nat} (A B : PolyMatrix n) (z : Canonical) :
 
 /-! ## Elementary unimodular row/column operations on `StepState` -/
 
-set_option genInjectivity false in
 /-- Normalization, unimodularity, and invariant laws for a `StepState`. -/
 private structure StepStateLaws {n : Nat} (P cur u uInv v vInv : PolyMatrix n) : Prop where
   /-- Every entry of `cur` is normalized. -/
@@ -171,7 +170,6 @@ private structure StepStateLaws {n : Nat} (P cur u uInv v vInv : PolyMatrix n) :
   inv_eq : ∀ z, mul (mul (Evaluation.evalMatrix z u) (Evaluation.evalMatrix z P)) (Evaluation.evalMatrix z v) =
     Evaluation.evalMatrix z cur
 
-set_option genInjectivity false in
 /-- Retained unimodular reduction state for a target polynomial matrix `P : PolyMatrix n`. -/
 private structure StepState {n : Nat} (P : PolyMatrix n) where
   /-- Current reduced polynomial matrix. -/
@@ -1134,7 +1132,6 @@ private theorem liftDiagScalar_identity (m : Nat) :
 
 /-! ## Public constructive unimodular polynomial diagonalization `PolyDiag` -/
 
-set_option genInjectivity false in
 /-- Normalization, unimodularity, and pointwise factorization laws for a `PolyDiag`. -/
 structure PolyDiagLaws {n : Nat} (P u uInv v vInv : PolyMatrix n)
     (diag : Fin n → DensePolynomial Canonical) : Prop where
@@ -1153,7 +1150,6 @@ structure PolyDiagLaws {n : Nat} (P u uInv v vInv : PolyMatrix n)
     mul (mul (Evaluation.evalMatrix z u) (Evaluation.evalMatrix z P)) (Evaluation.evalMatrix z v) =
       scalarDiag fun i => (diag i).eval z
 
-set_option genInjectivity false in
 /-- Complete constructive unimodular diagonalization `U(z) P(z) V(z) = diag(d₀(z), …, d_{n-1}(z))`
 of an `n × n` polynomial matrix `P` over `DensePolynomial Canonical`. -/
 structure PolyDiag {n : Nat} (P : PolyMatrix n) where

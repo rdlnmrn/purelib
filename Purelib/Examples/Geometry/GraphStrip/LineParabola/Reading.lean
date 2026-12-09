@@ -45,7 +45,6 @@ public theorem readCorner_eq {owner : UpperCrossing extent line parabola} (candi
   exact Clock.taggedReading_congr grid.cells (fun cell _ =>
     metricCorner_read ⟨candidate.marker, ordinate parabola candidate.marker⟩ candidate.marker cell.start positive)
 
-set_option genInjectivity false in
 /-- The original smooth and corner readings from two independent selected brackets.
 
 The two ends of the unresolved span use their respective original
@@ -113,7 +112,6 @@ private theorem horizontal (point : Canonical) (inside : Box.unit.Contains point
 public abbrev AreaReading (depth : Nat) {extra : Rational} (positive : 0 < extra) :=
   Cut.AreaComparison (cut depth) (cut (depth + 1)) ordinateModulus Box.unit (ceiling := 1) positive density
 
-set_option genInjectivity false in
 /-- All actual original readings retained by one bounded numerical comparison. -/
 public structure Readings (depth : Nat) {extra : Rational} (positive : 0 < extra) where
   /-- Keep the actual two independent physical sample words and their common tube allowance. -/
@@ -209,7 +207,6 @@ public theorem read_allowance_le (depth clockDepth : Nat) {extra : Rational} (po
 
 end Readings
 
-set_option genInjectivity false in
 /-- A bounded attempt retains the actual original readings and exact remaining enclosure obligation. -/
 public inductive Outcome (request : Request) (depth : Nat) {extra : Rational} (positive : 0 < extra)
   | paid (saved : Readings depth positive) (payment : saved.allowance ^ 2 < request.targetSq)

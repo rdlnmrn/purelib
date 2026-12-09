@@ -28,7 +28,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
-import Purelib.Approximation.Matrix.PivotedScaledInverse
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction
@@ -69,7 +68,6 @@ open Purelib.Riemann.Periods
 
 namespace Certificate
 
-set_option genInjectivity false in
 /-- One finite second-relation request stated entirely for the raw A/B period matrices. It therefore precedes, rather
 than assumes, construction of A⁻¹. -/
 structure UnnormalizedRequestCertificate {genus : Nat}
@@ -201,7 +199,6 @@ end Certificate.UnnormalizedRequestCertificate
 
 namespace Certificate
 
-set_option genInjectivity false in
 /-- Pointwise pre-normalization energy evidence for every displayed nonzero Gaussian-rational differential combination.
 -/
 structure UnnormalizedCertificate {genus : Nat}
@@ -242,7 +239,6 @@ end Certificate.UnnormalizedCertificate
 
 namespace Certificate
 
-set_option genInjectivity false in
 /-- Finite positive-energy evidence for one vector and precision request.
 
 The two comparison fields are rational inequalities: the cell energy clears the matrix enclosure error and is a
@@ -317,7 +313,6 @@ theorem. -/
 
 end Certificate.RequestCertificate
 
-set_option genInjectivity false in
 /- The original Certificate nominal repeats its module name; retain that indexed type and its original declaration
 routes. -/
 /-- Pointwise finite positive-energy data for every nonzero rational vector and positive refinement request. -/
@@ -393,13 +388,7 @@ theorem synchronizedScaledInverse_scalar_nonzero {genus : Nat}
   have scalarSample :
       (PeriodMatrix.canonicalScaledInverse data.aMatrix).scalar.sample index =
         inverse.scalar := by
-    unfold PeriodMatrix.canonicalScaledInverse inverse
-      synchronizedScaledInverse
-    have samples :=
-      Purelib.Approximation.Matrix.PivotedScaledInverse.completeApproximation_sample
-        (PeriodMatrix.geometricMatrixOfNamed data.aMatrix) index
-    rw [PeriodMatrix.sample_geometricMatrixOfNamed] at samples
-    exact samples.1
+    exact (PeriodMatrix.canonicalScaledInverse_sample data.aMatrix index).1
   intro scalarZero
   apply inverseLower.sample_scalar_nonzero index
   rw [scalarSample, scalarZero]
@@ -414,7 +403,6 @@ coordinates. -/
     Basic.normSq
       (synchronizedScaledInverse data index).scalar
 
-set_option genInjectivity false in
 /-- Cell positivity and raw-energy laws for `TransportRequestCertificate`. -/
 structure TransportRequestCellLaws {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
@@ -434,7 +422,6 @@ structure TransportRequestCellLaws {genus : Nat}
       (PeriodMatrix.sampledMatrix data.aMatrix sampleIndex)
       (PeriodMatrix.sampledMatrix data.bMatrix sampleIndex)
 
-set_option genInjectivity false in
 /-- Refinement-radius, comparison-radius, closeness and margin laws for `TransportRequestCertificate`. -/
 structure TransportRequestRadiusLaws {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
@@ -474,7 +461,6 @@ structure TransportRequestRadiusLaws {genus : Nat}
               comparisonRadiusPositive)) <
       synchronizedNormalizedEnergyLower data sampleIndex cells
 
-set_option genInjectivity false in
 /-- One auditable finite bridge request.
 
 Its surface cells bound the raw second-bilinear energy at a synchronized A/B sample. A separate rational entrywise
@@ -1029,7 +1015,6 @@ end Certificate.TransportRequestCertificate
 
 namespace Certificate
 
-set_option genInjectivity false in
 /-- Pointwise raw-cell transport data for every displayed nonzero rational vector and positive output request. -/
 structure TransportCertificate {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
@@ -1076,7 +1061,6 @@ end Certificate.TransportCertificate
 
 namespace Certificate
 
-set_option genInjectivity false in
 /-- Positivity, energy lower-bound, closeness and margin laws for a presentation transport request certificate. -/
 structure PresentationTransportRequestCertificateLaws {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
@@ -1112,7 +1096,6 @@ structure PresentationTransportRequestCertificateLaws {genus : Nat}
             (Positivity.automaticRadius data comparisonRadius comparisonRadiusPositive)) <
       energyLower
 
-set_option genInjectivity false in
 /-- Algebraic transport from one exact Gaussian-rational comparison matrix to an arbitrary operational presentation of
 normalized period data.
 
@@ -1435,7 +1418,6 @@ end Certificate.PresentationTransportRequestCertificate
 
 namespace Certificate
 
-set_option genInjectivity false in
 /-- Scalar nonvanishing, cell positivity and raw-energy laws for `SampleTransportRequestCertificate`. -/
 structure SampleTransportRequestCellLaws {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
@@ -1457,7 +1439,6 @@ structure SampleTransportRequestCellLaws {genus : Nat}
       (PeriodMatrix.sampledMatrix data.toPeriodData.aMatrix sampleIndex)
       (PeriodMatrix.sampledMatrix data.toPeriodData.bMatrix sampleIndex)
 
-set_option genInjectivity false in
 /-- Refinement-radius, comparison-radius, closeness and margin laws for `SampleTransportRequestCertificate`. -/
 structure SampleTransportRequestRadiusLaws {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
@@ -1491,7 +1472,6 @@ structure SampleTransportRequestRadiusLaws {genus : Nat}
             (Positivity.automaticRadius data comparisonRadius comparisonRadiusPositive)) <
       synchronizedNormalizedEnergyLower data.toPeriodData sampleIndex cells
 
-set_option genInjectivity false in
 /-- Raw surface-cell transport to any operational normalized presentation.
 
 The exact comparison matrix still comes from one synchronized finite A/B sample, but scalar nonvanishing is required
@@ -1743,7 +1723,6 @@ end Certificate.SampleTransportRequestCertificate
 
 namespace Certificate
 
-set_option genInjectivity false in
 /-- Pointwise raw-cell transport for an arbitrary normalized inverse presentation, including a certified tail
 presentation. -/
 structure SampleTransportCertificate {genus : Nat}

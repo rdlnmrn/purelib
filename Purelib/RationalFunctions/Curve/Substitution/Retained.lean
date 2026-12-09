@@ -20,7 +20,6 @@ open Purelib.Polynomial.Dense.Gaussian
 open Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
 
-set_option genInjectivity false in
 /-- One original cleared substitution with its cached real and imaginary tables.
 
 The equalities bind every table to the exact retained Horner state, preserving

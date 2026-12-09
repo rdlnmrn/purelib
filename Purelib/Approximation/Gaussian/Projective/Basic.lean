@@ -18,7 +18,6 @@ input or root is selected.
 
 namespace Purelib.Approximation.Gaussian.Projective.Basic
 
-set_option genInjectivity false in
 /-- A rational-function value represented projectively by its two actual CCL Horner processes. The denominator may
 approach or equal zero. -/
 structure Pair where

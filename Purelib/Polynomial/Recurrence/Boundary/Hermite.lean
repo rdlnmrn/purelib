@@ -37,7 +37,6 @@ variable {polynomial : DensePolynomial K}
 
 namespace Hermite
 
-set_option genInjectivity false in
 /-- The actual transport cache for zero or positive original startup shifts.
 
 An unshifted rectangle needs no root inverse. A shifted rectangle retains
@@ -59,7 +58,6 @@ constructive_injectivity Transport
 
 end Hermite
 
-set_option genInjectivity false in
 /-- Retained coordinates for the actual original polynomial's truncated boundary rows.
 
 The original bank fixes the source and selected bounded root word. Its one

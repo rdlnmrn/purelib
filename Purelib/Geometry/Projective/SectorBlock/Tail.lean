@@ -2,6 +2,8 @@ module
 
 public import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Contraction
+import Purelib.Geometry.Rational.Sector.Eight.Inversion
+import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Constants
 import Purelib.Data.Gaussian.Norm.Basic
@@ -220,7 +222,6 @@ end
 @[expose] public section
 namespace Purelib.Geometry.Projective.SectorBlock
 
-set_option genInjectivity false in
 /-- A finite compatible tail is either an affine continuation with its exact branch certificate or the formal terminal
 coordinate.
 
@@ -287,3 +288,18 @@ end
 end
 
 end
+
+public section
+
+namespace Purelib.Geometry.Projective.SectorBlock.Tail
+
+/-- Construct the canonical terminal or reciprocal tail of an annular value in its selected sector. -/
+def ofBand {sector : Sector} (value : Canonical) (band : Sector.Band value) (holds : sector.Holds value) :
+    {tail : SectorBlock.Tail sector // tail.ModelsValue value} := by
+  if zero : value - sector.rep = 0 then
+    exact ⟨.omega, Basic.gaussian_eq_of_sub_eq_zero zero⟩
+  else
+    exact ⟨.affine _ value ⟨Geometry.Rational.Sector.Eight.Inversion.inverseResidual_equation sector value zero,
+      band, holds⟩, rfl⟩
+
+end Purelib.Geometry.Projective.SectorBlock.Tail

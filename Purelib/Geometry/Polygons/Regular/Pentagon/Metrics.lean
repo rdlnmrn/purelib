@@ -66,7 +66,6 @@ namespace Purelib.Geometry.Polygons.Regular.Pentagon.Metrics
 variable {K : Type*} [ExplicitField K]
 variable [Nontrivial K] [DecidableEq K]
 
-set_option genInjectivity false in
 /-- Figure 14.4 as finite data. The corner configuration is labelled `first=B`, `second=A`, `third=E`, and `center=P`.
 Its last field is the radial spread `s(PB,PE)=alpha` used in Exercise 14.4. -/
 structure Figure (root : K) where

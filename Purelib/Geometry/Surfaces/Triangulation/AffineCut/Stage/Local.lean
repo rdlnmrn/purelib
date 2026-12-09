@@ -32,7 +32,6 @@ public def localRequest (stage : Stage original originalPoints) {plane : Plane3 
   if selected.get (stage.incidence.corner (.interior pair false)).face ||
       selected.get (stage.incidence.corner (.interior pair true)).face then bank.sample pair else none
 
-set_option genInjectivity false in
 /-- The exact masked plane schedule and the original tests on its actual endpoint. -/
 public structure LocalStep (stage : Stage original originalPoints) (plane : Plane3 Rational)
     (focus : Fin stage.faceCount → Bool) where
@@ -102,7 +101,6 @@ public theorem request_none_of_outside (step : LocalStep stage plane focus)
   rw [step.selected_read, step.selected_read, first, last, Bool.false_or]
   rfl
 
-set_option genInjectivity false in
 /-- Accepted local conformance retains every original coordinate and only the required plane comparisons. -/
 public structure Accepted (step : LocalStep stage plane focus) : Prop where
   /-- The retained coordinate check succeeded at every actual child. -/
@@ -111,7 +109,6 @@ public structure Accepted (step : LocalStep stage plane focus) : Prop where
   sides : ∀ child, step.selected.get (step.run.faceParent child) = true →
     OnSide plane (faceCorners step.run.triangulation.2.2 step.run.point child)
 
-set_option genInjectivity false in
 /-- The finite local inspection reports a specific failed original test or an exact accepted cut. -/
 public inductive Outcome (step : LocalStep stage plane focus) where
   /-- This actual focused child still straddles the plane. -/

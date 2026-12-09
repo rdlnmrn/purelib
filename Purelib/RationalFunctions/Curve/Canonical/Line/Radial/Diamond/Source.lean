@@ -70,7 +70,6 @@ theorem bounds_of_eq (parameter : Rational) (positive : 0 < parameter) (index : 
   cases ceiling_eq
   exact expression_bounds parameter positive index prepared
 
-set_option genInjectivity false in
 /-- Retained positivity, four original canonical diamond sides and their supplied preparations. -/
 structure SourceGeometry (parameter : Rational) where
   /-- The retained original parameter is strictly positive. -/
@@ -84,7 +83,6 @@ structure SourceGeometry (parameter : Rational) where
 
 constructive_injectivity SourceGeometry
 
-set_option genInjectivity false in
 /-- Shared whole-cell denominator floor, ceiling, reciprocal and contraction block for one positive parameter. -/
 structure SourceSchedule (parameter : Rational) where
   /-- The original whole-cell denominator floor, cached once. -/
@@ -98,7 +96,6 @@ structure SourceSchedule (parameter : Rational) where
 
 constructive_injectivity SourceSchedule
 
-set_option genInjectivity false in
 /-- Cached four-side rational expressions, scaled numerators, denominator residuals and refinement programs. -/
 structure SourceTables where
   /-- The original constant-numerator/quadratic-denominator expressions. -/
@@ -112,7 +109,6 @@ structure SourceTables where
 
 constructive_injectivity SourceTables
 
-set_option genInjectivity false in
 /-- Pointwise defining equalities tying the four-side tables to the retained geometry and shared schedule. -/
 structure SourceTableLaws (parameter : Rational) (geometry : SourceGeometry parameter)
     (schedule : SourceSchedule parameter) (tables : SourceTables) : Prop where
@@ -134,7 +130,6 @@ structure SourceTableLaws (parameter : Rational) (geometry : SourceGeometry para
       schedule.reciprocal.eq (tables.scaledNumerators index) (tables.residuals index)
       (scaled_eq index) (residuals_eq index) schedule.block.value schedule.block.eq
 
-set_option genInjectivity false in
 /-- A four-side source retains original geometry and the exact finite rational-program construction caches.
 
 The scalar parameter remains an index. Curve and preparation fields preserve

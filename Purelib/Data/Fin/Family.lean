@@ -170,7 +170,6 @@ theorem ofFn_decode {Alpha : Type u} : ∀ (count : Nat) (sizes : Nat → Nat)
             (congrArg List.flatten (OfFn.Basic.ofFn_succ
               (function := fun family : Fin (count + 1) => List.ofFn (entries family)))).symm)
 
-set_option genInjectivity false in
 /-- A consecutive index in finite families on their original mathematical parent.
 
 The parent remains a nominal parameter. Coincidentally equal family sizes do

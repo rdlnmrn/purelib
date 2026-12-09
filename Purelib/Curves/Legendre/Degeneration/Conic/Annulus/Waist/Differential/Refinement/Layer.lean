@@ -35,7 +35,6 @@ variable {quarter : UnitCircuitQuarter} {regular : parameter ≠ criticalValue s
 variable {bound : normSq (parameter - criticalValue site) ≤ (1 / 16 : Fraction.Rational)}
 variable {accuracy : Fraction.Rational}
 
-set_option genInjectivity false in
 /-- An ordered dyadic layer retaining its original waist pieces and their cached numerical model.
 
 The initial piece and finite depth remain indices. Exact count, squared-width

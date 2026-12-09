@@ -87,7 +87,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {lifted : LiftedPuncturedGrid base} {integral :
     Topology.Surface.Cut.IntegralPairing.CutBoundaryWord lifted.cutBoundaryWord}
 
-set_option genInjectivity false in
 /-- The actual upper-triangular B-tour correction determined by the retained original intersection table. -/
 structure UpperBShear (bank : TourIntersection.IntersectionBank lifted integral) (target : Fin genus) where
   /-- The cached integer correction weights on the original ordered A rows. -/ weights : Data.Vector Int

@@ -320,7 +320,7 @@ theorem residualStep_rep (program :
       rw [← fields.2]
       let next := Emission.Residual.residualApartLoopState actual certificate
       have inverseRep : CursorRepresentation.CursorRep program
-          (Process.Recipe.Inverse.inverseCursor (IntegrationReplay.control program)
+          (Process.Recipe.Inverse.inverseCursor
             (cursor.refined (IntegrationReplay.control program) (target / 6)) certificate.lowerSq actual.count)
           next.process next.state := refined.inverse certificate actual.count
       have projected := loopStep_rep program next _ inverseRep

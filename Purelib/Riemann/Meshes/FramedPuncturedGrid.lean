@@ -50,7 +50,6 @@ variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.Hyperelliptic
   Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree}
 
-set_option genInjectivity false in
 /-- A retained framed branch-cell bank together with its exact punctured-face partition.
 
 The original curve, branch-isolation data and degree bound remain indices of the bank and every stored regular face and

@@ -31,7 +31,6 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
 
 namespace VertexLink
 
-set_option genInjectivity false in
 /-- Checking a displayed original vertex list retains every link certificate or its first original diagnostic. -/
 inductive ListPreparation (checked : Incidence gluing) (orders : VectorData (LinkOrder owner) vertexCount)
     (vertices : List (Fin vertexCount)) where
@@ -87,7 +86,6 @@ theorem prepareList_of_links (checked : Incidence gluing) (orders : VectorData (
 
 end VertexLink
 
-set_option genInjectivity false in
 /-- A surface refinement keeps original incidence and a nonempty exhaustive original vertex link at every vertex. -/
 structure Manifold (gluing : Gluing owner) (orders : VectorData (LinkOrder owner) vertexCount) : Prop where
   /-- The same original gluing has its checked occurrence correspondence. -/
@@ -129,7 +127,6 @@ theorem vertex_incident (surface : Manifold gluing orders) (vertex : Fin vertexC
 theorem cell_count (surface : Manifold gluing orders) :
     3 * faceCount = owner.boundary.length + 2 * owner.internalEdges.length := surface.incidence.cell_count
 
-set_option genInjectivity false in
 /-- Manifold preparation retains all original checks or the first rejected original gluing or vertex-link result. -/
 inductive Preparation (gluing : Gluing owner) (orders : VectorData (LinkOrder owner) vertexCount) where
   /-- All original face, cell and vertex-link conditions hold. -/

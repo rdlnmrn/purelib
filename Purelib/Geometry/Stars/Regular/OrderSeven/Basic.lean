@@ -34,7 +34,6 @@ namespace Purelib.Geometry.Stars.Regular.OrderSeven.Basic
 
 variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
 
-set_option genInjectivity false in
 /-- A regular order-seven star represented by one finite reflection orbit. Pairwise nonparallelism ranges over the
 finite type `Fin 7`, and the two closing representatives make the recurrence cyclic. -/
 structure RegularSevenStar (K : Type*)

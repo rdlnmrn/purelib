@@ -60,7 +60,6 @@ variable {genus : Nat} {curve : Curves.Hyperelliptic.Basic.HyperellipticCurve ge
   (gridData : RawEnergyGrid observations preparation radius)
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- Synchronized sewing and annular requests on a raw-energy grid.
 
 Retains the actual energy preparation and its two requests, with a common numerical index equal to their maximum. -/

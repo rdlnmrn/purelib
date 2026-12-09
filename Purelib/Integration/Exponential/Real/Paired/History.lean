@@ -32,7 +32,6 @@ abbrev Execution (state : Real.integrationProcess.State) (request : AccuracyRequ
     (Continuation.Reply (Progress.prepared state request) (Progress.bank state) request)
     Real.integrationProcess.State
 
-set_option genInjectivity false in
 /-- The returned numerical execution and paired progress on that exact frontier. -/
 structure Result (state : Real.integrationProcess.State) (request : AccuracyRequest) where
   /-- The actual returned state and ordered original numerical question/reply occurrences. -/

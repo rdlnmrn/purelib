@@ -37,7 +37,6 @@ open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.RootIsolation
 
-set_option genInjectivity false in
 /-- The original quarter's actual reference owner, cached budget and whole rational path certificates.
 
 The source and budget are stored once. The path retains both uses of this same
@@ -97,7 +96,6 @@ def build (site : Fin 2) (parameter : Canonical) (quarter : UnitCircuitQuarter)
 
 end Data
 
-set_option genInjectivity false in
 /-- An actual complete finite quarter preparation retaining its original reference, budget, path and owner moves. -/
 structure Quarter (site : Fin 2) (parameter : Canonical) (quarter : UnitCircuitQuarter)
     (regular : parameter ≠ criticalValue site)

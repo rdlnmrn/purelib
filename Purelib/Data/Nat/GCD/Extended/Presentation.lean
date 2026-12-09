@@ -32,7 +32,6 @@ namespace Purelib.Data.Nat.GCD.Extended.Presentation
   (value.gcd : Int) = value.left * (leftInput : Int) + value.right * (rightInput : Int) ∧
     value.gcd ∣ leftInput ∧ value.gcd ∣ rightInput
 
-set_option genInjectivity false in
 /-- The result of checking a proposed input-bound Euclidean claim. -/
 public inductive Check (leftInput rightInput : Nat) (value : Result) where
   /-- The three finite conditions hold. -/

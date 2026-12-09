@@ -44,7 +44,6 @@ different unresolved atom.
 
 namespace Purelib.RootIsolation.CCL.Persistent.Boundary
 
-set_option genInjectivity false in
 /-- Resolving a finite nonnegative zero set either finds an exact polynomial
 root or produces a same-prefix refinement on which that form is strictly
 positive. -/

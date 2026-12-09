@@ -145,7 +145,6 @@ def verticalSeamSide (position : Fin grid.faces.regulars.length)
       (right.partition.x.intervals[(Fin.cast right.boundaryColumns_eq 0).val]'(Fin.cast right.boundaryColumns_eq
         0).isLt).ordered.le⟩
 
-set_option genInjectivity false in
 /-- Cached matched horizontal and vertical traces between the actual adjacent pieces of one retained face.
 
 Every trace uses the shared request depth and preserves both original model owners and the face-assembly seam

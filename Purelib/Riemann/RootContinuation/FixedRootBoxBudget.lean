@@ -64,7 +64,6 @@ abbrev Owner := Purelib.Riemann.Topology.SquareRootContinuationChain.Owner
 /-- The original operational equivalence certificate between retained Gaussian names. -/
 abbrev NamedEquivalent := Purelib.Approximation.Gaussian.Equivalence.NamedEquivalent
 
-set_option genInjectivity false in
 open Purelib.Polynomial.Dense.Gaussian in
 /-- Movement bounds and defining equations for a fixed root-box budget. -/
 structure BudgetLaws {source : Gaussian} (owner : Owner source)
@@ -83,7 +82,6 @@ structure BudgetLaws {source : Gaussian} (owner : Owner source)
   /-- The target clearance equals the squared retained margin divided by four times the original majorant. -/
   clearance_eq : clearance = margin ^ 2 / (4 * majorant)
 
-set_option genInjectivity false in
 /-- Cached movement and target-clearance bounds for the exact initial box of an original root owner.
 
 The nonnegative movement lies below the original contour clearance. Exact equations retain the polynomial norm majorant,

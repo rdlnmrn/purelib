@@ -23,7 +23,6 @@ inductive Prefix (start : State) : List Key → State → Prop where
   | next {past current future} (before : Prefix start past current)
       (advance : step current = .inr future) : Prefix start (key current :: past) future
 
-set_option genInjectivity false in
 /-- A terminal answer with its originating state and a bound on the number of step calls. -/
 structure Terminal (start : State) (limit : Nat) where
   /-- The state whose step returned the answer. -/ last : State

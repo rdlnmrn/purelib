@@ -366,7 +366,6 @@ attribute [local irreducible]
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- Retain the SAME whole old view/source inputs and the actual Physical comparison fold with its complete factory
 law. -/
 structure Compared where

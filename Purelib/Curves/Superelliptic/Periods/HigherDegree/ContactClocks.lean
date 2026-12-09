@@ -1,5 +1,6 @@
 module
 
+import Purelib.Data.Nat.Order
 public import Purelib.Curves.Superelliptic.Branches.Caps.CornerTables.FixedSlope.Payments
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives
 public import Purelib.Curves.Superelliptic.Branches.OrdinaryPrimitives.CutRequest
@@ -20,6 +21,7 @@ import Purelib.Data.Rat.Fraction.Order.Field
 namespace Purelib.Curves.Superelliptic.Periods.HigherDegree
 
 open Purelib
+open Purelib.Data
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_pos)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
@@ -36,7 +38,7 @@ open BranchGrid (LiftedMeshes)
 open BranchGrid.Framed (ChartDomains FixedSlopeFrame)
 open BranchGrid.LiftedMeshes.VertexPreparation (Collars)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars (Caps)
-open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps (FixedSlopeSupportRadii FrameAttachment)
+open BranchGrid.LiftedMeshes.VertexPreparation.Collars.Caps (FixedSlopeSupportRadii FrameAttachment OuterFanBudget)
 open BranchGrid.PuncturedFaces.CellMeshes (InverseSources)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement (Coordinates Exteriors)
 open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Coordinates
@@ -203,23 +205,94 @@ variable {sheets : Nat} {curve : Curve sheets}
   ⟨cached, FaceQuery.prepareRowOuterPayments geometry cap (FaceQuery.CornerBank.queries geometry cap (banks.get hole))
     0 0 (al / slope) (by exact Field.div_pos_direct alPos (denseLipschitzBound_pos cached.1.value support.cap.box))⟩
 
+/-- The cap observation stage pays the annulus, cap depth and every differential on the finite basis. -/
+@[expose] public def capObservationClock {count : Nat} (annulus : Nat) (depth : Nat → Nat)
+    (basis : Nat → Fin count → Nat) : Nat → Nat :=
+  makeMonotone fun s => max annulus (max (depth s) (finMaxNat s (basis s)))
+
+/-- A later observation still pays the earlier cap depth and the complete row and fan request for that basis index. -/
+private theorem capObservationClock_paid {count : Nat} (annulus : Nat) (depth : Nat → Nat)
+    (basis : Nat → Fin count → Nat) {first later : Nat} (ordered : first ≤ later) (j : Fin count) :
+    depth first ≤ capObservationClock annulus depth basis later ∧
+    basis first j ≤ capObservationClock annulus depth basis later := by
+  let raw (s : Nat) := max annulus (max (depth s) (finMaxNat s (basis s)))
+  have paid := (raw_le_makeMonotone raw first).trans (makeMonotone_mono raw ordered)
+  exact ⟨((Nat.Order.le_max_left _ _).trans (Nat.Order.le_max_right _ _)).trans paid,
+    ((le_finMaxNat first _ j).trans ((Nat.Order.le_max_right _ _).trans (Nat.Order.le_max_right _ _))).trans paid⟩
+
 set_option cleanup.letToHave false in
 /-- Monotone cap observation stage clock paying annular, outer-row, and outer-fan requirements. -/
 @[expose] public def basisCapSampleClock (al : Nat → Rational) (alPos : ∀ s, 0 < al s)
     (tol : Nat → Rational) (tolPos : ∀ s, 0 < tol s)
     (ordPaid : ∀ s, LeafRefinements (degree := ⟨sheets, neighborhoods.sheetsPositive⟩) models (tol s))
     (capDepth : Nat → Nat) (annularStage : Nat) : Nat → Nat :=
-  makeMonotone fun s =>
-    max annularStage (max (capDepth s) (finMaxNat s fun j : Fin curve.differentialDimension =>
-      let rows := basisRows curve j
-      let prim := prepareLeafPrimitives (degree := ⟨sheets, neighborhoods.sheetsPositive⟩)
-        rows models (ordPaid s).stage
-      let fanStage := prepareOuterFanSampleStage radiusBound attached.1.val ordered rows banks (al s) (alPos s)
-        (ordPaid s) (tolPos s) prim (capDepth s)
-      let rowStage := finMaxNat 0 fun hole : Fin prepared.faces.holes.length =>
+  capObservationClock annularStage capDepth fun s (j : Fin curve.differentialDimension) =>
+    let rows := basisRows curve j
+    let prim := prepareLeafPrimitives (degree := ⟨sheets, neighborhoods.sheetsPositive⟩)
+      rows models (ordPaid s).stage
+    let fanStage := prepareOuterFanSampleStage radiusBound attached.1.val ordered rows banks (al s) (alPos s)
+      (ordPaid s) (tolPos s) prim (capDepth s)
+    let rowStage := finMaxNat 0 fun hole : Fin prepared.faces.holes.length =>
+      FaceQuery.CornerBank.FixedSlopeOuterPayments.stage (collars.2.2.get hole).geometry (caps.get hole)
+        (capHoleOuterPayments banks rows (capDepth s) (al s) (alPos s) hole) 0
+    max fanStage rowStage
+
+set_option cleanup.letToHave false in
+/-- The same scheduled cap pays its ordinary rows and mixed outer fans at every later observation.
+Both comparisons use the original corner banks and the ordinary primitives of the paid leaf models. -/
+public theorem basisCapSampleClock_payments (al : Nat → Rational) (alPos : ∀ s, 0 < al s)
+    (tol : Nat → Rational) (tolPos : ∀ s, 0 < tol s)
+    (paid : ∀ s, LeafRefinements (degree := ⟨sheets, neighborhoods.sheetsPositive⟩) models (tol s))
+    (capDepth : Nat → Nat) (annularStage s : Nat) (j : Fin curve.differentialDimension)
+    (ordLeFan : tol s ≤ (prepareOuterFanRequirements frame collars models (basisRows curve j) (al s) (alPos s)).ordTol)
+    (capDepthGe : (prepareOuterFanRequirements frame collars models (basisRows curve j)
+      (al s) (alPos s)).capDepthFloor ≤ capDepth s)
+    (sample : Nat) (ready : basisCapSampleClock radiusBound attached models ordered banks al alPos tol tolPos paid
+      capDepth annularStage s ≤ sample) :
+    let rows := basisRows curve j
+    let ordPrim := prepareLeafPrimitives (degree := ⟨sheets, neighborhoods.sheetsPositive⟩) rows models (paid s).stage
+    let capTbl := prepareFixedSlopeTablesOnBanks frame caps banks radiusBound rows sample (capDepth s)
+    (∀ hole : Fin prepared.faces.holes.length, capTbl.OuterRowsPaid hole (al s)) ∧
+      ∀ (row : Fin caps.counts.count)
+        (index : let hole := Fin.cast caps.counts.count_eq row
+          Fin (collars.2.2.get hole).geometry.collar.count)
+        (fan : Fin ((caps.get (Fin.cast caps.counts.count_eq row)).interior + 1)),
+        OuterFanBudget attached.1.val (ordPrim.cornerValues attached.1.val.assembly)
+          (fun r f => capTbl.primitiveTables.get r f) row index fan (al s) := by
+  intro rows ordPrim capTbl
+  let capEntries := prepareFixedSlopeRowsOnBanks frame caps banks radiusBound rows sample (capDepth s)
+  have floors : capDepth s ≤ basisCapSampleClock radiusBound attached models ordered banks al alPos tol tolPos
+      paid capDepth annularStage s ∧ _ := capObservationClock_paid annularStage capDepth _ (Nat.le_refl s) j
+  have hCapDepthLeSample := floors.1.trans ready
+  have hBasisCapLe := floors.2.trans ready
+  constructor
+  · intro hole index
+    let outerPay := capHoleOuterPayments banks rows (capDepth s) (al s) (alPos s) hole
+    have hHoleGe :
         FaceQuery.CornerBank.FixedSlopeOuterPayments.stage (collars.2.2.get hole).geometry (caps.get hole)
-          (capHoleOuterPayments banks rows (capDepth s) (al s) (alPos s) hole) 0
-      max fanStage rowStage))
+          outerPay 0 ≤ sample :=
+      ((le_finMaxNat 0 _ hole).trans (Nat.Order.le_max_right _ _)).trans hBasisCapLe
+    have hSample := FaceQuery.CornerBank.FixedSlopeOuterPayments.samples_lt
+      (collars.2.2.get hole).geometry (caps.get hole) outerPay 0 sample hHoleGe index
+    have hPrimEq := prepareFixedSlopeRowsOnBanks_primitive frame caps banks radiusBound rows
+      sample (capDepth s) hole
+    have hValEq : (capTbl.get hole).2.primitive.value = outerPay.1.1.value :=
+      congrArg (·.value) hPrimEq
+    have hGoalEq :
+        al s / denseLipschitzBound (capTbl.get hole).2.primitive.value
+            (frame.get (prepared.faces.holes[hole.val]'hole.isLt).index).support.cap.box =
+          al s / denseLipschitzBound outerPay.1.1.value
+            (frame.get (prepared.faces.holes[hole.val]'hole.isLt).index).support.cap.box :=
+      congrArg (fun poly : CoefficientPolynomial => al s / denseLipschitzBound poly
+        (frame.get (prepared.faces.holes[hole.val]'hole.isLt).index).support.cap.box) hValEq
+    exact hSample.trans_eq hGoalEq.symm
+  · intro row index fan
+    exact outerFanSampleStage_paid radiusBound attached.1.val ordered rows banks (al s) (alPos s) (paid s) (tolPos s)
+      ordLeFan ordPrim (capDepth s) capDepthGe sample
+      ((Nat.Order.le_max_left _ _).trans hBasisCapLe)
+      hCapDepthLeSample capEntries
+      (prepareFixedSlopeRowsOnBanks_primitive frame caps banks radiusBound rows sample (capDepth s))
+      row index fan
 
 end CapClock
 

@@ -43,7 +43,6 @@ open Purelib.Data renaming Vector → VectorData
 variable {strip : GraphStrip} {cuts : List Rational}
 variable {metric : Field} {partials : Field.Expressions metric} {connection : Connection.Expressions metric partials}
 
-set_option genInjectivity false in
 /-- A Green comparison of the original metric at one retained auxiliary period interval.
 
 The signed side programs and spatial area program use the same original
@@ -133,7 +132,6 @@ def weighted_comparison (slice : PeriodGreenSlice cell expressions original auxi
 
 end PeriodGreenSlice
 
-set_option genInjectivity false in
 /-- A finite bank of original spatial Green comparisons over one retained period grid.
 
 The tag inventory equation retains the exact order and multiplicity of the

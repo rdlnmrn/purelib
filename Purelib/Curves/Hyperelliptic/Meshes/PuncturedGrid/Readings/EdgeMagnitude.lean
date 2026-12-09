@@ -107,7 +107,6 @@ namespace EdgeMagnitude
 
 end EdgeMagnitude
 
-set_option genInjectivity false in
 /-- The three numerical bounds used by the region comparison, stated for the
 actual retained triangle values rather than for a named differential. -/
 structure EdgeMagnitude (values : EdgeMagnitude.Values owner) where

@@ -68,7 +68,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 
 variable {piece : Paths.RectangularPairedSegments.PairedSegmentPiece leftDomain.geometry rightDomain.geometry}
 
-set_option genInjectivity false in
 /-- Common-origin path preparation for the original rectangular paired trace.
 
 Retain both domain owners and certify every prepared path lies in both original face boxes. -/

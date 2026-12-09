@@ -43,7 +43,6 @@ variable {mesh : Mesh patch.parameterBox}
 variable {area : AreaReading patch trim jet grid heightDepth mesh}
 variable {bank : Fin count → ChartArc equation trim}
 
-set_option genInjectivity false in
 /-- A diagonal margin and bounds on original trim widths and graph residuals per half-power. -/
 public structure StripScales where
   /-- The upper scale of the actual spatial mesh diagonals. -/
@@ -55,7 +54,6 @@ public structure StripScales where
   /-- The original F residuals at the retained lower brackets in the same units. -/
   graphResidual : Rational
 
-set_option genInjectivity false in
 /-- The same retained original stage supplies both variation bounds and actual mesh fineness. -/
 public structure StripStage (scales : StripScales) (rounds : Nat)
     (area : AreaReading patch trim jet grid heightDepth mesh) : Prop where
@@ -106,7 +104,6 @@ private theorem residual_eq (leaf : AreaLeaf patch trim jet grid heightDepth) :
     leaf.trimRange.range.width ≤ scales.trimWidth * (1 / 2 : Rational) ^ rounds ∧
       Fraction.abs leaf.height.selected.lowerValue ≤ scales.graphResidual * (1 / 2 : Rational) ^ rounds
 
-set_option genInjectivity false in
 /-- A finite stage test retains the exact original rate that failed or a certificate for the stage. -/
 public inductive Outcome (scales : StripScales) (rounds : Nat)
     (area : AreaReading patch trim jet grid heightDepth mesh) where

@@ -24,7 +24,6 @@ namespace Purelib.RootIsolation.Owner.Local.Basic
 
 open Purelib.Data.Gaussian
 
-set_option genInjectivity false in
 /-- The local data needed to continue one winding-one owner.  Unlike a full
 Paper-I track, it does not bake in a fixed ambient box; this makes the same
 rational box reusable as the ambient of the next coefficient reading.

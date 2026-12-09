@@ -278,7 +278,6 @@ meaning `C` and `D` are tangent (or share a singular intersection). -/
 @[expose] def PencilDegeneracy (C D : SmoothConic K) : Prop :=
   cubicDisc (pencilA2 C D) (pencilA1 C D * pencilA3 C D) (pencilA3 C D ^ 2) = 0
 
-set_option genInjectivity false in
 /-- Typed constructive decision certificate for Poncelet closure of a conic pair `(C, D)` up to a
 finite period `budget`.
 

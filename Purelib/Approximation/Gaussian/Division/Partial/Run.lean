@@ -36,7 +36,6 @@ apartness witness indexed by the exact retained denominator state.
 
 namespace Purelib.Approximation.Gaussian.Division.Partial.Run
 
-set_option genInjectivity false in
 /-- Terminal result of a caller-bounded automatic run. `exhausted` means only that the supplied natural fuel was
 consumed. -/
 inductive RunResult (numerator denominator :

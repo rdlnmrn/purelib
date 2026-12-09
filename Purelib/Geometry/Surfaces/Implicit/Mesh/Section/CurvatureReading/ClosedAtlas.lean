@@ -12,7 +12,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Space (Box)
 open Purelib.Polynomial.Multivariate (Sparse)
 
-set_option genInjectivity false in
 /-- Finite capacities for the original geometry, curvature, and signed atlas. -/
 public structure AtlasBudget where
   /-- The original closed polynomial curvature capacities. -/

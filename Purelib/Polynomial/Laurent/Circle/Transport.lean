@@ -154,7 +154,6 @@ theorem adjoint_raw {source : LaurentPolynomial} (normalized : Normalized source
   rewrite [reciprocal] at right
   omega0
 
-set_option genInjectivity false in
 /-- The two fixed orientations of an original circle-winding transport. -/
 inductive Orientation where
   /-- The independently computed winding is preserved. -/
@@ -213,7 +212,6 @@ private theorem adjoint_winding (original : Circle.Comparison normalized sourceP
   have raw := adjoint_raw normalized original.polynomial.margin.toCertificate target sourcePaths paths
   omega0
 
-set_option genInjectivity false in
 /-- Provenance, payment, and orientation-winding laws for a transformed Laurent circle comparison. -/
 structure ComparisonLaws (original : Circle.Comparison normalized sourcePaths sourceClearance)
     (target : LaurentPolynomial) (orientation : Orientation)
@@ -235,7 +233,6 @@ structure ComparisonLaws (original : Circle.Comparison normalized sourcePaths so
   /-- The two actual independent windings satisfy this fixed finite orientation. -/
   winding_eq : result.reading.winding = orientation.value * original.reading.winding
 
-set_option genInjectivity false in
 /-- An actual transformed Laurent comparison retaining its original source and fixed orientation.
 
 The actual raw target, original normalization, complete numerator paths,

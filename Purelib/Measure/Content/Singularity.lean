@@ -22,7 +22,6 @@ namespace Purelib.Measure
 
 namespace Content
 
-set_option genInjectivity false in
 /-- Retain a Boolean separator with zero left mass outside it and zero right mass inside it.
 
 The separator and both null-event certificates refer to the exact two input contents; no ambient measurable space or

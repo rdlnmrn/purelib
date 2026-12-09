@@ -78,7 +78,6 @@ public def observeAngular (observed : BoundaryObservation orbit requests) (grid 
 
 variable {grid : Quadrature}
 
-set_option genInjectivity false in
 /-- The signed sum of the exact original central angular chords with their independent allowances. -/
 public structure AngularTotal (attempts : AngularAttempts observed grid) where
   /-- Every original arc completed its chord reading. -/
@@ -92,7 +91,6 @@ public structure AngularTotal (attempts : AngularAttempts observed grid) where
   /-- The fee uses the same completed original outcomes and the original cyclic index. -/
   allowance_eq : allowance = sumFin fun position => ((attempts.get position).val.values.get (complete position)).2
 
-set_option genInjectivity false in
 /-- A checked angular sum or one original obstructed arc, with all attempted arc paths retained. -/
 public inductive AngularOutcome (attempts : AngularAttempts observed grid) where
   /-- The original chart's final sample or one original chord could not be certified. -/

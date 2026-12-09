@@ -40,7 +40,6 @@ variable {K : Type*} [ExplicitField K] [DecidableEq K]
 def EntriesEqual {n : Nat} (actual expected : Basic.Matrix K n) : Prop :=
   ∀ row column, actual row column = expected row column
 
-set_option genInjectivity false in
 /-- A failed equality check retaining both the actual and expected polynomial data.
 
 Each outcome carries a proof of the specific scalar or matrix-entry discrepancy. -/

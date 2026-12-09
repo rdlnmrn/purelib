@@ -32,7 +32,6 @@ theorem compose_integerTurns (source : Lifted parameter) (count : Int) :
     rewrite [Direction.carry_one_right]
     omega0
 
-set_option genInjectivity false in
 /-- The computed signed complete-turn difference between two original lifts with equal projected directions.
 
 The integer uses target minus source. Its soundness equation identifies the
@@ -141,7 +140,6 @@ theorem value_eq_zero_iff (correction : Correction source target) : correction.v
 
 end Correction
 
-set_option genInjectivity false in
 /-- A signed product correction retaining the original input lifts, actual product and selected product branch.
 
 The product is an index rather than a newly executed composition. Its stored
@@ -294,7 +292,6 @@ end Corrections
 
 end ProductCorrection
 
-set_option genInjectivity false in
 /-- A lifted branch transported from `initial` along a retained turn and signed crossing count. -/
 structure Branch {parameter : Rational} (initial : Lifted parameter)
     (source terminal : Direction parameter) (turn : Lifted parameter) (crossings : Int) where

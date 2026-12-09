@@ -40,7 +40,6 @@ open Purelib.Algebra
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Four retained natural roots represent their indexed natural value.
 
 The original scalar, t, r and s coordinates retain their exact order. Their
@@ -55,7 +54,6 @@ structure NaturalFourSquareRepresentation (value : Nat) where
 
 constructive_injectivity NaturalFourSquareRepresentation
 
-set_option genInjectivity false in
 /-- A displayed algorithm computes four natural roots of every indexed value.
 
 Its original dependent function retains the selected roots and their exact

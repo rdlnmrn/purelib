@@ -81,7 +81,6 @@ end Content.DensityWitness
 
 namespace Content
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- Retain a positive source-mass request for every positive target tolerance, with its strict event-mass guarantee.
 

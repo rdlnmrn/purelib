@@ -41,7 +41,6 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
   {depth : Nat} {target : RayBox} {inspection : Inspection equation partition orders points depth target}
   {axis : Fin 3} {index : Fin (cells (depth + 1) target).length}
 
-set_option genInjectivity false in
 /-- One original inverse outcome is accepted, absent at a target seam side, or absent in the interior.
 
 Absence refers to the exact entry of the retained inspection. The grid,

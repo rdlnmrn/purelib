@@ -49,7 +49,6 @@ section ReservedTower
 
 namespace Basic.ReservedTower
 
-set_option genInjectivity false in
 /-- A state records how much of the already computed finite reserve has been
 revealed.  Both bounds are data, so all later prefix statements are ordinary
 finite-list calculations. -/

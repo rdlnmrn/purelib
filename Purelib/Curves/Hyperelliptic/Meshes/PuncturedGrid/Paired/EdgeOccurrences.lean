@@ -250,7 +250,6 @@ theorem selectedSource_project (cell : PuncturedEdgeFaces.RegularEdgeCell base s
 
 end EdgeOccurrences
 
-set_option genInjectivity false in
 /-- Both actual triangle occurrences of one original oriented grid edge.
 
 A single retained regular incident face supplies their opposite face sheets and exact cached source-edge readbacks. -/

@@ -19,7 +19,6 @@ namespace Purelib.Approximation.Gaussian.Name.Coherent.CCL.Cursor.Basic.ChannelC
 open Purelib.Approximation.Gaussian.Name.Coherent.Law.Basic (BitLaw)
 open Purelib.Data.CCL.Transducer.Machine.Semantics.Basic (ExactCursor)
 
-set_option genInjectivity false in
 /-- One executed finite schedule on a channel cursor, retaining its source, requests, output and parser certificates. -/
 structure ScheduleExecution (cursor : ChannelCursor) (schedule : List RequestStep) where
   /-- The entire original cursor and its existing prefix. -/
@@ -44,7 +43,6 @@ structure ScheduleExecution (cursor : ChannelCursor) (schedule : List RequestSte
 
 constructive_injectivity ScheduleExecution
 
-set_option genInjectivity false in
 /-- Two cached independent schedule outputs, with their original bit law, prefix growth and exact parser origins. -/
 structure ScheduleComparison (left right : ChannelCursor) (leftSchedule rightSchedule : List RequestStep) where
   /-- The first retained cursor schedule execution and its prefix and parser certificates. -/

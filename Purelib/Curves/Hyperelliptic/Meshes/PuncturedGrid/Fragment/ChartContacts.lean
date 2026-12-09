@@ -201,7 +201,6 @@ theorem face_eq_of_chart {first last : RootedWords.LiftedFragment axes domains m
     ((congrArg (fun index : Fin base.faces.regulars.length => base.faces.regulars[index.val])
       (congrArg Prod.fst equal)).trans last.fragment.face.located.indexed)
 
-set_option genInjectivity false in
 /-- Shared-cache, sheet, domain, and chart-identity laws for one side of a `ChartContact`. -/
 structure ChartContactSideLaws
     {first : RootedWords.LiftedFragment axes domains mesh source count target}
@@ -222,7 +221,6 @@ structure ChartContactSideLaws
   /-- Both original transitions on this side have the same retained chart identity. -/
   same_chart : SeamReadings.chart first = SeamReadings.chart last
 
-set_option genInjectivity false in
 /-- Owner, left/right side-inheritance, and seam-endpoint coordinate laws for `ChartContact`. -/
 structure ChartContactLaws
     {firstLeft firstRight : RootedWords.LiftedFragment axes domains mesh source count target}
@@ -247,7 +245,6 @@ structure ChartContactLaws
   /-- The last original left endpoint equals the last right starting coordinate. -/
   last_coordinate : lastLeft.last = lastRight.first
 
-set_option genInjectivity false in
 /-- Shared preparation and both expensive entered-path meshes are cached. Domain and sheet certificates tie them to the
 original numerical bank. -/
 structure ChartContact

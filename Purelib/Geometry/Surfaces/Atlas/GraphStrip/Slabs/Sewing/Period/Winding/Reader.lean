@@ -51,7 +51,6 @@ public theorem edgeAdmitted (sources : PeriodSources layout metric)
     BoundaryJets prepared region.accepted :=
   sources.occurrences.exterior prepared region.accepted
 
-set_option genInjectivity false in
 /-- Calibration of the original exterior, with bounds uniform over the auxiliary period grid.
 
 The integer counts refer to the ordered original components; they agree

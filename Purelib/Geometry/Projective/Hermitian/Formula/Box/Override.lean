@@ -35,7 +35,6 @@ formula; it neither enumerates points nor forms a root set.
 
 namespace Purelib.Geometry.Projective.Hermitian.Formula.Box
 
-set_option genInjectivity false in
 /-- One already-resolved atom that may be reused while structurally reinspecting the same finite formula. -/
 structure Override (bounding current :
   Rational.Box) where
@@ -56,7 +55,6 @@ def zero
 
 end Override
 
-set_option genInjectivity false in
 /-- One resolved form sign, reusable for every occurrence and every sign tag of that form. -/
 structure FormOverride (current : Rational.Box)
   where

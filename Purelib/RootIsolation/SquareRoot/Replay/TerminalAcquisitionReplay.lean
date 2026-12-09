@@ -185,7 +185,6 @@ theorem acquired_eq_of_depth {owner : Owner (polynomial.eval start)} {diameter :
       cases secondOwnerEq
       rfl
 
-set_option genInjectivity false in
 /-- A finite attempt reports its checked failure or a complete acquisition at
 the requested depth; neither case substitutes a different mesh. -/
 inductive DepthResult (owner : Owner (polynomial.eval start)) (diameter : Fraction.Rational)

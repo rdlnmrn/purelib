@@ -121,7 +121,6 @@ attribute [local irreducible]
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- Cache predicates and next-source equality linking a paid block's retained factories. -/
 structure BlockLaws
     (anchor : Parameter.Anchor reading.lift)
@@ -148,7 +147,6 @@ structure BlockLaws
   /-- The stored next-source witness is exactly the original paid Endpoint's finishing comparison reversed. -/
   nextAgreement_eq : nextAgreement = endpoint.finish.symm
 
-set_option genInjectivity false in
 /-- One actual paid block retains all complete original factories and its derived next-source agreement.
 
 The target Reading and Geometry remain unchanged supplied objects. The

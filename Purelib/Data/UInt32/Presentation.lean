@@ -8,7 +8,6 @@ namespace Purelib.Data.UInt32.Presentation
 /-- A natural code is valid when it fits the original unsigned 32-bit owner. -/
 @[expose] public def Valid (code : Nat) : Prop := code < _root_.UInt32.size
 
-set_option genInjectivity false in
 /-- The result of checking a natural code against the original UInt32 bound. -/
 public inductive Check (code : Nat) where
   /-- The code fits in the retained 32-bit payload. -/ | valid (bound : Valid code)

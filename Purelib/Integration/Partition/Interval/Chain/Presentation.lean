@@ -7,7 +7,6 @@ namespace Purelib.Integration.Partition.Interval.Chain.Presentation
 
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- A located failure of an exact endpoint chain.
 
 `head` identifies a mismatched start; nested `tail` constructors retain the
@@ -44,7 +43,6 @@ public theorem Failure.invalid {start finish : Fraction.Rational} {intervals : L
         cases chain with
         | cons rest => exact inductionHypothesis rest
 
-set_option genInjectivity false in
 /-- A finite endpoint check returns an original chain proof or a located failure. -/
 public inductive Check (start finish : Fraction.Rational) (intervals : List Interval) where
   /-- The supplied list is a chain between its original endpoints. -/

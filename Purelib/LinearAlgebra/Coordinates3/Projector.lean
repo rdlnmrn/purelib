@@ -253,7 +253,6 @@ private theorem reconstruct_from_rowS (matrix : Matrix3 K)
   · apply Inverse.eq_one_div_mul_of_mul_eq pivotNonzero
     ring1
 
-set_option genInjectivity false in
 /-- Cached executable data extracted from a displayed symmetric rank-one
 projector.
 

@@ -32,7 +32,6 @@ explicit `2⁻ⁿ` squared-chordal bound.
 
 namespace Purelib.Data.CCL.Encoding.Cylinder.Basic
 
-set_option genInjectivity false in
 open Purelib.Data.CCL.Encoding in
 open Purelib.Geometry.Projective in
 /-- Retain a finite block-by-block realization of a projective point using exact compatible sector tails.

@@ -31,7 +31,6 @@ open BranchGrid.PuncturedFaces.CellMeshes.Refinement.Coordinates (LeafModels)
 open BranchGrid.LiftedMeshes.VertexPreparation.Collars (Caps)
 open Purelib.Curves.Superelliptic.Curve.RowPolynomials (BoundaryPrimitive)
 
-set_option genInjectivity false in
 /-- Pure 0-binder nominal bundle of all stage-independent pre-stage clocks for outer-fan dyadic wedges. -/
 public structure OuterFanWedgeSchedule where
   /-- Common stage-independent dyadic step scale bounding both cap and ordinary step quadrances. -/

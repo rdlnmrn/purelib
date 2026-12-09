@@ -150,7 +150,6 @@ It uses the selected standard differential, the retained domain bank and one thi
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Retained period, source, route and chart data for the canonical A-cycle comparison.
 
 Every component uses the same original period geometry, differential, cycle and target. Dependent fields preserve the
@@ -294,7 +293,6 @@ It uses the selected standard differential, the retained domain bank and one thi
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Retained period, source, route and chart data for the canonical B-cycle comparison.
 
 Every component uses the same original period geometry, differential, cycle and target. Dependent fields preserve the

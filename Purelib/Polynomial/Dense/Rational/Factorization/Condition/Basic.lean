@@ -35,7 +35,6 @@ from finite coefficient candidates, never from evaluation over a carrier.
 
 namespace Purelib.Polynomial.Dense.Rational.Factorization
 
-set_option genInjectivity false in
 /-- How one squarefree factor meets one displayed condition polynomial.
 The equality branch retains the explicit finite cofactor identity, from which
 root equality and quantitative near-root bounds can both be recovered; the
@@ -52,7 +51,6 @@ inductive ConditionRelation (condition : BoundaryFactorization.CoefficientPolyno
 
 constructive_injectivity ConditionRelation
 
-set_option genInjectivity false in
 /-- One squarefree piece produced by splitting a source factor against a
 condition.  Its displayed cofactor lets earlier condition certificates descend
 through later splits. -/
@@ -68,7 +66,6 @@ structure ConditionPiece (source : Squarefree.Factor) (condition :
 
 constructive_injectivity ConditionPiece
 
-set_option genInjectivity false in
 /-- Finite root-exact partition of one squarefree factor against one
 condition polynomial.  Executable gcd yields at most two pieces. -/
 structure ConditionPartition (factor : Squarefree.Factor) (condition :

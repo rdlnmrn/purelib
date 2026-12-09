@@ -192,7 +192,6 @@ private def decideRealizes {vertices : Nat} (box : Box) (vertex : Fin vertices â
   unfold Realizes Box.Contains
   infer_instance
 
-set_option genInjectivity false in
 /-- The actual kept parent and both kept children realize the same Euler subdivision with matched wall. -/
 public structure KeptWall where
   /-- Both actual incidence occurrences use the same full kept-side span. -/
@@ -202,7 +201,6 @@ public structure KeptWall where
   /-- Every new face is positively oriented and contained in its actual original child. -/
   refined : âˆ€ face : Fin 4, Realizes (cut.faceBox face) cut.wallVertex (wallTriangulation.faces face)
 
-set_option genInjectivity false in
 /-- Retain the failed original wall or realized-face comparison if the finite construction cannot certify it. -/
 public inductive KeptWallCheck
   | ready (geometry : cut.KeptWall)

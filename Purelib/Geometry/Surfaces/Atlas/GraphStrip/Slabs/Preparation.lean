@@ -15,7 +15,6 @@ open Interval (Bounds)
 open Purelib.Geometry.Plane (Point)
 open Purelib.Geometry.Surfaces.Atlas.GraphStrip.Preparation
 
-set_option genInjectivity false in
 /-- A checked original strip and the slabs of its original seam request.
 
 The same successful finite inspection supplies all graph domains and
@@ -113,7 +112,6 @@ public theorem uncut_contains (checked : Prepared strip cuts depth) (point : Poi
 
 end Prepared
 
-set_option genInjectivity false in
 /-- A proposed graph strip either produces admitted slabs or retains a typed failed condition. -/
 public inductive Check (strip : GraphStrip) (cuts : List Rational) (depth : Nat)
   /-- The original horizontal interval has equal endpoints. -/

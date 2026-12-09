@@ -31,7 +31,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Polynomial.Bounds (Horner)
 open Purelib.Polynomial.Dense.Rational.Bounds
 
-set_option genInjectivity false in
 /-- The two independent checks retain both original denominator tables and all their outcomes. -/
 structure DenominatorChecks (map : RationalMap) (box : Box) where
   /-- The retained original denominator sample for the first coordinate. -/

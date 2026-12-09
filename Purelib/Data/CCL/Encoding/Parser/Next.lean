@@ -417,7 +417,6 @@ theorem canStep_iff_canAdvanceAt
 
 open Purelib.Data.CCL.Encoding in
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- Retain either impossibility of both next bits or one possible next bit with its uniqueness proof.
 
 The certificate belongs to the supplied parser state and original Gaussian input. Terminality excludes each Boolean

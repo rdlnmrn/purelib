@@ -67,7 +67,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 open Purelib.Curves in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Retain one physical depth and common numerical floor for whole and observation-piece surface requests.
 
 The original exterior basis preparations determine a shared depth after both initial requests, and the refined requests

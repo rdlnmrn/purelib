@@ -387,7 +387,6 @@ end ClosedLinkCache
 
 namespace OpenLinkCache
 
-set_option genInjectivity false in
 /-- A saved open-link path retains both complete endpoint anchors and its genuine source tree and observation. -/
 structure SourceObservation (cached : OpenLinkCache bank vertex)
     (canonical : Diamond.Source parameter) (period : CoherentNamed × GeometricApproximation) where
@@ -504,7 +503,6 @@ namespace BoundaryCache
 open Purelib.Data.Fin.Bijection (Component)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
 
-set_option genInjectivity false in
 /-- A supplied complete physical component indexes genuine source observations with one true common endpoint anchor. -/
 structure ComponentSourceObservation (positive : 0 < parameter)
     {rays : VectorData (Direction parameter) owner.boundary.length}
@@ -1253,7 +1251,6 @@ def sourceFolds_interior_reading (links : DependentVector (LinkCache bank))
     (fun vertex => (links.get vertex).correctionReading (observed.get vertex))
     surface.interiorVertices folds.2.1 folds.2.2.2
 
-set_option genInjectivity false in
 /-- One retained whole source head carries its actual signed coefficient and genuine period comparison. -/
 private structure PeriodHead (period : CoherentNamed) where
   /-- The retained whole coherent source output head. -/
@@ -1264,7 +1261,6 @@ private structure PeriodHead (period : CoherentNamed) where
   reading : NamedEquivalent head.name
     (CoherentNamed.mul (CoherentNamed.Coherence.exact (count : Canonical)) period).name
 
-set_option genInjectivity false in
 /-- A productive residual retains both original-bank folds, the independent Euler source and its actual signed output.
 
 The nominal structure stores only newly missing whole folds and their signed
@@ -1563,7 +1559,6 @@ section
 attribute [local irreducible] Purelib.Geometry.Plane.Metric.Gram.turn
   Purelib.Geometry.Plane.Metric.Gram.pairing Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add
 
-set_option genInjectivity false in
 /-- Genuine source observations retain the supplied transport coordinates and both actual endpoint anchors.
 
 The source tree and observation are indexed by that same independently

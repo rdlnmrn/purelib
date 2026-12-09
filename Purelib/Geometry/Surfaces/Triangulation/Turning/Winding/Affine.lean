@@ -74,7 +74,6 @@ public theorem affineSector_nonzero (points : Fin vertexCount → Point Rational
   (Direction.ofPair (edgeVelocity points corner.vertex corner.next.vertex) nonzero.1,
     Direction.ofPair (edgeVelocity points corner.vertex corner.previous.vertex) nonzero.2)
 
-set_option genInjectivity false in
 /-- Cached physical directions on the original affine triangle occurrences.
 
 The same retained directions are used by the seam and cut checks. The
@@ -99,7 +98,6 @@ namespace AffineRays
 
 variable {points : Fin vertexCount → Point Rational}
 
-set_option genInjectivity false in
 /-- Preparation returns the original affine rays or the actual first nonpositive corner determinant. -/
 public inductive Preparation (points : Fin vertexCount → Point Rational) (parameter : Rational)
     (owner : Stokes.Triangulation vertexCount faceCount) where

@@ -75,7 +75,6 @@ private def quadratic (plus minus : CoherentNamed) (smoothing : Canonical)
     (Coherent.Additive.coherentNeg_respects _ _ product)
   exact identity.trans replace
 
-set_option genInjectivity false in
 /-- Actual named reconstruction retains four arithmetic caches and their original conic-product comparison. -/
 structure NamedReconstruction (site : Fin 2) (parameter : Canonical) (plus minus : CoherentNamed) where
   /-- The cached half-sum abscissa channel. -/

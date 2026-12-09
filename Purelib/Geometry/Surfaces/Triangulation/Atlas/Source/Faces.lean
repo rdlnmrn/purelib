@@ -48,7 +48,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 
 variable {parameter : Rational}
 
-set_option genInjectivity false in
 /-- The original affine face or independent coframe face with its actual exterior selection. -/
 inductive FaceInputs (parameter : Rational) where
   /-- The original physical source in a common parameter. -/

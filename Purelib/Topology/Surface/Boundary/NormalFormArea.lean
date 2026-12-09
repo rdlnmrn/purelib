@@ -95,7 +95,6 @@ private theorem handlePairing_eq_area (raw : List (Handle.Basic.PivotIndices cou
 
 end NormalFormArea
 
-set_option genInjectivity false in
 /-- The specification equalities retained by `NormalFormArea`. -/
 structure NormalFormAreaLaws {matrix : LinearAlgebra.Matrix.IntegralMatrix count}
     {raw : List (Handle.Basic.PivotIndices count)}
@@ -111,7 +110,6 @@ structure NormalFormAreaLaws {matrix : LinearAlgebra.Matrix.IntegralMatrix count
   /-- The retained area is the handle pairing of the exact cached coordinate vectors. -/
   area_eq : area = Pairing.handlePairing raw left right
 
-set_option genInjectivity false in
 /-- Transformed values and the final handle area are cached data. The equations permit any equivalent checked cache, not
 just the constructor. -/
 structure NormalFormArea {matrix : LinearAlgebra.Matrix.IntegralMatrix count}

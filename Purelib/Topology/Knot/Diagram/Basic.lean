@@ -86,7 +86,6 @@ private theorem mod_add_self_direct {a n : Nat} (ha : a < n) : (a + n) % n = a :
 
 /-! ## Executable orbit counting for arbitrary finite bijections -/
 
-set_option genInjectivity false in
 /-- An explicit orbit labeling assigning each index in `Fin n` a label in `Fin k`
 that is constant on orbits, hits every label, and merges only indices in the same orbit. -/
 structure OrbitLabeling {n : Nat} (bijection : Bijection n n) (k : Nat) where
@@ -613,7 +612,6 @@ theorem orbitCount_bijectionSum {n m : Nat} (a : Bijection n n) (b : Bijection m
       change p.val - 1 + 1 = p.val
       omega0
 
-set_option genInjectivity false in
 /-- An oriented planar link diagram with `crossings` signed 4-valent crossings, `trivialCircles`
 crossing-free unknotted circles, and an explicit port-gluing bijection `glue` sending each
 outgoing port (`2 * c` over, `2 * c + 1` under) to the next incoming port along the strand. -/
@@ -874,7 +872,6 @@ theorem disjointUnion_componentCount (first second : LinkDiagram) :
     change 2 * (p.val / 2) + p.val % 2 = p.val
     omega0
 
-set_option genInjectivity false in
 /-- An isomorphism of oriented planar link diagrams relabels crossings while preserving signs,
 trivial circles, and port gluing. -/
 structure Iso (first second : LinkDiagram) where

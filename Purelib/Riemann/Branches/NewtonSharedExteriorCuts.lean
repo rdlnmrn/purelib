@@ -92,7 +92,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Gaussian in
 open Purelib.Geometry.Rectangle.Partition in
-set_option genInjectivity false in
 /-- One retained cut-point set shared by original surface pieces and exterior basis sources.
 
 The record retains the exact partition-corner list, original domain cuts and source preparation, with inclusion

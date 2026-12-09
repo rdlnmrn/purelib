@@ -32,7 +32,6 @@ variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
 
 section
 
-set_option genInjectivity false in
 /-- The four side subtended spreads of a cyclic quadrilateral. -/
 structure CyclicSideSpreads (K : Type*) where
   /-- The subtended spread associated with the first and second vertices. -/
@@ -44,7 +43,6 @@ structure CyclicSideSpreads (K : Type*) where
   /-- The subtended spread associated with the first and fourth vertices. -/
   fourthSide : K
 
-set_option genInjectivity false in
 /-- The two diagonal subtended spreads of a cyclic quadrilateral. -/
 structure CyclicDiagonalSpreads (K : Type*) where
   /-- The subtended spread associated with the first diagonal. -/
@@ -52,7 +50,6 @@ structure CyclicDiagonalSpreads (K : Type*) where
   /-- The subtended spread associated with the second diagonal. -/
   secondDiagonal : K
 
-set_option genInjectivity false in
 /-- The four spread-triple certificates linking side spreads and diagonal spreads of a cyclic quadrilateral. -/
 structure CyclicSpreadTriples (sides : CyclicSideSpreads K) (diagonals : CyclicDiagonalSpreads K) : Prop where
   /-- The first two side spreads and the first diagonal form a spread triple. -/
@@ -64,7 +61,6 @@ structure CyclicSpreadTriples (sides : CyclicSideSpreads K) (diagonals : CyclicD
   /-- The side spreads at the third vertex and the second diagonal form a spread triple. -/
   secondDiagonalAtFirst : TripleSpread.SpreadTriple sides.secondSide sides.thirdSide diagonals.secondDiagonal
 
-set_option genInjectivity false in
 /-- Six subtended spreads with their four triangle-relation certificates.
 
 Each diagonal is retained together with the two spread triples formed by the corresponding pairs of side spreads; the

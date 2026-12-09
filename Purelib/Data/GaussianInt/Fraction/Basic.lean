@@ -34,7 +34,6 @@ open Purelib.Data.Rat.Fraction
 open Purelib.Data.Rat.SignedFraction
 open Purelib.Data.Gaussian
 
-set_option genInjectivity false in
 /-- Retain an uncancelled Gaussian-integer numerator and a certified nonzero denominator.
 
 The exact value uses their coordinatewise Gaussian-rational embeddings. Denominator

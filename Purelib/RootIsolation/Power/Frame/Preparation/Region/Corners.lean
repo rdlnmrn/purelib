@@ -38,7 +38,6 @@ theorem leaf_contains (budget : Budget cell clearance degree)
     (inside : leaf.Contains point) : cell.box.Contains point :=
   (PreparedBoxPartitions.cells_refine budget.depth cell.box member).contains inside
 
-set_option genInjectivity false in
 /-- Four materialized original corner fibres and their actual closed counterclockwise local transports.
 
 The original budget, leaf and its subdivision membership remain indices.

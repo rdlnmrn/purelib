@@ -841,7 +841,6 @@ theorem inverseCollar_inside (charts : ComponentCoordinates prepared)
   rewrite [lower, Fraction.Field.zero_add]
   exact scalar
 
-set_option genInjectivity false in
 /-- The actual original collar input floor, inverse caches and both same-program product floors.
 
 The supplied collar is retained original geometry. Its strip containment
@@ -977,7 +976,7 @@ theorem sheet_eq (samples : TerminalSamples charts component data center input o
 /-- The original x program agrees with its same retained geometric samples. -/
 def base_equivalent (samples : TerminalSamples charts component data center input output apart) :
     NamedEquivalent samples.image.1.name samples.base.toApproximation.toNamed := by
-  have original := progressiveBase_equivalent curve input apart
+  have original := preparedBase_equivalent curve input apart
   exact Eq.mpr (congrArg (fun pair : CoherentNamed × CoherentNamed =>
     NamedEquivalent pair.1.name samples.base.toApproximation.toNamed) samples.image_eq)
       (Eq.mpr (congrArg (fun stream : GeometricApproximation =>

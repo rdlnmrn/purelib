@@ -133,7 +133,6 @@ theorem source_mem (neighborhoods : Neighborhoods curve) (higher : 1 < curve.pol
     Geometry.Grid.ClearGrid curve.polynomial (largeSquareBox curve.polynomial) :=
   Geometry.Grid.FromStates.ofStates (neighborhoods.sources higher)
 
-set_option genInjectivity false in
 /-- One materialized grid-cell location for each original higher-degree branch inverse source.
 
 The original curve, complete branch neighborhoods and degree bound remain

@@ -23,7 +23,6 @@ open scoped Purelib.Data.Int.Decimal
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Retain a Gaussian integer as two exact integral coordinates.
 
 The real and imaginary fields are executable integers; arithmetic uses their
@@ -57,7 +56,6 @@ namespace Purelib.Data.GaussianInt
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Retain an integer lattice point with explicit horizontal and vertical coordinates.
 
 The x and y fields remain original integral data; coordinatewise embedding supplies

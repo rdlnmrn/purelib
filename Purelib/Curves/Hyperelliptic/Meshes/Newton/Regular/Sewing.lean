@@ -159,7 +159,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {domains : FaceDomainBank lifted.frames
     grid.faces.regulars} {differential : Differential genus}
 
-set_option genInjectivity false in
 /-- Both sheet requests consume the same retained contact preparations. -/
 structure SewingData (domains : DomainBanks.FaceDomainBank lifted.frames grid.faces.regulars) (differential :
   Differentials.Basic.Differential genus) where
@@ -181,7 +180,6 @@ def SewingData.build (domains : DomainBanks.FaceDomainBank lifted.frames grid.fa
   ⟨contacts, ContactPreparations.ofAssembly contacts differential domains, SewnPrimitiveAccounting.shape
     lifted.cutPolygon.patch.assembly, rfl⟩
 
-set_option genInjectivity false in
 /-- The paid sewing and source-chart requests for one regular-cell boundary sheet.
 
 The retained cut word determines the count and magnitude caches, and both requests share the original contact

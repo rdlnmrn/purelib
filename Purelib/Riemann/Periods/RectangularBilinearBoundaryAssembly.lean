@@ -69,7 +69,6 @@ open Purelib.Polynomial.Dense.Gaussian.Basic
 open Purelib.Riemann
 open Purelib.Topology
 
-set_option genInjectivity false in
 /-- Retained scalar corner, local, exterior and seam boundary totals of a bilinear assembly. -/
 structure BilinearBoundaryTotals where
   /-- The cached sum of the coarse junction corner polygons. -/
@@ -81,7 +80,6 @@ structure BilinearBoundaryTotals where
   /-- The cached sum of both families of corrected seams. -/
   seamTotal : Gaussian.Basic.Canonical
 
-set_option genInjectivity false in
 /-- Retained horizontal and vertical seam-correction tables of a bilinear assembly. -/
 structure BilinearBoundarySeams (columns rows : Nat) where
   /-- The cached seam corrections between horizontally adjacent coarse cells. -/
@@ -89,7 +87,6 @@ structure BilinearBoundarySeams (columns rows : Nat) where
   /-- The cached seam corrections between vertically adjacent coarse cells. -/
   verticalCorrections : Data.Vector (Data.Vector Gaussian.Basic.Canonical rows) (columns + 1)
 
-set_option genInjectivity false in
 /-- Exact four-side dyadic boundary readbacks for each coarse cell of a bilinear assembly. -/
 structure BilinearBoundarySideLaws {columns rows : Nat} (geometry : Geometry columns rows)
     (firstValue secondValue : Fin (columns + 1) → Fin (rows + 1) → Gaussian.Basic.Canonical → Gaussian.Basic.Canonical)
@@ -115,7 +112,6 @@ structure BilinearBoundarySideLaws {columns rows : Nat} (geometry : Geometry col
       (geometry.y.coordinates row.castSucc) (geometry.y.coordinates row.succ)
       (geometry.x.coordinates column.castSucc)
 
-set_option genInjectivity false in
 /-- Exact corner, total and seam-correction readback laws for a bilinear boundary assembly. -/
 structure BilinearBoundarySummaryLaws {columns rows : Nat} (firstValues secondValues : Corners.Values columns rows)
     (corners : Periods.BilinearGridBoundary.Values columns rows)
@@ -142,7 +138,6 @@ structure BilinearBoundarySummaryLaws {columns rows : Nat} (firstValues secondVa
   seamTotal_eq : totals.seamTotal =
     Periods.BilinearGridBoundary.correctedSeamSum (fun column row => sides column row) corners
 
-set_option genInjectivity false in
 /-- Cached local boundaries, stitched exterior and corrected seams of two primitive banks.
 
 Each coarse rectangle uses its own aligned primitive pair on all fine triangles. Exact side and corner readbacks

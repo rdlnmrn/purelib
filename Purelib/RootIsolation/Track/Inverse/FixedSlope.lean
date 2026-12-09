@@ -42,7 +42,6 @@ variable {polynomial : CoefficientPolynomial} {ambient : Box}
   {neighborhood : Neighborhood track separation}
   {zeroInside : neighborhood.fibre.box.Contains 0}
 
-set_option genInjectivity false in
 /-- A fixed-slope anchor retaining one paid reading of the original zero-target inverse.
 
 The inset square is centered at that reading. The original derivative

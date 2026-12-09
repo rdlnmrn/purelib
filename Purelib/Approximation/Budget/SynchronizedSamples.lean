@@ -82,7 +82,6 @@ theorem stage_le_maximum {count : Nat} (stages : Vector Nat count) (index : Fin 
         rw [Nat.Order.max_eq_natMax]
         exact (inductionHypothesis tailIndex).trans (Nat.Order.le_max_right _ _)
 
-set_option genInjectivity false in
 /-- Cached per-source movement stages for a positive common target and retained stage floors.
 
 Every stage is certified as the original source's geometric search result at its own floor. -/
@@ -128,7 +127,6 @@ theorem movement (request : StageRequest sources target floors) (index : Fin
 
 end StageRequest
 
-set_option genInjectivity false in
 /-- Cached values of the original sources at one shared finite stage.
 
 The retained stage is exactly the maximum of the supplied floor and all individual stages; every value is certified as

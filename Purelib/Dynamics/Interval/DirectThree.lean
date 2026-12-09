@@ -75,7 +75,6 @@ open Purelib.Dynamics.Interval.ThreeCycleCover
       (motive := fun index => P (Sidecar.threeChannels first second third index.succ))
       secondData (fun _ => thirdData))
 
-set_option genInjectivity false in
 /-- Cached period-three return table, operational `Q_3`-zero, return equivalence, and Horner orbit. -/
 structure DirectThreeReturn (polynomial : CoefficientPolynomial)
     (base : CoherentNamed) where
@@ -92,7 +91,6 @@ structure DirectThreeReturn (polynomial : CoefficientPolynomial)
   /-- The orbit is built directly from the original polynomial and base channel. -/
   orbit_eq : orbit = Horner.orbit (gaussianTable polynomial) base 3
 
-set_option genInjectivity false in
 /-- Visit equivalences and positive separations for the first two iterates of a direct three-cycle. -/
 structure DirectThreeTracking (polynomial : CoefficientPolynomial)
     {first second third : CoherentNamed} (base : CoherentNamed) (middle outer : Fin 3) where
@@ -107,7 +105,6 @@ structure DirectThreeTracking (polynomial : CoefficientPolynomial)
   /-- Positive rational separation between `x_0` and `x_2`. -/
   separationTwo : OrbitSeparation base (iterateChannel polynomial 2 base)
 
-set_option genInjectivity false in
 /-- Direct period-three orbit constructed by reusing the sorted original three-cycle.
 
 The base channel is the outer endpoint belonging exclusively to `A` (`lower`

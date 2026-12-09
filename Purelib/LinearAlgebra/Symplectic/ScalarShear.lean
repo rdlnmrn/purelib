@@ -27,7 +27,6 @@ open Purelib.LinearAlgebra.Gaussian.Norm (vector vector_nonnegative)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_succ)
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 
-set_option genInjectivity false in
 /-- An elementary upper or lower shear of the symplectic coordinate plane. -/
 inductive ScalarShear where
   /-- Add a multiple of the vertical coordinate to the horizontal coordinate. -/

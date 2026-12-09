@@ -203,7 +203,6 @@ theorem polygon_paid (request : Request prepared target areaTarget floor) :
     ((le_add_of_nonneg_right (add_nonneg internalNonnegative polygonNonnegative)).trans_eq (by ring1))).trans_lt
       request.area_paid
 
-set_option genInjectivity false in
 /-- Pair-projection, count, integral, internal-area and accuracy laws for `Evaluation`. -/
 structure EvaluationLaws (request : Request prepared target areaTarget floor)
     (samples : Samples request.entries sample shared depth readingIndex)
@@ -229,7 +228,6 @@ structure EvaluationLaws (request : Request prepared target areaTarget floor)
   /-- The source-increment polygon plus the retained internal-area correction approximates the complete cap area. -/
   surface_area_close : Basic.normSq (surface.area + internalArea - capSummary.area) < areaTarget
 
-set_option genInjectivity false in
 /-- The complete exterior surface/cap comparison on the same original polynomial banks.
 
 Cached local summaries assemble the actual paths, totals and areas, retaining the internal-area correction separately
@@ -433,7 +431,6 @@ theorem Evaluation.triangle_area {request : Request prepared target areaTarget f
     SampledEntry.increment_list_eq
     evaluated.samples.values readings, evaluated.samples.entries_eq]
 
-set_option genInjectivity false in
 /-- The shared original cap and face primitive banks with their complete evaluated exterior comparison. -/
 structure Acquisition (request : Request prepared target areaTarget floor) (depth : Nat) where
   /-- The retained cap primitive sample at the original request stage and collar box. -/ sample : Primitives.Sample cap

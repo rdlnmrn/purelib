@@ -1,6 +1,7 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic
+import Purelib.Data.Gaussian.Norm.Coordinates
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -95,6 +96,34 @@ theorem chordalSq_omega (z : Data.Gaussian.Basic.Canonical) :
     (Fraction.Field.add_comm 1 0).trans (Fraction.Field.zero_add 1)
   rewrite [one, Fraction.Field.mul_one_direct]
   exact Fraction.Field.add_comm _ _
+
+/-- The distance to the affine origin uses the same normalized squared norm as the infinity chart. -/
+theorem chordalSq_zero (z : Data.Gaussian.Basic.Canonical) :
+    Basic.chordalSq (Proj.affine z) (Proj.affine 0) = Basic.normSq z / (1 + Basic.normSq z) := by
+  rw [chordalSq_affine, Data.Gaussian.Basic.sub_zero, Basic.normSq_zero, add_zero, mul_one]
+
+/-- The closed exterior disk is the chordal neighborhood of infinity with the reciprocal weight. -/
+theorem chordalSq_omega_le_iff {z : Data.Gaussian.Basic.Canonical} {radiusSq : Fraction.Rational}
+    (nonnegative : 0 ≤ radiusSq) :
+    Basic.chordalSq (Proj.affine z) Proj.omega ≤ 1 / (1 + radiusSq) ↔ radiusSq ≤ Basic.normSq z := by
+  have rpos := Arithmetic.add_pos_of_pos_of_nonneg_direct (by decide : (0 : Fraction.Rational) < 1) nonnegative
+  have zpos := Arithmetic.add_pos_of_pos_of_nonneg_direct
+    (by decide : (0 : Fraction.Rational) < 1) (Basic.normSq_nonneg z)
+  rw [chordalSq_omega]
+  constructor
+  · intro h
+    have cross := (Field.le_div_iff_pos rpos).mp h
+    have rearrange : 1 / (1 + Basic.normSq z) * (1 + radiusSq) = (1 + radiusSq) / (1 + Basic.normSq z) := by
+      simp only [Fraction.Field.div_eq_mul_inv_direct]; ring1
+    rw [rearrange] at cross
+    have widths := (Field.div_le_iff_pos zpos).mp cross
+    rw [one_mul] at widths
+    exact Arithmetic.le_of_add_le_add_right_direct (by simpa only [add_comm (1 : Fraction.Rational)] using widths)
+  · intro h
+    exact Field.div_le_div_of_nonneg_left_direct (by decide) rpos
+      (Arithmetic.add_le_add_direct (le_refl 1) h)
+
+
 end Purelib.Geometry.Projective.Chordal.Affine
 
 end
@@ -161,6 +190,18 @@ theorem normSq_sub_le_of_chordalSq_le
       Arithmetic.mul_le_mul_of_nonneg_left_direct
         denominatorBound QNonnegative
     _ = (1 + K) ^ 2 * Q := by ring1
+
+/-- On a bounded affine chart, each coordinate probe has squared sensitivity at most the squared chart weight. -/
+theorem coordinate_sub_sq_le_chordalSq {z w : Data.Gaussian.Basic.Canonical} {K : Fraction.Rational}
+    (left : Basic.normSq z ≤ K) (right : Basic.normSq w ≤ K) :
+    (z.re - w.re) ^ 2 ≤ (1 + K) ^ 2 * Basic.chordalSq (Proj.affine z) (Proj.affine w) ∧
+    (z.im - w.im) ^ 2 ≤ (1 + K) ^ 2 * Basic.chordalSq (Proj.affine z) (Proj.affine w) := by
+  have bound := normSq_sub_le_of_chordalSq_le ((Basic.normSq_nonneg z).trans left)
+    (Basic.chordalSq_nonneg (Proj.affine z) (Proj.affine w)) left right (le_refl _)
+  rw [Data.Gaussian.Norm.Basic.normSq_eq_canonical] at bound
+  exact ⟨(Data.Gaussian.Norm.Coordinates.re_sub_sq_le_normSq z w).trans bound,
+    (Data.Gaussian.Norm.Coordinates.im_sub_sq_le_normSq z w).trans bound⟩
+
 end Purelib.Geometry.Projective.Chordal.Affine
 
 end

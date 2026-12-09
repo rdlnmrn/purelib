@@ -29,7 +29,6 @@ variable {firstParameter lastParameter : Canonical}
 variable {firstRoot : Certificate firstParameter} {lastRoot : Certificate lastParameter}
 variable {firstAccuracy lastAccuracy : AccuracyRequest}
 
-set_option genInjectivity false in
 /-- Positivity and candidate lower-bound laws for the source and target floors of `Clearance`. -/
 structure ClearanceLaws (first : ResidualObservation firstRoot firstAccuracy)
     (last : ResidualObservation lastRoot lastAccuracy)
@@ -45,7 +44,6 @@ structure ClearanceLaws (first : ResidualObservation firstRoot firstAccuracy)
   targetLower : ∀ {candidate : Canonical}, last.observation.Possible candidate →
     targetFloor ≤ Norm.Basic.normSq candidate
 
-set_option genInjectivity false in
 /-- Positive candidate and sum margins on the exact two retained original root observations. -/
 structure Clearance (first : ResidualObservation firstRoot firstAccuracy)
     (last : ResidualObservation lastRoot lastAccuracy) where

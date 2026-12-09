@@ -4,7 +4,11 @@ public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Arc.
 import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Cap.Sewn
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Straight.Variation
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Topology.Sewing
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Winding.Geometry
+public import Purelib.Geometry.Plane.Metric.Turning.Period.Budget
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Preparation
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Metric
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Winding.Calibration
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Winding.Preparation
 public import Purelib.Geometry.Surfaces.Implicit.Graph.Polynomial
 -- The stored exterior normalization and the original six-slot label set are read directly.
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period

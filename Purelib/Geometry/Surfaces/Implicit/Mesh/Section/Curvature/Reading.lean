@@ -44,7 +44,6 @@ private def curvatureSeed (prepared : Prepared input equation) (index : Fin prep
   exact prepared.liftFace index curvatureSeedWeights
     (radialWeights_nonnegative middle inside chordInside) (radialWeights_total middle)
 
-set_option genInjectivity false in
 /-- Finite signed readings of all original faces of one checked implicit mesh.
 
 Every face retains its own radial grid and lifted samples. The identity

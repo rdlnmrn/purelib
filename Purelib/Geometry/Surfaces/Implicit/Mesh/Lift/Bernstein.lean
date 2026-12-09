@@ -42,7 +42,6 @@ public abbrev midpointLift (prepared : Prepared input equation) (face : Fin prep
 
 end BernsteinFace
 
-set_option genInjectivity false in
 /-- One quadratic chart of samples from an original face and common root-refinement depth.
 
 The retained vertex and midpoint brackets are the original implicit

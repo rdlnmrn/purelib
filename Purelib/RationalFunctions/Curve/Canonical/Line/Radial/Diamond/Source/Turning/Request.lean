@@ -38,7 +38,6 @@ variable {parameter : Rational} {source : Source parameter} {turn : Lifted param
   {outputs : VectorData CoherentNamed 4} {period : CoherentNamed × GeometricApproximation}
   {denominator : Division.Prepared comparison.first}
 
-set_option genInjectivity false in
 /-- Two actual request results retain their original signed-turn reading and initial empty recording.
 
 Both positive requests and their chronological successor relation remain

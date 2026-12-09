@@ -30,7 +30,6 @@ open Purelib.RootIsolation
 
 variable {polynomial : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {count : Nat} {ambient : Box}
 
-set_option genInjectivity false in
 /-- A branch occurrence with its exact selected-cell identity, or exclusion of every original selected cell. -/
 inductive FaceKind
     (cells : Fin count → Geometry.Grid.ClearGrid.Cell polynomial ambient)
@@ -54,7 +53,6 @@ variable {cells : Fin count → Geometry.Grid.ClearGrid.Cell polynomial ambient}
 
 end FaceKind
 
-set_option genInjectivity false in
 /-- A finite anchor scan retains an accepted original index or rejects every occurrence of its supplied list. -/
 inductive Scan
     (states : Fin count → State.WindingOne.Basic.WindingOneState polynomial
@@ -138,7 +136,6 @@ theorem classify_selected (placement : Classification.Placement grid states cell
     (classify placement (cells index) (placement.2.1 index)).branchIndex? = some index :=
   FaceKind.branchIndex_eq_of_cell_eq placement _ index rfl
 
-set_option genInjectivity false in
 /-- An original grid face retains its membership and a certificate indexed by the same selected-cell family. -/
 structure Face (grid : Geometry.Grid.ClearGrid polynomial ambient)
     (cells : Fin count → Geometry.Grid.ClearGrid.Cell polynomial ambient) where

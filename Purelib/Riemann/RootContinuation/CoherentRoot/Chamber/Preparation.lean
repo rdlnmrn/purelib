@@ -20,7 +20,6 @@ open Purelib.RootIsolation.Progressive.Chamber.Frame (ChamberFrame)
 open Purelib.RootIsolation.Progressive.Chamber.Overlap (ChamberOverlap)
 open Purelib.RootIsolation.Progressive.Chamber.Path.Basic (ChamberPath)
 
-set_option genInjectivity false in
 /-- A finite request retaining the original current root cache and exact missing prepared overlap.
 
 The offered data are part of the request index. Their absence is certified;
@@ -37,7 +36,6 @@ structure OverlapRequest {start : ChamberFrame} (finish : ChamberFrame)
 
 constructive_injectivity OverlapRequest
 
-set_option genInjectivity false in
 /-- A checked prepared step or a precise request for its absent original overlap.
 
 Success stores the actual supplied overlap and its numerical trace. The request
@@ -71,7 +69,6 @@ namespace Trace
 
 open Purelib.RootIsolation
 
-set_option genInjectivity false in
 /-- Exact cached local owners at every successive occurrence of an original path.
 
 Each cons keeps the actual selected target index, its equality to the original

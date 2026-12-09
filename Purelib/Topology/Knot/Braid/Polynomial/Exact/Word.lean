@@ -182,7 +182,6 @@ theorem wordVertices_closed {strands : Nat} (word : Braid.Word strands) :
         cases impossible)]
       exact (lastCoefficient _ (by intro impossible; cases impossible)).symm
 
-set_option genInjectivity false in
 /-- Exact polynomial, monicity, closure, word-extraction and owner-track endpoint laws for `RealizedLoop`. -/
 structure RealizedLoopLaws {strands : Nat} (word : Braid.Word strands)
     (vertices : List (Lattice.Vertex strands))
@@ -209,7 +208,6 @@ structure RealizedLoopLaws {strands : Nat} (word : Braid.Word strands)
     (ownerTracks startPosition).getLast? =
       some (Vertices.baseRoot (ownerTransport.forward startPosition))
 
-set_option genInjectivity false in
 /-- A completely explicit rational polynomial loop realizing a finite Artin word. Every coefficient row is computed from
 a pairwise-distinct root table, and the persistent owner transport is executable.
 

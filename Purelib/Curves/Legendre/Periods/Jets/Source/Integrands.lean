@@ -38,7 +38,6 @@ open Purelib.Data.Nat
 variable {parameter : Canonical} {count : Nat}
     {patch : ContinuedNeighborhood (Paths.polynomial parameter) count}
 
-set_option genInjectivity false in
 /-- The four cached scaled differentiated numerators for the first and second Legendre derivative channels. -/
 structure DifferentiatedNumerators where
   /-- The actual first unweighted differentiated numerator. -/
@@ -52,7 +51,6 @@ structure DifferentiatedNumerators where
 
 constructive_injectivity DifferentiatedNumerators
 
-set_option genInjectivity false in
 /-- The six original integrand requests and shared source caches selected before constructing a later Newton model.
 
 The uniform bound owner remains indexed. The four original differentiated

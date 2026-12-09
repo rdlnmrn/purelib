@@ -39,7 +39,6 @@ same displayed lifted cycle and exposed through one finite request table.
 
 namespace Purelib.Curves.Legendre.Periods.Jets.Subdivision
 
-set_option genInjectivity false in
 /-- Count, ordinal-preservation and coverage laws for common lifted-path cell owners. -/
 structure JetCommonSubdivisionLaws {parameter : Data.Gaussian.Basic.Canonical}
     {frame : Paths.Frame parameter} (jet : Jets.Basic.SynchronizedPeriodJet frame)
@@ -78,7 +77,6 @@ structure JetCommonSubdivisionLaws {parameter : Data.Gaussian.Basic.Canonical}
       (cell : Fin ((jet.second coordinate).integral.model refinement).cells.length),
     ∃ common : Fin (commonCount coordinate refinement), secondOwner coordinate refinement common = cell
 
-set_option genInjectivity false in
 /-- Ordered cell owners for the common lifted path at every refinement.
 
 The common count is the retained path's cell count, and every map preserves

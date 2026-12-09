@@ -134,7 +134,6 @@ public theorem horizontalUpper_refines (B : Box) (cut : Fraction.Rational)
     (B.horizontalUpper cut inside).Refines B :=
   ⟨le_rfl, le_rfl, inside.1, le_rfl⟩
 
-set_option genInjectivity false in
 /-- Two proper child boxes retain their common parent and a strict real-coordinate separation. -/
 public structure SeparatedChildren (parent : Box) where
   /-- The retained left child box. -/ left : Box

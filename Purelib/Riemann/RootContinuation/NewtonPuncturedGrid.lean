@@ -85,7 +85,6 @@ open Purelib.RootIsolation in
 
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- An original Newton profile together with its exact indexed family of differential bounds.
 
 The retained squarefree polynomial, current box and family size remain indices of both stored components. -/
@@ -141,7 +140,6 @@ open Purelib in
 open Purelib.Curves.Hyperelliptic.Branches in
 open Purelib.Data in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- Cached shrinking, elimination and branch-profile data for the original branch-cell bank.
 
 Every profile retains its original branch index and state box, while the elimination certificate keeps its exact degree
@@ -186,7 +184,6 @@ open Purelib.Curves.Hyperelliptic.Branches in
 open Purelib.Data in
 open Purelib.Riemann.RootContinuation in
 open Purelib.RootIsolation in
-set_option genInjectivity false in
 /-- An original indexed family of prepared Newton bands with exact winding-state neighborhood readbacks.
 
 The retained entries share the requested target and radius; the neighborhood state equation identifies each original
@@ -284,7 +281,6 @@ end NewtonPreparation
 open Purelib in
 open Purelib.Polynomial in
 open Purelib.RootIsolation in
-set_option genInjectivity false in
 /-- A retained punctured grid built around original Newton bands and their exact located cells.
 
 The original framed extension, neighborhood locations and shrunk bank remain stored with exact grid and cell equations,

@@ -72,7 +72,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
     UniformReciprocalModels.Data patch count}
   {regular : RegularBounds.Data cap}
 
-set_option genInjectivity false in
 /-- The original reciprocal cells' retained cap comparison data in source-parent order.
 
 Every entry shares the original global regular cap preparation and preserves its exact covered parameter edge. -/
@@ -147,7 +146,6 @@ theorem maximum_bounded {edges : List ParameterEdge} (bank :
 
 end Bank
 
-set_option genInjectivity false in
 /-- Fixed whole-parent integral, arc-area and boundary-area comparison scales.
 
 The original source slope and common cell scale remain cached before choosing any later refinement stage. -/

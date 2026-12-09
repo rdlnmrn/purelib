@@ -112,7 +112,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
     Data patch count}
   {edge : ParameterEdge}
 
-set_option genInjectivity false in
 /-- Cache the two preparation steps once for both endpoints of this cell.
 
 The model cache is exactly refinement two of the supplied cell, with its certified one-over-256 residual ceiling. -/
@@ -152,7 +151,6 @@ end RootModel
 
 variable {cell : Cell data edge}
 
-set_option genInjectivity false in
 /-- A retained root channel at an original parameter inside the same reciprocal cell.
 
 The interval witness and original root channel share the supplied model, parameter and retained source edge. -/

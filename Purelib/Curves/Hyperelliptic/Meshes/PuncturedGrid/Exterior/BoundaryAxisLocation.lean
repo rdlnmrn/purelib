@@ -358,7 +358,6 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccu
 namespace ExteriorProgram
 namespace SurfacePreparation.ClosedBoundaryComparison
 
-set_option genInjectivity false in
 /-- An original closed-bank parent whose projected interval contains the supplied query.
 
 The retained index and occurrence assignment identify the actual parent; the lower endpoint is included and the upper

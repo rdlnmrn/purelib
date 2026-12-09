@@ -104,7 +104,6 @@ variable {parent : Integration.PreparedSubdivisionModelCore.CenteredEdge curve s
   Rectangle.AxisPartition 0 1 (axes.parameters parent)}
   {request : Readings.UniformPreparedRequests.LocalRequest parent count target}
 
-set_option genInjectivity false in
 /-- Dependent original fragment readings from one retained shared face-mesh bank.
 
 The spine stores each fragment reading at its original cell and request.
@@ -261,7 +260,6 @@ namespace RegularPrimitiveSplits.SheetEntries
 
 open _root_.Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment renaming SplitSheets -> SheetEntries
 
-set_option genInjectivity false in
 /-- Dependent original parent-fragment readings from one retained shared face-mesh bank.
 
 Each parent occurrence retains its full fragment-reading spine, followed
@@ -449,7 +447,6 @@ variable {parents : List (Integration.PreparedSubdivisionModelCore.CenteredEdge 
   {entries : SheetEntries domains fragments requests} {shared :
     Face.CommonMeshes.FaceSharedMeshes budgets numerics}
 
-set_option genInjectivity false in
 /-- Exact readback and discrepancy-bound laws for a cached shared fragment sum. -/
 structure SharedSumLaws (shared : Face.CommonMeshes.FaceSharedMeshes budgets numerics)
     (entries : SheetEntries domains fragments requests)
@@ -469,7 +466,6 @@ structure SharedSumLaws (shared : Face.CommonMeshes.FaceSharedMeshes budgets num
   /-- The cached original sum differs from the original request increment sum within its retained allowance. -/
   accurate : Gaussian.Norm.Basic.normSq (value - Gaussian.Norm.Sum.Basic.gaussianSum requests.increments) ≤ bound
 
-set_option genInjectivity false in
 /-- The complete original requested-parent reading fold from one retained shared numerical bank.
 
 Cache the actual fragment values, count, sum and aggregate charge with their exact readback identities. -/

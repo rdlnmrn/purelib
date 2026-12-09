@@ -34,7 +34,6 @@ open Divisibility (EvalDvd evalEq_cancel_mul_left evalDvd_cancel_coprime_left ev
   natDegree_eq_add_of_eval_mul natDegree_le_of_evalDvd)
 open Dense.Power (power eval_power isZero_power_eq_false natDegree_power)
 
-set_option genInjectivity false in
 /-- One reduction of an arbitrary polynomial denominator with a nonconstant derivative gcd. -/
 structure HermitePeel (numerator denominator : CoordinatePolynomial) where
   /-- Numerator of the extracted rational primitive. -/
@@ -231,7 +230,6 @@ def HermitePeel.reduce (numerator denominator : CoordinatePolynomial) (nonzero :
     rw [first.qIdentity, split, eval_mul, second.pIdentity, second.qIdentity, read]
     ring1
 
-set_option genInjectivity false in
 /-- The complete degree-decreasing Hermite reduction of a rational polynomial pair. -/
 inductive HermiteNormalForm : CoordinatePolynomial → CoordinatePolynomial → Type where
   /-- The remaining denominator is squarefree and needs no further Hermite step. -/

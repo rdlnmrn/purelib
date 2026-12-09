@@ -32,7 +32,6 @@ open Purelib.RootIsolation
 
 variable {polynomial : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
 
-set_option genInjectivity false in
 /-- A small original branch occurrence with its constant-fibre inverse neighborhood and uniform inverse bound.
 
 The original track and ambient separation certificate remain indices. The

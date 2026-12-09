@@ -57,7 +57,6 @@ open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 
 variable {source target size : Nat} {labels : Fin source → Fin target} {boundary : List (Stokes.OrientedEdge source)}
 
-set_option genInjectivity false in
 /-- Read a paired-word realization on the original cut-vertex bank.
 
 Retained paired letters follow their exact realized edges, while physical letters have equal endpoint readings and leave

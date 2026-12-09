@@ -289,7 +289,6 @@ theorem wordArea_conjugate (value : Stokes.OrientedEdge count → Gaussian.Basic
     area_skew (SewingRetraction.wordValue value loop) (SewingRetraction.wordValue value stem)]
   ring1
 
-set_option genInjectivity false in
 /-- Explicit internal polygons and translation terms.
 
 A polygon term retains one ordered edge word. A cross term retains its integer coefficient and two ordered words, whose

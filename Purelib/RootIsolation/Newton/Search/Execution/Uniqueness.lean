@@ -175,7 +175,6 @@ variable {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
     {clearances : Clearance.Box.Line.Elimination.Provider.AxisClearances elimination}
     {initialProposal : Gaussian.Basic.Canonical}
 
-set_option genInjectivity false in
 /-- The numerical terminal fields of an original finite search. -/
 private inductive Stop where
   | accepted (value : Refinement current epsilon) (inspected : Nat)

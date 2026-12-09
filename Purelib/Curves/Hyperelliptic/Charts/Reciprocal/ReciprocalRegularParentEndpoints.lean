@@ -248,7 +248,6 @@ theorem Evaluation.first_regular_point (evaluated : request.Evaluation) (j : Fin
       unramified).trans
       (congrArg₂ PrimitivePoint.mk first second))
 
-set_option genInjectivity false in
 /-- Value readback, weighted-tolerance and stage-maximum laws for a regular endpoint request. -/
 structure RegularEndpointRequestLaws (evaluated : request.Evaluation)
     (i j : Fin original.plans.length) (joined : EndpointJoin request i j)
@@ -272,7 +271,6 @@ structure RegularEndpointRequestLaws (evaluated : request.Evaluation)
   /-- The retained stage is exactly the maximum of the two original comparison indices. -/
   index_eq : index = max comparison.leftIndex comparison.rightIndex
 
-set_option genInjectivity false in
 /-- The cap polynomial values are cached once at the retained last endpoint. -/
 structure RegularEndpointRequest (evaluated : request.Evaluation)
     (i j : Fin original.plans.length) (joined : EndpointJoin request i j)

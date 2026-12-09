@@ -25,7 +25,6 @@ open Purelib.Approximation
 open Purelib.Data.Rat
 open Purelib.Integration.Partition
 
-set_option genInjectivity false in
 /-- Retained parent cell, original point state, retagged observation and overlap for one side of a common reading. -/
 structure CommonReadingSide {source : Fraction.Rational → BoundProcess}
     (frontier : NumericalFrontier source) (child : Partition.Interval)
@@ -44,7 +43,6 @@ structure CommonReadingSide {source : Fraction.Rational → BoundProcess}
   /-- The original cell range overlaps the actual point interval. -/
   overlap : cell.val.range.Overlaps point.reading
 
-set_option genInjectivity false in
 /-- Two actual numerical requests at one common child of the original frontiers.
 
 The indexed owners select the original left and right cells. Both numerical
@@ -144,7 +142,6 @@ theorem right_overlap {leftSource rightSource : Fraction.Rational → BoundProce
 
 end CommonReading
 
-set_option genInjectivity false in
 /-- One actual point observation and its selected original state owner at a common tag. -/
 structure PointPairSide (source : Fraction.Rational → BoundProcess) (interval : Partition.Interval)
     (tag : Fraction.Rational) (tagInside : interval.start ≤ tag ∧ tag ≤ interval.finish)
@@ -154,7 +151,6 @@ structure PointPairSide (source : Fraction.Rational → BoundProcess) (interval 
   /-- The observation is the displayed retag of its selected original point. -/ point_eq :
     point = origin.retag interval tag tagInside.1 tagInside.2 request
 
-set_option genInjectivity false in
 /-- Two actual point observations and their selected original state owners at one common tag. -/
 structure PointPair (leftSource rightSource : Fraction.Rational → BoundProcess) (interval : Partition.Interval)
     (tag : Fraction.Rational) (tagInside : interval.start ≤ tag ∧ tag ≤ interval.finish)
@@ -484,7 +480,6 @@ theorem reading_difference_le_request {source : Fraction.Rational → BoundProce
 
 end CommonReading
 
-set_option genInjectivity false in
 /-- The actual point requests on every ordered child of one retained common refinement. -/
 structure CommonReadings {leftSource rightSource : Fraction.Rational → BoundProcess}
     (left : NumericalFrontier leftSource) (right : NumericalFrontier rightSource) (request : AccuracyRequest) where

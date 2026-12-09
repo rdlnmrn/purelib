@@ -124,7 +124,6 @@ public theorem affineError_le (volume : SectionVolume equation partition) {point
   (volume.abs_affineValue_sub_equation_le location).trans
     (le_nonnegativeMaximum_of_mem (mem_ofFn.mpr ⟨location.1, rfl⟩))
 
-set_option genInjectivity false in
 /-- A check of the actual presentation-wide remainder against the original graph walls.
 
 A blocked side keeps its original whole-wall bound and the computed
@@ -232,7 +231,6 @@ public theorem wallSegment_project (patch : Patch equation chart normal) (point 
   · exact (patch.wallSegment_transverse point inside clock axes.r (graphAxes_distinct normal).2.2).trans
       (ite_eq_right (Ne.symm (graphAxes_distinct normal).1))
 
-set_option genInjectivity false in
 /-- The sampled level-set zero at one base point of an original graph.
 
 The signed wall-to-wall segment keeps its complete exact tetrahedral

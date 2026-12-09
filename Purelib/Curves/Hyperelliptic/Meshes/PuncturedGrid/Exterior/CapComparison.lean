@@ -117,7 +117,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     ReciprocalInnerInverse.Data curve collar}
   {regular : Disk.RegularBounds.Data cap}
 
-set_option genInjectivity false in
 /-- Root-closed programs and reciprocal covers are prepared once, before
 any requested accuracy is chosen. -/
 structure PreparedProgram (regular : Disk.RegularBounds.Data cap) (lifted :
@@ -149,7 +148,6 @@ constructive_injectivity PreparedProgram
     rw [← program.period.closed.traced.finishOwner_eq]
     exact program.period.closed.rootReturn)⟩
 
-set_option genInjectivity false in
 /-- The retained complete exterior programs and their reciprocal-cap preparations.
 
 The ordered indexed programs equal the actual exterior boundaries, including every required lap and component. -/
@@ -175,7 +173,6 @@ constructive_injectivity Preparation
       PeriodPrograms.ExteriorProgram.indexed = lifted.exteriorBoundaries
     exact PeriodPrograms.exteriorPrograms_indexed lifted differential⟩
 
-set_option genInjectivity false in
 /-- An accuracy request consumes its retained program and covers. -/
 structure Entry (regular : Disk.RegularBounds.Data cap) (lifted :
   Meshes.LiftedPuncturedGrid base)
@@ -242,7 +239,6 @@ variable {totalTarget areaTarget : InverseRootPolynomial.Coordinate} {minimum : 
   | entry :: tail => max entry.readingIndex
     (CapComparison.readingMaximum tail)
 
-set_option genInjectivity false in
 /-- Source-primitive agreement, program-sample identity, and closing-connector laws for `SampledEntry`. -/
 structure SampledEntryClosingLaws {index depth readingIndex : Nat} {box : Rational.Box}
     {sample : Cap.Primitives.Sample cap differential index box}
@@ -269,7 +265,6 @@ structure SampledEntryClosingLaws {index depth readingIndex : Nat} {box : Ration
   coordinate_closing :
     Gaussian.Norm.Basic.normSq (result.coordinates.first - result.coordinates.last) < collar.coordinateBound / 64
 
-set_option genInjectivity false in
 /-- Closed-polygon total, area, and period-comparison laws for `SampledEntry`. -/
 structure SampledEntryPolygonLaws {index depth readingIndex : Nat} {box : Rational.Box}
     {sample : Cap.Primitives.Sample cap differential index box}
@@ -296,7 +291,6 @@ structure SampledEntryPolygonLaws {index depth readingIndex : Nat} {box : Ration
   -/
   integral_close : Gaussian.Norm.Basic.normSq (period.sample - polygon.total) < totalTarget
 
-set_option genInjectivity false in
 /-- An original exterior period sample and its exact closed reciprocal-cap polygon.
 
 Retain the shared source primitive bank, final connector, zero-total polygon, unchanged signed area and all paid
@@ -467,7 +461,6 @@ using the same source primitive bank as the cap comparison. -/
 
 end SampledEntry
 
-set_option genInjectivity false in
 /-- The ordered original cap-entry evaluations using one common retained polynomial sample and reading stage. -/
 structure Samples (entries : List (Entry regular lifted
   differential totalTarget areaTarget minimum))
@@ -507,7 +500,6 @@ variable {index depth readingIndex : Nat} {box : Rational.Box}
 
 end Samples
 
-set_option genInjectivity false in
 /-- Count-paid total and area tolerance equations, positivity, and payment laws for `Request`. -/
 structure RequestToleranceLaws (totalTarget areaTarget : InverseRootPolynomial.Coordinate)
     (count : Nat) (total area : InverseRootPolynomial.Coordinate) : Prop where
@@ -528,7 +520,6 @@ structure RequestToleranceLaws (totalTarget areaTarget : InverseRootPolynomial.C
     (count : InverseRootPolynomial.Coordinate) *
       ((count : InverseRootPolynomial.Coordinate) * area) < areaTarget
 
-set_option genInjectivity false in
 /-- Entry-projection, count, and stage-maximum readback laws for `Request`. -/
 structure RequestStageLaws {prepared : Preparation regular lifted differential}
     {total area : InverseRootPolynomial.Coordinate} {minimum : Nat}
@@ -543,7 +534,6 @@ structure RequestStageLaws {prepared : Preparation regular lifted differential}
   /-- The reading stage is exactly the retained original reading maximum. -/
   readingIndex_eq : readingIndex = CapComparison.readingMaximum entries
 
-set_option genInjectivity false in
 /-- Count-paid cap comparisons for the complete original exterior preparation.
 
 Total and area allowances remain separate, with their actual payment bounds and independent polynomial and reading
@@ -669,7 +659,6 @@ theorem indexed_eq (request : Request prepared totalTarget
     simpa only [List.Map.map_map, Function.comp_def, -eq_self, -iff_self] using retained
   exact same.trans prepared.indexed_eq
 
-set_option genInjectivity false in
 /-- Exact sum-readback, vanishing-total, and error-bound laws for a cap-comparison evaluation. -/
 structure EvaluationLaws (request : Request prepared totalTarget areaTarget minimum)
     (sample : Cap.Primitives.Sample cap differential index box) (depth readingIndex : Nat)
@@ -694,7 +683,6 @@ structure EvaluationLaws (request : Request prepared totalTarget areaTarget mini
   /-- The original source and retained cap area sums satisfy the separate requested area error. -/
   area_close : Gaussian.Norm.Basic.normSq (sourceArea - capArea) < areaTarget
 
-set_option genInjectivity false in
 /-- The summed original exterior period and cap readings with separately paid total and area comparisons. -/
 structure Evaluation (request : Request prepared totalTarget
   areaTarget minimum)
@@ -819,7 +807,6 @@ end Evaluation
             integral_close := integralClose
             area_close := areaClose } }
 
-set_option genInjectivity false in
 /-- One retained cap-polynomial sample and the complete original request evaluated at its prepared reading stage. -/
 structure Acquisition (request : Request prepared totalTarget
   areaTarget minimum) (depth : Nat) where

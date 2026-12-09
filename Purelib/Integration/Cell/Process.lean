@@ -26,7 +26,6 @@ integrability used here; no limiting integral value is constructed.
 
 namespace Purelib.Integration
 
-set_option genInjectivity false in
 open Purelib in
 open Purelib.Data.Rat in
 /-- A stateful finite-cell integration refinement that answers every positive width request.

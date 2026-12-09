@@ -87,7 +87,6 @@ variable
   (first last : Word.Path.Index bank) (firstOriginal : first.val = 0)
   (lastOriginal : last.val + 1 = bank.entries.length)
 
-set_option genInjectivity false in
 /-- The existing cache containers retain the genuinely built canonical family and its derived signed reading. -/
 structure Reading where
   /-- The retained original period comparison and denominator preparation. -/

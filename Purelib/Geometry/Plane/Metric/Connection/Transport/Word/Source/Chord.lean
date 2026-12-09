@@ -91,7 +91,6 @@ private theorem half_sign (frozen width : Rational) : -(frozen * width / 2) = (-
   rewrite [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]
   ring1
 
-set_option genInjectivity false in
 /-- Retained midpoint coordinate polynomials, their derivatives and quotient bounds. -/
 structure CoordinatesData where
   /-- The retained midpoint pivot polynomial. -/
@@ -106,7 +105,6 @@ structure CoordinatesData where
   values : Quotient.Values transverse pivot transverseDerivative pivotDerivative
     (⟨0, 1, by decide⟩ : Interval.Bounds)
 
-set_option genInjectivity false in
 /-- Exact factory equations certifying retained chord midpoint coordinate caches. -/
 structure CoordinatesLaws {curve : RationalCurve} {parameter : Rational}
     (prepared : Prepared curve 0 1) (action : Pair Rational parameter)
@@ -127,7 +125,6 @@ structure CoordinatesLaws {curve : RationalCurve} {parameter : Rational}
   values_eq : data.values = Quotient.Values.ofPolynomials
     data.transverse data.pivot data.transverseDerivative data.pivotDerivative ⟨0, 1, by decide⟩
 
-set_option genInjectivity false in
 /-- A retained chord preparation and constant action determine their actual midpoint coordinate caches.
 
 The original preparation and multiplier index all four polynomial arrays

@@ -24,7 +24,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 
 universe u
 
-set_option genInjectivity false in
 /-- A complete backward budget retaining the actual sufficient request at every original stage.
 
 The final target and initial tolerance remain indices. Each step's request
@@ -90,7 +89,6 @@ theorem layers_eq_parameters (budget : Budget parameters target tolerance) : bud
 
 end Budget
 
-set_option genInjectivity false in
 /-- A materialized positive initial tolerance with its complete source-indexed backward budget.
 
 The final target and original parameter chain remain indices. The stored

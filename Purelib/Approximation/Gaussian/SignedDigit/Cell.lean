@@ -43,7 +43,6 @@ an explicit residual in `[-1,1]`; no stream or completed real is formed.
 
 namespace Purelib.Approximation.Gaussian.SignedDigit
 
-set_option genInjectivity false in
 /-- One complex signed-digit cell with a shared scale and depth. -/
 structure Cell where
   /-- The common rational scale of the two signed-digit coordinates. -/ scale : Fraction.Rational

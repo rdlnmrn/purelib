@@ -230,7 +230,6 @@ theorem block_totals (shared :
     exact ⟨left.trans (Arithmetic.mul_le_mul_of_nonneg_right_direct capFirst widthNonnegative),
       right.trans (Arithmetic.mul_le_mul_of_nonneg_right_direct capSecond widthNonnegative)⟩
 
-set_option genInjectivity false in
 /-- Caching specification equalities and nonnegativity bounds for a coarse block area budget. -/
 structure BlockBudgetLaws (shared : SharedPair evaluated) (entryCount : Nat)
     (areaError totalError totalBound error : Coordinate) : Prop where
@@ -252,7 +251,6 @@ structure BlockBudgetLaws (shared : SharedPair evaluated) (entryCount : Nat)
     error = 2 * ((entryCount : Coordinate)^2 * areaError +
       16 * (entryCount : Coordinate)^4 * totalError * totalBound)
 
-set_option genInjectivity false in
 /-- Numerical bounds are cached once from the retained entries. No spatial
 depth occurs in this budget, and both coarse cross-term count factors remain. -/
 structure BlockBudget (shared : SharedPair evaluated) where
@@ -414,14 +412,12 @@ theorem BlockBudget.area_bound {shared :
   rw [Data.List.Map.length_map, ← budget.count_eq, ← budget.error_eq] at bounded
   exact bounded
 
-set_option genInjectivity false in
 /-- Flattened increment path, flattening equation and cached finite area summary for one block-comparison side. -/
 structure BlockComparisonSide (blocks : List (List PrimitivePoint)) where
   /-- The complete retained increment path. -/ path : List PrimitivePoint
   /-- The path is the ordered flattening of the supplied block list. -/ path_eq : path = blocks.flatten
   /-- The cached finite summary of the exact retained path. -/ summary : Path.PairedIncrementArea.Summary path
 
-set_option genInjectivity false in
 /-- Both complete paths and summaries are retained. This comparison has no
 origin, ribbon-endpoint or chord correction subtracted from its error. -/
 structure BlockComparison {shared : SharedPair evaluated} (budget : BlockBudget shared) (fine : Nat) where

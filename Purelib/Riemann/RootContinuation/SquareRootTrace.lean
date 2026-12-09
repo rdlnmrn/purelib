@@ -68,7 +68,6 @@ open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- Exact scalar cache equalities, affine variation equation and unit-interval movement bound for trace edge data. -/
 structure EdgeDataLaws (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial)
     (start finish baseStart baseFinish : Basic.Canonical)
@@ -91,7 +90,6 @@ structure EdgeDataLaws (polynomial : Basic.CanonicalCoefficients.CoefficientPoly
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- Cached root displacement, residual and base-polynomial movement data for the original pair of trace endpoints.
 
 The variation polynomial retains its exact affine-base evaluation equation, and its cached movement bound holds
@@ -277,7 +275,6 @@ end EdgeData
 
 open Purelib.Data.Gaussian in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- An original root/base trace edge with retained exact data and a successful rational smallness certificate.
 
 The original ordered fields retain the same dependent source and target indices. Equality of the retained constructor is
@@ -344,7 +341,6 @@ end Edge
 
 open Purelib.Data.Gaussian in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- An ordered pair of original root and base point lists connected by retained certified trace edges.
 
 Each step keeps the exact previous and next points for both traces, and the tail preserves the original paired ordering.
@@ -449,7 +445,6 @@ abbrev Closed (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial) (
 open Purelib.Data.Gaussian in
 open Purelib.Polynomial in
 open Purelib.Polynomial.Dense.Gaussian in
-set_option genInjectivity false in
 /-- A normalized winding for the original root trace with the exact factor-eight equation for the base polynomial's raw
 winding.
 

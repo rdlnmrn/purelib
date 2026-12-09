@@ -106,7 +106,6 @@ def Steps.ofWalk (bank : EdgeBank frames) : {start finish : Gaussian.Basic.Canon
       let head := Head.ofEdge bank edge sheet
       ⟨head, ofWalk bank tail head.samples.target⟩
 
-set_option genInjectivity false in
 /-- A terminal retains its original signed connection, incoming index and complete same sampled lift. -/
 structure Terminal (frames : FrameBank grid degree) (finish : Gaussian.Basic.Canonical) : Type 1 where
   /-- The starting coordinate of the terminal signed connection. -/
@@ -140,7 +139,6 @@ variable {finish : Gaussian.Basic.Canonical}
 
 end Terminal
 
-set_option genInjectivity false in
 /-- The final original signed lift, joined root and base words and cached common positive coordinate floor. -/
 structure Readings (frames : FrameBank grid degree) (finish : Gaussian.Basic.Canonical) : Type 1 where
   /-- The same retained last original connection and sampled lift. -/

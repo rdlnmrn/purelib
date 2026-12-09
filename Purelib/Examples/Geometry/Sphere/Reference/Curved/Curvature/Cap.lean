@@ -1,5 +1,6 @@
 module
 
+import Purelib.Examples.Geometry.Sphere.FrameSources.ChordPrograms
 import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Sources.Cover
 import Purelib.Polynomial.Dense.Rational.Bounds.Quotient
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
@@ -303,7 +304,6 @@ private theorem cap_expression_unitBounds
         secondLower secondUpper,
     fun time _ _ => cap_expression_value_bounds expression numerator denominator time⟩
 
-set_option genInjectivity false in
 /-- The original cap-map cache and its horizontal quotient retain their genuine formal derivative.
 
 The original prepared source remains the parent. The map carries its exact

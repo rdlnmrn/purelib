@@ -44,7 +44,6 @@ variable
   (bounds : PrimitiveOverlapBounds clearance numerator) {left : Model polynomial leftBox}
   {right : Model polynomial rightBox}
 
-set_option genInjectivity false in
 open Purelib.Data in
 /-- Cached slope and drift bounds for two anchored primitives on a common model edge.
 

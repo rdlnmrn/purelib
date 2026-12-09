@@ -59,7 +59,6 @@ CCL arithmetic and never complete an input, logarithm, or root stream.
 
 namespace Purelib.Algebra.Power.Gaussian.ExactRoot.Family
 
-set_option genInjectivity false in
 /-- A full finite family of distinct exact roots of one Gaussian power equation.
 
 The retained roots share the input and positive degree, their points are duplicate-free, and their count equals the

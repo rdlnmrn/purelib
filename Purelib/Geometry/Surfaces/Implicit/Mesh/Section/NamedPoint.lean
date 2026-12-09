@@ -38,7 +38,6 @@ open Purelib.Geometry.Space (Box)
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Topology.Surface.Triangulation.Incidence (ComponentPartition)
 
-set_option genInjectivity false in
 /-- A productive point of the original polynomial equation inside its rational domain.
 
 The three public coordinate streams name the Cartesian point. Their
@@ -201,7 +200,6 @@ open SectionVolume (ObservationComparison)
 variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
   {prepared : Prepared input equation} {proposal : MeshProposal prepared.flat.source}
 
-set_option genInjectivity false in
 /-- A finite observation of a productive original point and the eventual mesh component it selects.
 
 The selected location is the actual result of the prepared original-face

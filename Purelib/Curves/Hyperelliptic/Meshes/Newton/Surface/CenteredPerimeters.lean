@@ -208,7 +208,6 @@ theorem centered_combination_bound
   rw [coefficientNorm] at estimate
   exact estimate.trans_eq (by unfold PreparedObservationCoercivity.coefficientNormSq; ring1)
 
-set_option genInjectivity false in
 /-- The four cached centered samples on the complete original face boundary.
 
 Every sample retains its actual owned trace and endpoint correction alongside the centered area. -/

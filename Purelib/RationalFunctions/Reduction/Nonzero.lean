@@ -20,7 +20,6 @@ namespace Purelib.RationalFunctions.Reduction.Nonzero
 
 open Purelib.Polynomial in
 open Purelib.RationalFunctions in
-set_option genInjectivity false in
 /-- A retained rational-function reduction with a nonzero reduced numerator.
 
 The reduction already contains nonzeroness of the original denominator. Its factorization supplies nonzeroness of the

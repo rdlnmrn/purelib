@@ -19,7 +19,6 @@ open SewnOverlap.Candidate (ComparisonKind)
 variable {box : Box} {firstInput lastInput : SectionInput box} {equation : Sparse Rational 3}
   {first : Prepared firstInput equation} {last : Prepared lastInput equation} {center : Vector3 Rational}
 
-set_option genInjectivity false in
 /-- The original overlap polygons and their common physical boundary knots.
 
 Both cone banks retain the original face indices. The polygon and
@@ -51,7 +50,6 @@ private def inspectBoundaries (before : TargetCones first center) (after : Targe
   let corners := sharedCorners polygons
   ⟨before, after, polygons, rfl, corners, rfl, refine polygons corners, rfl⟩
 
-set_option genInjectivity false in
 /-- The actual paired projections of the elementary triangles from these retained boundaries. -/
 public structure Images (saved : Boundaries first last center) where
   /-- The actual elementary source triangles in contour and side order. -/
@@ -93,7 +91,6 @@ private def inspectImages (saved : Boundaries first last center) : Images saved 
 variable {firstProposal : MeshProposal first.flat.source} {lastProposal : MeshProposal last.flat.source}
   {firstMesh : SectionMesh firstProposal} {lastMesh : SectionMesh lastProposal}
 
-set_option genInjectivity false in
 /-- The checked centered comparison or an original obstruction at an exact stage.
 
 The contour and projection failures keep the complete finite attempts

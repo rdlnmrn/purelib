@@ -28,8 +28,6 @@ import Purelib.LinearAlgebra.Matrix.Rational.Budget
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
-import Purelib.Approximation.Matrix.PivotedScaledInverse
 import Purelib.Riemann.Readings.NormalizedEnergyLower
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -91,7 +89,6 @@ variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.Hyperelliptic
   Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank.PairedPeriodBank curve} {floor : Nat}
   (request : Purelib.Riemann.Readings.CurveRawRequest.PairedPeriodBank.RawRequest bank floor)
 
-set_option genInjectivity false in
 /-- Retain the B-sample bound and the resulting positive A-action constant on the same raw request. -/
 structure ActionLower where
   /-- The retained uniform action bound on the same original raw B-period matrix. -/ bBound :
@@ -162,7 +159,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {bank :
   (request : Readings.CurveRawRequest.PairedPeriodBank.RawRequest bank floor) (geometry :
     Topology.PreparedObservationSurface.ObservationBoxEnergy curve.polynomial genus)
 
-set_option genInjectivity false in
 /-- The energy and cells are cached; both bounds refer to that retained value.
 The geometry is supplied once and may be shared across coefficient requests. -/
 structure SurfaceWitness (coefficients : Energy.GaussianVector genus) where
@@ -386,7 +382,6 @@ namespace Purelib.Curves.Hyperelliptic.Periods.Normalization.CurveNormalizedEner
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Riemann.Periods.PeriodMatrix (geometricMatrixOfNamed sample_geometricMatrixOfNamed canonicalScaledInverse)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (RationalVector NonzeroVector)
 open Purelib.Riemann.Readings.NamedMatrixActionBound (UniformActionBound)
 open Purelib.Riemann.Topology.PreparedObservationSurface (ObservationBoxEnergy)
@@ -461,18 +456,6 @@ theorem rawIndex_le_anchor : request.index ≤ (ActionLower.scalarTailLower
     exact Riemann.Integration.ScalarTailLower.ScalarTailLowerCertificate.ofAction_threshold ..
   rw [hThresh] at h
   exact h
-
-/-- Every original synchronized inverse scalar is nonzero at or beyond the retained inverse anchor. -/
-theorem scalar_nonzero (index : Nat)
-    (later : (ActionLower.scalarTailLower action).toScalarTailSeparationCertificate.anchor ≤ index) :
-    (Certificate.synchronizedScaledInverse bank.periodData index).scalar ≠ 0 := by
-  have read := Purelib.Approximation.Matrix.PivotedScaledInverse.completeApproximation_sample
-    (PeriodMatrix.geometricMatrixOfNamed bank.periodData.aMatrix) index
-  rw [PeriodMatrix.sample_geometricMatrixOfNamed] at read
-  have scalarRead : (PeriodMatrix.canonicalScaledInverse bank.periodData.aMatrix).scalar.sample index =
-      (Certificate.synchronizedScaledInverse bank.periodData index).scalar := read.1
-  rw [← scalarRead]
-  exact (ActionLower.scalarTailLower action).toScalarTailSeparationCertificate.sample_nonzero_of_anchor_le index later
 
 end ActionLower
 
@@ -556,12 +539,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {bank :
   (geometry : Topology.PreparedObservationSurface.ObservationBoxEnergy curve.polynomial genus)
   (aBound : Readings.NamedMatrixActionBound.UniformActionBound bank.periodData.aMatrix)
 
-/-- Equality to the original action-derived tail, used only in certificates.
-The executable schedule consumes the supplied physical tail. -/
-@[expose, reducible] def SuppliedTailIdentity
-    (inverseTail : Periods.PeriodMatrix.ScalarTailSeparationCertificate bank.periodData.aMatrix) : Prop :=
-  inverseTail = (CurveInverseTail.ActionLower.scalarTailLower action).toScalarTailSeparationCertificate
-
 /-- Construct the comparison radius and sample index from the supplied physical inverse tail and retained normalized
 energy floor. -/
 @[expose] def comparisonUsingTail (inverseTail : Periods.PeriodMatrix.ScalarTailSeparationCertificate
@@ -581,11 +558,10 @@ energy floor. -/
       SynchronizedNormalization.tailSynchronizedSampleIndex bank.periodData inverseTail radius radiusPositive
     sampleIndex_eq := rfl }
 
-/-- Retain the controlled normalized energy request on the supplied physical tail, using its exact identity with the
-action-derived certificate. -/
+/-- Retain the normalized energy request on any supplied inverse tail whose anchor pays the raw energy threshold. -/
 @[expose] def requestUsingTail (inverseTail : Periods.PeriodMatrix.ScalarTailSeparationCertificate
   bank.periodData.aMatrix)
-    (tailEq : SuppliedTailIdentity (request := request) (action := action) inverseTail)
+    (paid : request.index ≤ inverseTail.anchor)
     (vector : QuadraticForm.RationalVector genus) (nonzero :
       QuadraticForm.NonzeroVector vector)
     (target : Fraction.Rational) (positive : 0 < target) :
@@ -594,14 +570,9 @@ action-derived certificate. -/
   let comparison := comparisonUsingTail (request := request) (geometry := geometry) (aBound := aBound) inverseTail
     vector nonzero target positive
   have anchor_le : inverseTail.anchor ≤ comparison.sampleIndex := Nat.le_add_right _ _
-  have canonicalAnchor :
-      (CurveInverseTail.ActionLower.scalarTailLower action).toScalarTailSeparationCertificate.anchor ≤
-        comparison.sampleIndex := by
-    rw [← tailEq]
-    exact anchor_le
-  have raw_le : request.index ≤ comparison.sampleIndex :=
-    (CurveNormalizedEnergy.ActionLower.rawIndex_le_anchor action).trans canonicalAnchor
-  have scalarNonzero := CurveNormalizedEnergy.ActionLower.scalar_nonzero action comparison.sampleIndex canonicalAnchor
+  have raw_le := paid.trans anchor_le
+  have scalarNonzero := Integration.Energy.Prepared.tailSynchronizedScaledInverse_scalar_nonzero
+    inverseTail comparison.sampleIndex anchor_le
   let coefficients := Energy.scaledNormalizedCoefficients bank.periodData comparison.sampleIndex
     vector
   let coefficientsNonzero := Energy.scaledNormalizedCoefficients_nonzero_of_scalar
@@ -630,10 +601,10 @@ comparison construction reads its anchor and finite presentation; it does not
 repeat scalarTailLower or its tail-separation construction. -/
 @[expose] def tailScheduleSupplied
     (inverseTail : Periods.PeriodMatrix.ScalarTailSeparationCertificate bank.periodData.aMatrix)
-    (tailEq : SuppliedTailIdentity (request := request) (action := action) inverseTail) :
+    (paid : request.index ≤ inverseTail.anchor) :
     Readings.TailSynchronizedEnergy.TailControlledSchedule bank.periodData inverseTail where
-  schedule := requestUsingTail (request := request) (action := action) (geometry := geometry) (aBound := aBound)
-    inverseTail tailEq
+  schedule := requestUsingTail (request := request) (geometry := geometry) (aBound := aBound)
+    inverseTail paid
 
 /-- Build a comparison schedule on the action-derived tail for the supplied nonzero vector and positive target. -/
 @[expose] def tailComparison (vector : QuadraticForm.RationalVector genus) (nonzero :
@@ -655,14 +626,16 @@ positive target. -/
       (CurveInverseTail.ActionLower.scalarTailLower action).toScalarTailSeparationCertificate
       vector nonzero target positive :=
   let inverseTail := (CurveInverseTail.ActionLower.scalarTailLower action).toScalarTailSeparationCertificate
-  requestUsingTail (request := request) (action := action) (geometry := geometry) (aBound := aBound) inverseTail rfl
+  requestUsingTail (request := request) (geometry := geometry) (aBound := aBound) inverseTail
+    (CurveNormalizedEnergy.ActionLower.rawIndex_le_anchor action)
     vector nonzero target positive
 
 /-- Retain the controlled request schedule on the original action-derived scalar tail. -/
 @[expose] def tailSchedule : Readings.TailSynchronizedEnergy.TailControlledSchedule bank.periodData
     (CurveInverseTail.ActionLower.scalarTailLower action).toScalarTailSeparationCertificate :=
   let inverseTail := (CurveInverseTail.ActionLower.scalarTailLower action).toScalarTailSeparationCertificate
-  tailScheduleSupplied (request := request) (action := action) (geometry := geometry) (aBound := aBound) inverseTail rfl
+  tailScheduleSupplied (request := request) (geometry := geometry) (aBound := aBound) inverseTail
+    (CurveNormalizedEnergy.ActionLower.rawIndex_le_anchor action)
 
 end Purelib.Curves.Hyperelliptic.Periods.Normalization.TailSchedule
 
@@ -723,7 +696,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus}
 @[expose, reducible] def TableParentEq (normalized : NormalizedPeriodData curve)
     (table : Gaussian.Table.Basic.ChannelTable) : Prop := table = normalized.omegaTable
 
-set_option genInjectivity false in
 /-- Retained original raw period data, supplied inverse certificate, period matrices, scalar, and adjugate for
 `Normalization`. -/
 structure NormalizationParents (data : PeriodData curve) where
@@ -740,7 +712,6 @@ structure NormalizationParents (data : PeriodData curve) where
   /-- The retained original inverse adjugate matrix. -/
   adjugate : NamedMatrix genus
 
-set_option genInjectivity false in
 /-- Cached shared reciprocal, adjugate-times-b product, normalized period data, omega matrix, and channel table for
 `Normalization`. -/
 structure NormalizationOutputs (curve : Basic.HyperellipticCurve genus) where
@@ -755,7 +726,6 @@ structure NormalizationOutputs (curve : Basic.HyperellipticCurve genus) where
   /-- The retained cached channel table for the retained omega matrix. -/
   table : Gaussian.Table.Basic.ChannelTable
 
-set_option genInjectivity false in
 /-- Exact specification equalities linking `NormalizationParents` to the supplied original period data and inverse. -/
 structure NormalizationParentLaws {data : PeriodData curve}
     (inverse : ScaledInverseCertificate data.aMatrix)
@@ -773,7 +743,6 @@ structure NormalizationParentLaws {data : PeriodData curve}
   /-- The cached adjugate matrix has its exact original specification. -/
   adjugate_eq : MatrixParentEq inverse.adjugate parents.adjugate
 
-set_option genInjectivity false in
 /-- Exact specification equalities linking `NormalizationOutputs` to the retained parents and original inverse. -/
 structure NormalizationOutputLaws {data : PeriodData curve}
     (inverse : ScaledInverseCertificate data.aMatrix)
@@ -790,7 +759,6 @@ structure NormalizationOutputLaws {data : PeriodData curve}
   /-- The cached omega channel table has its exact original specification. -/
   table_eq : TableParentEq outputs.normalized outputs.table
 
-set_option genInjectivity false in
 /-- Physical original parents and the named finite calculations are cached
 with exact specification equalities. No independent cycle or inverse is chosen. -/
 structure Normalization (data : PeriodData curve)
@@ -1056,7 +1024,6 @@ end Normalization
   curve) (inverseTail : InverseTail bank) :=
   Integration.Energy.Prepared.TailControlledCertificate bank.periodData inverseTail
 
-set_option genInjectivity false in
 /-- Original acquisition parents, raw action, comparison, inverse tail and
 energy remain attached to one supplied prepared-cycle bank. -/
 structure PreparedOwner (bank : PeriodBank.PairedPeriodBank curve) where
@@ -1089,7 +1056,8 @@ supplied prepared-cycle bank. -/
     inverseTail := inverseTail, inverseTail_eq := rfl
     preBilinear := Periods.CurveFirstBilinearRelation.PairedPeriodBank.preNormalization bank
     energy := (Normalization.TailSchedule.tailScheduleSupplied
-      raw action geometry aBound inverseTail rfl).toTailControlledCertificate }
+      raw geometry aBound inverseTail
+      (Normalization.CurveNormalizedEnergy.ActionLower.rawIndex_le_anchor action)).toTailControlledCertificate }
 
 end PreparedOwner
 
@@ -1102,7 +1070,6 @@ end PreparedOwner
   PeriodBank.PairedPeriodBank curve) : Prop :=
   basis = PeriodCycleBasis.ofOrdered bank
 
-set_option genInjectivity false in
 /-- Supplied certificates retain their original owners; automatic acquisition
 retains the actual prepared bank and finite comparison parents as executable data. -/
 inductive Acquisition (data : PeriodData curve) (basis : PeriodCycleBasis curve) : Type _ where

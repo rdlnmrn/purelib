@@ -24,7 +24,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 
 variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
 
-set_option genInjectivity false in
 /-- The original checks and charts, or their first indexed failure. -/
 inductive SpatialPreparation (gluing : Gluing owner)
     (orders : VectorData (LinkOrder owner) vertexCount)

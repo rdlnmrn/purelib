@@ -35,7 +35,6 @@ runs.
 
 namespace Purelib.NumberTheory.Approximation.Dirichlet.Critical.CCL.Reserve.Basic
 
-set_option genInjectivity false in
 /-- One explicitly finite reserve from which coherent window and CCL prefixes
 are exposed.  The encoder is run once on one computed nonzero rational sample
 of the common robust box. -/

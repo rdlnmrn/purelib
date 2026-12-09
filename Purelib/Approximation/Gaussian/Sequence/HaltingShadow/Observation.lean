@@ -90,7 +90,6 @@ theorem delayed_execution {Value : Type} (protocol : Protocol Nat Gaussian.Enclo
   have originalReply := Code.observe_loop input entry.query
   exact delayedReply.trans (originalReply.symm.trans (protocol.answers_run original.observe entry member))
 
-set_option genInjectivity false in
 /-- A fixed finite numerical classifier returns zero or reached apartness with sound original-owner certificates. -/
 structure Classifier where
   /-- The same source-independent numerical protocol for all finite shadow descriptions. -/ protocol :

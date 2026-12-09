@@ -56,7 +56,6 @@ the new finite request scales and depth selections are constructed. -/
 
 end EndpointRequests
 
-set_option genInjectivity false in
 /-- The original three primitive requests and one shared root precision at a source endpoint.
 
 The numerator requests retain their actual factors and chosen depth floors
@@ -188,7 +187,6 @@ theorem scalar_le (plan : EndpointPlan sample floor allocation) :
   exact (le_add_of_nonneg_left (Norm.Basic.normSq_nonneg _)).trans
     (le_add_of_nonneg_left (Norm.Basic.normSq_nonneg _))
 
-set_option genInjectivity false in
 /-- A prepared endpoint on one actual source model, retaining one original root witness for all primitives. -/
 structure Attachment (plan : EndpointPlan sample floor allocation) {cache : Cache patch}
     {current : Nat} {target : Rational} (request : Request cache current target) where
@@ -212,7 +210,6 @@ namespace Attachment
 variable {plan : EndpointPlan sample floor allocation} {cache : Cache patch} {current : Nat} {target : Rational}
     {request : Request cache current target} {vertex : LiftedPoint 2}
 
-set_option genInjectivity false in
 /-- The original three source primitive values compared with one retained bank vertex's actual readings. -/
 structure Comparison (attached : Attachment plan request) (bank : Vertex parameter vertex)
     (readings : Vertex.Readings bank allocation) where

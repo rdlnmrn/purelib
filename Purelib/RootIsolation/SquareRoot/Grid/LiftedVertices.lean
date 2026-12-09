@@ -87,7 +87,6 @@ end SheetIndex
 
 variable {polynomial : ClearPath.GaussianPolynomial} {ambient : Box}
 
-set_option genInjectivity false in
 /-- A finite coordinate bank with exact two-way grid coverage.
 
 The retained coordinate list contains every grid vertex and only grid vertices.

@@ -137,7 +137,6 @@ This readback retains its exact row and synchronized sample indices. -/
     List (Gaussian × Gaussian) := LocalRequest.areaPairs
       (acquired.prepared.get row).localRequest
 
-set_option genInjectivity false in
 /-- Cached synchronized primitive/integral pairs for every original basis row.
 
 The cache retains the actual prepared children at the shared dyadic depth. -/

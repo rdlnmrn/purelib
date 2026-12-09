@@ -31,7 +31,6 @@ introduced.
 
 namespace Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored
 
-set_option genInjectivity false in
 /-- One certified logarithm branch over a coherent CCL input. -/
 structure AnchoredChart (input : CoherentNamed) where
   /-- The finite complex-logarithm chart indexed by the original coherent input name. -/ chart : Chart

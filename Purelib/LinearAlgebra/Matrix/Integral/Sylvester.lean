@@ -45,7 +45,6 @@ private theorem list_getElem_congr {α : Type} {xs ys : List α} (h : xs = ys)
     (j : Nat) (h1 : j < xs.length) (h2 : j < ys.length) : xs[j]'h1 = ys[j]'h2 := by
   cases h; rfl
 
-set_option genInjectivity false in
 /-- Canonical `k × k` integer matrix stored as `k` rows of length `k`. -/
 structure IntMat (k : Nat) where
   /-- Row list of length `k`, each row having length `k`. -/
@@ -364,7 +363,6 @@ end IntMat
 
 /-! ## Sylvester inertia via fraction-free Lagrange congruence diagonalization -/
 
-set_option genInjectivity false in
 /-- Exact Sylvester inertia `(pos, neg, nullity)` of a symmetric matrix. -/
 structure Inertia where
   /-- Number of positive eigenvalues (positive diagonal pivots after congruence). -/
@@ -1168,7 +1166,6 @@ private def quadForm {k : Nat} (A : IntMat k) (v : Fin k → Int) : Int :=
 private def colVec {k : Nat} (cols : Fin k → Fin k → Int) (x : Fin k → Int) : Fin k → Int :=
   fun i => sumFinInt (fun j : Fin k => cols j i * x j)
 
-set_option genInjectivity false in
 /-- A family of `k` linearly independent integer columns `cols` that diagonalizes `quadForm A`
 with diagonal entries `d : Fin k → Int`. -/
 private structure DiagBasis {k : Nat} (A : IntMat k) where

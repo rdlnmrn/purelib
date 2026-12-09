@@ -17,7 +17,6 @@ open Purelib.Geometry.Rational.Box.Boundary.Curve (Axis)
 open Purelib.Geometry.Surfaces.Implicit (StrictSign)
 open Purelib.Polynomial.Multivariate (Sparse)
 
-set_option genInjectivity false in
 /-- An original directional interval giving the exact strict derivative sign on its box. -/
 public structure TurnDirection (model : Sparse Rational 2) (box : Box) (axis : Axis) where
   /-- The already computed original ranges on the whole leaf. -/
@@ -118,7 +117,6 @@ public theorem highValue_ge {clock parameter : Rational}
 
 end TurnDirection
 
-set_option genInjectivity false in
 /-- The checker retains the three literal corner values used by an original adjacent-face turn. -/
 public structure TurnValues {model : Sparse Rational 2} {box : Box}
     (horizontal : TurnDirection model box .x) (vertical : TurnDirection model box .y) (kept : Bool) where
@@ -161,7 +159,6 @@ public instance {model : Sparse Rational 2} {box : Box} {kept : Bool}
 
 end TurnValues
 
-set_option genInjectivity false in
 /-- A contour turn at an original strictly kept or discarded corner and its two adjacent crossed edges.
 
 Both partial derivatives retain strict signs on the original contact
@@ -412,7 +409,6 @@ public theorem farY_outside (kept : saved.keptCorner = true) {abscissa : Rationa
     rw [values.farY_eq] at positive
     exact positive.trans_le (horizontal.lowValue_le far inside)
 
-set_option genInjectivity false in
 /-- Both original turn endpoint brackets are retained at the selected depth. -/
 public structure AtDepth (cell : ClipCell model source) (depth : Nat) where
   /-- The original admitted local adjacent-face turn. -/
@@ -432,7 +428,6 @@ public def atDepth (depth : Nat) : AtDepth cell depth :=
 
 end ContactTurn
 
-set_option genInjectivity false in
 /-- The original finite adjacent-face check, with the exact missing derivative or vertex evidence. -/
 public inductive TurnOutcome {model : Sparse Rational 2} {source} (cell : ClipCell model source)
   | resolved (separate : cell.unresolved = false)

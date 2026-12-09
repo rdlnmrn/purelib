@@ -34,7 +34,6 @@ open Purelib.Topology.Knot.Braid
 
 /-! ## Atomic projected events -/
 
-set_option genInjectivity false in
 /-- A finite projected event with either no crossing or one signed adjacent crossing. -/
 inductive Event (strands : Nat)
   /-- An event with no crossing and identity endpoint action. -/ | stationary

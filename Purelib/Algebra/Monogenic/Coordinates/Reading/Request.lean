@@ -26,7 +26,6 @@ open Purelib.Data.Rat
 variable {K : Type*} [CommRing K] {dimension : Nat} {generator : SquareMatrix K dimension}
 variable {cyclic : Cyclic generator} {parent : Weight K} {parentGain radius : Rational}
 
-set_option genInjectivity false in
 /-- A positive sufficient error request from the same cached parent and source coefficients.
 
 The retained coefficient sum, shrinking width and squared tolerance are

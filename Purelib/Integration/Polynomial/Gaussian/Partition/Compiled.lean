@@ -26,7 +26,6 @@ namespace Purelib.Integration.Polynomial.Gaussian.Partition
 
 open Purelib.Data.Gaussian
 
-set_option genInjectivity false in
 /-- A compiled original polynomial path with cached model and sample readbacks.
 
 The retained source-indexed cell compilation remains the owner of the cached concatenated model and exact sample. -/

@@ -1,28 +1,24 @@
 module
 
 import Purelib.Calculus.Analytic.ComplexVal
+import Purelib.Calculus.Analytic.ComplexVal.OperationalEquivalence
+import Purelib.Calculus.Analytic.ComplexVal.Cursor
+import Purelib.Approximation.Gaussian.Exponential.Progressive.Range.Coherent
+import Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Positive.Coherent
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.NumberTheory.Dirichlet.Character
 import Purelib.NumberTheory.Dirichlet.ComplexExp
 import Purelib.NumberTheory.Dirichlet.ComplexLog
+import Purelib.NumberTheory.Dirichlet.ComplexLog.Horner
 import Purelib.NumberTheory.Dirichlet.EulerProduct
+import Purelib.NumberTheory.Dirichlet.EulerProduct.Division
+import Purelib.Data.CCL.Name.Boxed.Apart.Division
 import Purelib.NumberTheory.Dirichlet.Zeta
 import Purelib.NumberTheory.Dirichlet.ZetaContinuation
 
-/-!
-# Regressions for the Tier 2 `ComplexVal` zeta and Dirichlet L-function layer (zero `CCL` imports)
-
-Verifies `ComplexExp`, `ComplexLog`, `Zeta`, `EulerProduct`, and `ZetaContinuation` without
-importing `CCL` or `Approximation.*`:
-- Complex exponential, `logNat`, and `natPow` functional identities;
-- Convergence and agreement of `riemannZeta`, `dirichletL`, `dirichletLNonPrincipal` (including
-  `L(1, χ₄)` and critical-line evaluation), `dirichletEta`, and `riemannZetaCont`;
-- Box-sieve Euler product quantitative bound and constructive non-vanishing on `Re(s) > 1`;
-- Unconditional critical-strip continuation `riemannZetaStrip` (including `Re(s) = 1/2`) and the
-  exact simple-pole residue theorem `|(σ - 1) · ζ(σ) - 1| ≤ σ - 1`.
--/
+/-! Sharp exponential readback, Dirichlet functional identities, Euler products and zeta continuation. -/
 
 namespace TestPurelib.NumberTheory.Dirichlet.Zeta
 
@@ -32,6 +28,13 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.NumberTheory.Dirichlet
+
+/-- Readbacks at independently chosen prefix lengths can be cancelled across the supplied sharp comparison. -/
+example (source : Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed) (x y : ComplexVal)
+    (i j : Nat) (same : Eqv x y) :
+    Eqv (ComplexVal.sub (ComplexVal.add x (ofChannel source i)) (ofChannel source j)) y := by
+  fail_if_success ccl_equiv
+  ccl_equiv [same]
 
 private def chi4G : DirichletChar 4 Canonical := DirichletChar.mapInt DirichletChar.chi4
 
@@ -45,10 +48,37 @@ theorem regression_expVal_basic :
         ComplexVal.one :=
   ⟨expVal_zero, expVal_neg_mul (ofGaussian ⟨1, 2⟩)⟩
 
+/-- The public evaluator reads the native CCL output for the original input and the exact request. -/
+theorem regression_expVal_native_read (z : ComplexVal) (e : Rational) (he : 0 < e) :
+    (expVal z).approx e he =
+      (cursorReading (Purelib.Approximation.Gaussian.Exponential.Progressive.Range.Coherent.exp z.toChannel.name)
+        e he 0).val :=
+  expVal_approx z e he
+
 /-- Pure imaginary exponential has unit norm bound `|exp(3i)| ≤ 1`. -/
 theorem regression_expVal_imag_unit :
     NormLe (expVal (ofGaussian ⟨0, 3⟩)) 1 :=
   expVal_imag_normLe 3
+
+/-- The reduced native logarithm at the boundary `1/3` exponentiates back to two at every bit count. -/
+theorem regression_logTwo_native_inverse (bits : Nat) :
+    let point := Purelib.Data.Gaussian.RationalEmbedding.realPoint (1 / 3)
+    let source := Purelib.Approximation.Gaussian.Logarithm.Local.Primitive.source point (by decide)
+    Eqv (expVal (ofChannel (Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed.ofApproximation
+      source.toApproximation) bits)) (ofGaussian ⟨2, 0⟩) :=
+  expVal_horner_cayley (1 / 3) (by decide) bits
+
+/-- At the reflected chart boundary the native logarithm exponentiates to one half at every bit count. -/
+theorem regression_logHalf_native_inverse (bits : Nat) :
+    Eqv (expVal (localLogVal (-1 / 3) (by decide) bits)) (ofGaussian ⟨1 / 2, 0⟩) :=
+  expVal_horner_cayley (-1 / 3) (by decide) bits
+
+/-- Every requested tolerance for a natural logarithm reads the original integer's automatic CCL chart. -/
+theorem regression_logNat_native_reading (n : Nat) (hn : 1 ≤ n) (eps : Rational) (he : 0 < eps) :
+    (logNat n hn).approx eps he =
+      (cursorReading (Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Positive.Coherent.exact
+        (n : Rational) (Purelib.Data.Rat.Fraction.Cast.Order.natCast_pos_direct hn)) eps he 0).val :=
+  logNat_approx n hn eps he
 
 /-- Exact logarithm identities `exp(log 6) ≈ 6` and `log(2 * 3) ≈ log 2 + log 3`. -/
 theorem regression_logNat_identities :
@@ -117,6 +147,16 @@ theorem regression_nonvanishing_re_gt_one :
         NormGe (dirichletL chi4G ⟨2, 0⟩ (by decide +kernel)) δ) :=
   ⟨riemannZeta_nonvanishing_re_gt_one ⟨3 / 2, 10⟩ (by decide +kernel),
     dirichletL_nonvanishing_re_gt_one chi4G ⟨2, 0⟩ (by decide +kernel)⟩
+
+open Purelib.Data.CCL.Name in
+open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent) in
+/-- The Euler-product floor separates every later enclosing ball of the supplied boxed L-value. -/
+example {q : Nat} (χ : DirichletChar q Canonical) (s : Canonical) (right : 1 < s.re)
+    (name : Boxed.Process.ProgressiveName)
+    (agrees : NamedEquivalent (Boxed.Approximation.ProgressiveName.toNamed name)
+      (dirichletL χ s right).toChannel.name) :
+    Σ state : name.State, Boxed.Apart (name.fromState state) :=
+  Boxed.Apart.ofDivisionPrepared name (dirichletLPrepared χ s right) agrees
 
 /-- Unconditional critical-strip `riemannZetaStrip` on the critical line `Re(s) = 1/2` satisfies
 the defining identity `(1 - 2 · 2^{-s}) · ζ(s) ≈ η(s)` at `s = 1/2 + 14i`. -/

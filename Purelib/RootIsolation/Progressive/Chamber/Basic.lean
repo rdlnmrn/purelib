@@ -33,7 +33,6 @@ namespace Purelib.RootIsolation.Progressive.Chamber.Basic
 
 open Purelib.Data.Gaussian
 
-set_option genInjectivity false in
 /-- Finite input certificate for one progressive simple-root chamber.  The
 reference polynomial is exact and squarefree, its degree-many owners are
 already isolated, and the currently displayed coefficient states have

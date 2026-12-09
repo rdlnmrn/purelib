@@ -44,7 +44,6 @@ abbrev Reversed {Item : Type} {turns : Item → Lifted parameter} {base : Direct
     (original : Realization positive turns base entries) :=
   Chain.Reversal coordinatePolynomial parameter positive (point base) original.points
 
-set_option genInjectivity false in
 /-- A coordinate refinement retains original realization caches and exact typed joins or whole-word reversals.
 
 Realization retains positive corner or angular segments and their original
@@ -370,7 +369,6 @@ theorem terminal_direction {first last : Direction parameter} {vertices : List C
     at actual
   exact (actual.trans (Direction.multiply_one positive last)).symm
 
-set_option genInjectivity false in
 /-- A supplied signed turn is realized by the same retained original refinement and its actual endpoint and word.
 
 This is an exact dependent structure over the existing refinement owner. The

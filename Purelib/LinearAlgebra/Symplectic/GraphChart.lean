@@ -92,7 +92,6 @@ def commonGraphChart {n : Nat} (frames : List (LagrangianFrame n)) :
   rw [real, ← pencilDet_eval]
   exact factor_clear probe.valueNonzero _ member
 
-set_option genInjectivity false in
 /-- The inverse chart coordinates and the Hermitian operator for the same sheared frame. -/
 structure GraphCoordinates {n : Nat} (F : LagrangianFrame n) (s : Rational) where
   /-- The inverse of the horizontal pencil at the chosen rational shear. -/

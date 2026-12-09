@@ -10,7 +10,6 @@ public section
 
 namespace Purelib.LinearAlgebra.Matrix.Hermitian.Path
 
-set_option genInjectivity false in
 /-- Path preparation retains the actual validation outcome and endpoint attempt. -/
 inductive Preparation {n : Nat} : (pieces : List (RawPiece n)) → Type where
   /-- The original piece list failed validation with its retained witness. -/

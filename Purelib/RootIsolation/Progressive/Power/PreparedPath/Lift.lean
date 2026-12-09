@@ -284,7 +284,6 @@ private theorem moveTarget_frame {left right : UnitVertex}
     (congrArg Fin.val (Move.Path.unitSmallMovePath_finalIndex_degree
       left.unit right.unit degree degreeTwo small (frameIndex left index))).symm
 
-set_option genInjectivity false in
 /-- Exact data and scalar geometry of a lift decoded from the actual original cached stages. -/
 private structure LiftData {start finish : UnitVertex} (chain : UnitChain degree degreeTwo start finish)
     (sources : SourcePreparations chain) (terminal : UnitVertex.Prepared finish degree degreeTwo)

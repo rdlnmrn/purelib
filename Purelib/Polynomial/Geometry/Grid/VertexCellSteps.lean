@@ -42,7 +42,6 @@ variable {polynomial : ClearPath.GaussianPolynomial} {ambient : Box} {grid :
   ClearGrid polynomial ambient}
   {point : Gaussian.Basic.Canonical}
 
-set_option genInjectivity false in
 /-- A grid cell retaining the specified point as a corner.
 
 The cell and its membership witness refer to the original clear grid. -/
@@ -67,7 +66,6 @@ def mix (first second : IncidentCell grid point) :
         second.member).2, rfl⟩⟩,
     ⟨first.corner.1, second.corner.2⟩⟩
 
-set_option genInjectivity false in
 /-- The source side and target side are literal reversals; the common
 vertex is an endpoint, not just a point somewhere on their supporting line. -/
 structure Seam (first second : IncidentCell grid point) where
@@ -92,7 +90,6 @@ def Seam.reverse {first second : IncidentCell grid point} (seam :
     · exact Or.inr (seam.finish_eq.trans atStart)
     · exact Or.inl (seam.start_eq.trans atFinish)⟩
 
-set_option genInjectivity false in
 /-- A certified move between cells incident to the same vertex.
 
 The cells are either equal or connected by retained sides with opposite endpoint order. -/

@@ -106,7 +106,6 @@ public theorem attachedProjectedEdges_path (path : AngularPath last grid reading
 
 end ProjectedPath
 
-set_option genInjectivity false in
 /-- The common area patch reads the original directed intervals at shared cached slope lifts. -/
 public structure ParentWord {cells : List ClockCell} {reading : Reading direction request solve cells}
     {first : AngularNode direction request solve (firstClockOf finish cells)}

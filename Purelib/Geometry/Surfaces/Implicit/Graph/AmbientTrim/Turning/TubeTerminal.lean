@@ -29,7 +29,6 @@ open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod
 variable {level : Sparse Rational 2} {source} {cell : ClipCell level source} {contactDepth : Nat}
 variable (piece : ContactPiece cell contactDepth)
 
-set_option genInjectivity false in
 /-- A forward terminal reading starts at the actual inside marker and stays in the original exit bracket. -/
 public structure ContactTerminalSchedule (clockDepth rootDepth : Nat) where
   /-- The chosen terminal clock continuation. -/
@@ -114,7 +113,6 @@ public theorem contactTerminalTurning_enclosed (height : Sparse Rational 2) (gri
   unfold contactDyadicTurning
   exact ⟨left.trans lower, upper.trans right⟩
 
-set_option genInjectivity false in
 /-- The directed arc retains independently sampled central and terminal terms on the same original clock. -/
 public structure ContactArcSchedule (clock : piece.Clock) (clockDepth rootDepth terminalDepth terminalRoot : Nat) where
   /-- The same original central dyadic interval samples. -/

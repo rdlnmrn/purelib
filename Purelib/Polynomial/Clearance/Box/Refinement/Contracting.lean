@@ -32,7 +32,6 @@ contracts squared diagonal by `4/9`.
 
 namespace Purelib.Polynomial.Clearance.Box.Refinement.Contracting
 
-set_option genInjectivity false in
 /-- A clear child, before the deterministic nonzero-winding choice. -/
 structure RawChild
     (p : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial) (ambient parent : Box) where

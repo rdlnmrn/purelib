@@ -52,7 +52,6 @@ variable {polynomial : Geometry.ClearPath.GaussianPolynomial} {baseAmbient : Box
   {sourceRadius : Fraction.Rational} {output : GeometricApproximation} {radicand : Canonical} {current : Nat}
   {denominator : ValuePreparation output radicand current}
 
-set_option genInjectivity false in
 /-- The actual inverse degree, finite mismatch table, Taylor coefficient and original same-bank temporal payment. -/
 structure AlignmentScalars (coordinates : Coordinates mesh) (position : FaceIndex coordinates)
     (denominator : ValuePreparation output radicand current)

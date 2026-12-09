@@ -4,8 +4,7 @@ import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Apart
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Data
-import Purelib.Approximation.Gaussian.Process.Apart.Based
-import Purelib.Approximation.Gaussian.Process.Apart.Preparation
+import Purelib.Approximation.Gaussian.Process.Gamma.Inverse
 import Purelib.Approximation.Gaussian.Process.Basic
 public import Purelib.Approximation.Gaussian.Process.Gamma.Downscale
 public import Purelib.Approximation.Gaussian.Process.Gamma.Inverse.Scale
@@ -175,30 +174,19 @@ public theorem upscaled {program : Basic.CachedProgram} {cursor : Process.Recipe
   obtain ⟨representation, indexEqual⟩ := represented
   exact ⟨(representation.based state).scaled (Power.natPow Basic.Canonical.gamma exponent), indexEqual⟩
 
-/-- Normalized inversion retains the exact inverse cursor representation using the original ball nonzero certificate and
-count.
-
-The preparation index is the original recipe refinement at one twelfth
-of the certificate's lower squared bound. The same based state,
-apartness certificate, gamma factor and natural count determine every
-subsequent division and scaling operation. -/
+/-- Read the gamma-normalized inverse at the same represented index as the separated source ball. -/
 public theorem inverse {program : Basic.CachedProgram} {cursor : Process.Recipe.Cursor} {process
     :
   Process}
     {state : process.State} (represented : CursorRep program cursor process state)
     (certificate : Enclosure.Ball.Apart (process.ball state)) (count : Nat) :
-    CursorRep program (Process.Recipe.Inverse.inverseCursor (IntegrationReplay.control program) cursor
+    CursorRep program (Process.Recipe.Inverse.inverseCursor cursor
       certificate.lowerSq count)
       (Process.Gamma.Inverse.Scale.normalizedInverseProcess process state certificate count)
       (Process.Gamma.Inverse.Scale.normalizedInverseInitial process state certificate count) := by
   obtain ⟨representation, indexEqual⟩ := represented
-  let candidate := Process.Apart.Based.possibleApartOfBall process state certificate
-  refine ⟨(((representation.based state).apartified candidate).divided gamma⁻¹
-    (Process.Apart.Preparation.apartifyApart candidate)).scaled (Power.natPow Basic.Canonical.gamma count)⁻¹, ?_⟩
-  change representation.index (process.refine state (certificate.lowerSq / 12) _) = _
-  refine (representation.refine_eq state (certificate.lowerSq / 12) _).trans ?_
-  rewrite [indexEqual]
-  rfl
+  exact ⟨representation.inverseAffine (Process.Gamma.Inverse.normalizedChart process state certificate count),
+    indexEqual⟩
 
 end
 

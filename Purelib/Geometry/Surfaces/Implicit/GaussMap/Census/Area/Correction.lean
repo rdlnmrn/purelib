@@ -24,7 +24,6 @@ variable {equation : Sparse Rational 3} {ray next : Point Rational} {box : Box}
 /-- A correction uses a measured point inside the same original spatial leaf. -/
 public abbrev Inside (box : Box) := {point : Vector3 Rational // box.Contains (spatialCoordinate point)}
 
-set_option genInjectivity false in
 /-- The actual point and residual vector of one original finite correction. -/
 public structure Correction (system : NormalEquations equation next) (sequence : Nat → Inside box) where
   /-- The original correction index. -/
@@ -40,7 +39,6 @@ public structure Correction (system : NormalEquations equation next) (sequence :
 
 variable {system : NormalEquations equation next} {sequence : Nat → Inside box}
 
-set_option genInjectivity false in
 /-- The actual reason a checked original correction cannot supply this vertex. -/
 public inductive CorrectionRejection (reading : Correction system sequence) (request : Rational)
     (accepts : Vector3 Rational → Prop) where
@@ -49,7 +47,6 @@ public inductive CorrectionRejection (reading : Correction system sequence) (req
   /-- The original projected-anchor requirement failed on this measured correction. -/
   | projected (failed : ¬ accepts reading.point.val)
 
-set_option genInjectivity false in
 /-- A bounded search found a paid correction or retained all rejected original iterates. -/
 public inductive CorrectionSearch (system : NormalEquations equation next) (sequence : Nat → Inside box)
     (request : Rational) (accepts : Vector3 Rational → Prop) (start budget : Nat) where
@@ -153,7 +150,6 @@ private def inspectVertex (continued : Continuation census) (same : census.leaf 
   letI := admitsVertexDecidable sheet anchor
   inspectCorrections sheet (continued.sheet_contains same member) request (AdmitsVertex sheet anchor) budget
 
-set_option genInjectivity false in
 /-- All three actual original correction searches of the same oriented inverse triangle. -/
 public structure Corrections (continued : Continuation census) (same : census.leaf index = .inr name)
     (cell : RayBox) (upper : Bool) (request : Rational) (budget : Nat) where

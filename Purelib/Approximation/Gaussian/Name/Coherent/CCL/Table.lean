@@ -47,7 +47,6 @@ one finite list and one natural number of additional bits.
 
 namespace Purelib.Approximation.Gaussian.Name.Coherent.CCL.Table
 
-set_option genInjectivity false in
 /-- Running cursors for one explicitly displayed finite channel table. -/
 structure TableCursor where
   /-- The displayed finite list of persistent coherent channel cursors. -/ entries : List ChannelCursor

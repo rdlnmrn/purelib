@@ -35,7 +35,6 @@ private theorem corner_edge_mem (corner : Corner owner) : corner.edge ∈ (owner
   · exact List.Mem.tail _ (List.Mem.head _)
   · exact List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))
 
-set_option genInjectivity false in
 /-- A face walk retains the actual paired corners used by every step.
 
 The two original corner occurrences distinguish different slots with
@@ -107,7 +106,6 @@ private def findWalk (checked : Incidence gluing) (face : Fin faceCount) :
   | current :: remaining =>
     if same : current.1 = face then some (same ▸ current.2) else findWalk checked face remaining
 
-set_option genInjectivity false in
 /-- An original dual traversal retains actual mate walks and its exact bounded stopping state. -/
 public structure MateConnectionAttempt (checked : Incidence gluing) (root : Fin faceCount) where
   /-- The retained original face visits in reverse order of discovery. -/
@@ -357,7 +355,6 @@ public theorem traverseMates_reached_iff (checked : Incidence gluing) (root face
     obtain ⟨walk⟩ := connected
     exact checked.traverseMates_reaches root face walk
 
-set_option genInjectivity false in
 /-- The admitted root walks, unresolved worklist, and remaining fuel of a finite dual search. -/
 public structure ConnectionAttempt (owner : Stokes.Triangulation vertexCount faceCount) (root : Fin faceCount) where
   /-- An admitted root walk for each original face reached by the search. -/
@@ -373,7 +370,6 @@ private def ConnectionAttempt.ofMates (checked : Incidence gluing) (attempt : Ma
   ⟨DependentVector.ofFn (fun face => (findWalk checked face attempt.reached).map MateWalk.dualWalk),
     attempt.pending.map (fun next => ⟨next.1, next.2.dualWalk⟩), attempt.remaining⟩
 
-set_option genInjectivity false in
 /-- A finite search stops with either an original root-to-face bank or an unreached original face. -/
 public inductive ConnectionOutcome (owner : Stokes.Triangulation vertexCount faceCount) (root : Fin faceCount) where
   /-- Every original face has an admitted dual walk from the requested root. -/

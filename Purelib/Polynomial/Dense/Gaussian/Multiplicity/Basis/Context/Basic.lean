@@ -21,7 +21,6 @@ namespace Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Basic
 
 /-! ## One focused entry of a weighted multiplicity list -/
 
-set_option genInjectivity false in
 /-- A displayed split of a finite positive multiplicity list around one
 focused factor. -/
 structure PositiveContext (entries : List Positive.PositiveEntry) where

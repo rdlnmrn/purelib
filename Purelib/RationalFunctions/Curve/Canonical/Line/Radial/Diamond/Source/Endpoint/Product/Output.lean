@@ -93,7 +93,6 @@ abbrev Rows {entry : Quadrant} {pointData : VectorData Canonical 5}
     (0 + (originalWidth arc edge - 0) * (cellAt (partitions.get edge) cell).lower)
     (0 + (originalWidth arc edge - 0) * (cellAt (partitions.get edge) cell).upper)
 
-set_option genInjectivity false in
 /-- Exact original provenance and fold equations for retained product-image cell caches. -/
 structure Laws {parameter : Rational} {entry : Quadrant} {pointData : VectorData Canonical 5}
     (partitions : DependentVector fun edge : Fin 5 =>
@@ -127,7 +126,6 @@ structure Laws {parameter : Rational} {entry : Quadrant} {pointData : VectorData
 
 end Cells
 
-set_option genInjectivity false in
 /-- Retained original source-cell programmes, observations and ordered whole folds of a product-image word.
 
 The nominal structure keeps each original preparation, coefficient expression,

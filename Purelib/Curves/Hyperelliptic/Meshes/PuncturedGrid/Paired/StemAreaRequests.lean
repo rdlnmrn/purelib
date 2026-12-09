@@ -119,7 +119,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {domains : FaceDomainBank lifted.frames
     base.faces.regulars} {differential : Differential genus}
 
-set_option genInjectivity false in
 /-- A paid cancellation request for the two actual stem chart areas of a corrected branch excursion.
 
 The same paired placement and fixed magnitude reference supply both source/chart transfers and the intervening
@@ -221,7 +220,6 @@ theorem OppositeStage (request : StemAreaRequest bank fixed branch sheet target)
     (first : FirstPart request sample opposite) (second : SecondPart request sample opposite)
     (bound : Rational) : Prop := bound = 2 * (first.areaBound + 2 * (opposite.areaBound + second.areaBound))
 
-set_option genInjectivity false in
 /-- Owner-identity, residual, bound and target-payment laws for `Realization`. -/
 structure RealizationLaws (request : StemAreaRequest bank fixed branch sheet target)
     (sample : AreaSample (lifted := lifted) (domains := domains) (differential := differential))
@@ -245,7 +243,6 @@ structure RealizationLaws (request : StemAreaRequest bank fixed branch sheet tar
   /-- The requested target pays the complete cached three-comparison area bound. -/
   budget : areaBound ≤ target
 
-set_option genInjectivity false in
 /-- The actual stem-area realization on the retained request and reading parent.
 
 Both chart transfers reuse the source observations acquired by the opposite-sheet comparison, and the combined cached

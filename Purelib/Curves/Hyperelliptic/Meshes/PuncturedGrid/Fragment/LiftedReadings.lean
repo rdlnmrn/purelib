@@ -268,7 +268,6 @@ variable {parent : Integration.PreparedSubdivisionModelCore.CenteredEdge curve s
   Rectangle.AxisPartition 0 1 (axes.parameters parent)}
   {request : Readings.UniformPreparedRequests.LocalRequest parent count target}
 
-set_option genInjectivity false in
 /-- The dependent certified lifted sources of the original fragment spine.
 
 Retain each actual partial edge and its original endpoint parameters. -/
@@ -364,7 +363,6 @@ open _root_.Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment renaming 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SharedSums.RegularPrimitiveSplits.SheetEntries
   (BankReadings SharedSum)
 
-set_option genInjectivity false in
 /-- The dependent certified lifted sources of the original parent-fragment spine.
 
 Retain each actual partial edge and its original endpoint parameters. -/

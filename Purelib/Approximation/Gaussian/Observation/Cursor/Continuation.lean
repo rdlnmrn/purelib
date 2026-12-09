@@ -60,7 +60,6 @@ theorem exactCursor (code : Code) (valid : Valid code) :
 
 end Code
 
-set_option genInjectivity false in
 /-- One finite-code request retains its new code, validity, fixed reading and complete numerical payment. -/
 structure RequestResult (earlier : Code) (request : Request) where
   /-- The actual next finite cursor code computed by the fixed interpreter. -/ next : Code
@@ -133,7 +132,6 @@ abbrev State := Query.History.State Continuation.Valid Step.Valid
 
 namespace State
 
-set_option genInjectivity false in
 /-- An interpreted request retains its complete payment and the same next code's remaining saved chain. -/
 structure Result (earlier : State) (request : Request) where
   /-- The actual next finite code and complete prefix or accuracy certificate. -/ result :
@@ -306,7 +304,6 @@ theorem interpret_accurate (history : History) (valid : History.Valid history) (
 
 end History
 
-set_option genInjectivity false in
 /-- A mixed transcript retains its original admission and the same certified finite rational history code. -/
 structure Result (trace : Basic.Trace Question Reply) where
   /-- The original joint numerical admission and cached realizations. -/ admitted : Admitted trace

@@ -53,7 +53,6 @@ open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow)
 
-set_option genInjectivity false in
 /-- An actual sufficiently late sample with a certified small squared norm.
 
 The record retains its original stream stage, exact sampled value, requested floor and strict norm bound. -/

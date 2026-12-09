@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Data.Rat.Fraction
+import Purelib.Examples.Geometry.Sphere.FrameSources.ChordPrograms
 public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Signed
 public import Purelib.Geometry.Plane.Point.Basic
 public import Purelib.RationalFunctions.Curve.Basic
@@ -1992,7 +1993,6 @@ private theorem capStep_chord_terminal (quarter : Quadrant) (step : CapStep quar
     · exact coordinates.2.trans (by decide)
   exact actual.trans (position.trans closed)
 
-set_option genInjectivity false in
 /-- The two actual original-source steps and one missing chronological image curve retain their genuine caches. -/
 public structure CapContinuation (quarter : Quadrant) : Type where
   /-- The retained cap arc step cache. -/

@@ -26,7 +26,6 @@ open Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 
-set_option genInjectivity false in
 /-- The four nonnegative weights of a point in a closed tetrahedron. -/
 public structure Barycentric where
   /-- The weights of the four original vertices. -/
@@ -126,7 +125,6 @@ theorem normalize_off (point : Barycentric) (labels : Fin 4 → Bool) (side : Bo
 
 end Barycentric
 
-set_option genInjectivity false in
 /-- A segment with one endpoint on each of the two complementary faces. -/
 public structure Fiber (labels : Fin 4 → Bool) where
   /-- The endpoint supported on the false-labeled face. -/

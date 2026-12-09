@@ -139,7 +139,6 @@ Their product identity and exact target equality give the same quotient square. 
     (exactApart second (SquareRootChannelOwnership.parameter_nonzero denominator))
     (left.trans right.symm)
 
-set_option genInjectivity false in
 /-- The ratio, its division-safe presentation and its reconstruction law are retained together.
 
 The indexed numerator and denominator certificates fix both root occurrences.
@@ -210,7 +209,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   ReciprocalExteriorCollar.Data curve}
   {source : Gaussian}
 
-set_option genInjectivity false in
 /-- The retained coordinate comparison between an original reciprocal owner and the same cap model's regular root.
 
 Both original certificates, their exact readbacks, prepared quotient coordinate and attached winding owner remain
@@ -303,7 +301,6 @@ def scaled_factor {cap : ReciprocalInnerInverse.Data curve collar} {point factor
     exact root.prepared.equivalent.trans attached.equivalent
   exact overlap.coordinate.factor_agrees (exact factor) product
 
-set_option genInjectivity false in
 /-- The original scaled root, its once-attached owner and its exact same-point overlap retained together.
 
 The nominal record retains the existing three original owners. The
@@ -1198,7 +1195,6 @@ end LocalJetFactors
 
 end InverseJet
 
-set_option genInjectivity false in
 /-- An affine owner supplies the entire overlap: scaling, its attached reciprocal owner, the actual collar crossing and
 the cap coordinate.
 

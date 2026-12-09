@@ -31,7 +31,6 @@ open Purelib.Polynomial.Dense.Gaussian.Coprime.Basic (CoprimeCertificate)
 open Purelib.Polynomial.Dense.Gaussian.Factorization.Identity (ProductIdentity)
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic (SquarefreeCertificate)
 
-set_option genInjectivity false in
 /-- Specification equalities, degree bounds, and product factorizations for a squarefree `Union`. -/
 structure UnionLaws (first second : CoefficientPolynomial)
     (result : Dense.GCD.BezoutResult first second) (polynomial : CoefficientPolynomial) : Prop where
@@ -50,7 +49,6 @@ structure UnionLaws (first second : CoefficientPolynomial)
   /-- The original second input factors the same source with the retained left cofactor. -/
   secondFactorization : ProductIdentity polynomial second result.pFactor
 
-set_option genInjectivity false in
 /-- A retained squarefree common source with exact factors and coprime complements for both original inputs.
 
 The complete Euclidean result retains both original polynomial owners and

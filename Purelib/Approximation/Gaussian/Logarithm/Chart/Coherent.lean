@@ -1,4 +1,5 @@
 module
+public import Purelib.Approximation.Gaussian.Name.Coherent.Homography
 public import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Basic
 public import Purelib.Approximation.Gaussian.Logarithm.Chart.Name
@@ -8,13 +9,9 @@ import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Name.Coherent.Apart
 public import Purelib.Approximation.Gaussian.Process.Coherence.Addition
-import Purelib.Approximation.Gaussian.Process.Coherence.Apart
 import Purelib.Approximation.Gaussian.Process.Coherence.Basic
 public import Purelib.Approximation.Gaussian.Process.Coherence.Division
-import Purelib.Approximation.Gaussian.Process.Coherence.Multiplication
 
-import Purelib.Approximation.Gaussian.Name.Apart
-import Purelib.Data.Gaussian.Basic
 
 open Purelib.Approximation.Gaussian.Process.Coherence.Basic
 
@@ -94,65 +91,10 @@ namespace Purelib.Approximation.Gaussian.Logarithm.Chart.Coherent
 
 /-! ## Finite coherence of the stateful chart arithmetic -/
 
-/-- Scaling a coherent input by the displayed rational chart factor remains coherent. -/
-def scaledCoherent (input : Named)
-  (chart : Chart input)
-    (inputCoherent :
-      Coherent input.process) :
-    Coherent
-      (Reduction.scaled input chart.factor).process :=
-  Coherent.mul
-    (Coherent.exact chart.factor)
-    inputCoherent
-
-/-- The stateful chart numerator inherits finite coherence. -/
-def numeratorCoherent (input : Named)
-  (chart : Chart input)
-    (inputCoherent :
-      Coherent input.process) :
-    Coherent
-      (Reduction.numerator input chart.factor).process :=
-  Coherent.sub
-    (scaledCoherent input chart inputCoherent)
-    (Coherent.exact 1)
-
-/-- The unprepared stateful chart denominator inherits finite coherence. -/
-def denominatorCoherent (input :
-  Named) (chart : Chart input)
-    (inputCoherent :
-      Coherent input.process) :
-    Coherent
-      (Reduction.denominator input chart.factor).process :=
-  Coherent.add
-    (scaledCoherent input chart inputCoherent)
-    (Coherent.exact 1)
-
-/-- One finite whole-ball apartness preparation preserves denominator coherence. -/
-def preparedDenominatorCoherent (input :
-  Named) (chart : Chart input)
-    (inputCoherent :
-      Coherent input.process) :
-    Coherent
-      (Reduction.preparedDenominator input chart.factor
-        chart.denominatorApart).process :=
-  Coherent.apartify
-    (denominatorCoherent input chart inputCoherent)
-      chart.denominatorApart
-
-/-- The actual independently sampled reduced quotient has a finite coherence certificate obtained by arithmetic closure
-and its displayed denominator apartness. -/
-def reducedCoherent (input : Named)
-  (chart : Chart input)
-    (inputCoherent :
-      Coherent input.process) :
-    Coherent
-      (Reduction.reduced input chart.factor
-        chart.denominatorApart).process :=
-  Coherent.div
-    (numeratorCoherent input chart inputCoherent)
-    (preparedDenominatorCoherent input chart inputCoherent)
-    (Reduction.preparedDenominatorApart
-      input chart.factor chart.denominatorApart).certificate
+/-- The reduced chart inherits coherence from its single source. -/
+def reducedCoherent (input : Named) (chart : Chart input) (inputCoherent : Coherent input.process) :
+    Coherent (Reduction.reduced input chart.factor chart.denominatorApart).process :=
+  (Reduction.denominatorFloor input chart.factor chart.denominatorApart).coherent inputCoherent
 
 /-! ## Actual arbitrary-input exponential/logarithm composition -/
 
@@ -198,37 +140,9 @@ independently selected branches from equality of their exponentials.
 
 namespace Purelib.Approximation.Gaussian.Logarithm.Chart.Coherent
 
-/-- Coherent packaging of the chart numerator. -/
-def numeratorName (input : CoherentNamed)
-  (branch : Anchored.AnchoredChart input) :
-    CoherentNamed where
-  name := Reduction.numerator input.name branch.chart.factor
-  coherent := numeratorCoherent
-    input.name branch.chart input.coherent
-
-/-- Coherent packaging of the unprepared chart denominator. -/
-def denominatorName (input : CoherentNamed)
-  (branch : Anchored.AnchoredChart input) :
-    CoherentNamed where
-  name := Reduction.denominator input.name branch.chart.factor
-  coherent := denominatorCoherent
-    input.name branch.chart input.coherent
-
-/-- Coherent packaging of the chart's actual apartified denominator. -/
-def preparedDenominatorName (input :
-  CoherentNamed)
-    (branch : Anchored.AnchoredChart input) : CoherentNamed :=
-  CoherentNamed.apartify
-    (denominatorName input branch) branch.chart.denominatorApart
-
-/-- Coherent packaging of the independently sampled reduced quotient. -/
-def reducedName (input : CoherentNamed) (branch
-  : Anchored.AnchoredChart input) :
-    CoherentNamed where
-  name := Reduction.reduced input.name branch.chart.factor
-    branch.chart.denominatorApart
-  coherent := reducedCoherent
-    input.name branch.chart input.coherent
+/-- The separated Cayley homography of the coherent source with its original branch guard. -/
+def reducedName (input : CoherentNamed) (branch : Anchored.AnchoredChart input) : CoherentNamed :=
+  input.homography (Reduction.denominatorFloor input.name branch.chart.factor branch.chart.denominatorApart)
 
 /-- Coherent packaging of the local logarithm before adding its branch correction. -/
 def localOutputName (input : CoherentNamed)

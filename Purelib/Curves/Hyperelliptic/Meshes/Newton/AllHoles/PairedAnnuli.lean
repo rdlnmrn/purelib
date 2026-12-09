@@ -126,7 +126,6 @@ variable {stage : Nat}
   {secondSurface : CachedSample lifted.cutPolygon.patch
     right.values}
 
-set_option genInjectivity false in
 /-- The original annular request evaluated on two retained sewn surfaces.
 
 The selected triangles are cached on the actual first surface and used by the corrected paired annular sample. -/
@@ -179,7 +178,6 @@ variable {prepared :
   PairedComparison
   prepared first second domains}
 
-set_option genInjectivity false in
 /-- Exact readback and Gaussian-sum laws for a `SewnSample`. -/
 structure SewnSampleLaws (source : Sample comparison left right)
     (firstSurface : CachedSample lifted.cutPolygon.patch left.values)
@@ -195,7 +193,6 @@ structure SewnSampleLaws (source : Sample comparison left right)
   /-- The cached difference is the sum of the actual retained corrected term differences. -/
   difference_eq : difference = gaussianSum (terms.map AnnularTerm.difference)
 
-set_option genInjectivity false in
 /-- The cached selected areas, corrections and differences for every original annular term.
 
 The ordered term readback binds the exact original source sample and both retained sewn surfaces. -/

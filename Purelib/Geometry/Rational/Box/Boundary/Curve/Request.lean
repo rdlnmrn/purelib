@@ -48,7 +48,6 @@ open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
 variable {curve : RationalCurve} {start stop : Rational}
   {prepared : Prepared curve start stop} {outer : RationalMap}
 
-set_option genInjectivity false in
 /-- The depth, intervals and ordered boxes for one paid subdivision. -/
 private structure PaidSubdivision (depth : Nat) (interval : Bounds) (boxOf : Bounds → Box)
     (point : Rational → Canonical) (scale : Rational) where
@@ -125,7 +124,6 @@ def paidCoverOfFloors (image : prepared.Composition outer) (interval : Bounds) (
   exact ⟨saved, first, second, ⟨tail.actualDepth, tail.depth_eq⟩, ⟨tail.intervals, tail.intervals_eq⟩,
     ⟨tail.boxes, tail.boxes_eq, tail.covered, tail.paid⟩⟩
 
-set_option genInjectivity false in
 /-- A successful pair of original denominator attempts pays the exact requested box cover. -/
 structure Paid (image : prepared.Composition outer) (interval : Bounds) (attempts : Attempts image interval)
     (first : Certificate attempts.1.denominator.val interval)
@@ -159,7 +157,6 @@ structure Paid (image : prepared.Composition outer) (interval : Bounds) (attempt
   {_actual : PUnit.{1} // Prepare.certificate? attempt.denominator.val interval = none ∧
     ¬ attempt.allowance.val < attempt.sampleValue.val ^ 2}
 
-set_option genInjectivity false in
 /-- A bounded original-coordinate request retains its attempts and either a paid cover or an unresolved margin.
 
 Both original classifier outcomes remain in the retained attempts. A failed
@@ -274,7 +271,6 @@ theorem request_original (image : prepared.Composition outer) (interval : Bounds
     (request image interval defined scale positive).attempts = prepare image interval :=
   requestOfAttempts_original image interval (prepare image interval) defined scale positive
 
-set_option genInjectivity false in
 /-- A bounded ordered dyadic family of original-coordinate image requests.
 
 Each leaf retains its own actual attempts and either a paid image cover or an

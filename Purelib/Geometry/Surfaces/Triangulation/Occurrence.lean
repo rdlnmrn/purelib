@@ -35,7 +35,6 @@ instance matchedEdgeDecidable (incidence : OccurrenceIncidence gluing) (bank : F
   inferInstanceAs (Decidable (Realization.edgeQuadrance bank (incidence.corner (.interior index false)) =
     Realization.edgeQuadrance bank (incidence.corner (.interior index true))))
 
-set_option genInjectivity false in
 /-- A metric bank and all original internal-cell matching certificates. -/
 structure Matching (incidence : OccurrenceIncidence gluing) (inputs : VectorData FaceData faceCount) where
   /-- The original retained face outcomes. -/
@@ -45,7 +44,6 @@ structure Matching (incidence : OccurrenceIncidence gluing) (inputs : VectorData
 
 constructive_injectivity Matching
 
-set_option genInjectivity false in
 /-- The original face preparation or the first unequal original internal-cell occurrence pair. -/
 inductive Preparation (incidence : OccurrenceIncidence gluing) (inputs : VectorData FaceData faceCount) where
   /-- All original faces and internal cells have passed. -/

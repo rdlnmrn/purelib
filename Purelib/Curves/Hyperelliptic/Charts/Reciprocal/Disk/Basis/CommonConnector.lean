@@ -107,7 +107,6 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
   {joined : ArcOwners.Join leftRequest.last.point rightRequest.first.point}
   {joinTarget : Normalization.InverseRootPolynomial.Coordinate} {joinFloor : Nat}
 
-set_option genInjectivity false in
 /-- The retained primitive values determine the actual connector increment;
 its radial estimate includes the signed joining ribbon. -/
 structure BasisCommonConnector (left :

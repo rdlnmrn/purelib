@@ -18,13 +18,11 @@ open Purelib.Geometry.Rational.Box.Boundary.Curve (Axis)
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 
-set_option genInjectivity false in
 /-- An original contact leaf admits either an opposite-face sweep or an adjacent-face turn. -/
 public inductive ContactPiece {model : Sparse Rational 2} {source} (cell : ClipCell model source) (depth : Nat)
   | sweep (axis : Axis) (arc : ContactArc cell axis depth)
   | turn (arc : ContactTurn.AtDepth cell depth)
 
-set_option genInjectivity false in
 /-- A boundary request retains the local attempts when neither supported configuration succeeds. -/
 public inductive PieceOutcome {model : Sparse Rational 2} {source} (cell : ClipCell model source) (depth : Nat)
   | admitted (piece : ContactPiece cell depth)
@@ -65,7 +63,6 @@ public def ClipCell.inspectPiece {model : Sparse Rational 2} {source} (cell : Cl
     List (Σ cell : ClipCell model source, PieceOutcome cell depth) :=
   saved.unresolvedCells.map fun cell => ⟨cell, cell.inspectPiece depth⟩
 
-set_option genInjectivity false in
 /-- A selected side and its exact original bracket, shared by both local boundary shapes. -/
 public structure ContactPort (model : Sparse Rational 2) (box : Box) where
   /-- The actual pivot varying along this original side. -/
@@ -81,7 +78,6 @@ namespace ContactPort
 
 variable {model : Sparse Rational 2} {box : Box}
 
-set_option genInjectivity false in
 /-- An exact common endpoint word keeps its original pivot, direction, clock and bracket endpoints. -/
 public structure Key where
   /-- Index of the original pivot axis (`0` for `x`, `1` for `y`). -/
@@ -205,7 +201,6 @@ public instance (root : Box) (arc : Σ cell : ClipCell model source, ContactPiec
     Decidable (Interior root arc) :=
   inferInstanceAs (Decidable (¬ OnOuter root arc))
 
-set_option genInjectivity false in
 /-- The exact ordered-word result retains the closed directed path or the first failed geometric obligation. -/
 public inductive CycleCheck (root : Box) (word : ContactWord model source depth)
   | empty (original : word = [])
@@ -267,7 +262,6 @@ public instance (row : PieceRow model source depth) : Decidable row.Ready :=
 
 end PieceRow
 
-set_option genInjectivity false in
 /-- A mixed local-piece bank keeps the original ordered contact observations and their checked outcomes. -/
 public structure PieceBank {root : Box} {mesh : Mesh root} {model : Sparse Rational 2}
     {source : Canonical → Rational} {original : Observation mesh source}
@@ -294,7 +288,6 @@ variable {saved : ClipObservation original model} (bank : PieceBank saved depth)
     PieceRow model source depth :=
   bank.rows.get (order.get index)
 
-set_option genInjectivity false in
 /-- The checked cycle request retains its exact original proposed order and every detected obstruction. -/
 public inductive OrderedOutcome (order : List (Fin bank.rows.length))
   | repeated (notDistinct : ¬ order.Nodup)

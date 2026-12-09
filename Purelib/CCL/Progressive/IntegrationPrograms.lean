@@ -83,7 +83,6 @@ model allowance with zero. -/
 end CachedModel
 
 open Purelib.Integration.Polynomial.Gaussian in
-set_option genInjectivity false in
 /-- Finite syntax for selecting polynomial partitions at each stage.
 
 A fixed request, uniform count progression or parity-based alternation determines the compiled partition of the same
@@ -165,7 +164,6 @@ The original policy compilation is retained outside the stage function. -/
 @[expose] def polynomialProgram (source : Partition.Source.PolynomialPath) (policy : PartitionPolicy source) :
     Cached.Basic.CachedProgram := polynomialProgramOf source (compilePolicy policy)
 
-set_option genInjectivity false in
 /-- An original polynomial partition policy and its shared compiled-stage function. -/
 structure Retained (source : Partition.Source.PolynomialPath) (policy : PartitionPolicy source) where
   /-- The actual stage compilation shared with the retained program. -/

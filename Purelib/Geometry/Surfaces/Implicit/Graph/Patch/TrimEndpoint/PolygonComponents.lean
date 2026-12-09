@@ -45,7 +45,6 @@ public theorem keptPolygons_loop (closed : ClosedBank attempts)
   unfold keptPolygons
   exact Purelib.Data.List.Map.getElem_map _ _ _ _ _
 
-set_option genInjectivity false in
 /-- A polygon family is attempted only when its original component bases use a common projection.
 
 A different original height axis is retained as a witnessed obstruction.

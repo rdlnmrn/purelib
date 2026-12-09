@@ -96,7 +96,6 @@ def imageTo (polynomial : CoefficientPolynomial) (first second third : CoherentN
   rewrite [same] at original
   exact original
 
-set_option genInjectivity false in
 /-- The forward orientation and its original endpoint-cover transports.
 
 The finite successor equalities choose the original cycle identities. The
@@ -133,7 +132,6 @@ structure ForwardCase {first second third : CoherentNamed}
 
 constructive_injectivity ForwardCase
 
-set_option genInjectivity false in
 /-- The reverse orientation and its original endpoint-cover transports. -/
 structure ReverseCase {first second third : CoherentNamed}
     {firstSidecar : Sidecar first} {secondSidecar : Sidecar second} {thirdSidecar : Sidecar third}
@@ -166,7 +164,6 @@ structure ReverseCase {first second third : CoherentNamed}
 
 constructive_injectivity ReverseCase
 
-set_option genInjectivity false in
 /-- The sorted original owners and the corresponding actual forward or reverse endpoint-cover graph. -/
 structure Result {first second third : CoherentNamed}
     (firstSidecar : Sidecar first) (secondSidecar : Sidecar second) (thirdSidecar : Sidecar third)

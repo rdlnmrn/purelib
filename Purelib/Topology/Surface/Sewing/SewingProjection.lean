@@ -229,7 +229,6 @@ theorem map_rest {source target : Nat} {boundary : List (Stokes.OrientedEdge sou
       (OrientedEdge.map vertex) :=
   (Map.map_append ..).symm
 
-set_option genInjectivity false in
 /-- An original selected occurrence lifted through an exact boundary projection.
 
 Separate prefix, edge and suffix equations retain the occurrence even when projected vertex labels repeat. -/

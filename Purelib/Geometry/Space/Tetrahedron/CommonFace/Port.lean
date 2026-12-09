@@ -32,7 +32,6 @@ public structure PortMatch (face : CommonFace first last) (left right : Barycent
   /-- Every active original vertex belongs to the same sign side in the two occurrences. -/
   labels : ∀ index, left.weight index ≠ 0 → leftLabels index = rightLabels (face.order.forward index)
 
-set_option genInjectivity false in
 /-- A port check reports agreement or the actual original slot with its unresolved incidence. -/
 public inductive PortCheck (face : CommonFace first last) (left right : Barycentric)
     (leftLabels rightLabels : Fin 4 → Bool) where

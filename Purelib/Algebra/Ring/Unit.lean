@@ -17,7 +17,6 @@ namespace Purelib.Algebra.Ring.Unit
 
 variable {K : Type*} [Mul K] [One K] {value : K} {candidates : List K}
 
-set_option genInjectivity false in
 /-- A rejected inverse candidate retains its original product and failed equality test. -/
 structure Rejected (value : K) where
   /-- The actual scalar candidate tested against the original value. -/
@@ -39,7 +38,6 @@ theorem not_unit (test : Rejected value) : value * test.candidate ≠ 1 :=
 
 end Rejected
 
-set_option genInjectivity false in
 /-- A successful finite inverse scan retains its original scalar and ordered tests.
 
 The rejected prefix followed by the accepted candidate and untried suffix is
@@ -92,7 +90,6 @@ theorem unit (found : Found value candidates) : value * found.inverse = 1 :=
 
 end Found
 
-set_option genInjectivity false in
 /-- An exhausted finite inverse scan retains every rejected product in order.
 
 Every supplied candidate has been tested. Candidates outside this same finite
@@ -142,7 +139,6 @@ theorem all_failed (exhausted : Exhausted value candidates) (candidate : K)
 
 end Exhausted
 
-set_option genInjectivity false in
 /-- A checked finite candidate scan returns a retained success or exact finite exhaustion. -/
 inductive Result (value : K) (candidates : List K) where
   /-- Retain the accepted inverse, failed prefix and original untried suffix. -/

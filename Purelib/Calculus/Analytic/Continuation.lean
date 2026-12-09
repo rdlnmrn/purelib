@@ -409,7 +409,6 @@ theorem agreeOnSubdisk_of_overlap {E1 E2 : AnalyticElement}
 
 /-! ### Certified overlaps and finite continuation chains -/
 
-set_option genInjectivity false in
 /-- Certified overlap sub-disk `D(point, radius) ⊆ D(E1) ∩ D(E2)` on which `E1` and `E2` agree. -/
 structure DiskOverlap (E1 E2 : AnalyticElement) where
   /-- Rational Gaussian center `w ∈ ℚ(i)` of the overlap sub-disk. -/
@@ -560,10 +559,9 @@ def neg {E1 E2 : AnalyticElement} (o : DiskOverlap E1 E2) :
 
 end DiskOverlap
 
-set_option genInjectivity false in
 /-- A finite chain of overlapping `AnalyticElement`s witnessing Weierstrass analytic continuation
 from `start` to `finish`. -/
-inductive ContinuationChain : AnalyticElement → AnalyticElement → Type where
+inductive ContinuationChain : AnalyticElement → AnalyticElement → Type 1 where
   /-- Zero-step trivial continuation chain at a single element. -/
   | single (E : AnalyticElement) : ContinuationChain E E
   /-- Prepend a certified `DiskOverlap E1 E2` step onto a chain from `E2` to `E3`. -/
@@ -630,7 +628,6 @@ end ContinuationChain
 
 /-! ### Uniqueness of analytic continuation along matching disk routes -/
 
-set_option genInjectivity false in
 /-- Containment witness placing the rational sub-disk `D(point, radius)` inside `D(E)`. -/
 structure SubdiskWitness (E : AnalyticElement) (point : Canonical) (radius : Rational) where
   /-- Distance witness from `point` to `E.center`. -/
@@ -638,7 +635,6 @@ structure SubdiskWitness (E : AnalyticElement) (point : Canonical) (radius : Rat
   /-- Containment proof `D(point, radius) ⊆ D(E)`. -/
   sub : SubdiskIn E point dist radius
 
-set_option genInjectivity false in
 /-- Certified common rational sub-disk `D(point, radius)` inside `D(A1) ∩ D(A2) ∩ D(B1) ∩ D(B2)`
 together with matching target centers `A2.center = B2.center`. -/
 structure MatchingStepOverlap (A1 A2 B1 B2 : AnalyticElement) where
@@ -668,12 +664,11 @@ def MatchingStepOverlap.refl {A1 A2 : AnalyticElement} (o : DiskOverlap A1 A2) :
   inB1 := ⟨o.dist1, o.sub1⟩
   inB2 := ⟨o.dist2, o.sub2⟩
 
-set_option genInjectivity false in
 /-- Witness that two continuation chains follow matching disk centers with shared overlap
 sub-disks at every step. -/
 inductive MatchingRoute :
     {A1 A2 B1 B2 : AnalyticElement} →
-    ContinuationChain A1 A2 → ContinuationChain B1 B2 → Type where
+    ContinuationChain A1 A2 → ContinuationChain B1 B2 → Type 1 where
   /-- Base case: two zero-step chains (start-center equality is carried by `CoeffEqv A B`). -/
   | single {A B : AnalyticElement} :
       MatchingRoute (.single A) (.single B)
@@ -718,7 +713,6 @@ theorem continuation_unique :
 
 /-! ### Permanence of functional relations -/
 
-set_option genInjectivity false in
 /-- A certified analytic functional relation assigning to each `AnalyticElement` `E` and shrunk
 radius `R' < E.radius` a residual `AnalyticElement` with the same center and radius `R'`, whose
 values agree on any overlap sub-disk whenever the underlying elements agree there. Covers

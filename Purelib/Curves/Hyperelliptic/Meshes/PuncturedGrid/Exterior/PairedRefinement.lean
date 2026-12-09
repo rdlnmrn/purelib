@@ -272,7 +272,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {source other :
     UniformReciprocalCover.ParentCovers parents}
   {index otherIndex : Nat} {box otherBox : Rational.Box}
 
-set_option genInjectivity false in
 /-- Retained polynomial energy bounds, parent count, error scale, baseline depth, and geometric error for
 `PairedRefinementRequest`. -/
 structure PairedRefinementSchedule (sample : Cap.Primitives.Sample cap source index box)
@@ -290,7 +289,6 @@ structure PairedRefinementSchedule (sample : Cap.Primitives.Sample cap source in
   /-- The cached geometric error at the baseline depth. -/
   error : InverseRootPolynomial.Coordinate
 
-set_option genInjectivity false in
 /-- Cached paired parent blocks, flattened complete path, and paired-increment summary for
 `PairedRefinementRequest`. -/
 structure PairedRefinementCache where
@@ -301,7 +299,6 @@ structure PairedRefinementCache where
   /-- The retained total and area summary of this exact cached complete path. -/
   summary : Path.PairedIncrementArea.Summary path
 
-set_option genInjectivity false in
 /-- Defining count, scale, depth, error, accuracy, and path-readback laws for `PairedRefinementRequest`. -/
 structure PairedRefinementLaws (bank : Disk.ParentJoins.SideBank regular covers)
     {sample : Cap.Primitives.Sample cap source index box}
@@ -329,7 +326,6 @@ structure PairedRefinementLaws (bank : Disk.ParentJoins.SideBank regular covers)
   /-- The cached complete path is the flattening of its retained parent blocks. -/
   path_eq : cache.path = cache.blocks.flatten
 
-set_option genInjectivity false in
 /-- The requested baseline caches the entire paired path and its area.
 Later refinements consume the retained polynomial bounds and count. -/
 structure PairedRefinementRequest (bank : Disk.ParentJoins.SideBank regular covers)

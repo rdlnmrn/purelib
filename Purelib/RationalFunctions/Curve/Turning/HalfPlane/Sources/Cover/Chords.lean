@@ -54,7 +54,6 @@ private theorem exactWordGet {α : Type _} {count : Nat} (values : List α) (ent
 
 namespace Chords
 
-set_option genInjectivity false in
 /-- Retained shared physical cut word, curve evaluations and per-leaf endpoint views.
 
 The cut table evaluates the original curve once along the exact physical
@@ -143,7 +142,6 @@ abbrev Comparisons (curves : VectorData RationalCurve leaves.length) (preparatio
 
 end Chords
 
-set_option genInjectivity false in
 /-- One original source cover retains its shared physical cuts and independently scanned endpoint chords.
 
 The nominal structure stores the shared physical cuts, endpoint curves,

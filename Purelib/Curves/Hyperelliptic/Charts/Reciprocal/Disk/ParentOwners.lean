@@ -93,7 +93,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
     UniformReciprocalModels.Data patch count}
   {regular : RegularBounds.Data cap}
 
-set_option genInjectivity false in
 /-- The endpoint root caches and their stage-independent numerical budgets are retained together, before any requested
 accuracy is selected.
 
@@ -114,7 +113,6 @@ constructive_injectivity OwnedEndpoints
   let endpoints := Endpoints.build cap cell
   ⟨endpoints, PairData.build regular endpoints⟩
 
-set_option genInjectivity false in
 /-- A dependent spine of original endpoint owners indexed by the exact retained comparison bank.
 
 Each constructor follows the comparison bank's original cell and tail.
@@ -211,7 +209,6 @@ actual endpoint owners of every junction. -/
       Join first.last next.first × Owners.LinkData
         (.cons (comparison := nextComparison) next remaining)
 
-set_option genInjectivity false in
 /-- Cached operational joins indexed by the original endpoint-owner spine.
 
 The cached dependent product contains the joins of adjacent supplied cell
@@ -305,7 +302,6 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentOwners.Owners.Lin
         Links.primitives sample links.tail⟩
 
 end Links
-set_option genInjectivity false in
 /-- A view of an already retained endpoint. Its model and point are copied from the owner spine; reading a boundary
 never acquires another root.
 
@@ -335,7 +331,6 @@ constructive_injectivity EndpointView
   cases equal
   exact ⟨edge, cell, model, point, bounds⟩
 
-set_option genInjectivity false in
 /-- A boundary view retains the already sampled root and primitive value.
 
 The endpoint and its cached rational reading retain the supplied primitive
@@ -430,7 +425,6 @@ theorem mesh_from (mesh : Mesh data) :
   mesh.edges_eq.symm ▸ dyadic_from mesh.depth
     firstEndpoint lastEndpoint
 
-set_option genInjectivity false in
 /-- Both exposed points are certified views of this exact complete owner bank, including its retained endpoint models
 and root occurrences.
 

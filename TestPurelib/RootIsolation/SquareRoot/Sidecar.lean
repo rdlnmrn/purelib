@@ -64,19 +64,33 @@ theorem rootTwo_parameter (sheet : Fin 2) :
   (rootTwo sheet).2.parameter = two :=
   isolated_parameter two sheet
 
-/-- The nonzero parameter has a prepared square-root sidecar. -/
-theorem rootTwo_prepared (sheet : Fin 2) :
-    ∃ preparation, (rootTwo sheet).2.decide = .prepared preparation := by
-  have nonzero : (rootTwo sheet).2.parameter ≠ 0 := by
-    rw [rootTwo_parameter]
-    exact two_nonzero
-  exact ⟨_, decide_prepared (rootTwo sheet).2.square nonzero⟩
-
 /-- The prepared square-root sidecar retains its isolation owner. -/
 theorem rootTwo_retains_owner (sheet : Fin 2) :
     ∃ owner, (rootTwo sheet).2.owner = some owner := by
   unfold rootTwo isolated
   rw [dite_eq_left two_nonzero]
+  exact ⟨_, rfl⟩
+
+/-- Both sheets start in the ball of the actual selected winding box. -/
+theorem rootTwo_initial_ball (sheet : Fin 2) :
+    let channel := (rootTwo sheet).1.name
+    channel.process.ball channel.state = Approximation.Gaussian.Enclosure.Ball.ofBox
+      (Riemann.Branches.SquareRootSheets.track two_nonzero sheet).initial.box := by
+  unfold rootTwo isolated
+  rw [dite_eq_left two_nonzero]
+  rfl
+
+/-- Both isolated sheets prepare their denominator using the retained owner's winding track. -/
+theorem rootTwo_prepared (sheet : Fin 2) :
+    ∃ preparation, (rootTwo sheet).2.decide = .prepared preparation := by
+  obtain ⟨owner, retained⟩ := rootTwo_retains_owner sheet
+  have nonzero : (rootTwo sheet).2.parameter ≠ 0 := by
+    rw [rootTwo_parameter]
+    exact two_nonzero
+  unfold Sidecar.decide
+  rw [retained]
+  dsimp only
+  rw [dite_eq_right nonzero]
   exact ⟨_, rfl⟩
 
 /-- The retained observation is not below its nonzero gap. -/

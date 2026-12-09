@@ -77,7 +77,6 @@ open Purelib.LinearAlgebra.Matrix.Multiplication (matrixVector)
 def legendreGaussManinConnectionTheorem : ConnectionResult legendreRegularFamily :=
   gaussManinConnectionTheorem legendreRegularFamily
 
-set_option genInjectivity false in
 /-- Complete operational Stage-4 Legendre connection and Picard–Fuchs package at a regular parameter.
 
 Retains the intrinsic `FibreConnection` from `gaussManinConnectionTheorem`, the
@@ -203,7 +202,6 @@ open Purelib.LinearAlgebra.Gaussian
 open Purelib.Topology.Knot.Braid.ThreeStrand.Integral
 open Purelib.Topology.Surface.CellularHomology
 
-set_option genInjectivity false in
 /-- Complete Stage-5 agreement package uniting geometric transport and Euler connection execution
 on an intrinsic `SafePath` avoiding `0` and `1`.
 

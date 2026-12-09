@@ -225,7 +225,6 @@ theorem LocatedSquarefreeCurveRoot.eventLeaf_mem_family_of_factors_eq
   rw [factors_eq]
   exact LocatedSquarefreeCurveRoot.eventLeaf_mem_completeFamily located
 
-set_option genInjectivity false in
 /-- Executable location of a displayed polynomial root in the complete
 finite nonzero-event family of one nonconstant chart analysis. -/
 structure LocatedEvent

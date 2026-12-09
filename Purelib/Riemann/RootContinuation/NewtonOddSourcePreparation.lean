@@ -98,7 +98,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 variable (geometry : OddSurfaceGeometry observations partitions regular domains) (first : Fin genus) (floor : Nat)
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- Retained exterior source preparation for an odd branch.
 
 Keeps the canonical component, common basis preparation, padded inverse and basis bounds, original inputs and schedules,

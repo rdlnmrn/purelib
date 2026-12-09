@@ -17,7 +17,6 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Rational
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 
-set_option genInjectivity false in
 /-- The exact ascending return table and its Gaussian coefficient embedding. -/
 structure ReturnTable (polynomial : Basic.CoefficientPolynomial) (count : Nat) where
   /-- The actual ascending table for the original finite return polynomial. -/

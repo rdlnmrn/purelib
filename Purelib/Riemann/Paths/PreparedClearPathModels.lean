@@ -189,7 +189,6 @@ depth and source owners are preserved in this scalar readback. -/
 end
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A prepared subdivision from the original segment start with terminal parameter exactly one.
 
 The initial owner is the original displayed-start owner transported to parameter zero; the final parameter equation
@@ -1135,7 +1134,6 @@ theorem tailSufficientDepth_le
     exact Nat.Order.le_max_right _ _
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- Complete prepared segments linked through their actual terminal root owners.
 
 Each tail begins with the preceding complete segment's exact finish owner, retaining the original clear-path geometry
@@ -1428,7 +1426,6 @@ end
 open Purelib.Data.Rat in
 open Purelib.Polynomial in
 open Purelib.Riemann.Branches in
-set_option genInjectivity false in
 /-- Dyadic mesh-safety certificates for all original path segments at a common depth and diameter.
 
 Each tail is indexed by the exact finish owner produced from the preceding segment's retained safety certificate. -/
@@ -1566,7 +1563,6 @@ end CheckedDyadic
 open Purelib.Data.Rat in
 open Purelib.Polynomial in
 open Purelib.Riemann.Branches in
-set_option genInjectivity false in
 /-- A path of certificates for the actual executed dyadic preparations and their exact successor owners.
 
 The depth and positive diameter target remain common indices, while each original segment retains its own
@@ -1898,7 +1894,6 @@ open Purelib.Approximation.Rational in
 open Purelib.Data.Rat in
 open Purelib.Polynomial in
 open Purelib.Riemann.Branches in
-set_option genInjectivity false in
 /-- Per-segment variation bounds below the actual predicted dyadic clearance floors.
 
 The dependent path retains each original segment and the finish owner produced by its certified preparation. -/
@@ -2312,7 +2307,6 @@ def AllRequestsDyadic {polynomial : GaussianPolynomial} {ambient : Box}
 
 open Purelib.Data.Rat in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A prepared path with exact dyadic requests, strict edges, step count and geometric readback.
 
 The certificate retains the original path, starting owner and ambient containment, and states the exact equations tying
@@ -2338,7 +2332,6 @@ constructive_injectivity CertifiedDyadic
 
 open Purelib.Data.Rat in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A retained dyadic preparation supplied by mesh safety, actual execution or an explicit exact certificate.
 
 Each alternative preserves the original path and source owner, common depth and positive diameter target, together with
@@ -2509,7 +2502,6 @@ end DyadicBank
 open Purelib in
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- Ordered cell models uniformly certified along the original prepared path's selected sheet lift.
 
 The certificate keeps the exact prepared clear path and the supplied differential as indices of every cell's algebraic
@@ -2531,7 +2523,6 @@ constructive_injectivity Certified
 open Purelib in
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- Two uniformly certified differential models with their retained zero wedge charts and matching cell counts.
 
 Both models use the same original prepared path and sheet; the chart list carries a zero coefficient certificate at

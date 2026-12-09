@@ -228,7 +228,6 @@ theorem
     rw [← equal]
     exact presentation.infinityRProportion_mem root
 
-set_option genInjectivity false in
 /-- Cached normalization of one nonzero null anchor to its canonical projective direction and its nonzero affine
 parameter. -/
 structure NullDirectionNormalization

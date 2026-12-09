@@ -26,7 +26,6 @@ theorem partitioned {source : Fraction.Rational → Fraction.Rational} (frontier
     PartitionedCells frontier.partition frontier.cells (fun point => point.interval) :=
   ⟨frontier.domains_eq, frontier.weight_eq⟩
 
-set_option genInjectivity false in
 /-- Retained parent cell, cached reading and range containment for one side of a common reading. -/
 structure CommonReadingSide {source : Fraction.Rational → Fraction.Rational}
     (frontier : SourceFrontier source) (ownerIndex : Nat) (ownerParent : Partition.Interval)
@@ -41,7 +40,6 @@ structure CommonReadingSide {source : Fraction.Rational → Fraction.Rational}
   /-- The parent's range encloses its original common-point reading. -/
   inside : cell.val.lower ≤ reading ∧ reading ≤ cell.val.upper
 
-set_option genInjectivity false in
 /-- Source readings at one common child, retaining both original parent cells.
 
 The entry owns the child in both original partitions. Each cached parent cell
@@ -257,7 +255,6 @@ theorem readCommonWith_eq {leftSource rightSource : Fraction.Rational → Fracti
   simp only [-eq_self, -iff_self, readingPair_eq]
   rfl
 
-set_option genInjectivity false in
 /-- An ordered common refinement with both original readings at every retained child.
 
 The exact entries of the cached common partition are recovered from the

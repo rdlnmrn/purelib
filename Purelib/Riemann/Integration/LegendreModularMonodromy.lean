@@ -132,7 +132,6 @@ public def matrixMul_one (left right : NamedMatrix 1) :
     CoherentNamed.mul
       (left 0 middle) (right middle 0))
 
-set_option genInjectivity false in
 open Purelib in
 /-- Normalized genus-one fibre data with an explicit A-period lower certificate.
 

@@ -30,7 +30,6 @@ variable {prepared : Prepared input equation} {index : Fin prepared.flat.faceCou
 variable {seed : FaceLift prepared index weights} {spatialDepth extraDepth : Nat} {quarter : QuarterPeriod.Quadrature}
 variable {original : CurvatureObservation seed spatialDepth extraDepth quarter}
 
-set_option genInjectivity false in
 /-- A whole original radial cell's placement in the supplied ordered target atoms.
 
 Both pivot signs use the same list of target atoms in a given projective

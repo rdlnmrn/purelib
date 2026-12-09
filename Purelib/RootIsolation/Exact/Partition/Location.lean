@@ -30,7 +30,6 @@ stored covering certificate to exclude an unsuccessful search.
 
 namespace Purelib.RootIsolation.Exact.Partition.Location
 
-set_option genInjectivity false in
 /-- An actual list index identifying one cell of the retained exact isolation partition.
 
 The index selects either an original track's initial box or an original remainder region. -/

@@ -217,7 +217,6 @@ private theorem distinct : Corner.DistinctFaces patch.triangulation := by
     fun same => original.2.1 ((read 1).symm.trans ((congrArg selected.proposal.vertex same).trans (read 2))),
     fun same => original.2.2 ((read 2).symm.trans ((congrArg selected.proposal.vertex same).trans (read 0)))⟩
 
-set_option genInjectivity false in
 /-- The actual compact gluing retains its original selected corner and slot identities. -/
 public structure OccurrenceGluing where
   /-- The two bounded local occurrence tables on the same exact induced triangulation. -/

@@ -103,7 +103,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- The original local stage selections and common numerical preparation on one actual retained input tuple.
 
 The parent/six pair selections determine the necessary model floor before
@@ -414,7 +413,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- Factory equalities for the retained numerical inputs and global source acquisition. -/
 structure NumericalSourcesCacheLaws
     (trace : OwnerTrace leg coarse originalSource (some bounds.timeRequest))
@@ -433,7 +431,6 @@ structure NumericalSourcesCacheLaws
   /-- The retained global source acquisition equals the original blockSources factory at that floor. -/
   sources_eq : sources = PreparedParents.blockSources caches floors.1 requestStage
 
-set_option genInjectivity false in
 /-- Factory equalities for the retained per-row numerical preparations and global floor maxima. -/
 structure NumericalSourcesRowLaws
     (trace : OwnerTrace leg coarse originalSource (some bounds.timeRequest))
@@ -461,7 +458,6 @@ structure NumericalSourcesRowLaws
   /-- The retained floor maxima equal the original numericalFloors factory on the stored rows. -/
   floors_eq : floors = numericalFloors bounds forms rows
 
-set_option genInjectivity false in
 /-- The same retained numerical rows, computed global floors and original whole source acquisition.
 
 This structure retains the actual input tuples, original preparations

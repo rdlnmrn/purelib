@@ -40,7 +40,6 @@ namespace Purelib.Data.CCL.Encoding.Cylinder.Safe
 
 open Purelib.Data.CCL.Encoding in
 open Purelib.Geometry.Projective in
-set_option genInjectivity false in
 /-- Retain a redundant-block realization using exact safe sector tails.
 
 The empty list stores a valid projective point. A step retains the current block, its safe tail and the remaining

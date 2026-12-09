@@ -94,7 +94,6 @@ variable (retained : CommonBasisPreparation
     outer) faceIndex)
   (coefficients : GaussianVector genus)
 
-set_option genInjectivity false in
 /-- A nonempty consecutive fragment run retaining one original parent position and the exact indexed fragments belonging
 to it.
 
@@ -331,7 +330,6 @@ private theorem pairs_flatten (runs : List
 
 end IndexedRun
 
-set_option genInjectivity false in
 /-- Maximal consecutive parent groups retain the original order and multiplicity.
 
 Its cached nonempty runs flatten to the supplied indexed fragment list. Adjacent runs retain distinct parent positions,

@@ -41,7 +41,6 @@ private theorem signedDifference_abs (forward : Bool) (width rate weight chord :
       Bounds.Abs.abs_neg_direct]
   · rfl
 
-set_option genInjectivity false in
 /-- The original first-axis slope chord and paid error on a pair of original finite trim tags. -/
 public structure ConnectionChord (first : Sample direction request solve start atStart)
     (last : Sample direction request solve finish atFinish) where

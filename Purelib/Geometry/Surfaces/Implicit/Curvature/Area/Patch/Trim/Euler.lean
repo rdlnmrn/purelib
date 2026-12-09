@@ -47,7 +47,6 @@ public def projectedEuler (region : Region [closed.keptPolygon orbit]) : Rationa
 public theorem projectedEuler_read (region : Region [closed.keptPolygon orbit]) :
     projectedEuler region = (region.triangles.mesh.triangulation.eulerCharacteristic : Rational) := (rfl)
 
-set_option genInjectivity false in
 /-- A finite Euler comparison retains its exact covered area, closed boundary and independently sewn polygon.
 
 The error bound pays for any allowed area value in the same original
@@ -69,7 +68,6 @@ public structure FiniteEulerComparison (area : AreaReading patch trim jet grid d
     Fraction.abs (area.value + boundary.terms.geodesic - projectedEuler region) +
       area.enclosure.width + boundary.terminalGeodesic
 
-set_option genInjectivity false in
 /-- A comparison retains the original uncovered orbit occurrence or its actual squared-error decision. -/
 public inductive FiniteEulerOutcome (area : AreaReading patch trim jet grid depth mesh)
     (boundary : BoundaryTotal observed) (region : Region [closed.keptPolygon orbit]) (accuracy : Request) where

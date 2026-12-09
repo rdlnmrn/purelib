@@ -25,7 +25,6 @@ open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
 open Purelib
 
-set_option genInjectivity false in
 /-- A payload with nonnegative integration weight and an ordered rational range enclosure.
 
 The lower and upper readings remain separate from the payload and weight; finite frontiers combine them by exact

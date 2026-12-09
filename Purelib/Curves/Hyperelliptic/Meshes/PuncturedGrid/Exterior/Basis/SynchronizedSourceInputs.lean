@@ -74,7 +74,6 @@ def RequestsReadback (laterInputs : retained.Inputs laterIndex)
     ParentRunSchedules.SourceStage.atInputs
     selected laterInputs later
 
-set_option genInjectivity false in
 /-- Retain the actual later numerical input bank and the transported request
 bank. Their defining equalities certify precisely this acquisition. -/
 structure Acquisition where

@@ -19,7 +19,6 @@ namespace Purelib.Integration.Partition.QuadraticWeight.Cache
 open Purelib.Data.Rat
 open Purelib.Integration.Partition
 
-set_option genInjectivity false in
 /-- A retained unit partition with a cached quadratic amplification factor and exact specification equality.
 
 The factor is computed from the same retained partition intervals. Its specification equality certifies the exact

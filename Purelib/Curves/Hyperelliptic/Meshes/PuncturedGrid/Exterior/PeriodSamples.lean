@@ -221,7 +221,6 @@ theorem periodParts_length
   | nil => rfl
   | cons value values ih => exact congrArg Nat.succ ih
 
-set_option genInjectivity false in
 /-- Retain the assembled request and its numerical link to this component's
 existing shared-triangle sum. Each request part is an original segment cache. -/
 structure PeriodSource
@@ -286,7 +285,6 @@ def build (group : ComponentSamples.SampledComponent (regular := regular)
 end PeriodSource
 end SampledComponent
 
-set_option genInjectivity false in
 /-- Prepare the original numerical period's all-later certificate before
 any numerical period sample is evaluated. -/
 structure ComponentPeriodTail
@@ -379,7 +377,6 @@ theorem accurate
 
 end ComponentPeriodTail
 
-set_option genInjectivity false in
 /-- Every sample is evaluated at the already selected common stage. -/
 structure ComponentPeriodSample
     (sample : Charts.Reciprocal.Cap.Primitives.Sample cap differential index box) (shared :
@@ -424,7 +421,6 @@ def ofTail
 
 end ComponentPeriodSample
 
-set_option genInjectivity false in
 /-- The retained all-later period certificates for an ordered list of original exterior component samples. -/
 structure ComponentPeriodTails
     (sample : Charts.Reciprocal.Cap.Primitives.Sample cap differential index box) (shared :
@@ -518,7 +514,6 @@ theorem sampleMany_sources (stage : Nat) :
 
 end ComponentPeriodTails
 
-set_option genInjectivity false in
 /-- The original exterior component period samples evaluated at one cached common sufficient stage. -/
 structure ComponentPeriodSamples
     (sample : Charts.Reciprocal.Cap.Primitives.Sample cap differential index box) (shared :

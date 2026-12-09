@@ -209,7 +209,6 @@ theorem tripleRoot_injective {strands : Nat}
   root := tripleRoot index
   root_injective := tripleRoot_injective index
 
-set_option genInjectivity false in
 /-- Concrete collision-free coefficient cell for the Artin relation. Both boundary loops are explicit split-polynomial
 loops; `centralVertex` is the valid triple-projection row through which one finite resolution changes into the other.
 

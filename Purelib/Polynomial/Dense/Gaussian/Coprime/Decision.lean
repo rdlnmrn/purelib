@@ -58,7 +58,6 @@ degree-zero witnesses identify that retained common factor with the displayed co
       right := right
       right_eq := rfl }
 
-set_option genInjectivity false in
 /-- The negative branch of the same finite Euclidean decision: a displayed
 nonconstant common divisor and both quotient identities.
 
@@ -107,7 +106,6 @@ public theorem rightIdentity {p q : GCD.CoefficientPolynomial}
 
 end NonconstantCommonDivisor
 
-set_option genInjectivity false in
 /-- Exhaustive result of one finite coprimality computation.
 
 The original input indices remain attached to each branch. A constant result returns its nonzero unit certificate; a

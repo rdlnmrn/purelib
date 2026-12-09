@@ -48,7 +48,6 @@ attribute [local irreducible] patch lowerLeft lowerRight upperRight upperLeft
 @[expose] def SideModels (request : Request cache floor target) (start finish : Canonical) (allowance : Rational) :=
   CellModels (parameter := 2) (count := 2) (patch := patch sheet) request start finish allowance
 
-set_option genInjectivity false in
 /-- The four actual side caches consuming one original source request and local allowance.
 
 All six coefficients on every side use that same retained model. The
@@ -211,7 +210,6 @@ theorem program_model {floors : Nat → Nat} {targets : Nat → Rational} {sourc
   unfold program
   rfl
 
-set_option genInjectivity false in
 /-- Retained pair of refinement programs (for basis coordinates `0` and `1`) sharing one stage cache. -/
 structure ChannelPair {floors : Nat → Nat} {targets : Nat → Rational} {sources : Sources cache floors targets}
     (cells : StageCells sources)
@@ -230,7 +228,6 @@ structure ChannelPair {floors : Nat → Nat} {targets : Nat → Rational} {sourc
 
 constructive_injectivity ChannelPair
 
-set_option genInjectivity false in
 /-- Six retained refinement programs consuming the same original four-side caches at every source stage.
 
 The actual common source requests remain indexed. Each program's defining

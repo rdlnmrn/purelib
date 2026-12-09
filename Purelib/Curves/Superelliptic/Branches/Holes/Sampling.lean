@@ -140,7 +140,6 @@ theorem parameterAccuracy_power_paid (overlaps : BranchOverlaps cycle start capS
       (Fraction.Cast.Order.natCast_pos_direct (n := 64) (by decide)) positive)).mp
         ((Fraction.Order.Basic.min_le_right _ _).trans (Fraction.Order.Basic.min_le_right _ _)))
 
-set_option genInjectivity false in
 /-- The original boundary occurrences' sampling preparations with one retained accuracy, depth and sample stage.
 
 The same requested accuracy remains an index. Each original positional

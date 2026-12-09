@@ -138,7 +138,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 
 namespace EvenReadings
 
-set_option genInjectivity false in
 /-- Retained A/B exterior coefficient rows and their shared component allowance. -/
 structure EvenRowAllowances {periods : TourChordPeriods.ChordPeriods row.span prepared components}
     (loops : PhysicalLoops periods) where
@@ -153,7 +152,6 @@ structure EvenRowAllowances {periods : TourChordPeriods.ChordPeriods row.span pr
   /-- The shared exterior component allowance. -/
   allowance : Fraction.Rational
 
-set_option genInjectivity false in
 /-- Per-row allowance identities, minimum law and positivity for `EvenPreparation`. -/
 structure EvenPreparationLaws {periods : TourChordPeriods.ChordPeriods row.span prepared components}
     {loops : PhysicalLoops periods} (target : Fraction.Rational)
@@ -167,7 +165,6 @@ structure EvenPreparationLaws {periods : TourChordPeriods.ChordPeriods row.span 
   /-- The shared component allowance is positive. -/
   positive : 0 < allowances.allowance
 
-set_option genInjectivity false in
 /-- Original even-degree physical loops with paid exterior requests for both period rows.
 
 The cached row coefficients determine one positive component allowance, while the retained request also pays the
@@ -242,7 +239,6 @@ theorem positive (preparation : EvenPreparation periods domains regular floor ta
 
 end EvenPreparation
 
-set_option genInjectivity false in
 /-- The even exterior control on the same original numerical bank and triangle readings, with every retained exterior
 word small. -/
 structure EvenExteriorReadings
@@ -291,7 +287,6 @@ def EvenPayload
 
 end EvenReadings
 
-set_option genInjectivity false in
 /-- The original even-degree A/B period readings with both physical corrections paid on a shared numerical bank. -/
 structure EvenReadings
     (periods : TourChordPeriods.ChordPeriods row.span prepared components)

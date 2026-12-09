@@ -125,7 +125,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {compared : SegmentComparison placement piece
     differential parentSheet}
 
-set_option genInjectivity false in
 /-- A paid request on an original regular cap preparation.
 
 Retain the entered face, actual parent cache, fragment budget and independent scalar and area targets. -/
@@ -182,7 +181,6 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks.Lifted
 variable {index depth readingIndex : Nat} {box : Rational.Box}
   {sample : Charts.Reciprocal.Cap.Primitives.Sample cap differential index box}
 
-set_option genInjectivity false in
 /-- The original evaluated regular cap and its same-source face reference.
 
 Retain exact budget, source-request and value identities so the reference reuses the actual evaluated cache. -/

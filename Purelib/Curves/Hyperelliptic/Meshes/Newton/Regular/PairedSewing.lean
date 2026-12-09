@@ -112,7 +112,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {domains : PuncturedGrid.Face.DomainBanks.FaceDomainBank lifted.frames grid.faces.regulars}
   {leftDifferential rightDifferential : Differentials.Basic.Differential genus}
 
-set_option genInjectivity false in
 /-- A paired sewing and chart request for one original regular-cell cut word.
 
 Both differential contact banks and the original source occurrences are retained with a common magnitude bound and paid

@@ -29,7 +29,6 @@ variable {rootVertices rootFaces vertices faces depth : Nat} {Ambient : Type u}
   {charts : Charts rootFaces Ambient (fun _ => Field)}
   {mesh : Mesh original charts vertices faces}
 
-set_option genInjectivity false in
 /-- All original interior vertex attempts indexed by the same retained column.
 
 Each row keeps its original interior-list occurrence. Accepted rows

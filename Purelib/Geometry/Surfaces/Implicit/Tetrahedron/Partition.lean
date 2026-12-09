@@ -122,7 +122,6 @@ public theorem unresolved_complete (volume : SectionVolume equation partition) (
   · rw [divNat_mkDivMod, modNat_mkDivMod]
   · rw [unresolvedAt, dite_eq_right row.property]
 
-set_option genInjectivity false in
 /-- An admitted tetrahedral fiber through an original rational input point.
 
 The location retains the actual original leaf, exact spatial readback and
@@ -239,7 +238,6 @@ private def locateCrossing (volume : SectionVolume equation partition)
   rw [located.readback, spatialEval_coordinates]
   exact small leaf.val located.index
 
-set_option genInjectivity false in
 /-- The positive uniform clearance retained for the original resolved partition. -/
 public structure Clearance (volume : SectionVolume equation partition) where
   /-- The rational bound shared by all original tetrahedra. -/
@@ -274,7 +272,6 @@ public def locateNear (volume : SectionVolume equation partition) (ready : ∀ l
     FiberLocation volume point :=
   volume.locateCrossing ready proper point inside fun leaf index => small.trans_le (clearance.le_cell leaf index)
 
-set_option genInjectivity false in
 /-- An admitted original fiber location at a rational zero of the equation. -/
 public structure ZeroLocation (volume : SectionVolume equation partition) (point : Fin 3 → Rational)
     extends FiberLocation volume point where

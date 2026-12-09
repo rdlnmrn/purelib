@@ -112,7 +112,6 @@ variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.Hyperelliptic
 
 variable {numerator : CoefficientPolynomial}
 
-set_option genInjectivity false in
 /-- One original face-sheet domain's scalar accuracy budget and shared mesh containing the retained point bank.
 
 All geometric meshes and majorants are fixed before selecting the common numerical primitive stage. -/
@@ -231,7 +230,6 @@ theorem lookupPoints_factory {face : PuncturedGridFaces.RegularFace bank}
 
 end DomainMeshBudget
 
-set_option genInjectivity false in
 /-- The actual scalar mesh budgets on both original sheets of one retained face.
 
 The two budgets retain their separate domain owners and original sheet indices. -/
@@ -389,7 +387,6 @@ theorem get_le {faces : List (PuncturedGridFaces.RegularFace bank)} {domains : D
 
 end FaceMeshBudgets
 
-set_option genInjectivity false in
 /-- Shared primitive readings on the retained original domain mesh at a sufficient numerical stage.
 
 The stage certificate and cached vertex readings refer to the same retained budget and primitive data. -/
@@ -446,7 +443,6 @@ theorem atPoint_congr {face : PuncturedGridFaces.RegularFace bank}
 
 end DomainMeshReadings
 
-set_option genInjectivity false in
 /-- The retained shared-mesh readings on both actual sheets of the original face.
 
 Each sheet keeps its original budget and numerical primitive owner. -/
@@ -550,7 +546,6 @@ variable {index : Nat} {faces : List (RegularFace bank)} {domains : FaceDomainBa
     (numerics : FacePrimitiveBank source index (numerator := numerator) domains)
     (later : budgets.index ≤ index)
 
-set_option genInjectivity false in
 /-- The retained geometric and numerical inputs for shared-mesh acquisition. -/
 structure AcquisitionInputs where
   /-- The retained branch cell bank. -/
@@ -572,7 +567,6 @@ structure AcquisitionInputs where
   /-- The retained numerical stage index. -/
   index : Nat
 
-set_option genInjectivity false in
 /-- Exact input and factory equations for `FaceSharedMeshes.Acquisition`. -/
 structure AcquisitionLaws
     (inputs : AcquisitionInputs (curve := curve) (branches := branches) (higher := higher))
@@ -588,7 +582,6 @@ structure AcquisitionLaws
   /-- The complete observation cache retains its single original numerical factory. -/
   shared_eq : shared = FaceSharedMeshes.build budgets numerics later
 
-set_option genInjectivity false in
 /-- The complete given numerical inputs and their actual shared-mesh execution.
 
 The original bank, whole root frames, domains, point list, numerator,

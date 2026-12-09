@@ -116,7 +116,6 @@ public theorem referenceWeight_nonnegative (fixed :
 
 end ReferenceAreaRequest
 
-set_option genInjectivity false in
 /-- A paid request for the original terminal reference double-loop correction.
 
 It retains the actual prefix weight and reference walk on the same current primitive bank and requested sheet. -/

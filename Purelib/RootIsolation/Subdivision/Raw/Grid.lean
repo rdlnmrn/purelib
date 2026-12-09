@@ -25,7 +25,6 @@ public section
 
 namespace Purelib.RootIsolation.Subdivision.Raw.Grid
 
-set_option genInjectivity false in
 /-- Four clear children with exact raw additivity and uniform contraction.
 
 The original current raw-winding state indexes the retained clear four-child grid. Its child boxes and finite winding

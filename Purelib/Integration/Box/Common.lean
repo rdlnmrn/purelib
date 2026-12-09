@@ -30,7 +30,6 @@ open Purelib.Integration.Partition
 open Purelib.Integration.Partition.Unit
 open Purelib.Geometry.Rational
 
-set_option genInjectivity false in
 /-- Two independently retained unit partitions define a Cartesian partition. -/
 structure ProductPartition where
   /-- The original horizontal unit partition. -/ horizontal : Normalized
@@ -47,7 +46,6 @@ constructive_injectivity ProductPartition
 abbrev AxisEntry (left right : Normalized) :=
   {entry // entry ∈ (Unit.Common.commonRefinement left right).entries}
 
-set_option genInjectivity false in
 /-- A Cartesian common child retaining the original interval entries in both axes. -/
 structure Entry (left right : ProductPartition) where
   /-- The horizontal child and both original indexed horizontal parents. -/

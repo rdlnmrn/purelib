@@ -44,7 +44,6 @@ open Purelib.Data in
 /-- The exact rational coordinate type. -/
 private abbrev Coordinate := Fraction.Rational
 
-set_option genInjectivity false in
 /-- Cached boundary slope, coarse seam/corner factors and combined payment denominator. -/
 structure BoundaryPaymentFactors where
   /-- The cached original primitive boundary slope bound. -/
@@ -56,7 +55,6 @@ structure BoundaryPaymentFactors where
   /-- The retained coefficient paying seam and corner losses. -/
   denominator : Coordinate
 
-set_option genInjectivity false in
 /-- Exact equations and positivity law for the cached boundary payment factors. -/
 structure BoundaryPaymentFactorLaws {polynomial numerator : Polynomial} {ambient : Box}
     {clearance : RegionClearance polynomial ambient} (bounds : PrimitiveOverlapBounds clearance numerator)
@@ -74,7 +72,6 @@ structure BoundaryPaymentFactorLaws {polynomial numerator : Polynomial} {ambient
   /-- The payment coefficient is strictly positive. -/
   denominator_positive : 0 < factors.denominator
 
-set_option genInjectivity false in
 /-- Positivity, unit cap and target payment laws for a boundary model tolerance. -/
 structure BoundaryToleranceLaws (target denominator tolerance : Coordinate) : Prop where
   /-- The selected model tolerance is strictly positive. -/
@@ -84,7 +81,6 @@ structure BoundaryToleranceLaws (target denominator tolerance : Coordinate) : Pr
   /-- The payment coefficient times the model tolerance fits the requested target. -/
   paid : denominator * tolerance ≤ target
 
-set_option genInjectivity false in
 /-- Retain a computed accuracy request for the complete regular-grid boundary.
 
 The coarse seam and corner counts determine a paid tolerance before spatial refinement. One original grid-model request

@@ -61,7 +61,6 @@ open Purelib.Riemann.Integration.PreparedDirectDyadicRefinements (DirectPathChai
 variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}
 
-set_option genInjectivity false in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 /-- An exact retained parent-edge parameter representing the specified original point.
@@ -133,7 +132,6 @@ fractions and unit-interval witnesses. -/
 
 end Location
 
-set_option genInjectivity false in
 open Purelib.Approximation.Gaussian in
 /-- Pointwise retained parent locations and root-name equivalences for an original child edge.
 
@@ -205,7 +203,6 @@ comparison relates the original root queries. -/
 
 end RootSubedge
 
-set_option genInjectivity false in
 /-- An ordered list of retained pointwise root subedge relations to one original parent edge.
 
 The indexed child list records the exact original order; each cons retains its
@@ -279,7 +276,6 @@ end RootSubedgeBlock
   RootSubedgeBlock.ofSpines safe.budget safe.block.chain safe.block.roots
     ⟨1, by decide, parent.edge.point_one⟩
 
-set_option genInjectivity false in
 /-- An ordered original parent list refined into concatenated child blocks with retained geometric chains and pointwise
 root subedge relations.
 

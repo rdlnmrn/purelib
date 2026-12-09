@@ -141,7 +141,6 @@ variable {interval : BasisCommonInterval cover
   {polynomials : RegularBasisPolynomials cap
     index box}
 
-set_option genInjectivity false in
 /-- The complete original chart and basis-source reading schedule on one retained common interval.
 
 One shared cap and basis polynomial bank supply all endpoint and midpoint plans before their common root-reading stage
@@ -208,7 +207,6 @@ variable {comparison : ArcSamples.Data regular interval.anchor.cell}
   Reading regular (Model interval) sample interval.edge.right.parameter target
     floor stage
 
-set_option genInjectivity false in
 /-- The actual original endpoint and midpoint root readings with every basis transport attached to those same readings.
 -/
 structure Evaluation (plan :

@@ -28,7 +28,6 @@ namespace Purelib.Data.Gaussian.Basic.Canonical.Fraction
 open Purelib.Data.GaussianInt
 open Purelib.Data (GaussianInt)
 
-set_option genInjectivity false in
 /-- Retain a Gaussian-integer numerator and a positive natural denominator.
 
 The denominator positivity witness belongs to the stored denominator. The numerator is the original nominal

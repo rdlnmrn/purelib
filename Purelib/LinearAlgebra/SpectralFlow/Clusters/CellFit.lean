@@ -64,7 +64,6 @@ theorem selected_cell_bounds {n : Nat} {piece : RawPiece n}
       (inside stage).2.trans cell.upper_in_piece⟩)
   exact ⟨location, rfl, inside⟩
 
-set_option genInjectivity false in
 /-- A finite scan retains each original box until it fits the requested cell or the budget ends. -/
 inductive CellFitAttempt {n : Nat} {pieces : List (RawPiece n)}
     {polynomial : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack polynomial ambient}

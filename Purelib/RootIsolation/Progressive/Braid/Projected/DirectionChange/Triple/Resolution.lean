@@ -29,7 +29,6 @@ open Purelib.Topology.Knot.Braid
 open Purelib.Data.Fin
 open Purelib.Data.Fin.Bijection
 
-set_option genInjectivity false in
 /-- The actual crossing of two displayed original owner readings in a pair window. -/
 public structure ReadingEvent {first last : Rational} {left right : Box}
     (crossing : Crossing first last left right) (a b : Canonical) where
@@ -113,7 +112,6 @@ public theorem offsets_fit (tie : TripleTie first last left middle right) :
   rw [show -(0 : Rational) = 0 by ring1] at negative
   exact ⟨negative.trans tie.radius_positive.le, tie.radius_positive⟩
 
-set_option genInjectivity false in
 /-- The three original signed pair occurrences read with a single actual displaced middle reading. -/
 public structure Resolution (tie : TripleTie first last left middle right) (offset : Rational) where
   /-- Every piece of the resolution uses the same permitted original offset. -/

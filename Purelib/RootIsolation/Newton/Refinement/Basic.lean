@@ -26,7 +26,6 @@ public section
 
 namespace Purelib.RootIsolation.Newton.Refinement.Basic
 
-set_option genInjectivity false in
 /-- The complete output at the first certified Newton scale.
 
 The original polynomial, ambient box and squarefree certificate index the retained raw-winding state and the

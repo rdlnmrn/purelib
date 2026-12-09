@@ -51,7 +51,6 @@ namespace Power
     Rational × Rational :=
   (multiplier * state.1 * rootWeight, 2 * (state.1 * rootWeight + radius * state.2))
 
-set_option genInjectivity false in
 /-- Nonnegativity and scan-definition laws for `Parameters`. -/
 structure ParametersLaws (weight : Weight K) (root : K) (gain : Rational) (count : Nat)
     (rootWeight unitWeight radius : Rational) (table : Vec (Rational × Rational) (count + 1)) : Prop where
@@ -67,7 +66,6 @@ structure ParametersLaws (weight : Weight K) (root : K) (gain : Rational) (count
   table_eq : table = scan (step rootWeight weight.multiplier radius) (unitWeight, 0)
     (vectorOfFn (fun _ : Fin count => Unit.unit))
 
-set_option genInjectivity false in
 /-- Source-fixed rational coefficients for all original powers through one finite horizon.
 
 The original scalar weight, root, gain and horizon remain indices. A single

@@ -1,6 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Branches
+import Purelib.LinearAlgebra.SpectralFlow.Approximation
 public import Purelib.Examples.LinearAlgebra.SpectralFlow.Branches
 import Purelib.System.IO
 
@@ -242,6 +243,23 @@ def run : IO Unit := do
       throw (IO.userError "FAIL [m2-7]: avoided eigenpair unexpectedly non-orthogonal to [3, 1]")
 
   -- 3. Milestone 3: Ordered Weyl evaluator, trivial Hermitian loop vs nontrivial non-Hermitian loop
+  -- Both occurrences of the repeated eigenvalue zero lie exactly on the first midpoint.
+  for ordinal in List.finRange 2 do
+    let bracket := OrdinalBracket.ofOrderedEigenvalue (scaleIdentity (n := 2) (0 : Canonical))
+      (Diagonalization.realScalarIdentity_hermitian 0) ordinal 0
+    let first := bracket.stage 1
+    let next := bracket.stage 2
+    assertTrue "a singular midpoint retains the ordinal on the right"
+      (decide (first.interval.lower = 0) && decide (next.interval.lower = 0))
+    assertTrue "the real bracket reads the original refined interval and halves its width"
+      (decide ((bracket.realBracket.interval 2).upper = next.interval.upper) &&
+        decide (next.interval.width = first.interval.width / 2))
+    let physical := bracket.iteration
+    let saved := physical.atDepth 1
+    let resumed := physical.seek saved 2 (Nat.le_succ 1)
+    assertTrue "resuming the saved singular cut gives the same two inertia endpoints"
+      (decide (resumed.current.value.interval.lower = next.interval.lower) &&
+        decide (resumed.current.value.interval.upper = next.interval.upper))
   let w0 := orderedEigenvalueAt separatedPiece1 separatedPiece1_hermitian ⟨0, by decide +kernel⟩ 0 3
   let w1 := orderedEigenvalueAt separatedPiece1 separatedPiece1_hermitian ⟨1, by decide +kernel⟩ 0 3
   assertTrue "m3-1: ordered λ_0(0) encloses -40"

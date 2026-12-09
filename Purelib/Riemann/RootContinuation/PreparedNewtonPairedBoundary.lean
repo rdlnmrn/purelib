@@ -70,7 +70,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Integration.Path in
-set_option genInjectivity false in
 /-- Four sequential paired sides around a retained Newton band.
 
 Each side starts at the previous side's actual finish owner; the cached summary describes their ordered

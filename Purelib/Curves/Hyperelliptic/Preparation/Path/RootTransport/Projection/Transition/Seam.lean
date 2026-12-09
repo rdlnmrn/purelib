@@ -32,7 +32,6 @@ variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical
 
 variable {change : Transition firstCell nextCell} {names : change.RootNames} {collar : change.Collar}
 
-set_option genInjectivity false in
 /-- A boundary keeps the original adjacent classes, their named gap, and the geometric cut search.
 
 A successful result builds two child collars of the original transition.

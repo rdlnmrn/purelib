@@ -460,7 +460,6 @@ public def prepareEntrySamples
     entry.prepareFineSamples spatial words (1 - (word.get i).parameter)
       (EdgeBank.Entry.orientedTime_inside true (word.get i).inside)
 
-set_option genInjectivity false in
 /-- Parameter-free bundle of positive comparison targets and pre-stage floor for one outer-fan edge. -/
 public structure EntryFanTargets : Type where
   /-- Positive base-reading comparison target. -/
@@ -616,7 +615,6 @@ public theorem preparedEntry_unit_word_increment_le
     residual (resLe.trans preFloorGe)
   exact combine_increment_bound capEq measured (Basic.le_refl allowance)
 
-set_option genInjectivity false in
 /-- Cap-side word data (pure streams and stage, no `Prop` obligations) passed into `entryPaidStage`. -/
 public structure EntryCapWordData
     (entry : RefinedEntry polygon (common - path.sampling.depth) commonSaved)
@@ -638,7 +636,6 @@ public structure EntryCapWordData
   /-- Common cap-side stage covering all base payments and the word secant bound. -/
   capStage : Nat
 
-set_option genInjectivity false in
 /-- Proof obligations certifying that an `EntryCapWordData` satisfies box, base-reading, and secant bounds. -/
 public structure EntryCapWordValid
     (entry : RefinedEntry polygon (common - path.sampling.depth) commonSaved)
@@ -677,7 +674,6 @@ public structure EntryCapWordValid
       normSq ((capData.capInput after).sample sampleStage - (capData.capInput before).sample sampleStage) ≤
         (widthScale * ((word.get after).parameter - (word.get before).parameter)) ^ 2
 
-set_option genInjectivity false in
 /-- Nominal certificate bundling `EntryCapWordValid` with the endpoint evaluation identity. -/
 public structure EntryCapWordCert
     (entry : RefinedEntry polygon (common - path.sampling.depth) commonSaved)
@@ -740,7 +736,6 @@ public def prepareEntryReciprocals
       (EdgeBank.Entry.orientedTime_inside true (word.get i).inside) (ordinary.get i)
       (samples.get i).1 (samples.get i).2 ordered (capData.capInput i) (capData.rootMatch i) 0 recTarget recPos
 
-set_option genInjectivity false in
 /-- Scalar bounds required on a plain `RefinedEntry` to discharge its outer-fan increment payment. -/
 public structure EntryFanBounds
     {coefficients : GaussianVector curve.differentialDimension}

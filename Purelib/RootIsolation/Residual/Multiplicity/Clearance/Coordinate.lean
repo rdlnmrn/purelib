@@ -58,7 +58,6 @@ def ofApartPreparation (common : Dense.GCD.BezoutResult real imaginary) (span : 
       (clearance.lower point inside).trans_eq
         (congrArg Norm.Basic.normSq (DensePolynomial.eval_normalize _ _))⟩
 
-set_option genInjectivity false in
 /-- The finite coefficient classification of the exact common factor on a closed interval. -/
 inductive Inspection (common : Dense.GCD.BezoutResult real imaginary) (span : Interval.Bounds) where
   /-- Both original coordinate polynomials vanish at the interval's first endpoint. -/

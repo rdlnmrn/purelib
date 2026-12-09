@@ -108,7 +108,6 @@ target face to be removed. -/
 variable (excision : AllHoleExcision grid lifted) (traces :
   PerimeterTraces requests)
 
-set_option genInjectivity false in
 /-- Cached conditional band request and its numerical index.
 
 For the indexed neighbor relation, retains a request whenever the boundary condition holds and an exact identity for its
@@ -154,7 +153,6 @@ The neighbor index remains tied to the selected hole-or-regular mode and origina
     (entries : Entries excision traces side isHole) (index : Nat) : Prop :=
   ∀ position next, ((entries.get position).get next).index ≤ index
 
-set_option genInjectivity false in
 /-- Retained band-entry bank with a common numerical index.
 
 Keeps the entire finite bank for the selected side and neighbor mode together with pointwise bounds on its cached

@@ -15,7 +15,6 @@ open Fraction.Order
 open Point.Determinant (positionDeterminant)
 open Point.Vector (opposite scale)
 
-set_option genInjectivity false in
 /-- A diagonal basis of the original symmetric form with oriented determinant one. -/
 public structure DiagonalBasis (form : Gram Rational) where
   /-- First original rational basis vector. -/

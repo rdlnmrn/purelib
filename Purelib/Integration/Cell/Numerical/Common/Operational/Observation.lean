@@ -54,7 +54,6 @@ abbrev Selected {leftSource rightSource : Fraction.Rational → BoundProcess}
   {result : JointReading left right request budget //
     result = joint common budget equivalent leftCoherent rightCoherent index}
 
-set_option genInjectivity false in
 /-- A returned joint scheduler result and its original common-occurrence index. -/
 structure Reply {leftSource rightSource : Fraction.Rational → BoundProcess}
     {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource} {request : AccuracyRequest}
@@ -68,7 +67,6 @@ structure Reply {leftSource rightSource : Fraction.Rational → BoundProcess}
 
 constructive_injectivity Reply
 
-set_option genInjectivity false in
 /-- A joint reply for a different original common-point occurrence. -/
 structure Invalid {leftSource rightSource : Fraction.Rational → BoundProcess}
     {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource} {request : AccuracyRequest}

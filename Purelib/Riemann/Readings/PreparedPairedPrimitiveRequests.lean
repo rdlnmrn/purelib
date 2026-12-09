@@ -73,7 +73,6 @@ theorem quarter_scale {first second : Coordinate} (order : first ≤ second) (in
     (Arithmetic.pow_nonneg_direct (by decide) index)
 
 open Purelib.Approximation.Rational in
-set_option genInjectivity false in
 /-- One retained quarter-radius index paying two original scalar scales.
 
 Both bounds use the same selected index and target, preserving separate first and second scale witnesses. -/
@@ -105,7 +104,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {source :
   Differential genus}
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- A shared paired request with both original primitive error densities paid.
 
 The same model index indexes separate first and recast second comparisons, while the original parent, upper accuracy and

@@ -54,7 +54,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
   {sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget :
     Normalization.InverseRootPolynomial.Coordinate} {minimum : Nat}
 
-set_option genInjectivity false in
 /-- Chart replacement requests indexed by the exact original side-request spine. -/
 inductive ChartRequests (target : Normalization.InverseRootPolynomial.Coordinate) :
     {parents : List (Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)} → {covers :
@@ -129,7 +128,6 @@ variable {target : Normalization.InverseRootPolynomial.Coordinate} {index depth 
   Rational.Box}
   {sample : Cap.Primitives.Sample cap differential index box}
 
-set_option genInjectivity false in
 /-- Chart plans on one shared cap sample, indexed by the retained original requests. -/
 inductive ChartPlans (sample : Cap.Primitives.Sample cap differential index box) :
     {parents : List (Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)} → {covers :
@@ -162,7 +160,6 @@ inductive ChartPlans (sample : Cap.Primitives.Sample cap differential index box)
 
 constructive_injectivity ChartPlans
 
-set_option genInjectivity false in
 /-- Actual chart replacements indexed by the original side evaluations at the common stage. -/
 inductive ChartReplacements (target : Normalization.InverseRootPolynomial.Coordinate) :
     {parents : List (Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)} → {covers :

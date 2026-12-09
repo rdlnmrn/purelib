@@ -140,7 +140,6 @@ theorem extension_grid (frame : AmbientFrame bank.grid)
   unfold extension
   rfl
 
-set_option genInjectivity false in
 /-- Exact factory identities tying the cached bank, extension, budget and framed result of a `FramedRefinement`. -/
 structure FramedRefinementLaws (frame : AmbientFrame bank.grid)
     (additional : List (FromStates.BranchState curve.polynomial (Cuts.Ambient curve)))
@@ -157,7 +156,6 @@ structure FramedRefinementLaws (frame : AmbientFrame bank.grid)
   /-- The retained framed bank equals the framedOfExtension worker on the retained inner bank, extension and budget. -/
   fine_eq : fine = inner.framedOfExtension extension budget
 
-set_option genInjectivity false in
 /-- Original related-bank, extension, budget and framed result caches with all complete factories.
 
 The final bank is constructed only by the existing framedOfExtension worker.

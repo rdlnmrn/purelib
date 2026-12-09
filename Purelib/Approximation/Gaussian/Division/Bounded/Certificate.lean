@@ -41,7 +41,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 
-set_option genInjectivity false in
 /-- Cache the inspected ball as well as its persistent candidate bound. -/
 structure SmallCertificate (channel :
   Coherent.CoherentNamed) (state : Approximation.Gaussian.Name.Coherent.Refinement.State channel) (threshold :

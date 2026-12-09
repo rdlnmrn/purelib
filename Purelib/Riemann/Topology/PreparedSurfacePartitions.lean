@@ -35,7 +35,6 @@ open Purelib.LinearAlgebra
 
 open Purelib.Approximation in
 open Purelib.Geometry in
-set_option genInjectivity false in
 /-- A materialized dyadic box partition with cached area and leaf diagonal.
 
 The retained leaves equal the exact depth-indexed partition of the parent. Area and squared-diagonal caches carry

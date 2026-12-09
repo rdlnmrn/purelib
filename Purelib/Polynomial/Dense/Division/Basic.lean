@@ -27,7 +27,6 @@ open Purelib.Data.Bool
 
 variable {K : Type*} [ExplicitField K] [DecidableEq K]
 
-set_option genInjectivity false in
 /-- Finite output of dense long division.
 
 The original dividend and divisor index the completed run. Its quotient,

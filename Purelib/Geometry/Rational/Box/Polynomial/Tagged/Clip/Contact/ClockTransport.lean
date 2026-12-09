@@ -68,7 +68,6 @@ public theorem chordPivot_endpoints (placed : (piece.port true).Placed) :
     rw [unity]
     ring1
 
-set_option genInjectivity false in
 /-- A checked rational pivot transport at one actual clock of the midpoint chord.
 
 The nonlinear target remains the same original finite root bracket,
@@ -95,7 +94,6 @@ public structure ChordFiber (time : Rational) (rootDepth : Nat) where
   bracketProper : (pivotSpan piece).lower < rootMidpoint bracket.interval ∧
     rootMidpoint bracket.interval < (pivotSpan piece).upper
 
-set_option genInjectivity false in
 /-- Outcomes of transporting a midpoint chord on one checked original clock fiber. -/
 public inductive ChordFiberCheck (time : Rational) (rootDepth : Nat)
   | ready (fiber : ChordFiber piece time rootDepth)

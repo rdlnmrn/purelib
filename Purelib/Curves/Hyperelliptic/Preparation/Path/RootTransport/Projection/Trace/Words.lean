@@ -62,7 +62,6 @@ variable
   {rest : RootFamilyTrace budget count tail step.target} {sourceFibre : RootFibre data start}
   {chart : Projection.Selection (fun index : Fin count => sourceFibre.track (source.atIndex index).val)}
 
-set_option genInjectivity false in
 /-- One cell's finite word attempt paired with the word transport of all subsequent cells. -/
 public structure PhaseTransport.WordStep
     (cell : RootFamilyStep.ProjectionCell step chart) (payment : ∀ pair, cell.PairPaid pair)

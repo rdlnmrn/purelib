@@ -77,7 +77,6 @@ open Purelib.Riemann.Periods.PreparedPeriodPrimitiveDecay (DecayBudget)
 open Purelib.Riemann.Integration.PreparedDyadicRefinements (AllParentsProper)
 open Purelib.Riemann.Integration.PreparedRefinementMovement (movementMass movementMass_nonnegative)
 
-set_option genInjectivity false in
 open Purelib.Approximation.Rational in
 /-- One refinement index meeting two original accuracy requests and a retained lower bound.
 
@@ -139,7 +138,6 @@ maxima without changing either target. -/
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}
 
-set_option genInjectivity false in
 /-- An original local primitive request with a strict coefficient target and index floor.
 
 The request retains its original parent and count; its coefficient accuracy concerns that exact request's local
@@ -211,7 +209,6 @@ contributes its stored request index and the remaining family's lower-bound cert
   | _, _, .nil => True
   | _, _, .cons request tail => minimum ≤ request.request.index ∧ IndicesAbove minimum tail
 
-set_option genInjectivity false in
 /-- An original request family with a controlled coefficient maximum and retained index floors.
 
 The exact parent list and per-parent target remain unchanged, and every retained request contributes to the same strict
@@ -278,7 +275,6 @@ theorem ControlledParents.acquire_get
       · intro next
         exact ih proper.2 next
 
-set_option genInjectivity false in
 /-- Movement-mass readback, coefficient-target accuracy and minimum-index laws for `ControlledSumRequest`. -/
 structure ControlledSumRequestLaws (parents : List (CenteredEdge curve differential)) (count : Nat)
     (target : Coordinate) (base : PrimitiveSumRequest parents count target)
@@ -292,7 +288,6 @@ structure ControlledSumRequestLaws (parents : List (CenteredEdge curve different
   /-- Every retained original request meets the stored minimum index. -/
   indices_ge : IndicesAbove minimumIndex base.requests
 
-set_option genInjectivity false in
 /-- An original primitive-sum request with cached movement mass and a controlled polynomial-error floor.
 
 The coefficient target is exactly half the original target divided by mass plus one; all retained parent requests also

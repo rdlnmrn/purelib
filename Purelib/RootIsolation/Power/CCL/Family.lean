@@ -47,7 +47,6 @@ CCL arithmetic and never complete an input, logarithm, or root stream.
 
 namespace Purelib.RootIsolation.Power
 
-set_option genInjectivity false in
 /-- One squarefree factor in the finite root family.  Its multiplicity counts
 how many root occurrences it contributes per isolated root, while `result`
 provides either its exact linear terminal or all its shrinking CCL tracks. -/

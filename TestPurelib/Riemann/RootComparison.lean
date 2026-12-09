@@ -8,7 +8,6 @@ import Purelib.Riemann.RootContinuation.CoherentRoot.PairSeparation
 import Purelib.Riemann.RootContinuation.CoherentRoot.FactorRegion
 import Purelib.Riemann.RootContinuation.CoherentRoot.FactorRegion.Assignment
 import Purelib.Riemann.RootContinuation.CoherentRoot.CommonSource
-import Purelib.Riemann.RootContinuation.CoherentRoot.InitialName
 import Purelib.Polynomial.Dense.Gaussian.Roots.Linear
 import Purelib.Approximation.Gaussian.Name.Coherent.CCL.Cursor.Comparison
 import Purelib.Approximation.Gaussian.Name.Coherent.Law.Basic
@@ -48,7 +47,7 @@ open Purelib.Polynomial.Dense.Gaussian.Coprime.Basic (CoprimeCertificate)
 example {polynomial : CoherentRoot.GaussianPolynomial} {ambient : CoherentRoot.Box}
     (input : Input polynomial) {outer inner : CoherentRoot.WindingOneTrack polynomial ambient}
     (first : CoherentRoot.CertifiedName outer) (second : CoherentRoot.CertifiedName inner)
-    (nested : inner.initial.box.StrictInterior outer.initial.box)
+    (nested : inner.initial.box.Refines outer.initial.box)
     (firstStart secondStart : Nat) (target : Rational) (positive : 0 < target) :
     Comparison first.approximation second.approximation firstStart secondStart target :=
   (first.compare_nested input second nested).compare firstStart secondStart target positive

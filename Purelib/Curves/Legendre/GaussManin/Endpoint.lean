@@ -50,7 +50,6 @@ namespace Purelib.Curves.Legendre.GaussManin.Endpoint
 
 /-! ## Finite endpoint continuation and the dual period action -/
 
-set_option genInjectivity false in
 /-- Actual endpoint period programs together with the source fibre whose displayed homology basis is transported along a
 finite parameter path. No claim equates periods on the two different endpoint curves. -/
 structure EndpointContinuation {start finish :

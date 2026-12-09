@@ -2,17 +2,19 @@ module
 
 public import Purelib.Riemann.RootContinuation.CoherentRoot
 public import Purelib.Riemann.RootContinuation.CoherentRoot.Refinement
-import Purelib.RootIsolation.Track.Transport
 public import Purelib.RootIsolation.FTA.Squarefree.Prepare
-import Purelib.RootIsolation.State.WindingOne.Count
-import Purelib.Data.Gaussian.Norm.Bounds
+import Purelib.RootIsolation.Track.Approximation.Sampling
+import Purelib.RootIsolation.Track.Approximation.Process
+public import Purelib.RootIsolation.Track.Approximation.Coherence
+import Purelib.RootIsolation.State.WindingOne.Comparison
+public import Purelib.Approximation.Gaussian.Sequence.Equivalence.Boxes
+import Purelib.Approximation.Gaussian.Equivalence.Sampling
+import Purelib.Approximation.Rational.Geometric.Search
 public import Purelib.Geometry.Rational.Box.Separation.Certificate
 import Purelib.Geometry.Rational.Box.Sample
-import Purelib.Data.Rat.Bounds.Quarter
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Nat.Order
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -37,44 +39,99 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat
 open Purelib.Data.Nat
 
-/-- Later states of nested original owners cannot separate inside one winding-one box.
+/-- View the cached winding state as an actual state of the original refining process.
 
-Both tracks retain the same polynomial and ambient box. Their squarefree
-input computes axis elimination; two separated later winding-one states would
-force raw winding at least eight inside the original raw-winding-four owner.
+The thunk supplies the stored state. Its authenticated index proves containment in the initial box.
 -/
+@[expose] def StateCache.Entry.refiningState {p : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack p ambient} (entry : StateCache.Entry track) :
+    (Track.Approximation.Process.toRefiningProcess track).State :=
+  ⟨entry.value.get, by
+    intro z inside
+    have nested : entry.value.get.box.Refines track.initial.box := by
+      rw [entry.value_eq]
+      exact state_refines_of_le track (Nat.zero_le entry.index)
+    exact nested.contains inside⟩
+
+/-- States of two tracks nested by closed containment overlap even at their initial indices. -/
 theorem states_not_separated {polynomial : GaussianPolynomial} {ambient : Box}
     (input : FTA.Squarefree.Input polynomial)
     (outer inner : WindingOneTrack polynomial ambient)
-    (nested : inner.initial.box.StrictInterior outer.initial.box)
-    {outerIndex : Nat} (positive : 0 < outerIndex) (innerIndex : Nat) :
-    ¬ (state outer outerIndex).box.Separated (state inner innerIndex).box := by
-  intro separated
-  have outerStrict : (state outer outerIndex).box.StrictInterior outer.initial.box := by
-    cases outerIndex with
-    | zero => exact (Nat.not_lt_zero _ positive).elim
-    | succ index =>
-      have firstStrict : (state outer 1).box.StrictInterior outer.initial.box := outer.strict _ _ _
-      exact (Box.Refinement.StrictInterior.of_refines firstStrict)
-        (state_refines_of_le outer (Nat.succ_le_succ (Nat.zero_le index)))
-  have innerStrict : (state inner innerIndex).box.StrictInterior outer.initial.box :=
-    (Box.Refinement.StrictInterior.of_refines nested)
-      (state_refines_of_le inner (Nat.zero_le innerIndex))
-  let region : Clearance.Box.Region.ClearRegion polynomial ambient :=
-    { box := outer.initial.box
-      refinesAmbient := outer.initial.refinesAmbient
-      proper := outer.initial.proper
-      clearance := outer.initial.clearance }
-  have winding := State.WindingOne.Count.region_rawWinding_ge_eight_of_separated
-    input.degreeAtLeastTwo input.squarefree input.elimination region
-      (state outer outerIndex) (state inner innerIndex) outerStrict innerStrict separated
-  change 8 ≤ Winding.Box.Basic.quadrupledBoxWinding polynomial outer.initial.box at winding
-  rewrite [outer.initial.rawWindingFour] at winding
-  omega0
+    (nested : inner.initial.box.Refines outer.initial.box) (outerIndex innerIndex : Nat) :
+    ¬ (state outer outerIndex).box.Separated (state inner innerIndex).box :=
+  State.WindingOne.Comparison.not_separated_inside_winding_one input outer.initial _ _
+    (state_refines_of_le outer (Nat.zero_le outerIndex))
+    ((state_refines_of_le inner (Nat.zero_le innerIndex)).trans nested)
 
 namespace CertifiedName
 
-/-- Compare two actual cached root approximations at strictly nested original owners.
+/-- The actual cached box enclosing each original root sample, with the cache's own refinement schedule. -/
+@[expose] def sampleBoxes {polynomial : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack polynomial ambient} (root : CertifiedName track) :
+    Sequence.SampleBoxes root.approximation where
+  box i := (root.stateAt i).box
+  inside i := root.sample_stateAt i ▸ (root.stateAt i).box.contains_anchor
+  request start target positive :=
+    ⟨root.approximation.refineIndex start target positive, root.approximation.refineIndex_ge ..,
+      fun _ order => root.stateAt_diagonal_lt_of_refineIndex_le start target positive order⟩
+
+open Purelib.RootIsolation.Track.Approximation.Sampling (diagonal_lt sample_eq_anchor) in
+open Purelib.RootIsolation.Track.Approximation.Process (refiningStateAt refiningStateAt_source refines_initial) in
+/-- Compare the original box-process samples with the actual cached geometric root samples.
+
+Both finite programs refine the same original winding-one owner. Positive
+source-region counting excludes separated boxes; an explicit overlap point
+and both original diagonal budgets bound each pair of retained samples.
+Independent starting indices and every later pair remain in the certificate.
+-/
+def initial_sampling_equivalent {polynomial : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack polynomial ambient} (root : CertifiedName track)
+    (input : FTA.Squarefree.Input polynomial) :
+    Equivalence.Equivalent (Name.Sampling.approximation (Track.Approximation.Name.initialNamed track))
+      root.approximation := by
+  let actual := refiningStateAt track
+  let original : Sequence.SampleBoxes (Name.Sampling.approximation (Track.Approximation.Name.initialNamed track)) :=
+    { box := fun i => (actual i).source.box
+      inside := fun i => by
+        rw [sample_eq_anchor, ← refiningStateAt_source track i]
+        exact (actual i).source.box.contains_anchor
+      request := fun start target positive =>
+        ⟨Geometric.Search.firstQuarterBelow 1 start target, Geometric.Search.firstQuarterBelow_ge .., fun i hi => by
+          change (refiningStateAt track i).source.box.diagonalSq < target
+          rw [refiningStateAt_source]
+          exact (diagonal_lt track i).trans_le
+            ((quarterRadius_antitone (by decide : (0 : Fraction.Rational) ≤ 1) hi).trans_lt
+              (Geometric.Search.firstQuarterBelow_accurate 1 (by decide) start target positive)).le⟩ }
+  apply original.equivalent root.sampleBoxes
+  intro i j
+  apply State.WindingOne.Comparison.not_separated_inside_winding_one input track.initial
+    (actual i).source (root.stateAt j) (refines_initial track (actual i))
+  rw [root.stateAt_eq]
+  exact state_refines_of_le track (Nat.zero_le j)
+
+/-- The original productive box-process name agrees with its retained cached coherent root channel.
+
+The source name keeps its process, parser origin and prefix history. Its actual
+sampling program is compared to the retained root cache, then composed with
+that same cache's ordinary CCL sampling comparison.
+-/
+def initial_named_equivalent {polynomial : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack polynomial ambient} (root : CertifiedName track)
+    (input : FTA.Squarefree.Input polynomial) :
+    Equivalence.NamedEquivalent (Track.Approximation.Name.initialNamed track) root.value.name := by
+  rewrite [root.value_approximation]
+  exact (root.initial_sampling_equivalent input).trans
+    (Equivalence.Equivalent.toNamed_sampling root.approximation).symm
+
+/-- The coherent process on the original winding boxes selects the same root as the cached anchor sequence. -/
+def refiningName_equivalent {polynomial : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack polynomial ambient} (root : CertifiedName track)
+    (input : FTA.Squarefree.Input polynomial) :
+    Equivalence.NamedEquivalent (Track.Approximation.Process.refiningName track input).name root.value.name :=
+  (Track.Approximation.Process.refiningName_equivalent_initial track input).trans (root.initial_named_equivalent input)
+
+
+/-- Compare two actual cached root approximations at closed nested original owners.
 
 The original source refiners pay one quarter of each requested tolerance.
 Every permitted pair of later original boxes overlaps, and the two retained
@@ -84,75 +141,17 @@ def compare_nested {polynomial : GaussianPolynomial} {ambient : Box}
     (input : FTA.Squarefree.Input polynomial)
     {outer inner : WindingOneTrack polynomial ambient}
     (first : CertifiedName outer) (second : CertifiedName inner)
-    (nested : inner.initial.box.StrictInterior outer.initial.box) :
-    Equivalence.Equivalent first.approximation second.approximation where
-  compare firstStart secondStart target targetPositive := by
-    let quarter := target / 4
-    have quarterPositive : 0 < quarter := Fraction.Order.Field.div_pos_direct targetPositive (by decide)
-    let firstIndex := first.approximation.refineIndex (max firstStart 1) quarter quarterPositive
-    let secondIndex := second.approximation.refineIndex secondStart quarter quarterPositive
-    have firstStartMax : firstStart ≤ max firstStart 1 := by
-      rewrite [Order.max_eq_natMax]
-      exact Order.le_max_left _ _
-    have firstPositive : 0 < firstIndex := by
-      have oneLe : 1 ≤ max firstStart 1 := by
-        rewrite [Order.max_eq_natMax]
-        exact Order.le_max_right _ _
-      exact oneLe.trans (first.approximation.refineIndex_ge (max firstStart 1) quarter quarterPositive)
-    exact
-      { leftIndex := firstIndex
-        rightIndex := secondIndex
-        left_ge := firstStartMax.trans (first.approximation.refineIndex_ge _ _ _)
-        right_ge := second.approximation.refineIndex_ge _ _ _
-        close := by
-          intro firstLater secondLater firstOrder secondOrder
-          have notSeparated := states_not_separated input outer inner nested
-            (firstPositive.trans_le firstOrder) secondLater
-          let point := Box.overlapPoint (state outer firstLater).box (state inner secondLater).box
-          have inside := Box.contains_overlapPoint_of_not_separated notSeparated
-          have firstBound := (state outer firstLater).box.normSq_sub_le_diagonalSq
-            (state outer firstLater).box.contains_anchor inside.1
-          have secondBound := (state inner secondLater).box.normSq_sub_le_diagonalSq
-            inside.2 (state inner secondLater).box.contains_anchor
-          have firstDiagonal : (state outer firstLater).box.diagonalSq < quarter := by
-            have accurate := first.approximation.refineIndex_accurate (max firstStart 1) quarter quarterPositive
-            have radius : first.approximation.radiusSq firstIndex =
-                quarterRadius (scale outer) firstIndex := by
-              rewrite [first.approximation_eq]
-              rfl
-            rewrite [radius] at accurate
-            exact (state_diagonal_le outer firstLater).trans_lt
-              ((quarterRadius_antitone (scale_positive outer).le firstOrder).trans_lt accurate)
-          have secondDiagonal : (state inner secondLater).box.diagonalSq < quarter := by
-            have accurate := second.approximation.refineIndex_accurate secondStart quarter quarterPositive
-            have radius : second.approximation.radiusSq secondIndex =
-                quarterRadius (scale inner) secondIndex := by
-              rewrite [second.approximation_eq]
-              rfl
-            rewrite [radius] at accurate
-            exact (state_diagonal_le inner secondLater).trans_lt
-              ((quarterRadius_antitone (scale_positive inner).le secondOrder).trans_lt accurate)
-          rewrite [first.approximation_eq, second.approximation_eq, approximation_sample, approximation_sample]
-          calc
-            normSq ((state outer firstLater).box.anchor - (state inner secondLater).box.anchor) ≤
-                2 * (normSq ((state outer firstLater).box.anchor - point) +
-                  normSq (point - (state inner secondLater).box.anchor)) :=
-              Purelib.Data.Gaussian.Norm.Bounds.normSq_sub_le_via _ _ _
-            _ ≤ 2 * ((state outer firstLater).box.diagonalSq + (state inner secondLater).box.diagonalSq) :=
-              Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
-                (Order.Arithmetic.add_le_add_direct firstBound secondBound) (by decide)
-            _ < 2 * (quarter + quarter) :=
-              Order.Arithmetic.mul_lt_mul_of_pos_left_direct (by decide)
-                (Order.Arithmetic.add_lt_add_direct firstDiagonal secondDiagonal)
-            _ = target := by
-              dsimp only [quarter]
-              rewrite [Purelib.Data.Rat.Bounds.Quarter.two_quarters target, Fraction.Field.mul_comm]
-              exact Purelib.Data.Rat.Bounds.Quarter.half_mul_two target }
+    (nested : inner.initial.box.Refines outer.initial.box) :
+    Equivalence.Equivalent first.approximation second.approximation :=
+  first.sampleBoxes.equivalent second.sampleBoxes fun i j => by
+    change ¬ (first.stateAt i).box.Separated (second.stateAt j).box
+    rw [first.stateAt_eq, second.stateAt_eq]
+    exact states_not_separated input outer inner nested i j
 
 /-- Paid boxes at two nested original roots give their actual later-sample comparison below the same target.
 
 Both retained squared targets equal one quarter of the displayed tolerance.
-The outer selected stage is positive, so every later pair overlaps inside the
+Every later pair overlaps inside the
 original winding-one owner and the retained diagonals bound its distance.
 -/
 theorem prepared_close {polynomial : GaussianPolynomial} {ambient : Box}
@@ -161,40 +160,16 @@ theorem prepared_close {polynomial : GaussianPolynomial} {ambient : Box}
     (first : CertifiedName outer) (second : CertifiedName inner)
     (nested : inner.initial.box.StrictInterior outer.initial.box) (target : Coordinate)
     {firstStart secondStart : Nat} (firstPaid : Refinement first firstStart)
-    (secondPaid : Refinement second secondStart) (firstPositive : 0 < firstPaid.index)
+    (secondPaid : Refinement second secondStart)
     (firstTarget : firstPaid.targetSq = target / 4) (secondTarget : secondPaid.targetSq = target / 4) :
     ∀ {firstLater secondLater : Nat}, firstPaid.index ≤ firstLater → secondPaid.index ≤ secondLater →
       normSq (first.approximation.sample firstLater - second.approximation.sample secondLater) < target := by
-  let quarter := target / 4
-  intro firstLater secondLater firstOrder secondOrder
-  have notSeparated := states_not_separated input outer inner nested
-    (firstPositive.trans_le firstOrder) secondLater
-  let point := Box.overlapPoint (state outer firstLater).box (state inner secondLater).box
-  have inside := Box.contains_overlapPoint_of_not_separated notSeparated
-  have firstBound := (state outer firstLater).box.normSq_sub_le_diagonalSq
-    (state outer firstLater).box.contains_anchor inside.1
-  have secondBound := (state inner secondLater).box.normSq_sub_le_diagonalSq
-    inside.2 (state inner secondLater).box.contains_anchor
-  have firstDiagonal : (state outer firstLater).box.diagonalSq < quarter :=
-    (firstPaid.later_diagonal_lt firstOrder).trans_eq firstTarget
-  have secondDiagonal : (state inner secondLater).box.diagonalSq < quarter :=
-    (secondPaid.later_diagonal_lt secondOrder).trans_eq secondTarget
-  rewrite [first.approximation_eq, second.approximation_eq, approximation_sample, approximation_sample]
-  calc
-    normSq ((state outer firstLater).box.anchor - (state inner secondLater).box.anchor) ≤
-        2 * (normSq ((state outer firstLater).box.anchor - point) +
-          normSq (point - (state inner secondLater).box.anchor)) :=
-      Purelib.Data.Gaussian.Norm.Bounds.normSq_sub_le_via _ _ _
-    _ ≤ 2 * ((state outer firstLater).box.diagonalSq + (state inner secondLater).box.diagonalSq) :=
-      Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
-        (Fraction.Order.Arithmetic.add_le_add_direct firstBound secondBound) (by decide)
-    _ < 2 * (quarter + quarter) :=
-      Fraction.Order.Arithmetic.mul_lt_mul_of_pos_left_direct (by decide)
-        (Fraction.Order.Arithmetic.add_lt_add_direct firstDiagonal secondDiagonal)
-    _ = target := by
-      dsimp only [quarter]
-      rewrite [Purelib.Data.Rat.Bounds.Quarter.two_quarters target, Fraction.Field.mul_comm]
-      exact Purelib.Data.Rat.Bounds.Quarter.half_mul_two target
+  intro i j hi hj
+  have overlap := states_not_separated input outer inner (Box.Refinement.StrictInterior.refines nested) i j
+  rw [first.sample_stateAt, second.sample_stateAt, first.stateAt_eq, second.stateAt_eq]
+  exact Box.normSq_sub_lt_of_paid_overlap overlap (state outer i).box.contains_anchor
+    (state inner j).box.contains_anchor ((firstPaid.later_diagonal_lt hi).trans_eq firstTarget)
+    ((secondPaid.later_diagonal_lt hj).trans_eq secondTarget)
 
 /-- Compare original nested-root programs through retained compatible cache requests or their original refiners.
 
@@ -245,11 +220,6 @@ request procedure and comparison indices.
         rewrite [Order.max_eq_natMax]
         exact Order.le_max_left _ _
       exact firstFloorGe.trans floorMax
-    have firstPositive : 0 < firstPaid.index := by
-      have oneLe : 1 ≤ max firstFloor 1 := by
-        rewrite [Order.max_eq_natMax]
-        exact Order.le_max_right _ _
-      exact oneLe.trans firstPaid.index_ge
     have firstTarget : firstPaid.targetSq = quarter := by
       cases cached with
       | none => exact Refinement.ofTarget_targetSq first _ quarter quarterPositive
@@ -263,7 +233,7 @@ request procedure and comparison indices.
         rightIndex := secondPaid.index
         left_ge := firstStartMax.trans firstPaid.index_ge
         right_ge := secondFloorGe.trans secondPaid.index_ge
-        close := prepared_close input first second nested target firstPaid secondPaid firstPositive
+        close := prepared_close input first second nested target firstPaid secondPaid
           firstTarget secondTarget }
 
 /-- The complete default comparison retains both original bounded-refinement indices and all its certificates. -/
@@ -444,14 +414,12 @@ def equivalent_nested {polynomial : GaussianPolynomial} {ambient : Box}
     (nested : inner.initial.box.StrictInterior outer.initial.box) :
     Equivalence.NamedEquivalent first.value.name second.value.name := by
   rewrite [first.value_approximation, second.value_approximation]
-  exact (first.compare_nested input second nested).toNamed
+  exact (first.compare_nested input second (Box.Refinement.StrictInterior.refines nested)).toNamed
 
 /-- Compare two retained root programs whose original initial boxes coincide.
 
-Only the second track pays its positive-index state. That actual cached state
-initializes one common root cache strictly inside both original boxes. The two
-computed nested comparisons share that same cache and compose without reading
-any positive-index state of the first track.
+Each original cache supplies its own refinement at the requested tolerance. Equality of the
+initial boxes gives the closed containment needed to compare their samples directly.
 -/
 def compare_initial {polynomial : GaussianPolynomial} {ambient : Box}
     (input : FTA.Squarefree.Input polynomial)
@@ -459,17 +427,7 @@ def compare_initial {polynomial : GaussianPolynomial} {ambient : Box}
     (first : CertifiedName outer) (second : CertifiedName inner)
     (same : outer.initial.box = inner.initial.box) :
     Equivalence.Equivalent first.approximation second.approximation :=
-  let current := second.stateAt 1
-  let common := certifiedName (inner.atState current) second.degreePositive
-  have secondNested : current.box.StrictInterior inner.initial.box := by
-    dsimp only [current]
-    rewrite [second.stateAt_eq]
-    exact inner.strict inner.initial _ _
-  have firstNested : current.box.StrictInterior outer.initial.box := by
-    rewrite [same]
-    exact secondNested
-  Equivalence.Equivalent.trans (first.compare_nested input common firstNested)
-    (Equivalence.Equivalent.symm (second.compare_nested input common secondNested))
+  first.compare_nested input second (Box.Refines.of_eq same.symm)
 
 /-- Equal original initial boxes identify the two retained coherent root channels.
 
@@ -505,7 +463,7 @@ the complete original unprepared comparison.
   cases polynomialEq
   cases ambientEq
   exact match cached with
-    | none => first.compare_nested input second nested
+    | none => first.compare_nested input second (Box.Refinement.StrictInterior.refines nested)
     | some retained => first.compare_nested_prepared input second nested (some retained)
 
 /-- An absent retained pair preserves the complete original index-transported nested comparison. -/
@@ -518,7 +476,7 @@ theorem compare_nested_of_eq_none {firstPolynomial secondPolynomial : GaussianPo
     first.compare_nested_of_eq input second polynomialEq ambientEq nested none = (by
       cases polynomialEq
       cases ambientEq
-      exact first.compare_nested input second nested) := by
+      exact first.compare_nested input second (Box.Refinement.StrictInterior.refines nested)) := by
   cases polynomialEq
   cases ambientEq
   rfl

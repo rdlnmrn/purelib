@@ -31,7 +31,6 @@ open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
   | [] => 0
   | face :: rest => reading query face + sum query rest
 
-set_option genInjectivity false in
 /-- An original list position with its nonzero crossing and its actual barycentric containment. -/
 structure Selection (query : Point Rational) (faces : List CoordinateTriangle) where
   /-- Position in the original ordered list, including repeated occurrences. -/

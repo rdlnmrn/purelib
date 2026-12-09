@@ -42,7 +42,6 @@ variable {vertices faces : Nat} {owner : Stokes.Triangulation vertices faces}
     stage.incidence.mate ⟨first, a.start⟩ = some ⟨last, b.start⟩
   | _ => False
 
-set_option genInjectivity false in
 /-- The exact obstruction encountered while matching a projected boundary contact to common-stage incidence. -/
 public inductive Obstruction where
   /-- All three original corners of one image are on the separating line. -/
@@ -68,7 +67,6 @@ public inductive Obstruction where
     stage.incidence.mate ⟨first, a.start⟩ ≠ some ⟨last, b.start⟩
   | _, _ => False
 
-set_option genInjectivity false in
 /-- A retained geometric result either matches the actual stage or carries its exact obstruction. -/
 public inductive Decision (stage : AffineCut.Stage owner positions) (first last : Fin stage.faceCount)
     (actual : BoundaryContact left right line) where
@@ -77,7 +75,6 @@ public inductive Decision (stage : AffineCut.Stage owner positions) (first last 
   /-- The proposed geometric contact failed with the displayed original evidence. -/
   | rejected (issue : Obstruction) (proved : issue.Evidence stage first last actual)
 
-set_option genInjectivity false in
 /-- The actual geometric contact and its result against the original common-stage incidence. -/
 public structure Inspection (stage : AffineCut.Stage owner positions) (first last : Fin stage.faceCount)
     (left right : CoordinateTriangle) (line : Canonical × Canonical) where
@@ -101,7 +98,6 @@ private def decideContact (stage : AffineCut.Stage owner positions) (first last 
     if same : stage.incidence.mate ⟨first, a.start⟩ = some ⟨last, b.start⟩ then .accepted same
     else .rejected .mate same
 
-set_option genInjectivity false in
 /-- A common closed projected point is on an original shared vertex or an original paired side.
 
 The two cyclic positions or directed endpoints belong to the exact
@@ -181,7 +177,6 @@ public def inspectContact (selection : bank.FaceChildren face) (ready : ∀ chil
   let actual := line.property.inspectBoundary
   ⟨actual, Contact.decideContact stage (selection.val.get first) (selection.val.get last) actual⟩
 
-set_option genInjectivity false in
 /-- An ordered pair is the same child occurrence twice or has an actual original contact check. -/
 public inductive PairContact (selection : bank.FaceChildren face) (ready : ∀ child, bank.Located child)
     (covered : TargetFaceRows.OrientedCoverage (selection.rows ready)) (first last : Fin selection.val.length) where

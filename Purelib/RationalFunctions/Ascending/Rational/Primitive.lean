@@ -36,7 +36,6 @@ open Purelib.Algebra.Field (ExplicitField)
 
 namespace Primitive
 
-set_option genInjectivity false in
 /-- Actual derivative and cross-product tables computed from the two original rational expression owners. -/
 structure Computation (integrand candidate : RationalPolynomial) where
   /-- The retained actual candidate derivative expression. -/
@@ -101,7 +100,6 @@ theorem sound {integrand candidate : RationalPolynomial} (computation : Computat
 
 end Computation
 
-set_option genInjectivity false in
 /-- A supplied primitive certificate retains the exact computation and its checked original reading bank. -/
 structure Certificate (integrand candidate : RationalPolynomial) where
   /-- The retained original quotient-rule and cross-product computations. -/
@@ -159,7 +157,6 @@ theorem sound {integrand candidate : RationalPolynomial} (certificate : Certific
 
 end Certificate
 
-set_option genInjectivity false in
 /-- Recognition retains a checked original primitive or the precise unresolved supplied-candidate mismatch. -/
 inductive Preparation (integrand candidate : RationalPolynomial) where
   /-- The supplied original candidate derivative agrees with the original integrand on their common domain. -/

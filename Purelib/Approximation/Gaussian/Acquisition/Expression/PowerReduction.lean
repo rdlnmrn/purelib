@@ -28,7 +28,6 @@ open Purelib.Approximation.Gaussian.Provenance
 
 namespace Binding
 
-set_option genInjectivity false in
 /-- A supplied power equation, retained composite or polynomial-root evidence, or proved absence of provenance. -/
 inductive PowerEvidence {arity : Nat} {environment : Fin arity → Annotated} (binding : Binding environment) where
   /-- Retain the degree, coefficient and power equation at this exact original channel. -/

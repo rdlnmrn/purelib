@@ -33,7 +33,6 @@ namespace Purelib.Riemann.Periods.NewtonPeriodGeometry
 
 open Purelib.Curves in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- The retained grid geometry of an original period preparation.
 
 The record keeps the Newton preparation, its requested target and radius, and the exact lifted grid, domain bank and

@@ -102,7 +102,6 @@ variable {depth : Nat}
   (mesh : LiftedMesh vertices edges grid.faces) (traces : PerimeterTraces requests)
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Joint horizontal and vertical contact banks.
 
 Retains both independently constructed banks for the original mesh and traces, with a common numerical index above each

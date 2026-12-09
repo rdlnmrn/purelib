@@ -40,7 +40,6 @@ variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   {coordinates : Occurrence.Coordinates (saved.occurrences.get source)} {sheet : Fin sheets}
   {requested : Nat} {endpoint : Subdivision.Endpoint}
 
-set_option genInjectivity false in
 /-- The original inverse preparation and its paired affine images at a strict interior radial clock.
 
 The input is the actual interpolation toward the supplied signed rim
@@ -82,7 +81,8 @@ public def prepareRadialImages
   let samples := interior.2
   let base := entry.radialBaseImage clock inside parameter
   let images := charts.image entry.component parameter.val samples.samples base.2.1
-  ⟨parameter, samples, base.1, base.2.1, ⟨images, rfl⟩, base.2.2⟩
+  ⟨parameter, samples, base.1, base.2.1, ⟨images, rfl⟩,
+    (preparedBase_equivalent curve parameter.val base.2.1).trans base.2.2⟩
 
 end BoundaryGrid.ComponentPoint
 end Purelib.Curves.Superelliptic.Charts.Infinity.RootProducts.ComponentCoordinates.ReciprocalPreparation

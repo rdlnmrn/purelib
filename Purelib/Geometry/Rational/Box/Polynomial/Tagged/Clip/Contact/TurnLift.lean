@@ -45,7 +45,6 @@ public instance (axis : Axis) : Decidable (observed.BandReady axis) :=
   inferInstanceAs (Decidable ((observed.sidePort axis).Placed ∧
     (observed.sidePort axis).bracket.interval.lower < (observed.sidePort axis).bracket.interval.upper))
 
-set_option genInjectivity false in
 /-- The two actual port root bands permit a reversible extension on the original rectangle. -/
 public structure Lift where
   /-- The original horizontal port has a strict interior root band. -/
@@ -53,7 +52,6 @@ public structure Lift where
   /-- The original vertical port has a strict interior root band. -/
   vertical : observed.BandReady .y
 
-set_option genInjectivity false in
 /-- Checked preparation retains the two actual bands or their unresolved finite comparison. -/
 public inductive LiftCheck
   | ready (lift : Lift observed)

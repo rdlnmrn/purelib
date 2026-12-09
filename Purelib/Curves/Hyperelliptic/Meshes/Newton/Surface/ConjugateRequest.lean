@@ -124,7 +124,6 @@ namespace ConjugateRequest
 
 end ConjugateRequest
 
-set_option genInjectivity false in
 /-- A shared-stage conjugate-boundary request over every retained face and piece.
 
 Nested finite budgets pay for both counts while retaining the original energy request and all local owners. -/

@@ -26,7 +26,6 @@ namespace Purelib.RootIsolation.State.WindingOne.Basic
 
 open Purelib.RootIsolation
 
-set_option genInjectivity false in
 /-- A clear winding-one box supported in a fixed ambient box.
 
 The polynomial and fixed ambient box index the retained proper subbox, its positive boundary clearance, raw winding four

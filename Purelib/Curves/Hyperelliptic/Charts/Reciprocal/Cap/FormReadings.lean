@@ -74,7 +74,6 @@ theorem radicand_eq (cap : ReciprocalInnerInverse.Data curve collar) (parameter 
   · rewrite [branch, pow_one, pow_two]
     ring1
 
-set_option genInjectivity false in
 /-- The actual original regular preparation, reciprocal scale and affine scale at one cap parameter.
 
 All three supplied caches retain their original dependent parents. The
@@ -170,7 +169,6 @@ namespace Preparation
 
 end Preparation
 
-set_option genInjectivity false in
 /-- The retained scalar numerator and complete original affine-form channel with its actual cap Jacobian.
 
 The original differential, same prepared sheet and parameter remain exact
@@ -281,7 +279,6 @@ def quotient_equivalent {differential : OddPowerDifferential curve.polynomial}
 
 end Coefficient
 
-set_option genInjectivity false in
 /-- A finite original process request retaining the actual numerical presentation and whole cap-form coefficient. -/
 structure Reading (differential : OddPowerDifferential curve.polynomial)
     (cap : ReciprocalInnerInverse.Data curve collar) (parameter : Canonical)

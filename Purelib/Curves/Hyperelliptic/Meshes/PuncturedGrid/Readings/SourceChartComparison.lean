@@ -148,7 +148,6 @@ bank. -/
     ({ vertices := vertices, frames := frames, edges := edges, mesh := mesh } :
       Purelib.Riemann.Meshes.LiftedPuncturedGrid base)
 
-set_option genInjectivity false in
 /-- The original single differential, bank and reading at one selected stage. No mixed coefficient or additional reading
 is introduced. -/
 structure SingleReadings (domains : DomainFamily owner) (differential : Differentials.Basic.Differential genus) where
@@ -184,7 +183,6 @@ namespace SingleReadings
 
 end SingleReadings
 
-set_option genInjectivity false in
 /-- Both original differential banks and their readings at one retained stage.
 
 The original mesh owner and dependent banks are retained unchanged. No mixing coefficient or mixed numerical reading is
@@ -233,7 +231,6 @@ namespace PairedReadings
 
 end PairedReadings
 
-set_option genInjectivity false in
 /-- Retain both actual numerical banks/readings at the supplied common stage. -/
 structure MixedReadings (domains : DomainFamily owner)
     (leftDifferential rightDifferential : Differentials.Basic.Differential genus) (coefficient :
@@ -307,7 +304,6 @@ end MixedReadings
   owner.mesh.triangles.length)) :=
   sources.map (fun source => source.increment values)
 
-set_option genInjectivity false in
 /-- A reusable actual source polygon, with executable one-pass summary data. -/
 structure SourceObservations (values : Values owner) (sources : List (SewnPrimitiveContacts.SourceEdge
   owner.mesh.triangles.length)) where
@@ -380,7 +376,6 @@ summary. -/
     (reindexSummary firstReadback.symm source.summary)
     (reindexSummary secondReadback.symm chartSummary)
 
-set_option genInjectivity false in
 /-- Source-identity, chart-specification and pair-readback laws for `Comparison`. -/
 structure ComparisonLaws (values : Values owner)
     (sources : List (SewnPrimitiveContacts.SourceEdge owner.mesh.triangles.length))
@@ -401,7 +396,6 @@ structure ComparisonLaws (values : Values owner)
   /-- The retained pair count equals the complete original source occurrence count. -/
   count_readback : pairs.length = sources.length
 
-set_option genInjectivity false in
 /-- Cached observations beneath a single or mixed source/chart request. The typed request bridge retains the actual
 signed location/chart witnesses. -/
 structure Comparison (values : Values owner)

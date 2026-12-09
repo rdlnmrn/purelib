@@ -39,7 +39,6 @@ namespace Mesh
 
 variable {Parent : Type}
 
-set_option genInjectivity false in
 /-- A proper refined rectangle retaining its exact original parent and box refinement. -/
 structure Leaf (parentBox : Parent → Box) where
   /-- The same original parent owning this refined rectangle. -/
@@ -124,7 +123,6 @@ theorem refined_boundary (parentBox : Parent → Box) (primitive : Gaussian.Basi
 
 end Mesh
 
-set_option genInjectivity false in
 /-- An incidence-certified coordinate mesh retaining its original owner and parent rectangle bank.
 
 The owner and exact parent spine remain indices. Each leaf retains an

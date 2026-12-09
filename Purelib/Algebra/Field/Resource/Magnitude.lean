@@ -30,7 +30,6 @@ recursions gives source-only bounds for every coefficient record they carry.
 
 namespace Purelib.Algebra.Field.Resource.Magnitude
 
-set_option genInjectivity false in
 /-- The finite facts needed to account for one normalized field operation.
 
 The retained magnitude and one-operation envelope bound every actual field

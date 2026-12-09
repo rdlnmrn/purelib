@@ -454,7 +454,6 @@ abbrev EdgeReading (cycle : lifted.Cycle base) (coordinates : HoleBoundary.Coord
 
 namespace BranchOverlaps
 
-set_option genInjectivity false in
 /-- A closed packet's original vertex overlaps and whole-edge readings at a retained cap square.
 
 The original packet remains the parent, with its word length cached for

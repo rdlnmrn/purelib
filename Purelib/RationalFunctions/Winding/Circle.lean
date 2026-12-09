@@ -83,7 +83,6 @@ private theorem cleared_direction (numerator denominator : CoefficientPolynomial
     denominator_eq, Gaussian.Power.realAxis_pow, Gaussian.Power.realAxis_pow]
   exact scalar_product_direction _ _ _ _ denominatorNonzero
 
-set_option genInjectivity false in
 /-- Defining conjugation and dense-product equations for `Paths`. -/
 public structure PathsLaws {numerator denominator : CoefficientPolynomial}
     (numeratorPaths : Boundary.Substitutions numerator) (denominatorPaths : Boundary.Substitutions denominator)
@@ -109,7 +108,6 @@ public structure PathsLaws {numerator denominator : CoefficientPolynomial}
     Pair.Product.productImag numeratorPaths.reciprocal.real numeratorPaths.reciprocal.imaginary
       denominatorPaths.reciprocal.real reciprocalConjugate
 
-set_option genInjectivity false in
 /-- Cached quotient-direction coordinate tables from both same original polynomial chart substitutions.
 
 Both parents remain indices. Conjugating only the denominator's coordinate
@@ -464,7 +462,6 @@ public theorem raw_eq_sub {numerator denominator : CoefficientPolynomial}
   rw [primary, reciprocal, correction (-1) (Or.inl rfl), correction 1 (Or.inr rfl)]
   ring1
 
-set_option genInjectivity false in
 /-- Defining clearance, phase-formula, winding and raw-index equations for `Reading`. -/
 public structure ReadingLaws {numerator denominator : CoefficientPolynomial}
     {numeratorPaths : Boundary.Substitutions numerator} {denominatorPaths : Boundary.Substitutions denominator}
@@ -489,7 +486,6 @@ public structure ReadingLaws {numerator denominator : CoefficientPolynomial}
   /-- The actual oriented raw index is exactly four times the returned winding. -/
   raw_eq : raw paths = 4 * winding
 
-set_option genInjectivity false in
 /-- An independent whole-circle quotient-direction phase computation retaining the same original inputs.
 
 Both original phase calls consume the actual cached product coordinates and

@@ -81,7 +81,6 @@ integer-count condition.
   (∀ side, sourceViews side = (bank.programs side).geometric) ∧
   (∀ side, scaledViews side = (programs side).geometric)
 
-set_option genInjectivity false in
 /-- Retained weighted parameter matrices, denominator floors, tangent bounds and remainder bounds. -/
 structure Weights where
   /-- The actual cached weighted parameter matrices. -/
@@ -93,7 +92,6 @@ structure Weights where
   /-- The actual retained rational parameter remainder bounds. -/
   remainders : VectorData Rational 4
 
-set_option genInjectivity false in
 /-- Retained shared scalar factor, coherent operand, scaled source programs, heads and geometric views. -/
 structure Scaled where
   /-- The one shared original Gaussian scalar factor. -/
@@ -111,7 +109,6 @@ structure Scaled where
 
 end ParameterImages
 
-set_option genInjectivity false in
 /-- The original source/map image data and literal provenance retained as one nominal structure.
 
 Each original Prepared already owns its actual Differential, so the structure
@@ -329,7 +326,6 @@ source comparison, normalized reading or selected integer is a premise.
 
 end Prefix
 
-set_option genInjectivity false in
 /-- A source/map image bank retains the actual original prefix interval, map, program, head and sampling views.
 
 This nominal structure is indexed by the original Prefix and image bank. An

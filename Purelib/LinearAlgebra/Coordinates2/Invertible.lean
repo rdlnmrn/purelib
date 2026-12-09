@@ -51,7 +51,6 @@ theorem determinant_normalized_adjugate (matrix : Matrix2 K) (nonzero : matrix.d
         matrix.determinant⁻¹ * (matrix.determinant * matrix.determinant⁻¹) := by ring1
     _ = matrix.determinant⁻¹ := by rw [ExplicitField.mul_inv_cancel _ nonzero, mul_one]
 
-set_option genInjectivity false in
 /-- An original two-by-two matrix with its nonzero determinant certificate.
 
 The retained matrix is the input owner for each operation. Its determinant

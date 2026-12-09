@@ -335,7 +335,6 @@ theorem resumeProtocolWith_replay {OuterQuestion OuterReply Error : Type} [Decid
       .ok ((resumeProtocolWith point handler invalid request choice pending).run oracle).value :=
   (resumeProtocolWith point handler invalid request choice pending).replayExact_run oracle
 
-set_option genInjectivity false in
 /-- A stopped fresh mesh retains its certified cells and its actual displayed numerical prefix.
 
 The failed occurrence and untouched suffix belong to the original ordered
@@ -504,7 +503,6 @@ abbrev CommonBatch (previous : NumericalFrontier Horner.Real.source)
     (entry : CommonEntry previous cached request fresh refinement) :=
   Common.Observation.entryQuery refinement entry
 
-set_option genInjectivity false in
 /-- A stopped common refinement retains its actual fresh owner, ordered prefix and failed point. -/
 structure CommonStop (prepared : Preparation Horner.Real.modulus)
     (previous : NumericalFrontier Horner.Real.source) (cached : List (NumericalPoint Horner.Real.source))
@@ -1253,7 +1251,6 @@ theorem resumeCommonProtocolWith_trace {OuterQuestion OuterReply Error : Type}
   let producer := NumericalFrontier.Continuous.producer Horner.Real.modulus
   Producer.effectiveBank state.1 (producer.retainedReadings state.2)
 
-set_option genInjectivity false in
 /-- A stopped finite history retains the actual fresh or common-stage progress. -/
 inductive FiniteHistoryStop (state : Real.integrationProcess.State) (request : AccuracyRequest) (Error : Type) where
   /-- The fresh mesh stopped before its common refinement was constructed. -/

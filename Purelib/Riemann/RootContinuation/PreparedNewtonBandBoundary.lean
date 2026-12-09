@@ -175,7 +175,6 @@ open Purelib.Riemann.Topology in
 
 end PreparedBandRequest
 
-set_option genInjectivity false in
 open Purelib.Curves.Hyperelliptic.Integration in
 open Purelib.Integration.Polynomial.Gaussian.Path in
 open Purelib.Riemann.RootContinuation in
@@ -321,7 +320,6 @@ theorem bound (boundary : PreparedBoundaryTraversal request owner sheet) :
 
 end PreparedBoundaryTraversal
 
-set_option genInjectivity false in
 open Purelib.Curves.Hyperelliptic.Integration in
 open Purelib.Data.Rat in
 /-- A retained prepared boundary with a side target of one sixteenth the original target and exact final payment.

@@ -58,7 +58,6 @@ abbrev Coordinates (basis : Hermite blocks differences word) := basis.inverse.in
 
 namespace Request
 
-set_option genInjectivity false in
 /-- Nonnegativity and defining equalities for cached Hermite coordinate and coefficient weights. -/
 structure WeightsLaws (basis : Hermite blocks differences word) (weight : Weight K) (gain : Rational)
     (coefficients : Vec K word.length) (coordinateWeights : Rectangular Rational word.length word.length)
@@ -76,7 +75,6 @@ structure WeightsLaws (basis : Hermite blocks differences word) (weight : Weight
   /-- Amplification uses the same finite factor, fixed gain and original inverse weights. -/
   amplification_eq : amplification = factor * factor * gain * coordinateTotal
 
-set_option genInjectivity false in
 /-- Source-fixed coordinate/coefficient weight caches and finite amplification bound. -/
 structure Weights (basis : Hermite blocks differences word) (weight : Weight K) (gain : Rational)
     (coefficients : Vec K word.length) where
@@ -135,7 +133,6 @@ theorem amplification_eq {basis : Hermite blocks differences word} {weight : Wei
 
 end Weights
 
-set_option genInjectivity false in
 /-- Pre-observation outside-floor thresholds, partial-inverse width, and common late starting index. -/
 structure Window (floor lower target amplification : Rational) (dimension : Nat) where
   /-- The common original outside floor is strictly above one. -/
@@ -158,7 +155,6 @@ structure Window (floor lower target amplification : Rational) (dimension : Nat)
   /-- The complete late window starts at the original inverse request's sufficient common index. -/
   start_eq : start = inverse.index
 
-set_option genInjectivity false in
 /-- Materialized formal late row table, combined vector, and weight-bounded application caches. -/
 structure LateSystem (basis : Hermite blocks differences word) (weight : Weight K)
     (coefficients : Vec K word.length) (start : Nat) where
@@ -175,7 +171,6 @@ structure LateSystem (basis : Hermite blocks differences word) (weight : Weight 
   /-- Paid source weights for the original full inverse acting on the retained late combination. -/
   extraction : Reading.Application weight (Coordinates basis) values
 
-set_option genInjectivity false in
 /-- Defining equalities for the transition propagation error scan and tolerance width. -/
 structure ErrorBudgetLaws (basis : Hermite blocks differences word) (weight : Weight K)
     (values : Vec K word.length)
@@ -193,7 +188,6 @@ structure ErrorBudgetLaws (basis : Hermite blocks differences word) (weight : We
   /-- The tolerance pays the same partial inverse and original row-error total. -/
   width_eq : width = SmallWidth.shrinkingWidth (factor * inverseWidth ^ 2 * errorTotal) (lower / 8)
 
-set_option genInjectivity false in
 /-- Transition propagation error scan and source-fixed multiplication-error tolerance width. -/
 structure ErrorBudget (basis : Hermite blocks differences word) (weight : Weight K) (gain : Rational)
     (coefficients values : Vec K word.length)
@@ -258,7 +252,6 @@ end ErrorBudget
 
 end Request
 
-set_option genInjectivity false in
 /-- Source-fixed caches paying recovery of one queried physical outside coordinate.
 
 The physical coefficient threshold and desired window bound precede every
@@ -490,7 +483,6 @@ variable {coefficients : Vec K word.length} {selected : Fin blocks.length → Bo
 
 namespace Observation
 
-set_option genInjectivity false in
 /-- Observed physical roots, selected outside reciprocals, and physical transition matrix. -/
 structure RootData (basis : Hermite blocks differences word) (selected : Fin blocks.length → Bool)
     {scalar : Canonical → K} (reading : GaussianReading weight scalar) where
@@ -507,7 +499,6 @@ structure RootData (basis : Hermite blocks differences word) (selected : Fin blo
   /-- The physical transition uses the same original word and occurrence cache. -/
   transition_eq : transition = Shift.transition (fun tag => roots tag) word basis.occurrences
 
-set_option genInjectivity false in
 /-- Once-read Gaussian coordinate inverse, coefficient vector, and late-window values. -/
 structure Readbacks (request : Request basis weight gain coefficients selected floor lower target)
     {scalar : Canonical → K} (reading : GaussianReading weight scalar) where
@@ -524,7 +515,6 @@ structure Readbacks (request : Request basis weight gain coefficients selected f
   /-- Every observed late entry reads the same retained original combination. -/
   values_eq : ∀ row, values row = reading.read (request.late.values row)
 
-set_option genInjectivity false in
 /-- Defining equalities for the outside-only partial inverse, observed recovery actions, and search. -/
 structure RecoveryActionLaws (request : Request basis weight gain coefficients selected floor lower target)
     (reciprocals : Vec Canonical blocks.length) (coordinates : SquareMatrix Canonical word.length)
@@ -541,7 +531,6 @@ structure RecoveryActionLaws (request : Request basis weight gain coefficients s
   search_eq : search = (List.ofFn fun index : Fin word.length => index).find?
     (fun index => decide (target < Norm.Basic.normSq (values index)))
 
-set_option genInjectivity false in
 /-- Outside-only partial inverse, two-stage observed recovery actions, and late-window search. -/
 structure RecoveryAction (request : Request basis weight gain coefficients selected floor lower target)
     (reciprocals : Vec Canonical blocks.length) (coordinates : SquareMatrix Canonical word.length)
@@ -597,7 +586,6 @@ end RecoveryAction
 
 end Observation
 
-set_option genInjectivity false in
 /-- One actual Gaussian observation of the same requested original complete late window.
 
 The root readbacks, coordinate matrix, coefficient vector and late values
@@ -838,7 +826,6 @@ theorem coefficient_small (observed : Observation request reading) (gainEq : rea
   rewrite [identity]
   exact estimate.trans_lt (strict.trans desired)
 
-set_option genInjectivity false in
 /-- The actual finite-window search either exhibits a large reading or retains the physical threshold failure.
 
 Inconclusivity concerns the same observed coefficient only. It establishes

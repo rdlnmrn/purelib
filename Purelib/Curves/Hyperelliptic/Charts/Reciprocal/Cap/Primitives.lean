@@ -223,7 +223,6 @@ variable {curve : HyperellipticCurve genus} {collar :
   ReciprocalExteriorCollar.Data curve}
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives in
-set_option genInjectivity false in
 /-- Refinement, substitution, coefficient, factor and derivative laws for a cap primitive sample. -/
 structure SampleLaws (data : ReciprocalInnerInverse.Data curve collar) (differential : Differential genus)
     (index : Nat) (box : Box)
@@ -250,7 +249,6 @@ structure SampleLaws (data : ReciprocalInnerInverse.Data curve collar) (differen
       (HyperellipticReciprocal.reversedDifferential differential).exponent * inverse.value.eval coordinate
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives in
-set_option genInjectivity false in
 /-- Cached finite polynomial differential and primitive data at one retained cap-model refinement.
 
 The original inverse-root model, power substitution, primitive factor and derivative identities remain attached to the

@@ -50,7 +50,6 @@ end BoundProcess
 
 /-! ## Pairing one-sided observations -/
 
-set_option genInjectivity false in
 /-- One compatible lower/upper observation at explicitly displayed states. -/
 structure PairedObservation (lower : Approximation.LowerProcess) (upper :
   Approximation.UpperProcess) where
@@ -130,7 +129,6 @@ end Refines
 
 end PairedObservation
 
-set_option genInjectivity false in
 /-- A lower/upper pair equipped with an executable finite gap modulus. This extra request data, not one-sided
 monotonicity alone, licenses conversion to a located two-sided process. -/
 structure LocatedPair (lower : Approximation.LowerProcess) (upper :

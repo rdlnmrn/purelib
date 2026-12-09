@@ -46,7 +46,6 @@ abbrev GaussianPolynomial := Polynomial.Dense.Gaussian.Basic.CanonicalCoefficien
 
 open Purelib.Polynomial.Dense.Basic.DensePolynomial
 
-set_option genInjectivity false in
 /-- Distinct finite observations away from a polynomial's zeros, with a cached exclusion polynomial.
 
 The retained avoidance polynomial vanishes at every existing observation. A point where it is nonzero is both fresh and

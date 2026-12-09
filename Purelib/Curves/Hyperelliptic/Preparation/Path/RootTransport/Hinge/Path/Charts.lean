@@ -20,7 +20,6 @@ open RootFamilyTrace.Projected.PhaseTransport (WordTransport)
 
 namespace RootHinge.Following
 
-set_option genInjectivity false in
 /-- Exact junction, phase-transport, word-transport and terminal-chart laws for `LegCharts`. -/
 public structure LegChartsLaws {family : DenseBivariate Canonical} {count : Nat}
     (frame : IncomingFrame family count) {nextOrigin nextDirection : Canonical}
@@ -42,7 +41,6 @@ public structure LegChartsLaws {family : DenseBivariate Canonical} {count : Nat}
   /-- The terminal chart is this leg's actual last chart. -/
   terminal_eq : terminal = leg.terminalChart
 
-set_option genInjectivity false in
 /-- Retained junction, cell phases, signed words, and terminal chart for one continued hinge leg. -/
 public structure LegCharts {family : DenseBivariate Canonical} {count : Nat}
     (frame : IncomingFrame family count) {nextOrigin nextDirection : Canonical}
@@ -114,7 +112,6 @@ public theorem terminal_eq {family : DenseBivariate Canonical} {count : Nat}
 
 end LegCharts
 
-set_option genInjectivity false in
 /-- Exact original cell switches and paid junctions on one finite retained affine path.
 
 Within each successful leg its phase transport follows the literal
@@ -187,7 +184,6 @@ variable {family : DenseBivariate Canonical} {origin direction : Canonical} {int
   (following : RootHinge.Following family (initial.polynomialAt interval.lower).natDegree
     first.terminalFibre first.terminal.val path rfl)
 
-set_option genInjectivity false in
 /-- Keep the original first leg's cells with the junctions and cell switches of the retained tail. -/
 public structure PathChartTransport where
   /-- The actual first leg's original ordered cell switches. -/

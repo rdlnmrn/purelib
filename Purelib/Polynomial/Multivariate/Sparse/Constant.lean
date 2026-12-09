@@ -17,7 +17,6 @@ namespace Purelib.Polynomial.Multivariate.Sparse
 
 variable {R : Type} [Zero R] [Add R] [DecidableEq R] {arity : Nat}
 
-set_option genInjectivity false in
 /-- A canonical polynomial's exact constant reading or its retained formal variable terms. -/
 inductive ConstantView (polynomial : Sparse R arity) where
   /-- Retain the exact coefficient and a proof of the whole constant normal form. -/

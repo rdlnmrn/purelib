@@ -43,7 +43,6 @@ variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
   {retained : ReciprocalPreparation charts rows start}
   {neighborhoods : Neighborhoods curve} {higher : 1 < curve.polynomial.natDegree} {movementStart : Nat}
 
-set_option genInjectivity false in
 /-- Retained regular-face selections, native and coarse word prefixes, incoming actions and sheet words. -/
 public structure PerimeterWords
     (saved : BoundaryGrid retained neighborhoods higher movementStart) where
@@ -65,7 +64,6 @@ public structure PerimeterWords
   /-- The materialized original physical word of every initial sheet at those same incoming actions. -/
   sheetWords : FrameSources.SheetWords saved.occurrences incoming.values
 
-set_option genInjectivity false in
 /-- All original source payments and their same retained physical perimeter caches.
 
 The common branch and infinity bank precede every signed callback. The

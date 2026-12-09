@@ -147,7 +147,6 @@ attribute [local irreducible]
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- The actual chosen search, targets, source models and old-path observation/comparison execution are retained whole.
 
 The original geometric subdivision, center family and covering patches are

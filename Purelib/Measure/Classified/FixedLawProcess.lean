@@ -29,7 +29,6 @@ namespace Purelib.Measure
 
 /-! ## Arbitrarily accurate finite classifications -/
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- Retain a refinable classification procedure for one exact distribution and Boolean event.
 

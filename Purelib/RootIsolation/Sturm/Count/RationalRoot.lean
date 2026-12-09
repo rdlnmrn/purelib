@@ -26,7 +26,6 @@ open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
 open Purelib.Polynomial.Dense.Rational.CauchyIndex
 
-set_option genInjectivity false in
 /-- A positive rational radius isolating the center from every other root in any ordered realization. -/
 structure RationalRootNeighborhood (p : CoordinatePolynomial) (center limit : Rational) where
   /-- Radius of the two-sided open isolating interval. -/
@@ -123,7 +122,6 @@ theorem exists_punctured_radius (p : CoordinatePolynomial) (nz : p.isZero = fals
       ((congrArg (· * _) root.is_root).trans (zero_mul _)))
   exact ⟨w.radius, w.positive, fun ⟨root⟩ => w.left_empty ⟨liftRoot root⟩,
     fun ⟨root⟩ => w.right_empty ⟨liftRoot root⟩⟩
-set_option genInjectivity false in
 /-- A regular-endpoint subcell retaining every strict interior root in its original ordered field. -/
 structure RegularInterior (p : CoordinatePolynomial) (outer : Interval.Proper.Cell) where
   /-- The retained subcell. -/

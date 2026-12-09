@@ -42,7 +42,6 @@ public abbrev NamedLeaf (system : NormalEquations equation ray) (box : Box) :=
   | .pivot _ _ _ => True
   | .determinant _ _ _ _ _ => True
 
-set_option genInjectivity false in
 /-- The inspection of one actual leaf keeps original excluded ranges, a checked name, or the failed attempt. -/
 public inductive NamedInspection (system : NormalEquations equation ray) (box : Box) where
   /-- The original range or the original contraction fully resolves the leaf. -/
@@ -116,7 +115,6 @@ public def verify (scan : NamedScan system partition) : FiniteCheck (fun index =
 
 end NamedScan
 
-set_option genInjectivity false in
 /-- A complete finite census of the original level's signed normal preimages in the original partition. -/
 public structure Named (system : NormalEquations equation ray) (partition : box.Partition) where
   /-- The actual retained original leaf scan, in its original bounded order. -/
@@ -171,7 +169,6 @@ private theorem cutoff_le (census : Named system partition) (index : Fin partiti
     census.cutoff ≤ leafCutoff (census.leaf index) :=
   positiveMinimum_le_of_mem (mem_ofFn.mpr ⟨index, rfl⟩)
 
-set_option genInjectivity false in
 /-- An actual sufficiently accurate point is assigned to its unique named original leaf. -/
 public structure Assignment (census : Named system partition) (point : Vector3 Rational) where
   /-- The exact original bounded leaf found by point lookup. -/

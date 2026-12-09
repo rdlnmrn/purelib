@@ -31,7 +31,6 @@ def roundedCenter (box : Box) (epsilon : Fraction.Rational) (extraBits : Nat)
 
 namespace Replay
 
-set_option genInjectivity false in
 /-- Integer grid coordinates retained for finite replay.
 
 The record stores the proposed real and imaginary floors; a replay checker supplies the separate arithmetic validation.

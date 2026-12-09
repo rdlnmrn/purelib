@@ -106,7 +106,6 @@ abbrev EdgeRequest (domains : Face.DomainBanks.FaceDomainBank frames
       base.faces.regulars[paired.cell.located.index.val].cell.box (FaceCorners.quad.edge
       paired.cell.geometry.side.kind).finish) target numerator
 
-set_option genInjectivity false in
 /-- The dependent original edge-request spine of a retained paired walk.
 
 Each head request retains its paired edge and the unchanged dependent tail.
@@ -189,7 +188,6 @@ theorem term_bound {sampleIndex : Nat} {numerics :
 end Requests
 end PairedWalk
 
-set_option genInjectivity false in
 /-- Positivity, source, count, allowance and stage-readback laws for `PairedWalkRequest`. -/
 structure PairedWalkRequestLaws (domains : Face.DomainBanks.FaceDomainBank frames base.faces.regulars)
     (differential : Differentials.Basic.Differential genus)
@@ -212,7 +210,6 @@ structure PairedWalkRequestLaws (domains : Face.DomainBanks.FaceDomainBank frame
   /-- The cached stage equals the maximum of the original edge-request stages. -/
   index_eq : index = requests.index
 
-set_option genInjectivity false in
 /-- A paid cancellation request for an original paired walk.
 
 Retain both ordered source lists, their exact edge count, each local request and the common sufficient stage. -/

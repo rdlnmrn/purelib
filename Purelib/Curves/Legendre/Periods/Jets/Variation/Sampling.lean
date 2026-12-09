@@ -50,7 +50,6 @@ theorem paid_residual_le {parameter increment : Canonical}
   rewrite [Fraction.Field.one_mul]
   exact sample.reading_residual_lt.le.trans_eq accuracy_eq
 
-set_option genInjectivity false in
 /-- Retained inverse-root, cubic-composition, value-row and first-derivative scalar certificate caches for
 `SampledJet`. -/
 structure SampledJetCertificates (increment : Canonical) where
@@ -63,7 +62,6 @@ structure SampledJetCertificates (increment : Canonical) where
   /-- The original first derivative-row scalar certificate bank. -/
   first : Fin 2 → Quadratic.Basic.Certificate increment
 
-set_option genInjectivity false in
 /-- Residual-accuracy and scalar-certificate readback laws for `SampledJet`. -/
 structure SampledJetLaws (parameter increment point : Canonical)
     (source : CertifiedSquareRoot.Certificate (Polynomials.curveValue parameter point))
@@ -99,7 +97,6 @@ structure SampledJetLaws (parameter increment point : Canonical)
     ((Specification.firstDerivativeSpecification parameter coordinate).scale *
       (Specification.firstDerivativeSpecification parameter coordinate).numerator.eval point)
 
-set_option genInjectivity false in
 /-- Two exact paid root observations, their candidate clearance and shared scalar inverse/cubic caches.
 
 The distinct original certificates index their actual states and observations.
@@ -340,7 +337,6 @@ theorem ofObservations_clearance : (ofObservations parameter increment point sou
 
 end ObservationReadbacks
 
-set_option genInjectivity false in
 /-- An original signed-window view retaining one exact sampled core and both candidate containments.
 
 The original window and outside-side owner remain indices. The core is stored

@@ -31,7 +31,6 @@ variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {neighborhoods : Branches.Neighborhoods curve} {index : Fin curve.polynomial.natDegree}
   {center : Coordinate neighborhoods index 0 (neighborhoods.zero_inside index)} {stage : Nat}
 
-set_option genInjectivity false in
 /-- The finite model from one paid original branch-center coordinate.
 
 The original derivative polynomial, its value at the retained reading,

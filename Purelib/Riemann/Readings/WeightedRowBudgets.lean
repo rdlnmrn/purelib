@@ -54,28 +54,12 @@ the allocation never assumes that the change of basis has unit norm.
 namespace Purelib.Riemann.Readings.WeightedRowBudgets
 
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
-open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_zero sumFin_ite_eq)
+open Purelib.Algebra.FiniteSum.Fin (sumFin)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
 open Purelib.Riemann.Periods.WeightedPeriods (Coordinate Coefficients)
-
-/-- A finite sum of pointwise nonnegative rational coordinates is nonnegative. -/
-private theorem sum_nonnegative {count : Nat} (values : Fin count → Coordinate)
-    (nonnegative : ∀ index, 0 ≤ values index) : 0 ≤ sumFin values := by
-  have estimate := Order.Positivity.sumFin_mono (fun _ => 0) values nonnegative
-  simpa only [sumFin_zero] using estimate
-
-/-- Every entry of a nonnegative finite rational family is at most its sum. -/
-private theorem term_le_sum {count : Nat} (values : Fin count → Coordinate)
-    (nonnegative : ∀ index, 0 ≤ values index) (index : Fin count) : values index ≤ sumFin values := by
-  have estimate := Order.Positivity.sumFin_mono (fun next => if next = index then values next else 0) values (by
-    intro next
-    by_cases same : next = index
-    · rw [ite_eq_left same]
-    · rw [ite_eq_right same]; exact nonnegative next)
-  simpa only [sumFin_ite_eq] using estimate
 
 /-- A retained coefficient row scales a uniform primitive-point bound by its cached coefficient mass. -/
 theorem Coefficients.point_bounded {count : Nat} {weights : Data.Vector Int count} (coefficients :
@@ -93,7 +77,6 @@ theorem Coefficients.point_bounded {count : Nat} {weights : Data.Vector Int coun
     rw [coefficients.combine_eq, coefficients.charge_constant] at estimate
     exact estimate
 
-set_option genInjectivity false in
 /-- A bank of retained coefficient rows with exact cached masses and total amplification.
 
 Each row remains indexed by its original weight vector; cached masses and their finite total are certified against those
@@ -135,7 +118,7 @@ def build (weights : Data.Vector (Data.Vector Int count) rows) :
 theorem total_nonnegative (bank : CoefficientRows weights) : 0 ≤ bank.total :=
   by
   rw [bank.total_eq]
-  exact sum_nonnegative _ (fun row => by
+  exact Order.weight_sum_nonnegative _ (fun row => by
       rw [bank.masses_eq];
       exact (bank.coefficients.get row).mass_nonnegative)
 
@@ -143,7 +126,7 @@ theorem total_nonnegative (bank : CoefficientRows weights) : 0 ≤ bank.total :=
 theorem mass_le_total (bank : CoefficientRows weights) (row : Fin rows) :
   (bank.coefficients.get row).mass ≤ bank.total := by
   rw [bank.total_eq, ← bank.masses_eq]
-  exact term_le_sum _ (fun row => by
+  exact Order.weight_le_sum _ (fun row => by
       rw [bank.masses_eq];
       exact (bank.coefficients.get row).mass_nonnegative) row
 
@@ -162,17 +145,8 @@ theorem perComponent_positive (bank : CoefficientRows weights) {target :
 /-- The total coefficient amplification times the allocated tolerance is strictly below the positive target. -/
 theorem total_mul_perComponent_lt (bank : CoefficientRows weights) {target :
   Coordinate} (positive : 0 < target) :
-    bank.total * bank.perComponent target < target := by
-  have extra := Fraction.Order.Arithmetic.add_lt_add_right_direct (by decide : (0 : Coordinate) < 1)
-    bank.total
-  rw [zero_add, add_comm 1] at extra
-  have denominatorPositive := bank.total_nonnegative.trans_lt extra
-  have paid : (bank.total + 1) * bank.perComponent target = target := by
-    rw [perComponent, Weighted.allowance,
-      Fraction.Field.mul_comm]
-    exact Fraction.Field.div_mul_cancel_of_ne _ _ denominatorPositive.ne'
-  exact (Fraction.Order.Arithmetic.mul_lt_mul_of_pos_right_direct extra
-    (bank.perComponent_positive positive)).trans_eq paid
+    bank.total * bank.perComponent target < target :=
+  Weighted.mul_allowance_lt positive bank.total_nonnegative
 
 /-- The common component tolerance pays both primitive components of every retained coefficient row. -/
 theorem point_accurate (bank : CoefficientRows weights) (values : Fin count →

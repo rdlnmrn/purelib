@@ -27,7 +27,6 @@ namespace Purelib.Data.Nat.Divisibility.Witness
 
 /-! ## The final finite orbit deduction -/
 
-set_option genInjectivity false in
 /-- Retain a natural factor witnessing a multiple of a positive degree.
 
 The liftWinding field is executable natural data, and power_identity certifies

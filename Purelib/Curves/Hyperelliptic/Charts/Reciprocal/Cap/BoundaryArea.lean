@@ -81,7 +81,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {collar :
     ((HyperellipticReciprocal.polynomial curve).eval collar.box.anchor)}
   {differential : Differentials.Basic.Differential genus}
 
-set_option genInjectivity false in
 /-- A joined cap comparison and closing request with separate total and area targets.
 
 The total comparison receives one quarter of its target; closing retains the original endpoint requests. -/
@@ -117,7 +116,6 @@ variable {data : Data cap owner differential} {totalTarget areaTarget :
 theorem floor_le (request : AreaRequest data totalTarget areaTarget floor)
   : floor ≤ request.index := request.comparison.floor_le
 
-set_option genInjectivity false in
 /-- Retained joined comparison, closing readings, endpoint connector and closed polygon for `Evaluation`. -/
 structure EvaluationReadings (request : AreaRequest data totalTarget areaTarget floor)
     {capIndex : Nat} {box : Rational.Box} (sample : Primitives.Sample cap differential capIndex box) where
@@ -131,7 +129,6 @@ structure EvaluationReadings (request : AreaRequest data totalTarget areaTarget 
   polygon : Path.IncrementArea.Summary
     ((joined.connections.map (fun block => block.1 :: block.2)).flatten ++ [connector])
 
-set_option genInjectivity false in
 /-- Closing-reading count, stage-index and connector laws for `Evaluation`. -/
 structure EvaluationClosingLaws (request : AreaRequest data totalTarget areaTarget floor)
     {capIndex : Nat} {box : Rational.Box} (sample : Primitives.Sample cap differential capIndex box)
@@ -153,7 +150,6 @@ structure EvaluationClosingLaws (request : AreaRequest data totalTarget areaTarg
   /-- The actual connector magnitude is below one quarter of the total target. -/
   connector_small : Gaussian.Norm.Basic.normSq readings.connector < totalTarget / 4
 
-set_option genInjectivity false in
 /-- Closed-polygon total, area and accuracy laws for `Evaluation`. -/
 structure EvaluationPolygonLaws (request : AreaRequest data totalTarget areaTarget floor)
     {capIndex : Nat} {box : Rational.Box} (sample : Primitives.Sample cap differential capIndex box)
@@ -167,7 +163,6 @@ structure EvaluationPolygonLaws (request : AreaRequest data totalTarget areaTarg
   /-- Their actual areas differ by less than the independently retained area target. -/
   area_close : Gaussian.Norm.Basic.normSq (readings.polygon.area - readings.joined.right.area) < areaTarget
 
-set_option genInjectivity false in
 /-- The actual joined comparison, retained closing readings and closed polygon.
 
 The endpoint connector closes the literal flattened path, preserves its area and retains separate total and area error

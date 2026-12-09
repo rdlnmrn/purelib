@@ -98,7 +98,6 @@ def finiteCoefficientDecision {polynomial : CoefficientPolynomial}
     | .prepared _ result _ => some (.prepared result)
     | .inconclusive _ _ => none
 
-set_option genInjectivity false in
 /-- Apartness of a scanned coefficient, retaining a retry when it supplied the certificate. -/
 inductive TranslatedApartEvidence (first : AlgebraicReading) :
     Residual.Origin.MonomialInspection first.2.residual → Type 1 where
@@ -126,7 +125,6 @@ def TranslatedApartEvidence.prepared {first : AlgebraicReading}
   | .independent _ prepared => prepared
   | .retried _ _ _ _ _ _ _ _ prepared _ => prepared
 
-set_option genInjectivity false in
 /-- A bounded scan retaining every original observation and the uninspected suffix.
 
 Each inspected zero consumes one pass. The first apart coefficient stops the
@@ -390,7 +388,6 @@ def TranslatedScan.coefficientShift : {coefficients : List AlgebraicReading} →
   | _, _, .reusedZero _ _ _ _ _ _ identity _, 0 => identity
   | _, _, .reusedZero _ _ _ _ _ _ _ tail, degree + 1 => tail.coefficientShift degree
 
-set_option genInjectivity false in
 /-- A scan's actual first-apart result with its coefficient shift and uniqueness. -/
 structure TranslatedScan.CoefficientOrder {coefficients : List AlgebraicReading} {budget : Nat}
     (scan : TranslatedScan coefficients budget) where
@@ -670,7 +667,6 @@ def CandidateEventEvaluation.scanTranslated_factor {n : Nat} {piece : RawPiece n
       (spectralPowerProduct coordinate scan.count (evaluateTranslated coordinate scan.remaining)).channel.name :=
   (evaluation.translated_readback coordinate).symm.trans (scan.factor coordinate)
 
-set_option genInjectivity false in
 /-- An observed coefficient order together with maximality against finite polynomial factors. -/
 structure TranslatedScan.PolynomialOrder {coefficients : List AlgebraicReading} {budget : Nat}
     (scan : TranslatedScan coefficients budget) where
@@ -703,7 +699,6 @@ variable
   {source : EventCandidateSource root view input} {index : ResultIndex source.isolation}
   {table : CoefficientTable} {tableEq : table = progressiveTail view root.value}
 
-set_option genInjectivity false in
 /-- An observed candidate order with maximality for its original characteristic fibre. -/
 structure CandidateEventEvaluation.PolynomialOrder
     (evaluation : CandidateEventEvaluation source index table tableEq) {budget : Nat}

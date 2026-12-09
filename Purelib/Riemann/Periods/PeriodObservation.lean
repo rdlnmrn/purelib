@@ -59,7 +59,6 @@ variable {genus : Nat} {curve : Curves.Hyperelliptic.Basic.HyperellipticCurve ge
 
 open Purelib.Curves in
 open Purelib.Integration in
-set_option genInjectivity false in
 /-- Numerical and geometric certificates for one retained period observation.
 
 The record links the selected source sample and every consumed reply to the fixed entry's differential and lifted cycle.
@@ -123,7 +122,6 @@ def resumed_traceCertificates (entry : Entry curve) (policy : Policy) (request :
   exact entry.program.certificates (policy.schedule.index exchange.query)
 
 open Purelib.Approximation in
-set_option genInjectivity false in
 /-- Equivalent period outputs with separate certified observations under two policies.
 
 Both policies use the same prepared entry; their finite observations and traces are retained independently. -/

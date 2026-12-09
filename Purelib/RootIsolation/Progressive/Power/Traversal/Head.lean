@@ -34,7 +34,6 @@ open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Gaussian.UnitCircle.Basic (UnitVertex)
 
-set_option genInjectivity false in
 /-- Endpoint observation starts and positive path precision for one traversal phase. -/
 structure PointPhaseEntry where
   /-- Starting observation for the phase's source endpoint. -/
@@ -48,7 +47,6 @@ structure PointPhaseEntry where
 
 constructive_injectivity PointPhaseEntry
 
-set_option genInjectivity false in
 /-- Observation starts and path precisions for the move, rebase, and robust phases of one chain edge. -/
 structure PointPhaseRequest where
   /-- Move-phase endpoint starts and path precision. -/
@@ -89,7 +87,6 @@ theorem robustRequestedPositive (p : PointPhaseRequest) : 0 < p.robustRequested 
 
 end PointPhaseRequest
 
-set_option genInjectivity false in
 /-- Subdivision clock and neighbor comparison starts for one chain edge. -/
 structure PointNeighborStarts where
   /-- Initial subdivision clock. -/
@@ -113,7 +110,6 @@ structure PointNeighborStarts where
 
 constructive_injectivity PointNeighborStarts
 
-set_option genInjectivity false in
 /-- Target/source starts and positive tolerance for one handoff comparison. -/
 structure PointHandoffEntry where
   /-- Target start for the handoff. -/
@@ -127,7 +123,6 @@ structure PointHandoffEntry where
 
 constructive_injectivity PointHandoffEntry
 
-set_option genInjectivity false in
 /-- Phase-to-phase and cross-edge handoff starts and tolerances for one chain edge. -/
 structure PointHandoffRequest where
   /-- Move-to-rebase handoff starts and tolerance. -/
@@ -168,7 +163,6 @@ theorem crossPositive (h : PointHandoffRequest) : 0 < h.crossTolerance := h.cros
 
 end PointHandoffRequest
 
-set_option genInjectivity false in
 /-- Independent finite requests for one original move, rebase and robust edge.
 
 The last cross-edge payment is unused at a final edge. Every tolerance is

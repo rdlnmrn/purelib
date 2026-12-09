@@ -11,7 +11,6 @@ public abbrev Code := Int × Nat
 /-- A display is admissible exactly when its denominator is positive. -/
 @[expose] public def Valid (code : Code) : Prop := 0 < code.2
 
-set_option genInjectivity false in
 /-- The result of checking a fraction display.
 
 A valid result retains denominator positivity. A zero denominator is rejected

@@ -50,7 +50,6 @@ variable {original : ChartArc.Observation arc request}
 public abbrev FrameArcWord (sampled : Observation.AngularObservation original grid) :=
   sampled.path.FrameWord arc.entry.planarClock arc.entry.clockAscending (frameClockAscending arc)
 
-set_option genInjectivity false in
 /-- A ready local word retains the exact angular observation supplied at this original position. -/
 public structure FrameArcReading (outcome : Observation.AngularOutcome original grid) where
   /-- The original cached angular path. -/
@@ -63,7 +62,6 @@ public structure FrameArcReading (outcome : Observation.AngularOutcome original 
   word_eq : sampled.path.checkFrameWord arc.entry.planarClock arc.entry.clockAscending (frameClockAscending arc) =
     .ready word
 
-set_option genInjectivity false in
 /-- A local refusal locates the original cached obstruction or the exact offending frame ray. -/
 public inductive FrameArcObstruction (outcome : Observation.AngularOutcome original grid) where
   /-- The prior angular observation did not reach an observed path. -/
@@ -98,7 +96,6 @@ public abbrev FrameArcAttempts (angles : AngularAttempts observed grid) :=
   DependentVector fun position : Fin orbit.length =>
     Except (FrameArcObstruction (angles.get position).val) (FrameArcReading (angles.get position).val)
 
-set_option genInjectivity false in
 /-- A complete original orbit has a ready local frame word at every occurrence. -/
 public structure FrameWord (angles : AngularAttempts observed grid) where
   /-- The same original indexed frame attempts used for success or refusal. -/
@@ -106,7 +103,6 @@ public structure FrameWord (angles : AngularAttempts observed grid) where
   /-- Each retained attempt contains its original successful reading. -/
   complete : ∀ position, (attempted.get position).toOption.isSome = true
 
-set_option genInjectivity false in
 /-- The frame scan check either retains every word or records one exact obstructed original arc. -/
 public inductive FrameWordOutcome (angles : AngularAttempts observed grid) where
   /-- The actual original arc and its typed failure belong to the retained attempt table. -/

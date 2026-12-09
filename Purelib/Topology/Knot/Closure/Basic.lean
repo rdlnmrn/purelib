@@ -33,7 +33,6 @@ namespace Purelib.Topology.Knot.Braid
 
 /-! ## Finite closures and certified root braids -/
 
-set_option genInjectivity false in
 /-- A finite combinatorial braid closure with its strand count and word.
 
 The word retains the same dimension as the strand set, and its explicit permutation determines the finite component

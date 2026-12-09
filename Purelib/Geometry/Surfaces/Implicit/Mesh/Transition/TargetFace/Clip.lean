@@ -53,7 +53,6 @@ public abbrev Restrictions (face : TargetFace right saved.targetImage)
     (transverse : right.sections.affineDirectionalSlope saved.targetLeaf saved.target.val.index direction ≠ 0) :=
   PlaneRestriction.Bank (fun facet => face.sourceCutPlane facet transverse) (sourceCorner saved)
 
-set_option genInjectivity false in
 /-- A finite local refinement in the actual source parameter triangle.
 
 The target belongs to the original checked parallel transfer. The
@@ -71,7 +70,6 @@ public structure Clipped (face : TargetFace right saved.targetImage)
   /-- The actual local line cuts and selected original corner slots. -/
   cells : HalfspaceClip (PlaneRestriction.Bank.lines restrictions) TargetFaceRows.reference
 
-set_option genInjectivity false in
 /-- The actual local triangle clip or a checked original affine-plane or constant-side exclusion. -/
 public inductive ClipOutcome (face : TargetFace right saved.targetImage)
     (transverse : right.sections.affineDirectionalSlope saved.targetLeaf saved.target.val.index direction ≠ 0) where

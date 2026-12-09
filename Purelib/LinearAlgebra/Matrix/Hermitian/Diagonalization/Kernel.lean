@@ -20,7 +20,6 @@ open Purelib.LinearAlgebra renaming Matrix → SquareMatrix
 open Purelib.LinearAlgebra.Vector.Unit (unitVector unitVector_apply)
 open Multiplication (matrixVector matrixVector_mul matrixVector_scaleIdentity)
 
-set_option genInjectivity false in
 /-- A finite diagonal scan retains a zero coordinate or proves every coordinate nonzero. -/
 inductive ZeroScan {n : Nat} {matrix : SquareMatrix Canonical n}
     (result : Diagonalization matrix) where

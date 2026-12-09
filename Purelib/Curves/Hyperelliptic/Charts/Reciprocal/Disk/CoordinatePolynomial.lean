@@ -121,7 +121,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   {index : Nat} {box : Rational.Box} {capSample :
     Cap.Primitives.Sample cap differential index box}
 
-set_option genInjectivity false in
 /-- The intrinsic reciprocal coordinate polynomial built from the original radicand and retained inverse factors.
 
 The value cache preserves the exact local reciprocal inverse and shared cap inverse polynomials. -/
@@ -183,7 +182,6 @@ end CoordinatePolynomial
 
 namespace CoordinatePolynomial
 
-set_option genInjectivity false in
 /-- Fixed derivative and movement ceilings for the retained intrinsic reciprocal coordinate.
 
 The bounds use the original initial inverse residuals and source displacement, independently of later polynomial stages.

@@ -46,7 +46,6 @@ CCL arithmetic and never complete an input, logarithm, or root stream.
 
 namespace Purelib.RootIsolation.Power.Family
 
-set_option genInjectivity false in
 /-- The exact finite preprocessing behind the public multi-valued root
 operation.  It contains no chosen roots: only a finite list of exact terminals
 and degree-indexed shrinking tracks. -/

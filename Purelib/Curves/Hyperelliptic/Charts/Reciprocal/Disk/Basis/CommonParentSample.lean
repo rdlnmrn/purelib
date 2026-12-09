@@ -309,7 +309,6 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartPaths.
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonConnectorBank (Connectors)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartTraces (Traces)
 
-set_option genInjectivity false in
 /-- The complete acquired trace of one retained common parent.
 
 The sample reuses the actual root readings, original primitive bank and common radial parameters while retaining

@@ -38,7 +38,6 @@ apartness witness indexed by the exact retained denominator state.
 
 namespace Purelib.Approximation.Gaussian.Name.Coherent.Refinement
 
-set_option genInjectivity false in
 /-- Retained automatic-search state for one fixed coherent denominator. `persists` records finite provenance back to the
 denominator's original named state, while `nextIndex` selects the next canonical positive rational request. -/
 structure State (denominator :
@@ -160,7 +159,6 @@ end State.Progress
 
 namespace State
 
-set_option genInjectivity false in
 /-- Finite reflexive-transitive reachability generated only by certified automatic refinement steps. No completed
 execution history is stored. -/
 inductive Reachable {denominator :

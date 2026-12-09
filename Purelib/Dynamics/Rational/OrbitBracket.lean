@@ -62,7 +62,6 @@ theorem eval_returnPoly (P : CoordinatePolynomial) (n : Nat) (x : Rational) :
 @[expose] def sturmCount2 (f : CoordinatePolynomial) (I : Interval.Bounds) : Int :=
   Sturm.cauchyIndex2 (derivative f) f I.lower I.upper
 
-set_option genInjectivity false in
 /-- Certified weak opposite signs of a rational polynomial `f` at the endpoints of `I`. -/
 inductive SignChange (f : CoordinatePolynomial) (I : Interval.Bounds) where
   /-- `f(I.lower) ≤ 0 ≤ f(I.upper)`. -/
@@ -72,7 +71,6 @@ inductive SignChange (f : CoordinatePolynomial) (I : Interval.Bounds) where
 
 constructive_injectivity SignChange
 
-set_option genInjectivity false in
 /-- Output of refining a `SignChange f I` by `k` bisection steps. -/
 structure SignRefinement (f : CoordinatePolynomial) (I : Interval.Bounds) (k : Nat) where
   /-- The refined rational subinterval. -/
@@ -207,7 +205,6 @@ theorem strict_disjoint_ne {I J : Interval.Bounds}
 
 /-! ### Certified rational periodic orbit brackets -/
 
-set_option genInjectivity false in
 /-- A purely rational periodic-orbit bracket for `P ∈ ℚ[X]` of exact minimal period `n ≥ 1`.
 
 Retains a closed rational interval `bracket`, a certified sign change of
@@ -226,7 +223,6 @@ structure RatPeriodicBracket (P : CoordinatePolynomial) (n : Nat) where
 
 constructive_injectivity RatPeriodicBracket
 
-set_option genInjectivity false in
 /-- Output of refining a `RatPeriodicBracket P n` by `k` bisection steps. -/
 structure OrbitRefinement (P : CoordinatePolynomial) (n : Nat)
     (orb : RatPeriodicBracket P n) (k : Nat) where
@@ -296,7 +292,6 @@ end RatPeriodicBracket
 
 /-! ### Universal cycle-closing theorems (decreasing & increasing) -/
 
-set_option genInjectivity false in
 /-- Output of closing a covering cycle `I₀ → … → I₀` into a certified `SignChange` subinterval. -/
 structure ClosedCycle {P : CoordinatePolynomial} {n : Nat} {I₀ : Interval.Bounds}
     {o : Orientation} (chain : CoverChain P n I₀ I₀ o) where
@@ -505,7 +500,6 @@ def closeCycleDec {P : CoordinatePolynomial} {n : Nat} {I₀ : Interval.Bounds}
     rw [hl, hr] at h
     exact h
 
-set_option genInjectivity false in
 /-- Positive clearance preventing an endpoint `e` of `I₀` from trapping an increasing
 covering cycle `chain`: either `P^[n](e) ≠ e` directly, or some intermediate iterate
 `P^[s](e)` (`s ≤ n`) lies strictly outside `chain.region s`. -/
@@ -854,7 +848,6 @@ def closeCycleInc {P : CoordinatePolynomial} {n : Nat} {I₀ : Interval.Bounds}
 
 /-! ### Purely rational Markov covering graphs -/
 
-set_option genInjectivity false in
 /-- A finite purely rational Markov covering graph for `P ∈ ℚ[X]` on `m` proper rational regions. -/
 structure RatMarkovGraph (P : CoordinatePolynomial) (m : Nat) where
   /-- The `m` rational intervals (vertices of the covering graph). -/

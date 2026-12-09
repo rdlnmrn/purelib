@@ -18,7 +18,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 
-set_option genInjectivity false in
 /-- A coherent channel with an operationally equivalent geometric sample program. -/
 structure Reading where
   /-- The original coherent channel. -/

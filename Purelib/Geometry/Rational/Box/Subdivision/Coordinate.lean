@@ -10,7 +10,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 
-set_option genInjectivity false in
 /-- A coordinate cut retains its original parameter box and in-bounds coordinate.
 
 The children retain the source coordinates on both closed boxes. The

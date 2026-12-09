@@ -56,8 +56,6 @@ abbrev Coordinate := Fraction.Rational
 end Offsets
 namespace Offsets
 
-set_option genInjectivity false in
-
 /-- Gaussian increments on the horizontal and vertical edges of a finite rectangular grid.
 
 The two structural arrays retain the different vertex bounds for each edge direction. -/
@@ -82,7 +80,6 @@ def square {columns rows : Nat} (edges : Edges columns rows) (column : Fin colum
     edges.vertical column.castSucc row - edges.horizontal column row.succ
 
 end Offsets.Edges
-set_option genInjectivity false in
 /-- Cached vertex offsets checked against the original spanning-tree equations.
 
 Horizontal edges and the first column retain their exact increment equations. The remaining square defects are bounded

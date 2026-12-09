@@ -118,7 +118,6 @@ def Covered
   ∃ chart, chart ∈ charts source box denominatorMargin marginPositive ∧
     PointCoverage value chart
 
-set_option genInjectivity false in
 /-- Executable proof-bearing form of finite chart coverage. Unlike the propositional `Covered` wrapper, this record can
 be consumed by later finite algorithms without eliminating an existential proposition into data. -/
 structure Coverage

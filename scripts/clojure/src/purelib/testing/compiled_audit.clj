@@ -109,7 +109,7 @@
         stem (str/replace module "." "/") file (t/put! source (str stem ".lean") text)
         output (.resolve objects (str stem ".olean"))]
     (Files/createDirectories (.getParent output) (make-array java.nio.file.attribute.FileAttribute 0))
-    (t/exec! [lean "-E" "warning" (str "--root=" source) "-o" output file]
+    (t/exec! [lean "-E" "warning" "-DgenInjectivity=false" (str "--root=" source) "-o" output file]
              {:environment (assoc environment "LEAN_NUM_THREADS" "1") :timeout-ms 120000}) output))
 
 (defn compile-all!

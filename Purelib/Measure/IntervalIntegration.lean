@@ -20,7 +20,6 @@ integration subdivision by exact width additivity.
 
 namespace Purelib.Measure
 
-set_option genInjectivity false in
 open Purelib in
 open Purelib.Data.Rat in
 /-- An interval domain together with an ordered rational range enclosure.

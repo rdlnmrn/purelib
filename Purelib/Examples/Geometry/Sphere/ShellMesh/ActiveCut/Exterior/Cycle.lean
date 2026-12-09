@@ -212,7 +212,6 @@ public structure Cycle (mesh : SectionMesh proposal) (leaves : List Nat) (entrie
   /-- The actual original patch has no omitted oriented paired side. -/
   complete : ∀ index, Enumerated mesh leaves entries index
 
-set_option genInjectivity false in
 /-- Failure returns the exact original location where the complete exterior check stops. -/
 public inductive CycleCheck (mesh : SectionMesh proposal) (leaves : List Nat)
     (entries : Fin (extra + 1) → Occurrence mesh) (names : Fin (extra + 1) → Fin 11) where

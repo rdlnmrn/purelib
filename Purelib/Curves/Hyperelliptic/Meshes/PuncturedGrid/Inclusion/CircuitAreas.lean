@@ -111,7 +111,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchCircuits.BranchCellBank.CircuitPartition
 
-set_option genInjectivity false in
 /-- One actual original regular-face boundary occurrence lifted on the enlarged grid.
 
 Its retained cell location and arriving sheet identify the exact subdivided indexed word. -/
@@ -179,7 +178,6 @@ theorem regularConnector_mono
       · exact Or.inl ⟨selected, present.trans sublist, equal⟩
       · exact Or.inr ⟨selected, present.trans sublist, equal⟩
 
-set_option genInjectivity false in
 /-- Final-sheet, word, value, area-split and connector-factor laws for `ResplitCompiled`. -/
 structure ResplitCompiledLaws {tree : CellCircuits bank.grid start}
     (partition : CircuitPartition faces tree) (sheet finish : Fin 2)
@@ -215,7 +213,6 @@ structure ResplitCompiledLaws {tree : CellCircuits bank.grid start}
   /-- Every retained connector has an actual regular factor with certified ordered-sublist multiplicity. -/
   connector_factors : ∀ term ∈ connectorTerms, RegularConnector included edges vertices regulars term
 
-set_option genInjectivity false in
 /-- The original ordered circuit partition evaluated on an enlarged grid with all regular areas and connector terms
 retained.
 

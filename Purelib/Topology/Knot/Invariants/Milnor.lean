@@ -39,7 +39,6 @@ private theorem int_mul_zero (a : Int) : a * 0 = 0 := by
 
 /-! ## Degree-`≤ 3` truncated Magnus unit group -/
 
-set_option genInjectivity false in
 /-- Unit-constant element `1 + d1 + d2 + d3` of the truncated Magnus algebra
 `ℤ⟨⟨X_0, ..., X_{n-1}⟩⟩ / (deg ≥ 4)`. -/
 structure MagnusUnit (n : Nat) where

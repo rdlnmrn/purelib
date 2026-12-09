@@ -86,7 +86,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     (Branches.BranchConfiguration.configurationOfData curve branches).branches higher}
   {lifted : Riemann.Meshes.LiftedPuncturedGrid base} {index : Fin genus}
 
-set_option genInjectivity false in
 /-- The actual routed paths and the two materialized integer rows share the canonical cut alphabet. No new geometric or
 analytic witness is requested. -/
 structure BoundaryCoordinates (pair : StandardTours.Pair lifted index) where

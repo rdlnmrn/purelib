@@ -32,7 +32,6 @@ abbrev F₁₃ := Fin 13
 /-- Thirteen is nonzero, enabling residue arithmetic. -/
 instance instNeZeroThirteen : NeZero 13 := ⟨by decide⟩
 
-set_option genInjectivity false in
 /-- A pair of residue coordinates modulo thirteen. -/
 structure Point13 where
   /-- The horizontal coordinate, as a residue modulo thirteen. -/ x : F₁₃
@@ -41,7 +40,6 @@ deriving DecidableEq
 
 constructive_injectivity Point13
 
-set_option genInjectivity false in
 /-- Three residue coefficients of a displayed affine line modulo thirteen. -/
 structure Line13 where
   /-- The horizontal coefficient, as a residue modulo thirteen. -/ a : F₁₃
@@ -51,7 +49,6 @@ deriving DecidableEq
 
 constructive_injectivity Line13
 
-set_option genInjectivity false in
 /-- Six residue coefficients of a displayed quadratic equation modulo thirteen. -/
 structure Conic13 where
   /-- The coefficient of x squared, as a residue modulo thirteen. -/ d : F₁₃

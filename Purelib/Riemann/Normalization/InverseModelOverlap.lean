@@ -59,7 +59,6 @@ theorem inverse_value_ne_zero {parameter value : Gaussian}
 
 end
 
-set_option genInjectivity false in
 /-- A cached choice of candidate sign with its exact value and nearest-sign comparison.
 
 The retained Boolean and readback select either the original candidate or its negation; the chosen distance is no
@@ -249,7 +248,6 @@ def restrictTo {polynomial : Polynomial} {outer inner : Box} {degree : RootDegre
 
 end Model
 
-set_option genInjectivity false in
 /-- Cached evaluations of two inverse-root models with a retained nearest-sign certificate.
 
 Both evaluation equations refer to the same rational point and the original model polynomial caches. -/

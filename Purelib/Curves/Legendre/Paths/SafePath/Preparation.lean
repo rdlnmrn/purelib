@@ -32,7 +32,6 @@ open Purelib.Data.Gaussian.Coordinates
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Topology.Knot
 
-set_option genInjectivity false in
 /-- Actual original endpoint frames and their prepared path, retaining its shared chart and original physical parent. -/
 structure PreparedPath {start finish : Gaussian} (original : SafePath start finish) (slope : Coordinate) where
   /-- Read the same actual original source frame retained by this whole-path preparation. -/

@@ -37,7 +37,6 @@ def rootEquation {generator : CoherentNamed} (root : SquareRootSidecar.Sidecar g
   rewrite [same] at identity
   exact identity
 
-set_option genInjectivity false in
 /-- Original-owner, positivity, nonsquare and realization laws for a quadratic generator admission. -/
 structure AdmissionLaws (generator : CoherentNamed) (root : SquareRootSidecar.Sidecar generator)
     (source : CoherentNamed) (origin : SquareRootSidecar.Sidecar generator)
@@ -57,7 +56,6 @@ structure AdmissionLaws (generator : CoherentNamed) (root : SquareRootSidecar.Si
   realization_eq : realization = rational parameter generator (rootEquation root parameter parameter_eq)
     inspection missing
 
-set_option genInjectivity false in
 /-- A positive nonsquare rational realization retaining its entire original root owner and finite inspection. -/
 structure Admission (generator : CoherentNamed) (root : SquareRootSidecar.Sidecar generator) where
   /-- The entire original supplied generator as executable data. -/
@@ -129,7 +127,6 @@ theorem Admission.realization_generator {generator : CoherentNamed} {root : Squa
     (rational_generator admission.parameter generator (rootEquation root admission.parameter admission.parameter_eq)
       admission.inspection admission.missing)
 
-set_option genInjectivity false in
 /-- Admitted positive nonsquare data or a specific original coefficient condition preventing that field admission. -/
 inductive AdmissionOutcome (generator : CoherentNamed) (root : SquareRootSidecar.Sidecar generator) where
   /-- Retain the complete positive nonsquare admission and original root owner. -/
@@ -149,7 +146,6 @@ inductive AdmissionOutcome (generator : CoherentNamed) (root : SquareRootSidecar
 
 constructive_injectivity AdmissionOutcome
 
-set_option genInjectivity false in
 /-- A finite admission check retaining the actual original root source and its entire typed outcome. -/
 structure AdmissionCheck (generator : CoherentNamed) (root : SquareRootSidecar.Sidecar generator) where
   /-- The actual original coherent generator. -/

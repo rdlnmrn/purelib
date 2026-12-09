@@ -57,7 +57,6 @@ variable {equation trim : Sparse Rational 3} {box : Box} {normal : Fin 3}
 variable {patch : Patch equation box normal} {slopes : Slopes patch trim} {observed : Observation slopes}
 variable {saved : Adjacent observed} {firstSpan lastSpan : Bounds}
 
-set_option genInjectivity false in
 /-- The two original adjacent-wall brackets have checked opposite directions. -/
 public structure Directed (saved : Adjacent observed)
     (first : (slopes.slice true saved.first.upper).TransverseBracket firstSpan)
@@ -65,7 +64,6 @@ public structure Directed (saved : Adjacent observed)
   /-- The original tangent enters on one wall and exits on the other. -/
   opposite : (saved.first.faceEndpoint first).enters ≠ (saved.last.faceEndpoint last).enters
 
-set_option genInjectivity false in
 /-- A direction check preserves both original endpoint brackets when their directions agree. -/
 public inductive DirectionOutcome (saved : Adjacent observed)
     (first : (slopes.slice true saved.first.upper).TransverseBracket firstSpan)

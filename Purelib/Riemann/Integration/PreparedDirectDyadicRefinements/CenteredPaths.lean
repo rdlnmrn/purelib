@@ -78,7 +78,6 @@ private abbrev Gaussian := Basic.Canonical
 /-! ## Certified centered paths -/
 
 set_option linter.unusedVariables false in
-set_option genInjectivity false in
 open Purelib.Geometry.Path.Gaussian in
 /-- An ordered centered-edge chain indexed by its original lifted starting and finishing points.
 
@@ -295,7 +294,6 @@ Every edge retains its source owner, request, cache, order and clearance proof o
           center := centers.1 }
         (ofCenteredSubdivision curve differential sheet remaining centers.2)
 
-set_option genInjectivity false in
 open Purelib.Data.Gaussian in
 /-- The original centered parent list and chain of a prepared segment on a fixed sheet.
 
@@ -673,7 +671,6 @@ theorem ofTryDyadic_allParentsProper {genus : Nat}
 
 end
 
-set_option genInjectivity false in
 open Purelib.Data.Gaussian in
 /-- The retained centered parent list and chain of a checked dyadic path, with strict interval ordering.
 
@@ -694,7 +691,6 @@ structure CheckedDyadicCenteredState {genus : Nat}
 
 constructive_injectivity CheckedDyadicCenteredState
 
-set_option genInjectivity false in
 open Purelib.Data.Gaussian in
 /-- The retained centered parent list and chain of a prepared path on the fixed original sheet.
 
@@ -1389,7 +1385,6 @@ theorem preparedPathIntegralNormSqSumBound_le_ceilBound {genus : Nat}
 
 end
 
-set_option genInjectivity false in
 /-- The two scalar preflight estimates aggregated over an original prepared path.
 
 The record stores weighted-allowance and squared-integral estimates; the shared computation and projection laws identify

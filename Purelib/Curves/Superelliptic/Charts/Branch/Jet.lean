@@ -88,7 +88,6 @@ original coordinate caches and the same original small source neighborhood.
             (secondInside := (realization.get index).fibre.power_inside ⟨sheets, positive⟩ secondPoint secondInside)
             first.original second.original
 
-set_option genInjectivity false in
 /-- A retained progressive branch jet at two original branch-coordinate programs.
 
 The original family, occurrence and both coordinate programs remain indices.

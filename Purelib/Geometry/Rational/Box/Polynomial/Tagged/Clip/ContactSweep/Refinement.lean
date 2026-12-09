@@ -86,7 +86,6 @@ private theorem replay_side_eq {nextCell : ClipCell model source} {nextDepth : N
   exact interval_eq_of_inputs model axis _ _ _ _ _ _
     (parent.rising_eq_of_side next upper nextUpper span clock) clock span _ _ _ _ depth
 
-set_option genInjectivity false in
 /-- Two actual child sweep arcs with a checked shared original root port. -/
 public structure TransverseCut where
   /-- The actual child boxes cover the parent transverse clock with the same pivot. -/
@@ -94,7 +93,6 @@ public structure TransverseCut where
   /-- Independently retained child brackets lie strictly inside both copies of the actual cut edge. -/
   common : Aligned low true high false
 
-set_option genInjectivity false in
 /-- A transverse cut check retains the child inputs and any unresolved geometric comparison. -/
 public inductive TransverseCutCheck
   | ready (cut : parent.TransverseCut low high)

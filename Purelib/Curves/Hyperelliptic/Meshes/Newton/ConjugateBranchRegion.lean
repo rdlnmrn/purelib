@@ -101,7 +101,6 @@ variable {entry : AllHoles.Excision.AnnularEntry grid current} {sheet : Fin 2}
   {leftFixed : PuncturedGrid.Face.MagnitudeBank.FaceMagnitudeBank domains leftDifferential}
     {rightFixed : PuncturedGrid.Face.MagnitudeBank.FaceMagnitudeBank domains rightDifferential}
   {error : Rational} {floor : Nat}
-set_option genInjectivity false in
 /-- The original paired branch-region sample evaluated through its retained conjugate surface pairing.
 
 It retains the original cut balance and conjugate occurrence correction, together with the cached conjugate

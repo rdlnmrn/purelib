@@ -105,7 +105,6 @@ public theorem ray_inside (corners : CornerCrossings original row column depth)
   rw [corners.ray_eq_chart image sameAxis slot]
   exact fits.contains (image.contains positive (cornerParameter_inside _ slot) (corners.get slot) late)
 
-set_option genInjectivity false in
 /-- A materialized bank of the actual inverse queries at the projected source perimeter.
 
 Both owners are kept. The original ordered radial corners determine

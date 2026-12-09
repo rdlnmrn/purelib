@@ -107,7 +107,6 @@ minimum depth. -/
 
 end ParentRunSchedule.CommonBasisPreparation
 
-set_option genInjectivity false in
 /-- Cache the source magnitude and each parent's actual request before selecting
 shared stages. The mesh depth also pays the reference refinement requirement. -/
 structure ParentRunSchedule (capacity : Nat) (requested : InverseRootPolynomial.Coordinate) (minimum :
@@ -220,7 +219,6 @@ theorem width_le (position : Fin (ParentIndices.occurrenceAt
 @[expose] def OwnerBanks (vertices : Fin capacity → Nat) :=
   Vector.DependentVector (fun position => (schedule.requests.get position).blocks.OwnerPreparation vertices)
 
-set_option genInjectivity false in
 /-- Owner preparations are computed after the physical vertex counts are known.
 The synchronized face index consumes the cached preparations directly. -/
 structure Owners (vertices : Fin capacity → Nat) where

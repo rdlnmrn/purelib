@@ -208,7 +208,6 @@ public theorem raySegment_square_turn (positive : 0 < parameter) (a b c d : Pair
 section
 attribute [local irreducible] raySegment
 
-set_option genInjectivity false in
 /-- The complete four affine side scans and their same original strict coordinate. -/
 public structure RaySquare (a b c d : Pair Rational parameter) : Type where
   /-- The complete originally scanned lower row. -/

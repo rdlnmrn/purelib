@@ -19,12 +19,11 @@ public import Purelib.NumberTheory.Transcendence
 public import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Approximation.Gaussian.Geometric
-import Purelib.Approximation.Gaussian.Name.Sampling
-import Purelib.Approximation.Gaussian.Process.Sampling
+import Purelib.Approximation.Gaussian.Sequence.Name.Exact
+import Purelib.Data.CCL.Name.Boxed.Apart.Division
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Data.Rat.Geometric.QuarterRadius
-import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Approximation.Rational.SquareRoot.Two
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -86,35 +85,18 @@ open Purelib.Polynomial.Ascending.Integer.Basic (eval eval_cons)
 
 /-! ## Exact linear and quadratic algebraic root certificates -/
 
-private theorem eval_linear_exact_zero (c : Int) (n : Nat) :
-    (Evaluation.evaluate (toDenseGaussian [-c, 1]) (GeometricApproximation.exact (c : Canonical))).sample n =
-      (Name.Sampling.approximation (Named.exact 0)).sample n := by
-  have hright : (Name.Sampling.approximation (Named.exact 0)).sample n = 0 :=
-    Process.Sampling.witnessAt_possible_start (Named.exact 0).process (Named.exact 0).state n
-  rw [hright]
-  change (toDenseGaussian [-c, 1]).eval (c : Canonical) = 0
-  rw [eval_toDenseGaussian, eval_cons, eval_cons]
-  change ((-c : Int) : Canonical) + (c : Canonical) * (((1 : Int) : Canonical) + (c : Canonical) * 0) = 0
-  have hneg : ((-c : Int) : Canonical) = -(c : Canonical) :=
-    Purelib.Algebra.Ring.IntCast.neg c
-  rw [hneg]
-  change -(c : Canonical) + (c : Canonical) * (1 + (c : Canonical) * 0) = 0
-  ring0
-
 /-- Exact integer `c` is operationally annihilated by `X - c`. -/
 public def exactInt_annihilated (c : Int) :
     NamedEquivalent
       (Horner.polynomialEval (toDenseGaussian [-c, 1])
         (CoherentNamed.Coherence.exact (c : Canonical))).name
-      (Named.exact 0) :=
-  let gC := GeometricApproximation.exact (c : Canonical)
-  let hAg := CoherentEvaluation.evaluate_agrees (toDenseGaussian [-c, 1])
-    (CoherentNamed.Coherence.exact (c : Canonical)) gC
-    (CoherentEvaluation.exact_agrees (c : Canonical))
-  let hApp : Equivalent (Evaluation.evaluate (toDenseGaussian [-c, 1]) gC).toApproximation
-      (Name.Sampling.approximation (Named.exact 0)) :=
-    approximationEquivalentOfSamplesEq _ _ (eval_linear_exact_zero c)
-  hAg.trans ((Equivalent.toNamed_sampling _).trans hApp)
+      (Named.exact 0) := by
+  have zero : (toDenseGaussian [-c, 1]).eval (c : Canonical) = 0 := by
+    rw [eval_toDenseGaussian, eval_cons, eval_cons]
+    change ((-c : Int) : Canonical) + (c : Canonical) * (1 + (c : Canonical) * 0) = 0
+    rw [show ((-c : Int) : Canonical) = -(c : Canonical) from Purelib.Algebra.Ring.IntCast.neg c]
+    ring0
+  simpa only [zero] using Horner.polynomialEval_exact (toDenseGaussian [-c, 1]) (c : Canonical)
 
 private def sqrtTwoGeom : GeometricApproximation where
   sample := SquareRoot.Two.sample
@@ -209,31 +191,11 @@ public def sqrtTwo_annihilated :
   let gEval := Evaluation.evaluate (toDenseGaussian [-2, 0, 1]) sqrtTwoGeom
   let hEvalAg := CoherentEvaluation.evaluate_agrees (toDenseGaussian [-2, 0, 1])
     SquareRoot.Two.named sqrtTwoGeom hSqrtAg
-  let hApp : Equivalent gEval.toApproximation (Name.Sampling.approximation (Named.exact 0)) :=
-    { compare := fun leftStart rightStart target htarget =>
-        let cut := Geometric.Search.firstQuarterBelow 36 0 target
-        let idx := leftStart + cut
-        { leftIndex := idx
-          rightIndex := rightStart
-          left_ge := Nat.le_add_right leftStart cut
-          right_ge := Nat.le_refl rightStart
-          close := fun {m n} hm _ => by
-            have hright : (Name.Sampling.approximation (Named.exact 0)).sample n = 0 :=
-              Process.Sampling.witnessAt_possible_start (Named.exact 0).process
-                (Named.exact 0).state n
-            rw [hright]
-            have hsub0 : gEval.toApproximation.sample m - 0 = gEval.sample m :=
-              (show ∀ a : Canonical, a - 0 = a from fun _ => by ring0) _
-            rw [hsub0]
-            have h1 := sqrtTwo_eval_sq_sub_two_bound m
-            have h2 := quarterRadius_antitone
-              (by decide +kernel : (0 : Rational) ≤ 36)
-              (Nat.le_trans (Nat.le_add_left cut leftStart) hm)
-            have h3 := Geometric.Search.firstQuarterBelow_accurate 36
-              (by decide +kernel) 0 target htarget
-            exact ⟨(h1.trans h2).trans h3.1,
-              fun hlt => h3.2 (hlt.trans (h1.trans h2))⟩ } }
-  hEvalAg.trans ((Equivalent.toNamed_sampling _).trans hApp)
+  let residual := Equivalent.of_geometric_residual gEval.toApproximation 0 36 (by decide +kernel) (by
+    intro n
+    rw [Purelib.Data.Gaussian.Basic.sub_zero]
+    exact sqrtTwo_eval_sq_sub_two_bound n)
+  hEvalAg.trans (residual.toNamed.trans (Sequence.Name.Exact.exact_toConstantNamed 0).symm)
 
 /-- Constructive reciprocal channel `1 / channel` derived from a `Division.Prepared` certificate. -/
 public def preparedReciprocal {channel : CoherentNamed} (prep : Division.Prepared channel) :
@@ -260,6 +222,15 @@ public def e_factorial_sub_two_prepared :
 public def e_horner_sq_sub_seven_prepared :
     Division.Prepared (Horner.polynomialEval (toDenseGaussian [-7, 0, 1]) E.horner) :=
   prepared_poly_e_horner [-7, 0, 1] ⟨0, by decide⟩
+
+open Purelib.Data.CCL.Name
+
+/-- A boxed presentation of `e² − 7` has a retained state whose entire refinement future stays apart. -/
+public def e_horner_sq_sub_seven_boxed (name : Boxed.Process.ProgressiveName)
+    (agrees : NamedEquivalent (Boxed.Approximation.ProgressiveName.toNamed name)
+      (Horner.polynomialEval (toDenseGaussian [-7, 0, 1]) E.horner).name) :
+    Σ state : name.State, Boxed.Apart (name.fromState state) :=
+  Boxed.Apart.ofDivisionPrepared name e_horner_sq_sub_seven_prepared agrees
 
 /-- Productive reciprocal channel for `1 / (e² - 7)` on `E.horner`. -/
 public def inv_e_horner_sq_sub_seven : CoherentNamed :=

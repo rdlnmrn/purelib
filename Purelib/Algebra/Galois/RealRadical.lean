@@ -59,7 +59,6 @@ open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 
 /-! ## Section 1: Explicit ordered fields and ordered quadratic extensions -/
 
-set_option genInjectivity false in
 /-- Explicit strict positivity cone defining a total field order on `[ExplicitField K]`. -/
 structure OrderedExplicitField (K : Type*) [ExplicitField K] where
   /-- Strict positivity predicate `0 < x`. -/
@@ -1587,7 +1586,6 @@ def baseRationalOrderedField :
       change rationalOrderedField.Pos ((vecNeg a.val) 0)
       rw [vecNeg_apply]; exact hN
 
-set_option genInjectivity false in
 /-- Radical generator and order-extension data for a single ordered prime-degree radical step `E / F`. -/
 structure RealRadicalStep {d e : Nat} (F : FinFieldExt Rational d)
     (ordF : OrderedExplicitField (AlgElem F.toFinAlgebra))
@@ -1612,7 +1610,6 @@ structure RealRadicalStep {d e : Nat} (F : FinFieldExt Rational d)
   /-- Extension degree is at most `prime`. -/
   degLe : e ≤ prime
 
-set_option genInjectivity false in
 /-- An ordered finite real radical tower over `ℚ`: each step adjoins a real `p`-th root
 (`p` prime, `gen ^ p = r`) inside an ordered extension `E / F` of degree `e ≤ p` whose
 order extends the previous stage's order. -/

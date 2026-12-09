@@ -52,7 +52,6 @@ open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus}
   {collar : Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar.Data curve}
 
-set_option genInjectivity false in
 /-- Keep the cached preparation type abstract when forming dependent return fields, so the record's recursors do not
 unfold the numerical preparation. -/
 structure ClosedPreparation (preparedType : Type u)

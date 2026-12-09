@@ -118,7 +118,6 @@ def ofSelection (selected : fixed.Selection surface) : SharedPrimitiveValues anc
 
 variable (fixed surface)
 
-set_option genInjectivity false in
 /-- Retain the whole original point bank, materialized selectors and new original shared mesh readings.
 
 SharedPrimitiveValues alone does not retain the source reading bank or

@@ -267,7 +267,6 @@ theorem bform_ne_zero_of_ne [DecidableEq K] (C : SmoothConic K) {P Q : P2Point K
 
 /-! ## `PencilState`, `OrientedPencilConic`, and canonical 2-point / 3-point frames -/
 
-set_option genInjectivity false in
 /-- An oriented state `(P, η)` on the intrinsic double cover of `C` branched at `C ∩ D`:
 a point `P ∈ C` together with a signed square root `η` of `tangentDisc D P = -det(B) · (Pᵀ B P)`,
 homogeneous of degree `1` in `P`. -/
@@ -317,7 +316,6 @@ theorem PencilState.Eq.trans {C D : SmoothConic K} {s₁ s₂ s₃ : PencilState
 theorem PencilState.neg_neg {C D : SmoothConic K} (s : PencilState C D) : s.neg.neg = s := by
   cases s; dsimp only [PencilState.neg]; congr 1; ring1
 
-set_option genInjectivity false in
 /-- An oriented smooth conic `D_λ = λ A + B` in the smooth pencil `(C, D)`, represented by an
 affine point `P_λ = (x, y)` on `pencilCurve C D hSm` with `y ≠ 0` (`λ = x / a₃`,
 `r = y / a₃` satisfying `r² = det(D_λ) / det(B) ≠ 0`). -/

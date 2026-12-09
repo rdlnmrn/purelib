@@ -876,7 +876,6 @@ theorem
 
 end AnchoredDirectZeroGenusOneCanonicalFaceLowerCertificate
 
-set_option genInjectivity false in
 /-- Finite form of the canonical genus-one face lower theorem. Only the samples before `anchor` are checked separately.
 One positive imaginary margin at the anchor, together with a squared geometric tail bound smaller than that margin,
 controls every later sample. -/

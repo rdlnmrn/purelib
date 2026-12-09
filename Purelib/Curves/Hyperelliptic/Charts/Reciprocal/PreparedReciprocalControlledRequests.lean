@@ -109,7 +109,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
     PreparedPatch parent} {data :
     Data patch count}
 
-set_option genInjectivity false in
 /-- The source and reciprocal requests sharing one original source primitive and linked refinement stages.
 
 The retained increment equality and two-stage model shift identify the exact cache consumed by both interfaces. -/
@@ -126,7 +125,6 @@ structure CoupledLocalRequest (cover : Cover data) (sourceTarget reciprocalTarge
 
 constructive_injectivity CoupledLocalRequest
 
-set_option genInjectivity false in
 /-- Numerator-bound, local-scale and coefficient-scale laws for `CoupledLocalPlan`. -/
 structure CoupledLocalPlanScaleLaws (patch : PreparedPatch parent) (count : Nat)
     (numeratorBound localScale coefficientScale : Coordinate) : Prop where
@@ -145,7 +143,6 @@ structure CoupledLocalPlanScaleLaws (patch : PreparedPatch parent) (count : Nat)
   /-- The cached source coefficient error scale is nonnegative. -/
   coefficient_nonnegative : 0 ≤ coefficientScale
 
-set_option genInjectivity false in
 /-- Target-positivity, stage-floor and accuracy laws for `CoupledLocalPlan`. -/
 structure CoupledLocalPlanAccuracyLaws (data : Data patch count)
     (sourceTarget reciprocalTarget coefficientTarget : Coordinate) (minimum : Nat)
@@ -161,7 +158,6 @@ structure CoupledLocalPlanAccuracyLaws (data : Data patch count)
   /-- The selected common stage pays the complete original reciprocal-cover error. -/
   reciprocal_accurate : quarterRadius (Data.errorScale data) index < reciprocalTarget
 
-set_option genInjectivity false in
 /-- Cache the numerical selection before materializing a polynomial bank. A whole side can select one common later stage
 from these finite plans. -/
 structure CoupledLocalPlan (data : Data patch count)
@@ -370,7 +366,6 @@ interfaces. -/
 
 end CoupledLocalRequest
 
-set_option genInjectivity false in
 /-- Coupled source and reciprocal requests indexed by the original parent-cover spine.
 
 Every head retains its own cover and shared primitive identity, with a uniform minimum stage and separate error targets.
@@ -469,7 +464,6 @@ theorem source_increments {parents : List (CenteredEdge curve differential)} {co
 
 end CoupledParents
 
-set_option genInjectivity false in
 /-- Both interfaces expose exactly the same cached source primitive sum. The source request retains actual compatible
 prepared refinement blocks, its controlled polynomial floor, and the caller's mesh-wide minimum index. -/
 structure CoupledRequest {parents : List (CenteredEdge curve differential)} (covers :

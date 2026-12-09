@@ -374,7 +374,6 @@ variable
   {initialAccuracy : AccuracyRequest} (initial : Piece (forms.get 0) leg.actual initialAccuracy)
   (modelFloor scalarFloor : Nat)
 
-set_option genInjectivity false in
 /-- One actual six-programme comparison request with its original paid source and scalar banks.
 
 This structure retains one original finite search, Point bank,

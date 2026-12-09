@@ -119,7 +119,6 @@ def append : {first last : List (CenteredEdge curve differential)} →
   | _, _, _, _, .cons head tail, last => .cons head
     (SideBank.append tail last)
 
-set_option genInjectivity false in
 /-- The paired bank transports as one object, preserving every cached cover and cap-owner endpoint through an equality
 of parent lists. -/
 structure Retained (regular : RegularBounds.Data cap) (parents : List (CenteredEdge curve
@@ -177,7 +176,6 @@ namespace SurfacePreparation
 variable {program : PeriodPrograms.ExteriorProgram lifted
   differential}
 
-set_option genInjectivity false in
 /-- Both the interior joins and the final join refer to the original period's parent list. The bank certificate ties
 them to the supplied surface occurrences, rather than a second exterior preparation. -/
 structure JoinedCap (prepared : SurfacePreparation regular domains program) where

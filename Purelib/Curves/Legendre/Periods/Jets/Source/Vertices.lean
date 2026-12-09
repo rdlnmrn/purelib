@@ -42,7 +42,6 @@ open Purelib.Data.Rat.Bounds
 
 attribute [local irreducible] CertifiedSquareRoot.rawRoot
 
-set_option genInjectivity false in
 /-- Cached scalar evaluation and quadrance of one primitive numerator polynomial at a vertex coordinate. -/
 structure NumeratorFactor (numerator : Coefficients) (point : Canonical) where
   /-- The cached scalar evaluation of the original numerator at this coordinate. -/
@@ -52,7 +51,6 @@ structure NumeratorFactor (numerator : Coefficients) (point : Canonical) where
 
 constructive_injectivity NumeratorFactor
 
-set_option genInjectivity false in
 /-- One original lifted vertex's actual selected point owner and three algebraic primitive channels.
 
 The polynomial parameter, lifted coordinate and continued chart remain
@@ -141,7 +139,6 @@ The original point, chart and selected generator remain unchanged.
 theorem ofPoint_sample {count : Nat} {patch : ContinuedNeighborhood (Paths.polynomial parameter) count}
     (sample : ContinuedNeighborhood.Point patch point.coordinate) : (ofPoint sample).sample = sample := rfl
 
-set_option genInjectivity false in
 /-- Three paid finite readings at the actual original primitive channels of one bank vertex. -/
 structure Readings (original : Vertex parameter point) (target : Rational) where
   /-- The first primitive channel's original finite process request. -/
@@ -169,7 +166,6 @@ section
 
 attribute [local irreducible] Paths.polynomial
 
-set_option genInjectivity false in
 /-- A common original root owner inside two continued point owners at the same original coordinate.
 
 The retained finite winding-one owner lies strictly inside both actual

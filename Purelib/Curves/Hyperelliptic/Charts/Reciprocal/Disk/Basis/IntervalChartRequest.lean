@@ -333,7 +333,6 @@ variable (interval : BasisCommonInterval cover
 
 end BasisIntervalChartRequest
 
-set_option genInjectivity false in
 /-- Positivity and caching specification equalities for an interval chart request. -/
 structure BasisIntervalChartRequestLaws (interval : BasisCommonInterval cover covers)
     (regular : RegularBounds.Data cap) (depth : Nat) (target sourceTarget : Coordinate)
@@ -365,7 +364,6 @@ structure BasisIntervalChartRequestLaws (interval : BasisCommonInterval cover co
       (max firstSources.request.index
         (max lastSources.request.index (BasisTreeSources.index tree treeSources)))
 
-set_option genInjectivity false in
 /-- The complete original chart and basis-source schedule for one retained common interval.
 
 Both endpoint requests, the dyadic tree and every corresponding source owner are fixed before numerical acquisition. -/

@@ -26,7 +26,6 @@ local polynomial integrand models.
 
 namespace Purelib.Geometry.Path.Gaussian.Lifted.Closed
 
-set_option genInjectivity false in
 /-- A closed lifted path retains its actual base point and labelled starting sheet rather than identifying endpoints
 only propositionally. -/
 structure ClosedLiftedPath (sheets : Nat) : Type where

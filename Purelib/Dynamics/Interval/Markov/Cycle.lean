@@ -131,7 +131,6 @@ private theorem outside_region_contradiction {x lo hi : CoherentNamed}
     | .inl xLtHi => exact Strict.not_reverse xLtHi ⟨hiLtX⟩
     | .inr xEqHi => exact strict_not_equiv hiLtX xEqHi.symm
 
-set_option genInjectivity false in
 /-- Constructive certificate ruling out an earlier return `x_0 ≃ x_s` (`1 ≤ s < n`) for an
 admissible cycle `cyc` of length `n`.
 
@@ -305,7 +304,6 @@ theorem ShiftExclusion.refute {polynomial : CoefficientPolynomial} {k n : Nat} {
       | .inr gt => .inr (gt.replaceSecond hIterB.symm).2.val
     exact outside_region_contradiction bJR hOutTransported
 
-set_option genInjectivity false in
 /-- Return equivalence, Markov region bounds and earlier-iterate separations for a realized orbit. -/
 structure MarkovOrbitDynamics {polynomial : CoefficientPolynomial} {k n : Nat} {pos : 0 < n}
     {partition : OrderedPartition k} {graph : MarkovGraph polynomial partition}
@@ -321,7 +319,6 @@ structure MarkovOrbitDynamics {polynomial : CoefficientPolynomial} {k n : Nat} {
   earlierSeparation : (s : Nat) → (1 ≤ s) → (s < n) →
     OrbitSeparation base (iterateChannel polynomial s base)
 
-set_option genInjectivity false in
 /-- Table-identity, nonvanishing and Horner-orbit laws for a realized Markov orbit. -/
 structure MarkovOrbitLaws (polynomial : CoefficientPolynomial) (n : Nat)
     (table : ReturnTable polynomial n) (base : CoherentNamed)
@@ -333,7 +330,6 @@ structure MarkovOrbitLaws (polynomial : CoefficientPolynomial) (n : Nat)
   /-- The orbit is the literal Horner evaluation chain from `base`. -/
   orbit_eq : orbit = Horner.orbit (gaussianTable polynomial) base n
 
-set_option genInjectivity false in
 /-- Certified exact-period orbit realized from an admissible cycle of a finite `MarkovGraph`. -/
 structure MarkovOrbit {polynomial : CoefficientPolynomial} {k n : Nat} {pos : 0 < n}
     {partition : OrderedPartition k} {graph : MarkovGraph polynomial partition}

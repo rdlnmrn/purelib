@@ -1066,7 +1066,6 @@ end Reachable
 
 variable (initial : On (expressions := expressions) (factor := factor) (nonnegative := nonnegative) root allowance)
 
-set_option genInjectivity false in
 /-- The original finite search, exact physical step count and both retained states of one paid request.
 
 The actual search retains its quotient, ceiling, fuel, returned stage and

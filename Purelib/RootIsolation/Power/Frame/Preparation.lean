@@ -232,7 +232,6 @@ theorem boxes_separated (prepared : Preparation frame separation) (originalSepar
       ((Refinement.StrictInterior.refines right.source_strict_prepared).trans right.input.centeredBox_refines)
       (prepared.sources_separated originalSeparated first last different) common leftSource rightSource small).elim
 
-set_option genInjectivity false in
 /-- Both saved root comparisons for a single prepared frame occurrence. -/
 structure RowComparisons (originalApprox preparedApprox : Sequence.ApproximationData)
     (originalName preparedName : CoherentNamed) : Type where

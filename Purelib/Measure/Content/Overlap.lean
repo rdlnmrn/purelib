@@ -225,7 +225,6 @@ open Purelib.Data.Rat
 end
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Singleton-measurement, nonnegativity and minimum-comparison laws for a cached mass row. -/
 structure MassRowLaws (left right : Content α) (key : Weighted α)
     (leftMass rightMass common : Fraction.Rational) : Prop where
@@ -247,7 +246,6 @@ structure MassRowLaws (left right : Content α) (key : Weighted α)
   common_le_right : common ≤ rightMass
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Cache both original singleton masses and their common minimum for one exact retained key.
 
 Every cached value carries its defining equality and nonnegativity proof. The common mass also keeps its comparisons to
@@ -364,7 +362,6 @@ theorem rightAtoms_readback (left right : Content α) :
 /-- Require a cached content to equal its specified original construction. -/
 @[expose, reducible] def ContentEq (original cached : Content α) : Prop := cached = original
 
-set_option genInjectivity false in
 /-- Retained original parent content and residual content with their specification equalities for one side. -/
 structure ComparisonSide (original expectedResidual : Content α) where
   /-- The retained original parent content owner. -/
@@ -376,7 +373,6 @@ structure ComparisonSide (original expectedResidual : Content α) where
   /-- The retained residual equals its exact specified construction. -/
   residual_eq : ContentEq expectedResidual residual
 
-set_option genInjectivity false in
 /-- Specification equalities for the shared keys, mass rows and common overlap content of `Comparison`. -/
 structure ComparisonSharedLaws (left right : Content α)
     (keys : List (Weighted α)) (rows : List (MassRow left right)) (common : Content α) : Prop where
@@ -387,7 +383,6 @@ structure ComparisonSharedLaws (left right : Content α)
   /-- The retained common object equals its exact specified minimum-mass construction. -/
   common_eq : ContentEq (overlapContent left right) common
 
-set_option genInjectivity false in
 /-- Retain both original content owners, their shared keys, cached mass rows and certified common/residual contents.
 
 Defining equalities bind every cached object to the same two inputs and exact row construction. The stored common and

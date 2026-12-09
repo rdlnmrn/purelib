@@ -117,7 +117,6 @@ variable {position : Fin base.faces.regulars.length} {sheet : Fin 2}
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Gaussian.Basic (Canonical)
 
-set_option genInjectivity false in
 /-- Positivity, payment and common-stage bounds for `PerimeterEndpointRequest`. -/
 structure PerimeterEndpointRequestLaws (fixed : (sheet : Fin 2) → RegularMeshes.Preflights domains sheet)
     (i j : Fin genus) (target : Fraction.Rational)
@@ -138,7 +137,6 @@ structure PerimeterEndpointRequestLaws (fixed : (sheet : Fin 2) → RegularMeshe
   /-- Every retained corner grid threshold is paid at the common stage. -/
   grids_le : grids.index ≤ index
 
-set_option genInjectivity false in
 /-- The retained magnitude banks, corner grids and common stage for a perimeter endpoint correction.
 
 Its positive tolerance pays the specified target uniformly over the original faces, sheets and sides. -/

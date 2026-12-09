@@ -29,7 +29,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 
 variable {arity : Nat} {environment : Fin arity → Annotated} {expression : Expr arity}
 
-set_option genInjectivity false in
 /-- Positivity, sample lower-bound and factory-retention laws for a checked geometric reciprocal. -/
 structure InverseLaws (child : Completed environment expression) (source : GeometricApproximation)
     (equivalent : NamedEquivalent child.channel.name source.toApproximation.toNamed)
@@ -51,7 +50,6 @@ structure InverseLaws (child : Completed environment expression) (source : Geome
   /-- The checked inverse consumes exactly the same payment, residual cache and result. -/
   completed_eq : completed = child.inverse paid.prepared cache result result_eq
 
-set_option genInjectivity false in
 /-- A checked reciprocal retaining its actual geometric payment and original algebraic denominator.
 
 The geometric program is operationally compared with the unchanged original

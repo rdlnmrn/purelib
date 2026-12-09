@@ -19,7 +19,6 @@ open Purelib.Approximation.Gaussian.Equivalence.Zero (ZeroIdentity)
 
 variable {arity : Nat} {environment : Fin arity → Annotated}
 
-set_option genInjectivity false in
 /-- A total unary operation in the checked syntax. -/
 inductive Unary where
   /-- Original numerical negation. -/
@@ -46,7 +45,6 @@ constructive_injectivity Unary
   | .pow exponent => child.pow exponent
   | .conj => child.conj
 
-set_option genInjectivity false in
 /-- A binary operation evaluated through its original children from left to right. -/
 inductive Binary where
   /-- Original numerical addition. -/
@@ -74,7 +72,6 @@ constructive_injectivity Binary
   | .sub => first.sub second
   | .mul => first.mul second
 
-set_option genInjectivity false in
 /-- One original evaluation frame, retaining the completed prefix and unvisited syntax. -/
 inductive Frame (environment : Fin arity → Annotated) : Expr arity → Expr arity → Type 1 where
   /-- A total unary parent waits for its original child. -/
@@ -95,7 +92,6 @@ constructive_injectivity Frame
   | .right _ first _ => some ⟨_, first⟩
   | .unary _ _ | .inverse _ | .left _ _ _ => none
 
-set_option genInjectivity false in
 /-- The first invalid reciprocal in the original left-to-right evaluation order.
 
 Every preceding sibling is completed. Every subsequent sibling remains in its
@@ -126,7 +122,6 @@ constructive_injectivity Invalid
   | .inverse child zero => ⟨_, child, zero⟩
   | .through _ first => first.denominator
 
-set_option genInjectivity false in
 /-- An unresolved original algebraic admission and the retained evaluation frames surrounding it. -/
 inductive Pending (environment : Fin arity → Annotated) : Expr arity → Type 1 where
   /-- Retain the actual original compilation, partial slots and exact first missing original bounded occurrence. -/
@@ -149,7 +144,6 @@ constructive_injectivity Pending
     | none => pending.prefix
     | some retained => retained :: pending.prefix
 
-set_option genInjectivity false in
 /-- One finite evaluation outcome with original success, first invalid reciprocal or retained unresolved admissions. -/
 inductive Outcome (environment : Fin arity → Annotated) (expression : Expr arity) where
   /-- The original checked expression has a productive retained numerical construction. -/

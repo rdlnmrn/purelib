@@ -77,7 +77,6 @@ or parent preparation is executed by this type.
 
 end ParameterRange
 
-set_option genInjectivity false in
 /-- Actual range caches, their bound table and the positive minimum on the identical covered-parent family.
 
 Every range retains equality to the complete original prepared-patch

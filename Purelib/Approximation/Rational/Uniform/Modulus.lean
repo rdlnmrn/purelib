@@ -16,7 +16,6 @@ namespace Purelib.Approximation.Rational.Uniform
 
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- An effective one-sided uniform variation modulus for an exact rational source.
 
 Every positive requested variation computes a positive distance. Ordered

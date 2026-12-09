@@ -23,7 +23,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 
 variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
 
-set_option genInjectivity false in
 /-- The original topology and spatial inputs produce a realization or their first actual diagnostic. -/
 inductive SurfacePreparation (gluing : Surface.Triangulation.Gluing owner)
     (orders : VectorData (Surface.Triangulation.LinkOrder owner) vertexCount)

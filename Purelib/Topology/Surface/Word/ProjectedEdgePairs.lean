@@ -43,7 +43,6 @@ open Purelib.Topology.Polygon.Stokes (EdgeReordering OrientedEdge)
 
 variable {source target : Nat}
 
-set_option genInjectivity false in
 /-- Two actual cut occurrences above opposite orientations of one surface edge.
 
 The two retained cut edges have reversed projected surface labels. Their distinct cut vertices and any primitive values
@@ -100,7 +99,6 @@ private theorem occurrences_length {labels : Fin source → Fin target}
 
 end ProjectedEdgePair
 
-set_option genInjectivity false in
 /-- Certified finite search for an opposite projected edge occurrence.
 
 A found result retains the actual cut edge, remainder, length decrement, inclusion and exact occurrence reordering;
@@ -145,7 +143,6 @@ excludes every supplied candidate, and recursive success retains an exact occurr
                 · exact List.mem_cons_of_mem _ (subset next member))
               ((EdgeReordering.cons first ordering).trans (.swap first other remaining))
 
-set_option genInjectivity false in
 /-- Complete, cached decomposition of the supplied cut boundary.
 
 The residual boundary and matched pairs retain every original occurrence through an exact reordering. Nondegenerate

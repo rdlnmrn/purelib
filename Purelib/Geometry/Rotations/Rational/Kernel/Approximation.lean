@@ -334,7 +334,6 @@ theorem stereographicDenominator_positive
   exact add_pos_of_pos_of_nonneg chartSquarePositive
     (vector_quadrance_nonnegative proportion.vector)
 
-set_option genInjectivity false in
 /-- Orientation, root-bracket and stereographic-setup certificates for `UnitCandidate`. -/
 structure UnitCandidateSetupLaws (source : NonNullProportion Fraction.Rational) (scale : Nat)
     (oriented : NonNullProportion Fraction.Rational)
@@ -354,7 +353,6 @@ structure UnitCandidateSetupLaws (source : NonNullProportion Fraction.Rational) 
   /-- The cached denominator is exactly the stereographic denominator in the retained orientation and root. -/
   denominator_eq : denominator = stereographicDenominator oriented root
 
-set_option genInjectivity false in
 /-- Denominator-positivity, normalization and unit-kernel certificates for `UnitCandidate`. -/
 structure UnitCandidateUnitLaws (raw : NonNullProportion Fraction.Rational)
     (denominator : Fraction.Rational) (unit : NonNullProportion Fraction.Rational) : Prop where
@@ -369,7 +367,6 @@ structure UnitCandidateUnitLaws (raw : NonNullProportion Fraction.Rational)
   /-- The retained normalized representative belongs to the unit-quaternion kernel. -/
   unit_hasUnitRepresentative : QuaternionObstruction.HasUnitRepresentative unit
 
-set_option genInjectivity false in
 /-- Cached finite data for one exact unit-quaternion candidate. -/
 structure UnitCandidate (source : NonNullProportion Fraction.Rational) (scale : Nat) where
   /-- The cached representative with nonnegative scalar orientation. -/
@@ -869,7 +866,6 @@ theorem unitCandidate_matrixDistanceSq_lt_of_demand_lt
 
 /-! ## One finite certificate for one rational precision request -/
 
-set_option genInjectivity false in
 /-- Defining equations certifying every cached stage of a kernel-approximation certificate. -/
 structure KernelApproximationEquations (target : Basic.Rotation Fraction.Rational)
     (radiusSq : Fraction.Rational) (source : NonNullProportion Fraction.Rational) (scale : Nat)
@@ -886,7 +882,6 @@ structure KernelApproximationEquations (target : Basic.Rotation Fraction.Rationa
   /-- The retained rotation is exactly the action of the cached approximant. -/
   rotation_eq : rotation = (NonNullProportion.rotation approximant)
 
-set_option genInjectivity false in
 /-- Positivity, representation, unit-kernel and matrix-error certificates for a kernel approximation. -/
 structure KernelApproximationBounds (target : Basic.Rotation Fraction.Rational)
     (radiusSq : Fraction.Rational) (source : NonNullProportion Fraction.Rational)
@@ -903,7 +898,6 @@ structure KernelApproximationBounds (target : Basic.Rotation Fraction.Rational)
   /-- The squared entrywise matrix error from the original target is strictly below the requested radius. -/
   error_lt : Distance.KernelApproximation.matrixDistanceSq rotation.matrix target.matrix < radiusSq
 
-set_option genInjectivity false in
 /-- The complete finite output for one target rotation and one positive rational squared radius. The canonical source
 representative, selected refinement, bracketed candidate, exact unit representative, associated rotation, and final
 error comparison are all retained as executable data. -/

@@ -130,7 +130,6 @@ private theorem absDiff_add_right (u v b : Rational) :
 
 /-! ### Piecewise-affine maps over `ℚ` -/
 
-set_option genInjectivity false in
 /-- A continuous piecewise-affine map `f : ℚ → ℚ` specified by `m ≥ 1` pieces on a
 strictly increasing rational grid `grid 0 < grid 1 < … < grid m` and vertex values
 `val 0, …, val m ∈ ℚ`. -/
@@ -323,7 +322,6 @@ theorem eval_grid (f : PiecewiseMap) (k : Fin (f.m + 1)) :
 
 /-! ### Exact affine branch composition and Markov walk pullbacks -/
 
-set_option genInjectivity false in
 /-- An exact rational affine map `x ↦ slope * x + intercept`. -/
 structure AffineBranch where
   /-- Rational slope `α`. -/
@@ -386,7 +384,6 @@ theorem slope_ne_zero_of_covers {f : PiecewiseMap} {i j : Fin f.m}
   rw [hmin] at h1; rw [hmax] at h2
   exact lt_irrefl _ (lt_of_lt_of_le (f.gridStrict j) (h2.trans h1))
 
-set_option genInjectivity false in
 /-- Exact affine pullback of a target interval `target` along `n` steps of `f`
 starting in piece `i`. -/
 structure ExactBranchPullback (f : PiecewiseMap) (n : Nat) (i : Fin f.m)
@@ -796,7 +793,6 @@ def exactFixedPointOfLoop {f : PiecewiseMap} {n : Nat} {i : Fin f.m}
 
 /-! ### Exact rational periodic-orbit certificate (`ExactRatOrbit`) -/
 
-set_option genInjectivity false in
 /-- An exact rational periodic orbit of minimal period `n ≥ 1` for a piecewise-affine
 map `f : ℚ → ℚ`, carrying the literal rational point `point ∈ ℚ` and its exact rational
 multiplier `multiplier ∈ ℚ`. -/
@@ -1078,7 +1074,6 @@ def connectThreeCycle_exactSharkovsky (a b c : Rational) (hab : a < b) (hbc : b 
 
 /-! ### Exact-`ℚ` piecewise-affine horseshoe entropy & finite-horizon Li–Yorke -/
 
-set_option genInjectivity false in
 /-- A literal-`ℚ` `(k, delta)`-separated family for a piecewise-affine map `f`. -/
 structure PiecewiseSeparatedFamily (f : PiecewiseMap) (k : Nat) (delta : Rational) where
   /-- Positivity of `delta`. -/
@@ -1320,7 +1315,6 @@ theorem piecewiseFibSeparatedFamily_length (f : PiecewiseMap) (iA iB : Fin f.m)
 
 /-! ### Finite-horizon literal-`ℚ` Li–Yorke pairs for expanding horseshoes -/
 
-set_option genInjectivity false in
 /-- A literal-`ℚ` finite-horizon Li–Yorke pair `(x, y)` for a piecewise-affine map `f`,
 alternating between `< eps` proximity and `≥ gap` separation across `horizon` interleaved
 stages. -/

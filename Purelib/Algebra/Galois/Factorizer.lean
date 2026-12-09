@@ -236,7 +236,6 @@ theorem eval_factorListProd_append {K : Type*} [ExplicitField K] [DecidableEq K]
   | cons f fs ih =>
       rw [List.cons_append, eval_factorListProd_cons, eval_factorListProd_cons, ih, mul_assoc]
 
-set_option genInjectivity false in
 /-- Complete certified irreducible factorization of a nonzero polynomial `f ∈ K[X]`. -/
 structure IrredFactorization {K : Type*} [ExplicitField K] [DecidableEq K]
     (f : DensePolynomial K) where
@@ -257,7 +256,6 @@ structure IrredFactorization {K : Type*} [ExplicitField K] [DecidableEq K]
   /-- Sum of factor degrees equals `f.natDegree`. -/
   deg_sum : (factors.map DensePolynomial.natDegree).sum = f.natDegree
 
-set_option genInjectivity false in
 /-- Constructive complete polynomial factorizer over an explicit field `K`. -/
 structure PolyFactorizer (K : Type*) [ExplicitField K] [DecidableEq K] where
   /-- Factor any nonzero polynomial `f ∈ K[X]` into certified irreducible factors. -/

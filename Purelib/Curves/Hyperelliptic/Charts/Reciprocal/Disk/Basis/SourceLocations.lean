@@ -63,7 +63,6 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
     model parameter}
   {regular : RegularBounds.Data cap}
 
-set_option genInjectivity false in
 /-- The existing source cover of one recast basis parent. -/
 structure BasisSourceCover (parent : Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential) (row :
   Fin genus) where
@@ -113,7 +112,6 @@ def tail (covers : BasisParentSourceCovers (parent ::
 
 end BasisParentSourceCovers
 
-set_option genInjectivity false in
 /-- One basis source located in its original cover with the actual root model, anchor joining and cached comparison
 bounds. -/
 structure BasisSourceLocation (regular : RegularBounds.Data cap)

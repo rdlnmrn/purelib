@@ -52,7 +52,6 @@ abbrev Branches {edges : Item → PolynomialEdge} {intervals : Item → Interval
     (paths : Traversals edges parameter intervals) (initial : Item → Lifted parameter) :=
   ∀ item, Branch (paths item) (initial item)
 
-set_option genInjectivity false in
 /-- Sequential branches on an ordered word of original winding comparisons.
 
 Each occurrence retains its own branch. The next branch starts at the

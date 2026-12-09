@@ -34,7 +34,6 @@ instance (run : Whole checked points request) (face : Fin faces) (first last : F
   unfold ChordFits
   infer_instance
 
-set_option genInjectivity false in
 /-- An exact final paired edge for the indicated original face chord. -/
 public structure ChordEdge (run : Whole checked points request) (face : Fin faces)
     (first last : Fin run.triangulation.1) where
@@ -52,7 +51,6 @@ public theorem ChordEdge.endpoint_points {run : Whole checked points request} {f
     run.point edge.start = run.point first ∧ run.point edge.finish = run.point last :=
   ⟨congrArg run.point saved.fits.1, congrArg run.point saved.fits.2.1⟩
 
-set_option genInjectivity false in
 /-- A finite exact lookup for an original face's chord in the actual endpoint. -/
 public inductive ChordLookup (run : Whole checked points request) (face : Fin faces)
     (first last : Fin run.triangulation.1) where

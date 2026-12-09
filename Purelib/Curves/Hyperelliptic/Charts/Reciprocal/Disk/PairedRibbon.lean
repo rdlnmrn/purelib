@@ -260,7 +260,6 @@ theorem paired_ribbon_bound (source : SourcePrimitive data index) (otherSource :
 
 end RegularAlignment
 
-set_option genInjectivity false in
 /-- A common polynomial-stage request for the original paired source-to-cap ribbon.
 
 The scale retains both cell comparison bounds and source slopes; it pays every finite subdivision depth while keeping
@@ -343,7 +342,6 @@ theorem accurate_at (request : PairedRibbonRequest comparison
   exact bound.trans_lt (paid.trans_lt ((quarterRadius_antitone request.scale_nonnegative later).trans_lt
     (request.error_eq ▸ request.accurate)))
 
-set_option genInjectivity false in
 /-- Stage-readiness and common-interval containment laws for `Evaluation`. -/
 structure EvaluationDomainLaws
     (request : PairedRibbonRequest comparison otherComparison target minimum)
@@ -361,7 +359,6 @@ structure EvaluationDomainLaws
   /-- The retained common parameter interval is ordered. -/
   ordered : lower ≤ upper
 
-set_option genInjectivity false in
 /-- Source-area, cap-area, endpoint-wedge and remainder accuracy laws for `Evaluation`. -/
 structure EvaluationAreaLaws (source : SourcePrimitive data index)
     (otherSource : SourcePrimitive otherData index)
@@ -388,7 +385,6 @@ structure EvaluationAreaLaws (source : SourcePrimitive data index)
   /-- The retained geometric discrepancy or actual ribbon remainder is strictly below the original target. -/
   accurate : normSq remainder < target
 
-set_option genInjectivity false in
 /-- The original paired source and cap areas with their actual open endpoint correction.
 
 The common interval retains containment in both original cells, and the cached remainder is certified against the paid

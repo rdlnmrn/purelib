@@ -23,7 +23,6 @@ open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 
 variable {parameter : Rational} {Item : Type}
 
-set_option genInjectivity false in
 /-- An original indexed edge with its actual forward or descending certificate. -/
 inductive Entry (edge : PolynomialEdge) (parameter : Rational) where
   /-- The complete forward comparison. -/
@@ -101,7 +100,6 @@ theorem winding_eq {edge : PolynomialEdge} {entry : Entry edge parameter} {initi
 end Transport
 end Entry
 
-set_option genInjectivity false in
 /-- An ordered chain of actual mixed-orientation branches.
 
 Each occurrence retains the branch indexed by its original entry. The next

@@ -29,7 +29,6 @@ section
 
 namespace Purelib.Geometry.Projective.Hermitian
 
-set_option genInjectivity false in
 /-- One sign test on a generalized-circle form. -/
 structure Atom where
   /-- The Hermitian form whose value is tested. -/ form : Hermitian.HermitianForm

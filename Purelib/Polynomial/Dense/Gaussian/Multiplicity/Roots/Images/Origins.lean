@@ -55,7 +55,6 @@ theorem blocksAt_length (stages : Stages contexts indices K ring equality functi
   rewrite [blocksAt_eq]
   exact Map.length_map _ _
 
-set_option genInjectivity false in
 /-- One flattened block's original bounded factor and same cached final simple-root occurrence. -/
 structure Origin (stages : Stages contexts indices K ring equality function) (images : Images stages) where
   /-- The original bounded occurrence in the displayed factor-stage list. -/

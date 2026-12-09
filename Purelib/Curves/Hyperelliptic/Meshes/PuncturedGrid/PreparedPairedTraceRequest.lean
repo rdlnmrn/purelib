@@ -135,7 +135,6 @@ variable {piece : Purelib.Riemann.Paths.RectangularPairedSegments.PairedSegmentP
 
 namespace PairedTracePreparation
 
-set_option genInjectivity false in
 /-- Overlap bounds and cached trace-contact bank for one differential of `AreaRequest`. -/
 structure AreaRequestSide
     (preparation :
@@ -150,7 +149,6 @@ structure AreaRequestSide
   /-- The bank is exactly the one produced by the original trace preparation. -/
   bank_eq : bank = preparation.contacts differential sheet
 
-set_option genInjectivity false in
 /-- A complete paired trace-area request on the original retained preparation.
 
 Both differential bounds and exact contact banks are cached before selecting the common reading stage. -/

@@ -79,7 +79,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPlans
 
-set_option genInjectivity false in
 /-- Positive scalar period allowances on one actual retained exterior component.
 
 The original parent list fixes the cached movement mass, local target and coefficient allowance before numerical segment
@@ -124,7 +123,6 @@ end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPlans.Compo
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPlans
 
-set_option genInjectivity false in
 /-- The complete scalar plan spine on the actual retained exterior components. -/
 inductive ComponentPeriodPlans (target : Coordinate) : List (SurfaceComponent
   regular domains differential) → Type 2

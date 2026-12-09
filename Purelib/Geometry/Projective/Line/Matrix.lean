@@ -31,6 +31,10 @@ def invert [Zero K] [One K] (l : K) : Coordinates2.Matrix K := ⟨0, 1, l, 0⟩
 section CommRing
 variable {K : Type*} [CommRing K]
 
+/-- Inverting the unit coefficient swaps the two homogeneous coordinates, including at a pole. -/
+theorem act_invert_one (x : Proj K) : act (invert 1) x = ⟨x.q, x.p⟩ := by
+  ext <;> (simp only [act, invert, zero_mul, one_mul, zero_add, add_zero, -eq_self, -iff_self]; rfl)
+
 /-- Matrix multiplication composes homogeneous actions in the same order. -/
 theorem act_mul (M N : Coordinates2.Matrix K) (x : Proj K) :
     act (Coordinates2.Matrix.mul M N) x = act M (act N x) := by

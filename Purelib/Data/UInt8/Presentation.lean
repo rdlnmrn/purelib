@@ -8,7 +8,6 @@ namespace Purelib.Data.UInt8.Presentation
 /-- A natural code is valid when it fits the original unsigned 8-bit owner. -/
 @[expose] public def Valid (code : Nat) : Prop := code < _root_.UInt8.size
 
-set_option genInjectivity false in
 /-- The result of checking a natural code against the original UInt8 bound. -/
 public inductive Check (code : Nat) where
   /-- The code fits in the retained 8-bit payload. -/ | valid (bound : Valid code)

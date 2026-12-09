@@ -114,7 +114,6 @@ variable {genus count otherCount depth : Nat} {curve : HyperellipticCurve genus}
   (geometry : ChartGeometry (cap := cap) interval
     depth)
 
-set_option genInjectivity false in
 /-- Both original pullback-to-endpoint comparison requests at one actual retained common-chart vertex. -/
 structure SourceVertexRequest (target : Coordinate) (floor : Nat)
     (i : Fin (geometry.tail.length + 1)) where
@@ -142,7 +141,6 @@ constructive_injectivity SourceVertexRequest
       target floor i) : Nat :=
   max request.first.coordinate.rightIndex request.second.coordinate.rightIndex
 
-set_option genInjectivity false in
 /-- The complete retained paired source request bank on the actual common-chart geometry.
 
 Exact finite maxima select model and reading stages before choosing the shared polynomial sample. -/
@@ -190,7 +188,6 @@ variable {regular geometry} {target : Coordinate} {floor index :
 @[expose] def Parameter (i : Fin (geometry.tail.length + 1)) : Coordinate :=
   DyadicTrace.indexed interval.edge.left.parameter geometry.tail i
 
-set_option genInjectivity false in
 /-- One side's cached original pullback polynomial evaluation and endpoint comparison witness. -/
 structure PullbackSide (expected endpoint : Gaussian) (tolerance : Coordinate) where
   /-- The cached original pullback polynomial value at this actual chart parameter. -/
@@ -200,7 +197,6 @@ structure PullbackSide (expected endpoint : Gaussian) (tolerance : Coordinate) w
   /-- The actual pullback value satisfies its retained endpoint accuracy target. -/
   close : normSq (value - endpoint) < tolerance
 
-set_option genInjectivity false in
 /-- Both exact original pullback values compared with the same retained paired chart reading.
 
 Each original endpoint reading remains unchanged; the paired bound includes both source and chart tolerances. -/
@@ -366,7 +362,6 @@ readings are consumed unchanged. -/
     PullbackReading (request :=
     request) first second i (readings.get i) target)
 
-set_option genInjectivity false in
 /-- The retained paired chart-area acquisition with every exact original source pullback comparison. -/
 structure Evaluation (prepared : SourceChartRequest
   regular geometry target floor)

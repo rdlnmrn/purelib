@@ -87,7 +87,6 @@ def prepareBaseIndex {parameter : Data.Gaussian.Basic.Canonical}
     {ambient : Geometry.Rational.Box} (track : Track parameter degree ambient) : ApproximationData :=
   (CoherentRoot.approximation track).tail track.baseIndex
 
-set_option genInjectivity false in
 /-- The exact saved numerical cache of one original power-root track.
 
 The original track remains the nominal owner. Its checked root-state

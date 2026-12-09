@@ -23,7 +23,6 @@ namespace Purelib.Integration.Box.Cell
 
 open Purelib.Data.Rat in
 open Purelib.Geometry.Rational in
-set_option genInjectivity false in
 /-- A rational box with ordered lower and upper integrand readings.
 
 The box's exact content supplies its integration weight, separately from the retained value enclosure. -/

@@ -116,7 +116,6 @@ private theorem magnitude_mono {first last : Fraction.Rational} (bound : first â
           (Arithmetic.add_le_add_direct le_rfl bound) (by decide))
         (Arithmetic.sq_nonneg_direct _))) (by decide)
 
-set_option genInjectivity false in
 /-- A fixed trace geometry determines the numerical stage independently of
 the eventual coefficient vector. Both the allowance and model requests are
 retained, so a later shared numerical bank can discharge the same request. -/

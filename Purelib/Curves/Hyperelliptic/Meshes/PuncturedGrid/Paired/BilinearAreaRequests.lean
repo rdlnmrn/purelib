@@ -190,7 +190,6 @@ theorem pair_errors {differential : Differential genus} {error : Rational} {stag
 
 end BilinearAreaRequest
 
-set_option genInjectivity false in
 /-- The complete original two-differential opposite-sheet area request.
 
 Each differential keeps its own magnitude reference and whole-edge request bank on the same retained paired walk. -/
@@ -304,7 +303,6 @@ same retained paired walk. -/
   Cached
     (PointPairs view leftValues rightValues selection.entries) request.perEdge (NumericBound leftFixed rightFixed)
 
-set_option genInjectivity false in
 /-- Provenance and magnitude readback equations for one retained differential side. -/
 structure DifferentialSideLaws {differential : Differential genus}
     (fixed : FaceMagnitudeBank domains differential)
@@ -325,7 +323,6 @@ structure DifferentialSideLaws {differential : Differential genus}
   /-- The retained reading parent is exactly the supplied original bank reading. -/
   parent_eq : parent = readings
 
-set_option genInjectivity false in
 /-- Retained magnitude reference, primitive bank, magnitude certificate and triangle readings for one differential. -/
 structure DifferentialSide {differential : Differential genus}
     (fixed : FaceMagnitudeBank domains differential)
@@ -342,7 +339,6 @@ structure DifferentialSide {differential : Differential genus}
   /-- Provenance and magnitude readback equations for this differential side. -/
   laws : DifferentialSideLaws fixed readings fixedParent bankParent magnitude parent
 
-set_option genInjectivity false in
 /-- Retained comparison view, bilinear request and numerical sample stage. -/
 structure RealizationContext (leftFixed : FaceMagnitudeBank domains leftDifferential)
     (rightFixed : FaceMagnitudeBank domains rightDifferential)
@@ -354,7 +350,6 @@ structure RealizationContext (leftFixed : FaceMagnitudeBank domains leftDifferen
   /-- The retained actual numerical sample stage. -/
   sampleStage : Nat
 
-set_option genInjectivity false in
 /-- Context identity and stage-validity laws for a bilinear area realization. -/
 structure RealizationContextLaws (view : View)
     (request : BilinearAreaRequest leftFixed rightFixed paired error) (stage : Nat)
@@ -368,7 +363,6 @@ structure RealizationContextLaws (view : View)
   /-- The original request is paid at that exact retained sample stage. -/
   validity : request.index ≤ context.sampleStage
 
-set_option genInjectivity false in
 /-- Retained source polygon observation on one sheet together with its numeric summary area equality. -/
 structure SheetObservation (view : View)
     (leftValues rightValues : Fin mesh.triangles.length → PrimitiveValues 3)
@@ -378,7 +372,6 @@ structure SheetObservation (view : View)
   /-- The original source summary area is exactly the corresponding retained numeric comparison area. -/
   area_eq : observation.summary.areaValue = expectedArea
 
-set_option genInjectivity false in
 /-- The actual original opposite-sheet area comparison with both differential parents retained.
 
 The exact view, request, stage, primitive banks, magnitude references, source observations and numeric summaries remain

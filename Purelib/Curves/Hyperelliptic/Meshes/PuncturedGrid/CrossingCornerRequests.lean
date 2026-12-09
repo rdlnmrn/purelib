@@ -133,7 +133,6 @@ variable {i j : Fin genus} {firstParent secondParent : Fin 2} {tolerance : Ratio
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingCornerRequests
 
-set_option genInjectivity false in
 /-- Scalar grid requests are shared by every crossing touching a face and sheet. -/
 structure CornerGrids (fixed : (sheet : Fin 2) → Preflights domains sheet) (tolerance : Rational)
   where

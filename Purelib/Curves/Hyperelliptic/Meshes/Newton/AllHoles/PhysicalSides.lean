@@ -126,7 +126,6 @@ variable {stage : Nat}
 
 namespace PhysicalSides.NewtonPreparation.FamilyAreaRequest.PairedComparison
 
-set_option genInjectivity false in
 /-- One original sewn annular term together with its actual indexed physical-hole side lifts. -/
 structure PhysicalTerm (left : TrianglePrimitiveReadings.TriangleReadings firstBank lifted.mesh) (right :
   TrianglePrimitiveReadings.TriangleReadings secondBank lifted.mesh)
@@ -181,7 +180,6 @@ theorem holes_eq (sample : PairedComparison.SewnSample source firstSurface secon
 
 end PhysicalSides.NewtonPreparation.FamilyAreaRequest.PairedComparison.SewnSample
 
-set_option genInjectivity false in
 /-- The complete retained physical-side acquisition in the original sewn term order.
 
 The entry equality preserves every original annular term, including its source owner and sheet data. -/

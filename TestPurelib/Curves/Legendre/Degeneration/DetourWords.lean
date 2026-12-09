@@ -51,7 +51,6 @@ open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
 open Purelib.Riemann.RootContinuation
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
-set_option genInjectivity false in
 /-- The actual consecutive signed heads retain their three selections, two face assignments, and laws. -/
 private structure ConsecutiveWordsBundle {P₁ P₂ P₃ F₁ F₂ : Type}
     (L₁ : F₁ → P₁ → Prop) (L₂ : F₂ → P₃ → Prop) (L₃ : F₁ → F₂ → P₁ → Prop) where

@@ -45,7 +45,6 @@ open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)
 
-set_option genInjectivity false in
 /-- A positive rational lower bound for every displayed sample of one geometric approximation.
 
 It is weaker than whole-ball apartness and is exactly what equal-index finite division requires. -/

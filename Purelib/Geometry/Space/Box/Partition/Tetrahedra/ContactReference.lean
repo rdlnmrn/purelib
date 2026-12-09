@@ -29,7 +29,6 @@ open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 @[expose] public def lastBox (x y z : Fin 3) : Box :=
   ⟨fun axis => interval (Fin.cases x (Fin.cases y (fun _ => z)) axis)⟩
 
-set_option genInjectivity false in
 /-- Candidate vertex orders and plane coefficients reusable for each original contact pattern. -/
 public structure Proposal where
   /-- Reference vertex pairing. -/

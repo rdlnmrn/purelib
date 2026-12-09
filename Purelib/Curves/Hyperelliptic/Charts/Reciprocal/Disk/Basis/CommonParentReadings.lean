@@ -89,7 +89,6 @@ variable {coverFloor : Nat} {common : CommonCover.BasisCommonCover cover
   covers coverFloor}
   {allowance coefficientTarget : Normalization.InverseRootPolynomial.Coordinate}
 
-set_option genInjectivity false in
 /-- The retained common-chart polynomial plans and joint reading stage for one parent request. -/
 structure Plan (request : CommonParentRequest.BasisCommonParentRequest common
   basis allowance coefficientTarget floor)
@@ -125,7 +124,6 @@ namespace Plan
 variable {request : CommonParentRequest.BasisCommonParentRequest common basis
   allowance coefficientTarget floor}
 
-set_option genInjectivity false in
 /-- The acquired original chart readings with their geometry, orientation and physical-junction stage certificate.
 
 All fields refer to the same retained parent plan, supplied primitive banks and common stage. -/

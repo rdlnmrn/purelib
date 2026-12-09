@@ -28,7 +28,6 @@ variable {polynomial : SquareFactor.GaussianPolynomial} {request : SquareFactor.
   {prepared : SquareFactor.Prepared polynomial request} {segment : PathInput.Segment}
   {data : PathInput.Data prepared segment} {safe : data.Safe}
 
-set_option genInjectivity false in
 /-- A source request at an exact retained position in the original prepared edge list. -/
 inductive Question : List (Edge safe) → Type where
   /-- Request the current original edge's root or polynomial value. -/ | first {edge remaining}
@@ -52,7 +51,6 @@ inductive Question : List (Edge safe) → Type where
 /-- Retained cell questions have executable position and operation equality. -/
 instance {edges : List (Edge safe)} : DecidableEq (Question edges) := decideQuestion
 
-set_option genInjectivity false in
 /-- A certified original cell reply at its exact retained edge-list position. -/
 inductive Reply : List (Edge safe) → Type 1 where
   /-- Retain the current original edge's complete root or polynomial reading. -/ | first {edge remaining}
@@ -60,7 +58,6 @@ inductive Reply : List (Edge safe) → Type 1 where
   /-- Retain a later edge's same nominal reply and ownership. -/ | later {edge remaining}
       (reply : Reply remaining) : Reply (edge :: remaining)
 
-set_option genInjectivity false in
 /-- A reply has the wrong retained position or violates an original cell request. -/
 inductive Invalidity where
   /-- A current-edge request received a later-edge reply. -/ | expectedFirst

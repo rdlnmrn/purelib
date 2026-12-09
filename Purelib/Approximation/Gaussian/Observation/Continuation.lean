@@ -30,14 +30,12 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Computation.Query
 
-set_option genInjectivity false in
 /-- Finite numerical code for one rational continuation, including its exact cached historical replies. -/
 structure Code where
   /-- The cached Gaussian rational reading of this continuation. -/ point : Gaussian.Basic.Canonical
   /-- The exact retained finite numerical trace. -/ trace : Basic.Trace Question Enclosure.Ball
   /-- A cached uniform bound on historical centres and the exact rational reading. -/ centerBound : Fraction.Rational
 
-set_option genInjectivity false in
 /-- Numerical validity of one finite continuation code under its own exact rational reading.
 
 Every historical occurrence contains that same reading and pays its target.
@@ -190,7 +188,6 @@ theorem named_sample (code : Code) (valid : Valid code) (index : Nat) :
 
 end Code
 
-set_option genInjectivity false in
 /-- Retain both the original admitted trace and its own finite-code rational continuation.
 
 The code uses that exact trace and cached rational survivor. Its validity

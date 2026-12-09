@@ -215,6 +215,34 @@ theorem disk_lower (polynomial : GaussianPolynomial) (degreePositive : 0 <
   Gaussian.Norm.Bounds.lower_of_tail _ _ (disk_tail_bound polynomial degreePositive point
     inside)
 
+/-- Throughout the closed exterior, the residual quadrance grows at least as the leading quadrance
+times the radial degree power, divided by four.
+
+The reciprocal point lies in the closed disk, where the reversed polynomial has a uniform floor.
+The exact homogenization identity restores the original radial power. -/
+theorem exterior_lower (polynomial : GaussianPolynomial) (degreePositive : 0 < polynomial.natDegree)
+    (point : Gaussian.Basic.Canonical)
+    (outside : Bounds.RootRadius.denseLargeSquareRadius polynomial ^ 2 ≤ Gaussian.Norm.Basic.normSq point) :
+    Gaussian.Norm.Basic.normSq polynomial.leadingCoeff / 4 * Gaussian.Norm.Basic.normSq point ^ polynomial.natDegree ≤
+      Gaussian.Norm.Basic.normSq (polynomial.eval point) := open Purelib.Algebra.Field Gaussian.Norm.Basic in by
+  have positive : 0 < normSq point :=
+    (show (0 : Fraction.Rational) < 1 by decide).trans_le ((radius_square_one_le polynomial).trans outside)
+  have nonzero : point ≠ 0 := fun equal => positive.ne' (equal ▸ normSq_zero)
+  have unit : normSq point * normSq point⁻¹ = 1 := by
+    rw [← normSq_mul, ExplicitField.mul_inv_cancel point nonzero, normSq_one]
+  have inside : InDisk polynomial point⁻¹ :=
+    (Arithmetic.mul_le_mul_of_nonneg_right_direct outside (normSq_nonneg point⁻¹)).trans_eq unit
+  have floor := disk_lower polynomial degreePositive point⁻¹ inside
+  rw [reversed_identity polynomial point⁻¹ (ExplicitField.inv_ne_zero nonzero),
+    ExplicitField.inverse_inverse_nonzero nonzero, normSq_mul, Gaussian.Power.normSq_pow] at floor
+  have scaled := Arithmetic.mul_le_mul_of_nonneg_right_direct floor
+    (Arithmetic.pow_nonneg_direct (normSq_nonneg point) polynomial.natDegree)
+  apply scaled.trans_eq
+  calc
+    _ = (normSq point * normSq point⁻¹) ^ polynomial.natDegree * normSq (polynomial.eval point) := by
+      rw [product_pow]; ring1
+    _ = _ := by rw [unit, one_pow, Fraction.Field.one_mul]
+
 end
 
 end Purelib.Polynomial.Dense.Gaussian.Reciprocal.Bounds

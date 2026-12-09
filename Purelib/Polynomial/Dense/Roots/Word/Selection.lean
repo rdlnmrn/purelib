@@ -60,7 +60,6 @@ theorem length_filter (blocks : List (Block K)) (labels : Vec Bool blocks.length
               rw [Replicate.length_replicate]
               rfl
 
-set_option genInjectivity false in
 /-- The original block labels and their actual selected coordinate word with certified multiplicity count.
 
 The complete expanded word is cached once. The selected word is the original

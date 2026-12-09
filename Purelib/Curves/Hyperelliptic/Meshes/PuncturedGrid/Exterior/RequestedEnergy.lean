@@ -123,7 +123,6 @@ public theorem comparison_paid {q : InverseRootPolynomial.Coordinate} (positive 
   · exact Arithmetic.mul_le_mul_of_nonneg_right_direct (Fraction.Cast.Order.natCast_le_direct (by
       decide : 5776 ≤ 16384)) positive.le
 
-set_option genInjectivity false in
 /-- Tolerance payment, preparation identity, and energy comparison laws for odd cap energy acquisition. -/
 structure OddEnergyAcquisitionLaws
     (prepared : CapComparison.PreparedProgram regular lifted differential)
@@ -151,7 +150,6 @@ structure OddEnergyAcquisitionLaws
     Gaussian.Norm.Basic.normSq (energy.connected.energy + charts.evaluated.chart.original.separated.left.area) <
       target
 
-set_option genInjectivity false in
 /-- The actual odd-degree cap energy with internally allocated comparison tolerances and the original source and polygon
 error bounds.
 

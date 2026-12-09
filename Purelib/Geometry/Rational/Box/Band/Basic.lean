@@ -32,7 +32,6 @@ namespace Purelib.Geometry.Rational.Box.Band.Basic
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- A retained rectangle with each side at distance between the radius and twice the radius from its centre.
 
 The original Gaussian centre and rational radius index all eight endpoint

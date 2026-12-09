@@ -665,7 +665,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- The computed source or strict-interior view of an actual scalar occurrence on its original primitive parent.
 
 Each branch retains either the identical source Point with its exact time
@@ -790,7 +789,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- The once-retained original inverse model, its complete odd powers and common primitive on one actual patch.
 
 This structure retains all three original factory results. Their same patch,
@@ -1175,7 +1173,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- An actual original three-cache model view at a retained sufficient model stage.
 
 The optional common primitive remains its whole original input. The proof
@@ -1227,7 +1224,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- The original finite coefficient choices, actual model/Horner caches and subsequent Taylor selection.
 
 The omitted numerator, pair and retained-model inputs are the complete old
@@ -1623,7 +1619,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- One actual parent's common Point, original raw comparison and original signed name relation.
 
 The bounded original parent occurrence remains the source owner and exact
@@ -1942,7 +1937,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- Defining factory equalities and accuracy laws for one parent integral request cache. -/
 structure Laws
     (selections : Selections bounds cached frame covered cache requests mismatchTarget mismatchPositive)
@@ -1980,7 +1974,6 @@ attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
 
-set_option genInjectivity false in
 /-- The actual all-parent finite selections, common model, boundary value and paid original aggregate request.
 
 This structure retains the original ordered bank refined to its computed

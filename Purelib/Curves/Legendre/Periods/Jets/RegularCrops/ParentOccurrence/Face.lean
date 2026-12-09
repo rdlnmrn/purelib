@@ -87,7 +87,6 @@ attribute [local irreducible]
   Entry.next CoherentRoot.StateCache.first
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
 
-set_option genInjectivity false in
 /-- The common numerical preparation, requests, readings and primitive jumps for one original crop.
 
 Both connector paths start from the retained face entries. The common mesh

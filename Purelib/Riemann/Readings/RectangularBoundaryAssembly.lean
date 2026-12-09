@@ -71,7 +71,6 @@ open Purelib.Integration.Energy
 open Purelib.Integration.Polynomial.Rectangle
 open Purelib.Polynomial.Dense.Gaussian
 
-set_option genInjectivity false in
 /-- Retained scalar local, exterior and seam boundary totals of a rectangular assembly. -/
 structure BoundaryAssemblyTotals where
   /-- The cached sum of the original local side boundaries. -/
@@ -81,7 +80,6 @@ structure BoundaryAssemblyTotals where
   /-- The cached sum of all retained seam corrections. -/
   seamTotal : Basic.Canonical
 
-set_option genInjectivity false in
 /-- Retained horizontal and vertical seam-correction tables of a rectangular assembly. -/
 structure BoundaryAssemblySeams (columns rows : Nat) where
   /-- The cached corrections along the original horizontal adjacency indices. -/
@@ -89,7 +87,6 @@ structure BoundaryAssemblySeams (columns rows : Nat) where
   /-- The cached corrections along the original vertical adjacency indices. -/
   verticalCorrections : Data.Vector (Data.Vector Basic.Canonical rows) (columns + 1)
 
-set_option genInjectivity false in
 /-- Exact four-side dyadic boundary readbacks for each coarse cell of a rectangular assembly. -/
 structure BoundaryAssemblySideLaws {columns rows : Nat} (geometry : Geometry columns rows)
     (alignedValue : Fin (columns + 1) → Fin (rows + 1) → Basic.Canonical → Basic.Canonical)
@@ -115,7 +112,6 @@ structure BoundaryAssemblySideLaws {columns rows : Nat} (geometry : Geometry col
       (geometry.y.coordinates row.castSucc) (geometry.y.coordinates row.succ)
       (geometry.x.coordinates column.castSucc)
 
-set_option genInjectivity false in
 /-- Exact total and seam-correction readback laws for a rectangular boundary assembly. -/
 structure BoundaryAssemblySummaryLaws {columns rows : Nat}
     (cornerValues : Boundary.Corners.Values columns rows) (exteriorJoins : Basic.Canonical)
@@ -138,7 +134,6 @@ structure BoundaryAssemblySummaryLaws {columns rows : Nat}
   seamTotal_eq : totals.seamTotal =
     Boundary.Assembly.correctedSeamSum (fun column row => sides column row) cornerValues
 
-set_option genInjectivity false in
 /-- Cached local and exterior primitive boundaries with their exact seam corrections.
 
 The original aligned corners, grid owners and dyadic depth index the cached side traces, horizontal and vertical

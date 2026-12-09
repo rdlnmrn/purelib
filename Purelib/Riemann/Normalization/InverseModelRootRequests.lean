@@ -75,7 +75,6 @@ theorem inverse_value_bound (channel : RootChannel model point) (index : Nat) :
 
 end
 
-set_option genInjectivity false in
 open Purelib.Approximation in
 /-- Target positivity and defining equations for an inverse-accuracy request. -/
 structure InverseRequestLaws (channel : RootChannel model point) (target : Coordinate) (floor : Nat)
@@ -97,7 +96,6 @@ structure InverseRequestLaws (channel : RootChannel model point) (target : Coord
   /-- The retained model stage is the maximum of the residual stage and comparison's left stage. -/
   index_eq : index = max residualIndex comparison.leftIndex
 
-set_option genInjectivity false in
 open Purelib.Approximation in
 /-- A finite accuracy request comparing the retained inverse polynomial with its operational root inverse.
 

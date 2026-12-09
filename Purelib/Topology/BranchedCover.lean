@@ -95,7 +95,6 @@ theorem total_replicate (count value : Nat) :
         Nat.succ_mul]
       exact Nat.add_comm _ _
 
-set_option genInjectivity false in
 /-- Finite sheet and local cycle counts for a branched cover.
 
 There are at least two sheets. Each displayed vertex has a positive cycle count bounded by the sheet count, so its
@@ -152,7 +151,6 @@ theorem totalCycles_add_totalDefect (profile : BranchProfile) :
 
 end BranchProfile
 
-set_option genInjectivity false in
 /-- Finite edge and face counts satisfying the sphere Euler equation.
 
 The vertex count is an index of the structure; the retained equality states vertices plus faces equals edges plus two.
@@ -172,7 +170,6 @@ constructive_injectivity SphereCellulation
   faceCount := 2
   sphereEuler := rfl
 
-set_option genInjectivity false in
 /-- A finite lifted cell model with a branch profile and sphere base counts.
 
 The base vertex count is the length of the retained cycle list, so each branch entry belongs to one displayed base

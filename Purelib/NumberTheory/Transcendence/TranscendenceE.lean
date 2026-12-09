@@ -1,5 +1,8 @@
 module
 
+import Purelib.Approximation.Gaussian.Division.Prepared.Equivalence
+import Purelib.Approximation.Gaussian.Division.Prepared.FromEvidence
+
 public import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 public import Purelib.Approximation.Gaussian.Exponential.E
 public import Purelib.Approximation.Gaussian.Exponential.Progressive.Range.Coherent
@@ -17,13 +20,8 @@ public import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Algebra.NatCast
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Approximation.Gaussian.Equivalence.Sampling
-import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
-import Purelib.Data.Rat.Geometric.QuarterRadius
-import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Gaussian.Scale
 import Purelib.Data.Int.Arithmetic
@@ -37,7 +35,6 @@ import Purelib.Data.Rat.Rounding.Floor
 import Purelib.NumberTheory.Prime.Above
 import Purelib.NumberTheory.Transcendence.Hermite
 import Purelib.NumberTheory.Transcendence.PolynomialIntegralBound
-import Purelib.NumberTheory.Transcendence.Preparation
 import Purelib.NumberTheory.Transcendence.TruncatedExpBounds
 import Purelib.Polynomial.Approximation.CoherentEvaluation
 import Purelib.Polynomial.Approximation.Evaluation
@@ -71,8 +68,6 @@ open Purelib.Approximation.Gaussian.Exponential.Taylor.Basic (truncatedExp taylo
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Approximation.Gaussian.Name.Coherent
-open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_antitone)
-open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow firstQuarterBelow_accurate)
 open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
@@ -85,7 +80,6 @@ open Purelib.NumberTheory.Prime.Above
 open Purelib.NumberTheory.Transcendence.Hermite
 open Purelib.NumberTheory.Transcendence.HermiteDivisibility
 open Purelib.NumberTheory.Transcendence.PolynomialIntegralBound
-open Purelib.NumberTheory.Transcendence.Preparation
 open Purelib.NumberTheory.Transcendence.TruncatedExpBounds
 open Purelib.Polynomial.Approximation
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
@@ -1790,71 +1784,6 @@ private theorem transcendence_e_stripped (P1 : List Int) (hc0 : coeff P1 0 ≠ 0
       rw [hsubEq] at hfinal
       exact hfinal
 
-/-! ## Universal `GeometricApproximation` → `Division.Prepared` bridge & public theorems -/
-
-/-- Turn an eventual squared lower bound `16 * marginSq` on a `GeometricApproximation` into
-a certified `Division.Prepared` witness on its canonical coherent channel. -/
-public def prepared_of_geometric_eventually_apart
-    (g : GeometricApproximation) (marginSq : Rational) (hpos : 0 < marginSq)
-    (hmargin : ∃ stage0 : Nat, ∀ stage : Nat, stage0 ≤ stage →
-      16 * marginSq ≤ normSq (g.sample stage)) :
-    Division.Prepared (CoherentNamed.ofApproximation g.toApproximation) := by
-  apply prepared_of_eventually_apart_fast
-    (CoherentNamed.ofApproximation g.toApproximation)
-    (1 / 64 : Rational) (by decide +kernel)
-    marginSq hpos
-  obtain ⟨stage0, hstage0⟩ := hmargin
-  have h2pos : 0 < 2 * marginSq := Arithmetic.mul_pos_direct (by decide +kernel) hpos
-  let j0 : Nat := firstQuarterBelow 1 0 (2 * marginSq)
-  refine ⟨j0, ?_⟩
-  intro j hj
-  rw [show (CoherentNamed.ofApproximation g.toApproximation).name = g.toApproximation.toNamed from rfl,
-    Equivalence.Sampling.emittedSample_eq g.toApproximation j]
-  let s : Nat := Equivalence.Sampling.emittedSampleIndex g.toApproximation j
-  have hacc := Process.Sampling.stateAt_accurate g.toApproximation.toProcess
-    (show g.toApproximation.toProcess.State from (0 : Nat)) j
-  change g.toApproximation.radiusSq s < quarterRadius 1 j at hacc
-  have hjLt : quarterRadius 1 j < 2 * marginSq :=
-    (quarterRadius_antitone (by decide +kernel : (0 : Rational) ≤ 1) hj).trans_lt
-      (firstQuarterBelow_accurate 1 (by decide +kernel) 0 (2 * marginSq) h2pos)
-  have hradLt : g.toApproximation.radiusSq s < 2 * marginSq := hacc.trans hjLt
-  let s' : Nat := s + stage0
-  have hclose : normSq (g.sample s' - g.sample s) ≤ g.toApproximation.radiusSq s :=
-    g.toApproximation.later_close (Nat.le_add_right s stage0)
-  have hcloseLt : normSq (g.sample s' - g.sample s) < 2 * marginSq := hclose.trans_lt hradLt
-  have hlarge : 16 * marginSq ≤ normSq (g.sample s') := hstage0 s' (Nat.le_add_left stage0 s)
-  have htri : normSq (g.sample s') ≤
-      2 * (normSq (g.sample s' - g.sample s) + normSq (g.sample s)) := by
-    have hsplit : g.sample s' = (g.sample s' - g.sample s) + g.sample s := by ring1
-    conv_lhs => rw [hsplit]
-    exact Norm.Bounds.normSq_add_le_two (g.sample s' - g.sample s) (g.sample s)
-  have hsum : 16 * marginSq ≤ 2 * (2 * marginSq + normSq (g.sample s)) := by
-    have h1 := Arithmetic.add_le_add_right_direct hcloseLt.le (normSq (g.sample s))
-    have h2 := Arithmetic.mul_le_mul_of_nonneg_left_direct h1 (by decide +kernel : (0 : Rational) ≤ 2)
-    exact (hlarge.trans htri).trans h2
-  have hlin : 2 * (2 * marginSq + normSq (g.sample s)) = 4 * marginSq + 2 * normSq (g.sample s) := by ring1
-  rw [hlin] at hsum
-  have h12 : 12 * marginSq ≤ 2 * normSq (g.sample s) := by
-    have h := Arithmetic.sub_le_sub_right_direct hsum (4 * marginSq)
-    have hL : 16 * marginSq - 4 * marginSq = 12 * marginSq := by ring1
-    have hR : 4 * marginSq + 2 * normSq (g.sample s) - 4 * marginSq = 2 * normSq (g.sample s) := by ring1
-    rw [hL, hR] at h
-    exact h
-  have h6 : 6 * marginSq ≤ normSq (g.sample s) := by
-    have h := Arithmetic.mul_le_mul_of_nonneg_left_direct h12 (by decide +kernel : (0 : Rational) ≤ 1 / 2)
-    have hc1 : (1 / 2 : Rational) * 12 = 6 := by decide +kernel
-    have hc2 : (1 / 2 : Rational) * 2 = 1 := by decide +kernel
-    have hL : (1 / 2 : Rational) * (12 * marginSq) = 6 * marginSq := by
-      calc (1 / 2 : Rational) * (12 * marginSq) = ((1 / 2 : Rational) * 12) * marginSq := by ring1
-        _ = 6 * marginSq := by rw [hc1]
-    have hR : (1 / 2 : Rational) * (2 * normSq (g.sample s)) = normSq (g.sample s) := by
-      calc (1 / 2 : Rational) * (2 * normSq (g.sample s)) = ((1 / 2 : Rational) * 2) * normSq (g.sample s) := by ring1
-        _ = 1 * normSq (g.sample s) := by rw [hc2]
-        _ = normSq (g.sample s) := by ring1
-    rw [hL, hR] at h
-    exact h
-  exact (Arithmetic.mul_le_mul_of_nonneg_right_direct (by decide +kernel : (4 : Rational) ≤ 6) hpos.le).trans h6
-
 private def eFactorialGeometric : GeometricApproximation where
   sample := E.factorialSample
   errorScale := 10
@@ -1905,24 +1834,25 @@ theorem eval_truncatedExp_one_eventually_ge (P : List Int) (hP : ∃ k : Nat, co
     _ ≤ normSq (truncatedExp 1 N) ^ (stripLeadingZeros P).1 *
           normSq (eval (stripLeadingZeros P).2 (truncatedExp 1 N)) := hmul
 
+/-- An eventual squared-norm floor prepares the original geometric channel for division. -/
+public def prepared_of_geometric_eventually_apart
+    (g : GeometricApproximation) (marginSq : Rational) (hpos : 0 < marginSq)
+    (hmargin : ∃ stage0 : Nat, ∀ stage : Nat, stage0 ≤ stage →
+      16 * marginSq ≤ normSq (g.sample stage)) :
+    Division.Prepared (CoherentNamed.ofApproximation g.toApproximation) :=
+  Division.Prepared.ofEventualSampleBound g.toApproximation marginSq hpos hmargin
+
 /-- Certified `Division.Prepared` witness for `P(E.factorial)` for every nonzero `P ∈ ℤ[X]`. -/
 def prepared_poly_e_factorial (P : List Int) (hP : ∃ k : Nat, coeff P k ≠ 0) :
     Division.Prepared (Horner.polynomialEval (toDenseGaussian P) E.factorial) := by
   let poly := toDenseGaussian P
   let evalGeom := Evaluation.evaluate poly eFactorialGeometric
-  let margin : Rational := transcendenceEMarginSq P / 16
-  have hmarginPos : 0 < margin :=
-    Field.div_pos_direct (transcendenceEMarginSq_pos P) (by decide +kernel)
   have hprepGeom : Division.Prepared (CoherentNamed.ofApproximation evalGeom.toApproximation) :=
-    prepared_of_geometric_eventually_apart evalGeom margin hmarginPos (by
+    Division.Prepared.ofSampleFloor evalGeom.toApproximation (transcendenceEMarginSq P)
+      (transcendenceEMarginSq_pos P) (by
       obtain ⟨N0, hN0⟩ := eval_truncatedExp_one_eventually_ge P hP
       refine ⟨N0, ?_⟩
       intro stage hstage
-      have h16 : 16 * margin = transcendenceEMarginSq P := by
-        dsimp only [margin]
-        rw [Fraction.Field.mul_comm]
-        exact Fraction.Field.div_mul_cancel_of_ne _ 16 (by decide +kernel)
-      rw [h16]
       change transcendenceEMarginSq P ≤ normSq ((toDenseGaussian P).eval (truncatedExp 1 (stage + 1)))
       rw [eval_toDenseGaussian]
       exact hN0 (stage + 1) (Nat.le_trans hstage (Nat.le_succ stage)))
@@ -1931,24 +1861,16 @@ def prepared_poly_e_factorial (P : List Int) (hP : ∃ k : Nat, coeff P k ≠ 0)
 
 /-- Certified `Division.Prepared` witness for `P(E.horner)` for every nonzero `P ∈ ℤ[X]`. -/
 def prepared_poly_e_horner (P : List Int) (hP : ∃ k : Nat, coeff P k ≠ 0) :
-    Division.Prepared (Horner.polynomialEval (toDenseGaussian P) E.horner) := by
-  let poly := toDenseGaussian P
-  have h1 := CoherentEvaluation.evaluate_agrees poly E.factorial eFactorialGeometric eFactorial_agrees_geometric
-  have h2 := CoherentEvaluation.evaluate_agrees poly E.horner eFactorialGeometric
-    (E.factorial_equivalent_horner.symm.trans eFactorial_agrees_geometric)
-  exact Division.Prepared.transport (prepared_poly_e_factorial P hP) (h1.trans h2.symm)
+    Division.Prepared (Horner.polynomialEval (toDenseGaussian P) E.horner) :=
+  Division.Prepared.transport (prepared_poly_e_factorial P hP)
+    (Horner.polynomialEval_respects (toDenseGaussian P) E.factorial_equivalent_horner)
 
 /-- Certified `Division.Prepared` witness for `P(exp(1))` on the automatic range-reduced exponential channel. -/
 def prepared_poly_e_automatic (P : List Int) (hP : ∃ k : Nat, coeff P k ≠ 0) :
     Division.Prepared
-      (Horner.polynomialEval (toDenseGaussian P) (Progressive.Range.Coherent.exp (Named.exact 1))) := by
-  let poly := toDenseGaussian P
-  have h1 := CoherentEvaluation.evaluate_agrees poly E.horner eFactorialGeometric
-    (E.factorial_equivalent_horner.symm.trans eFactorial_agrees_geometric)
-  have h2 := CoherentEvaluation.evaluate_agrees poly (Progressive.Range.Coherent.exp (Named.exact 1))
-    eFactorialGeometric
-    (E.automatic_equivalent_horner.trans (E.factorial_equivalent_horner.symm.trans eFactorial_agrees_geometric))
-  exact Division.Prepared.transport (prepared_poly_e_horner P hP) (h1.trans h2.symm)
+      (Horner.polynomialEval (toDenseGaussian P) (Progressive.Range.Coherent.exp (Named.exact 1))) :=
+  Division.Prepared.transport (prepared_poly_e_horner P hP)
+    (Horner.polynomialEval_respects (toDenseGaussian P) E.automatic_equivalent_horner.symm)
 
 end
 

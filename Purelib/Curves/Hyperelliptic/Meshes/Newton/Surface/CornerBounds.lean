@@ -252,7 +252,6 @@ theorem FaceAssembly.cornerTotal_bound (face : FaceAssembly perimeters position)
       (FaceAssembly.corner_bound face request later column))
   exact bound.trans_eq (by ring1)
 
-set_option genInjectivity false in
 /-- A numerical request for all interior observation-cut corners in one whole face. The existing finite corner budget is
 reused with zero seam slope; no coefficient vector is needed to select the stage. -/
 structure FaceCornerRequest (partitions : SurfacePartitions observations grid)

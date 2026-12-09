@@ -50,7 +50,6 @@ attribute [local irreducible] CoveredTracedPath.build ParentCache.build
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
 
-set_option genInjectivity false in
 /-- Factory equalities for the retained input row, preparation, parents, selection and requests of `Numerical`. -/
 structure NumericalLaws (original : TransportRow path first last index) (within : path.WithinAmbient)
     (differential : Differential genus) (parentSheet : Fin 2) (target : Rational) (positive : 0 < target)
@@ -70,7 +69,6 @@ structure NumericalLaws (original : TransportRow path first last index) (within 
   /-- The whole retained controlled bank is its original acquisition on those same covered proper parents. -/
   requested_eq : requested = ControlledSumRequest.acquire parents.covered parents.proper target positive minimum
 
-set_option genInjectivity false in
 /-- Retain the old whole row and four complete results of a distinct covered numerical execution.
 
 The original ParentCache fixes the numerical count to genus. Each exact

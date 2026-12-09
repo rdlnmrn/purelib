@@ -24,7 +24,6 @@ open Purelib.Data.Rat.Fraction
 open Purelib.Data.Rat
 open Purelib.Polynomial.Multivariate (Sparse)
 
-set_option genInjectivity false in
 /-- A displayed numerator and denominator in their original finite variable order. -/
 structure RationalFunction (arity : Nat) where
   /-- The original sparse numerator, including its exact coefficient data. -/

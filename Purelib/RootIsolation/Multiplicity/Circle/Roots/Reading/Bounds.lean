@@ -53,7 +53,6 @@ variable {context : PositiveContext input.entries} {clearance : Certificate cont
 
 end Bounds
 
-set_option genInjectivity false in
 /-- Source-fixed cached bounds for the same original observation, locations and argument.
 
 Exact-point quadrance is shared by the radius and both radial endpoints.

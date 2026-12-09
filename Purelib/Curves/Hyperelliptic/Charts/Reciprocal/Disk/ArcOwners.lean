@@ -124,7 +124,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   {edge : ParameterEdge} {cell :
     Cell data edge}
 
-set_option genInjectivity false in
 /-- A retained reciprocal root occurrence with its original regular-cap coordinate overlap.
 
 The coordinate owner is indexed by the actual inverse source point and the exact retained root-channel attachment. -/
@@ -211,7 +210,6 @@ variable {model : RootModel cell}
   {otherModel : RootModel otherCell}
     {otherParameter : Coordinate}
 
-set_option genInjectivity false in
 /-- Retain physical endpoint equality and the root-coordinate comparison for two original endpoints.
 
 The two indexed root occurrences may belong to different source parents.
@@ -292,7 +290,6 @@ finite polynomial sample, in either branch of the reciprocal origin. -/
 
 end Join
 
-set_option genInjectivity false in
 /-- Both endpoint channels reuse the same small reciprocal model.
 
 The indexed fields retain the supplied owners, channels and exact cached

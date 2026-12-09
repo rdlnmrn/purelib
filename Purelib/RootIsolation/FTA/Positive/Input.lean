@@ -27,7 +27,6 @@ namespace Purelib.RootIsolation.FTA.Positive.Input
 
 open Purelib.Polynomial
 
-set_option genInjectivity false in
 /-- A positive-degree polynomial input retains its finite squarefree certificate.
 
 The degree witness and squarefree data belong to the same displayed polynomial.

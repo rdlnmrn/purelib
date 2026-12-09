@@ -52,7 +52,6 @@ open Purelib.Data.Nat
 open Purelib.Data.Nat.GCD
 open Purelib.NumberTheory
 
-set_option genInjectivity false in
 /-- A Dirichlet character modulo `q ≥ 1` valued in a commutative ring `R`. -/
 public structure DirichletChar (q : Nat) (R : Type*) [CommRing R] where
   /-- Modulus positivity witness. -/

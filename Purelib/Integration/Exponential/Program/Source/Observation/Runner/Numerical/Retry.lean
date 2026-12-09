@@ -50,7 +50,6 @@ abbrev Stopped (production : Full.Result input.production) (numerical : Numerica
   Points.Resume.Stopped (depth input production) (left input production) numerical.state.1
     (effectiveLeft input production) (effectiveRight input numerical) input.pointRequest savedLeft savedRight
 
-set_option genInjectivity false in
 /-- The actual original mixed failure and its currently stopped common-batch continuation. -/
 structure Request where
   /-- The actual returned production owner. -/ production : Full.Result input.production

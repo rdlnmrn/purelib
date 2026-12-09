@@ -867,7 +867,6 @@ private theorem out_step_le_sep16 {sepMin outDenMin lipA lipV numB denLip coeffS
         mul_le_mul_of_nonneg_left_direct (add_le_add_direct hT1 hT2) (by decide +kernel)
   _ = sepMin / 16 := h16
 
-set_option genInjectivity false in
 /-- Positive rational scale thresholds for root tracking along a subdivided Vieta loop. -/
 private structure TrackingScales where
   /-- Uniform coefficient norm-squared bound (`≥ 1`). -/
@@ -885,7 +884,6 @@ private structure TrackingScales where
   /-- Per-step coefficient movement budget. -/
   coeffStep : Rational
 
-set_option genInjectivity false in
 /-- Positivity and unit-floor witnesses for a `TrackingScales` configuration. -/
 private structure TrackingScalesPos (sc : TrackingScales) : Prop where
   /-- `1 ≤ sc.aBound`. -/
@@ -903,7 +901,6 @@ private structure TrackingScalesPos (sc : TrackingScales) : Prop where
   /-- `0 < sc.coeffStep`. -/
   coeffStep : 0 < sc.coeffStep
 
-set_option genInjectivity false in
 /-- Step-size and Lipschitz-margin bounds ensuring one tower step tracks both residual zero status
 and the selected root index. -/
 private structure TrackingStepBounds {n h r : Nat} (T : IntegralTower n h r)

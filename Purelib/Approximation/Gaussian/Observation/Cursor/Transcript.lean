@@ -5,6 +5,10 @@ import Purelib.Computation.Query.Basic
 import Purelib.Computation.Query.Path
 public import Purelib.Approximation.Gaussian.Observation.Cursor.Request
 public import Purelib.Geometry.Projective.Chordal.Transport
+import Purelib.Geometry.Projective.Chordal.Equivalence
+import Purelib.Geometry.Projective.Chordal.Affine
+import Purelib.Geometry.Projective.Line.Matrix.Gaussian
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Computation.Query.History
 
 /-!
@@ -42,7 +46,6 @@ namespace Question
 
 end Question
 
-set_option genInjectivity false in
 /-- One finite numerical cursor reply retains exact words, chart caches and a tail enclosure. -/
 structure Reply where
   /-- The finite phase description and exact word/chart caches, at the observed ball centre. -/ cursor : Machine.Code
@@ -57,7 +60,6 @@ namespace Reply
 @[expose] def atTail (reply : Reply) (tail : Basic.Canonical) : Machine.Code :=
   { reply.cursor with mode := reply.cursor.mode.replaceValue tail }
 
-set_option genInjectivity false in
 /-- A candidate-independent numerical reply certificate validates its chart coefficient and squared allowance. -/
 structure Numerical (reply : Reply) : Prop where
   /-- The cached coefficient belongs to the exact retained image matrix. -/ coefficientEq :
@@ -66,7 +68,6 @@ structure Numerical (reply : Reply) : Prop where
   /-- The displayed allowance consumes the same coefficient and cached tail radius. -/ allowanceEq :
     reply.allowanceSq = 4 * reply.coefficient * reply.ball.radiusSq
 
-set_option genInjectivity false in
 /-- An explicit rational tail realizes a numerical productive cursor reply at one common projective reading. -/
 structure Candidate (reply : Reply) (image : Line.GaussianLine) where
   /-- The actual rational tail proposed in this reply's original local chart. -/ tail : Basic.Canonical
@@ -88,6 +89,29 @@ theorem exactCursor {reply : Reply} {point : Basic.Canonical}
     (Line.Proj.affine (reply.cursor.mode.replaceValue candidate.tail).value)).Equivalent (Line.Proj.affine point)
   rewrite [Mode.Code.replaceValue_value]
   exact Line.Proj.Equivalent.symm candidate.represented
+
+/-- A valid reading lies within the transported squared radius of the reply's charted centre.
+
+The charted centre may be a pole. The bound uses the cached coefficient and the original tail-ball
+radius, and is invariant under rescaling the reading's homogeneous representative. -/
+theorem chordalSq_le_center {reply : Reply} {point : Line.GaussianLine} (candidate : Candidate reply point)
+    (numerical : Numerical reply) (valid : Line.Gaussian.Proj.HasNonzeroCoordinate point) :
+    Chordal.Basic.chordalSq (Line.Matrix.act reply.cursor.matrix (Line.Proj.affine reply.ball.center)) point ≤
+      reply.coefficient * reply.ball.radiusSq := by
+  let matrix := reply.cursor.matrix
+  let center := Line.Matrix.act matrix (Line.Proj.affine reply.ball.center)
+  have nonsingular := candidate.valid.determinantNonzero
+  have validTail := Line.Gaussian.Proj.affine_hasNonzeroCoordinate candidate.tail
+  have validImage := Line.Matrix.Gaussian.Mat2.act_hasNonzeroCoordinate nonsingular validTail
+  rw [Chordal.Equivalence.chordalSq_eq_of_equivalent_right valid validImage candidate.represented center,
+    Chordal.Basic.chordalSq_comm]
+  have transport := Chordal.Transport.chordalSq_act_le_transportCoefficient matrix nonsingular
+    (Line.Proj.affine candidate.tail) (Line.Proj.affine reply.ball.center) validTail
+    (Line.Gaussian.Proj.affine_hasNonzeroCoordinate reply.ball.center)
+  have tailBound := (Chordal.Affine.chordalSq_affine_le_normSq candidate.tail reply.ball.center).trans candidate.inside
+  rw [← numerical.coefficientEq] at transport
+  exact transport.trans (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct tailBound
+    numerical.coefficientPositive.le)
 
 end Candidate
 
@@ -140,14 +164,12 @@ end Reply
 
 namespace Continuation
 
-set_option genInjectivity false in
 /-- Finite cursor continuation code retains its rational reading, exact numerical reply and local rational tail. -/
 structure Code where
   /-- The fixed Gaussian-rational reading of this continuation. -/ point : Basic.Canonical
   /-- The complete saved numerical reply with original words, ball and chart caches. -/ reply : Reply
   /-- The actual local tail realizing that same saved reply. -/ tail : Basic.Canonical
 
-set_option genInjectivity false in
 /-- Finite code has valid phase data, ball containment and its own fixed affine rational reading. -/
 structure Valid (code : Code) : Prop where
   /-- The exact retained words, phase bounds and chart caches are valid at the supplied local tail. -/ cursor :
@@ -228,7 +250,6 @@ end History
 
 end Continuation
 
-set_option genInjectivity false in
 /-- One retained mixed exchange has a cached rational realization, strict accuracy and exact prefix payment. -/
 structure Realization (entry : Basic.Exchange Question Reply) (point : Basic.Canonical) where
   /-- The cached rational tail realizes this same reply at the shared affine reading. -/ candidate :
@@ -242,7 +263,6 @@ structure Realization (entry : Basic.Exchange Question Reply) (point : Basic.Can
   /-- An enclosure request pays its actual strict squared-chordal target. -/ accurate :
     ∀ target positive, entry.query.request = .enclosure target positive → entry.reply.allowanceSq < target
 
-set_option genInjectivity false in
 /-- Trace, numerical-reply, history and consistency laws for an admitted mixed cursor transcript. -/
 structure AdmittedLaws (trace : Basic.Trace Question Reply) (point : Basic.Canonical)
     (realizations : List ((entry : Basic.Exchange Question Reply) × Realization entry point))
@@ -260,7 +280,6 @@ structure AdmittedLaws (trace : Basic.Trace Question Reply) (point : Basic.Canon
   /-- Identical path questions have identical complete numerical replies. -/
   consistent : ∀ left ∈ trace, ∀ right ∈ trace, left.query = right.query → left.reply = right.reply
 
-set_option genInjectivity false in
 /-- A source-produced mixed transcript retains one rational reading and every original numerical realization.
 
 The ordered realization table caches the actual old-chart candidates and

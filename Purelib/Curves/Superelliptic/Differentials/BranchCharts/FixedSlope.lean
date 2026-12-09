@@ -28,7 +28,6 @@ open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {curve : Curve sheets DegreeShape} {original : Neighborhoods curve} {index : Fin curve.polynomial.natDegree}
 
-set_option genInjectivity false in
 /-- The original cap center and one spatial refinement paid by its fixed-slope inverse anchor.
 
 The refinement retains the same center cache, coefficient and neighborhood

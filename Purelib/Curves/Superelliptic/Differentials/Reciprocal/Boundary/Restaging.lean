@@ -6,6 +6,7 @@ import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Algebra.FiniteSum.Fin
+import Purelib.Data.Nat.Order
 import Purelib.Tactic.Ring
 
 /-! # Restaging a directed ordinary primitive segment in its original chart -/
@@ -53,8 +54,6 @@ public theorem restaged_increment_le {earlierStage laterStage : Nat} {earlierTol
     (bounds : rows.PrimitivePayment retained.aligned.domain.2.val retained.region.bound)
     (earlierPaid : retained.RefinementBudget earlierTolerance) (laterPaid : retained.RefinementBudget laterTolerance)
     (earlierReady : earlierPaid.refinement.stage ≤ earlierStage) (laterReady : laterPaid.refinement.stage ≤ laterStage)
-    (observation : Nat) (observeEarlier : earlierPaid.clock.stage ≤ observation)
-    (observeLater : laterPaid.clock.stage ≤ observation)
     (origin finish : Canonical) (originInside : retained.aligned.domain.2.val.Contains origin)
     (finishInside : retained.aligned.domain.2.val.Contains finish) (half : Fin 2)
     (clocks : (time : Rational) → (0 ≤ time ∧ time ≤ 1) →
@@ -78,12 +77,13 @@ public theorem restaged_increment_le {earlierStage laterStage : Nat} {earlierTol
     let base := selected.input.sample 0
     have baseInside : box.Contains base :=
       Eq.mpr (congrArg box.Contains (read time unit)) (inside time unit)
+    let observation := max earlierPaid.clock.stage laterPaid.clock.stage
     let target := sumFin fun row =>
       (rows.val row).eval base * ((selected.geometric.sample observation)⁻¹) ^ (row.val + 1)
     have last := mixed_reading_error_le retained laterPaid bounds selected baseInside
-      laterStage later laterReady observation observeLater
+      laterStage later laterReady observation (Nat.Order.le_max_right _ _)
     have first := mixed_reading_error_le retained earlierPaid bounds selected baseInside
-      earlierStage earlier earlierReady observation observeEarlier
+      earlierStage earlier earlierReady observation (Nat.Order.le_max_left _ _)
     have reversed := (normSq_sub_symm target (earlier.polynomial.eval base)).trans_le first
     let gap (base : Canonical) := normSq (later.polynomial.eval base - earlier.polynomial.eval base)
     have paid : gap base ≤ _ := (normSq_sub_le_via _ target _).trans

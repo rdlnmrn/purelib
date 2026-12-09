@@ -118,7 +118,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.SharedPeriods
 
-set_option genInjectivity false in
 /-- Both original tours share the same domains, numerical bank and point meshes. Additional surface/observation points
 remain in that same bank. -/
 structure SharedReadings (assignments : SheetAssignments fragments domains) (tolerance :

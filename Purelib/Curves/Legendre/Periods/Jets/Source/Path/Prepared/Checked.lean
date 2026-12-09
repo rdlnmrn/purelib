@@ -57,7 +57,6 @@ attribute [local irreducible]
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
   Fraction.mul Fraction.add Fraction.sub
 
-set_option genInjectivity false in
 /-- Both complete endpoint attempts and the original internally derived admission exactly when they succeeded.
 
 All lookup outcomes and actual refinement candidates remain stored even
@@ -200,7 +199,6 @@ attribute [local irreducible]
   DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
   Fraction.mul Fraction.add Fraction.sub
 
-set_option genInjectivity false in
 /-- The geometrically derived endpoint comparisons and only genuinely additional original-owner payment data.
 
 The original Checked cache remains the nominal parent. Its lookup outcomes,

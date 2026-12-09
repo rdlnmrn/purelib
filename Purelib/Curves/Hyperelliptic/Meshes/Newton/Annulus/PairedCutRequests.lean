@@ -136,7 +136,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {otherSurface : CachedSample lifted.cutPolygon.patch
     otherReadings.values}
 
-set_option genInjectivity false in
 /-- The actual paired annular triangle area and complete retained cut correction.
 
 The original inner area, paired jumps, defects and occurrence offsets remain explicit in the cached residual. -/

@@ -121,7 +121,6 @@ open Purelib.Data.Rat.Fraction renaming Rational -> Coordinate
 open Purelib.Riemann.Periods.PeriodMatrix (PeriodData sampledMatrix ScalarCandidateLowerCertificate
   ScalarTailSeparationCertificate canonicalScaledInverse)
 
-set_option genInjectivity false in
 /-- One checked rational surface box for the algebraic differential `p(x) dx/y`.
 
 The two division-free density inequalities cover the two possible sizes of the sheet norm: below one,
@@ -159,7 +158,6 @@ structure PreparedEnergy.SurfaceCell {genus : Nat}
 
 constructive_injectivity PreparedEnergy.SurfaceCell
 
-set_option genInjectivity false in
 /-- One surface cell together with the strict density fact needed to make its exact positive box area contribute
 strictly positive energy. -/
 structure PositiveSurfaceCell {genus : Nat}
@@ -717,7 +715,6 @@ theorem pairedBoundarySum_zero {edgePairCount : Nat}
     (right := fun _ => (0 : Fraction.Rational)) (fun index => by ring1)]
   exact FiniteSum.Fin.sumFin_zero
 
-set_option genInjectivity false in
 /-- Exact finite cut-surface decomposition for an arbitrary displayed Gaussian-rational differential combination.
 
 Unlike the normalized transport record below, this interface does not presuppose an inverse of the A-period matrix. -/
@@ -782,7 +779,6 @@ theorem surfaceEnergy_le_raw {genus cellCount : Nat}
 
 end RawBoundaryReduction
 
-set_option genInjectivity false in
 /-- Exact finite cut-surface decomposition of the raw second-relation pairing.
 
 The local lower sum is accompanied by explicitly paired internal edges and a nonnegative rational remainder for the
@@ -866,7 +862,6 @@ exact.  The operational second relation instead supplies a displayed
 nonnegative rational error which can be driven below the positive local
 surface contribution. -/
 
-set_option genInjectivity false in
 /-- Finite cut-surface decomposition with an explicit rational boundary error. Every quantity in the identity is a
 displayed rational at the chosen sample index. -/
 structure ControlledBoundaryReduction {genus cellCount : Nat}
@@ -1149,7 +1144,6 @@ theorem rawRequestSurfaceEnergy_positive {genus : Nat}
   · exact (canonicalRawPositiveCell curve coefficients
       nonzero).density_positive
 
-set_option genInjectivity false in
 /-- One global pre-normalization second-relation certificate.
 
 For every raw coefficient vector and synchronized sample, it may isolate any one checked surface box in the finite
@@ -3100,7 +3094,6 @@ displayed by `BoundaryReduction`. -/
   SynchronizedNormalization.synchronizedSampleIndex data
     inverseLower comparisonRadius comparisonPositive
 
-set_option genInjectivity false in
 /-- The comparison radius determines, rather than merely accompanies, the one shared raw normalization index. -/
 structure ComparisonSchedule {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
@@ -3321,7 +3314,6 @@ the requested vector. -/
 
 end RawCertificate
 
-set_option genInjectivity false in
 /-- A geometry-backed normalized energy request at one synchronized sample.
 
 The comparison radius determines the retained sample index; the original canonical cells carry an exact boundary
@@ -3348,7 +3340,6 @@ structure RequestCertificate {genus : Nat}
 
 constructive_injectivity RequestCertificate
 
-set_option genInjectivity false in
 /-- Once a global raw cut-surface theorem is available, one normalized request only has to exhibit a finite
 normalization-comparison radius whose budget clears the automatically generated positive local energy. -/
 structure RawRequestSchedule {genus : Nat}
@@ -3678,7 +3669,6 @@ namespace RawRequestSchedule
 
 end RawRequestSchedule
 
-set_option genInjectivity false in
 /-- Pointwise prepared surface data for every nonzero rational vector and positive output request. -/
 structure Certificate {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
@@ -3706,7 +3696,6 @@ namespace Certificate
 
 end Certificate
 
-set_option genInjectivity false in
 /-- Pointwise normalization schedules kept separate from the global raw cut-surface theorem. This contains no local
 cells or boundary identity. -/
 structure RawTransportSchedule {genus : Nat}
@@ -3750,7 +3739,6 @@ end RawTransportSchedule
 
 /-! ## Controlled-error request interface -/
 
-set_option genInjectivity false in
 /-- One second-relation request whose finite cut-surface calculation may have a displayed rational boundary error.
 
 The error is paid before normalization, and the remaining strictly positive energy is the only lower bound passed to the
@@ -3852,7 +3840,6 @@ cell. -/
 
 end ControlledRequestCertificate
 
-set_option genInjectivity false in
 /-- Pointwise geometry-backed energy data with a controlled finite boundary error at every rational request. -/
 structure ControlledCertificate {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
@@ -3909,7 +3896,6 @@ theorem tailSynchronizedScaledInverse_scalar_nonzero {genus : Nat}
   apply inverseTail.sample_nonzero_of_anchor_le sampleIndex anchor_le
   rw [scalarSample, scalarZero]
 
-set_option genInjectivity false in
 /-- Anchor, boundary-error, radius-positivity, synchronized-closeness and margin laws for a tail-controlled request. -/
 structure TailControlledRequestCertificateLaws {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
@@ -3959,7 +3945,6 @@ structure TailControlledRequestCertificateLaws {genus : Nat}
       Certificate.synchronizedNormalizedEnergyLower data sampleIndex
         (boundaryReduction.effectiveCells boundaryError_lt_surface)
 
-set_option genInjectivity false in
 /-- One geometry-backed second-relation request for a tail-apartified inverse.
 
 The selected raw sample lies after the certified anchor. A finite boundary error is subtracted from the displayed
@@ -4135,7 +4120,6 @@ theorem margin {genus : Nat} {curve : Basic.HyperellipticCurve genus}
 
 end TailControlledRequestCertificate
 
-set_option genInjectivity false in
 /-- Pointwise controlled surface calculations for a tail-normalized period matrix. -/
 structure TailControlledCertificate {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}

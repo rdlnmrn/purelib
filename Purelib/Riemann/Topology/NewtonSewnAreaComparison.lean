@@ -120,7 +120,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {excision : AllHoleExcision grid lifted} {sample :
     CachedSample lifted.cutPolygon.patch localValues}
 
-set_option genInjectivity false in
 open Purelib.Integration in
 /-- Retain local source-area readbacks for the actual removed and remaining Newton faces.
 

@@ -405,7 +405,6 @@ theorem spreadTwo_periodic_iff_mod_pm_one {K : Type*} [ExplicitField K] [Decidab
 
 /-! ### Exact periodic-orbit certificate for `S₂` over any explicit field -/
 
-set_option genInjectivity false in
 /-- An exact minimal `n`-cycle of Wildberger's spread map `S₂(s) = 4s(1 - s)` in an
 arbitrary constructive `ExplicitField K`. -/
 structure ExactSpreadOrbit (K : Type*) [ExplicitField K] (n : Nat) where

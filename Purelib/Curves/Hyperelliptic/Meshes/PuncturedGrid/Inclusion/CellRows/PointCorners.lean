@@ -65,7 +65,6 @@ variable {sample : ContinuedNeighborhood.Point neighborhood point}
 variable (classified : retained.PointEntry models stem member sample)
 variable (located : ClearGrid.CornerLocation retained.grid point) (vertices : VertexBank retained.grid)
 
-set_option genInjectivity false in
 /-- Defining factory equalities linking the retained corner-lift paths, source sheet and corner entries. -/
 structure CellLiftLaws
     (original : retained.PointEntry models stem member sample)
@@ -96,7 +95,6 @@ structure CellLiftLaws
   /-- The complete four-corner Entry product is its same original constructor on the retained first Entry. -/
   entries_eq : entries = retained.cornerEntries located.cell located.member source models first
 
-set_option genInjectivity false in
 /-- Retain old Point/incidence caches, both ordered prefix directions, source sheet and actual cell lift.
 
 Only pure metadata and derived Entries are new. Each path, source index

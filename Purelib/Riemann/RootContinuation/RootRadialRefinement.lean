@@ -37,7 +37,6 @@ variable {first last : Data.Gaussian.Basic.Canonical} {depth : Nat}
 open Purelib.Integration in
 open Purelib.Approximation in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Cached radial-fan coordinates with box containment and dyadic edge-distance bounds.
 
 The coordinate bank reads the exact retained parameter mesh. Every face stays in the same containing box, and both edges
@@ -127,7 +126,6 @@ end BoundedRefinement
 
 open Purelib.Integration in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- A bounded radial refinement with nonnegative oriented area at every face.
 
 It retains the same materialized coordinates and geometry, adding the orientation certificate required by the area

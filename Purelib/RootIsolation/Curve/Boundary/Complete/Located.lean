@@ -77,7 +77,6 @@ variable {denominatorMargin : Fraction.Rational}
 variable {marginPositive : 0 < denominatorMargin}
 variable {atom : Geometry.Projective.Hermitian.Atom}
 
-set_option genInjectivity false in
 /-- A supplied displayed rational boundary root located in the full requested
 multi-chart/profile/child family. -/
 structure LocatedBoundaryCompleteRequestZero

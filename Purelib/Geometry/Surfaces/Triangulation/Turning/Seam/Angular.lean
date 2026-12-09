@@ -100,7 +100,6 @@ theorem ray_phase (bank : Bank common) (cell : Fin owner.internalEdges.length) (
   exact composed.symm.trans (congrArg (Direction.multiply common.positive
     (common.ray last (transform (bank.map cell reversed).matrix sourceAxis) movedNonzero)) step)
 
-set_option genInjectivity false in
 /-- Original crossing arcs retain a once-computed phase bank and each same original cell's actual scanner realization.
 
 Bank retains original seam and inverse matrices. This companion retains

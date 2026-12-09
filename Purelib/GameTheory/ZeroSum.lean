@@ -22,7 +22,6 @@ open Purelib.LinearAlgebra.LinearProgramming
 
 variable {m n : Nat}
 
-set_option genInjectivity false in
 /-- Strategies and a rational game value with guarantees against every original pure action. -/
 structure MinimaxSolution (A : Fin m → Fin n → Rational) where
   /-- The maximizing row strategy. -/

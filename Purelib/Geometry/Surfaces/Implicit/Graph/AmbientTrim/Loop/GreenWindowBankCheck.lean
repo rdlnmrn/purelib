@@ -18,7 +18,6 @@ variable {level : Sparse Rational 2} {source} {cell : ClipCell level source} {co
 variable {piece : ContactPiece cell contactDepth} {clock : piece.Clock} {depth : Nat}
 variable (bank : WindowBank piece clock depth rootDepth)
 
-set_option genInjectivity false in
 /-- The original central Green attempt retains its exact unready window or failing directed edge.
 
 A successful finite bank carries the original filled windows and checked

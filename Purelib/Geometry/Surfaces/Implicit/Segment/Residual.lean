@@ -68,7 +68,6 @@ public theorem segmentAllowance_covers (saved : SecantRanges equation box) {firs
       abs_add_le_direct _ _
     _ ≤ _ := Arithmetic.add_le_add_direct (congrArg Fraction.abs firstValue.property.symm).le total
 
-set_option genInjectivity false in
 /-- One exact residual computation for the original segment and cached endpoint evaluation. -/
 public structure SegmentResidual (saved : SecantRanges equation box) (first last : Fin 3 → Rational)
     (firstValue : { value : Rational // value = equation.eval first }) where

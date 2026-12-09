@@ -11,7 +11,6 @@ open Purelib.Data.Rat.Fraction.Order
 @[expose] public def Valid (endpoints : Fraction.Rational × Fraction.Rational) : Prop :=
   endpoints.1 ≤ endpoints.2
 
-set_option genInjectivity false in
 /-- The result of checking the endpoint order of a proposed interval. -/
 public inductive Check (endpoints : Fraction.Rational × Fraction.Rational) where
   /-- The endpoints are ordered. -/ | valid (ordered : Valid endpoints)

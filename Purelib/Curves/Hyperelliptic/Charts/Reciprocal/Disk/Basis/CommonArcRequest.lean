@@ -152,7 +152,6 @@ theorem arcPaid_of_uniform (basis : BasisBounds bounds)
 
 end BasisCommonCoordinateBounds
 
-set_option genInjectivity false in
 /-- Allowance-allocation and common arc-depth laws for `BasisCommonArcRequest`. -/
 structure BasisCommonArcLaws {coverFloor spatialFloor : Nat}
     (common : BasisCommonCover cover covers coverFloor)
@@ -173,7 +172,6 @@ structure BasisCommonArcLaws {coverFloor spatialFloor : Nat}
   /-- Every retained coordinate slope satisfies the arc bound at the final depth. -/
   arc_paid : BasisCommonCoordinateBounds.ArcPaid basis depth allowance coordinate.bounds
 
-set_option genInjectivity false in
 /-- Common root-reading tolerance laws for `BasisCommonArcRequest`. -/
 structure BasisCommonArcToleranceLaws {coverFloor spatialFloor : Nat}
     (common : BasisCommonCover cover covers coverFloor)
@@ -191,7 +189,6 @@ structure BasisCommonArcToleranceLaws {coverFloor spatialFloor : Nat}
   /-- The common tolerance fits the unit dyadic mesh bound. -/
   mesh : tolerance ≤ quarterRadius 1 depth
 
-set_option genInjectivity false in
 /-- A shared arc request paying all common intervals before polynomial acquisition.
 
 The coordinate bank and angular requests retain the final spatial depth and a common positive reading tolerance. -/

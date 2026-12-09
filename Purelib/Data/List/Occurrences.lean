@@ -223,7 +223,6 @@ theorem countBefore_lt_of_occurrence (word : List Tag) (tag : Tag) (first second
               · rewrite [ite_eq_right same, ite_eq_right same]
                 exact old
 
-set_option genInjectivity false in
 /-- Cached occurrence orders and their bounded original predecessor positions.
 
 The exact original word determines every order. A retained predecessor has

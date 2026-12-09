@@ -26,7 +26,6 @@ variable {family : Basic.DenseBivariate Canonical} {origin direction nextOrigin 
   {meeting : Affine.line origin direction interval.upper = Affine.line nextOrigin nextDirection nextInterval.lower}
   (leg : Leg fibre owners meeting next)
 
-set_option genInjectivity false in
 /-- The original two chart directions, indexed event table and all exact hinge normalization outcomes. -/
 public structure NormalizedChange where
   /-- The incoming chart direction slope at the root hinge. -/

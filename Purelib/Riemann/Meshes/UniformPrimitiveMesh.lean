@@ -120,7 +120,6 @@ theorem dyadicEdges_width (depth : Nat) (left right : Endpoint)
       · rw [ih _ _ member, (midpoint_differences left.parameter right.parameter).2]
         exact quarterRadius_half_square _ _
 
-set_option genInjectivity false in
 /-- An original mesh edge containing the retained rational parameter, with exact list membership and interval bounds. -/
 structure Located (edges : List ParameterEdge) (parameter : Fraction.Rational) where
   /-- The original parameter edge containing the retained parameter. -/ edge : ParameterEdge
@@ -153,7 +152,6 @@ bounds on the same parameter. -/
 /-- The retained certified one endpoint of the unit parameter interval. -/
 @[expose] def lastEndpoint : Endpoint := ⟨1, by decide⟩
 
-set_option genInjectivity false in
 /-- A retained uniform subdivision depth making every original segment edge fit inside the common neighborhood radius.
 
 The exact power-of-two edge count is cached, and the original endpoint squared distance at that quarter-radius depth is

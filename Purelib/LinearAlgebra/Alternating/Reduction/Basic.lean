@@ -34,8 +34,6 @@ variable {n : Nat}
 
 namespace Reduction.Basic
 
-set_option genInjectivity false in
-
 /-- One retained unit pivot, its certified shear and its computed output matrix.
 
 The record keeps exact equalities tying the pivot coordinates to the requested pair and the cached output to that same
@@ -94,7 +92,6 @@ theorem congruence {matrix :
 end Reduction.Basic.Step
 
 open Purelib.LinearAlgebra.Alternating in
-set_option genInjectivity false in
 /-- A finite dependent chain of retained unit-pivot steps.
 
 Each tail starts at the exact output matrix of its preceding step and follows the supplied ordered pivot list. -/

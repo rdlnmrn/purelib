@@ -36,7 +36,6 @@ public def directedArea (vertices : Fin 3 → Point Rational) : Rational :=
 @[expose] public def orientationSlot (reversed : Bool) (slot : Fin 3) : Fin 3 :=
   if reversed then reverseVertex slot else slot
 
-set_option genInjectivity false in
 /-- A positive parameter triangle with the exact readback of the original signed vertex order. -/
 public structure Orientation (vertices : Fin 3 → Point Rational) where
   /-- The strictly positively oriented parameter triangle. -/
@@ -121,7 +120,6 @@ public theorem signedArea_eq (saved : Orientation vertices) :
       simp only [coordinateTriangleArea, toCanonical, Purelib.Data.Rat.Fraction.Field.div_eq_mul_inv_direct]
       ring1
 
-set_option genInjectivity false in
 /-- The exact original nondegenerate orientation or the original zero-area obstruction. -/
 public inductive Outcome (vertices : Fin 3 → Point Rational) where
   /-- The geometry supplies a positive parameter triangle and the original orientation. -/

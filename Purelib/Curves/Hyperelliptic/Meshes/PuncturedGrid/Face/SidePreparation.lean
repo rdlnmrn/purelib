@@ -47,7 +47,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     : InverseModels.BranchCellBank.FaceModels frames face}
   {count : Nat} {points : Fin (count + 1) → Gaussian.Basic.Canonical}
 
-set_option genInjectivity false in
 /-- The original contained trace points and clear segments between every pair of retained vertex indices.
 
 The original indexed points retain their face containment and their clear
@@ -106,7 +105,6 @@ variable {geometry : SideGeometry models points}
   {sheet : Fin 2} {domain : Periods.PeriodDomain models sheet}
   {left right : Differentials.Basic.Differential genus} {tolerance : Fraction.Rational}
 
-set_option genInjectivity false in
 /-- One original segment preparation and paired differential reference between retained trace indices.
 
 The original prepared segment retains its incoming root owner. Both
@@ -146,7 +144,6 @@ references use that same prepared segment and domain. -/
 
 end PairRequest
 
-set_option genInjectivity false in
 /-- A linear-size bank of original prefix and adjacent-edge comparisons at one retained sufficient stage.
 
 Original prefix and adjacent-edge comparisons share their retained maximum

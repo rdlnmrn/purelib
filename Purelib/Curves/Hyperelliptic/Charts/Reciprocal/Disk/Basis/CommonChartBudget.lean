@@ -86,7 +86,6 @@ variable {depth : Nat} {allowance : Normalization.InverseRootPolynomial.Coordina
 variable {minimum : Nat} {common : CommonCover.BasisCommonCover cover covers
   minimum}
 
-set_option genInjectivity false in
 /-- A paid whole-parent chart-area request for the original common interval cover.
 
 It includes every interval error and the complete joining polygon through a cached count-and-slope weight and a positive

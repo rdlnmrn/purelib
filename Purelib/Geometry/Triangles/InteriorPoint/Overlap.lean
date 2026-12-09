@@ -176,7 +176,6 @@ private theorem weightBudget_preserves {weight target step : Rational} (positive
       ((Arithmetic.add_le_add_right_direct scaled (weight - step * weight)).trans_eq (by ring1))
   exact remaining.trans_le order
 
-set_option genInjectivity false in
 /-- Two strict witnesses at one point, indexed by the supplied original triangles and witnesses. -/
 structure SharedPoint (p a b c d e f : Point Rational)
     (closed : LiesOnTriangle.Weights p a b c) (inside : InteriorPoint d e f) where

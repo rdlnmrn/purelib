@@ -276,7 +276,6 @@ public theorem mate_triangular (saved : RootSide mesh vertex) (different : saved
   · exact threeSelected face.shared a b c missing aOn bOn (reads _ c lastC inward.support) off
       (separated starts ends) distinctStarts (separated otherStarts ends).symm
 
-set_option genInjectivity false in
 /-- A shared triangular side retains the exact original tetrahedron pair and one omitted local vertex. -/
 public structure FacetArc (saved : RootSide mesh vertex) where
   /-- The actual original side and its mate have different packed tetrahedral owners. -/
@@ -336,7 +335,6 @@ public theorem mate_sample (saved : RootSide mesh vertex) (time : Rational) (uni
     left.sample depth = right.sample depth :=
   prepared.liftMate_sample_eq mesh saved.edge saved.mate.val.edge saved.mate.property.1 time unit.1 unit.2 depth
 
-set_option genInjectivity false in
 /-- The actual shared-facet arc or its within-cell triangulation diagonal. -/
 public inductive ArcInspection (saved : RootSide mesh vertex) where
   /-- Both original sides are in the same packed tetrahedron. -/

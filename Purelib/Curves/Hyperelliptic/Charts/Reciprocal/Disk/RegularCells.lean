@@ -179,7 +179,6 @@ end RegularCells.Budget
 
 namespace RegularCells
 
-set_option genInjectivity false in
 /-- Exact evaluation and dyadic-increment laws for a `RegularCell`. -/
 structure RegularCellLaws (retained : ComparedCell comparison source capSample depth)
     (alignment : RegularAlignment retained.sample)
@@ -194,7 +193,6 @@ structure RegularCellLaws (retained : ComparedCell comparison source capSample d
   capPath_eq : capPath =
     dyadicIncrements (RegularAlignment.capValue alignment) depth edge.left.parameter edge.right.parameter
 
-set_option genInjectivity false in
 /-- The original compared cell with a cached signed shared-cap path and its endpoint values.
 
 The actual retained source primitive and inverse sample remain unchanged; the shared primitive's sign and exact path
@@ -359,7 +357,6 @@ theorem cap_bound_budget (compared : RegularCell retained)
 end RegularCells.RegularCell
 
 -- Preserve the original RegularCells.RegularCells nominal path.
-set_option genInjectivity false in
 /-- A dependent bank of signed regular-cap paths indexed by the exact original compared-cell spine. -/
 inductive RegularCells : {edges : List ParameterEdge} → {bank : Bank
   regular data edges} →

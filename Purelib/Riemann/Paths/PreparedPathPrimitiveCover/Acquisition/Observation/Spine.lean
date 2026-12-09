@@ -205,7 +205,6 @@ variable {within : path.WithinAmbient}
 variable (retained : Acquisition width path within owner)
 variable (observed : Primitive.Spine expression accuracy retained.covered.traced.trace.get)
 
-set_option genInjectivity false in
 /-- The SAME complete old physical spine and the actual segment split execution are retained with whole factory laws. -/
 structure Observations where
   /-- The complete supplied old physical observation execution, unchanged. -/

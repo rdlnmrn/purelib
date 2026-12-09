@@ -144,7 +144,6 @@ theorem Basic.RefinementProgram.scale_integralSample (factor :
 
 open Purelib.Integration.Polynomial.Rational.Path in
 open Purelib.Integration.Program.Rational in
-set_option genInjectivity false in
 /-- A retained model sequence realizing the samplewise sum of two original rational programs.
 
 Its exact sample equalities and aggregate allowances use the two original model sequences and twice their combined error

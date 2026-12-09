@@ -81,7 +81,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     coarseDepth) fixed meshTarget}
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- The four retained interface decisions of one original regular face.
 
 Each side retains its own exact classification, neighboring face and allocated request under the same original excision,
@@ -191,7 +190,6 @@ end InterfaceRow
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Dependent interface rows indexed by the original regular faces and a retained common stage.
 
 The bank preserves each exact face index and certifies that its cached common stage covers every original row. -/

@@ -32,7 +32,6 @@ the outer component names the module and the inner component names its main
 finite data type. -/
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A rational Gaussian curve represented by two finite dense polynomials.
 
 The numerator and denominator are evaluated at rational parameters embedded in the Gaussian rationals. Affine

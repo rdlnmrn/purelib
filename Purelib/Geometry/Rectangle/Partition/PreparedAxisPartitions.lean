@@ -108,7 +108,6 @@ public theorem adjacent_length (points : List Coordinate) (ordered : points.Pair
 
 end Partition.PreparedAxisPartitions
 
-set_option genInjectivity false in
 /-- Ordering, membership, interval-construction, count and covering-walk laws for an axis partition. -/
 public structure AxisPartitionLaws (lower upper : Partition.PreparedAxisPartitions.Coordinate)
     (cuts : List Partition.PreparedAxisPartitions.Coordinate)
@@ -131,7 +130,6 @@ public structure AxisPartitionLaws (lower upper : Partition.PreparedAxisPartitio
   /-- The covering walk traverses exactly the cached interval list. -/
   walk_edges : walk.edges = intervals
 
-set_option genInjectivity false in
 /-- Both geometry and counts are retained as data. The exact coordinate membership
 law also admits independently generated sorted caches. -/
 public structure AxisPartition (lower upper : Partition.PreparedAxisPartitions.Coordinate)
@@ -563,7 +561,6 @@ public theorem cut_outside (partition : AxisPartition lower upper cuts) {interva
   else
     exact partition.coordinate_outside member (partition.cut_mem present ⟨le_of_not_gt below, le_of_not_gt above⟩)
 
-set_option genInjectivity false in
 /-- A containing interval is returned as executable data, including queries at
 either outer endpoint.
 
@@ -608,7 +605,6 @@ endpoint as well. -/
     partition.walk partition.proper inside.1 inside.2
   ⟨found.val, found.property.1, found.property.2⟩
 
-set_option genInjectivity false in
 /-- A retained cut is a literal endpoint of an actual adjacent interval. The bit
 says whether it is the upper endpoint.
 

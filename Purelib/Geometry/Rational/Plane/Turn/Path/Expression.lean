@@ -408,7 +408,6 @@ theorem turningExpression_affineSource_admitted (edge : PolynomialEdge)
     (rawOriginal ▸ denominatorNonzero time first last)]
   rfl
 
-set_option genInjectivity false in
 /-- The specification equalities retained by `HornerBounds`. -/
 structure HornerBoundsLaws (edge : PolynomialEdge) (interval : Interval.Bounds)
     (partials : VectorData (DensePolynomial Rational) 2)
@@ -422,7 +421,6 @@ structure HornerBoundsLaws (edge : PolynomialEdge) (interval : Interval.Bounds)
   /-- The imaginary-derivative Horner bound equals the dense Horner squared bound. -/
   imaginaryDerivative_eq : imaginaryDerivative = Lipschitz.denseHornerSqBounds (partials.get 1) interval
 
-set_option genInjectivity false in
 /-- The four cached Horner squared-evaluation bounds for an edge and its coordinate derivatives. -/
 structure HornerBounds (edge : PolynomialEdge) (interval : Interval.Bounds)
     (partials : VectorData (DensePolynomial Rational) 2) where
@@ -465,7 +463,6 @@ theorem imaginaryDerivative_eq {edge : PolynomialEdge} {interval : Interval.Boun
 
 end HornerBounds
 
-set_option genInjectivity false in
 /-- Retain the actual polynomial bounds, affine angular source and scaled programme observation.
 
 The structure is indexed by the original edge, physical and bound intervals,

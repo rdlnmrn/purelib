@@ -286,7 +286,7 @@ theorem controllerStepUsing_replay_corresponds {Item : Type} {program : CachedPr
                           | mk nextCursor ball =>
                               rw [firstReplay] at success
                               dsimp only at success
-                              cases decision : Replay.Controller.residualDecision (control program) count upper
+                              cases decision : Replay.Controller.residualDecision count upper
                                   nextCursor ball with
                               | inl emission =>
                                   rw [decision] at success
@@ -392,7 +392,7 @@ theorem controllerStepUsing_replay_extends {Item : Type} {program : CachedProgra
                           | mk nextCursor ball =>
                               rw [firstReplay] at success
                               dsimp only at success
-                              cases decision : Replay.Controller.residualDecision (control program) count upper
+                              cases decision : Replay.Controller.residualDecision count upper
                                   nextCursor ball with
                               | inl emission =>
                                   rw [decision] at success
@@ -1068,7 +1068,7 @@ private theorem controllerUsing_run_total {Question Reply State Error : Type} (c
           rfl
       | ok pair =>
           obtain ⟨nextCursor, ball⟩ := pair
-          cases decision : Replay.Controller.residualDecision control count upper nextCursor ball with
+          cases decision : Replay.Controller.residualDecision count upper nextCursor ball with
           | inl emission =>
               refine ⟨.ok emission, next, ?_⟩
               simp only [Replay.Controller.stepUsing, Protocol.bind_run_value, returned, decision, Protocol.pure,

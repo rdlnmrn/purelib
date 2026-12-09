@@ -31,7 +31,6 @@ starts five persistent ordinary CCL cursors at precisely that index.
 namespace Purelib.Calculus.Jet.Progressive.Quadratic
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Geometric closeness laws for five synchronized Gaussian-rational sample sequences. -/
 structure TraceClosenessLaws (increment base output slope remainder : Nat → Canonical)
     (errorScale : Rat.Fraction.Rational) : Prop where
@@ -54,7 +53,6 @@ structure TraceClosenessLaws (increment base output slope remainder : Nat → Ca
     Canonical.normSq (remainder later - remainder earlier) ≤ quarterRadius errorScale earlier
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Uniform quadrance bounds for five synchronized Gaussian-rational sample sequences. -/
 structure TraceBoundLaws (increment base output slope remainder : Nat → Canonical)
     (centerBound : Rat.Fraction.Rational) : Prop where
@@ -73,7 +71,6 @@ structure TraceBoundLaws (increment base output slope remainder : Nat → Canoni
 
 open Purelib.Data in
 open Purelib.Calculus.Jet.Quadratic.Basic in
-set_option genInjectivity false in
 /-- A sequence of exact quadratic certificates sharing geometric closeness and quadrance bounds.
 
 At each natural index, the certificate uses the indexed increment. The increment and four certificate fields share one

@@ -121,7 +121,6 @@ variable {start finish : Data.Gaussian.Basic.Canonical} {walk : Polynomial.Geome
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.WalkIncrementRequests.FramedPuncturedGrid.PairedWalk
 
-set_option genInjectivity false in
 /-- The three retained request families paying opposite-sheet cancellation in the original canonical edge valuation.
 
 The shared stage pays paired source transport and both sheet-specific source/chart comparisons. -/

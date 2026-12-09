@@ -29,7 +29,6 @@ section CellModel
 
 open Purelib.Integration.Polynomial.Gaussian.Cell in
 open Purelib.Polynomial.Ascending in
-set_option genInjectivity false in
 /-- A retained replacement polynomial with the same unit-interval integral as the original cell polynomial. -/
 structure Basic.CellModel.ReversalCertificate (cell :
   Basic.CellModel) where

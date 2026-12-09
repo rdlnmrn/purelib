@@ -56,7 +56,6 @@ private def decideWallArc (cut : parent.PivotCut low high) (index : Fin cycle.wo
   unfold WallArcFits
   exact inferInstance
 
-set_option genInjectivity false in
 /-- One original moved-wall attachment retains both actual exterior slots and both matched original cycle positions.
 
 The local mesh keeps its original indices. The distinguished arcs belong
@@ -90,7 +89,6 @@ public theorem tags (later : Bool) :
 
 end WallAttachment
 
-set_option genInjectivity false in
 /-- Failure identifies the actual unrepresented original edge or ordered pair of refined contact arcs. -/
 public inductive WallCheck
   | incomingUnmatched (absent : ∀ slot, ¬saved.ContactEdgeFits false slot)

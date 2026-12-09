@@ -69,7 +69,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
     UniformReciprocalModels.Data patch count}
   {regular : RegularBounds.Data cap}
 
-set_option genInjectivity false in
 /-- A dependent bank of paid endpoint-pair requests indexed by the exact original owner spine. -/
 inductive EndpointRequests (target : Coordinate) (floor : Nat) :
     {edges : List ParameterEdge} → {bank : Bank regular data edges} →

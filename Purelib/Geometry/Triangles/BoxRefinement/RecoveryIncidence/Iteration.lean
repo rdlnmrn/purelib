@@ -358,7 +358,6 @@ theorem IndexedSeamPair.survivingOriginalSides_property {original faces : List C
     rw [originalEq]
     exact parents input inputMember
 
-set_option genInjectivity false in
 /-- The current indexed incidence banks of one retained original line construction.
 
 Boundary, seam-side and loop-side entries retain their original parent indices
@@ -418,7 +417,6 @@ constructive_injectivity LineSequence.OriginalIncidenceWork.CurrentBank
     | head => rfl
     | tail _ impossible => cases impossible
 
-set_option genInjectivity false in
 /-- The output bank and ordered attempts cached by one matched flip. -/
 structure LineSequence.OriginalIncidenceWork.CurrentBank.FlipData
     {lines : List (Canonical × Canonical)} {triangle : CoordinateTriangle}

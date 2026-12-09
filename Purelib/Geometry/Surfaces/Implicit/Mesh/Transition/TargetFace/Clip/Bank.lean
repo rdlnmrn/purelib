@@ -98,7 +98,6 @@ public def axisFaceWeights (prepared : Prepared rightInput equation) (axis : Fin
   refine ⟨⟨targetWeights, targetNonnegative, targetTotal⟩, ?_⟩
   exact Canonical.ext (congrArg Point.x exactPoint) (congrArg Point.y exactPoint)
 
-set_option genInjectivity false in
 /-- A finite cover of one original source face by the actual projected target face occurrences.
 
 Both preparations are for the same original equation. Each candidate
@@ -117,7 +116,6 @@ namespace AxisFaceCover
 variable {count : Nat} {source : Fin left.flat.faceCount} {axis : Fin 3}
   {candidate : Fin count → Fin right.flat.faceCount}
 
-set_option genInjectivity false in
 /-- The actual coverage check or its first unresolved arrangement child. -/
 public inductive Outcome (left : Prepared leftInput equation) (source : Fin left.flat.faceCount)
     (right : Prepared rightInput equation) (axis : Fin 3) (candidate : Fin count → Fin right.flat.faceCount) where
@@ -138,7 +136,6 @@ public def inspect (left : Prepared leftInput equation) (source : Fin left.flat.
   | .covered complete => .covered ⟨scan, complete⟩
   | .unresolved child missing => .unresolved scan child missing
 
-set_option genInjectivity false in
 /-- Exact original target coordinates on the shared line through an original source point. -/
 public structure Hit (query : Vector3 Rational) (right : Prepared rightInput equation) (axis : Fin 3)
     (candidate : Fin count → Fin right.flat.faceCount) where

@@ -61,7 +61,6 @@ private def decideWallJoin (ready : ∀ slot : Fin order.length, (bank.rowAt ord
   | .unseparated _ failed => isFalse (fun candidate => failed candidate.2)
   | .shared seam => isTrue ⟨seam.aligned, seam.placed⟩
 
-set_option genInjectivity false in
 /-- A closed directed word of original pieces with a common enclosure at each cyclic join.
 
 The same original row indices and their retained observations supply all
@@ -134,7 +133,6 @@ public theorem seam_point_eq (slot : Fin order.length) (steps : Nat) :
 
 end SharedCycle
 
-set_option genInjectivity false in
 /-- The original proposed word retains the checked cycle or its actual failed local obligation. -/
 public inductive SharedOrderOutcome
   /-- A single closed component must have an actual original piece. -/

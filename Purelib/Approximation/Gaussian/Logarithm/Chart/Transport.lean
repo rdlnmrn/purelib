@@ -61,7 +61,6 @@ introduced.
 
 open Purelib.Approximation
 
-set_option genInjectivity false in
 /-- Rechecked rational safety data for extending an already anchored chart to a second coherent input.
 
 The factor and correction are inherited from the source branch; only the finite denominator and reduced-disk
@@ -78,13 +77,10 @@ structure SafeOverlapExtension (sourceInput targetInput : CoherentNamed)
     ∀ (state : targetInput.name.process.State) {value : Data.Gaussian.Basic.Canonical},
       targetInput.name.process.Possible state value →
         lowerSq ≤ Data.Gaussian.Norm.Basic.normSq (source.chart.factor * value + 1)
-  /-- The independently retained target numerator and denominator readings give a reduced argument of squared norm at
-    most one ninth. -/ reducedBound : ∀ {numeratorSource denominatorSource : Data.Gaussian.Basic.Canonical},
-    targetInput.name.process.Possible targetInput.name.state numeratorSource →
-    targetInput.name.process.Possible targetInput.name.state denominatorSource →
-      Data.Gaussian.Norm.Basic.normSq
-          ((source.chart.factor * numeratorSource - 1) /
-            (source.chart.factor * denominatorSource + 1)) ≤ 1 / 9
+  /-- Each possible target reading lies in the local disk after the single Cayley action. -/
+  reducedBound : ∀ {value : Data.Gaussian.Basic.Canonical},
+    targetInput.name.process.Possible targetInput.name.state value →
+    Data.Gaussian.Norm.Basic.normSq ((source.chart.factor * value - 1) / (source.chart.factor * value + 1)) ≤ 1 / 9
 
 constructive_injectivity SafeOverlapExtension
 

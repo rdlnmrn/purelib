@@ -100,7 +100,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolygonRequests
 
-set_option genInjectivity false in
 /-- A paid opposite-sheet polygon comparison on the original paired walk and two differential magnitude references.
 
 The opposite-source and two source/chart requests share the same retained occurrences, each using one tenth of the

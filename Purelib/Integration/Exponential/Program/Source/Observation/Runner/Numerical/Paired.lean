@@ -26,7 +26,6 @@ open Purelib.Integration.Exponential
 open Purelib.Integration.NumericalFrontier
 open Purelib.Integration.Exponential.Real
 
-set_option genInjectivity false in
 /-- A returned imaginary refinement awaiting its original Gaussian ball. -/
 structure Pending where
   /-- The complete original numerical point that owns the paired state. -/
@@ -57,7 +56,6 @@ structure Pending where
         else exact none
       else exact none
 
-set_option genInjectivity false in
 /-- The original mixed runner, an imaginary request and its actual saved paired bank. -/
 structure Input (policy rightPolicy : Geometry.Policy) (schedule rightSchedule : PositiveStride)
     (extraDepth rightExtra : Nat) where
@@ -76,7 +74,6 @@ abbrev Question := Numerical.Question input.mixed
 /-- Replies retain the original operation and source owner. -/
 abbrev Reply := Numerical.Reply input.mixed
 
-set_option genInjectivity false in
 /-- A wrong outer operation or invalid original Gaussian response. -/
 inductive PointError where
   /-- A paired Gaussian operation received a reply to another outer operation. -/ | operation
@@ -84,7 +81,6 @@ inductive PointError where
   /-- The Gaussian reply identified an invalid original point or operation. -/ | gaussian
       (failure : Real.Observation.Failure)
 
-set_option genInjectivity false in
 /-- The first failed paired operation, optionally retaining a returned imaginary refinement. -/
 inductive PointFailure where
   /-- A paired Gaussian operation received a reply to another outer operation. -/ | operation
@@ -186,7 +182,6 @@ theorem commonPoint_unit (result : Numerical.Result input.mixed) (occurrence : C
   exact ⟨Fraction.Order.Basic.le_trans _ _ _ reading.valid.1 reading.tag_inside.1,
     Fraction.Order.Basic.le_trans _ _ _ reading.tag_inside.2 reading.valid.2.2⟩
 
-set_option genInjectivity false in
 /-- A paired state belonging to one actual returned mixed common point. -/
 structure CommonCompleted (result : Numerical.Result input.mixed) where
   /-- The original returned common-reading occurrence. -/
@@ -407,7 +402,6 @@ abbrev FrontierExecution (result : Numerical.Result input.mixed) :=
 abbrev CommonExecution (result : Numerical.Result input.mixed) :=
   Basic.Execution (Question input) (Reply input) (CommonProgress input result)
 
-set_option genInjectivity false in
 /-- The original mixed result and the exact paired frontier/common progress. -/
 inductive Outcome where
   /-- The original mixed runner failed with its typed saved work. -/ | mixed

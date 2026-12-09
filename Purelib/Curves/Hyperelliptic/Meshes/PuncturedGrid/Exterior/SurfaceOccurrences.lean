@@ -101,7 +101,6 @@ owner classification or a replacement period preparation. -/
     program.period.closed.walk
     ⟨base.bank.frame.xLower, base.bank.frame.yLower⟩ program.sheet ⟨Gaussian.Equivalence.NamedEquivalent.refl _⟩
 
-set_option genInjectivity false in
 /-- One actual prepared exterior segment with shared-face and cap ownership. -/
 structure SurfaceOccurrence (regular : Disk.RegularBounds.Data cap)
     (domains : Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars)
@@ -212,7 +211,6 @@ end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrence
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid
 namespace ExteriorProgram
 
-set_option genInjectivity false in
 /-- The surface and cap comparisons share every segment of this original
 period, including repeated laps and all face/sheet handoffs. -/
 structure SurfacePreparation (regular : Disk.RegularBounds.Data cap)
@@ -298,7 +296,6 @@ end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrence
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid
 namespace ExteriorProgram
 
-set_option genInjectivity false in
 /-- Retain each component together with its original root-closed program. -/
 structure SurfaceComponent (regular : Disk.RegularBounds.Data cap)
     (domains : Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars)
@@ -346,7 +343,6 @@ end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrence
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid
 namespace ExteriorProgram
 
-set_option genInjectivity false in
 /-- All exterior components, in the exact physical-boundary occurrence order. -/
 structure AllSurfacePreparation (regular : Disk.RegularBounds.Data cap)
     (domains : Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars)

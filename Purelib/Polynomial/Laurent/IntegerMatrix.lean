@@ -42,7 +42,6 @@ private theorem list_getElem_congr {α : Type} {xs ys : List α} (h : xs = ys)
     (j : Nat) (h1 : j < xs.length) (h2 : j < ys.length) : xs[j]'h1 = ys[j]'h2 := by
   cases h; rfl
 
-set_option genInjectivity false in
 /-- Canonical `m × m` square matrix over `LaurentInt`, stored as `m` rows of length `m`. -/
 structure Mat (m : Nat) where
   /-- Row list of length `m`, each row having length `m`. -/

@@ -103,7 +103,6 @@ theorem eval_ne_zero_right_of_mul {n : Nat} {a : Fin n → Canonical} {p q : Bas
 
 namespace RingEval
 
-set_option genInjectivity false in
 /-- Equivalence relation, zero characterization, and operation congruence laws for an `EvalStructure`. -/
 structure EquivalenceLaws {V : Type*} (E : EvalStructure V) : Prop where
   /-- Reflexivity of `eqv`. -/
@@ -125,7 +124,6 @@ structure EquivalenceLaws {V : Type*} (E : EvalStructure V) : Prop where
   /-- Congruence of multiplication. -/
   mul_congr : ∀ {a1 a2 b1 b2}, E.eqv a1 a2 → E.eqv b1 b2 → E.eqv (E.mul a1 b1) (E.mul a2 b2)
 
-set_option genInjectivity false in
 /-- Additive ring laws modulo `eqv` for an `EvalStructure`. -/
 structure AdditiveLaws {V : Type*} (E : EvalStructure V) : Prop where
   /-- Addition is associative. -/
@@ -139,7 +137,6 @@ structure AdditiveLaws {V : Type*} (E : EvalStructure V) : Prop where
   /-- Subtraction agrees with adding negation. -/
   sub_eq_add_neg : ∀ x y, E.eqv (E.sub x y) (E.add x (E.neg y))
 
-set_option genInjectivity false in
 /-- Multiplicative, distributive, and power laws modulo `eqv` for an `EvalStructure`. -/
 structure MultiplicativeLaws {V : Type*} (E : EvalStructure V) : Prop where
   /-- Multiplication is associative. -/
@@ -155,7 +152,6 @@ structure MultiplicativeLaws {V : Type*} (E : EvalStructure V) : Prop where
   /-- Power at `k + 1` multiplies by `x`. -/
   pow_succ : ∀ x k, E.eqv (E.pow x (k + 1)) (E.mul (E.pow x k) x)
 
-set_option genInjectivity false in
 /-- Additive, multiplicative, distributive, and power laws modulo `eqv` for an `EvalStructure`. -/
 structure ArithmeticLaws {V : Type*} (E : EvalStructure V) : Prop where
   /-- Additive ring laws modulo `eqv`. -/
@@ -222,7 +218,6 @@ theorem pow_succ {V : Type*} {E : EvalStructure V} (laws : ArithmeticLaws E) :
 
 end ArithmeticLaws
 
-set_option genInjectivity false in
 /-- Gaussian-rational embedding homomorphisms and constructive cancellation laws for an `EvalStructure`. -/
 structure EmbeddingLaws {V : Type*} (E : EvalStructure V) : Prop where
   /-- Embedding preserves addition. -/
@@ -238,7 +233,6 @@ structure EmbeddingLaws {V : Type*} (E : EvalStructure V) : Prop where
 
 end RingEval
 
-set_option genInjectivity false in
 /-- Algebraic ring-up-to-equivalence interface supporting both exact fields (`Canonical`)
 and constructive complex ball values (`BallValue`) with constructive nonzero cancellation. -/
 structure RingEval (V : Type*) extends EvalStructure V where
@@ -708,7 +702,6 @@ theorem sumFin_prod (M : Nat) (hM : 0 < M) : (D : Nat) → (f : Fin (M * D) → 
 
 end RingEval
 
-set_option genInjectivity false in
 /-- Denominator-free finite-rank integral radical tower
 `A_j = R[v_0, ..., v_{j-1}] / (v_i ^ d_i - P_i)` indexed by height `j` and algebraic rank `r`. -/
 inductive IntegralTower (n : Nat) : Nat → Nat → Type where
@@ -1893,7 +1886,6 @@ end EvaluationHom
 
 /-! ### Recursive elimination of rational expressions, radical towers, and formulas -/
 
-set_option genInjectivity false in
 /-- Outcome of eliminating a `RatExpr (n + j)` inside an `IntegralTower n j r` with
 radical scaling denominators `scales : Fin j → BasePoly n`. -/
 inductive RatElimResult {n j r : Nat} (T : IntegralTower n j r) (scales : Fin j → BasePoly n)
@@ -2259,7 +2251,6 @@ def eliminateRatExpr {n j r : Nat} (T : IntegralTower n j r) (hDeg : AllDegGeTwo
                             (R.equivalence.mul_congr hDrazin (R.equivalence.eqv_refl _)))
                         exact R.equivalence.eqv_trans lhsStep (R.equivalence.eqv_symm rhsStep))
 
-set_option genInjectivity false in
 /-- Outcome of eliminating a `RadicalTower n h` into an `IntegralTower n h r`. -/
 inductive TowerElimResult {n : Nat} : {h : Nat} → RadicalTower n h → Type where
   /-- Some stage's radicand contains a nilpotent denominator: no valid tower branch exists where `E ≠ 0`. -/
@@ -2505,7 +2496,6 @@ theorem evalAlg_monicResidualElem {V : Type*} (R : RingEval V) {n h r : Nat}
     (R.equivalence.eqv_trans (R.equivalence.add_congr hLead hTail) (R.equivalence.eqv_symm
       (R.arithmetic.left_distrib _ _ _)))
 
-set_option genInjectivity false in
 /-- Complete algebraic elimination certificate for a `RadicalFormula n h`. -/
 inductive FormulaElimResult {n h : Nat} (Phi : RadicalFormula n h) : Type where
   /-- Some displayed denominator in `Phi` is nilpotent: no valid evaluation exists where `E ≠ 0`. -/

@@ -238,7 +238,6 @@ variable {bounds : Charts.Reciprocal.ReciprocalPaddedInverse.UniformBounds regul
   (energyTarget coefficientTarget : InverseRootPolynomial.Coordinate) (traceFloor sourceFloor : Nat)
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RunSourceSynchronization in
-set_option genInjectivity false in
 /-- The retained common source stage and acquired input bank at the chosen stage index. -/
 structure SourceStageData (acquisitionIndex : Nat) where
   /-- The common source stage paying the original occurrence schedules. -/
@@ -251,7 +250,6 @@ structure SourceStageData (acquisitionIndex : Nat) where
       sourceStage sourceLater
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Preparation in
-set_option genInjectivity false in
 /-- Exact floor, stage, seed, and depth-preservation laws for synchronized source-surface acquisition. -/
 structure SourceSurfaceAcquisitionLaws
     (seed : SurfaceAcquisition schedules initialSurface)
@@ -270,7 +268,6 @@ structure SourceSurfaceAcquisitionLaws
   /-- Source acquisition preserves the common physical depth computed by the seed geometry. -/
   depth_eq : geometry.spatial.depths.depth = seed.spatial.depths.depth
 
-set_option genInjectivity false in
 /-- Choose the common cover before the final source stage; retained parent depths make this order constructive. -/
 structure SourceSurfaceAcquisition where
   /-- The initial synchronized physical and observation acquisition from the original schedules. -/

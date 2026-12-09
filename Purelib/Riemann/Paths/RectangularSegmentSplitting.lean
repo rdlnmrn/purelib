@@ -62,7 +62,6 @@ open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 
 variable {columns rows : Nat}
 
-set_option genInjectivity false in
 /-- Cached coordinate cut lists for the original ordered rectangular axes.
 
 The exact list equations retain every original axis coordinate in order, including the outer endpoints. -/
@@ -149,7 +148,6 @@ theorem covers_point (geometry : Geometry columns rows) {first last : Gaussian}
 
 end Geometry
 
-set_option genInjectivity false in
 /-- A retained parameter interval and original cell containing the segment's exact interval endpoints.
 
 The original segment endpoints remain indices, and both stored point equations preserve their exact parameter readbacks.
@@ -335,7 +333,6 @@ theorem assignAll_intervals (cuts : GridCuts geometry)
 
 end GridCuts
 
-set_option genInjectivity false in
 /-- A finite cell-owned partition of the original segment with its exact retained piece list and count.
 
 The stored pieces read back to the original crossing partition in order, preserving all interval and owner identities.
@@ -463,7 +460,6 @@ theorem covers (split : SegmentSplit cuts first last) (parameter : Coordinate) (
   obtain ⟨piece, present, equal⟩ := Map.mem_map.mp member
   exact ⟨piece, present, equal ▸ located.inside⟩
 
-set_option genInjectivity false in
 /-- An original retained segment piece containing the requested parameter, with exact list membership. -/
 structure Located (split : SegmentSplit cuts first last) (parameter : Coordinate) where
   /-- The retained original split piece containing the requested parameter. -/ piece : SegmentPiece geometry first last

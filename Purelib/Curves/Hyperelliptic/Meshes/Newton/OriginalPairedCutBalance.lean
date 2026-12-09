@@ -136,7 +136,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
       current.cutPolygon.patch.cut.count → PrimitivePoint :=
   fun vertex => ⟨left.sewn.values vertex, right.sewn.values vertex⟩
 
-set_option genInjectivity false in
 /-- The paired area sample of an original selected branch region.
 
 Distinct left and right sewn surfaces supply the paired primitive values; all inner-boundary, pairing and occurrence

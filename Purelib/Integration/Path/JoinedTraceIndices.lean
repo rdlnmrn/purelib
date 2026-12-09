@@ -27,7 +27,6 @@ theorem readAt_eq_of_list_eq {Item : Type} {left right : List Item} (equal : lef
   cases equal
   rfl
 
-set_option genInjectivity false in
 /-- An index map from the exact part trace to the exact whole trace preserving every original vertex reading.
 
 Both the part and whole are the original trace owners. The certificate specifies the exact mapped indices and pointwise

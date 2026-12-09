@@ -30,7 +30,6 @@ namespace Purelib.Data.CCL.Encoding.Transducer
 open Purelib.Data in
 open Purelib.Data.CCL.Encoding in
 open Purelib.Data.List in
-set_option genInjectivity false in
 /-- Retain a certified block encoding with a cursor into that exact encoding's complete bit word.
 
 The cursor is indexed by the raw word of the stored block list. Advancing preserves that same encoding, its projective

@@ -53,7 +53,6 @@ public abbrev InverseCover (samples : AtlasVertices original vertexDepth) :=
     TargetCover (chartEquation axis equation) (chartPartition axis input.partition).partition
       original.mesh.orders (fun vertex => chartPoint axis (samples.val vertex)) projectiveSquare
 
-set_option genInjectivity false in
 /-- Exact readback and depth coverage laws for `AdaptiveTransport`. -/
 public structure AdaptiveTransportLaws (source : ProjectionAttempts original cornerDepth)
     (samples : AtlasVertices original vertexDepth) (covers : InverseCover samples)
@@ -75,7 +74,6 @@ public structure AdaptiveTransportLaws (source : ProjectionAttempts original cor
   /-- The original projected corner depth covers the same spatial grid. -/
   late : spatialDepth + spatialDepth ≤ cornerDepth
 
-set_option genInjectivity false in
 /-- The original clipped source and exact signed inverse counts on the retained mixed-depth cover.
 
 The source keeps the same ordered charted rows and caches their original
@@ -541,7 +539,6 @@ public def signedEnvelope (saved : AdaptiveTransport source samples)
     (faces : DependentVector (fun _ : Fin prepared.flat.faceCount => Rational)) : Rational :=
   saved.envelopeUsingInverse faces saved.inverseAllowance
 
-set_option genInjectivity false in
 /-- A coarse payment observation retaining every original face envelope and its exact aggregate. -/
 public structure RequestEnvelope (saved : AdaptiveTransport source samples) where
   /-- The envelope values at the original physical face indices. -/
@@ -584,7 +581,6 @@ private theorem RequestEnvelope.fits {saved : AdaptiveTransport source samples}
   have nonnegative := (Arithmetic.abs_nonneg_direct _).trans saved.abs_sub_euler_le
   exact (Arithmetic.pow_le_pow_direct nonnegative envelope.signedAllowance_le 2).trans_lt fits
 
-set_option genInjectivity false in
 /-- The adaptive request either pays the original squared error or retains this attempt's finite shortfall. -/
 public inductive RequestInspection (saved : AdaptiveTransport source samples) (request : Request) where
   /-- The retained allowance meets the original request and certifies its actual curvature value. -/
@@ -722,7 +718,6 @@ public theorem check_paid_at_jointDepth (saved : AdaptiveTransport source sample
   exact saved.check_paid_at_quarterDepth request reservedPositive.le headroom
     ((saved.remainingAllowance_le_rate stage sourcePaid signedPaid widthPaid omittedPaid).trans chosen) quarterDepth
 
-set_option genInjectivity false in
 /-- Retain which exact step decided the original squared request.
 
 The coarse observation is kept on both outcomes that used it. A failed

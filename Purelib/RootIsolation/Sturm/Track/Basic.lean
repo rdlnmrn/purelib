@@ -23,7 +23,6 @@ public section
 
 namespace Purelib.RootIsolation.Sturm.Track.Basic
 
-set_option genInjectivity false in
 /-- One proper rational cell carrying a nonzero doubled Sturm count.
 
 The original rational polynomial indexes a retained proper rational cell and a certificate that its doubled Sturm count

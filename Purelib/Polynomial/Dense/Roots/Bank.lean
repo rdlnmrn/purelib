@@ -21,7 +21,6 @@ open Purelib.LinearAlgebra renaming Matrix → SquareMatrix
 
 variable {K : Type*} [CommRing K] [DecidableEq K]
 
-set_option genInjectivity false in
 /-- One scalar root with its positive displayed multiplicity. -/
 structure Block (K : Type*) where
   /-- The original root scalar. -/
@@ -55,7 +54,6 @@ end Block
 @[expose] def totalMultiplicity (blocks : List (Block K)) : Nat :=
   blocks.foldr (fun block remaining => block.multiplicity + remaining) 0
 
-set_option genInjectivity false in
 /-- An ordered split factorization of the original source with retained root-difference units.
 
 The original polynomial fixes the complete coordinate count. Its normalized

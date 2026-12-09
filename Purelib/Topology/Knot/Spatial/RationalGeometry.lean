@@ -39,8 +39,6 @@ open Purelib.Topology.Knot.Spatial.Polygon
 
 public section
 
-set_option genInjectivity false
-
 /-! ## Bijection between `Point3` and `Coordinates3.Vector Rational` -/
 
 /-- Convert a `Polygon.Point3` to a `Coordinates3.Vector Rational`. -/

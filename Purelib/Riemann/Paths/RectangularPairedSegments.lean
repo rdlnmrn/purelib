@@ -45,7 +45,6 @@ open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 variable {leftColumns leftRows rightColumns rightRows : Nat}
   {leftGeometry : Geometry leftColumns leftRows} {rightGeometry : Geometry rightColumns rightRows}
 
-set_option genInjectivity false in
 /-- One rectangular-grid cell owner containing both directed endpoints of a segment. -/
 structure SegmentCellOwner {columns rows : Nat} (geometry : Geometry columns rows)
     (first last : Gaussian) where
@@ -58,7 +57,6 @@ structure SegmentCellOwner {columns rows : Nat} (geometry : Geometry columns row
   /-- The retained last point belongs to the original cell. -/
   lastInside : (geometry.box column row).Contains last
 
-set_option genInjectivity false in
 /-- A directed segment retaining containing cell owners in both original rectangular geometries.
 
 The same two endpoint values carry separate containment certificates for the retained left and right cell indices. -/
@@ -137,7 +135,6 @@ points remain in the retained left cell, preserving both owners. -/
         ⟨right.within.1.trans right.interval.ordered.le, right.within.2⟩⟩,
     ⟨right.column, right.row, right.first_inside, right.last_inside⟩⟩
 
-set_option genInjectivity false in
 /-- Ordered right-grid splits indexed by the exact original left-grid piece list.
 
 Each row retains the original left piece endpoints as the right split's endpoints, preserving the complete original list
@@ -243,7 +240,6 @@ theorem length_le {source : List (SegmentPiece leftGeometry first last)} (rows :
 
 end PairedSegmentRows
 
-set_option genInjectivity false in
 /-- A common segment split retaining both original grids, dependent rows, flattened pieces and exact count.
 
 The left split is retained first; every right-grid row remains indexed by its exact left piece, and the cached flattened

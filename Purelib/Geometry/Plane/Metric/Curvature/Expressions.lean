@@ -24,7 +24,6 @@ open Purelib.RationalFunctions.Multivariate (RationalFunction)
 open Purelib.LinearAlgebra.Coordinates2 (Matrix)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
-set_option genInjectivity false in
 /-- The specification equalities retained by `Expressions`. -/
 structure ExpressionsLaws {metric : Field} {partials : Field.Expressions metric}
     (connection : Connection.Expressions metric partials)
@@ -51,7 +50,6 @@ structure ExpressionsLaws {metric : Field} {partials : Field.Expressions metric}
       (RationalFunction.mul metric.xy matrixCache.get.d))
     connection.determinant
 
-set_option genInjectivity false in
 /-- The original rational curvature and Gaussian expressions, indexed by the actual connection expression bank.
 
 Every stored form uses its original ordered connection coefficients. Both

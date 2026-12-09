@@ -59,7 +59,6 @@ theorem contains_center (B : Rational.Box) : B.Contains B.center := by
   have imaginaryBounds := midpointBounds B.y_valid
   exact ⟨realBounds.1, realBounds.2, imaginaryBounds.1, imaginaryBounds.2⟩
 
-set_option genInjectivity false in
 /-- A displayed nonzero rational point of every proper box. The lower-left anchor is used unless it is zero, in which
 case strict width makes the upper-right corner nonzero. -/
 structure NonzeroSample (B : Rational.Box) where

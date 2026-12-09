@@ -28,7 +28,6 @@ open Purelib.Data.Rat.Interval.Bisection (Bracket)
 open Purelib.Geometry.Space.Tetrahedron (Barycentric Fiber)
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 
-set_option genInjectivity false in
 /-- Strict signs of the original level function on the two complementary tetrahedral faces.
 
 The faces use the original vertices and their complete rational

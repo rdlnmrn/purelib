@@ -38,7 +38,6 @@ These certificates are aligned cell-by-cell with the sheet-aware lifted path.
 
 namespace Purelib.Curves.Hyperelliptic.Integration.Algebraic.Diagnostics.Basis
 
-set_option genInjectivity false in
 /-- Cell-for-cell sampled algebraic diagnostics against a finite sheet-aware path. Period programs use
 `UniformPathCertificates` below. -/
 inductive PathCertificates {genus : Nat}

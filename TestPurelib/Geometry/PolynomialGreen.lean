@@ -5,7 +5,9 @@ import Purelib.Geometry.Plane.PolynomialForm.Green
 import Purelib.Geometry.Surfaces.Atlas.BoxImage
 import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Observation
 import Purelib.Integration.Box.Common.Tagged
-import Purelib.Geometry.Rectangle.Partition.PreparedRectangleOverlap
+import Purelib.Geometry.Rectangle.Partition.PreparedRectangleCuts
+import Purelib.Polynomial.Geometry.Grid.Extension
+import Purelib.Polynomial.Geometry.Grid.Axis.Full
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Geometry.Rational.Box.Intersection
 import Purelib.Algebra.FiniteSum.Fin

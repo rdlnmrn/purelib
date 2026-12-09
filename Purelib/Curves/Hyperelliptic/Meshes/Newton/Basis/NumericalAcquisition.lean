@@ -107,7 +107,6 @@ variable {schedules initialSurface} (acquired :
     (PuncturedGrid.Exterior.Basis.SurfaceRunSchedules.RequestedSurfaceRuns.capacities selected
     acquired.spatial.refined outer) → Nat)
 
-set_option genInjectivity false in
 /-- Cache the shared physical owners and their numerical floor together with the observation threshold. -/
 structure NumericalAcquisition where
   /-- The computed shared physical-piece, junction and parent owner banks for the acquired geometry. -/ owners :

@@ -32,7 +32,6 @@ open Purelib.Polynomial.Winding.Box
 open Basic (quadrupledBoxWinding)
 open Purelib.RootIsolation.Owner.Local.Basic (LocalOwner)
 
-set_option genInjectivity false in
 /-- An original polynomial, its certified radical, and a clear box of winding one for that radical. -/
 structure SingletonBox where
   /-- Polynomial whose roots are counted with multiplicity. -/

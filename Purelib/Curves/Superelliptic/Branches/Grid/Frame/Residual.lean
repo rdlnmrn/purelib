@@ -109,7 +109,6 @@ def ofResidualBounds (original : BranchGrid neighborhoods higher)
   rw [Data.Vector.DependentVector.ofFn_get] at contained
   exact (retained.get index).property.2 point contained
 
-set_option genInjectivity false in
 /-- An original framed branch bank with cached cap budgets and paid sheet-sample containments.
 
 The original framed bank remains its retained value. Each branch stores

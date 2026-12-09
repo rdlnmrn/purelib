@@ -89,7 +89,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   {regular : RegularBounds.Data cap} {cover :
     UniformReciprocalCover.Cover data}
 
-set_option genInjectivity false in
 /-- Bound and stage-maximum laws for a joined cap-parent request. -/
 structure JoinedRequestLaws (prepared : Preparation regular cover)
     (totalTarget areaTarget : Coordinate) (floor : Nat) (bound : Coordinate)
@@ -107,7 +106,6 @@ structure JoinedRequestLaws (prepared : Preparation regular cover)
   /-- The reading stage is the maximum of the retained endpoint and junction requirements. -/
   readingIndex_eq : readingIndex = max endpoints.readingMaximum junctions.maximum
 
-set_option genInjectivity false in
 /-- A cached request for a complete cap-parent path with actual endpoint and junction connectors.
 
 Separate polynomial and reading stages pay both total and area targets against the original comparison cells before the
@@ -199,7 +197,6 @@ theorem floor_le (request : JoinedRequest prepared totalTarget
   rw [request.index_eq]
   exact request.polynomial.floor_le.trans (Data.Nat.Order.le_max_left _ _)
 
-set_option genInjectivity false in
 /-- The cached original source comparison and complete corrected cap path with paid total and area errors. -/
 structure Evaluation (request : JoinedRequest prepared
   totalTarget areaTarget floor)

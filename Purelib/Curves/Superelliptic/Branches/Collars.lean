@@ -75,7 +75,6 @@ public section
 
 namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary
 
-set_option genInjectivity false in
 /-- One original hole's unique saved packet, automatic collar and original source hosts.
 
 The same retained continuation and return-family caches identify the

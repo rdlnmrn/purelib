@@ -12,7 +12,6 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 open Purelib.Polynomial.Elimination.Separated
 open Purelib.Data.Rat.Fraction (Rational)
 
-set_option genInjectivity false in
 /-- The retained outcome of checked quadratic and cubic unit-column production.
 
 Success retains the actual checked original column and its proposal readback.

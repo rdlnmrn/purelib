@@ -177,7 +177,6 @@ private theorem seamJacobian_variation {band : Interval.Bounds}
       rates.2.slope ^ 2 * Fraction.abs (x - y) ^ 2 by ring1, Bounds.Abs.abs_sq_direct] at square
   exact square
 
-set_option genInjectivity false in
 /-- The original start determines the orientation of the original seam Jacobian.
 
 Success retains the same determinant's floor and first-order bounds with

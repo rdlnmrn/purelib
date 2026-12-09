@@ -60,7 +60,6 @@ open Purelib.Topology.Surface.Sewing.SewingProjection (pathEndpoints_map edgeLis
   triangleBoundaries_map nonloop_map edgeStarts_map)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
-set_option genInjectivity false in
 /-- Projection, incidence and simple closed boundary laws for `CutPatch`. -/
 structure CutPatchLaws {vertexCount faceCount : Nat}
     (faces : Fin faceCount → Stokes.OrientedTriangle vertexCount)
@@ -83,7 +82,6 @@ structure CutPatchLaws {vertexCount faceCount : Nat}
   /-- Boundary edge starts are distinct in the retained cut-vertex bank. -/
   simple : (boundary.map OrientedEdge.start).Nodup
 
-set_option genInjectivity false in
 /-- A finite cut-vertex realization of specified original faces and boundary.
 
 The retained triangles, boundary and seams carry exact projection and incidence certificates; the cut boundary is a
@@ -224,7 +222,6 @@ private theorem sew_incidence {count : Nat} {firstFaces secondFaces firstBoundar
     using assembled.trans (interleaved.trans sewn)
 
 open Purelib.Topology.Surface.Cut in
-set_option genInjectivity false in
 /-- Cache the two actual cut occurrences once. Later primitive requests use these same endpoints without replaying a
 boundary-prefix lookup.
 
@@ -356,7 +353,6 @@ end
 
 open Purelib.Topology.Surface.Cut in
 open Purelib.Topology.Surface.Cut.Patch in
-set_option genInjectivity false in
 /-- Executable evidence of the actual cut-vertex assembly, not only of its projected boundary word. Every join retains
 the already selected seam.
 

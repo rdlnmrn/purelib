@@ -85,7 +85,6 @@ open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow firstQuarterBelow_ge firstQuarterBelow_accurate)
 
-set_option genInjectivity false in
 /-- The dependent angular requests on all original common-cover intervals.
 
 Each request retains the actual anchor cell, both interval parameters and the supplied angular depth. -/

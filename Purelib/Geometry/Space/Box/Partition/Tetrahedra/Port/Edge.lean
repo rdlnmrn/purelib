@@ -16,7 +16,6 @@ variable {box : Box} {partition : Partition box}
 
 namespace PortOccurrence
 
-set_option genInjectivity false in
 /-- The two actual active vertices of an original port on a sign-changing edge. -/
 public structure EdgeSupport (original : PortOccurrence partition) (labels : Index partition → Fin 4 → Bool) where
   /-- The original vertex on the negative side. -/

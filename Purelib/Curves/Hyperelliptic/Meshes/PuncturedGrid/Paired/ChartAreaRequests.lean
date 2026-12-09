@@ -111,7 +111,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     base.faces.regulars} {leftDifferential rightDifferential :
     Differential genus}
 
-set_option genInjectivity false in
 /-- The complete paired source/chart area request on one retained source occurrence list.
 
 Both original differential magnitude banks pay a shared positive allowance while preserving the paired or conjugate
@@ -235,7 +234,6 @@ excursions, are compared. -/
   Cached (List.zip source.entries chart)
     request.allowance (NumericBound leftFixed rightFixed)
 
-set_option genInjectivity false in
 /-- Provenance and magnitude readback equations for one retained differential side. -/
 structure DifferentialSideLaws {differential : Differential genus}
     (fixed : FaceMagnitudeBank domains differential)
@@ -256,7 +254,6 @@ structure DifferentialSideLaws {differential : Differential genus}
   /-- The retained readings are exactly the originally supplied readings. -/
   parent_eq : parent = readings
 
-set_option genInjectivity false in
 /-- Retained magnitude bank, primitive bank, magnitude certificate and triangle readings for one differential. -/
 structure DifferentialSide {differential : Differential genus}
     (fixed : FaceMagnitudeBank domains differential)
@@ -273,7 +270,6 @@ structure DifferentialSide {differential : Differential genus}
   /-- Provenance and magnitude readback equations for this differential side. -/
   laws : DifferentialSideLaws fixed readings fixedParent bankParent magnitude parent
 
-set_option genInjectivity false in
 /-- Retained reading view, paired chart area request and shared numerical stage. -/
 structure RealizationContext (leftFixed : FaceMagnitudeBank domains leftDifferential)
     (rightFixed : FaceMagnitudeBank domains rightDifferential)
@@ -285,7 +281,6 @@ structure RealizationContext (leftFixed : FaceMagnitudeBank domains leftDifferen
   /-- The actual shared numerical stage of both original reading banks. -/
   sampleStage : Nat
 
-set_option genInjectivity false in
 /-- Context identity and stage-validity laws for a paired source/chart area realization. -/
 structure RealizationContextLaws (view : View)
     (request : PairedChartAreaRequest leftFixed rightFixed sources target) (stage : Nat)
@@ -299,7 +294,6 @@ structure RealizationContextLaws (view : View)
   /-- The actual shared stage pays the complete original request schedule. -/
   validity : request.index ≤ context.sampleStage
 
-set_option genInjectivity false in
 /-- Retained paired source observation cache and ordered source occurrence list. -/
 structure SourceRetention (view : View)
     (leftValues rightValues : Fin mesh.triangles.length → PrimitiveValues 3)
@@ -309,7 +303,6 @@ structure SourceRetention (view : View)
   /-- The actual retained original source occurrences in order. -/
   sourceEdges : List (SourceEdge mesh.triangles.length)
 
-set_option genInjectivity false in
 /-- Acquired canonical chart increment list together with its cached executable area summary. -/
 structure ChartCache where
   /-- The acquired canonical chart increment pair list. -/
@@ -317,7 +310,6 @@ structure ChartCache where
   /-- The executable summary cached from the actual acquired chart list. -/
   summary : PairedIncrementArea.Summary entries
 
-set_option genInjectivity false in
 /-- Source retention, canonical chart readback and summary-area equality laws. -/
 structure ChartComparisonLaws (view : View)
     (request : PairedChartAreaRequest leftFixed rightFixed sources target)
@@ -342,7 +334,6 @@ structure ChartComparisonLaws (view : View)
   /-- The actual chart summary area equals the numerical comparison's second cached area. -/
   chartArea_eq : chartCache.summary.areaValue = numeric.secondSummary.areaValue
 
-set_option genInjectivity false in
 /-- The original request, reading parents and cached paired source/chart comparison.
 
 Exact identities retain both magnitude banks, primitive banks, source observations, occurrence order and acquired chart

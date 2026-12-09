@@ -74,7 +74,6 @@ private def boundarySpan (polygon : SewingForest.SinglePolygon forest)
     rw [span.value_eq, physical, paired]
     rfl)
 
-set_option genInjectivity false in
 /-- The original retraction, route, and executable integral span of a closed mesh walk.
 
 Both the span and its chord interpretation retain the same saved normal

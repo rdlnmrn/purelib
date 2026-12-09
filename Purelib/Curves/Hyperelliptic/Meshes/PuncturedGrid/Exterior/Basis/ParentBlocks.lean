@@ -89,7 +89,6 @@ def cacheParent (occurrence :
     (index : Fin occurrence.compared.entered.cache.parents.length) :=
   Integration.PreparedParentSplitSelection.parentAt occurrence.compared.entered.cache.parents index
 
-set_option genInjectivity false in
 /-- The original parent, retained split and executable parameter interval for a physical mesh block.
 
 The signed endpoint order, physical-axis correspondence and located subinterval share that exact cached parent. -/

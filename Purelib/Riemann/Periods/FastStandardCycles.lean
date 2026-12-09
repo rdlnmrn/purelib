@@ -155,7 +155,6 @@ public def framedPuncturedGridFast {g : Nat} (curve : HyperellipticCurve (g + 1)
 
 /-! ## Part 2: Exact base-grid standard cycles (zero `LiftedPuncturedGrid` / `RootEdgeBank`) -/
 
-set_option genInjectivity false in
 /-- Purely base-grid extraction of the exact standard branch order, consecutive A-pairs, terminal
 reference branch, and based single-branch loops on `base : FramedPuncturedGrid`. -/
 public structure BaseStandardCycles {genus : Nat} {curve : HyperellipticCurve genus}
@@ -368,7 +367,6 @@ public theorem normSq_inv_sub_le_self {fz y h : Canonical} {delta : Rational}
   | _, _, .single cert => subsegmentErrorSq cert k
   | _, _, .cons head tail => subsegmentErrorSq head k + chainErrorSum k tail
 
-set_option genInjectivity false in
 /-- A certified list of `TaylorChain`s matching every edge of a grid walk `walk`, with verified
 sheet alignment across every edge junction. -/
 public inductive WalkTaylorCert {f : CoefficientPolynomial} {ambient : Box}
@@ -437,7 +435,6 @@ public def certifyWalk {f : CoefficientPolynomial} {ambient : Box}
           | none => none
           | some rest => some (.cons chain rest)
 
-set_option genInjectivity false in
 /-- One certified grid edge stored in the undirected segment cache together with its precomputed
 endpoint `invRoot` evaluations, subsegment count, and `(integral, rawErrorSum)` pairs for all
 `dim` holomorphic differentials `x^k dx / y`. -/
@@ -543,7 +540,6 @@ private def lookupEdge {f : CoefficientPolynomial} {delta : Rational} {dim : Nat
         | none => lookupEdge u m startApprox rest
       else lookupEdge u m startApprox rest
 
-set_option genInjectivity false in
 /-- Certified walk together with its pre-accumulated subsegment count and per-differential
 `(integral, rawErrorSum)` vector. -/
 private structure CachedWalkResult {f : CoefficientPolynomial} {ambient : Box}
@@ -617,7 +613,6 @@ private def certifyToursCached {f : CoefficientPolynomial} {ambient : Box}
   | none => none
   | some (all, _) => some (Purelib.Data.Vector.DependentVector.ofFn (fun i => all i i.isLt))
 
-set_option genInjectivity false in
 /-- Certified single-branch tour bank on `base : FramedPuncturedGrid`: retains the starting root
 approximation at `anchor`, certified `WalkTaylorCert`s for every single-branch loop (with opposite-
 sheet return verified), and the exact `OrderedBranchPairs` standard period matrices `(centerA, centerB)`
@@ -751,7 +746,6 @@ public def certifyTourBank {g : Nat} {curve : HyperellipticCurve (g + 1)}
 
 /-! ## Part 4: Certified rational-ball matrix inversion, symmetry check, and positivity -/
 
-set_option genInjectivity false in
 /-- Certified rational ball enclosure for the normalized period matrix `Ω = A⁻¹ B`, computed from
 approximate `(centerA, centerB)` with entrywise squared-error bounds `(errSqA, errSqB)`. -/
 public structure CertifiedOmegaBall {n : Nat}
@@ -859,7 +853,6 @@ public def certifyOmegaFromAB {n : Nat}
 
 /-! ## Direct rational-ball positivity certificate for any approximate matrix `Ω̃` -/
 
-set_option genInjectivity false in
 /-- Direct finite rational positivity certificate for an approximate Gaussian matrix `center`
 with entrywise radius `radius > 0` and nonzero test vector `vector`.
 

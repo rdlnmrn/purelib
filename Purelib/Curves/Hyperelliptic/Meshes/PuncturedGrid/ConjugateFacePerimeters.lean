@@ -110,7 +110,6 @@ def conjugateFaceValues (cache : Numerics domains stage) (first second : Fin gen
 
 end ConjugateFacePerimeters
 
-set_option genInjectivity false in
 /-- The complete retained conjugate assemblies and their actual face perimeters.
 
 Both basis components come from the same supplied primitive cache, and the dependent vectors preserve every face and

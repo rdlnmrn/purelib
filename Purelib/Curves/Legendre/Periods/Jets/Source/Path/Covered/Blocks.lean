@@ -76,7 +76,6 @@ variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differ
 variable {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)}
 variable {start finish : LiftedPoint 2}
 
-set_option genInjectivity false in
 /-- Six actual source programmes retaining their allocation, floor, preparation family and source-cell readbacks.
 
 The structure retains the supplied whole programme table and its common

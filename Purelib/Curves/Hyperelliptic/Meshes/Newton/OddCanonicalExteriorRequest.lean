@@ -137,7 +137,6 @@ namespace OddCanonicalExteriorRequest.ConjugatePhysicalRequest
 
 end OddCanonicalExteriorRequest.ConjugatePhysicalRequest
 
-set_option genInjectivity false in
 /-- Store the shared pair budget and all lap requests before reading any coefficient vector. -/
 structure OddCanonicalExteriorRequest
     (magnitudes : Data.Vector.DependentVector (fun row : Fin genus => MagnitudeBank.FaceMagnitudeBank domains

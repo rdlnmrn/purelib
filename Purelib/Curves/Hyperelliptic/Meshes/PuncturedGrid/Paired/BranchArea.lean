@@ -148,7 +148,6 @@ abbrev CommonLoop (lifted : Meshes.LiftedPuncturedGrid base) (sheet : Fin 2) :=
   Vertex.VertexWalk lifted.vertices lifted.edges (BasedBranchBank.anchor lifted sheet) (BasedBranchBank.anchor lifted
     sheet)
 
-set_option genInjectivity false in
 /-- The actual consecutive-branch A pair and reference B pair with its retained earlier-A prefix.
 
 The corrected B walk is exactly the original reference pair followed by that supplied prefix. -/
@@ -222,7 +221,6 @@ theorem a_area (row : PairedRow bank reference sheet labels
   rw [row.a.closed_eq]
   exact RetracingWords.wordArea_append value _ _
 
-set_option genInjectivity false in
 /-- The A and corrected B programs both consume their original certified root-closed walks. No new branch isolation or
 sheet choice is performed. -/
 structure Prepared (row : PairedRow bank reference sheet
@@ -249,7 +247,6 @@ namespace Prepared
 variable {row : PairedRow bank reference sheet
   labels prior} {source : Differential genus}
 
-set_option genInjectivity false in
 /-- The actual A and corrected-B face assignments with the original B segment cache and indexed-word readback. -/
 structure Faces (prepared : Prepared row source)
   where
@@ -303,7 +300,6 @@ end Prepared
 
 end PairedRow
 
-set_option genInjectivity false in
 /-- Prefixes are indexed by the actual concatenation of earlier A walks. The recursive row cache therefore carries every
 B shear certificate. -/
 inductive PairedRows (bank : BasedBranchBank lifted) (reference : BranchIsolation.Data.Index
@@ -330,7 +326,6 @@ variable {bank : BasedBranchBank
     BranchIsolation.Data.Index branches)} {prior :
     CommonLoop lifted sheet}
 
-set_option genInjectivity false in
 /-- An indexed retained paired row together with its exact earlier-A prefix. -/
 structure Entry (bank : BasedBranchBank lifted) (reference : BranchIsolation.Data.Index branches)
   (sheet : Fin 2)

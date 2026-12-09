@@ -9,7 +9,6 @@ public section
 
 namespace Purelib.LinearAlgebra.Matrix.Hermitian.Path
 
-set_option genInjectivity false in
 /-- A nonempty chain retains every original piece, its checks, and each exact join. -/
 inductive Chain {n : Nat} : List (RawPiece n) → Type where
   /-- One checked piece forms a chain. -/
@@ -23,7 +22,6 @@ inductive Chain {n : Nat} : List (RawPiece n) → Type where
 
 constructive_injectivity Chain
 
-set_option genInjectivity false in
 /-- A chain failure retains the actual suffix and the failed original condition. -/
 inductive ChainFailure {n : Nat} : List (RawPiece n) → Type where
   /-- An empty list does not define a nonempty parameter domain. -/

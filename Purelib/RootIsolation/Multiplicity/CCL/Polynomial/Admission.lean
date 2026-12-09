@@ -33,7 +33,6 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 
-set_option genInjectivity false in
 /-- One original polynomial root-stream site's retained admission and operational original-source equation.
 
 The original complete result and dependent index remain its parents. The same

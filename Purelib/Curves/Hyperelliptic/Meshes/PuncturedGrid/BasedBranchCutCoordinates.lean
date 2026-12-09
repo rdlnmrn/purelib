@@ -122,7 +122,6 @@ theorem supported (pair : BasedBranchBank.Pair
       (BasedBranchBank.anchor lifted sheet)))
     (fun _ member => Standard.TourRetraction.originalEdge_on_cutPatch lifted member)
 
-set_option genInjectivity false in
 /-- The source word is the cached actual pair. Its boundary image, integer
 row and integral spanning data are computed once and retained together. -/
 structure CutCoordinates (pair :
@@ -204,7 +203,6 @@ theorem spanning_value (cut : CutCoordinates pair
 end CutCoordinates
 end Pair
 
-set_option genInjectivity false in
 /-- One original labelled branch-reference pair and its retained integer cut-coordinate certificate. -/
 structure ReferenceRow (bank : BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank
   lifted) (first reference : Data.Index branches)
@@ -218,7 +216,6 @@ structure ReferenceRow (bank : BasedBranchTours.LiftedPuncturedGrid.BasedBranchB
 
 constructive_injectivity ReferenceRow
 
-set_option genInjectivity false in
 /-- Shared expensive finite data is retained once. Every branch row carries
 its original label, actual closed pair and proved integral decomposition. -/
 structure ReferenceCutBank (bank :

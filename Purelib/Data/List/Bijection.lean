@@ -20,7 +20,6 @@ public section
 
 namespace Purelib.Data.List.Bijection
 
-set_option genInjectivity false in
 /-- Retain mutually inverse maps between the members of two displayed lists.
 
 The maps act on the underlying carriers, while membership and inverse laws are

@@ -16,7 +16,6 @@ open Purelib.Data renaming Vector → VectorData
 
 variable {vertexCount facetCount : Nat} {body : Description vertexCount facetCount}
 
-set_option genInjectivity false in
 /-- The actual closed spatial triangulation of the supplied original facet fan.
 
 The successively retained state is indexed by the original facet table
@@ -43,7 +42,6 @@ public structure TriangulatedBoundary (body : Description vertexCount facetCount
 
 namespace TriangulatedBoundary
 
-set_option genInjectivity false in
 /-- The checked closed spatial facet fan or the exact original reason it was rejected. -/
 public inductive Preparation (body : Description vertexCount facetCount) where
   /-- The original input has no generated triangles. -/

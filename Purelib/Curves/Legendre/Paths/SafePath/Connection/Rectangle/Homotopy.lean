@@ -36,7 +36,6 @@ section
 -- Generate the move projections with their original signed coordinate indices kept opaque.
 attribute [local irreducible] Orientation.boundaryPath Orientation.start Orientation.finish
 
-set_option genInjectivity false in
 /-- Replace one of the two ordinary boundary routes in its actual unchanged context.
 
 The rectangle's two outside certificates belong to this same box. The four
@@ -116,7 +115,6 @@ theorem difference_le (refinement : Nat) (positive : 0 < refinement) (initial : 
 
 end RectangularMove
 
-set_option genInjectivity false in
 /-- An ordered finite homotopy with each adjacent change bound to its two actual paths. -/
 structure RectangularHomotopy (count : Nat) {start finish : Canonical}
     (first last : SafePath start finish)

@@ -72,7 +72,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {frames : SquareRoot.Grid.RootFrames bank.grid} {faces : List (Meshes.PuncturedGridFaces.RegularFace
       bank)}
 
-set_option genInjectivity false in
 /-- Whole-face meshes indexed by every original retained face on the selected sheet.
 
 Each bounded face position reads its own domain and retained observation
@@ -90,7 +89,6 @@ namespace RegularMeshes
 
 variable {domains : Face.DomainBanks.FaceDomainBank frames faces} {sheet : Fin 2}
 
-set_option genInjectivity false in
 /-- One finite cut bank covers every face and both sheet occurrences.
 
 The ordered list contains every rectangle-cut point at each bounded face
@@ -226,7 +224,6 @@ abbrev Numerics (domains : Face.DomainBanks.FaceDomainBank frames faces) (stage 
       position).domain sheet) (Periods.PeriodMatrix.standardDifferential row) stage :=
   ((cache.get row).get position).atSheet sheet
 
-set_option genInjectivity false in
 /-- The original basis readings of every retained whole-face mesh from one actual numerical bank.
 
 Each mesh occurrence reads the same indexed numerical bank. Its dependent
@@ -249,7 +246,6 @@ constructive_injectivity Samples
     DomainBasisEnergy.BasisReadings.build
     (cache.atDomain position sheet) (meshes.entries.get position).surface⟩
 
-set_option genInjectivity false in
 /-- Count-paid energy requests for every original whole-face mesh.
 
 Retain the original per-face preparations and a stage sufficient for every actual model request. -/

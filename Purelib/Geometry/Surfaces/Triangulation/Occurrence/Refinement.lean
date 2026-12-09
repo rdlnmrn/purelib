@@ -87,7 +87,6 @@ section Nonempty
 variable {remaining : Nat} {source : Stokes.Triangulation vertexCount (remaining + 1)}
   {sourceInputs : VectorData FaceData (remaining + 1)}
 
-set_option genInjectivity false in
 /-- The actual insertion and the three midpoint splits of one original face.
 
 Each split is stored once against the same insertion and original face, so

@@ -1411,7 +1411,6 @@ private theorem isolated_stop_zero_eq_zero {n : Nat}
   | clearJoin _ _ _ _ ih => exact ih
   | singularJoin _ _ _ _ _ _ ih => exact ih
 
-set_option genInjectivity false in
 /-- Retained direct non-diagonalized matrix Laurent suspension model for endpoint-clear
 Hermitian matrices `(A, B)`. Built directly from `(A, B)` without pre-diagonalizing `A` or `B`. -/
 structure DirectSuspensionModel {n : Nat} (A B : SquareMatrix Canonical n) : Type 1 where

@@ -544,7 +544,6 @@ tolerance. -/
   refined = SourceChartRequest.withTarget prepared
     budget.tolerance budget.positive
 
-set_option genInjectivity false in
 /-- A count-paid comparison request for the full original pullback and chart areas.
 
 Retain the prepared magnitude, positive requested tolerance and exact retargeted vertex request before acquiring either
@@ -590,7 +589,6 @@ variable {prepared : CommonChartSources.SourceChartRequest regular geometry targ
   {firstComparison : ArcSamples.Data regular interval.first.cell}
   {secondComparison : ArcSamples.Data regular interval.second.cell}
 
-set_option genInjectivity false in
 /-- The original retained pullback polygon and chart evaluation with full and centered area-error certificates. -/
 structure Evaluation (request : SourceAreaRequest prepared
   requested)
@@ -715,7 +713,6 @@ variable {request : SourceAreaRequest prepared
   {first : ArcSamples.Sample firstComparison sample}
   {second : ArcSamples.Sample secondComparison otherSample}
 
-set_option genInjectivity false in
 /-- Endpoint data for joining the actual paired chart path. Both increments
 are read from cached centered vectors; no root or polynomial is resampled. -/
 structure Evaluation.Increments (evaluated :

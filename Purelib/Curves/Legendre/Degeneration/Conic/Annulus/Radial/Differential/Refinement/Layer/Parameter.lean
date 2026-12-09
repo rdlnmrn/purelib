@@ -173,7 +173,6 @@ attribute [local irreducible] Variation.Arithmetic.Weighted.Bank.build Layer.wei
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add
 
-set_option genInjectivity false in
 /-- Retained preparation, anchor, parameter-step and full cubic-root spines on a refinement layer. -/
 structure RootChain (layer : Layer initial depth) (regular : parameter ≠ criticalValue site)
     (increment : Canonical) (admitted : Radial.Parameter.IncrementBound site parameter increment) : Type 2 where
@@ -186,7 +185,6 @@ structure RootChain (layer : Layer initial depth) (regular : parameter ≠ criti
   /-- Both full original cubic-root certificates at each cached node. -/
   roots : Roots layer regular increment admitted preparations anchors steps
 
-set_option genInjectivity false in
 /-- The complete retained original node-construction chain and its same weighted arithmetic bank.
 
 All expensive dependent families are actual stored spines. Constructor

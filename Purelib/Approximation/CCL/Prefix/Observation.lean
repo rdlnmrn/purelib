@@ -12,6 +12,8 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Interval.Basic
+public import Purelib.Algebra.FiniteSum.Fin
+import Purelib.Geometry.Projective.Chordal.Chain
 import Purelib.Geometry.Projective.Chordal.Basic
 import Purelib.Geometry.Projective.Line.Basic
 
@@ -85,6 +87,30 @@ def completedPrefixObservation
     rcases rightPossible with ⟨rightRealizes⟩
     exact Realizes.chordalSq_le_half_pow
       leftRealizes rightRealizes
+
+/-- Overlapping completed-prefix cylinders bound the displacement of their two endpoint readings.
+
+Each original block word contributes its own dyadic spread. Shared vertices have actual
+realizations on both incident words. A zero-edge traversal has zero displacement.
+-/
+theorem completedPrefix_chain_bound (blocks : List (List Block))
+    (vertices : Fin (blocks.length + 1) → Line.GaussianLine)
+    (incident : ∀ i : Fin blocks.length, Cylinder.Basic.Realizes (blocks.get i) (vertices i.succ) ×
+      Cylinder.Basic.Realizes (blocks.get i) (vertices i.castSucc)) :
+    Chordal.Basic.chordalSq (vertices (Fin.last blocks.length)) (vertices 0) ≤
+      (blocks.length : Fraction.Rational) *
+        Algebra.FiniteSum.Fin.sumFin (fun i => Cylinder.cylinderSpread (blocks.get i)) := by
+  cases blocks with
+  | nil =>
+      rw [show Fin.last ([] : List (List Block)).length = (0 : Fin (0 + 1)) from rfl,
+        Chordal.Basic.chordalSq_eq_zero_of_equivalent (Line.Proj.Equivalent.refl _)]
+      exact le_rfl
+  | cons word rest =>
+      apply Chordal.chain_bound vertices
+      · intro i
+        exact Fin.cases (Cylinder.canonicalRealizes_valid (incident 0).2)
+          (fun j => Cylinder.canonicalRealizes_valid (incident j).1) i
+      · exact fun i => Realizes.chordalSq_le_half_pow (incident i).1 (incident i).2
 
 /-- A displayed suffix gives genuine predicate refinement between the two finite observations. -/
 theorem completedPrefixObservation_append_refines

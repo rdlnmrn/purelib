@@ -43,7 +43,6 @@ namespace Purelib.Geometry.Quadratic.Space3.NullTransport
 
 variable {K : Type*} [ExplicitField K]
 
-set_option genInjectivity false in
 /-- Executable scale data for two vectors on the same displayed line. -/
 structure NullLineScale (source target : Coordinates3.Vector K)
   where
@@ -269,7 +268,6 @@ theorem null_eq_scale_of_perpendicular [DecidableEq K]
     sourceNonzero targetNull perpendicular
   exact ⟨scaling.factor, scaling.target_eq⟩
 
-set_option genInjectivity false in
 /-- A cached null partner with nonzero pairing. Two explicit sign changes cover every nonzero null vector in
 characteristic different from two. -/
 structure NullPartner (source : Coordinates3.Vector K) where

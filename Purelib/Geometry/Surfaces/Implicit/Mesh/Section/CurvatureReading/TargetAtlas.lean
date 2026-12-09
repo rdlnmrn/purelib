@@ -38,7 +38,6 @@ public def covers (scans : AtlasTargetScans original targets) : Fin prepared.fla
 
 end AtlasTargetScans
 
-set_option genInjectivity false in
 /-- The actual all-chart assignment and boundary editing of one original curvature reading.
 
 Each source cell is examined in its own dominant chart. Only cells

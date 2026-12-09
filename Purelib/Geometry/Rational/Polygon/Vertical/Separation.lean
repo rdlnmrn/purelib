@@ -159,7 +159,6 @@ abbrev Triangles.Disjoint (triangles : Triangles saved) :=
     (firstInside : faceInterior (triangles.faces[first.val]'first.isLt)) →
     (lastInside : faceInterior (triangles.faces[last.val]'last.isLt)) → firstInside.point ≠ lastInside.point
 
-set_option genInjectivity false in
 /-- The finite pair scan retains its certificate or one original unresolved separator. -/
 inductive Triangles.Separation (triangles : Triangles saved) where
   /-- Every original face pair has its effective rational separator certificate. -/

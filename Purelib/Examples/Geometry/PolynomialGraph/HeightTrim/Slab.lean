@@ -19,7 +19,6 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Polygon.Vertical (Edge)
 open Purelib.Geometry.Surfaces.Implicit.Graph (polynomialPosition)
 
-set_option genInjectivity false in
 /-- An original ordinate slab with the same checked level bracket at each endpoint.
 
 Adjacent slabs can share the actual rational bracket at their common

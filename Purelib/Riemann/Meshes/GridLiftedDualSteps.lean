@@ -230,7 +230,6 @@ variable {faces : PuncturedFaces bank} {mesh : LiftedMesh vertices edges faces}
 
 namespace Purelib.Riemann.Meshes.GridLiftedMesh.LiftedMesh
 
-set_option genInjectivity false in
 /-- A located original face lift whose selected side starts on the requested retained sheet.
 
 The original mesh, face position and side remain indices, and the stored equality identifies the exact side-start sheet.
@@ -298,7 +297,6 @@ theorem opposite_sides {firstPosition nextPosition : Fin
       firstSide).vertices.2).toLoop _
 
 open Purelib in
-set_option genInjectivity false in
 /-- A retained next-face location and dual walk across two original matching sides.
 
 The next lift starts on the original first side's terminal sheet, while both triangle-half selectors remain exact

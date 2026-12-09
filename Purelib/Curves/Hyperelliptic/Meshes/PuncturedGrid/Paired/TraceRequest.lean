@@ -77,7 +77,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {count : Nat} {points : Fin (count + 1) → Gaussian.Basic.Canonical} {firstDifferential secondDifferential :
     Differentials.Basic.Differential genus} {firstSheet secondSheet : Fin 2}
 
-set_option genInjectivity false in
 /-- A paid comparison of the two original differential traces.
 
 Retain the bilinear error allocation, both prefix-contact requests and a stage sufficient for both original banks. -/

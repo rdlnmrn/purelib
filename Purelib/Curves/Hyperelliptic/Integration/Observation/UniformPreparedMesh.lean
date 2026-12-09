@@ -98,7 +98,6 @@ abbrev Owner := SquareRootContinuationChain.Owner
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}
 
-set_option genInjectivity false in
 /-- Retain a covering patch for every displayed parent and both of its endpoints.
 
 The dependent spine keeps each original parent as its index and stores its exact patch together with the same endpoint
@@ -249,7 +248,6 @@ theorem edge_strict {bounds : Bounds segment} (mesh : Mesh bounds)
 
 end Mesh
 
-set_option genInjectivity false in
 /-- A prepared segment with primitive coverage for its persisted centered-edge list.
 
 The mesh, dependent subdivision and center cache remain linked by their exact stored readback equations. Each retained

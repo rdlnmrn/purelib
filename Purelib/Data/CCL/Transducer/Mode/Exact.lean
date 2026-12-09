@@ -32,7 +32,6 @@ private theorem encoded_normalization (original : Mode) (value : Basic.Canonical
       Cursor.Image.Mode.tailMatrix original := by
   cases original <;> rfl
 
-set_option genInjectivity false in
 /-- Possibility, phase, tail, code-validity and normalization laws for an exact rational mode realization. -/
 structure RealizationLaws (original : Mode) (value : Basic.Canonical) (mode : Mode) (code : Code) : Prop where
   /-- That reading is possible at the original retained mode state. -/
@@ -52,7 +51,6 @@ structure RealizationLaws (original : Mode) (value : Basic.Canonical) (mode : Mo
   /-- The counterpart keeps the original normalization matrix for cached chart transport. -/
   normalizationEq : Cursor.Image.Mode.tailMatrix mode = Cursor.Image.Mode.tailMatrix original
 
-set_option genInjectivity false in
 /-- Retain an original mode, its selected possible rational tail and the exact replacement mode.
 
 The replacement process contains only that finite rational reading. Its

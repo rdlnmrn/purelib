@@ -168,7 +168,7 @@ private def doubled_half_period : Equivalence.NamedEquivalent
 
 /-- The actual unit seed's local Horner output and exact zero correction give its zero output. -/
 private def seed_zero : Equivalence.NamedEquivalent seed.output.name (CoherentNamed.Coherence.exact 0).name :=
-  (Arithmetic.Add.coherentAdd_zero_right _).trans (Chart.Primitive.localOutput_zero 1 seed.chart (by decide))
+  Chart.Primitive.unitOutput_zero
 
 /-- Actual source reconstruction identifies the original negative branch with its retained half-circle output. -/
 private def half_output : Equivalence.NamedEquivalent halfPath.integralSum.name negative.output.name :=

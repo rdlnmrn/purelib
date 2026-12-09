@@ -160,7 +160,6 @@ public instance (position : Fin orbit.length) (ray : Canonical) :
 public abbrev ChordReadings :=
   DependentVector fun position : Fin orbit.length => { ray : Canonical // ray = closed.chord orbit position }
 
-set_option genInjectivity false in
 /-- A finite chord check retains all original forward displacements or the first unpaid original clock pair. -/
 public inductive ChordOutcome
   /-- At least one tested directed projection of this actual chord is nonpositive. -/

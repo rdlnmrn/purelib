@@ -35,7 +35,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
-set_option genInjectivity false in
 /-- The original projected source face cut by the exact target atoms previously assigned to it.
 
 The proposed complementary pieces are the wholly unassigned children

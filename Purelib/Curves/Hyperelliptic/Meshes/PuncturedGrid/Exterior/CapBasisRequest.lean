@@ -70,7 +70,6 @@ open Purelib.Algebra
 
 open Purelib.Data.Rat.Fraction.Compatibility
 
-set_option genInjectivity false in
 /-- Depth-floor, distance, Taylor-remainder, and total-error laws for `RegularBasisRequest`. -/
 structure RegularBasisRequestLaws {polynomials : CapBasisEnergy.RegularBasisPolynomials cap index box}
     (bounds : CapBasisBounds.RegularBasisBounds polynomials domain) (count : Nat)
@@ -96,7 +95,6 @@ structure RegularBasisRequestLaws {polynomials : CapBasisEnergy.RegularBasisPoly
   /-- The retained complete error bound is strictly below the supplied target. -/
   accurate : total < target
 
-set_option genInjectivity false in
 /-- One finite depth request for the complete cap and every coefficient
 vector. The polynomial ceilings and tolerance are retained as executable data. -/
 structure RegularBasisRequest {polynomials : CapBasisEnergy.RegularBasisPolynomials cap index box}

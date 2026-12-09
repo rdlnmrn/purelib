@@ -78,7 +78,6 @@ private def dividedQuotient (quotient : CoherentNamed) (divisor exponent origina
         (congrArg (fun count : Nat => (Name.Coherent.Power.namedPower quotient count).name) balance.symm)
         rfl equation)⟩
 
-set_option genInjectivity false in
 /-- The actual anchored circuit source with its power equation at the original signed target.
 
 The original first table identifies both the infinity component and the

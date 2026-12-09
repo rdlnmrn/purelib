@@ -177,7 +177,6 @@ theorem mismatch_le_of_localAccuracy {assembly : CutPatch.Assembly faces patch}
 
 end BoundaryContactSources
 
-set_option genInjectivity false in
 /-- One geometric scalar request pays both inherited sewing errors and the exposed pair's original local mismatch. -/
 structure BoundaryContactRequest (assembly : CutPatch.Assembly faces patch) (target : Coordinate)
   where

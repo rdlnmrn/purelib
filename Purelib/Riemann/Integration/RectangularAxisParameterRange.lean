@@ -15,7 +15,6 @@ namespace Purelib.Riemann.Integration.RectangularAxisParameterRange
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
 open Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions (Interval)
 
-set_option genInjectivity false in
 /-- A retained parameter interval mapping exactly onto a physical subinterval.
 
 Its endpoints lie between zero and one, and both affine endpoint equations use the same parent axis. -/

@@ -67,7 +67,6 @@ theorem affineSidecar_value (input : Realization.Sidecar realization tau)
     Realization.Sidecar.scalar_value]
   rfl
 
-set_option genInjectivity false in
 /-- Original-input, coefficient, nonvanishing and preparation laws for one integral row observation. -/
 structure RowObservationLaws (input : Realization.Sidecar realization tau) (constant coefficient : Int)
     (source : Realization.Sidecar realization tau) (constantValue coefficientValue : Int)
@@ -88,7 +87,6 @@ structure RowObservationLaws (input : Realization.Sidecar realization tau) (cons
   /-- Preparation consumes this exact cached observation and original-channel comparison. -/
   prepared_eq : prepared = observation.prepare.transport (NamedEquivalent.symm row.equivalent)
 
-set_option genInjectivity false in
 /-- One actual integral row with its original input, coordinate cache, norm observations and prepared presentation. -/
 structure RowObservation (input : Realization.Sidecar realization tau) (constant coefficient : Int) where
   /-- The complete original input sidecar and its actual cached interpretation. -/
@@ -190,7 +188,6 @@ end RowObservation
   ⟨observed.prepared.denominator, observed.prepared.apart,
     NamedEquivalent.trans (Homogeneous.fractionalRow_affine matrix tau 0) observed.prepared.equivalent⟩
 
-set_option genInjectivity false in
 /-- A matrix request with its original inverse, row observations and actual prepared denominator. -/
 structure MatrixPreparation (input : Realization.Sidecar realization tau) (matrix : IntegralMatrix)
     (inverse : InverseData matrix) where

@@ -137,7 +137,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     Cut.ChainPeriods.ComponentSamples prepared.programs differential}
   {domains : Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars}
 
-set_option genInjectivity false in
 /-- The original two-row period allocation and its primitive and synchronization requests.
 
 Both retained integer coefficient rows pay their component errors on the same segment and domain banks. -/
@@ -159,7 +158,6 @@ structure PeriodRelationPreparation
 
 constructive_injectivity PeriodRelationPreparation
 
-set_option genInjectivity false in
 /-- The prepared standard and weighted chord-period readings on one retained common stage.
 
 The cache preserves its two-row allocation, original family readings and actual sampled components. -/
@@ -320,7 +318,6 @@ and domain owners. -/
     (Face.PrimitiveData.FacePrimitiveBank.build
       (Periods.PeriodMatrix.standardDifferential differential) standard.index domains) le_rfl
 
-set_option genInjectivity false in
 /-- Two scalar readings with their exact sample specifications. -/
 structure CachedPeriodPair (aSample bSample : Gaussian.Basic.Canonical) where
   /-- The cached original A-period sample. -/ aValue : Gaussian.Basic.Canonical

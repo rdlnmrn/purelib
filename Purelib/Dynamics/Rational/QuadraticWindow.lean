@@ -375,7 +375,6 @@ private theorem windowCubicPolyQ2_eval (x : AlgElem fieldQSqrt2.toFinAlgebra) :
   change (((0 * x + 343) * x + (-(490 + 49 * sqrt2Q2))) * x + (91 + 112 * sqrt2Q2)) * x + (31 - 41 * sqrt2Q2) = _
   unfold windowCubicScaled; ring1
 
-set_option genInjectivity false in
 /-- Order-preserving embedding of `ℚ(√2)` and positive `√2` defining `r = 1 + 2√2` in `field`. -/
 structure WindowFieldEmbedding {dim : Nat} (field : FinFieldExt Rational dim)
     (ord : ArchimedeanOrderedField (AlgElem field.toFinAlgebra))
@@ -393,7 +392,6 @@ structure WindowFieldEmbedding {dim : Nat} (field : FinFieldExt Rational dim)
   /-- Defining equation `r = 1 + 2√2`. -/
   r_eq : r = 1 + 2 * sqrt2
 
-set_option genInjectivity false in
 /-- Rational brackets and strict ordering `x0 < x1 < x2` of the saddle-node period-3 orbit. -/
 structure WindowOrbitBounds {dim : Nat} {field : FinFieldExt Rational dim}
     (ord : ArchimedeanOrderedField (AlgElem field.toFinAlgebra))
@@ -409,7 +407,6 @@ structure WindowOrbitBounds {dim : Nat} {field : FinFieldExt Rational dim}
   /-- Strict orbit ordering `x1 < x2`. -/
   lt12 : ord.Pos (x2 - x1)
 
-set_option genInjectivity false in
 /-- Algebraic period-3 cycle, window-cubic vanishing, and unit-multiplier laws. -/
 structure WindowOrbitLaws {dim : Nat} {field : FinFieldExt Rational dim}
     (r sqrt2 x0 x1 x2 : AlgElem field.toFinAlgebra) : Prop where
@@ -424,7 +421,6 @@ structure WindowOrbitLaws {dim : Nat} {field : FinFieldExt Rational dim}
   /-- Exact saddle-node tangent-bifurcation multiplier identity `f_r'(x0) · f_r'(x1) · f_r'(x2) = 1`. -/
   multiplier_eq_one : logisticDeriv r x0 * logisticDeriv r x1 * logisticDeriv r x2 = 1
 
-set_option genInjectivity false in
 /-- Packaged exact algebraic period-3 saddle-node orbit of `f_r(x) = r x (1 - x)` at
 `r = 1 + 2√2` inside a finite-dimensional Archimedean ordered field extension `E / ℚ`. -/
 structure WindowPeriodThreeData where
@@ -864,7 +860,6 @@ def windowPeriodThree : WindowPeriodThreeData := by
 
 /-! ### Exact minimal period-`n` algebraic orbits for every `n ≥ 1` -/
 
-set_option genInjectivity false in
 /-- Packaged exact minimal period-`n` algebraic orbit of `f_r(x) = (1 + 2√2) x (1 - x)` inside
 a finite-dimensional Archimedean ordered extension of `ℚ`. -/
 structure WindowPeriodicOrbit (n : Nat) where
@@ -909,7 +904,6 @@ private theorem map_r_pos {d : Nat} {F : FinFieldExt Rational d}
     ord.Pos (ι.toFun windowPeriodThree.r) :=
   hPos windowPeriodThree_r_pos
 
-set_option genInjectivity false in
 /-- Pull back a point `y ∈ [x0, x2]` along the decreasing branch `f_r` on `[x1, x2]`. -/
 private structure PreimageB {d : Nat} (F : FinFieldExt Rational d)
     (ord : ArchimedeanOrderedField (AlgElem F.toFinAlgebra))
@@ -1008,7 +1002,6 @@ private def preimageOnB {d : Nat} (F : FinFieldExt Rational d)
           _ = 0 + ext.incl.toFun y := by rw [hR]
           _ = ext.incl.toFun y := by ring1 }
 
-set_option genInjectivity false in
 /-- Pull back a point `y ∈ (x1, x2)` along the increasing branch `f_r` on `(x0, 1/2)`. -/
 private structure PreimageA {d : Nat} (F : FinFieldExt Rational d)
     (ord : ArchimedeanOrderedField (AlgElem F.toFinAlgebra))
@@ -1094,7 +1087,6 @@ private def preimageOnA {d : Nat} (F : FinFieldExt Rational d)
         _ = 0 + ext.incl.toFun y := by rw [hR]
         _ = ext.incl.toFun y := by ring1 }
 
-set_option genInjectivity false in
 /-- Endpoint ordering, covering, and interior-iterate invariants for `PullbackBState`. -/
 private structure PullbackBLaws (s : Nat) {dim : Nat} {field : FinFieldExt Rational dim}
     (ord : ArchimedeanOrderedField (AlgElem field.toFinAlgebra))
@@ -1122,7 +1114,6 @@ private structure PullbackBLaws (s : Nat) {dim : Nat} {field : FinFieldExt Ratio
           ord2.Pos (ψ.toFun (incl.toFun windowPeriodThree.x2) -
             iterLogistic (ψ.toFun (incl.toFun windowPeriodThree.r)) k t)
 
-set_option genInjectivity false in
 /-- Inductive pullback state `[u, v] ⊆ [x1, x2]` whose `(s + 1)`-st iterate covers `[x0, x2]`
 while keeping all intermediate iterates `0 ≤ k ≤ s` strictly inside `(x1, x2)`. -/
 private structure PullbackBState (s : Nat) where

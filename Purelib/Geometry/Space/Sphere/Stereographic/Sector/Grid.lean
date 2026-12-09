@@ -725,7 +725,6 @@ theorem axisArea_le {n : Nat} (positive : 0 < n) :
       rewrite [cancel, Fraction.Field.div_eq_mul_inv_direct]
       ring1
 
-set_option genInjectivity false in
 /-- Grid positivity, cell-filtering and total-area specification laws for a retained boundary grid. -/
 structure BoundaryGridLaws (n : Nat) (cells circleCells axisCells : List (Index n))
     (circleArea axisArea : Rational) : Prop where
@@ -742,7 +741,6 @@ structure BoundaryGridLaws (n : Nat) (cells circleCells axisCells : List (Index 
   /-- The axis area consumes the retained axis count and square area. -/
   axisArea_eq : axisArea = (axisCells.length : Rational) * area n
 
-set_option genInjectivity false in
 /-- A finite original unit grid with its retained circle candidates and axis strips.
 
 The ordered square list is computed once. Both filtered lists come from that

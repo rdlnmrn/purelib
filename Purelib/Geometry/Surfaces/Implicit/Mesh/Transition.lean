@@ -32,7 +32,6 @@ variable {box : Box} {leftInput rightInput : SectionInput box} {equation : Spars
 
 namespace FaceLift
 
-set_option genInjectivity false in
 /-- One checked transition between the original mesh faces at a retained rational crossing sample. -/
 public structure Transition (leftMesh : SectionMesh leftProposal) (rightMesh : SectionMesh rightProposal)
     (seed : FaceLift left index weights) (depth : Nat) where
@@ -53,7 +52,6 @@ public structure Transition (leftMesh : SectionMesh leftProposal) (rightMesh : S
     MeshProposal.SameKey (rightProposal.keys (⟨target.index, slot⟩ : Corner rightMesh.owner).vertex)
       (right.flat.source target.index slot)
 
-set_option genInjectivity false in
 /-- The finite source observation either fits the target clearance or retains its unresolved comparison. -/
 public inductive TransitionOutcome (leftMesh : SectionMesh leftProposal) (rightMesh : SectionMesh rightProposal)
     (seed : FaceLift left index weights) (depth : Nat) where

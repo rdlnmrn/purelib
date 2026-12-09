@@ -181,7 +181,6 @@ def PairedAreaOwnership
 
 end PairedAreaReadings
 
-set_option genInjectivity false in
 /-- Two standard period comparisons and the actual cut-area reading on one shared numerical bank.
 
 Retained ownership equalities identify both triangle vectors with the standard readers, and the original cut threshold

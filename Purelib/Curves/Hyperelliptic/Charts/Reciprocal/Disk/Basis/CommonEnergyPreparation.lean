@@ -93,7 +93,6 @@ variable {intervals : List (CommonCover.BasisCommonInterval cover covers)}
     CommonChartReadings.BasisCommonChartRequests.Plans.Readings anchorBank
     bank stage requests plans}
 
-set_option genInjectivity false in
 /-- A paid common-interval energy request with one retained polynomial-bound cache and radial depth.
 
 Its local allowance is weighted by the actual interval count before any fan acquisition. -/

@@ -155,7 +155,6 @@ end FirstDerivatives
 /-- The original second partial bank retains both ordered directions and the original map component. -/
 abbrev SecondDerivatives := Data.Vector FirstDerivatives 2
 
-set_option genInjectivity false in
 /-- Defining partial-derivative, Jacobian, determinant and inverse equations for rational map expressions. -/
 structure ExpressionsLaws (map : RationalMap) (first : FirstDerivatives) (second : SecondDerivatives)
     (jacobian : Matrix (RationalFunction 2)) (jacobianDerivatives : Data.Vector (Matrix (RationalFunction 2)) 2)
@@ -178,7 +177,6 @@ structure ExpressionsLaws (map : RationalMap) (first : FirstDerivatives) (second
   /-- One retained reciprocal determinant scales the same original Jacobian adjugate. -/
   inverse_eq : inverse = Matrix.scalarScale (RationalFunction.inv determinant) jacobian.adjugate
 
-set_option genInjectivity false in
 /-- Retained actual rational map partials and Jacobian expressions with their original coordinate owner as index.
 
 Second partials differentiate the retained first bank. The Jacobian and its
@@ -505,7 +503,6 @@ instance admittedDecidable (expressions : Expressions map) (point : Point Ration
 
 end Expressions
 
-set_option genInjectivity false in
 /-- The specification equalities retained by `Differential`. -/
 structure DifferentialLaws {map : RationalMap} (expressions : Expressions map) (point image : Point Rational)
     (jacobian : Matrix Rational) (factor : Rational) (inverse : Matrix Rational)
@@ -522,7 +519,6 @@ structure DifferentialLaws {map : RationalMap} (expressions : Expressions map) (
   derivatives_eq : ∀ direction, derivatives.get direction = Matrix.RationalFunctions.eval
     (Point.environment point) (expressions.jacobianDerivatives.get direction)
 
-set_option genInjectivity false in
 /-- The original rational map image, Jacobian, inverse and actual Jacobian partials at its same admitted source point.
 
 The original map expression bank and point remain indices. Image and Jacobian

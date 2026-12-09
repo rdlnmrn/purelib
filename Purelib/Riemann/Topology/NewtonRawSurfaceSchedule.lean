@@ -116,7 +116,6 @@ Keeps the same original partitions, sheet preflights and raw-energy allowance at
 end
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- The initial whole-surface and synchronized piece requests built on shared exterior cuts and sheet preflights. -/
 structure SurfaceScheduleInitial
     {preparations : BasisArcPreparations regular gridData.domains}
@@ -127,7 +126,6 @@ structure SurfaceScheduleInitial
   pieces : InitialPieces gridData regular shared fixed
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- Canonical preparation identity and common-index dominance laws for a raw surface schedule. -/
 structure SurfaceScheduleLaws
     (preparations : BasisArcPreparations regular gridData.domains)
@@ -143,7 +141,6 @@ structure SurfaceScheduleLaws
   energy_le : energyIndex ≤ index
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- Shared surface and energy requests for a raw-energy grid.
 
 Retains canonical exterior preparations, shared cuts and preflights, actual whole and piece requests, their physical

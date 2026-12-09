@@ -48,7 +48,6 @@ namespace Purelib.RootIsolation.Progressive.Braid.Projected.Path
 
 /-! ## Paths and extraction -/
 
-set_option genInjectivity false in
 /-- A finite chamber path whose every subdivision cell has a certified
 atomic projected event.  Adjacent cells share the same projected frame, so
 no endpoint relabelling is hidden between their certificates. -/

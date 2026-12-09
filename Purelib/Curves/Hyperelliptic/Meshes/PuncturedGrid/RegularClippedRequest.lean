@@ -102,7 +102,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     Preflights domains sheet}
     {energyTarget : Rational}
 
-set_option genInjectivity false in
 /-- The shared two-sheet request paying every original regular face's clipped ownership discrepancy.
 
 The retained energy meshes and per-face requests determine one common later numerical stage. -/

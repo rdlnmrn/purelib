@@ -80,7 +80,6 @@ variable {cut : PeriodCoordinates.CutBank prepared} (chains :
 variable (boundary : SimpleBoundaryCycles.PolygonStokes.BoundaryCycleDecomposition
   (Topology.Polygon.Stokes.triangleEdgeOccurrences lifted.mesh.triangulation.faces))
 
-set_option genInjectivity false in
 /-- The computed physical row and its whole-loop decomposition share one boundary owner. -/
 structure UnusedLoopRow (index : Fin lifted.cutBoundaryWord.alphabet.count) where
   /-- The cached original physical cycle row. -/ physical :
@@ -145,7 +144,6 @@ theorem value_eq (unused : index ∉ Handle.Basic.handleIndices cut.normal.pivot
 
 end UnusedLoopRow
 
-set_option genInjectivity false in
 /-- Used coordinates keep their membership; unused coordinates retain certified physical loops. -/
 inductive CycleRemainder (index : Fin lifted.cutBoundaryWord.alphabet.count) where
   /-- The original coordinate is retained as a certified handle index. -/ | handle (used : index ∈

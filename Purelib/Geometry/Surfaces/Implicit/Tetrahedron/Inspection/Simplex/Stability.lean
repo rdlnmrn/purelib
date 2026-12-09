@@ -26,7 +26,6 @@ open FaceValueRange.Simplex (Tables RowSigned)
 variable {equation : Sparse Rational 3} {box : Box} {index : Fin 6}
 variable {readings : VertexReadings equation box index} {attempt : MixedAttempt readings}
 
-set_option genInjectivity false in
 /-- The original mixed tetrahedron with strict face ranges and a checked grouped clock.
 
 The grouped rows certify the normalized clock. The mixed attempt retains

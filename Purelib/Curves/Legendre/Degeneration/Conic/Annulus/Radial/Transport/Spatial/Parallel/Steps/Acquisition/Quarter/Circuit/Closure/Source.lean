@@ -148,7 +148,6 @@ variable (allocated : Requested result row sourcePath currentStage request)
 variable (sources : Execution.Sources (frame := frame) (basis := basis) (modelCount := modelCount)
   (floor := floor) (sheet := sheet) (sourceTargets := allocated.targets) execution)
 
-set_option genInjectivity false in
 attribute [local irreducible] Paths.polynomial in
 /-- Four actual quarter comparisons retain the SAME old allocation/closing input and original shared source families.
 

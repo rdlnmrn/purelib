@@ -115,7 +115,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {leftValues rightValues : Fin current.mesh.triangles.length → PrimitiveSewing.PrimitiveValues
     3}
 
-set_option genInjectivity false in
 /-- The actual conjugate sample on an original branch-region cut balance.
 
 It retains the complete projected pairing, original occurrence readback and cached inner and selected region areas. -/

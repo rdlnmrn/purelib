@@ -31,7 +31,6 @@ open Purelib.Topology.Knot.Braid
 section Closure
 
 -- Preserve this original duplicated nominal/API name; the source formerly suppressed the linter module-wide.
-set_option genInjectivity false in
 /-- Exact finite evidence for a closure whose permutation cycles all have the same displayed length. -/
 structure UniformComponentCertificate (closure : Closure) where
   /-- The displayed number of permutation cycles. -/ componentCount : Nat

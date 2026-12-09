@@ -37,7 +37,6 @@ variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
   {spatial extra : Nat} {quarter : QuarterPeriod.Quadrature}
   {original : CurvatureObservation seed spatial extra quarter} {row column : Fin original.cells.length}
 
-set_option genInjectivity false in
 /-- The exact signed areas of an original radial cell's already owned clips.
 
 Each area is read from the same retained cut leaves. The total keeps

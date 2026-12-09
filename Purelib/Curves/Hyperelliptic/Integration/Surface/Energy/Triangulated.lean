@@ -119,7 +119,6 @@ namespace Purelib.Curves.Hyperelliptic.Integration.Surface.Energy
 open Purelib.Data.Gaussian.Norm.Basic (normSq_eq_canonical)
 open Purelib.Riemann.Periods.PeriodMatrix (PeriodData sampledMatrix sampledMatrix_apply)
 
-set_option genInjectivity false in
 /-- One completely finite cut-surface energy sample. Faces and surface cells share an index, so every checked local
 lower contribution is assigned to an actual oriented triangle. -/
 structure TriangulatedRawEnergySample {genus cellCount :
@@ -258,7 +257,6 @@ def toRawBoundaryReduction
 
 end TriangulatedRawEnergySample
 
-set_option genInjectivity false in
 /-- Boundary-matching, affine-vertex and cell-domination laws for an affine triangulated raw-energy sample. -/
 structure AffineTriangulatedRawEnergySampleLaws {genus cellCount : Nat}
     {curve : Basic.HyperellipticCurve genus}
@@ -301,7 +299,6 @@ structure AffineTriangulatedRawEnergySampleLaws {genus cellCount : Nat}
   cell_density_le_coefficient : forall face : Fin cellCount,
     (cells face).densityLower <= Norm.Basic.normSq (faceCoefficient face)
 
-set_option genInjectivity false in
 /-- A stronger local-analytic presentation of a triangulated raw-energy sample. Each face carries an affine coefficient
 and rational coordinate triangle. Its three global primitive values are checked against that one affine primitive, while
 the triangle's coordinate area and coefficient norm dominate the assigned surface cell. The face-energy inequality is
@@ -488,7 +485,6 @@ theorem
 
 end AffineTriangulatedRawEnergySample
 
-set_option genInjectivity false in
 /-- Error-controlled affine triangulation. Global primitive vertices are arbitrary displayed Gaussian values. Each face
 compares them with one local affine coefficient through an `AffineTriangleErrorCertificate`; a checked margin pays that
 error before the exact incidence theorem is applied. -/
@@ -629,7 +625,6 @@ theorem
 
 end ErrorControlledAffineTriangulatedRawEnergySample
 
-set_option genInjectivity false in
 /-- Genus-generic raw surface theorem assembled from locally error-controlled affine primitive triangles. -/
 structure
   ErrorControlledAffineTriangulatedRawEnergyCertificate
@@ -672,7 +667,6 @@ def
 
 end ErrorControlledAffineTriangulatedRawEnergyCertificate
 
-set_option genInjectivity false in
 /-- Genus-generic raw surface theorem whose local analytic input is given by affine coordinate triangles, not by
 preassembled face-energy inequalities. -/
 structure AffineTriangulatedRawEnergyCertificate {genus :
@@ -714,7 +708,6 @@ def
 
 end AffineTriangulatedRawEnergyCertificate
 
-set_option genInjectivity false in
 /-- Genus-generic triangulated replacement for the global raw surface-lower field. The only analytic hypotheses are
 local face inequalities. -/
 structure TriangulatedRawEnergyCertificate {genus : Nat}

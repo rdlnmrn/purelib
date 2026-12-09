@@ -39,7 +39,6 @@ box-boundary certificate.
 
 namespace Purelib.Polynomial.Clearance.Box.Boundary.Basic
 
-set_option genInjectivity false in
 /-- A positive squared-norm lower bound on all four sides. -/
 structure BoundaryClearance
     (p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial) (box : Geometry.Rational.Box) where

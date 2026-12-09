@@ -96,7 +96,6 @@ private theorem paired_occurrence_word
   cases equal
   exact wordEqual
 
-set_option genInjectivity false in
 /-- A paid paired-area request tied to an original retained regular occurrence.
 
 It retains the original region and cut words, together with both differential magnitude banks. -/
@@ -139,7 +138,6 @@ variable {occurrence :
   ⟨region, words, PairedRegionRequest.build words leftFixed rightFixed
     error positive floor⟩
 
-set_option genInjectivity false in
 /-- The actual paired regular-region receipt on the supplied shared numerical and sewn samples.
 
 Its cached polygon uses the exact original occurrence word and both original differential readings. -/

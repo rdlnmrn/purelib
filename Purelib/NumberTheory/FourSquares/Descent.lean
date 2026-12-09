@@ -44,7 +44,6 @@ attribute [local instance high] Semiring.Nat.commSemiring Ring.Int.commRing
 attribute [local instance high] CommSemiring.toSemiring Semiring.toMonoid
 attribute [local instance high] Monoid.toSemigroup
 
-set_option genInjectivity false in
 /-- A centered residue retains its original signed value and quotient.
 
 Their decomposition identifies the same natural source. Twice the retained
@@ -185,7 +184,6 @@ theorem nat_eq_zero_of_square_eq_zero {value : Nat}
       rw [Multiplication.pow_two] at squareZero
       exact (Nat.ne_of_gt squarePositive squareZero).elim
 
-set_option genInjectivity false in
 /-- A descent step retains a smaller positive multiplier and its representation.
 
 Its four roots certify the product of that exact multiplier with the

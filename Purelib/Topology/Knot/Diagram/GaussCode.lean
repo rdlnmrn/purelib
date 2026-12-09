@@ -33,7 +33,6 @@ public section
 
 /-! ## Signed Gauss entries and component tracing -/
 
-set_option genInjectivity false in
 /-- One crossing visit along an oriented component in a signed Gauss code. -/
 structure GaussEntry where
   /-- Crossing index `0 ≤ crossing < D.crossings`. -/

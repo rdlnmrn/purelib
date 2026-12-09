@@ -64,7 +64,6 @@ private theorem repeatedCenter (position : Vector3 Rational) :
     rw [sumFin_mul_right, total, one_mul]
   exact Vector3.ext (read Vector3.t) (read Vector3.r) (read Vector3.s)
 
-set_option genInjectivity false in
 /-- A positive ray zero with its actual selected target face and a matching original cone.
 
 The target face keeps its original convex weights. The root's original

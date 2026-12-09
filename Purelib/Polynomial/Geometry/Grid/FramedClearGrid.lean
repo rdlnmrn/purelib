@@ -122,7 +122,6 @@ variable {grid : ClearGrid polynomial ambient}
       ambient.yLower ambient.yUpper :=
   .ofBounds grid.horizontal grid.horizontal_ordered (fun line _ => line.inside) frame.yLower frame.yUpper
 
-set_option genInjectivity false in
 /-- Share the two full adjacent-axis spines between opposite exterior sides. -/
 structure Axes (grid : ClearGrid polynomial ambient) where
   /-- The cached increasing walk across the horizontal axis. -/ x : AxisWalks.IncreasingWalk
@@ -333,7 +332,6 @@ theorem withFrame_frame (grid : ClearGrid polynomial ambient) (clearance :
     rw [List.Map.map_append]
     exact List.mem_append_left _ (List.mem_cons_of_mem _ List.mem_cons_self)
 
-set_option genInjectivity false in
 /-- Retain one enlarged grid and its exact semantic coverage.  Generated
 axes may use different ordering witnesses or clearance margins. -/
 structure FramedExtension (original : ClearGrid polynomial ambient) {stateAmbient : Box} (states : List

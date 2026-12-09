@@ -37,7 +37,6 @@ namespace Purelib.RationalFunctions.Curve
 open Purelib.Data
 open Purelib.Polynomial
 
-set_option genInjectivity false in
 /-- Polynomial accumulators for denominator-cleared Horner evaluation.
 
 The value accumulator represents the cleared partial substitution, and the denominator-power accumulator retains the

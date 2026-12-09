@@ -66,7 +66,6 @@ namespace ParentOccurrence
 
 end ParentOccurrence
 
-set_option genInjectivity false in
 /-- One literal selected SegmentSources and original child incidence, retaining its actual ambient and width owner.
 
 SegmentSources already owns the whole acquired Segment, Parents and source

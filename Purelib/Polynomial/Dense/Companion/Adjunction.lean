@@ -38,7 +38,6 @@ abbrev Scalar (companion : Companion polynomial) (table : Table companion) := Cy
 abbrev Coefficients (companion : Companion polynomial) (table : Table companion) :=
   DensePolynomial (Scalar companion table)
 
-set_option genInjectivity false in
 /-- Exact readback and factorization laws for a cached root adjunction and synthetic stripping step. -/
 structure Laws (companion : Companion polynomial) (table : Table companion)
     (root : Scalar companion table) (source : Coefficients companion table)
@@ -60,7 +59,6 @@ structure Laws (companion : Companion polynomial) (table : Table companion)
 
 end Adjunction
 
-set_option genInjectivity false in
 /-- A cached exact root adjunction and one certified stripping step for the original polynomial.
 
 All executable payloads retain their original owners. The same root and

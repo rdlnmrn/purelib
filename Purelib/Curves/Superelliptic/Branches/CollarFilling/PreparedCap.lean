@@ -679,7 +679,6 @@ variable {budget : Fraction.Rational}
   (path : ParameterPath overlaps budget) (polygon : Polygon path) {directions : polygon.CornerDirections}
   (collar : Collar polygon directions)
 
-set_option genInjectivity false in
 /-- A cap realization retaining its original complete preparation stages.
 
 The source path, polygon and collar own the caches. The finer ordinary

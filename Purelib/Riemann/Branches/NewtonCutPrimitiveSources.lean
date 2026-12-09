@@ -158,7 +158,6 @@ the source-edge equation. -/
 end
 
 open Purelib.Topology.Surface in
-set_option genInjectivity false in
 /-- An ordered cut-edge word with retained original path-source owners and an exact source-list equation.
 
 The original source list remains an index, preserving every directed occurrence and its retained cut ownership. -/

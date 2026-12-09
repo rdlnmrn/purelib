@@ -50,7 +50,6 @@ abbrev Frame (parameter : Gaussian) :=
 abbrev Path {start finish : Gaussian}
     (left : Frame start) (right : Frame finish) :=
   Paths.Path left right
-set_option genInjectivity false in
 /-- Two certified loops based at the same Legendre chamber, together with finite Artin certificates identifying their
 extracted words as the standard pure loops around zero and one. -/
 structure StandardLoops {parameter : Gaussian}
@@ -207,7 +206,6 @@ theorem one_root_transport {parameter : Gaussian} {frame : Frame parameter}
     loops.onePath.ownerTransport.forward (frame.labels.forward label) = frame.labels.forward label :=
   pure_root_transport loops.onePath loops.oneWord oneBraid_permutation label
 
-set_option genInjectivity false in
 /-- Root-owner transport guarantees for the zero and one loops of `Certificate`. -/
 structure CertificateRoots {parameter : Gaussian}
     {frame : Frame parameter} (loops : StandardLoops frame) : Prop where
@@ -218,7 +216,6 @@ structure CertificateRoots {parameter : Gaussian}
   oneRoots : forall label,
     loops.onePath.ownerTransport.forward (frame.labels.forward label) = frame.labels.forward label
 
-set_option genInjectivity false in
 /-- Integral homology matrix guarantees for the standard loops and product path of `Certificate`. -/
 structure CertificateHomology {parameter : Gaussian}
     {frame : Frame parameter} (loops : StandardLoops frame) : Prop where
@@ -231,7 +228,6 @@ structure CertificateHomology {parameter : Gaussian}
   /-- The concatenated loop product realizes the identity homology matrix. -/
   productAction : Words.wordMatrix loops.productPath.word = Multiplication.identity
 
-set_option genInjectivity false in
 /-- Dual period matrix guarantees for the standard loops and product path of `Certificate`. -/
 structure CertificatePeriods {parameter : Gaussian}
     {frame : Frame parameter} (loops : StandardLoops frame) : Prop where
@@ -244,7 +240,6 @@ structure CertificatePeriods {parameter : Gaussian}
   /-- The concatenated loop product realizes the identity dual period matrix. -/
   productPeriodAction : Dual.periodMatrix loops.productPath.word = Multiplication.identity
 
-set_option genInjectivity false in
 /-- Symplectic intersection-preservation guarantees for the standard loops of `Certificate`. -/
 structure CertificateSymplectic {parameter : Gaussian}
     {frame : Frame parameter} (loops : StandardLoops frame) : Prop where

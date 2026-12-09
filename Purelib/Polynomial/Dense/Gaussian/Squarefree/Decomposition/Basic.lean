@@ -34,7 +34,6 @@ namespace Purelib.Polynomial.Dense.Gaussian.Squarefree
 
 namespace Decomposition.Basic
 
-set_option genInjectivity false in
 /-- One positive-degree squarefree occurrence returned by preprocessing. -/
 structure Factor where
   /-- The retained dense Gaussian polynomial for this factor occurrence. -/ polynomial :
@@ -103,7 +102,6 @@ theorem factorProduct_append_eval (left right : List Factor) (point :
 
 end Decomposition.Basic
 
-set_option genInjectivity false in
 /-- A complete squarefree occurrence decomposition of a normalized positive-
 degree polynomial. -/
 structure Decomposition (p : Basic.CanonicalCoefficients.CoefficientPolynomial) where

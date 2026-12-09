@@ -127,7 +127,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     SurfacePreparation
     regular domains program)
 
-set_option genInjectivity false in
 /-- Cover identity, chart-loop area decomposition and boundedness laws for `OddClosedBoundaryComparison`. -/
 structure OddClosedBoundaryComparisonLaws {other : Differentials.Basic.Differential genus}
     (requested : InverseRootPolynomial.Coordinate) {minimum : Nat}
@@ -159,7 +158,6 @@ structure OddClosedBoundaryComparisonLaws {other : Differentials.Basic.Different
   /-- The certified closed boundary area meets the requested tolerance. -/
   bounded : Gaussian.Norm.Basic.normSq certified.area < requested
 
-set_option genInjectivity false in
 /-- The actual closed exterior comparison with original paired sources and the full joined chart loop.
 
 Its root-closing certificate retains both source and chart area bounds, component totals and all connector

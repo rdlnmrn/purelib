@@ -15,7 +15,6 @@ open Purelib.Data.Rat.Fraction
 
 variable {α : Type} {D : Distribution α}
 
-set_option genInjectivity false in
 /-- A probability law obtained by multiplying each original occurrence by a positive density on its support. -/
 structure EquivalentDensity (D : Distribution α) where
   /-- The new probability law. -/ law : Distribution α

@@ -21,7 +21,6 @@ namespace Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
-set_option genInjectivity false in
 /-- The retained steps and terminal outcome of an ordered recovery search.
 
 Each step retains the selection, including its attempted prefix and unvisited
@@ -63,7 +62,6 @@ inductive RecoveryIteration (original : CoordinateTriangle) (first last : Canoni
 
 constructive_injectivity RecoveryIteration
 
-set_option genInjectivity false in
 /-- The terminal refinement and evidence produced by a recovery iteration.
 
 Zero and exhausted searches retain their original evidence without asserting

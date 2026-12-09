@@ -30,7 +30,6 @@ open Purelib.Data.Rat.Geometric.QuarterRadius
 open _root_.Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Name.Coherent (CoherentNamed)
 
-set_option genInjectivity false in
 /-- A positive real geometric root of the exact rational at the supplied degree.
 
 Every Gaussian sample lies on the real axis and is at least the retained

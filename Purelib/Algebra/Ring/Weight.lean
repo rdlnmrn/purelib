@@ -20,7 +20,6 @@ namespace Purelib.Algebra.Ring
 
 open Purelib.Data.Rat.Fraction (Rational)
 
-set_option genInjectivity false in
 /-- A nonnegative rational weight with squared triangle and bounded product laws.
 
 The retained multiplier is at least one. No topology, division, positive

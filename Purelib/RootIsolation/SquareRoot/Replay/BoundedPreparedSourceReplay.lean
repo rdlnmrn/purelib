@@ -55,7 +55,6 @@ variable {polynomial : GaussianPolynomial} {ambient :
 abbrev Outcome := Except (BoundedPreparedSource.Inconclusive segment current owner request)
   (BoundedPreparedSource.Accepted segment current owner request)
 
-set_option genInjectivity false in
 /-- A retained outcome equal to the exact original bounded source-checking procedure. -/
 structure Checked where
   /-- The exact retained accepted or inconclusive outcome. -/ value :
@@ -65,7 +64,6 @@ structure Checked where
 
 constructive_injectivity Checked
 
-set_option genInjectivity false in
 /-- All comparisons already performed before the first missing moving-reset
 checkpoint.  This is an unresolved replay branch, not a bounded-check error. -/
 structure PendingMoves where
@@ -89,7 +87,6 @@ structure PendingMoves where
 
 constructive_injectivity PendingMoves
 
-set_option genInjectivity false in
 /-- The first checked preparation branch or its retained unresolved replay work.
 
 Ready inherited and strengthened sources may finish immediately; other branches retain either failed diameter readiness

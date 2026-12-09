@@ -24,7 +24,6 @@ open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Topology.Surface.Triangulation (Corner)
 
-set_option genInjectivity false in
 /-- The exact support of the original convex row on its ordered triangle.
 
 An edge carries its original outgoing corner and a strictly interior

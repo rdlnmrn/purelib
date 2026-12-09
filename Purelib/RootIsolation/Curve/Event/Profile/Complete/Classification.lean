@@ -190,7 +190,6 @@ retained child. -/
     entry.cell.interval.Contains parameter →
     relation.1.eval parameter < 0
 
-set_option genInjectivity false in
 /-- Exact finite classification of one relation on a retained child. -/
 inductive Basic.CompleteRequestLeaf.RelationClassification
     {leaf : Basic.SourcePersistentProfileRequestFamilyProfileEventLeafAlias analysis} {epsilon :
@@ -263,7 +262,6 @@ retained child. -/
               parameterInside sampleInside)
             samplePositive).le)
 
-set_option genInjectivity false in
 /-- Finite scan result for any displayed sublist of a retained child's
 profile relations. -/
 inductive Basic.CompleteRequestLeaf.RelationsClassification
@@ -319,7 +317,6 @@ constructive_injectivity Basic.CompleteRequestLeaf.RelationsClassification
                 · exact headHolds
                 · exact tailHolds relation tailMember)
 
-set_option genInjectivity false in
 /-- Semantic box classification of a complete retained child. -/
 inductive Basic.CompleteRequestLeaf.BoxClassification
     {leaf : Basic.SourcePersistentProfileRequestFamilyProfileEventLeafAlias analysis} {epsilon :
@@ -356,7 +353,6 @@ lower endpoint. -/
   | inside allNonnegative => exact .inside allNonnegative
   | outside relation member fails => exact .outside relation member fails
 
-set_option genInjectivity false in
 /-- Affine meaning of a retained child's exact finite classification.  The
 inside branch remains conditional on a supplied displayed rational profile
 zero; the outside branch excludes every non-pole rational parameter. -/

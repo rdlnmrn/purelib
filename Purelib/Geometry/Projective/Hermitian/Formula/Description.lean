@@ -35,7 +35,6 @@ curve-event layer without guessing its geometric origin from coefficients.
 
 namespace Purelib.Geometry.Projective.Hermitian.Formula
 
-set_option genInjectivity false in
 /-- One formula atom with its exact boundary provenance and the shared affine denominator matrix used by every
 parameterized source. -/
 structure DescribedAtom (reference :
@@ -46,7 +45,6 @@ structure DescribedAtom (reference :
 
 constructive_injectivity DescribedAtom
 
-set_option genInjectivity false in
 /-- Boundary descriptions in exactly the same finite order as `Purelib.CCL.Boundary.Formula.BoundaryFormula.atoms`. -/
 structure Descriptions (reference :
   GaussianMatrix) (formula : Formula.BoundaryFormula) where
@@ -127,7 +125,6 @@ theorem find?_isSome_of_mem
   refine ⟨entry, entryMember, ?_⟩
   exact decide_eq_true equal
 
-set_option genInjectivity false in
 /-- A selected boundary entry retaining equality with the requested atom. -/
 structure Selected (reference :
   GaussianMatrix) (target : Hermitian.Atom) where

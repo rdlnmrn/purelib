@@ -42,7 +42,6 @@ end
 open Purelib.Data.Gaussian.Basic.Canonical
 
 open Purelib.Curves in
-set_option genInjectivity false in
 /-- A prepared center with a cached bound on its distance from a literal.
 
 The retained center belongs to the supplied prepared edge; the literal itself need not be a witness of its coefficient

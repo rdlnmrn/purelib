@@ -252,7 +252,6 @@ namespace ParameterSampling
 
 variable {overlaps : BranchOverlaps cycle start capSquare}
 
-set_option genInjectivity false in
 /-- One actual row's retained unit remainder coefficient, positive spatial target and complete finite search receipt.
 
 The target uses the original source derivative margin and signed edge
@@ -331,7 +330,6 @@ The factor thirty-two retains the original quadratic-error allowance.
   List.ofFn fun index : Fin cycle.edges.length =>
     min ((numerator / (lipschitz * (entries.get index).coefficientData.val)) / 32) (seamTarget sampling endpoints index)
 
-set_option genInjectivity false in
 /-- A common affine-step floor, its complete width-target word and one retained finite spatial request.
 
 Both scalar words read the original row entries. Their exact minima are
@@ -459,7 +457,6 @@ end StepRequest
 
 end DirectionPreparation
 
-set_option genInjectivity false in
 /-- Retained endpoint banks, common-step request, and common spatial depth certificate
 for a `DirectionPreparation`. -/
 structure DirectionPreparation.Spatial (sampling : ParameterSampling overlaps requested)
@@ -471,7 +468,6 @@ structure DirectionPreparation.Spatial (sampling : ParameterSampling overlaps re
   /-- The common spatial depth certificate paying all row requests and the common-step request. -/
   depthData : {value : Nat // DirectionPreparation.DepthBound sampling entries endpoints steps value}
 
-set_option genInjectivity false in
 /-- All original row requests, their common depth, the paid residual request and the same sampling owner.
 
 The dependent vector retains each computed coefficient and request once.

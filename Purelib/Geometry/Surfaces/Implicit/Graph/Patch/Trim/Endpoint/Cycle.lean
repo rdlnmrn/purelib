@@ -19,7 +19,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 variable {equation trim : Sparse Rational 3} {count : Nat} {bank : Fin count → ChartArc equation trim}
 variable (attempts : FaceAttempts bank)
 
-set_option genInjectivity false in
 /-- An oriented original chart bank whose cached face incidence is a permutation.
 
 Every forward step is the uniquely reciprocal original shared face. Keeping
@@ -105,7 +104,6 @@ end ClosedBank
 public abbrev MateAttempts := DependentVector fun before : Fin count =>
   { observation : Reciprocal (Feasible attempts) before // observation = checkMate attempts before }
 
-set_option genInjectivity false in
 /-- A finite closed-bank request returns the original reciprocal obstruction or the original cyclic incidence. -/
 public inductive ClosedOutcome
   /-- This actual exit has no mate or has an ambiguous forward or returning incidence. -/

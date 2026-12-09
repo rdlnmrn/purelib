@@ -108,7 +108,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 namespace ChartSamples
 
-set_option genInjectivity false in
 /-- The ordered chart requests on the exact original exterior occurrence list. -/
 inductive ChartRequests (chartTarget : Coordinate) : List (Entry regular
   domains differential localTarget localArea floor) → Type 2
@@ -162,7 +161,6 @@ variable {index depth readingIndex : Nat} {box : Geometry.Rational.Box}
 
 namespace ChartSamples
 
-set_option genInjectivity false in
 /-- The dependent chart plan spine using one exact original cap sample. -/
 inductive ChartPlans (sample : Primitives.Sample cap differential index box) :
     {entries : List (Entry regular domains differential localTarget localArea floor)} →
@@ -180,7 +178,6 @@ inductive ChartPlans (sample : Primitives.Sample cap differential index box) :
 
 constructive_injectivity ChartPlans
 
-set_option genInjectivity false in
 /-- An original exterior occurrence and its retained chart evaluation on the shared cap and face banks.
 
 The source sample is built from that exact chart acquisition's original evaluation, with the original face-stage proof.
@@ -239,7 +236,6 @@ theorem area_error : Data.Gaussian.Norm.Basic.normSq (entry.chart.summary.area -
 
 end ChartSamples.ChartedEntry
 
-set_option genInjectivity false in
 /-- The complete ordered charted exterior sample bank with exact original occurrence readback. -/
 structure ChartSamples (entries : List (Entry regular domains differential localTarget localArea
   floor))

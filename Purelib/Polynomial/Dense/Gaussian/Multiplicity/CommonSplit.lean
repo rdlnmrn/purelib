@@ -37,7 +37,6 @@ distinct positive-degree basis factor and attach its exact occurrence count.
 
 namespace Purelib.Polynomial.Dense.Gaussian.Multiplicity
 
-set_option genInjectivity false in
 /-- One certified residual factor of a squarefree input relative to a retained common factor. -/
 structure CommonSplitSide (input common : Factor) where
   /-- The normalized nonzero squarefree residual factor of the input. -/
@@ -49,7 +48,6 @@ structure CommonSplitSide (input common : Factor) where
   /-- The degrees of the common factor and this residual sum to the original input degree. -/
   degreeSum : common.polynomial.natDegree + remainder.polynomial.natDegree = input.polynomial.natDegree
 
-set_option genInjectivity false in
 /-- One nonconstant gcd split of two squarefree factors.  The common factor,
 both residual factors, and all three relevant coprimality certificates are
 kept explicitly. -/

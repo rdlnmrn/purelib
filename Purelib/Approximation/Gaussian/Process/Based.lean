@@ -33,7 +33,6 @@ namespace Purelib.Approximation.Gaussian.Process.Based
 
 /-! ## Rebasing and exact translations -/
 
-set_option genInjectivity false in
 /-- A later source state together with a finite proof that all its candidates were already candidates of one fixed base
 state. -/
 structure BasedState (process : Approximation.Gaussian.Process)

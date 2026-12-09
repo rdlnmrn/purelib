@@ -206,7 +206,6 @@ variable {cover : Cover data}
     (comparisonLocations
     interval regular).owners target positive floor
 
-set_option genInjectivity false in
 /-- The interval retains its numerical pullbacks and reuses the original bank. No inverse refinement or original source
 polynomial is rebuilt. -/
 structure PrimitiveSample (interval : BasisCommonInterval cover covers) (regular : RegularBounds.Data cap)

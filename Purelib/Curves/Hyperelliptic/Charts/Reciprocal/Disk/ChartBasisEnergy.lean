@@ -131,7 +131,6 @@ variable {path : List (VertexPaths.Segment regular model sample target floor
     energyTarget energyFloor}
   {parameters : Path.Dyadic.RadialTriangles.Parameters basisRequest.depth}
 
-set_option genInjectivity false in
 /-- One original fan segment's radial refinement, cached basis values and paid surface budget.
 
 The segment membership and exact total charge bind the energy comparison to the same retained fan. -/

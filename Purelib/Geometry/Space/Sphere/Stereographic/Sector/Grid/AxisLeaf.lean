@@ -20,7 +20,6 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Plane (Point Quadrant)
 open Purelib.Geometry.Rational (Box)
 
-set_option genInjectivity false in
 /-- An axis point in an original box, together with its original cached grid cell. -/
 structure AxisLeaf (box : Box) (quarter : Quadrant) {n : Nat} (grid : BoundaryGrid n) where
   /-- The rational point on the original box and axis. -/

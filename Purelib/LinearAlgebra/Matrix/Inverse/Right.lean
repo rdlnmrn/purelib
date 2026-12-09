@@ -46,7 +46,6 @@ section
 
 namespace Purelib.LinearAlgebra.Matrix.Inverse.Right
 
-set_option genInjectivity false in
 /-- An executable right inverse is sufficient throughout. -/
 structure RightInverse (matrix :
   LinearAlgebra.Matrix.Basic.IntegralMatrix) where

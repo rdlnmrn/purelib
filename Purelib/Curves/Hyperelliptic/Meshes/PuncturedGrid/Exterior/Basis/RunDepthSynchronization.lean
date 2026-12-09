@@ -81,7 +81,6 @@ variable {retained : Preparation.CommonBasisPreparation prepared}
     RunSourceSynchronization.CommonBasisPreparation.ParentRunSchedules
     retained inputs capacities requested minimum)
 
-set_option genInjectivity false in
 /-- The same finite depth may be used as the physical coarse depth and the
 prepared common-cover floor. Requests retain their individual finer bounds. -/
 structure DepthStage (floor : Nat) where

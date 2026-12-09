@@ -77,7 +77,6 @@ variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.Hyperelliptic
   {profile : Profile curve.squarefree current.box} {fixed : DifferentialProfile profile differential.exponent}
   {target : Purelib.Data.Rat.Fraction.Rational}
 
-set_option genInjectivity false in
 open Purelib.Curves.Hyperelliptic.Integration in
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Polynomial.Gaussian.Path in

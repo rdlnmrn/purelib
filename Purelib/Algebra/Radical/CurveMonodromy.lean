@@ -1168,7 +1168,6 @@ private def findMatchingGaussianRoot {d : Nat} (roots : Fin d → Canonical)
         (BallValue.NormSqGe.mono (BallValue.NormSqGe.ofGaussian (roots i - roots j)) (hSep i j hNe)))
     z (approxEq_trans (evalMonicBall_vietaCoeffsBall rBall z) hz)
 
-set_option genInjectivity false in
 /-- Length-matching and start/end boundary laws for a certified root-tracking loop. -/
 structure CertifiedCurveLoopEndpoints {d : Nat} (t0 : Canonical) (roots0 : Fin d → Canonical)
     (perm : Bijection d d) (vertices : List Canonical) (tracked : List (Fin d → Canonical)) : Prop where
@@ -1183,7 +1182,6 @@ structure CertifiedCurveLoopEndpoints {d : Nat} (t0 : Canonical) (roots0 : Fin d
   /-- Tracked roots end at `fun k => roots0 (perm.forward k)`. -/
   ends_roots : tracked.getLast? = some (fun k => roots0 (perm.forward k))
 
-set_option genInjectivity false in
 /-- Boundedness, clearance, step-size and root-specification laws for a certified root-tracking loop. -/
 structure CertifiedCurveLoopTrackLaws {d : Nat} (P : CurveFamily d) (Eloop : BasePoly 1)
     (aBound excMin sepMin coeffStep : Rational) (vertices : List Canonical)
@@ -1202,7 +1200,6 @@ structure CertifiedCurveLoopTrackLaws {d : Nat} (P : CurveFamily d) (Eloop : Bas
   /-- Consecutive tracked roots move by at most `sepMin / 16`. -/
   small_roots : AdjacentSteps (fun r1 r2 => ∀ k : Fin d, normSq (r2 k - r1 k) ≤ sepMin / 16) tracked
 
-set_option genInjectivity false in
 /-- A certified finite root-tracking loop in the `t`-plane for a 1-parameter monic family `P(z, t)`:
 a vertex chain starting and ending at `t0`, clearing `Eloop` by at least `excMin`, moving by at
 most `coeffStep` per step, together with `sepMin`-separated roots at every vertex moving by at
@@ -1295,7 +1292,6 @@ theorem small_roots {d : Nat} {P : CurveFamily d} {t0 : Canonical} {roots0 : Fin
 
 end CertifiedCurveLoop
 
-set_option genInjectivity false in
 /-- Positive rational scale thresholds for tracking a curve root along a subdivided loop. -/
 private structure CurveTrackingScales where
   /-- Uniform base-coordinate norm-squared bound (`≥ 1`). -/
@@ -1313,7 +1309,6 @@ private structure CurveTrackingScales where
   /-- Per-step base-coordinate movement budget. -/
   coeffStep : Rational
 
-set_option genInjectivity false in
 /-- Positivity and unit-floor witnesses for a `CurveTrackingScales` configuration. -/
 private structure CurveTrackingScalesPos (sc : CurveTrackingScales) : Prop where
   /-- `1 ≤ sc.aBound`. -/
@@ -1331,7 +1326,6 @@ private structure CurveTrackingScalesPos (sc : CurveTrackingScales) : Prop where
   /-- `0 < sc.coeffStep`. -/
   coeffStep : 0 < sc.coeffStep
 
-set_option genInjectivity false in
 /-- Step-size and Lipschitz-margin bounds ensuring one tower step tracks a curve root along a chain. -/
 private structure CurveTrackingBounds {d h r : Nat} (T : IntegralTower 1 h r) (P : CurveFamily d)
     (outNum : AlgElem 1 r) (outDen : BasePoly 1) (sc : CurveTrackingScales) : Prop where

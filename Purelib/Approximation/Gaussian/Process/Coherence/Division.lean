@@ -1,4 +1,5 @@
 module
+import Purelib.Geometry.Projective.Line.Hermitian
 import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Gaussian.Process.Division
 import Purelib.Approximation.Gaussian.Process.Apart
@@ -13,13 +14,11 @@ import Purelib.Approximation.Rational.Request.Common
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Bounds.Quarter
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Init.Prelude
-import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -30,6 +29,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Geometry.Projective.Line.Hermitian.Proj (normSq_cross_le)
 open Purelib.Data.Gaussian.Norm
 
 /-!
@@ -119,32 +119,6 @@ public theorem division_possible_close
   have leftTwoNorm : Basic.normSq rightX ≤
       2 * (leftTwo + left.centerBound) :=
     possible_normSq_le leftCoherent rightXPossible
-  have firstTerm :
-      Basic.normSq ((leftX - rightX) * rightY) ≤
-        (4 * (leftOne + leftTwo)) *
-          (2 * (rightTwo + right.centerBound)) := by
-    rw [Basic.normSq_mul]
-    exact Arithmetic.mul_le_mul_direct
-      leftClose rightTwoNorm (Basic.normSq_nonneg rightY)
-      (Arithmetic.mul_nonneg_direct (by decide)
-        (add_nonneg (leftCoherent.allowance_nonneg leftState.1)
-          (leftCoherent.allowance_nonneg rightState.1)))
-  have secondTerm :
-      Basic.normSq (rightX * (rightY - leftY)) ≤
-        (2 * (leftTwo + left.centerBound)) *
-          (4 * (rightTwo + rightOne)) := by
-    rw [Basic.normSq_mul]
-    exact Arithmetic.mul_le_mul_direct
-      leftTwoNorm rightClose (Basic.normSq_nonneg (rightY - leftY))
-      (Arithmetic.mul_nonneg_direct (by decide)
-        (add_nonneg (leftCoherent.allowance_nonneg rightState.1)
-          left.centerBound_nonneg))
-  have numeratorIdentity :
-      leftX * rightY - rightX * leftY =
-        (leftX - rightX) * rightY + rightX * (rightY - leftY) := by
-    apply Data.Gaussian.Basic.ext <;>
-      simp only [Data.Gaussian.Basic.sub_re, Data.Gaussian.Basic.sub_im, Data.Gaussian.Basic.add_re,
-        Data.Gaussian.Basic.add_im, Data.Gaussian.Basic.mul_re, Data.Gaussian.Basic.mul_im] <;> ring1
   have crossBound := product_cross_bound
     left.centerBound right.centerBound leftOne leftTwo rightTwo rightOne
     (leftCoherent.allowance_nonneg leftState.1)
@@ -156,20 +130,11 @@ public theorem division_possible_close
               leftOne rightTwo +
             productAllowance left.centerBound right.centerBound
               leftTwo rightOne) := by
-    rw [numeratorIdentity]
     calc
-      Basic.normSq
-          ((leftX - rightX) * rightY + rightX * (rightY - leftY)) ≤
-        2 * (Basic.normSq ((leftX - rightX) * rightY) +
-          Basic.normSq (rightX * (rightY - leftY))) :=
-        Bounds.normSq_add_le_two _ _
-      _ ≤ 2 *
-          ((4 * (leftOne + leftTwo)) *
-              (2 * (rightTwo + right.centerBound)) +
-            (2 * (leftTwo + left.centerBound)) *
-              (4 * (rightTwo + rightOne))) :=
-        Arithmetic.mul_le_mul_of_nonneg_left_direct
-          (add_le_add firstTerm secondTerm) (by decide)
+      Basic.normSq (leftX * rightY - rightX * leftY) ≤
+          2 * ((4 * (leftOne + leftTwo)) * (2 * (rightTwo + right.centerBound)) +
+            (2 * (leftTwo + left.centerBound)) * (4 * (rightTwo + rightOne))) :=
+        normSq_cross_le ⟨leftX, leftY⟩ ⟨rightX, rightY⟩ leftClose rightClose leftTwoNorm rightTwoNorm
       _ = 16 *
           ((leftOne + leftTwo) * (rightTwo + right.centerBound) +
             (leftTwo + left.centerBound) * (rightTwo + rightOne)) := by

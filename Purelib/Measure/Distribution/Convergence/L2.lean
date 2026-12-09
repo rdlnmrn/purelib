@@ -150,7 +150,6 @@ theorem l1Excess_sq_le_poweredL2Distance_mul_failure {α : Type}
 
 end InMeasureBudget
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- Retain an in-measure certificate and a nonnegative ceiling on the exact squared-L2 distance.
 

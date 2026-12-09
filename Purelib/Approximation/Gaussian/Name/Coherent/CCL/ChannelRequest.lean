@@ -53,7 +53,6 @@ the supplied Gaussian-rational certificate.
 
 namespace Purelib.Approximation.Gaussian.Name.Coherent.CCL
 
-set_option genInjectivity false in
 /-- One channel request, including both its semantic allowance and its actual persistent CCL cursor. -/
 structure ChannelRequest (channel : CoherentNamed) (target : Fraction.Rational)
     (positive : 0 < target) (count : Nat) where

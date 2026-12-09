@@ -83,7 +83,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 variable {cut : PeriodCoordinates.CutBank prepared} (chains :
   HandleChains cut)
 
-set_option genInjectivity false in
 /-- One boundary cache serves the original chord remainders and every unused normal coordinate. -/
 structure LoopReduction where
   /-- The shared original chord-loop boundary decomposition. -/ original :

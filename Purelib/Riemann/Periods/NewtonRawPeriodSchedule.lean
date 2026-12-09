@@ -74,7 +74,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   (sewingData : SewingSchedule gridData sewingFloor)
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- Physical period and cut requests on a retained sewing schedule.
 
 Keeps the selected sheet, original excision and sewing magnitudes, with separate numerical floors and quarter

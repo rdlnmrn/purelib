@@ -96,7 +96,6 @@ end Prepared
     retained.acquired.requests retained.acquired.requests_eq
     retained.acquired.finishOwner retained.acquired.finishOwner_eq
 
-set_option genInjectivity false in
 /-- One actual segment retains its complete automatic preparation, mesh and original trace factory result. -/
 structure Segment (request : AccuracyRequest) where
   /-- The same complete original budget/acquisition result retained for this physical edge. -/

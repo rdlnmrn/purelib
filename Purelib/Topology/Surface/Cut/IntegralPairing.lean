@@ -138,7 +138,6 @@ theorem matrix_even_of_paired (word : BoundaryWord.CutBoundaryWord labels edges)
 
 end CutBoundaryWord
 
-set_option genInjectivity false in
 /-- Retain the integral paired block and all remaining physical boundary interactions.
 
 The cached paired block halves entries with two paired generator coordinates.

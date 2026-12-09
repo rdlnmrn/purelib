@@ -94,7 +94,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 open Purelib.Curves in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Retained annular and remaining-triangle readings on a cut comparison's exact scalar surfaces.
 
 The source, sewn annuli, physical sides and remaining excision share the acquired left/right surfaces. The cached
@@ -240,7 +239,6 @@ end
 
 open Purelib.Curves
 open Purelib.Data
-set_option genInjectivity false in
 /-- A shared primitive cache, its cut readings and a certified corrected remaining-triangle estimate.
 
 The cache is acquired at the maximum of the cut and annular comparison stages, preserving both request indices and the

@@ -175,7 +175,6 @@ theorem derivativeMargin_positive (occurrence : exteriors.Occurrence) : 0 < occu
 theorem derivativeMargin_le_one (occurrence : exteriors.Occurrence) : occurrence.derivativeMargin ≤ 1 :=
   (Fraction.Order.Basic.min_le_left _ _).trans (by decide : (1 / 8 : Fraction.Rational) ≤ 1)
 
-set_option genInjectivity false in
 /-- Cached spatial and residual payments for approximating one original signed edge to a positive squared accuracy.
 
 The original occurrence remains the owner. Its retained slope and derivative

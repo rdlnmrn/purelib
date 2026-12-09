@@ -122,7 +122,6 @@ theorem blockComparisonScale_le_joined :
   exact (le_add_of_nonneg_right
     (chartInsertionScale_nonnegative common)).trans doubled
 
-set_option genInjectivity false in
 /-- Block-scale and allowance allocation laws for `BoundaryRequest`. -/
 structure BoundaryAllocationLaws (requested blockScale allowance : Coordinate) : Prop where
   /-- The cached scale equals the original joined block scale. -/
@@ -134,7 +133,6 @@ structure BoundaryAllocationLaws (requested blockScale allowance : Coordinate) :
   /-- The retained common allowance is positive. -/
   positive : 0 < allowance
 
-set_option genInjectivity false in
 /-- Spatial refinement depth and chart-preparation laws for `BoundaryRequest`. -/
 structure BoundaryDepthLaws (floor : Nat)
     (preparation : CommonChartPreparation.ChartPreparation regular common)
@@ -153,7 +151,6 @@ structure BoundaryDepthLaws (floor : Nat)
   /-- The actual chart request retains exactly the original preparation. -/
   preparation_eq : request.preparation = preparation
 
-set_option genInjectivity false in
 /-- A common boundary request retaining its original preparation, paid block allowance and one sufficient spatial depth.
 
 The actual chart request uses that same preparation and depth, with separate source and geometric error certificates. -/
@@ -271,7 +268,6 @@ variable {index : Nat}
   (ArcPreparation planned).Comparison
   (evaluated := evaluated)
 
-set_option genInjectivity false in
 /-- Retained arc comparison, ceiling and geometric error certificates for a boundary certificate. -/
 structure CertificateArcs where
   /-- The original arc comparison on that joining. -/
@@ -282,7 +278,6 @@ structure CertificateArcs where
   /-- The original geometric arc error certificate. -/
   geometric : CommonChartGeometricError.GeometricArcBound (evaluated := evaluated) ceiling
 
-set_option genInjectivity false in
 /-- Arc, block and open-boundary accuracy laws for a boundary certificate. -/
 structure CertificateLaws (fanRequest : CommonChartFanBank.FanBankRequest evaluated planned.allowance floor)
     (arcs : CertificateArcs planned evaluated)
@@ -297,7 +292,6 @@ structure CertificateLaws (fanRequest : CommonChartFanBank.FanBankRequest evalua
   /-- The cached original boundary area meets the requested comparison target. -/
   accurate : Gaussian.Norm.Basic.normSq area < requested
 
-set_option genInjectivity false in
 /-- The retained fan, joined arcs and block comparison with a cached original source boundary area and its requested
 accuracy. -/
 structure Certificate where

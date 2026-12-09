@@ -3,7 +3,9 @@ module
 public import Purelib.LinearAlgebra.SpectralFlow.Branches.Inertia
 public import Purelib.Data.Relation.Fibre
 public import Purelib.Data.Relation.Selection
-public import Purelib.LinearAlgebra.SpectralFlow.Algebra
+public import Purelib.LinearAlgebra.SpectralFlow.Algebra.Loewner
+public import Purelib.LinearAlgebra.SpectralFlow.Index
+public import Purelib.LinearAlgebra.PolynomialMatrix.AdjointProduct
 public import Purelib.LinearAlgebra.SpectralFlow.Crossings.Clearance
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
@@ -230,7 +232,6 @@ private theorem gridPoint_negInertia_ge {n : Nat} (A : SquareMatrix Canonical n)
 
 /-! ## 4. Eigenvalue candidates, witnesses, separation, and `EigenvalueFibre` -/
 
-set_option genInjectivity false in
 /-- A certified rational eigenvalue enclosure interval `[lower, upper]` with multiplicity `m`. -/
 structure EigenvalueCandidate where
   /-- Certified clear lower rational endpoint. -/
@@ -243,7 +244,6 @@ deriving @[expose] DecidableEq
 
 constructive_injectivity EigenvalueCandidate
 
-set_option genInjectivity false in
 /-- Constructive Hermitian inertia certificate for one eigenvalue enclosure candidate. -/
 structure EigenvalueWitness {n : Nat} (A : SquareMatrix Canonical n) (hA : IsHermitian A)
     (cand : EigenvalueCandidate) : Type where
@@ -307,7 +307,6 @@ theorem upper_det_ne_zero {n : Nat} {A : SquareMatrix Canonical n} {hA : IsHermi
 
 end EigenvalueWitness
 
-set_option genInjectivity false in
 /-- Constructive separation witness between two eigenvalue enclosure candidates via an explicit
 clear rational separator `μ` (`zeroInertiaAt A hA μ = 0`). -/
 structure EigenvalueSeparated {n : Nat} (A : SquareMatrix Canonical n) (hA : IsHermitian A)
@@ -328,7 +327,6 @@ abbrev EigenvalueFibre {n : Nat} (A : SquareMatrix Canonical n) (hA : IsHermitia
 
 /-! ## 5. Ordered spectral partitions and total-multiplicity conservation -/
 
-set_option genInjectivity false in
 /-- One certified eigenvalue window pairing a candidate with its inertia witness. -/
 structure CertifiedWindow {n : Nat} (A : SquareMatrix Canonical n) (hA : IsHermitian A) : Type where
   /-- The eigenvalue enclosure interval and multiplicity. -/
@@ -448,7 +446,6 @@ theorem sumFinNat_windowListMultiplicity {n : Nat} {A : SquareMatrix Canonical n
     (ws : List (CertifiedWindow A hA)) (idx : Nat) : Nat :=
   sumFinNat (fun j : Fin ws.length => if j.val < idx then (ws[j.val]).candidate.multiplicity else 0)
 
-set_option genInjectivity false in
 /-- Complete ordered spectral partition of a Hermitian matrix `A`:
 disjoint certified eigenvalue windows covering all `n` eigenvalues in ascending order. -/
 structure SpectralPartition {n : Nat} (A : SquareMatrix Canonical n) (hA : IsHermitian A) : Type where
@@ -904,7 +901,6 @@ theorem EigenvalueFibre.totalMultiplicity_prepare {n : Nat} (A : SquareMatrix Ca
 
 /-! ## 7. Ordinal alignment and `Selection.AlignedSelection` -/
 
-set_option genInjectivity false in
 /-- Alignment witness proving that an eigenvalue candidate contains the `k`-th ordered
 eigenvalue `λ_k(A)` (0-indexed: `negInertiaAt lower ≤ k < negInertiaAt upper`). -/
 structure ContainsOrdinal {n : Nat} (A : SquareMatrix Canonical n) (hA : IsHermitian A)

@@ -31,7 +31,6 @@ table.
 
 namespace Purelib.Measure
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- Retain one payload with its nonnegative source and target weights and transfer of zero source weight.
 
@@ -62,7 +61,6 @@ def NoRepeatedAtomicRows {α : Type} : List (AtomicChangeRow α) → Prop
       AtomicRowPayloadAbsent row.item remaining ∧
         NoRepeatedAtomicRows remaining
 
-set_option genInjectivity false in
 /-- Retain a finite aligned source-target row list with no repeated payloads.
 
 Each row owns both nonnegative weights and their zero-transfer certificate. Both content owners and the density lookup

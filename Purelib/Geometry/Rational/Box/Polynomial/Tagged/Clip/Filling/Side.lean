@@ -18,7 +18,6 @@ open Purelib.Geometry.Rational.Box.Boundary.Curve (Axis)
 open Purelib.Integration.Partition renaming Interval → ClockCell
 open Purelib.Polynomial.Multivariate (Sparse)
 
-set_option genInjectivity false in
 /-- One increasing-coordinate portion of an original Cartesian box's oriented boundary. -/
 public structure FillingSide (box : Box) where
   /-- The physical axis varying along the original side. -/

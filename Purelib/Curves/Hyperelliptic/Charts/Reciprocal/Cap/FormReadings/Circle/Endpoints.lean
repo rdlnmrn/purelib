@@ -304,7 +304,6 @@ attribute [local irreducible]
   Integral.Entries.get
   Purelib.RationalFunctions.Curve.RationalCurve.point
 
-set_option genInjectivity false in
 /-- The original four-quarter order with its actual independently indexed endpoint banks. -/
 structure EndpointBanks (entries : Integral.Entries base nonzero) (depth0 depth1 depth2 depth3 : Nat) where
   /-- The retained endpoint bank on the first quarter curve. -/
@@ -420,7 +419,6 @@ variable {entries : Integral.Entries base nonzero} {depth0 depth1 depth2 depth3 
     (retained : EndpointBanks (cap := cap) (unitBound := unitBound) (collarBound := collarBound)
       (factors := factors) entries depth0 depth1 depth2 depth3)
 
-set_option genInjectivity false in
 /-- The four original coordinate-join procedures at the actual cyclic endpoint caches of the retained banks. -/
 structure Junctions where
   /-- The coordinate join from the first quarter's terminal endpoint to the second quarter's initial endpoint. -/

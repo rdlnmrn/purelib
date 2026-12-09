@@ -187,7 +187,6 @@ def valueCoefficients (factor : CoefficientPolynomial) (ramified : Bool) : List 
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Parity in
 open _root_.Purelib.Polynomial.Dense.Gaussian.Primitive.Parity renaming CanonicalScalar -> Gaussian in
 open _root_.Purelib.Polynomial.Dense.Gaussian.Primitive.Parity renaming CoefficientPolynomial -> Dense in
-set_option genInjectivity false in
 /-- A retained primitive and its factor for linear or squared substitution.
 
 The value is t times the factor at t to the selected exponent, with exact coefficient and derivative certificates for

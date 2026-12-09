@@ -142,7 +142,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {domains : FaceDomainBank current.frames
     grid.faces.regulars} {differential : Differential genus}
 
-set_option genInjectivity false in
 /-- The retained annulus, stem, hole and sewing requests for one original branch region.
 
 The inner comparisons share the supplied magnitude bank and allocate explicit fractions of the requested error. -/
@@ -188,7 +187,6 @@ variable {entry : AnnularEntry grid current} {sheet : Fin
   sheet fixed error floor) : Nat :=
   max (max prepared.stems.index prepared.holes.index) prepared.sewing.index
 
-set_option genInjectivity false in
 /-- The actual selected-region balance and all retained cut corrections.
 
 Pairing, occurrence readback, inner boundary and canonical polygon are evaluated on the same supplied primitive readings

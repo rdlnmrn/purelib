@@ -261,7 +261,6 @@ theorem eval_monomialLaurent (c : Canonical) (k : Int) (z : Canonical) :
 
 /-! ## `n × n` Matrix-valued Laurent symbols -/
 
-set_option genInjectivity false in
 /-- An `n × n` matrix-valued Laurent polynomial retaining original per-entry `LaurentPolynomial` syntax. -/
 structure MatrixLaurent (n : Nat) where
   /-- The `n × n` matrix of original scalar `LaurentPolynomial` entries. -/
@@ -621,7 +620,6 @@ theorem eval_detSymbol_adjoint_unit {n : Nat} (F : MatrixLaurent n)
   rw [eval_detSymbol _ z hz, eval_detSymbol _ z hz, eval_adjointSymbol_unit F hUnit,
     scalarDeterminant_adjoint]
 
-set_option genInjectivity false in
 /-- Certified unimodular `n × n` matrix Laurent factor `U(z)` retaining its exact Laurent inverse `U(z)⁻¹`. -/
 structure Unimodular {n : Nat} (U : MatrixLaurent n) where
   /-- The exact `n × n` matrix Laurent inverse `U(z)⁻¹`. -/

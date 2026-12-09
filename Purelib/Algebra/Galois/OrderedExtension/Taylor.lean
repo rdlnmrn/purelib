@@ -20,7 +20,6 @@ variable {K L : Type*} [ExplicitField K] [ExplicitField L]
 
 public section
 
-set_option genInjectivity false in
 /-- An order-preserving map of explicit ordered fields. -/
 structure OrderEmbedding (source : ArchimedeanOrderedField K) (target : ArchimedeanOrderedField L) where
   /-- The actual scalar homomorphism. -/
@@ -107,7 +106,6 @@ theorem abs (map : OrderEmbedding source target) (x : K) :
 
 end OrderEmbedding
 
-set_option genInjectivity false in
 /-- Horner ceilings for the value, first derivative, and quadratic remainder. -/
 structure TaylorBounds (K : Type*) where
   /-- The coefficient bound for the value. -/

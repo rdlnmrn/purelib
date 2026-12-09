@@ -134,7 +134,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
   {owner : OwnedPuncturedMesh curve}
   {domains : Domains owner}
 
-set_option genInjectivity false in
 /-- One whole-edge request for each differential on the same retained edge. -/
 inductive ValueRequests (leftDifferential rightDifferential : Differentials.Basic.Differential genus)
     (domains : Domains owner) (coefficient : Data.Gaussian.Basic.Canonical) (target : Fraction.Rational) :
@@ -423,7 +422,6 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.SourceChartCompa
     (pairs : List (Data.Gaussian.Basic.Canonical × Data.Gaussian.Basic.Canonical)) : Prop :=
   pairs = OppositePairs values paired left right
 
-set_option genInjectivity false in
 /-- Cached source observations for one sheet side of an opposite-sheet comparison with readbacks. -/
 structure OppositeSide (values : Values owner)
     {start finish : Data.Gaussian.Basic.Canonical}
@@ -438,7 +436,6 @@ structure OppositeSide (values : Values owner)
   /-- The source area equals the retained projection summary area. -/
   area_eq : sources.summary.area = expectedArea
 
-set_option genInjectivity false in
 /-- Actual cached pair observations shared with the two source/chart clients. -/
 structure OppositeComparison (values : Values owner)
     {start finish : Data.Gaussian.Basic.Canonical}

@@ -69,7 +69,6 @@ theorem fromReading_mul_diameter (start finish : Gaussian) (rootBox : Box)
         (64 * ((8 * readingTarget / rootBox.diagonalSq) * rootBox.diagonalSq)) := by ring1
     _ = _ := by rw [Fraction.Field.div_mul_cancel_of_ne _ _ nonzero]
 
-set_option genInjectivity false in
 /-- A failed forecast check with its exact numerical obstruction. -/
 inductive Invalidity where
   /-- The retained squared root diameter is not positive. -/ | diameter (value : Coordinate) (failed : ¬ 0 < value)

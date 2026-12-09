@@ -138,7 +138,6 @@ public theorem affineValue_agrees_inCell (volume : SectionVolume equation partit
   rw [same] at b
   rw [← b, a]
 
-set_option genInjectivity false in
 /-- Three ordered points on the same original sampled affine section.
 
 The retained triangle location keeps the original tetrahedron and its
@@ -221,7 +220,6 @@ public theorem barycenter_zero (saved : ZeroTriangle next proper) :
 
 end ZeroTriangle
 
-set_option genInjectivity false in
 /-- A parallel transfer between two original affine zero triangles for the same equation.
 
 Each corner has its checked location and zero value in the corresponding

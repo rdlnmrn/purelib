@@ -11,7 +11,6 @@ namespace Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 open Purelib.Data.Fin (block)
 open Purelib.Geometry.Rational.Box (refines_refl)
 
-set_option genInjectivity false in
 /-- One original dyadic occurrence containing the supplied rational focus.
 
 The retained box and bounded ordinal use the original quadrant order.

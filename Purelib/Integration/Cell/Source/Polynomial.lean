@@ -1,6 +1,10 @@
 module
+public import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
+public import Purelib.Polynomial.Dense.Gaussian.Basic
+public import Purelib.Data.Gaussian.RationalEmbedding
+public import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Integration.Cell.Source
-public import Purelib.Polynomial.Dense.Gaussian.Primitive.Segment.Real
+import Purelib.Polynomial.Dense.Gaussian.Primitive.Segment.Real
 import Purelib.Data.List.Rat.Linear
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

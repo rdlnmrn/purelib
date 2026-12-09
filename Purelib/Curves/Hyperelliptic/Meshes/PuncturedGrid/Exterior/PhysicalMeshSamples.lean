@@ -108,7 +108,6 @@ variable (request : PhysicalMeshRequest
   let occurrence := (basis.preparations.get first).occurrences[i.val]'i.isLt
   (request.surface.entries.get occurrence.sideOccurrence.sheet).meshes.entries.get occurrence.sideOccurrence.position
 
-set_option genInjectivity false in
 /-- The shared physical perimeter readings for one original basis occurrence and ordered row pair.
 
 The retained perimeter traces belong to the occurrence's exact surface mesh, and the readings use both original

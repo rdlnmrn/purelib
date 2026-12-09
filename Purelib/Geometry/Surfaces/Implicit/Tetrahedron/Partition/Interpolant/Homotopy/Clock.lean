@@ -29,7 +29,6 @@ public theorem value_finish (first last : Rational) : value first last 1 = last 
   unfold value
   ring1
 
-set_option genInjectivity false in
 /-- The exact isolated zero of one nonconstant original affine reading. -/
 public structure Root (first last : Rational) where
   /-- The actual original rational zero clock. -/
@@ -108,7 +107,6 @@ public theorem sign_after (root : Root first last) {early late : Rational}
 
 end Root
 
-set_option genInjectivity false in
 /-- The exact interpolation behavior at one original vertex over the closed unit time range.
 
 A persistent zero has its own branch. Isolated clocks at either endpoint

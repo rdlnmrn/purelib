@@ -63,7 +63,6 @@ open Purelib.Algebra.FiniteSum.Fin (sumFin)
 variable {columns rows : Nat} {geometry : Geometry columns rows} {cuts : GridCuts geometry} {box : Box}
   {mesh : ObservationMesh cuts box}
 
-set_option genInjectivity false in
 /-- The four retained coordinate-length banks of one original perimeter trace family.
 
 Horizontal lengths use the exact bottom and top traces, while vertical lengths use the original left and right traces;

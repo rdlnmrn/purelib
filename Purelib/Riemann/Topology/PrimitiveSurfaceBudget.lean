@@ -70,7 +70,6 @@ open Purelib.Data.Gaussian.Basic.Canonical
 namespace PrimitiveSurfaceBudget
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- A positive tolerance at most one that pays the original coefficient-and-diameter target.
 
 The retained inequality bounds twice the diameter times the coefficient factor times the exact tolerance by the
@@ -134,7 +133,6 @@ open Purelib.Approximation.Rational
 open Purelib.Data.Rat
 open Purelib.Riemann.Readings
 
-set_option genInjectivity false in
 /-- Retained geometric subdivision depth, leaf diameter, triangle product budgets and face budget. -/
 structure PrimitiveSurfaceFaceData (coefficientScale epsilon : Fraction.Rational) where
   /-- The retained geometric subdivision depth. -/
@@ -147,7 +145,6 @@ structure PrimitiveSurfaceFaceData (coefficientScale epsilon : Fraction.Rational
   /-- The cached sum of the original uniform face product budgets. -/
   faceBudget : Fraction.Rational
 
-set_option genInjectivity false in
 /-- Positivity, preflight-scale retention and reading-accuracy laws for a primitive surface budget. -/
 structure PrimitiveSurfaceBasisLaws {polynomial : Polynomial} {siteCount count : Nat}
     {patch : ContinuedNeighborhood polynomial siteCount} (preflight : PrimitiveBasisPreflight patch count)
@@ -168,7 +165,6 @@ structure PrimitiveSurfaceBasisLaws {polynomial : Polynomial} {siteCount count :
   /-- The retained reading allowance is at most the exact tolerance squared. -/
   reading_small : quarterRadius basis.readingScale index ≤ tolerance.epsilon ^ 2
 
-set_option genInjectivity false in
 /-- Leaf-diameter, Taylor-accuracy and uniform face-budget payment laws for a primitive surface budget. -/
 structure PrimitiveSurfaceFaceLaws (coefficientScale taylorScale diameter epsilon : Fraction.Rational)
     (face : PrimitiveSurfaceFaceData coefficientScale epsilon) : Prop where
@@ -181,7 +177,6 @@ structure PrimitiveSurfaceFaceLaws (coefficientScale taylorScale diameter epsilo
   /-- The original face budget is paid by the retained tolerance, leaf diameter and coefficient factor. -/
   faceBudget_le : face.faceBudget ≤ epsilon * face.leafDiameter * (2 * coefficientScale + 3)
 
-set_option genInjectivity false in
 /-- A retained primitive basis with paid reading accuracy, subdivision depth and uniform face budgets.
 
 The original preflight fixes coefficient, reading and Taylor scales. Separate searches retain the reading index and leaf

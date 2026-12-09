@@ -62,7 +62,6 @@ variable {vertexCount faceCount : Nat} {faces : Fin faceCount → Stokes.Oriente
   {indices : List (Fin faceCount)} {boundary : List (Stokes.OrientedEdge vertexCount)}
   {patch : Patch.CutPatch faces indices boundary}
 
-set_option genInjectivity false in
 /-- Original face ownership of an exposed pair of cut edges.
 
 The two triangle owners are linked to the actual left and right source edges of one retained contact. -/
@@ -128,7 +127,6 @@ end BoundaryContactSources
 namespace BoundaryContactSources
 
 open Purelib.Topology.Surface.Boundary in
-set_option genInjectivity false in
 /-- Cached source ownership and contacts for every exposed boundary pair.
 
 Dependent entries use the original pair indices, and the contact list is exactly their ordered readback. -/

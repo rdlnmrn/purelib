@@ -359,7 +359,6 @@ end
 open Purelib.Approximation.Gaussian in
 open Purelib.Polynomial.Dense.Gaussian in
 open Purelib.RootIsolation.Residual in
-set_option genInjectivity false in
 /-- Nonzero, radius, sample-identity, tail-proximity, box-containment, and residual laws for a root anchor. -/
 structure AnchorLaws (source : CoherentNamed) (parameter : Gaussian)
     (lower radius : Coordinate) (index : Nat) (value : Gaussian) : Prop where
@@ -382,7 +381,6 @@ structure AnchorLaws (source : CoherentNamed) (parameter : Gaussian)
   residual : normSq ((rootPolynomial parameter).eval value) <
     Global.Assignment.insideResidualTarget (isolationInput nonzero) radius
 
-set_option genInjectivity false in
 /-- An authenticated square-root sample with retained tail proximity and root-isolation evidence.
 
 The sample keeps its exact channel index, positive lower bound and dyadic radius, together with containment in the
@@ -534,7 +532,6 @@ theorem band_small {lower radius : Coordinate} (positive : 0 < lower)
     _ = _ := by simp only [Fraction.Field.div_eq_mul_inv_direct]; ring1
 
 open Purelib.Approximation.Gaussian in
-set_option genInjectivity false in
 /-- An original root owner with an equivalence to the supplied source name.
 
 The name projection is applied to that exact owner, preserving the original parameter and explicit source-to-owner

@@ -41,7 +41,6 @@ open scoped Purelib.Data.Nat Purelib.Data.List.Membership
 
 variable {K : Type*} [ExplicitField K]
 
-set_option genInjectivity false in
 /-- Two displayed scalars whose squared sum is the indexed value.
 
 The record retains both scalars and the exact sum-of-squares equality. -/
@@ -52,7 +51,6 @@ structure TwoSquareRepresentation (value : K) where
 
 constructive_injectivity TwoSquareRepresentation
 
-set_option genInjectivity false in
 /-- Distinctness, completeness, square-root specification, odd-size count and nonzero-two laws for a finite odd-field
 presentation. -/
 structure FiniteOddFieldPresentationLaws (K : Type*) [ExplicitField K]
@@ -72,7 +70,6 @@ structure FiniteOddFieldPresentationLaws (K : Type*) [ExplicitField K]
   /-- Two is nonzero in the presented field. -/
   twoNonzero : (2 : K) ≠ 0
 
-set_option genInjectivity false in
 /-- A finite explicit field presented by a complete carrier and certified square table.
 
 The data retain decidable equality, duplicate-free enumerations, cached square roots with their equations, the odd-size
@@ -131,7 +128,6 @@ theorem squareCount :
 theorem twoNonzero (presentation : FiniteOddFieldPresentation K) : (2 : K) ≠ 0 :=
   presentation.laws.twoNonzero
 
-set_option genInjectivity false in
 /-- A certified square root or a proof that no square root exists.
 
 The square case retains its actual root and equality, while the nonsquare case rejects every possible field root. -/

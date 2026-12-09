@@ -116,7 +116,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {leftValues rightValues : Fin lifted.mesh.triangles.length → PrimitiveSewing.PrimitiveValues
     3}
 
-set_option genInjectivity false in
 /-- The actual conjugate area of an original selected regular region.
 
 It retains the original cut balance, conjugate projected pairing, both sheet occurrence readbacks and the cached

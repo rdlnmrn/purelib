@@ -216,7 +216,6 @@ theorem StrictRatCover.toRatCover {P : CoordinatePolynomial} {orient : Orientati
   | inc => exact ⟨h.1.le, h.2.le⟩
   | dec => exact ⟨h.1.le, h.2.le⟩
 
-set_option genInjectivity false in
 /-- A disjoint rational Fibonacci cover whose three endpoint coverings `A → B`, `B → A`,
 and `B → B` are all strict. -/
 structure StrictRatFibonacciCover (P : CoordinatePolynomial) where
@@ -816,7 +815,6 @@ private def composeStrictStep (Q1 Q2 : CoordinatePolynomial) (o1 o2 : Orientatio
   composeStrictStepWith Q1 Q2 o1 o2 I J K hJw hCov2
     (fun J' hJ' => pullbackStep Q1 o1 I J J' hIw hCov1 hJ')
 
-set_option genInjectivity false in
 /-- A strict rational covering box of length `len`: an interior subinterval `sub ⊂ int(regB)`
 contained in a tracked rational `bracket` whose `len`-th iterate strictly covers full `regB`. -/
 structure StrictBox {P : CoordinatePolynomial} (fc : StrictRatFibonacciCover P) (len : Nat) where
@@ -1354,7 +1352,6 @@ theorem chaosStream_visits {P : CoordinatePolynomial} (fc : StrictRatFibonacciCo
 
 /-! ### Rational cylinder-stream chaos theorem -/
 
-set_option genInjectivity false in
 /-- Single nested contracting rational cylinder stream inside `hull` with outer brackets halving
 from width `w0`. -/
 structure RatCylinderStream (hull : Interval.Bounds) (w0 : Rational) where
@@ -1375,7 +1372,6 @@ structure RatCylinderStream (hull : Interval.Bounds) (w0 : Rational) where
 
 constructive_injectivity RatCylinderStream
 
-set_option genInjectivity false in
 /-- Computable pair of nested contracting rational cylinder streams exhibiting infinite
 alternation of rational proximity and uniform separation (no real completion required). -/
 structure RatChaosStream (P : CoordinatePolynomial) (hull : Interval.Bounds) (delta : Rational) where
@@ -1452,7 +1448,6 @@ def rationalChaosStream {P : CoordinatePolynomial} (fc : StrictRatFibonacciCover
 
 /-! ### Finite-horizon literal-`ℚ` Li–Yorke theorem with periodic-bracket avoidance -/
 
-set_option genInjectivity false in
 /-- A periodic bracket to be avoided in the finite-horizon rational Li–Yorke theorem. -/
 structure AvoidedPeriodicBracket (P : CoordinatePolynomial) where
   /-- Period `p ≥ 1`. -/
@@ -1741,7 +1736,6 @@ private def refineAvoidedBracket {P : CoordinatePolynomial}
   exact lt_of_le_of_lt
     (hLipT.trans (Arithmetic.mul_le_mul_of_nonneg_left_direct hRetBound hLtPos.le)) hBound
 
-set_option genInjectivity false in
 /-- Hull containment, interleaving, proximity, and separation laws for a finite-horizon Li–Yorke pair. -/
 structure FiniteHorizonLiYorkeLaws (P : CoordinatePolynomial) (hull : Interval.Bounds)
     (delta eps : Rational) (M : Nat) (x y : Rational) (proxTime sepTime : Fin M → Nat) : Prop where
@@ -1761,7 +1755,6 @@ structure FiniteHorizonLiYorkeLaws (P : CoordinatePolynomial) (hull : Interval.B
   distal : ∀ r : Fin M,
     delta ≤ absDiff ((iterPoly P (sepTime r)).eval x) ((iterPoly P (sepTime r)).eval y)
 
-set_option genInjectivity false in
 /-- Computable periodic-bracket avoidance schedule and refinement certificates for a Li–Yorke pair. -/
 structure FiniteHorizonAvoidance (P : CoordinatePolynomial) (delta : Rational)
     (avoided : List (AvoidedPeriodicBracket P)) (x y : Rational) where
@@ -1784,7 +1777,6 @@ structure FiniteHorizonAvoidance (P : CoordinatePolynomial) (delta : Rational)
       (delta / 4 ≤ absDiff ((iterPoly P t).eval y) ((iterPoly P t).eval z) ∨
        delta / 4 ≤ absDiff ((iterPoly P (t + a.period)).eval y) ((iterPoly P (t + a.period)).eval z))
 
-set_option genInjectivity false in
 /-- Certified finite-horizon literal-rational Li–Yorke witness pair `(x, y)` in `hull ∩ ℚ`. -/
 structure FiniteHorizonLiYorke (P : CoordinatePolynomial) (hull : Interval.Bounds)
     (delta eps : Rational) (M : Nat) (avoided : List (AvoidedPeriodicBracket P)) where

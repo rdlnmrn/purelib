@@ -73,7 +73,6 @@ abbrev RecoveryBankSeamResult {faces : List CoordinateTriangle} {first last : Ca
             | true => exact second
           · exact absent later direction⟩
 
-set_option genInjectivity false in
 /-- A visited occurrence and its original cached progress computation. -/
 structure RecoveryBankAttempt {faces : List CoordinateTriangle} {first last : Canonical}
     (index : Fin (recoveryCandidates faces first last).length) where
@@ -93,7 +92,6 @@ inductive RecoveryBankRejection {faces : List CoordinateTriangle} {first last : 
       (absent : ∀ i : Fin seams.length, ∀ direction : Bool,
         ¬ RecoveryBankMatch index (seams[i.val]'i.isLt) direction)
 
-set_option genInjectivity false in
 /-- Ordered finite scan, with one retained outcome for every visited position.
 
 The found constructor retains the unvisited suffix through its list index;

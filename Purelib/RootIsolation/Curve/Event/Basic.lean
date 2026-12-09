@@ -53,7 +53,6 @@ parameter or root.
 
 namespace Purelib.RootIsolation.Curve.Event.Basic
 
-set_option genInjectivity false in
 /-- One squarefree parameter leaf whose doubled Sturm count is nonzero. -/
 structure EventLeaf
     {p : CanonicalCoefficients.CoefficientPolynomial} {box : Box} {form :

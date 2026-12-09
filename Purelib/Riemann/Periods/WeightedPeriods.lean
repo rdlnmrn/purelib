@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Rational.Budget.Weighted
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Algebra.Group.Negation
 
@@ -15,8 +16,8 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
+import Purelib.Data.Rat.Fraction.Field.Finite
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Data.Vector.Basic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -26,6 +27,7 @@ open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction
 
 public section
+open Purelib.Approximation.Rational.Budget
 open Purelib.Algebra.Ring
 
 /-!
@@ -116,7 +118,6 @@ end Purelib.Riemann.Periods.WeightedPeriods
 namespace Purelib.Riemann.Periods.WeightedPeriods
 
 open Purelib.Algebra in
-set_option genInjectivity false in
 /-- Value, quadrance, count and mass equalities for `Coefficients`. -/
 structure CoefficientsLaws {count : Nat} (weights : Vector Int count)
     (values : Vector Gaussian count) (norms : Vector Coordinate count)
@@ -130,7 +131,6 @@ structure CoefficientsLaws {count : Nat} (weights : Vector Int count)
   /-- The cached mass equals countValue times the exact sum of cached norms. -/
   mass_eq : mass = countValue * sumFin norms
 
-set_option genInjectivity false in
 /-- Cached Gaussian coefficients, their quadrances, finite count and aggregate error mass.
 
 Every cache has an exact readback equation to the same retained integer weight vector. The mass is count times the sum
@@ -370,7 +370,7 @@ theorem approximation_sample (coefficients : Coefficients weights) (sources : Ve
 
 /-- Divide a target by one plus the retained aggregate coefficient mass. -/
 @[expose] def perComponent (coefficients : Coefficients weights) (target : Coordinate) : Coordinate :=
-  target / (coefficients.mass + 1)
+  Weighted.allowance target coefficients.mass
 
 end Purelib.Riemann.Periods.WeightedPeriods.Coefficients
 
@@ -380,8 +380,7 @@ open Purelib.Data in
 /-- A positive target gives a positive component allowance, including empty or zero-weight rows. -/
 theorem perComponent_positive (coefficients : Coefficients weights) {target : Coordinate} (positive : 0 < target) :
     0 < coefficients.perComponent target :=
-  Order.Field.div_pos_direct positive
-    (Order.Arithmetic.add_pos_of_nonneg_of_pos_direct coefficients.mass_nonnegative (by decide))
+  Weighted.allowance_positive positive coefficients.mass_nonnegative
 
 end Purelib.Riemann.Periods.WeightedPeriods.Coefficients
 
@@ -391,32 +390,23 @@ open Purelib.Data in
 open Purelib.Data in
 /-- A nonnegative target bounds its allocated component allowance. -/
 theorem perComponent_le (coefficients : Coefficients weights) {target : Coordinate} (nonnegative : 0 ≤ target) :
-    coefficients.perComponent target ≤ target := by
-  have one : (1 : Coordinate) ≤ coefficients.mass + 1 := by
-    have shifted := Order.Arithmetic.add_le_add_right_direct coefficients.mass_nonnegative 1
-    rewrite [Rat.Fraction.zero_add] at shifted
-    exact shifted
-  have positive : 0 < coefficients.mass + 1 := (by decide : (0 : Coordinate) < 1).trans_le one
-  apply (Order.Field.div_le_iff_pos positive).2
-  exact (show target = target * 1 by ring1).trans_le
-    (Order.Arithmetic.mul_le_mul_of_nonneg_left_direct one nonnegative)
+    coefficients.perComponent target ≤ target :=
+  (Weighted.allowance_antitone (first := 0)
+    nonnegative le_rfl coefficients.mass_nonnegative).trans_eq (by
+      exact (congrArg (fun denominator : Coordinate => target / denominator) (Rat.Fraction.zero_add 1)).trans
+        (Rat.Fraction.Field.Finite.rational_div_one target))
 
 /-- Charging the component allowance by the retained mass stays strictly below a positive target. -/
 theorem mass_mul_perComponent_lt (coefficients : Coefficients weights) {target : Coordinate} (positive : 0 < target) :
-    coefficients.mass * coefficients.perComponent target < target := by
-  have paid : (coefficients.mass + 1) * coefficients.perComponent target = target := by
-    rw [perComponent, Field.mul_comm]
-    exact Field.div_mul_cancel_of_ne _ _
-      (Order.Arithmetic.add_pos_of_nonneg_of_pos_direct coefficients.mass_nonnegative (by decide)).ne'
-  calc
-    _ < (coefficients.mass + 1) * coefficients.perComponent target :=
-      Order.Arithmetic.mul_lt_mul_of_pos_right_direct
-        (by
-          have raised := Order.Arithmetic.add_lt_add_left_direct
-            (by decide : (0 : Coordinate) < 1) coefficients.mass
-          rewrite [add_zero] at raised
-          exact raised) (coefficients.perComponent_positive positive)
-    _ = target := paid
+    coefficients.mass * coefficients.perComponent target < target :=
+  Weighted.mul_allowance_lt positive coefficients.mass_nonnegative
+
+/-- The retained coefficient mass pays a family of component bounds, each within its allotted tolerance. -/
+theorem charge_lt_of_le_perComponent (coefficients : Coefficients weights) (bounds : Fin count → Coordinate)
+    {target : Coordinate} (positive : 0 < target) (bounded : ∀ index, bounds index ≤ coefficients.perComponent target) :
+    coefficients.charge bounds < target :=
+  Aggregate.weightedFamily_lt coefficients.norms bounds coefficients.countValue_nonnegative
+    coefficients.norms_nonnegative coefficients.mass_eq positive bounded
 
 /-- Component differences within the common allowance give combined quadrance strictly below the positive target. -/
 theorem normSq_difference_lt (coefficients : Coefficients weights) (left right : Fin count → Gaussian)

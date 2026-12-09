@@ -30,7 +30,6 @@ namespace Purelib.Measure
 namespace PositiveEventPartition
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Retain a rational stake and its exact cellwise representation on the supplied positive partition.
 
 The stake's values are fixed on each retained cell of the same original distribution, with that dependency carried by

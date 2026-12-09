@@ -20,7 +20,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Field
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-set_option genInjectivity false in
 /-- The support of a half-plane geodesic in rational coordinates. -/
 inductive Geodesic where
   /-- A vertical line with the displayed abscissa. -/

@@ -462,7 +462,6 @@ end StageResult
 
 end Checks
 
-set_option genInjectivity false in
 /-- One complete actual attempt to construct a count-paid Stage on a nonempty original closed centered chain.
 
 Targets, six-channel sources, bank requests, actual base lookup and every

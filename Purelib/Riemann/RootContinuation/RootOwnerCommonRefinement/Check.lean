@@ -23,7 +23,6 @@ open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.RootIsolation.Track
 
-set_option genInjectivity false in
 /-- The actual result of one positive-index common-refinement containment check.
 
 Success retains the existing complete CommonRefinement and the exact paid

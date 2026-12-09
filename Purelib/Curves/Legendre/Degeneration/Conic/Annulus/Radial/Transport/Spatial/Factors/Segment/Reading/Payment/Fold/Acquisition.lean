@@ -136,7 +136,6 @@ attribute [local irreducible]
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- Complete initial factor caches for a supplied original Owner and its retained source-Lift comparison.
 
 The initial Reading and Samples use the original factories once. Their
@@ -250,7 +249,6 @@ attribute [local irreducible]
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- Completed original entry query/Samples, derived initial relation and exact actual-subdivision comparison fold.
 
 The supplied Source attachment, physical factor preparation and complete

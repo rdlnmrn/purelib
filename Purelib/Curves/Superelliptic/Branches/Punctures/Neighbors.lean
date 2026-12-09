@@ -62,7 +62,6 @@ def build (faces : PuncturedFaces bank) (frame : AmbientFrame bank.grid)
 
 end SideNeighbor
 
-set_option genInjectivity false in
 /-- The four retained typed side classifications of the same original ordinary face. -/
 structure FaceNeighbors (faces : PuncturedFaces bank) (face : RegularFace bank) : Type where
   /-- The retained bottom side neighbor classification. -/
@@ -159,7 +158,6 @@ def build (faces : PuncturedFaces bank) (frame : AmbientFrame bank.grid) (hole :
 
 end HoleNeighbor
 
-set_option genInjectivity false in
 /-- The four original ordinary neighbors around one retained branch-hole occurrence in positive side order. -/
 structure HoleNeighbors (faces : PuncturedFaces bank) (hole : Fin faces.holes.length) : Type where
   /-- The retained bottom ordinary neighbor of the branch hole. -/

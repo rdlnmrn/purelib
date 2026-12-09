@@ -135,7 +135,6 @@ section
 attribute [local irreducible] Purelib.Geometry.Plane.Metric.Gram.turn
   Purelib.Geometry.Plane.Metric.Gram.pairing Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add
 
-set_option genInjectivity false in
 /-- A materialized original boundary transport and its independent coordinate builder retain their original filling.
 
 This nominal structure reuses Transport and coordinate refinements. Its

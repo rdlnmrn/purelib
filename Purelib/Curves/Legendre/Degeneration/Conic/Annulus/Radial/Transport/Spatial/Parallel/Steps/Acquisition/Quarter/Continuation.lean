@@ -49,7 +49,6 @@ attribute [local irreducible]
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
-set_option genInjectivity false in
 /-- The original continuation caches one actual full-cubic seam and the next original paid producer's complete result.
 
 Both geometry inputs retain their actual original parent caches. Each

@@ -36,7 +36,6 @@ open Purelib.Data in
 open Purelib.Data.List in
 open Purelib.Geometry.Projective in
 open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2 in
-set_option genInjectivity false in
 /-- Retain a finite bit word and integral matrix with exact projective reconstruction of the displayed source fraction.
 
 The reconstruction witness belongs to the stored matrix acting on infinity and the original numerator-denominator pair.
@@ -63,7 +62,6 @@ open Purelib.Data.CCL.Encoding in
 open Purelib.Data.List in
 open Purelib.Geometry.Projective in
 open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2 in
-set_option genInjectivity false in
 /-- Retain an annulus bit word and integral matrix reconstructing the original displayed annulus pair.
 
 The matrix action on infinity is projectively equivalent to the exact stored annulus numerator and denominator,

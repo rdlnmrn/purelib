@@ -30,7 +30,6 @@ copying the polynomial isolation algorithm.
 
 namespace Purelib.RootIsolation.Squarefree.Observation.Basic
 
-set_option genInjectivity false in
 /-- A squarefree side has no sites when constant, one exact displayed
 Gaussian-rational site when linear, or a degree-indexed shrinking family in
 higher degree. -/

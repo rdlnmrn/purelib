@@ -55,7 +55,6 @@ open Purelib.Topology.Surface.Sewing
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Projective.Hermitian (HermitianForm distanceSqForm)
 
-set_option genInjectivity false in
 /-- A directed-edge search either selects an occurrence or proves that none exists in the input list. -/
 inductive EdgeSearch (first last : Canonical) (faces : List CoordinateTriangle) where
   /-- The first accepted original occurrence and its list decomposition. -/
@@ -120,7 +119,6 @@ def EdgeLocation.flip {original : CoordinateTriangle} {faces : List CoordinateTr
     ⟨a, left.opposite, c, right.opposite, left.cycle.rotate, right.cycle, .inl rfl, .inl rfl, crossing⟩
     (split ▸ previous)
 
-set_option genInjectivity false in
 /-- Two original occurrences carrying opposite presentations of one directed diagonal.
 
 The second occurrence is selected from the literal suffix after the first,
@@ -382,7 +380,6 @@ theorem CyclicFace.edge_half {lineFirst lineLast a b c : Canonical} {face : Coor
   · cases same
     exact ⟨half.2.1, half.2.2⟩
 
-set_option genInjectivity false in
 /-- The actual retained children along one directed original edge of a line cut.
 
 A whole edge is retained as one occurrence. A split retains the original
@@ -947,7 +944,6 @@ theorem DiagonalCrossing.SegmentPosition.unique_on_line_reverse
       (reverse_point _ _ _).symm.trans rightPosition.reading⟩
   exact leftPosition.unique_on_line rightForward distinct leftLine rightLine
 
-set_option genInjectivity false in
 /-- Two selected entries in their actual original order in a line-cut traversal.
 
 Each selected entry retains its own exact cut and local work; the second is
@@ -1182,7 +1178,6 @@ theorem CutEdgeTrace.loopEdge_coordinates {lineFirst lineLast vertex : Canonical
   | whole => rfl
   | split _ _ _ distinct _ _ => exact (distinct rfl).elim
 
-set_option genInjectivity false in
 /-- A retained cut and resulting whole loop for one original coincident-endpoint edge. -/
 structure LineCuts.LoopStep {lineFirst lineLast vertex : Canonical} {faces : List CoordinateTriangle}
     (work : LineCuts lineFirst lineLast faces) (loop : EdgeLocation vertex vertex faces) where
@@ -1214,7 +1209,6 @@ theorem LineCuts.transportLoop_index {lineFirst lineLast vertex : Canonical} {fa
     (work.transportLoop loop).entry.index = loop.before.length :=
   work.selectEdge_index loop
 
-set_option genInjectivity false in
 /-- The cached occurrence-by-occurrence transport of one loop through a line sequence.
 
 Each stage keeps its original loop, the exact selected cut and local work,
@@ -1648,7 +1642,6 @@ theorem LineCuts.Entry.localTrace_indexedSide_coordinates {lineFirst lineLast a 
   entry.localTrace_sideCoordinates_of_cycle side.val.first cycle
     ((entry.indexedSide_coordinates side same).trans reading)
 
-set_option genInjectivity false in
 /-- The actual result of pairing two oppositely directed original cut-edge traces.
 
 Both split and whole results retain the selected ordered leaf occurrences.
@@ -2438,7 +2431,6 @@ theorem EdgePair.ordered {first last : Canonical} {faces : List CoordinateTriang
     | cons head rest ih => exact .later ih
   exact Eq.mpr (congrArg (OrderedEdgePair first last) pair.left.split_eq) (prepend pair.left.before after)
 
-set_option genInjectivity false in
 /-- A complete finite search for an ordered opposite-edge pair in the supplied occurrence list. -/
 inductive EdgePairSearch (first last : Canonical) (faces : List CoordinateTriangle) where
   /-- Both original face occurrences were selected. -/
@@ -2570,7 +2562,6 @@ def EdgePair.flip {first last : Canonical} {faces : List CoordinateTriangle}
   | .disjoint _ => accepted.elim
   | .unresolved _ _ _ _ _ _ _ => accepted.elim
 
-set_option genInjectivity false in
 /-- A selected edge pair with its once-computed bounded crossing attempt and decision.
 
 The original two face occurrences remain the parents of both cached objects.
@@ -2617,7 +2608,6 @@ abbrev DiagonalCrossing.Strict {a b c d : Canonical} (crossing : DiagonalCrossin
   0 < crossing.firstTime ∧ crossing.firstTime < 1 ∧
     0 < crossing.secondTime ∧ crossing.secondTime < 1
 
-set_option genInjectivity false in
 /-- The actual target-segment test and flip preparation for the same selected edge pair.
 
 The target segment and selected old edge retain their original coordinates.
@@ -2651,7 +2641,6 @@ constructive_injectivity EdgePair.RecoveryPreparation
   let targetResult := targetAttempt.intersection
   ⟨flip, rfl, targetAttempt, rfl, targetResult, rfl⟩
 
-set_option genInjectivity false in
 /-- A finite check of the target crossing and the same selected pair's possible flip.
 
 Each inconclusive branch retains the whole indexed preparation and proves the
@@ -2724,7 +2713,6 @@ def EdgePair.RecoveryCheck.refine {first last targetFirst targetLast : Canonical
   | .targetBoundary _ _ => ready.elim
   | .flipIncomplete _ _ _ => ready.elim
 
-set_option genInjectivity false in
 /-- Ordered opposite-edge pairs retain the actual endpoint coordinates and both occurrences. -/
 structure EdgeCandidate (faces : List CoordinateTriangle) where
   /-- The first endpoint coordinate of the ordered opposite-edge pair. -/
@@ -2734,7 +2722,6 @@ structure EdgeCandidate (faces : List CoordinateTriangle) where
   /-- Both ordered opposite-edge face occurrences with those endpoints. -/
   pair : EdgePair first last faces
 
-set_option genInjectivity false in
 /-- An indexed seam and the same ordered coordinate pair used for pair transport.
 
 The indexed sources retain the side occurrences. Their face indices identify

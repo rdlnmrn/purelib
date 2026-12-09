@@ -124,7 +124,6 @@ theorem sampledContains {source : Rat.Interval.Bounds} {input : CoherentNamed}
     Name.RealInterval.Contains target (sampled selected polynomial).name :=
   Transport.outputContains selected (Map.Gaussian.gaussianPolynomial polynomial) target range
 
-set_option genInjectivity false in
 /-- Exact construction equalities for an algebraic Horner real-interval transport result. -/
 structure ResultLaws (source target : Rat.Interval.Bounds) (input : CoherentNamed) (owner : Sidecar input)
     (real : NamedEquivalent input.name input.conj.name) (polynomial : Basic.CoordinatePolynomial)
@@ -152,7 +151,6 @@ structure ResultLaws (source target : Rat.Interval.Bounds) (input : CoherentName
     (Horner.polynomialEval (Map.Gaussian.gaussianPolynomial polynomial) input) (sampled selection polynomial)
     evaluation.output outputReal comparison (sampledContains selection polynomial target range)
 
-set_option genInjectivity false in
 /-- One original algebraic Horner output and its retained weak target-interval comparisons.
 
 The selected input branch retains both supplied weak endpoint comparisons.

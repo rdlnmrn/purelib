@@ -783,7 +783,6 @@ Legendre A-cycle data. -/
   BranchCutLifts.doubleLiftWithBoundaryOwners
     (branchState 0) (branchState 1) (rawConnector 0 1)
 
-set_option genInjectivity false in
 /-- Prepared Legendre cycle data cached together with its raw geometric
 realization. -/
 structure RealizedPreparedCycle
@@ -816,7 +815,6 @@ fallback if an explicitly bounded execution reports failure. -/
     Topology.PreparedCycleModels.PreparedCycleData curve :=
   (totalPreparedACycleWitness token).data
 
-set_option genInjectivity false in
 /-- The first unfinished A-cycle path with all earlier completed bank certificates.
 
 The retained report keeps the actual finite prefix, unresolved suffix and
@@ -958,7 +956,6 @@ B-cycle data. -/
     Topology.PreparedCycleModels.PreparedCycleData curve :=
   (totalPreparedBCycleWitness token).data
 
-set_option genInjectivity false in
 /-- The first unfinished B-cycle path with all earlier completed bank certificates.
 
 The retained report keeps the actual finite prefix, unresolved suffix and

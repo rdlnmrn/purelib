@@ -51,7 +51,6 @@ open Purelib.Polynomial.Approximation.Gaussian (Residual)
 variable {polynomial : GaussianPolynomial} {ambient : Box}
   {track : WindingOneTrack polynomial ambient}
 
-set_option genInjectivity false in
 /-- An exact real-root obstruction on the interval with its original cached track. -/
 public inductive Root (root : CertifiedName track) (interval : Bounds) : Type 1 where
   /-- The original root channel agrees with one displayed endpoint in the interval. -/
@@ -66,7 +65,6 @@ public inductive Root (root : CertifiedName track) (interval : Bounds) : Type 1 
 
 constructive_injectivity Root
 
-set_option genInjectivity false in
 /-- A strict original cached refinement or an exact real-root obstruction on the interval. -/
 public inductive Location (root : CertifiedName track) (interval : Bounds) : Type 1 where
   /-- The actual later cached box has a strict coordinate gap from the closed interval. -/
@@ -184,7 +182,6 @@ private theorem meets_axis (root : CertifiedName track)
       exact (Arithmetic.neg_le_neg_direct rightInside.2.2.2).trans (le_add_of_nonneg_right nonnegative)
     exact not_lt_of_ge (Norm.Bounds.sq_le_normSq_sub_of_imaginary_reverse positive.le lower) close
 
-set_option genInjectivity false in
 /-- A paid original state that excludes a displayed endpoint. -/
 private structure EndpointApart (root : CertifiedName track) (point : Canonical) (start : Nat) where
   /-- The original selected cache index. -/

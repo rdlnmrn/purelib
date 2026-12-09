@@ -205,7 +205,6 @@ theorem propose?_eq_original (p : CoefficientPolynomial) (parameter : Rational) 
           (Canonical.preparedInverse_eq denominator))
   next => rfl
 
-set_option genInjectivity false in
 /-- Retain a cubic proposal's original input, availability and checked outcome.
 
 Absence keeps the actual normalized coefficient table. Rejection retains the

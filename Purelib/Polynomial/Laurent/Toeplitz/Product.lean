@@ -26,7 +26,6 @@ variable {leftPaths : Boundary.Substitutions leftResult.polynomial}
 variable {rightPaths : Boundary.Substitutions rightResult.polynomial}
 variable {leftClearance : Boundary.Clearance leftPaths} {rightClearance : Boundary.Clearance rightPaths}
 
-set_option genInjectivity false in
 /-- The actual product circle comparison and the recurrence ledger built from that same cached product inventory. -/
 structure Comparison (product : Arithmetic.Product left right)
     (first : Toeplitz.Comparison leftResult leftPaths leftClearance)

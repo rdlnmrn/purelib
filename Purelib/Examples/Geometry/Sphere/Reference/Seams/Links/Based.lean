@@ -176,7 +176,6 @@ open Purelib.Geometry.Rational.Plane.Turn (Direction Lifted)
 open Purelib.Geometry.Rational.Polygon.Turning (Segment)
 open Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement renaming Sources → SignedSources
 
-set_option genInjectivity false in
 /-- One read keeps the original segment, its true scan lift and complete same-source payload. -/
 public structure Row where
   /-- The starting unit direction of the retained segment. -/
@@ -389,7 +388,6 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
-set_option genInjectivity false in
 /-- Completed weighted rows retain the same full source, observation and ordered reference-head fold. -/
 public structure Completed {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     (original : Realization common.positive common.corner base entries) (sources : OriginalSources original)

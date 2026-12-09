@@ -21,7 +21,6 @@ which determine event measure also determine every such integral.
 
 namespace Purelib.Measure
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- Retain an event code from the exact algebra together with its rational coefficient. -/
 structure SimpleTerm {α : Type} (algebra : EventAlgebra α) where

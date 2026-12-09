@@ -29,7 +29,6 @@ public def faceSupport {face : Fin prepared.flat.faceCount} {weights : Fin 3 →
     (fun slot => lifted.weights_eq slot ▸ lifted.coordinates.property.1 slot)
     ((sumFin_congr lifted.weights_eq).symm.trans lifted.coordinates.property.2.1)
 
-set_option genInjectivity false in
 /-- Overlapping points in distinct original section faces use a common indexed vertex or actual reversed mate.
 
 Both original lifted points keep their own parameter support. The
@@ -83,7 +82,6 @@ public def ofInteriorSamples (mesh : SectionMesh proposal) (distinct : firstFace
 
 end Shared
 
-set_option genInjectivity false in
 /-- Distinct section-face points have checked shared incidence or exactly disjoint open fibers. -/
 public inductive Overlap (mesh : SectionMesh proposal)
     (first : FaceLift prepared firstFace firstWeights) (last : FaceLift prepared lastFace lastWeights) where

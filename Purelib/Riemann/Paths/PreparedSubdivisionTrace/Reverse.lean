@@ -36,7 +36,6 @@ variable {polynomial : CoefficientPolynomial} {ambient : Box}
     {start finish : Canonical} {segment : ClearSegment polynomial ambient start finish}
     {left right : Endpoint}
 
-set_option genInjectivity false in
 /-- The actual transported and retained owners and the whole original target handoff. -/
 structure TargetHandoff {parameter : Canonical} (owner : Owner parameter) (reserve : Rational) : Type where
   /-- The transported owner matching the supplied owner. -/

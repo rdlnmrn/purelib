@@ -6,6 +6,8 @@ import Purelib.Measure.Classified.Basic
 public import Purelib.Measure.Classified.Split
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Tactic.Ring
 import Mathlib.Order.Basic
 
 section
@@ -60,6 +62,26 @@ theorem thresholdStatus_refines {inner outer : Data.Rat.Interval}
 /-- Require the exact interval to lie wholly at or above the threshold or strictly below it. -/
 def ThresholdResolved (range : Data.Rat.Interval) (threshold : Fraction.Rational) : Prop :=
   threshold ≤ range.lower ∨ range.upper < threshold
+
+/-- An interval narrower than a retained reading's threshold margin resolves the threshold.
+
+The endpoints may equal the reading. A strict width bound also handles a reading
+exactly one margin below the threshold, whose upper endpoint must be strictly below it. -/
+theorem ThresholdResolved.of_margin {range : Data.Rat.Interval} {threshold value margin : Fraction.Rational}
+    (inside : range.Contains value) (small : range.width < margin)
+    (separated : threshold + margin ≤ value ∨ value + margin ≤ threshold) :
+    ThresholdResolved range threshold := by
+  have upper : range.upper = range.lower + range.width := by unfold Interval.width; ring1
+  rcases separated with above | below
+  · apply Or.inl
+    have order := (Fraction.Order.Arithmetic.add_lt_add_left_direct small threshold).le.trans (above.trans inside.2)
+    exact Fraction.Order.Arithmetic.le_of_add_le_add_right_direct (upper ▸ order)
+  · apply Or.inr
+    calc
+      range.upper = range.lower + range.width := upper
+      _ ≤ value + range.width := Fraction.Order.Arithmetic.add_le_add_right_direct inside.1 _
+      _ < value + margin := Fraction.Order.Arithmetic.add_lt_add_left_direct small value
+      _ ≤ threshold := below
 
 /-- Resolving every original atom's range at the threshold makes the exact classified frontier's unresolved weight zero.
 -/

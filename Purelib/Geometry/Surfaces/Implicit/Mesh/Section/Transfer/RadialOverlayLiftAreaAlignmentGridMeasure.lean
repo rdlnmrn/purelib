@@ -55,7 +55,6 @@ variable {box : Box} {firstInput lastInput : SectionInput box} {equation : Spars
 public abbrev CellAlignment (original mapped : List CoordinateTriangle) :=
   AreaAlignment.BoundaryInspection original mapped
 
-set_option genInjectivity false in
 /-- Compare both original owned refinements to the rows and columns of one common clip bank.
 
 Every pair is built in the original first-then-last line order. Each

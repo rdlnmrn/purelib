@@ -150,7 +150,6 @@ variable {evaluated : Evaluation charts
   {polynomials : RegularBasisPolynomials cap
     index box} {energyTarget : Coordinate} {energyFloor : Nat}
 
-set_option genInjectivity false in
 /-- A cached, coefficient-independent allowance for this retained chart. -/
 structure BasisBoundaryBudget (evaluated : AreaRequest.Evaluation charts original stage) where
   /-- The retained coefficient-independent basis bounds on the original chart energy request. -/ basis :

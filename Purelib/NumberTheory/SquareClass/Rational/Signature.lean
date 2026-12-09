@@ -300,7 +300,6 @@ The retained natural cast supplies both the square-class representative and its 
 
 end PositiveSquareClassSignatures
 
-set_option genInjectivity false in
 /-- Retained numeric components of one positive rational square-class signature.
 
 Stores the numerator-times-denominator natural source, extracted square root,
@@ -319,7 +318,6 @@ structure PositiveData where
 
 constructive_injectivity PositiveData
 
-set_option genInjectivity false in
 /-- Source, prime-support and multiplicative decomposition laws for one positive square-class signature. -/
 structure PositiveDecompositionLaws
     (target : Basic.TheoremSixtyTwo.PositiveSquareClassRepresentative)
@@ -337,7 +335,6 @@ structure PositiveDecompositionLaws
   /-- The retained source equals the root squared times the cached kernel. -/
   decomposition : data.source = data.root ^ 2 * data.kernel
 
-set_option genInjectivity false in
 /-- Kernel-product and rational square-class equivalence laws for one positive square-class signature. -/
 structure PositiveEquivalenceLaws
     (target : Basic.TheoremSixtyTwo.PositiveSquareClassRepresentative)
@@ -358,7 +355,6 @@ structure PositiveEquivalenceLaws
       data.kernel kernel_positive).Equivalent
       target.representative
 
-set_option genInjectivity false in
 /-- Cached output of the finite square-class signature computation.
 
 The record keeps the exact numerator-times-denominator source, factorization root and ordered odd-prime support. Its

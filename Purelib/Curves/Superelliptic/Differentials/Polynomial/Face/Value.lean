@@ -47,7 +47,6 @@ variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial
   {prepared : FaceEvaluation rows nonzero budget mesh coordinates} {polynomial : CoefficientPolynomial}
   {current : Nat}
 
-set_option genInjectivity false in
 /-- The same selected Y program, its paid original tail and its once-prepared division name.
 
 The saved name is an original CoherentNamed and its apartness is the

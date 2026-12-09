@@ -26,7 +26,6 @@ open Purelib.Geometry.Plane (Point)
 open Purelib.Geometry.Plane.Point
 open Purelib.Geometry.Triangles.Crossing (side)
 
-set_option genInjectivity false in
 /-- One retained nonnegative rational barycentric coordinate. -/
 structure NonnegativeWeight where
   /-- The rational barycentric coordinate. -/
@@ -36,7 +35,6 @@ structure NonnegativeWeight where
 
 constructive_injectivity NonnegativeWeight
 
-set_option genInjectivity false in
 /-- A displayed nonnegative barycentric witness at the original point and vertices. -/
 structure Weights (point first second third : Point Rational) where
   /-- Nonnegative weight of the first vertex. -/
@@ -317,7 +315,6 @@ theorem edge_y_candidate {point first second third : Point Rational}
     exact (show (1 - _) * first.y + 0 * second.y + _ * third.y =
       (1 - _) * first.y + _ * third.y by ring1).trans param.2.2.1
 
-set_option genInjectivity false in
 /-- A checked decision retains either the original barycentric weights or a nonmembership proof. -/
 inductive Decision (point first second third : Point Rational) where
   /-- The displayed weights establish membership. -/

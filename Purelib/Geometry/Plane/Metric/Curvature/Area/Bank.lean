@@ -202,7 +202,6 @@ theorem oscillation {parent : Sample expressions} (saved : parent.Children) (fac
 
 end Sample.Children
 
-set_option genInjectivity false in
 /-- Actual sample, cell, signed-sum and whole-enclosure caches at one finite physical mesh.
 
 The factor scales each original physical span. The structure equations retain the

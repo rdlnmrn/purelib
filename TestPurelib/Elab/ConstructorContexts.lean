@@ -5,7 +5,6 @@ meta import Mathlib.Tactic.TypeStar
 @[expose] public section
 namespace TestPurelib.Elab.ConstructorContexts
 
-set_option genInjectivity false in
 /-- An owner with two original universe labels. -/
 structure Mixed.{u, v} (α : Type u) (β : Type v) where
   /-- The first typed entry. -/ first : α
@@ -14,7 +13,6 @@ structure Mixed.{u, v} (α : Type u) (β : Type v) where
 universe u
 constructive_injectivity Mixed
 
-set_option genInjectivity false in
 /-- A pair used under an unrelated explicitly included proof. -/
 structure Included where
   /-- The first entry. -/ first : Nat
@@ -40,7 +38,6 @@ def ProofDomain (b : Bool) : Prop := if b then True else False
 /-- A conditional data domain with both data branches. -/
 def DataDomain (b : Bool) : Type := if b then Nat else Unit
 
-set_option genInjectivity false in
 /-- Fields retain conditional proof and data domains at both Boolean inputs. -/
 structure Conditional where
   /-- A proof in the true branch. -/ yesProof : ProofDomain true
@@ -49,7 +46,6 @@ structure Conditional where
   /-- Data in the false branch. -/ noData : DataDomain false
 constructive_injectivity Conditional
 
-set_option genInjectivity false in
 /-- A constructor retaining an optional field annotation. -/
 structure Optional where
   /-- The optional entry. -/ entry : Nat := 0
@@ -57,14 +53,12 @@ constructive_injectivity Optional
 
 namespace Ambient
 variable {K : Type*} [Inhabited K]
-set_option genInjectivity false in
 /-- An owner retains a universe introduced by an ambient Type* variable. -/
 structure Holder (K : Type*) [Inhabited K] where
   /-- The typed scalar entry. -/ value : K
 constructive_injectivity Holder
 namespace Nested
 variable {holder : Holder K}
-set_option genInjectivity false in
 /-- A nested owner retains the same ambient auto-generated universe. -/
 structure Witness (holder : Holder K) where
   /-- The retained typed entry. -/ value : K

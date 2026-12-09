@@ -31,7 +31,6 @@ public def upperClockTag :
   inspectTag arc.readingDirection request (arc.box.axis (solvingAxis arc.normal arc.readingClock))
     ⟨le_rfl, le_rfl⟩ arc.readingSpan.upper upperClock_inside
 
-set_option genInjectivity false in
 /-- An original boundary-chart observation extended by its exact closing tag and chord attempts. -/
 public structure AngularObservation (chordGrid : Quadrature) where
   /-- Only the original central span's final tag is newly sampled. -/
@@ -45,7 +44,6 @@ public structure AngularObservation (chordGrid : Quadrature) where
   /-- Every original interval keeps its original left sample and the next shared node. -/
   path : Reading.AngularPath finalNode chordGrid original.reading firstNode
 
-set_option genInjectivity false in
 /-- Extend the exact original boundary read or retain its original obstruction. -/
 public inductive AngularOutcome (chordGrid : Quadrature) where
   /-- The original chart's stored central reading has an unresolved tag. -/

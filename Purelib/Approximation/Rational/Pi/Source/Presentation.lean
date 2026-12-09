@@ -22,7 +22,6 @@ public abbrev Code := Partition.Interval × Fraction.Rational × Fraction.Ration
 @[expose] public def Valid (code : Code) : Prop :=
   code.1.start ≤ code.2.1 ∧ code.2.1 ≤ code.1.finish ∧ code.2.2 = value code.2.1
 
-set_option genInjectivity false in
 /-- The result of checking a proposed pi source point and its retained cache. -/
 public inductive Check (code : Code) where
   /-- Both bounds and the cached reading are correct. -/ | valid (proof : Valid code)
@@ -132,7 +131,6 @@ public abbrev Code := List Presentation.Code
   | [] => True
   | point :: rest => Presentation.Valid point ∧ Valid rest
 
-set_option genInjectivity false in
 /-- The first invalid bank occurrence, retaining its precise point failure. -/
 public inductive Failure : Code → Type where
   /-- The first point is invalid. -/
@@ -166,7 +164,6 @@ public theorem Failure.notValid {code : Code} (failure : Failure code) : ¬ Vali
   | here _ _ _ invalid => exact fun valid => invalid valid.1
   | later _ _ ih => exact fun valid => ih valid.2
 
-set_option genInjectivity false in
 /-- Finite bank recognition returns validity or a located proved failure. -/
 public inductive Check (code : Code) where
   /-- Every point is valid. -/ | accepted (valid : Valid code)
@@ -225,7 +222,6 @@ namespace Preparation
 open Purelib.Approximation
 open Purelib.Integration.SourceFrontier
 
-set_option genInjectivity false in
 /-- A rational request and the retained variation, mesh and original partition. -/
 public structure Code where
   /-- The requested rational tolerance. -/ request : Fraction.Rational
@@ -246,7 +242,6 @@ public theorem Code.ext {left right : Code} (request : left.request = right.requ
   AccuracyRequest.Presentation.Valid code.request ∧ code.variation = code.request / 4 ∧
     code.mesh = modulus.radius code.variation ∧ code.partition = Partition.Uniform.Grid.forWidth code.mesh
 
-set_option genInjectivity false in
 /-- The result identifies which retained preparation field differs from its defining value. -/
 public inductive Check (code : Code) where
   /-- Every retained field matches the original construction. -/ | valid (proof : Valid code)
@@ -367,7 +362,6 @@ end Preparation
 
 namespace Cell
 
-set_option genInjectivity false in
 /-- Proposed source-point data, weight and lower and upper range readings. -/
 public structure Code where
   /-- The proposed source-point interval, tag and cached reading. -/ item : Presentation.Code
@@ -380,7 +374,6 @@ deriving @[expose] DecidableEq
 @[expose] public def Valid (code : Code) : Prop :=
   Presentation.Valid code.item ∧ 0 ≤ code.weight ∧ code.lower ≤ code.upper
 
-set_option genInjectivity false in
 /-- A finite cell check, preserving the precise source-point or scalar failure. -/
 public inductive Check (code : Code) where
   /-- The payload, weight and ordered range are valid. -/ | valid (proof : Valid code)
@@ -505,7 +498,6 @@ namespace Frontier
         Aligned cells intervals
   | _, _ => False
 
-set_option genInjectivity false in
 /-- A located failure in the ordered cell/domain scan.
 
 Each `later` constructor retains one preceding cell and interval, so repeated
@@ -581,7 +573,6 @@ public theorem Failure.notAligned {cells : List Cell.Code} {intervals : List Par
   | wrongWeight _ _ _ _ different => exact fun aligned => different aligned.2.2.1
   | later _ _ _ ih => exact fun aligned => ih aligned.2.2.2
 
-set_option genInjectivity false in
 /-- A total finite scan returns alignment or a located, proved failure. -/
 public inductive Check (cells : List Cell.Code) (intervals : List Partition.Interval) where
   /-- All original occurrences and exact weights align. -/ | accepted (aligned : Aligned cells intervals)
@@ -729,7 +720,6 @@ public abbrev Display := {code : Code // Valid code}
   | cell :: cells => cell.lower ≤ value cell.item.interval.finish ∧
       value cell.item.interval.start ≤ cell.upper ∧ EndpointRange cells
 
-set_option genInjectivity false in
 /-- A located endpoint failure retains every earlier cell occurrence. -/
 public inductive RangeFailure : List (IntegrationCell (SourcePoint value)) → Type where
   /-- The lower bound exceeds the source at the finishing endpoint. -/
@@ -774,7 +764,6 @@ public theorem RangeFailure.notEndpointRange {cells : List (IntegrationCell (Sou
   | upper _ _ violation => exact fun range => (not_lt_of_ge range.2.1) violation
   | later _ _ ih => exact fun range => ih range.2.2
 
-set_option genInjectivity false in
 /-- The finite endpoint scan either accepts all cells or locates a proved violation. -/
 public inductive RangeCheck (cells : List (IntegrationCell (SourcePoint value))) where
   /-- All retained endpoint inequalities hold. -/ | accepted (proof : EndpointRange cells)
@@ -834,7 +823,6 @@ public theorem sourceRange_of_endpoints (display : Display)
     (endpoints : EndpointRange (readCells display.val.2 display.val.1.intervals display.property)) :
     SourceRange display := (sourceRange_iff_endpoints display).mpr endpoints
 
-set_option genInjectivity false in
 /-- The fixed-source scan returns the original range proof or a located failure. -/
 public inductive SourceRangeCheck (display : Display) where
   /-- The exact original cells satisfy source containment. -/ | accepted (proof : SourceRange display)
@@ -917,7 +905,6 @@ public theorem same_iff_read_eq (left right : Display) (leftRange : SourceRange 
   same_laws := ⟨fun _ => ⟨rfl, rfl⟩, fun h => ⟨h.1.symm, h.2.symm⟩,
     fun h k => ⟨h.1.trans k.1, h.2.trans k.2⟩⟩
 
-set_option genInjectivity false in
 /-- The result of checking raw frontier cuts and ordered cell data. -/
 public inductive RawCheck (cuts : Unit.Presentation.Code) (cells : List Cell.Code) where
   /-- The original cut checker identifies and proves an invalid input. -/
@@ -945,7 +932,6 @@ separate evidence for the accepted display, not a result of this finite scan. -/
       | .rejected failure => .invalidCells code (Unit.Presentation.read_cuts partition) rfl failure
       | .accepted aligned => .accepted ⟨code, aligned⟩ (Unit.Presentation.read_cuts partition) rfl
 
-set_option genInjectivity false in
 /-- Complete checking of an existing partition and its proposed source cells. -/
 public inductive CompleteCheck (code : Code) where
   /-- The proposed cells do not align with the retained partition. -/
@@ -979,7 +965,6 @@ public theorem checkComplete_quote (frontier : SourceFrontier value) :
   | accepted aligned range owner readback =>
       exact ⟨aligned, range, owner, readback, rfl, readback.trans (read_quote frontier range)⟩
 
-set_option genInjectivity false in
 /-- Complete checking of raw cuts and ordered source cells. -/
 public inductive CompleteRawCheck (cuts : Unit.Presentation.Code) (cells : List Cell.Code) where
   /-- The cut checker identifies and proves an invalid input. -/
@@ -1036,7 +1021,6 @@ public abbrev Code := Preparation.Display × Frontier.Display
 @[expose] public def Valid (code : Code) : Prop :=
   Frontier.Same code.2 (Frontier.quote (Preparation.read code.1).frontier)
 
-set_option genInjectivity false in
 /-- Checking a result either establishes its original binding or proves a frontier mismatch. -/
 public inductive Check (code : Code) where
   /-- The supplied frontier is exactly the preparation's output. -/ | valid (proof : Valid code)
@@ -1176,7 +1160,6 @@ public abbrev Code := Preparation.Code × Frontier.Code
     ∀ prepared : Preparation.Valid code.1, ∀ frontier : Frontier.Valid code.2,
       Result.Valid (⟨code.1, prepared⟩, ⟨code.2, frontier⟩)
 
-set_option genInjectivity false in
 /-- The first failed finite check, or the checked original result binding. -/
 public inductive Check (code : Code) where
   /-- Both finite checks and the original binding hold. -/ | valid (proof : Valid code)
@@ -1303,7 +1286,6 @@ namespace CommonReading
 
 open Purelib.Integration.SourceFrontier
 
-set_option genInjectivity false in
 /-- Finite identity data for a common reading retain its child, parents and tag. -/
 public structure Code where
   /-- The retained common child interval. -/ child : Partition.Interval
@@ -1360,7 +1342,6 @@ public theorem eq_of_code_eq {left right : SourceFrontier value}
   if equal : code first = code second then .isTrue (eq_of_code_eq first second equal)
   else .isFalse (fun same => equal (congrArg code same))
 
-set_option genInjectivity false in
 /-- Proposed parent occurrence, interval and supplied reading for one side of a common reading. -/
 public structure SideInput where
   /-- The original parent occurrence. -/ index : Nat
@@ -1368,7 +1349,6 @@ public structure SideInput where
   /-- The supplied reading. -/ reading : Fraction.Rational
 deriving DecidableEq
 
-set_option genInjectivity false in
 /-- Proposed common-child data and both supplied original-source readings. -/
 public structure Input where
   /-- The proposed positive unit child interval. -/ child : Partition.Interval
@@ -1413,7 +1393,6 @@ end Input
   unfold CellValid
   split <;> infer_instance
 
-set_option genInjectivity false in
 /-- Finite index, parent interval, containment and cell-reading checks for one side of a common reading. -/
 public structure SideValid (frontier : SourceFrontier value) (child : Partition.Interval)
     (index : Nat) (parent : Partition.Interval) (tag reading : Fraction.Rational) : Prop where
@@ -1426,7 +1405,6 @@ public structure SideValid (frontier : SourceFrontier value) (child : Partition.
   /-- The original cell and supplied reading match. -/
   cell : CellValid frontier index parent tag reading
 
-set_option genInjectivity false in
 /-- The finite checks required to reconstruct an original common reading. -/
 public structure Valid (left right : SourceFrontier value) (input : Input) : Prop where
   /-- The child is a positive unit interval. -/
@@ -1488,7 +1466,6 @@ public theorem rightCell {left right : SourceFrontier value} {input : Input}
 
 end Valid
 
-set_option genInjectivity false in
 /-- A finite common-reading check identifies and proves its first failed condition. -/
 public inductive Check (left right : SourceFrontier value) (input : Input) where
   /-- Every finite condition holds. -/ | valid (proof : Valid left right input)
@@ -1736,7 +1713,6 @@ public theorem eq_of_fields {left right : SourceFrontier value}
       CommonReading.Valid left right input ∧ input.child = interval ∧ Aligned left right inputs intervals
   | _, _ => False
 
-set_option genInjectivity false in
 /-- A located failure in the original ordered common-reading and interval lists. -/
 public inductive Failure (left right : SourceFrontier value) :
     List CommonReading.Input → List Partition.Interval → Type where
@@ -1802,7 +1778,6 @@ public theorem Failure.notAligned {left right : SourceFrontier value}
   | wrongChild _ _ _ _ different => exact fun aligned => different aligned.2.1
   | later _ _ _ ih => exact fun aligned => ih aligned.2.2
 
-set_option genInjectivity false in
 /-- A total finite scan returns original ordered alignment or a located failure. -/
 public inductive Check (left right : SourceFrontier value)
     (inputs : List CommonReading.Input) (intervals : List Partition.Interval) where
@@ -1989,7 +1964,6 @@ public theorem same_iff_read_eq {left right : SourceFrontier value} (first secon
   same_laws := ⟨fun _ => ⟨rfl, rfl⟩, fun h => ⟨h.1.symm, h.2.symm⟩,
     fun h k => ⟨h.1.trans k.1, h.2.trans k.2⟩⟩
 
-set_option genInjectivity false in
 /-- The result of checking raw common-partition cuts and ordered readings. -/
 public inductive RawCheck (left right : SourceFrontier value)
     (cuts : Unit.Presentation.Code) (inputs : List CommonReading.Input) where
@@ -2040,7 +2014,6 @@ namespace Continuation
 open Purelib.Approximation
 open Purelib.Integration.SourceFrontier
 
-set_option genInjectivity false in
 /-- Proposed continuation fields at the exact saved frontier.
 
 The refined case retains the original bank, fresh result and indexed common
@@ -2058,7 +2031,6 @@ public inductive Code (previous : SourceFrontier value) where
   | .reused request => (integralBound previous.cells).width < request.tolerance
   | .refined request _ fresh _ _ => fresh.preparation.request = request
 
-set_option genInjectivity false in
 /-- A continuation check returns the exact branch-specific failure. -/
 public inductive Check {previous : SourceFrontier value} (code : Code previous) where
   /-- The proposed branch satisfies its finite binding. -/ | valid (proof : Valid code)
@@ -2244,7 +2216,6 @@ namespace Continuation.Proposal
 open Purelib.Approximation
 open Purelib.Integration.SourceFrontier
 
-set_option genInjectivity false in
 /-- A continuation proposal whose refined branch contains unchecked result and ordered reading data.
 
 The original split certificate is derived from the validated ordered common
@@ -2294,7 +2265,6 @@ public abbrev Display (previous : SourceFrontier value) := {code : Code previous
         (CommonReadings.read ⟨common, (valid.2.2 valid.2.1).2⟩)
         (CommonReadings.read ⟨common, (valid.2.2 valid.2.1).2⟩).intersection_split
 
-set_option genInjectivity false in
 /-- The first proved failure of a continuation proposal, including the nested collection failure. -/
 public inductive Check {previous : SourceFrontier value} : (code : Code previous) → Type where
   /-- All finite bindings hold; the reconstructed original continuation is retained. -/
@@ -2594,7 +2564,6 @@ public abbrev Code := List StepCode
           (Frontier.read_quote second (Frontier.quote_sourceRange second))))
   | .isFalse different => .isFalse (fun equal => different (by cases equal; exact ⟨rfl, rfl⟩))
 
-set_option genInjectivity false in
 /-- A history scan identifies the failing occurrence and its proved binding failure. -/
 public inductive Failure where
   /-- The proposed step belongs to a different saved frontier. -/
@@ -2606,7 +2575,6 @@ public inductive Failure where
 /-- The original initial state, retaining the controller's actual initial result. -/
 @[expose] public def initial : State := ⟨producer.frontier producer.controller.origin, .initial⟩
 
-set_option genInjectivity false in
 /-- Checking a saved frontier and a continuation retains their original binding. -/
 public inductive SavedCheck (saved : Frontier.Code) (step : Continuation.Proposal.Code initial.1) where
   /-- The saved cells fail the ordered alignment check. -/
@@ -2628,7 +2596,6 @@ public inductive SavedCheck (saved : Frontier.Code) (step : Continuation.Proposa
   | .accepted aligned range owner readback =>
       .checked aligned range owner readback (Continuation.Proposal.check (Continuation.Proposal.rebind step))
 
-set_option genInjectivity false in
 /-- The result of checking cuts before a saved frontier and continuation. -/
 public inductive SavedCutsCheck (cuts : Unit.Presentation.Code) (cells : List Cell.Code)
     (step : Continuation.Proposal.Code initial.1) where
@@ -2723,7 +2690,6 @@ public abbrev RawStep := Frontier.Code × Continuation.Proposal.Code initial.1
 /-- A finite history input retains its entries in their proposed order. -/
 public abbrev RawCode := List RawStep
 
-set_option genInjectivity false in
 /-- The first invalid finite history entry, including its original position and evidence. -/
 public inductive RawFailure where
   /-- A saved frontier has an invalid ordered cell or cache. -/
@@ -2897,7 +2863,6 @@ proposal. It does not check their validity or reconstruct a frontier. -/
   letI (a b : CutsStep) : Decidable (a = b) := compareCutsStep a b
   exact inferInstanceAs (Decidable (first = second))
 
-set_option genInjectivity false in
 /-- The first failure of a history scan with unchecked cuts. -/
 public inductive CutsFailure where
   /-- The cut checker rejects the original cut list at the indicated history position. -/
@@ -2966,7 +2931,6 @@ frontier and continuation are passed to the existing history transition. -/
 /-- Check finite saved-frontier and proposal entries from the original initial state. -/
 @[expose] public def checkRaw (code : RawCode) : Except RawFailure State := scanRawFrom initial 0 code
 
-set_option genInjectivity false in
 /-- The result of checking and executing a finite pi history request.
 
 Success retains the actual predecessor and returned indexed histories, their

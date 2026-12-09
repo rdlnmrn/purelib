@@ -73,7 +73,6 @@ public def childCorner (ready : AxisFaceCover left source right axis candidate)
     (child : Fin ready.scan.work.leaves.length) (slot : Fin 3) : Canonical :=
   triangleCorner (ready.scan.work.leaves.get child) slot
 
-set_option genInjectivity false in
 /-- A retained arrangement triangle with convex rows in its original source face and assigned target face.
 
 The original arrangement occurrence fixes all three projected corners.

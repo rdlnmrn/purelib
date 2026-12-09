@@ -36,7 +36,6 @@ variable {SourceModel : Type u} {sourceOperations : ModelOperations SourceModel}
 abbrev Targets (source : Program sourceOperations) :=
   (index : Nat) → SourceCache source index → Fraction.Rational
 
-set_option genInjectivity false in
 /-- One stage retains the original source cache and whole paid observation request under both original parents.
 
 The structure stores the stage index, exact supplied source cache and actual

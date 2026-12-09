@@ -25,7 +25,6 @@ does not quantify over an unbounded time index.
 namespace Purelib.Measure
 namespace Filtration
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- Retain a finite observable chain on the exact filtration with each adjacent conditional-expectation identity.
 

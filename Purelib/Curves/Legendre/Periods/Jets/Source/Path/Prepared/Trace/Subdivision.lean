@@ -85,7 +85,6 @@ attribute [local irreducible]
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- The complete original center, cover and source caches of the identical actual subdivision.
 
 These are whole supplied objects retained together in one nominal structure.
@@ -311,7 +310,6 @@ attribute [local irreducible]
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- The complete retained source family and SAME old primitive spine accompany the newly computed comparisons.
 
 Each original supplied object is stored wholesale with its exact identity.

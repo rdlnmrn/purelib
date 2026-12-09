@@ -177,7 +177,6 @@ theorem join_radial_close (first : ChartAreaRequest.AreaRequest.Evaluation chart
   rw [leftValue, rightValue]
   exact close
 
-set_option genInjectivity false in
 /-- Shared depth, path concatenation, energy sum and lower-bound laws for `JoinedEnergy`. -/
 structure JoinedEnergyLaws (first : ChartAreaRequest.AreaRequest.Evaluation charts original stage)
     (last : ChartAreaRequest.AreaRequest.Evaluation otherCharts otherOriginal otherStage)
@@ -199,7 +198,6 @@ structure JoinedEnergyLaws (first : ChartAreaRequest.AreaRequest.Evaluation char
   /-- The imaginary part of the retained combined energy divided by four exceeds minus twice the energy target. -/
   lower : -(2 * energyTarget) < energy.im / 4
 
-set_option genInjectivity false in
 /-- Two retained neighbouring chart energies computed at one shared radial depth.
 
 Keep the full original chart paths, their actual connecting edge, the finite area summary and the combined strict lower

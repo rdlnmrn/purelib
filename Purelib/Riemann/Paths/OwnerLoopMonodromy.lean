@@ -56,7 +56,6 @@ open Purelib.Geometry.Rational in
 open Purelib.Polynomial in
 open Purelib.Polynomial.Dense.Gaussian in
 open Purelib.Riemann.Paths in
-set_option genInjectivity false in
 /-- An original cleared loop at the retained base point with raw winding four.
 
 The loop keeps its own ambient box and containment certificate, providing a finite reference for the two-sheet monodromy

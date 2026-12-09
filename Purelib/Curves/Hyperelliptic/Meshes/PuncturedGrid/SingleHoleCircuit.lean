@@ -75,7 +75,6 @@ public theorem kept_nil_of_labels_nil {tree : RowCircuitOrder.CellCircuits bank.
       rw [ihFirst parts.1, ihLast parts.2]
       rfl
 
-set_option genInjectivity false in
 /-- The original hole and connector retained by a circuit partition with one specified branch label.
 
 The exact product equality identifies the retained branch walk with that original connector's based hole boundary. -/

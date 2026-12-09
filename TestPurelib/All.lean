@@ -95,6 +95,7 @@ import TestPurelib.Integration.Polynomial.Gaussian.Partition.Continuous
 import TestPurelib.Approximation.Queries.Adaptive
 import TestPurelib.Approximation.Gaussian.Acquisition.Automation
 import TestPurelib.Approximation.Gaussian.Division.Bounded
+import TestPurelib.Curves.Legendre.Acquisition.Cursor
 import TestPurelib.Curves.Legendre.Acquisition.Words
 import TestPurelib.Integration.Polynomial.Gaussian.Partition
 import TestPurelib.Integration.Polynomial.Rational.Continuous
@@ -190,6 +191,7 @@ import TestPurelib.Integration.Circle
 import TestPurelib.Integration.Surface.Coercivity
 import TestPurelib.Measure.QuantileCongruenceCache
 import TestPurelib.NumberTheory.Approximation.Homography
+import TestPurelib.NumberTheory.Approximation.HurwitzWord
 import TestPurelib.NumberTheory.Approximation.Publication
 import TestPurelib.Polynomial.ClearanceCover
 import TestPurelib.Polynomial.CompanionArithmetic

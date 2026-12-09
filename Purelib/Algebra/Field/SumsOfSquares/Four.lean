@@ -20,7 +20,6 @@ namespace Purelib.Algebra.Field.SumsOfSquares.Four
 
 variable {K : Type*} [ExplicitField K]
 
-set_option genInjectivity false in
 /-- Four displayed scalars whose squared sum is the indexed value.
 
 The record retains all four coordinates and the exact sum-of-squares certificate. -/

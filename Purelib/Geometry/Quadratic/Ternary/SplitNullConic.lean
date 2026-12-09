@@ -46,7 +46,6 @@ namespace Purelib.Geometry.Quadratic.Ternary.SplitNullConic.MinkowskiClifford
 variable {K : Type*} [Algebra.Field.ExplicitField K]
 section
 
-set_option genInjectivity false in
 /-- Explicit projective coordinates for a nonzero null direction. The parameter vector is tied to the input by a
 displayed nonzero scale. -/
 structure NullParameterWitness (vector :
@@ -73,7 +72,6 @@ namespace Purelib.Geometry.Quadratic.Ternary.SplitNullConic.MinkowskiClifford
 variable {K : Type*} [Algebra.Field.ExplicitField K]
 section
 
-set_option genInjectivity false in
 /-- Both directions of the constructive projective parametrization of the Minkowski null conic, packaged for direct
 downstream use. -/
 structure NullConicParametrization

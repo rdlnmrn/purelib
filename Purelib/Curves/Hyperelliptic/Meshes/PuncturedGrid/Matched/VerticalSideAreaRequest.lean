@@ -115,7 +115,6 @@ namespace MatchedVerticalSidePreparation
 @[expose] def wholeMagnitude (count : Nat) (slope : Fraction.Rational) : Fraction.Rational :=
   2 * (slope + (Rational.Budget.Aggregate.countCoordinate count) ^ 2 * (2 * (4 + slope)))
 
-set_option genInjectivity false in
 /-- Overlap bounds, grid accuracy request, and cached trace-contact bank for one differential of `AreaRequest`. -/
 structure AreaRequestSide (preparation : VerticalSidePreparation.MatchedVerticalSidePreparation trace)
     (differential : Differentials.Basic.Differential genus) (sheet : Fin 2) where
@@ -130,7 +129,6 @@ structure AreaRequestSide (preparation : VerticalSidePreparation.MatchedVertical
   /-- The bank is exactly the contact cache of the retained original preparation. -/
   bank_eq : bank = preparation.contacts differential sheet
 
-set_option genInjectivity false in
 /-- Stage-readiness laws for `AreaRequest`. -/
 structure AreaRequestLaws {preparation : VerticalSidePreparation.MatchedVerticalSidePreparation trace}
     {firstDifferential secondDifferential : Differentials.Basic.Differential genus}
@@ -150,7 +148,6 @@ structure AreaRequestLaws {preparation : VerticalSidePreparation.MatchedVertical
   /-- The second original grid accuracy request is ready by the retained stage. -/
   second_le : second.grid.index ≤ index
 
-set_option genInjectivity false in
 /-- A paid complete comparison of the original matched vertical traces.
 
 Cache both differential bounds, original contact banks and a stage sufficient for every magnitude and accuracy request.

@@ -56,7 +56,6 @@ open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Basic (NonzeroResult)
 open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Index.NonzeroResult (RootIndex)
 open Purelib.RootIsolation.Real (RealBank)
 
-set_option genInjectivity false in
 /-- Algebraic admission of the periodic base channel for `Q_period = P^[period] - X`.
 
 Newly isolated roots retain their computed root bank (`RealBank` or
@@ -122,7 +121,6 @@ def multiplicity? {polynomial : CoefficientPolynomial} {period : Nat}
 
 end BaseAdmission
 
-set_option genInjectivity false in
 /-- Construction evidence accompanying a certified periodic orbit. -/
 inductive ConstructionEvidence (input : Input) (period : Nat)
     (request rootRequest : Option Rational) : Type 2 where
@@ -231,7 +229,6 @@ private def threePick {first second third : CoherentNamed} {P : CoherentNamed �
       (motive := fun i => P (Sidecar.threeChannels first second third i.succ))
       h1 (fun _ => h2)) index
 
-set_option genInjectivity false in
 /-- Defining equations and nonzeroness witnesses for the cached return table and Horner orbit. -/
 structure PeriodicOrbitEquations (input : Input) (period : Nat)
     (table : ReturnTable input.polynomial period) (base : CoherentNamed)
@@ -243,7 +240,6 @@ structure PeriodicOrbitEquations (input : Input) (period : Nat)
   /-- The orbit is computed from the original polynomial and base channel. -/
   orbit_eq : orbit = Horner.orbit (gaussianTable input.polynomial) base period
 
-set_option genInjectivity false in
 /-- Dynamical return, region-containment, and earlier-iterate separation certificates for a periodic orbit. -/
 structure PeriodicOrbitCertificates (input : Input) (period : Nat) (positive : 0 < period)
     (regions : CoveringRegions input) (base : CoherentNamed)
@@ -261,7 +257,6 @@ structure PeriodicOrbitCertificates (input : Input) (period : Nat) (positive : 0
   earlierSeparation : (index : Nat) → (1 ≤ index) → (index < period) →
     OrbitSeparation base (iterateChannel input.polynomial index base)
 
-set_option genInjectivity false in
 /-- Complete certified periodic-orbit construction for a validated input and positive period `n`. -/
 structure PeriodicOrbit (input : Input) (period : Nat) (positive : 0 < period)
     (request rootRequest : Option Rational := none) where

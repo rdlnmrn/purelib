@@ -257,7 +257,6 @@ open Purelib.Topology.Polygon.Stokes (OrientedEdge)
 
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 
-set_option genInjectivity false in
 /-- A finite cycle decomposition of precisely the uncancelled oriented boundary.
 
 The source-uniqueness certificate proves simplicity within each cycle and

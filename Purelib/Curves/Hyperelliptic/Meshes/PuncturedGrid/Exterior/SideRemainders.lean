@@ -207,7 +207,6 @@ theorem sideSources_project (prepared :
     SideOccurrenceReadings.LiftedPuncturedGrid.CenteredPerimeters.occurrenceArea
     samples occurrence.sideOccurrence))
 
-set_option genInjectivity false in
 /-- Count and allowance depend only on the original cap occurrence list. -/
 structure SideRemainderRequest (prepared :
   AllSurfacePreparation

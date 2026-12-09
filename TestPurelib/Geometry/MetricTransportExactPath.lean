@@ -978,7 +978,6 @@ private theorem sourceVelocity (time : Rational) :
   rewrite [actual]
   exact trace.source_first time (Line.segment_defined 0 1 time)
 
-set_option genInjectivity false in
 /-- The exact original cache tuple keeps the supplied field map, physical source and shared clearing as indices. -/
 private structure CachesOfField (field : RationalMap) (source : RationalMap)
     (clearing : Purelib.RationalFunctions.Multivariate.RationalFunction.Composition.Source

@@ -125,7 +125,7 @@ original scan geometry and satisfies the requested scalar tolerance.
   let periodDepth := widthDepth periodSlope
   refine ⟨⟨periodDepth, clockDepth⟩, ?_⟩
   intro reference clock readyPeriod readyClock
-  -- The generic conservative clock and model stage are used in the proof only.
+  -- The calibrated tagged clock connects the two physical grids in the proof.
   let heads := vectorOfFn (fun index => (canonical.programs index).output)
   let period := (RefinementProgram.outputSum canonical.word, RefinementProgram.geometricSum canonical.word)
   let roots := fun index : Fin rows.length => prepared (rows.get index)
@@ -143,19 +143,17 @@ original scan geometry and satisfies the requested scalar tolerance.
       (Additive.Multiple.intMultiple winding period.1).name :=
     WordInputs.period_multiple_of_list rows nonempty prepared scan path
       actual.input winding (turn_eq)
-  let bridge := actual.clockCutoffs quarter quarterPositive
-  let calibrated := actual.periodSampleCutoff winding meaning quarter quarterPositive
+  let calibrated := actual.taggedPeriodClockCutoff winding meaning half halfPositive
   let legacyDepth := WordInputs.Preparation.periodGridDepth canonical winding quarter
   let legacyGrid := Quadrature.build (max legacyDepth periodDepth)
   have legacyEnough : legacyDepth ≤ legacyGrid.depth :=
     (Data.Nat.Order.le_max_left _ _).trans_eq (Quadrature.build_depth _).symm
   have directEnough : periodDepth ≤ legacyGrid.depth :=
     (Data.Nat.Order.le_max_right _ _).trans_eq (Quadrature.build_depth _).symm
-  let stage := max bridge.val.1 calibrated.val
-  let fine := Quadrature.build (max bridge.val.2 clockDepth)
-  have fineDepth : fine.depth = max bridge.val.2 clockDepth := Quadrature.build_depth _
+  let fine := Quadrature.build (max calibrated.val clockDepth)
+  have fineDepth : fine.depth = max calibrated.val clockDepth := Quadrature.build_depth _
   have enoughFine : clockDepth ≤ fine.depth := (Data.Nat.Order.le_max_right _ _).trans_eq fineDepth.symm
-  have bridgeFine : bridge.val.2 ≤ fine.depth := (Data.Nat.Order.le_max_left _ _).trans_eq fineDepth.symm
+  have calibratedFine : calibrated.val ≤ fine.depth := (Data.Nat.Order.le_max_left _ _).trans_eq fineDepth.symm
   have widthPaid (scale : Rational) (sample : Quadrature) (later : widthDepth scale ≤ sample.depth) :
       scale * (1 / 2 : Rational) ^ sample.depth ≤ allowance := by
     have scaleNonnegative := Arithmetic.sq_nonneg_direct scale
@@ -187,12 +185,11 @@ original scan geometry and satisfies the requested scalar tolerance.
         (congrArg (List.map each) (OfFn.Basic.ofFn_getElem rows))
     exact filled.symm.trans (OfFn.Basic.ofFn_congr
       (fun index => read_eq (rows.get index) fine))
-  have modelGap : Fraction.abs (taggedRows rows read fine - actual.wholeSample stage) ≤ quarter := by
-    rw [exactRead, Bounds.Abs.abs_sub_comm_direct]
-    exact bridge.property stage fine (Data.Nat.Order.le_max_left _ _) bridgeFine
   let legacyExpected := turn * (4 * legacyGrid.read 1)
   let expected := turn * (4 * reference.read 1)
-  have periodGap := calibrated.property stage legacyGrid (Data.Nat.Order.le_max_right _ _) legacyEnough
+  have periodGap : Fraction.abs (taggedRows rows read fine - legacyExpected) ≤ half := by
+    rw [exactRead]
+    exact calibrated.property legacyGrid fine legacyEnough calibratedFine
   have unitGap : Fraction.abs (legacyExpected - expected) ≤ quarter := by
     have direct := legacyGrid.unitRead_clockGap_le reference
     have scalePositive : 0 ≤ Fraction.abs turn * 4 :=
@@ -208,15 +205,12 @@ original scan geometry and satisfies the requested scalar tolerance.
       ring1).trans_le (joined periodSlope legacyGrid reference directEnough readyPeriod)
   let observed := taggedRows rows read clock
   let later := taggedRows rows read fine
-  let modeled := actual.wholeSample stage
   change Fraction.abs (observed - expected) ≤ radius
   rw [show observed - expected =
-    ((observed - later) + (later - modeled)) + ((modeled - legacyExpected) + (legacyExpected - expected)) by ring1]
-  apply (Bounds.Abs.abs_add_le_direct _ _).trans
-  exact (Arithmetic.add_le_add_direct ((Bounds.Abs.abs_add_le_direct _ _).trans
-    (Arithmetic.add_le_add_direct clockGap modelGap))
-    ((Bounds.Abs.abs_add_le_direct _ _).trans (Arithmetic.add_le_add_direct periodGap unitGap))).trans_eq
-    ((congrArg₂ (· + ·) (halve half) (halve half)).trans (halve radius))
+    ((observed - later) + (legacyExpected - expected)) + (later - legacyExpected) by ring1]
+  exact (Bounds.Abs.abs_add_le_direct _ _).trans ((Arithmetic.add_le_add_direct
+    ((Bounds.Abs.abs_add_le_direct _ _).trans (Arithmetic.add_le_add_direct clockGap unitGap)) periodGap).trans_eq
+    ((congrArg (· + half) (halve half)).trans (halve radius)))
 
 /-- The exact tagged word reading has a constructive period and chord tag cutoff.
 

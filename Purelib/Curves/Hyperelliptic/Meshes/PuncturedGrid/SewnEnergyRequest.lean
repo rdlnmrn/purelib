@@ -114,7 +114,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {forest : Topology.Surface.Sewing.SewingForest mesh.triangulation.faces} {domains :
     FaceDomainBank frames faces.regulars}
 
-set_option genInjectivity false in
 /-- One retained sewing geometry with a magnitude and contact preparation for every original basis differential.
 
 All pairwise requests reuse these exact original caches on the same face domains. -/
@@ -164,7 +163,6 @@ variable {polygon : SinglePolygon forest}
       floor) (index : Nat) : Prop :=
   ∀ first second, ((entries.get first).get second).index ≤ index
 
-set_option genInjectivity false in
 /-- The complete original basis-pair request matrix with a common stage paying all pairs and the supplied floor. -/
 structure Request (prepared : EnergyPreparation polygon
   domains) (target : Coordinate) (floor : Nat) where

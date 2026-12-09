@@ -160,7 +160,6 @@ theorem paired_source_area_accurate (request : AreaRequest preparation target ra
   exact bounded.trans_lt ((show 4 * ((request.count : Rational) ^ 2 * (4 * request.budget.scale)) ^ 2 =
     64 * (request.count : Rational) ^ 4 * request.budget.scale ^ 2 by ring1).trans_lt request.budget.area_paid)
 
-set_option genInjectivity false in
 /-- Both references retain the same prepared tour and one cached late stage. -/
 structure PairedComparison (request : AreaRequest preparation target radius)
     {index : BranchIsolation.Data.Index branches} {annulus : AnnularFaces request.grid index}

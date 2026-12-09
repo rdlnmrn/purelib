@@ -51,7 +51,6 @@ variable {K : Type*} [CommRing K] {weight : Weight K} {root : K} {gain : Rationa
     (Pascal.choose index.val order : Rational) ^ 2 * (powers.table (powerIndex order index)).2
   else 0
 
-set_option genInjectivity false in
 /-- Source-fixed finite error coefficients for the same original root-mode horizon.
 
 The original power-coefficient cache is retained once. Its same stored table
@@ -203,7 +202,6 @@ theorem weighted_entry_bound {scalar : Canonical → K} (reading : GaussianReadi
 
 end Parameters
 
-set_option genInjectivity false in
 /-- A sufficient endpoint error budget computed from the same original mode parameters and positive request. -/
 structure Request (parameters : Parameters weight root gain order count) (target : Rational) where
   /-- The requested mode discrepancy is positive. -/

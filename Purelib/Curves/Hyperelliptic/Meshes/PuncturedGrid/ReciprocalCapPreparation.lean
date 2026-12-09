@@ -84,7 +84,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {compared : SegmentComparison placement piece
     differential parentSheet}
 
-set_option genInjectivity false in
 /-- The geometric cap bank is retained across all later accuracy requests. -/
 structure CapPreparation (regular : Charts.Reciprocal.Disk.RegularBounds.Data cap)
     (compared : SegmentComparison placement piece

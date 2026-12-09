@@ -149,7 +149,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
         energies.1.val.firstPotential + area previous first.cap.firstValue) ::
         boundaryTerms rest tail energies.2 first.cap.joined.lastValue
 
-set_option genInjectivity false in
 /-- Energy, trace, boundary, residual-count and error-bound laws for an exterior energy connection. -/
 structure EnergyConnectionLaws {parents : List (CenteredEdge curve differential)}
     {covers : UniformReciprocalCover.ParentCovers parents}
@@ -176,7 +175,6 @@ structure EnergyConnectionLaws {parents : List (CenteredEdge curve differential)
   bounded : ∀ error ∈ errors,
     Data.Gaussian.Norm.Basic.normSq error ≤ 256 * (4 * target + totalTarget / 4)
 
-set_option genInjectivity false in
 /-- The complete retained exterior energy sum and its exact connected trace and boundary correction.
 
 The actual parent-count error list and signed lower energy bound use the same cached fans and every original connector.

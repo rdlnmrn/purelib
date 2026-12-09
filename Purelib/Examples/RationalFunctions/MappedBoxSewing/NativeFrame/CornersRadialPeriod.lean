@@ -214,7 +214,6 @@ public theorem original_crossings (entry : Fin 2) : (Programme.Cells.original en
 
 attribute [local irreducible] Programme.Cells.observations
 
-set_option genInjectivity false in
 /-- The same original path, source spine and completed observation form one exact dependent cache structure. -/
 public structure Input (entry : Fin 2) where
   /-- The retained original one-segment turning realization. -/

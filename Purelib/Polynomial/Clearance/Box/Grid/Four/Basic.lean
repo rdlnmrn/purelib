@@ -32,7 +32,6 @@ clear children.
 
 namespace Purelib.Polynomial.Clearance.Box.Grid.Four.Basic
 
-set_option genInjectivity false in
 /-- The two selected clear lines and their exact positions in the parent. -/
 structure ClearFourGrid (p :
   CoefficientPolynomial) (parent : Box) where

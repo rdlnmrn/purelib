@@ -18,7 +18,6 @@ namespace Purelib.Algebra.Radical
 
 open Purelib.Data.Gaussian.Basic (Canonical)
 
-set_option genInjectivity false in
 /-- Finite multivariate rational expression over Gaussian-rational constants.
 
 Every division node retains its displayed denominator expression without silent
@@ -41,7 +40,6 @@ inductive RatExpr (arity : Nat) : Type where
   | div (num den : RatExpr arity)
   deriving DecidableEq
 
-set_option genInjectivity false in
 /-- One stage of a radical tower adjoining a `degree`-th root (`degree ≥ 2`)
 of a rational expression in the `n` base coefficients and `j` prior radicals. -/
 structure RadicalStage (n j : Nat) where
@@ -52,7 +50,6 @@ structure RadicalStage (n j : Nat) where
   /-- Radicand rational expression in the `n` base variables and `j` prior radicals. -/
   radicand : RatExpr (n + j)
 
-set_option genInjectivity false in
 /-- A finite sequential radical tower of height `h` over `n` base polynomial coefficients. -/
 inductive RadicalTower (n : Nat) : Nat → Type where
   /-- Empty tower of height `0` (pure rational functions of the `n` base coefficients). -/
@@ -71,7 +68,6 @@ theorem RadicalTower.rank_pos {n : Nat} : {h : Nat} → (tower : RadicalTower n 
   | _ + 1, .snoc base stage =>
       Nat.mul_pos (rank_pos base) (Nat.lt_of_lt_of_le (by decide : 0 < 2) stage.degree_ge_two)
 
-set_option genInjectivity false in
 /-- A complete radical formula of height `h` for degree-`n` polynomials:
 a radical tower of height `h` together with a displayed rational output expression. -/
 structure RadicalFormula (n h : Nat) where
@@ -101,7 +97,6 @@ theorem combineEnv_right {V : Type*} {n j : Nat} (a : Fin n → V) (u : Fin j �
   have idxEq : (⟨n + k.val - n, by omega0⟩ : Fin j) = k := Fin.ext (by dsimp only; omega0)
   rw [idxEq]
 
-set_option genInjectivity false in
 /-- Semantic algebra interface for evaluating `RatExpr` and `RadicalTower` over any carrier
 (exact Gaussian rationals, constructive complex ball values, or rings) with an explicit
 equivalence relation `eqv` and zero predicate `isZero`. -/

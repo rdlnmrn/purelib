@@ -280,7 +280,6 @@ open Purelib.Data.Rat in
 
 open Purelib.Data in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Original occurrence queries with separate retained source and face-stage maxima.
 
 The dependent rows preserve component and occurrence indices, while the source floor and face index bound their
@@ -367,7 +366,6 @@ end
 
 open Purelib.Data in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Original paired-owner request rows with a common retained reading stage. -/
 structure SourceOwnerRequests
     (prepared : BoundaryPreparation preparation first second target radius floor) (tolerance : Rational) where
@@ -620,7 +618,6 @@ open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Riemann.RootContinuation
 
-set_option genInjectivity false in
 /-- Retained scalar target, density, unit-error and fragment-target caches for an exterior source request. -/
 structure ExteriorSourceTargets where
   /-- The cached per-component target for the original aggregate request. -/
@@ -634,7 +631,6 @@ structure ExteriorSourceTargets where
   /-- The retained weighted target for original physical fragments. -/
   fragmentTarget : Rational
 
-set_option genInjectivity false in
 /-- Retained component geometry, fragment budget, source queries and dependent source references. -/
 structure ExteriorSourceQueries
     (prepared : BoundaryPreparation preparation first second target radius floor)
@@ -648,7 +644,6 @@ structure ExteriorSourceQueries
   /-- The dependent original source references at the retained query floor. -/
   references : Vector.DependentVector (SourceReferenceAt prepared targets.localTarget queries.sourceMinimum)
 
-set_option genInjectivity false in
 /-- Retained physical depth refinement, reading budget, paired-owner requests, stage floor and source areas. -/
 structure ExteriorSourceRefinement
     (prepared : BoundaryPreparation preparation first second target radius floor)
@@ -666,7 +661,6 @@ structure ExteriorSourceRefinement
   /-- The cached ordered original component source areas. -/
   areas : List Basic.Canonical
 
-set_option genInjectivity false in
 /-- Target, density, unit-error and fragment-allowance equations for an exterior source request. -/
 structure ExteriorSourceTargetLaws
     (prepared : BoundaryPreparation preparation first second target radius floor)
@@ -690,7 +684,6 @@ structure ExteriorSourceTargetLaws
   /-- The retained coefficient times the fragment target is paid by the original local target. -/
   fragment_paid : targets.coefficient * targets.fragmentTarget ≤ targets.localTarget
 
-set_option genInjectivity false in
 /-- Reference geometry, trace, refinement, tolerance and stage-ordering laws for an exterior source request. -/
 structure ExteriorSourceStageLaws
     (prepared : BoundaryPreparation preparation first second target radius floor)
@@ -714,7 +707,6 @@ structure ExteriorSourceStageLaws
   /-- The exact paired-owner requests are available by the retained common reading stage. -/
   owners_le : refinement.owners.index ≤ refinement.index
 
-set_option genInjectivity false in
 /-- Junction, side, piece, component and total-error comparison laws for an exterior source request. -/
 structure ExteriorSourceComparisonLaws
     (prepared : BoundaryPreparation preparation first second target radius floor)
@@ -736,7 +728,6 @@ structure ExteriorSourceComparisonLaws
   total_errors_paid : SourceTotalErrorsPaid prepared queryData.references refinement.depth
     refinement.readingBudget.tolerance refinement.index
 
-set_option genInjectivity false in
 /-- Physical-area, readback and strict source-area sum bounds for an exterior source request. -/
 structure ExteriorSourceAreaLaws
     (prepared : BoundaryPreparation preparation first second target radius floor)
@@ -753,7 +744,6 @@ structure ExteriorSourceAreaLaws
   /-- The squared norm of the exact cached source-area sum meets the original request. -/
   bounded : normSq (Norm.Sum.Basic.gaussianSum refinement.areas) < requested
 
-set_option genInjectivity false in
 /-- Cached original source geometry, requests, references and depth refinement with separate paid comparison bounds.
 
 The package retains exact cache equations and common stage bounds, preserving the same original owners across fragment,

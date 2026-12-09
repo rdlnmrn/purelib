@@ -46,7 +46,6 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
   (index : Fin (path.crossings.length + 1))
   (backward : Transport.InversePrefixes bank (Word.ofPath path))
 
-set_option genInjectivity false in
 /-- The original finite computations at one indexed inverse-prefix occurrence.
 
 The retained equalities fix each value to the original construction while

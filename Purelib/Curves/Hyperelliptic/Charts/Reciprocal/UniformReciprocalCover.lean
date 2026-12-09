@@ -137,7 +137,6 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   {parent : CenteredEdge curve differential} {patch :
     PreparedPatch parent}
 
-set_option genInjectivity false in
 /-- A retained finite dyadic cover of the entire original parent with its common reciprocal-radius payment.
 
 The cached depth, edge count and exact dyadic spine share one strict movement bound for the retained parent
@@ -249,7 +248,6 @@ theorem contains (mesh : Mesh data) {edge :
 
 end Mesh
 
-set_option genInjectivity false in
 /-- A materialized model and its entire actual inverted subarc. The model equation ties its executable cache to the
 shared source construction.
 
@@ -376,7 +374,6 @@ theorem distance_le (cell : Cell data edge) (index : Nat)
 
 end Cell
 
-set_option genInjectivity false in
 /-- The model bank follows the retained dyadic edge spine.
 
 Each constructor retains the head model and exact tail bank indexed by the same ordered edge list. -/
@@ -406,7 +403,6 @@ variable {data : Data patch count}
         (build mesh remaining (fun other
           found => member other (List.mem_cons_of_mem _ found)))
 
-set_option genInjectivity false in
 /-- A retained original edge and its cached cell covering the requested original source parameter.
 
 Its membership and interval witnesses refer to the selected edge of the supplied cached bank. -/
@@ -445,7 +441,6 @@ scan cannot fall off its end. -/
 
 end Cells
 
-set_option genInjectivity false in
 /-- A complete finite dyadic mesh and its retained reciprocal-model bank for the original source parent.
 
 The model bank is indexed by the exact edge spine stored in its retained mesh. -/
@@ -479,7 +474,6 @@ without another owner request. -/
 
 end Cover
 
-set_option genInjectivity false in
 /-- Covers of the actual retained parent spine, including each original primitive patch. No replacement period path or
 second owner trace is built.
 

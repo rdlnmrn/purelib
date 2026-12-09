@@ -66,7 +66,6 @@ abbrev RationalVector (size : Nat) :=
 abbrev GaussianMatrix (size : Nat) :=
   SquareMatrix Data.Gaussian.Basic.Canonical size
 
-set_option genInjectivity false in
 /-- A displayed nonzero coordinate is the constructive witness that a finite
 rational vector is nonzero. -/
 structure NonzeroVector {size : Nat} (vector : RationalVector size) where

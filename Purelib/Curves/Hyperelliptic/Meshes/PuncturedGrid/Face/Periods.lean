@@ -174,7 +174,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     FaceModels frames face}
   {sheet : Fin 2} {source : Differential genus}
 
-set_option genInjectivity false in
 /-- The actual root-closed grid program, together with geometric containment. No vanishing-period or
 primitive-compatibility certificate is an input. -/
 structure ContainedPeriod (models : FaceModels frames face) (sheet : Fin 2) (source :
@@ -258,7 +257,6 @@ theorem boundaryPeriod_walk (models : FaceModels frames face) (sheet : Fin 2) (s
     (boundaryPeriod models sheet source).period.closed.walk =
       face.boundary := rfl
 
-set_option genInjectivity false in
 /-- The complete face, not merely an arbitrary family of refining cells. The materialized axes are reused by every
 request. Checked generated axes may replace the uniform constructor through the same coverage contract. -/
 structure PeriodDomain (models : FaceModels frames face) (sheet : Fin 2) where
@@ -355,7 +353,6 @@ def withSurfaceView {first last : Fin 2}
 
 end PeriodDomain
 
-set_option genInjectivity false in
 /-- A cached differential mesh on an original contained period and shared face domain.
 
 The parent splitting, coverage and analytic bounds retain the actual period parents, with the original face anchor

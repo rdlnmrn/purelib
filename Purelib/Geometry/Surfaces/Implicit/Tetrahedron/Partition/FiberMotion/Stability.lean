@@ -43,7 +43,6 @@ open TetrahedronInspection (Inspection)
 variable {box : Box} {partition : box.Partition} {equation : Sparse Rational 3}
   {first last : Fin 3 → Rational} {interval : ClockCell} {domain : Interval}
 
-set_option genInjectivity false in
 /-- The retained spatial slowdown and finite-depth slack of one resolved original cell. -/
 private structure CellRates {child : Box} {index : Fin 6} (inspection : Inspection equation child index)
     (vertexCap valueCap : Rational) where

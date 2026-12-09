@@ -99,7 +99,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleLiftedSides.FramedPuncturedGrid.HoleAdjacentFace (LiftedSide)
 
-set_option genInjectivity false in
 /-- The actual root-sheet lifts of all four retained hole-adjacent faces.
 
 Each dependent vector preserves the selected face owner and both original inward-edge sheets. -/

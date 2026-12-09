@@ -33,7 +33,6 @@ variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical
 public abbrev WordComparison (count : Nat) :=
   (left : Word count) × {right : Word count // Artin.Equivalent left right}
 
-set_option genInjectivity false in
 /-- A hinge collar keeps its actual signed occurrence or its exact unresolved class data. -/
 public inductive CollarAction (classes : Classes names collar) (orders : Orders hinge.commonBox first last) where
   /-- No original pair crosses on this collar. -/
@@ -108,7 +107,6 @@ public def CollarAction.words? {orders : Orders hinge.commonBox first last}
   | .seams _ _ _ _ _ => none
   | .simultaneous _ _ outcome => triangleWords outcome
 
-set_option genInjectivity false in
 /-- Exact phase classes, adjacent seam outcomes and supported word readbacks on one original collar. -/
 public structure CollarResult (names : hinge.Names) (collar : Block events)
     (orders : Orders hinge.commonBox first last) where
@@ -127,7 +125,6 @@ public def prepareCollar (names : hinge.Names) (collar : Block events)
   let classes := orderPhases names collar
   ⟨classes, rfl, prepareSchedule names collar classes, classifyCollar names collar classes orders⟩
 
-set_option genInjectivity false in
 /-- Normalization outcomes on all original hinge collars with one shared original root-name bank. -/
 public structure Normalization (hinge : RootHinge source same fibre budget inside)
     (orders : Orders hinge.commonBox first last) (events : Events hinge.commonBox first last) where

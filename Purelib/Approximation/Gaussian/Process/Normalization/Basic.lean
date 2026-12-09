@@ -39,7 +39,6 @@ open Purelib.Data.Rat
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Finite lower-norm data and a positive weight for a loop chart.
 
 Every possible reading meets the retained lower quadrance. The displayed

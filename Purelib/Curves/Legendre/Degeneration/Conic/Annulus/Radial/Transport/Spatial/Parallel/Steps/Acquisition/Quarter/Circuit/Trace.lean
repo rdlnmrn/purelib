@@ -93,7 +93,6 @@ attribute [local irreducible]
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
-set_option genInjectivity false in
 /-- Factory equalities for the four retained transported quarter paths and their ordered circuit append. -/
 structure CacheLaws (first : First execution) (second : Second execution) (third : Third execution)
     (fourth : Fourth execution) (path : Path execution) : Prop where
@@ -115,7 +114,6 @@ structure CacheLaws (first : First execution) (second : Second execution) (third
   /-- The whole stored path is exactly the original append factory on those SAME four retained paths. -/
   path_eq : path = first.append (second.append (third.append fourth))
 
-set_option genInjectivity false in
 /-- Retain the four SAME original endpoint-transported paid traces and their actual ordered append.
 
 Only the original castEndpoints and append factories run here. All input

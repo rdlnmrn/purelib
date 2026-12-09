@@ -116,7 +116,6 @@ namespace AreaCoverOutcome
 
 end AreaCoverOutcome
 
-set_option genInjectivity false in
 /-- A checked signed interior budget retains the exact two weighted charges from one covered area mesh. -/
 public structure InteriorBudget (cover : AreaCover area bank) where
   /-- The signed contribution that undecided original cells could contain. -/
@@ -156,7 +155,6 @@ public theorem abs_sub_le (budget : InteriorBudget cover)
 
 end InteriorBudget
 
-set_option genInjectivity false in
 /-- Inspect the actual refined mesh, retaining original coverage failures or one computed signed interior budget. -/
 public inductive AreaRefinement (earlier : AreaCover area bank) (rounds heightDepth : Nat) (tolerance : Rational) where
   /-- The new mesh retains its original geometry stop, even if its area is already bounded. -/

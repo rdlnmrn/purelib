@@ -20,7 +20,6 @@ namespace Purelib.Data.Nat.Schedule
 open Purelib.Data.Nat
 
 @[expose] public section
-set_option genInjectivity false in
 /-- A natural schedule with an offset and a strictly positive stride.
 
 The stored extraStride represents stride minus one, so offset + (extraStride + 1) *

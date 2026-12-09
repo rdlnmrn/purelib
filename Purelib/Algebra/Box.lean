@@ -56,7 +56,6 @@ open Purelib.Data.Int
   | .ofNat 0 => false
   | _ => true
 
-set_option genInjectivity false in
 mutual
   /-- Raw finite recursive signed box (tree of `(child, multiplicity)` entries). -/
   public inductive RawBox : Type where
@@ -765,7 +764,6 @@ private theorem rawEntries_ext_coeff :
 
 /-! ### Canonical `Box` structure and abelian group -/
 
-set_option genInjectivity false in
 /-- A canonical finite recursive signed box (hereditary signed multiset with box/anti-box
 cancellation). Equality `=` is literal structural equality. -/
 public structure Box where

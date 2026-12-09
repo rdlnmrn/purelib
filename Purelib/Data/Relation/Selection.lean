@@ -27,7 +27,6 @@ namespace Purelib.Data.Relation.Selection
 
 universe u v w x y
 
-set_option genInjectivity false in
 /-- Selection by a persistent label is allowed only when that candidate is separated from every other displayed
 candidate. -/
 structure Isolation
@@ -40,7 +39,6 @@ structure Isolation
 
 constructive_injectivity Isolation
 
-set_option genInjectivity false in
 /-- A displayed fibre label isolated from every other candidate.
 
 The selected output and its witness are read from the original fibre, preserving its finite label identity. -/
@@ -72,7 +70,6 @@ namespace Selected
 
 end Selected
 
-set_option genInjectivity false in
 /-- Local branch selection may instead be justified by explicit alignment to one already owned reference. -/
 structure AlignedSelection
     {Output : Type u} {Separated : Output → Output → Type v}

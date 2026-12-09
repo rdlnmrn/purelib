@@ -118,7 +118,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   {lastOwner : SquareRootContinuationChain.Owner
     ((HyperellipticReciprocal.polynomial curve).eval lastPoint)}
 
-set_option genInjectivity false in
 /-- A join records actual point equality and operational coordinate agreement. It does not assert equality of finite
 readings chosen at different indices. -/
 structure Join (first : Overlap cap firstPoint firstOwner) (last : Overlap cap lastPoint

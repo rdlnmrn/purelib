@@ -226,7 +226,6 @@ theorem separatedEventRequest_not_spanning
       entry.chart.uniformChordalVariationCoefficient_nonneg
       (Chordal.Box.Separation.separatedChordalGap_pos separated)
 
-set_option genInjectivity false in
 /-- Explicit finite evidence that one displayed parameter of a requested
 event maps into a rational box.  This is Type-valued data, not a root set or
 an ambient existential search. -/

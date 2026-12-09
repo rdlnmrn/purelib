@@ -172,7 +172,6 @@ variable {allowance capTarget : Rational} {minimum depthFloor stage : Nat} {box 
     Caps.AllSurfacePreparation.CapAttachment.ReciprocalGeometry
     attached)
 
-set_option genInjectivity false in
 /-- Cache the cap geometry, basis values and every source pair at one chosen refinement. The numerical bank is the one
 supplied at the common late stage. -/
 structure BasisRegularEnergy (capTarget : Fraction.Rational) where

@@ -75,7 +75,6 @@ variable {vertexCount faceCount : Nat} {faces : Fin faceCount → Stokes.Oriente
   {leftFamily rightFamily : Nat → Fin faceCount → PrimitiveSewing.PrimitiveValues 3}
 
 -- Preserve this original duplicated nominal/API name; the source formerly suppressed the linter module-wide.
-set_option genInjectivity false in
 /-- A common retained stage at which both original differential contact banks meet one area request.
 
 The stage lies above the supplied floor and carries separate geometric error certificates for the two input families. -/

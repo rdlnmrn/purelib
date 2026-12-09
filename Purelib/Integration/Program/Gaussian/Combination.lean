@@ -195,7 +195,6 @@ def outputSum_equivalent_geometricSum : ∀ programs : List RefinementProgram,
       head.output (outputSum tail) head.geometric (geometricSum tail)
       (Comparison.output_equivalent_geometric head) (outputSum_equivalent_geometricSum tail)
 
-set_option genInjectivity false in
 /-- A structural observation fold retains both original sums and their actual comparison. -/
 private structure GeometricFoldCache (programs : List RefinementProgram) where
   output : CoherentNamed
@@ -307,7 +306,6 @@ def outputSum_equivalent_of_samples_eq (left right : List RefinementProgram)
   exact (outputSum_equivalent_geometricSum left).trans
     (names.trans (outputSum_equivalent_geometricSum right).symm)
 
-set_option genInjectivity false in
 /-- Three cached original ordered folds with their comparison and exact fold identities. -/
 private structure AdditiveFolds {Item : Type} (source left right : Item → RefinementProgram)
     (word : List Item) where
@@ -711,7 +709,6 @@ theorem signedCopies_isZero_iff (programs : List RefinementProgram) (margin : Fr
     cases zero
     exact ⟨Equivalence.NamedEquivalent.refl _⟩
 
-set_option genInjectivity false in
 /-- Retain both actual original ordered output folds and their comparison, with exact original-fold identities.
 
 The structure contains existing coherent names and an existing operational
@@ -958,7 +955,6 @@ def outputSum_sewn_zero_ofOutputs {Item : Type} (program : Item → RefinementPr
       (Equivalence.NamedEquivalent.refl outerOutput.name) paired.2.val).trans
         (Arithmetic.Add.coherentAdd_zero_right outerOutput)))
 
-set_option genInjectivity false in
 /-- Three actual source folds with their original ordered-program identities and derived additive comparison. -/
 structure OutputSumAddition {Item : Type} (source left right : Item → RefinementProgram) (word : List Item) where
   /-- The retained actual source output fold. -/

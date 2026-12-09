@@ -98,7 +98,6 @@ variable {joiningFloor : Nat}
   (joiningData : RawJoiningSchedule (paired := paired) surfaceData sewingData joiningFloor)
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- Retained contact and remaining-band requests for a raw surface boundary.
 
 Keeps the original perimeter traces, both contact orientations and remaining-band bank, synchronized with the existing

@@ -56,7 +56,6 @@ the removable value at zero nor claims a global logarithm branch.
 
 namespace Purelib.Approximation.Gaussian.Logarithm.Quotient.Step
 
-set_option genInjectivity false in
 /-- One certified scheduler transition. Readiness acquisition is progress: it replaces one pending child by retained
 evidence and never recomputes it. -/
 inductive Progress (client :
@@ -101,7 +100,6 @@ inductive Progress (client :
 
 constructive_injectivity Progress
 
-set_option genInjectivity false in
 /-- Finite reachability contains only the current dependency-tree states, not an unbounded execution log. -/
 inductive Reachable {client :
     Client} : State
@@ -117,7 +115,6 @@ inductive Reachable {client :
 
 constructive_injectivity Reachable
 
-set_option genInjectivity false in
 /-- One global scheduler tick. -/
 inductive StepResult (client :
     Client) (current :

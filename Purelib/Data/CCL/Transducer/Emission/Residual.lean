@@ -15,7 +15,6 @@ import Purelib.Approximation.Gaussian.Enclosure.Residual
 import Purelib.Data.CCL.Encoding.Padding.Residual
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Process.Basic
-import Purelib.Approximation.Gaussian.Process.Apart.Based
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 public section
@@ -44,7 +43,7 @@ open Purelib.Data.Gaussian
 
 /-- Construct the original normalized-inverse loop state from its actual retained residual refinement.
 
-The original inverse preparation performs its own apartness refinement once.
+The inverse chart starts at the state certified by the retained residual ball.
 The returned mode retains that exact state, original count and upper bound.
 -/
 @[expose] def apartLoopState (current : Mode.Basic.ResidualState) (base : current.process.State)
@@ -56,31 +55,6 @@ The returned mode retains that exact state, original count and upper bound.
     state := Inverse.Scale.normalizedInverseInitial current.process base certificate current.count
     domain := Inverse.Scale.normalizedInverseLoopDomain current.process base certificate
       current.count current.upper (fun possible => current.upperBound (persists possible)) current.upperStrict }
-
-/-- Reconstruct the original inverse loop state using its already returned setup refinement.
-
-The supplied source state is bound to the original apartness target. The same
-inverse process, padding count and loop domain are retained without repeating
-that setup refinement or observing its source.
--/
-def apartLoopStateOfRefinement (current : Mode.Basic.ResidualState) (base : current.process.State)
-    (persists : ∀ {value}, current.process.Possible base value → current.process.Possible current.state value)
-    (certificate : Enclosure.Ball.Apart (current.process.ball base))
-    (retained : { state : current.process.State // state = current.process.refine base
-      ((Process.Apart.Based.possibleApartOfBall current.process base certificate).lowerSq / 12)
-      (Process.Apart.Based.possibleApartOfBall current.process base certificate).twelfth_pos }) :
-    { state : Mode.Basic.LoopState // state = apartLoopState current base persists certificate } :=
-  let prepared := Inverse.Scale.normalizedInverseInitialOfRefinement
-    current.process base certificate current.count retained
-  let assemble (state : (Inverse.Scale.normalizedInverseProcess
-      current.process base certificate current.count).State) : Mode.Basic.LoopState :=
-    { kind := .loop
-      count := current.count
-      process := Inverse.Scale.normalizedInverseProcess current.process base certificate current.count
-      state := state
-      domain := Inverse.Scale.normalizedInverseLoopDomain current.process base certificate
-        current.count current.upper (fun possible => current.upperBound (persists possible)) current.upperStrict }
-  ⟨assemble prepared.val, congrArg assemble prepared.property⟩
 
 /-- Read the exact original inverse state based at the successor padding refinement. -/
 @[expose] def residualApartLoopState (current : Mode.Basic.ResidualState)
@@ -94,10 +68,8 @@ namespace Selection
 
 /-- Prepare the original residual decision using its exact retained source observation.
 
-A small residual retains the same source state and cached observation. An
-apart residual prepares its original inverse state and its actual loop chunk
-once; the additional inverse-state refinement is included in its payment.
--/
+A small residual retains its source state and cached observation. A separated residual enters the
+inverse chart on that same state and pays for the nested loop observation. -/
 @[expose] def prepare {source : Process} (current : Mode.Basic.ResidualState)
     (route : Process.Route source current.process) (base : current.process.State)
     (observed : Process.Observation current.process base)
@@ -124,8 +96,9 @@ once; the additional inverse-state refinement is included in its payment.
   | .apart certificate =>
       let original : Enclosure.Ball.Apart (current.process.ball base) := observed.ballEq ▸ certificate
       let next := apartLoopState current base persists original
-      let nested := Loop.prepare next (.inverse route base original current.count)
-      ⟨nested.emission, nested.route, nested.observation, route.calls + nested.sourceCalls⟩
+      Loop.prepare next (.inverse route base original current.count)
+
+attribute [local irreducible] Loop.prepare Loop.loopStep Inverse.Scale.normalizedInverseProcess
 
 /-- Read back the original complete emission of a retained residual selection. -/
 theorem prepare_emission_eq {source : Process} (current : Mode.Basic.ResidualState)
@@ -151,21 +124,25 @@ theorem prepare_emission_eq {source : Process} (current : Mode.Basic.ResidualSta
       | .apart certificate => Loop.loopStep (apartLoopState current base persists (observed.ballEq ▸ certificate)) := by
   cases selected with
   | small certificate => rfl
-  | apart certificate => exact Loop.prepare_emission_eq _ _
+  | apart certificate =>
+    dsimp only [prepare]
+    exact Loop.prepare_emission_eq (apartLoopState current base persists (observed.ballEq ▸ certificate))
+        (.inverse route base (observed.ballEq ▸ certificate) current.count)
 
-/-- The paid work after selection is zero for padding and one setup refinement plus three loop calls for inversion. -/
+/-- The paid work after selection is zero for padding and three loop calls for inversion. -/
 theorem prepare_sourceCalls {source : Process} (current : Mode.Basic.ResidualState)
     (route : Process.Route source current.process) (base : current.process.State)
     (observed : Process.Observation current.process base)
     (persists : ∀ {value}, current.process.Possible base value → current.process.Possible current.state value)
     (selected : Enclosure.Residual.Decision observed.ball (Padding.Residual.paddingTarget (current.count + 1))) :
     (prepare current route base observed persists selected).sourceCalls =
-      match selected with | .small _ => 0 | .apart _ => 4 := by
+      match selected with | .small _ => 0 | .apart _ => 3 := by
   cases selected with
   | small certificate => rfl
   | apart certificate =>
-      change route.calls + (Loop.prepare _ _).sourceCalls = 4
-      exact congrArg₂ (· + ·) route.calls_eq_one (Loop.prepare_sourceCalls _ _)
+      dsimp only [prepare]
+      exact Loop.prepare_sourceCalls (apartLoopState current base persists (observed.ballEq ▸ certificate))
+        (.inverse route base (observed.ballEq ▸ certificate) current.count)
 
 end Selection
 
@@ -293,14 +270,14 @@ theorem prepare_emission_eq {source : Process} (current : Mode.Basic.ResidualSta
         (Process.Observation.unique _ _)
     _ = _ := by rewrite [Selection.prepare_emission_eq, Selection.prepare_emission_eq]; rfl
 
-/-- The actual residual preparation pays three calls for padding or seven calls for the original inverse transition.
+/-- The actual residual preparation pays three calls for padding or six calls for the original inverse transition.
 
 The retained small-or-apart decision determines the payment. The inverse
-case includes its extra original apart-state refinement and actual loop work.
+case reuses the residual state and pays for the nested loop observation.
 -/
 theorem prepare_sourceCalls {source : Process} (current : Mode.Basic.ResidualState)
     (route : Process.Route source current.process) :
-    (prepare current route).sourceCalls = 3 ∨ (prepare current route).sourceCalls = 7 := by
+    (prepare current route).sourceCalls = 3 ∨ (prepare current route).sourceCalls = 6 := by
   unfold prepare fromRefinement
   dsimp only
   rewrite [Process.Route.Refinement.sourceCalls_eq, Selection.prepare_sourceCalls]

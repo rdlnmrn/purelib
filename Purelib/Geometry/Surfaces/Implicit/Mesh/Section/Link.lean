@@ -19,7 +19,6 @@ open Purelib.Topology.Surface.Triangulation (Corner)
 variable {ambientCount faceCount : Nat} {values : Fin ambientCount → Rational}
   {source : Fin faceCount → Fin 3 → EdgeRoot values} {proposal : MeshProposal source}
 
-set_option genInjectivity false in
 /-- One directed side incidence at a retained section vertex.
 
 The rooted corner retains its actual original face and cyclic position.

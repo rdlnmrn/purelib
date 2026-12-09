@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder
+public import Purelib.Data.Rat.Interval.Basic
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Data.Gaussian.Norm.Coordinates
@@ -42,7 +43,6 @@ theorem betweenBudget_positive {first second : CoherentNamed} (original : Strict
   Bounds.Quarter.eighth_pos (Arithmetic.pow_pos_direct
     (Bounds.Quarter.quarter_pos original.positive) 2)
 
-set_option genInjectivity false in
 /-- An exact rational between two original strictly ordered coherent channels.
 
 The first input's actual paid observation determines the rational coordinate.
@@ -262,7 +262,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
 
-set_option genInjectivity false in
 /-- A smaller original endpoint gap and its same retained between-point request. -/
 structure NearFirst {first second : CoherentNamed} (original : Strict first second) where
   /-- The positive gap used by the retained request. -/
@@ -381,6 +380,77 @@ theorem near_separated {first second : CoherentNamed} (original small : Strict f
           (left.between.point - firstReading.re) - (secondReading.re - (-right.between.point)) := afterRight
       _ = (-right.between.point) - left.between.point := by ring1
   exact Arithmetic.lt_of_sub_pos_direct differencePositive
+
+open Purelib.Data.Gaussian.Basic (Canonical)
+
+/-- A strictly interior rational bracket with a paid displacement at each original endpoint.
+
+Every reading in each retained comparison state is within its requested coordinate distance of the new endpoint. -/
+structure InteriorBracket (first second : CoherentNamed) (leftRadius rightRadius : Fraction.Rational) where
+  /-- The two exact rational endpoints. -/
+  span : Interval.Bounds
+  /-- The rational endpoints are strictly separated. -/
+  separated : span.lower < span.upper
+  /-- The first channel lies strictly below the lower endpoint. -/
+  left : Strict first (Coherence.exact (⟨span.lower, 0⟩ : Canonical))
+  /-- The upper endpoint lies strictly below the second channel. -/
+  right : Strict (Coherence.exact (⟨span.upper, 0⟩ : Canonical)) second
+  /-- The paid first-state candidates stay close to the lower endpoint. -/
+  lower_close : ∀ {z}, first.name.process.Possible left.firstState z → (z.re - span.lower) ^ 2 ≤ leftRadius ^ 2
+  /-- The paid second-state candidates stay close to the upper endpoint. -/
+  upper_close : ∀ {z}, second.name.process.Possible right.secondState z → (z.re - span.upper) ^ 2 ≤ rightRadius ^ 2
+
+constructive_injectivity InteriorBracket
+
+/-- Choose interior rational endpoints at independently requested distances with one observation on each side. -/
+def interiorBracket {first second : CoherentNamed} (order : Strict first second)
+    {leftRadius rightRadius : Fraction.Rational} (leftPos : 0 < leftRadius) (rightPos : 0 < rightRadius) :
+    InteriorBracket first second leftRadius rightRadius := by
+  let small := order.withGap (order.gap / 4) (Bounds.Quarter.quarter_pos order.positive)
+    (Bounds.Quarter.quarter_lt_self order.positive).le
+  let near {a b : CoherentNamed} (h : Strict a b) (radius : Fraction.Rational) (positive : 0 < radius) :
+      NearFirst h :=
+    let gap := min radius h.gap
+    let pos := Fraction.Order.Basic.lt_min positive h.positive
+    let bound := Fraction.Order.Basic.min_le_right radius h.gap
+    let reduced := h.withGap gap pos bound
+    ⟨gap, pos, bound, reduced, rfl, reduced.between, rfl⟩
+  let lo := near small leftRadius leftPos
+  let hi := near small.reverseNeg rightRadius rightPos
+  have separated := order.near_separated small rfl rfl (le_refl _) lo small.reverseNeg rfl hi
+  let right : Strict (Coherence.exact (⟨-hi.between.point, 0⟩ : Canonical)) second := {
+    firstState := ()
+    firstPersists := fun h => h
+    secondState := hi.between.request.reading.state.source
+    secondPersists := by
+      intro z hz
+      have negative : second.neg.name.process.Possible hi.reduced.firstState (-z) :=
+        hi.between.request.reading.state.persists (show second.neg.name.process.Possible
+          hi.between.request.reading.state.source (-z) from ⟨z, hz, rfl⟩)
+      obtain ⟨v, member, same⟩ := negative
+      have original := (neg_neg z).symm.trans ((congrArg Neg.neg same).trans (neg_neg v))
+      exact original.symm ▸ order.secondPersists member
+    gap := hi.between.left.gap
+    positive := hi.between.left.positive
+    lower := by
+      intro x y hx hy
+      change x = _ at hx
+      subst x
+      have possible : second.neg.name.process.Possible hi.between.left.firstState (-y) :=
+        hi.between.left_state.symm ▸ (show second.neg.name.process.Possible hi.between.request.reading.state.source (-y)
+          from ⟨y, hy, rfl⟩)
+      have bound := hi.between.left.lower possible (y := ⟨hi.between.point, 0⟩) rfl
+      exact bound.trans_eq (by change hi.between.point - -y.re = y.re - -hi.between.point; ring1) }
+  refine ⟨⟨lo.between.point, -hi.between.point, separated.le⟩, separated, lo.between.left, right, ?_, ?_⟩
+  · intro z hz
+    have paid := lo.reduced.between_distance_sq (lo.between.left_state ▸ hz)
+    exact paid.trans (Arithmetic.pow_le_pow_direct lo.positive.le (Fraction.Order.Basic.min_le_left ..) 2)
+  · intro z hz
+    have possible : second.neg.name.process.Possible hi.between.request.reading.state.source (-z) := ⟨z, hz, rfl⟩
+    have paid := hi.reduced.between_distance_sq possible
+    exact (by change (z.re - -hi.between.point) ^ 2 = (-z.re - hi.between.point) ^ 2; ring1 :
+      (z.re - -hi.between.point) ^ 2 = ((-z).re - hi.between.point) ^ 2).trans_le
+      (paid.trans (Arithmetic.pow_le_pow_direct hi.positive.le (Fraction.Order.Basic.min_le_left ..) 2))
 
 end Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Strict
 

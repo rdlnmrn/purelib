@@ -25,7 +25,6 @@ public section
 
 namespace Purelib.RootIsolation.Owner.Bridge.Basic
 
-set_option genInjectivity false in
 /-- One rational winding-one owner carried by both endpoint polynomials of a
 finite path piece.  The connection field records the finite Rouché reason
 that these are two readings of the same local owner.

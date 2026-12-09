@@ -33,7 +33,6 @@ abbrev Scalar (retained : Separation input) := retained.prepared.stages.Scalar
 
 end Separation
 
-set_option genInjectivity false in
 /-- An original Gaussian side's actual factor towers, root origins, mapped source and original certified Bank.
 
 The final carrier is the same retained original tower algebra and has no

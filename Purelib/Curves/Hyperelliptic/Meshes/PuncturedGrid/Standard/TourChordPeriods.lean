@@ -103,7 +103,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     Cut.IntegralPairing.CutBoundaryWord lifted.cutBoundaryWord}
   {source : Differentials.Basic.Differential genus} {differential : Fin genus}
 
-set_option genInjectivity false in
 /-- The two original tour chains expressed through one retained chord-period bank.
 
 Keep each chain's physical correction and original integer weights with its component approximation. -/

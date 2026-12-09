@@ -87,7 +87,6 @@ theorem formOfFirst_eval (coordinates : RationalMap) (partials : RationalMap.Fir
     (norm : RationalFunction 2) (direction : Fin 2) : RationalFunction 2 :=
   formOfFirst coordinates partials.first norm direction
 
-set_option genInjectivity false in
 /-- Lazily cached turning coefficients, coordinate partials and exterior derivative of a frame-coordinate bank. -/
 structure TurningCaches (coordinates : RationalMap) (partialsCache : Thunk (RationalMap.Expressions coordinates))
     (norm : RationalFunction 2) where
@@ -109,7 +108,6 @@ structure TurningCaches (coordinates : RationalMap) (partialsCache : Thunk (Rati
 
 end FrameChange
 
-set_option genInjectivity false in
 /-- A varying rational expression refinement retaining the original scaled connection and metric pullback owners.
 
 The original `Gram.Frame` owns numeric pairing coordinates and its invertible

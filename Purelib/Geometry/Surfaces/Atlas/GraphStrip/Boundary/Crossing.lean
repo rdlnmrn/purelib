@@ -29,7 +29,6 @@ open Purelib.RationalFunctions.Multivariate (RationalFunction)
 @[expose] public def heightDifference (first second : RationalFunction 2) (x : Rational) : Rational :=
   ordinate second x - ordinate first x
 
-set_option genInjectivity false in
 /-- One isolated upper-envelope switch of two defined graphs over the original horizontal extent.
 
 The original graphs and interval remain indices. The strictly increasing
@@ -269,7 +268,6 @@ public theorem mem_box_of_different (crossing : UpperCrossing extent first secon
   crossing.mem_box_of_arc_ranges depth (crossing.box depth secondMono)
     (crossing.arcs_enclosed depth firstMono secondMono) cutInside point within different
 
-set_option genInjectivity false in
 /-- A bounded inspection of the same original crossing records its paid width or remaining uncertainty.
 
 A stop retains the actual bracket, the original arc expressions and their

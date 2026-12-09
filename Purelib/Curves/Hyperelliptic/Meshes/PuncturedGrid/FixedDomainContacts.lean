@@ -98,7 +98,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     CoveredTracedPath path owner}
   {differential : Differential genus} {parentSheet : Fin 2}
 
-set_option genInjectivity false in
 /-- Two original path entries compared on their supplied fixed face domains.
 
 Both entries consume the same retained covered path and parent cache, preserving actual root ownership and each face's

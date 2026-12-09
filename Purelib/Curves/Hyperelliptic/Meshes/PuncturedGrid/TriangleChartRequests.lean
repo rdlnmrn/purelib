@@ -77,7 +77,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {domains : Face.DomainBanks.FaceDomainBank frames base.faces.regulars}
     {differential : Differentials.Basic.Differential genus}
 
-set_option genInjectivity false in
 /-- A chart comparison from one positive original triangle source to its canonical edge route.
 
 The retained location certifies the exact projected source, so the comparison controls that source's actual increment.
@@ -187,7 +186,6 @@ end SourceChartRequest
 @[expose] def thirdSource (triangle : Fin mesh.triangles.length) :
   SewnPrimitiveContacts.SourceEdge mesh.triangles.length := ⟨triangle, 2, 0⟩
 
-set_option genInjectivity false in
 /-- Three original source chart comparisons with one paid triangle-boundary allowance.
 
 The retained common index suffices for every side, whose original increments telescope around the triangle. -/

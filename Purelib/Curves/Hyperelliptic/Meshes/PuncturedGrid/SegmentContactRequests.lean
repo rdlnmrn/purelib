@@ -163,7 +163,6 @@ theorem
 
 end Cut.PrimitiveBanks.LiftedMesh.SegmentComparison
 
-set_option genInjectivity false in
 /-- Generated contact geometry supplies its original common segment and cache. Neither face may independently prepare or
 select another root owner. -/
 structure SegmentContactRequests.SegmentContact (first last : LiftedMesh.SegmentFace mesh segment) (piece :

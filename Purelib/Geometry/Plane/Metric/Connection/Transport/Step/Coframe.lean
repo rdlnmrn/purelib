@@ -49,7 +49,6 @@ open Field.DeterminantFactor (Factorization frameExpressions inverseFrameExpress
     Matrix (RationalFunction 2) :=
   Matrix.map (fun coefficient => coefficient.compose (environment base)) (inverseFrameExpressions metric density)
 
-set_option genInjectivity false in
 /-- The original inverse coframe coefficients with their restricted derivative tables.
 
 Each table belongs to the corresponding coefficient of the inverse coframe
@@ -1046,7 +1045,6 @@ theorem normalizerTarget_radial {metric : Field} (base : RationalMap) (initial :
     data.positive.1.ne' initialPositive.ne' positive.ne' value
     (normalizerTarget_derivative base initial target original input baseDefined data initialPositive.ne' direction)
 
-set_option genInjectivity false in
 /-- A physical field realization retains its original inverse, coordinate map, actual curve and Differential.
 
 Both cached rational operands keep their exact original factory equations.

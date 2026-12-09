@@ -53,7 +53,6 @@ attribute [local instance high] SubNegMonoid.toNeg
 
 public section
 
-set_option genInjectivity false in
 /-- A certified Weierstrass analytic function element on the rational disk `D(center, radius)`,
 carrying coefficients `coeff k : ComplexVal` and an explicit rational Cauchy majorant `majorant`. -/
 structure AnalyticElement where

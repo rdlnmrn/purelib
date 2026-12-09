@@ -39,7 +39,6 @@ public section
 
 /-! ## Constructive finite groups and conjugation quandle functor -/
 
-set_option genInjectivity false in
 /-- A constructive finite group on `Fin m` with explicit unit, multiplication, inverse, and
 group axioms. -/
 structure FiniteGroup (m : Nat) where
@@ -142,7 +141,6 @@ theorem not_markovEquivalent_of_homCount_ne {m : Nat} (G : FiniteGroup m)
     ¬ Markov.Equivalent c₁ c₂ :=
   fun hEq => hNe (knotGroupHomCount_markov G hEq)
 
-set_option genInjectivity false in
 /-- Explicit certified homomorphism `φ : π₁(S³ \ c) → G` sending each braid meridian `x_i` to
 `meridian i` and satisfying every Artin–Wirtinger relation `β_c(meridian) = meridian`. -/
 structure KnotGroupHom {m : Nat} (G : FiniteGroup m) (c : Closure) where

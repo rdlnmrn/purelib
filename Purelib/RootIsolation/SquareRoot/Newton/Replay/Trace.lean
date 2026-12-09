@@ -33,7 +33,6 @@ An exhausted trace certifies only this finite attempt. -/
 
 namespace Purelib.RootIsolation.SquareRoot.Newton.Replay
 
-set_option genInjectivity false in
 /-- A finite exact replay of rounded square-root Newton search.
 
 The original fuel, grid and proposal remain indices; accepted values, rejected selections and checked inverse steps are

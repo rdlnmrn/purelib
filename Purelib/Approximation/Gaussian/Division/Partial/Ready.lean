@@ -56,7 +56,6 @@ def readyName (numerator denominator :
 
 end Ready
 
-set_option genInjectivity false in
 /-- A ready result records the exact state-indexed evidence from which its ordinary coherent quotient was constructed.
 -/
 structure Ready (numerator denominator :

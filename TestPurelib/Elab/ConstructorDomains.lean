@@ -8,7 +8,6 @@ namespace TestPurelib.Elab.ConstructorDomains
 
 universe u
 
-set_option genInjectivity false in
 /-- A scalar field with an original optional lower bound. -/
 structure Optional (minimum : Nat := 0) where
   /-- The retained scalar value. -/ value : Nat
@@ -16,7 +15,6 @@ structure Optional (minimum : Nat := 0) where
 
 constructive_injectivity Optional
 
-set_option genInjectivity false in
 /-- A scalar budget retaining its original automatic proof field. -/
 structure AutoBudget where
   /-- The retained budget. -/ budget : Nat
@@ -24,7 +22,6 @@ structure AutoBudget where
 
 constructive_injectivity AutoBudget
 
-set_option genInjectivity false in
 /-- A higher-universe state action with a polymorphic callback result. -/
 structure Polymorphic (State : Type u) where
   /-- The original polymorphic state restoration operation. -/ restore :
@@ -32,7 +29,6 @@ structure Polymorphic (State : Type u) where
 
 constructive_injectivity Polymorphic
 
-set_option genInjectivity false in
 /-- A scalar field retaining its original local type expression. -/
 structure LetField where
   /-- The original local type expression. -/ value : let carrier := Nat; carrier

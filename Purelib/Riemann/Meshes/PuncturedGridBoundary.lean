@@ -126,7 +126,6 @@ theorem boundary_eq_exterior_sub_holes (faces : PuncturedFaces bank) (values : E
   rw [regular, holes, sumValues_neg, ← faces.boundary_balance values]
   ring1
 
-set_option genInjectivity false in
 /-- Cached regular, inward-hole and exterior boundary readbacks with exact equations.
 
 Each value refers to the same retained grid partition and edge readings; the finite equations also validate externally

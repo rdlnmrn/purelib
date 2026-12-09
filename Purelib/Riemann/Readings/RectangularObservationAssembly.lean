@@ -262,7 +262,6 @@ end Purelib.Riemann.Meshes.RectangularObservationMesh.ObservationMesh
 
 namespace Purelib.Riemann.Readings.RectangularObservationAssembly.ObservationMesh
 
-set_option genInjectivity false in
 /-- Cached local-boundary, stitched-exterior, corrected-seam and internal-corner totals. -/
 structure ClippedBoundaryTotals where
   /-- The cached original sum of local observation-box boundaries. -/
@@ -277,7 +276,6 @@ structure ClippedBoundaryTotals where
 open Purelib.Data in
 open Purelib.Integration.Polynomial.Rectangle in
 open Purelib.Riemann.Periods in
-set_option genInjectivity false in
 /-- Exact evaluation and boundary-splitting laws for cached clipped-assembly totals. -/
 structure ClippedBoundaryTotalLaws (mesh : ObservationMesh cuts box)
     (values : Fin (columns + 1) → Fin (rows + 1) → Gaussian → PrimitivePoint)
@@ -300,7 +298,6 @@ structure ClippedBoundaryTotalLaws (mesh : ObservationMesh cuts box)
 open Purelib.Data in
 open Purelib.Integration.Polynomial.Rectangle in
 open Purelib.Riemann.Periods in
-set_option genInjectivity false in
 /-- Cached original cell sides and corners with the exact exterior, seam and corner decomposition.
 
 The cache equations retain the observation mesh, primitive values and original depth; the local total splits into three

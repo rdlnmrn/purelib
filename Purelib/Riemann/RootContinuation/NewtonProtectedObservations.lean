@@ -87,7 +87,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     branches higher}
 
 open Purelib in
-set_option genInjectivity false in
 /-- A protected clear region and contained observation energy for the original branch bank.
 
 The energy owner is indexed by the exact retained region box, so later Newton grids retain the same observation sites
@@ -145,7 +144,6 @@ theorem outside_band (observations : ProtectedObservations original) (site : Fin
     ((observations.energy.box_refines_region site).contains inside)
 
 open Purelib.Data.Gaussian in
-set_option genInjectivity false in
 /-- An original regular-face index whose cell contains the given observation point.
 
 The bounded position indexes the exact Newton grid's retained regular list, together with its original box-containment
@@ -229,7 +227,6 @@ variable {lifted : LiftedPuncturedGrid grid.punctured}
 open Purelib.Data.Gaussian in
 open Purelib.Riemann.Topology in
 open Purelib.Topology.Surface in
-set_option genInjectivity false in
 /-- An original sewn face trace retained for one protected regular triangle.
 
 The trace keeps the exact local and sewn primitive values, the original regular position, sheet and triangle half, and

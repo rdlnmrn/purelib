@@ -108,7 +108,6 @@ end EdgeCancellation
 
 namespace EdgeCancellation
 
-set_option genInjectivity false in
 /-- A reverse lookup either proves absence or returns the exact residual list and a reordering that moves the found
 occurrence to the front.
 
@@ -170,7 +169,6 @@ reversed edge is missing. -/
 
 end EdgeCancellation
 
-set_option genInjectivity false in
 /-- Cached boundary and internal edges with an exact incidence certificate. Generated schedules may fill this same
 interface with any checked reordering.
 

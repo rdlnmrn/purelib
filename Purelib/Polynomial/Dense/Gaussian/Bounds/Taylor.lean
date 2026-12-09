@@ -36,7 +36,6 @@ namespace Purelib.Polynomial.Dense.Gaussian.Bounds.Taylor
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Retain value, displacement and quadratic-remainder coefficients for a finite Horner scan.
 
 The three original rational fields bound accumulator quadrance, the squared

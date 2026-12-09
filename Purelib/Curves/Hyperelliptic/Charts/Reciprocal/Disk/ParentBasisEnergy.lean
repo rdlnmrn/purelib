@@ -110,7 +110,6 @@ variable {genus count index depth readingIndex floor minimum : Nat} {curve :
   {target energyTarget joinTarget : Coordinate} {energyFloor
     energyDepth joinFloor : Nat}
 
-set_option genInjectivity false in
 /-- Accuracy searches and bounds retained before any fan generation. -/
 structure BasisEnergyPreparation {edges : List ParameterEdge} {bank : Bank
   regular data edges} {owners : Owners bank}

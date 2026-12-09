@@ -150,7 +150,6 @@ theorem errorScale_nonnegative (data : Data patch count) : 0 ≤
 
 end Data
 
-set_option genInjectivity false in
 /-- One materialized source coefficient and primitive is shared by every reciprocal cell of a parent. The semantic
 equation is the refinement link. -/
 structure SourcePrimitive (data : Data patch count) (index : Nat) where
@@ -200,7 +199,6 @@ computes no new polynomial. -/
 
 end SourcePrimitive
 
-set_option genInjectivity false in
 /-- A reciprocal cell's cached inverse polynomial, differential coefficient, certified primitive and signed increment.
 
 All caches retain defining equalities to the original cover cell and common refinement index. -/
@@ -332,7 +330,6 @@ theorem increment_error (source : SourcePrimitive
 
 end CellPrimitive
 
-set_option genInjectivity false in
 /-- Cached reciprocal primitive data indexed by the original finite edge spine and one shared refinement stage.
 
 Each head retains its exact cover cell and the tail retains the remaining original edge occurrences. -/
@@ -485,7 +482,6 @@ end PrimitiveCells
 
 namespace Cover
 
-set_option genInjectivity false in
 /-- Increment readback, geometric error-bound and closeness laws for a whole-parent cover request. -/
 structure RequestLaws (cover : Cover data) (target : Coordinate) (index : Nat)
     (source : SourcePrimitive data index) (cells : PrimitiveCells data index cover.mesh.edges)
@@ -502,7 +498,6 @@ structure RequestLaws (cover : Cover data) (target : Coordinate) (index : Nat)
   /-- The squared norm of the retained source-minus-reciprocal discrepancy satisfies the cached bound. -/
   close : Basic.normSq (sourceIncrement - reciprocalIncrement) ≤ error
 
-set_option genInjectivity false in
 /-- A requested whole-parent comparison retaining one source primitive and the complete original reciprocal cover.
 
 The cached increments share a polynomial stage and carry their exact geometric discrepancy bound and target payment. -/
@@ -585,7 +580,6 @@ end Cover
 
 namespace ParentCovers
 
-set_option genInjectivity false in
 /-- Requested primitive data follows the same original parent/cover spine. -/
 inductive Requests (target : Coordinate) : {parents : List
   (CenteredEdge curve differential)} → ParentCovers parents → Type 2
@@ -687,7 +681,6 @@ theorem errors_bounded {target : Coordinate} {parents : List
 
 end Requests
 
-set_option genInjectivity false in
 /-- Per-parent budget, integral readback, aggregate error and closeness laws for a parent-cover request. -/
 structure RequestLaws {parents : List (CenteredEdge curve differential)} (covers : ParentCovers parents)
     (target localTarget : Coordinate) (requests : Requests localTarget covers)
@@ -705,7 +698,6 @@ structure RequestLaws {parents : List (CenteredEdge curve differential)} (covers
   /-- The squared norm of the retained source-minus-reciprocal discrepancy satisfies the cached bound. -/
   close : Basic.normSq (sourceIntegral - reciprocalIntegral) ≤ error
 
-set_option genInjectivity false in
 /-- A finite requested comparison of the original source and reciprocal primitive sums.
 
 Each parent keeps its original cover, while the aggregate budget pays the exact squared parent count. -/

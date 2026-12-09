@@ -74,7 +74,6 @@ public theorem sweepRoot_within (time : Rational) (within : 0 ≤ time ∧ time 
   let last := rootMidpoint (arc.sweepPort true).bracket.interval
   (1 - time) * first + time * last
 
-set_option genInjectivity false in
 /-- Two split parameters and the support band of their original physical Cartesian fiber. -/
 public structure SweepAnchor where
   /-- The common lower physical wall of the supported map. -/
@@ -106,7 +105,6 @@ public def middleAnchor (steps : Nat) : SweepAnchor :=
   let pivot := axisSpan axis cell.sample.box
   ⟨pivot.lower, arc.sweepChord (1 / 2), rootMidpoint root.interval, pivot.upper⟩
 
-set_option genInjectivity false in
 /-- A sampled profile retains the original two port anchors and one directly checked original interior sample. -/
 public structure SweepProfile (steps : Nat) where
   /-- The cached original entering anchor. -/
@@ -122,7 +120,6 @@ public structure SweepProfile (steps : Nat) where
   /-- The cached anchor uses the original last physical port. -/
   last_eq : last.val = arc.outerAnchor true steps
 
-set_option genInjectivity false in
 /-- An unresolved local profile retains the three actual attempted comparisons on its original sweep. -/
 public inductive SweepProfileCheck (steps : Nat)
   | ready (profile : SweepProfile arc steps)

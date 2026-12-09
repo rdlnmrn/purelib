@@ -25,7 +25,6 @@ theorem DualSolution.excludesRay {p : Program m n} (y : p.DualSolution) (ray : p
     (dot_transpose p.matrix y.point ray.vector).trans (dot_zero_of_right y.point ray.kernel)
   exact ray.improves.not_ge (zero.symm.trans_le lower)
 
-set_option genInjectivity false in
 /-- A primal and dual optimizer for the same program with a common attained objective. -/
 structure OptimalPair (p : Program m n) where
   /-- The attaining primal point. -/

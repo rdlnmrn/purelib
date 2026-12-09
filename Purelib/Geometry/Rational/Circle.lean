@@ -50,7 +50,6 @@ public theorem inside_boundingBox {point : Canonical} (unit : Canonical.normSq p
   exact ⟨Rat.Quadratic.neg_one_le_of_sq_le_one realSquare, Rat.Quadratic.le_one_of_sq_le_one realSquare,
     Rat.Quadratic.neg_one_le_of_sq_le_one imaginarySquare, Rat.Quadratic.le_one_of_sq_le_one imaginarySquare⟩
 
-set_option genInjectivity false in
 /-- Defining construction equations linking a retained circle retraction to its original Gaussian rational. -/
 public structure RetractionEquations (source : Canonical) (sign : Rational) (denominator : Canonical)
     (denominatorNorm : Rational) (numerator point : Canonical) : Prop where
@@ -65,7 +64,6 @@ public structure RetractionEquations (source : Canonical) (sign : Rational) (den
   /-- The point is the actual quotient of the retained numerator and denominator. -/
   point_eq : point = numerator * denominator⁻¹
 
-set_option genInjectivity false in
 /-- Sign alignment, denominator separation, unit-circle membership and displacement bounds for `Retraction`. -/
 public structure RetractionBounds (source : Canonical) (sign : Rational) (denominator : Canonical)
     (denominatorNorm : Rational) (point : Canonical) : Prop where
@@ -82,7 +80,6 @@ public structure RetractionBounds (source : Canonical) (sign : Rational) (denomi
   /-- The displacement quadrance is bounded by the squared original norm defect. -/
   distance_le : Canonical.normSq (source - point) ≤ (Canonical.normSq source - 1) ^ 2
 
-set_option genInjectivity false in
 /-- A retained rational unit-circle point near one original Gaussian rational.
 
 The sign, numerator, denominator and quotient retain their exact construction

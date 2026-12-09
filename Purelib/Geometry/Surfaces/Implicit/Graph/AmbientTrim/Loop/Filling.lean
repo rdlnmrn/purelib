@@ -23,7 +23,6 @@ variable {source : Canonical → Rational} {original : Observation mesh source} 
 variable {clip : ClipObservation original (ambientTrimPolynomial height normal ambient)}
 variable {bank : PieceBank clip contactDepth} (cycle : OrderedContact bank)
 
-set_option genInjectivity false in
 /-- The original area leaves and contact-window outcomes in one checked original order.
 
 Every original area occurrence keeps its original classification and index,

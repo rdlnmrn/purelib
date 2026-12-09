@@ -1,4 +1,5 @@
 module
+import Purelib.Approximation.Gaussian.Equivalence.NamedComparison
 
 public import Purelib.Approximation.Gaussian.Acquisition.Expression.Checked.Acquisition
 import Purelib.Riemann.RootContinuation.CoherentRoot.Reality
@@ -51,6 +52,8 @@ import Purelib.System.FilePath
 /-! # Independent intrinsic multiplicity-site owners at the same positive quadratic root -/
 
 namespace TestPurelib.Approximation.Gaussian.MultiplicityAdmission
+
+open Purelib.Approximation.Gaussian.Equivalence (NamedComparison)
 
 open Purelib.RootIsolation.Multiplicity
 open Purelib.Data.Gaussian
@@ -336,7 +339,7 @@ public def check : IO Unit := do
 open TestPurelib.Approximation.Gaussian.NameAgreement (checkAgreement)
 
 /-- Read an equality classification without unfolding the indexed original input owners in an IO match. -/
-private def comparisonEqual {first second : CoherentNamed} : Algebraic.Comparison first second → Bool
+private def comparisonEqual {first second : CoherentNamed} : NamedComparison first second → Bool
   | .equal _ => true
   | .distinct _ _ => false
 
@@ -875,6 +878,12 @@ private abbrev StateReaderAllocation :=
     (List (CoherentRoot.StateCache.Entry track) → IO Unit) → (index : Nat) → IO (State root index)) →
   List (CoherentRoot.StateCache.Entry track) → IO ((index : Nat) → IO (State root index))
 
+/-- Positivity of `64` in rational coordinates, factored outside `checkIndependentWith`. -/
+private theorem sixtyFour_pos : (0 : Rational) < 64 := by decide +kernel
+
+/-- Positivity of `1` in rational coordinates, factored outside `checkIndependentWith`. -/
+private theorem one_pos : (0 : Rational) < 1 := by decide
+
 /-- Execute computed equality and separation for independent nonnested roots of different displayed squarefree inputs.
 
 No success, common interior, formal coefficient equality or matching owner is
@@ -905,9 +914,9 @@ private def checkIndependentWith (allocate : StateReaderAllocation)
               fun stage => pure ⟨originalEqual.root.stateAt stage, rfl⟩)
           | some (columns, winding, directory) => do
               let pElimination : Thunk (FTA.Squarefree.Input.Elimination focusedInput) := Thunk.mk fun _ =>
-                FTA.Squarefree.Input.Elimination.ofCertificate focusedInput elimination rfl
+                FTA.Squarefree.Input.Elimination.ofInput focusedInput
               let qElimination : Thunk (FTA.Squarefree.Input.Elimination expandedFocusedInput) := Thunk.mk fun _ =>
-                FTA.Squarefree.Input.Elimination.ofCertificate expandedFocusedInput expandedElimination rfl
+                FTA.Squarefree.Input.Elimination.ofInput expandedFocusedInput
               let left ← allocate (track := firstSite.track) first.root
                 (readStateWith (track := firstSite.track) first.root
                   (nextState (track := firstSite.track) first.root focusedInput pElimination
@@ -1041,7 +1050,7 @@ private def checkIndependentWith (allocate : StateReaderAllocation)
       let leftStart := if coarse then 0 else 2
       let rightStart := if coarse then 1 else 3
       let accuracy : {value : Rational // 0 < value} :=
-        if coarse then ⟨64, by decide +kernel⟩ else ⟨1, by decide +kernel⟩
+        if coarse then ⟨64, sixtyFour_pos⟩ else ⟨1, one_pos⟩
       progress s!"multiplicity: consume the retained production difference-zero request at starts \
         {leftStart}/{rightStart}, tolerance {IntegrationCheckpoint.fractionText accuracy.val}"
       let request := zero.compare leftStart rightStart accuracy.val accuracy.property
@@ -1113,7 +1122,6 @@ public unsafe def checkIndependent (restore : Option StateRestorer := none)
     (coarse : Bool := false) : IO Unit :=
   checkIndependentWith @stateReader restore controls coarse
 
-set_option genInjectivity false in
 /-- One original dependent root index, its admission, shared state readers and actual stored algebraic Sidecar.
 
 The complete Sidecar equation binds the original result, attachment and site
@@ -1594,9 +1602,9 @@ private def checkHigherAdmissionsWith (allocate : StateReaderAllocation)
                 fun stage => pure ⟨threeRealization.root.stateAt stage, rfl⟩)
           | some (columns, winding, directory) => do
               let pElimination : Thunk (FTA.Squarefree.Input.Elimination focusedInput) := Thunk.mk fun _ =>
-                FTA.Squarefree.Input.Elimination.ofCertificate focusedInput elimination rfl
+                FTA.Squarefree.Input.Elimination.ofInput focusedInput
               let qElimination : Thunk (FTA.Squarefree.Input.Elimination expandedFocusedInput) := Thunk.mk fun _ =>
-                FTA.Squarefree.Input.Elimination.ofCertificate expandedFocusedInput expandedElimination rfl
+                FTA.Squarefree.Input.Elimination.ofInput expandedFocusedInput
               let pStates ← allocate (track := firstSite.track) first.root
                 (readStateWith (track := firstSite.track) first.root
                 (nextState (track := firstSite.track) first.root focusedInput pElimination

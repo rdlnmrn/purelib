@@ -111,7 +111,6 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
 
 namespace AreaRequest.Evaluation
 
-set_option genInjectivity false in
 /-- A paid homogeneous energy request on the actual retained root-chart path.
 
 It caches each segment's basis fan and complete budget, with the original segment order and common radial refinement
@@ -234,7 +233,6 @@ theorem area_lower_target (energy :
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartBasisRequest.AreaRequest.Evaluation.RequestedBasisEnergy
   in
-set_option genInjectivity false in
 /-- Retain the computed boundary area for subsequent joining comparisons. -/
 structure Sample (energy :
   RequestedBasisEnergy path polynomials

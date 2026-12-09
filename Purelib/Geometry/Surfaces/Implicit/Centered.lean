@@ -107,7 +107,6 @@ private theorem leaf_width_sq_le (depth : Nat) (parent child : Box)
   exact Arithmetic.mul_le_mul_direct rateSqLe (width_le parent coordinate)
     (Arithmetic.sq_nonneg_direct _) enlargedNonneg
 
-set_option genInjectivity false in
 /-- Cached coefficient variation data for the original equation and its original partials. -/
 public structure CenteredModel (equation : Sparse Rational 3) (box : Box) where
   /-- The four input polynomials in their original equation and coordinate order. -/
@@ -194,7 +193,6 @@ public theorem allowance_le {equation : Sparse Rational 3} {box : Box} (model : 
 
 end CenteredModel
 
-set_option genInjectivity false in
 /-- The four actual leaf-anchor values paired with the original variation allowance. -/
 public structure CenteredInspection {equation : Sparse Rational 3} {box : Box}
     (model : CenteredModel equation box) (leaf : Box) where
@@ -218,7 +216,6 @@ public def observe (model : CenteredModel equation box) (leaf : Box) : CenteredI
   ⟨VectorData.Basic.vectorOfFn entries, VectorData.Basic.vectorOfFn_apply entries,
     model.slope * boxWidthSq leaf, rfl⟩
 
-set_option genInjectivity false in
 /-- A centered sign check certifies one original source or keeps all unresolved obligations. -/
 public inductive Outcome (observed : CenteredInspection model leaf) where
   /-- A retained original sample square strictly exceeds the displacement allowance. -/

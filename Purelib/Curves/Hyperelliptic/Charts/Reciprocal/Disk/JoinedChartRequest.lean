@@ -77,7 +77,6 @@ variable {genus count : Nat} {curve : Basic.HyperellipticCurve genus} {different
   {regular : RegularBounds.Data cap} {cover :
     UniformReciprocalCover.Cover data}
 
-set_option genInjectivity false in
 /-- A paid chart replacement of the original joined exterior parent.
 
 Retain both original requests, their common model stage and the required spatial depth. -/
@@ -132,7 +131,6 @@ theorem floor_le (request : JoinedChartRequest prepared
   rw [request.index_eq]
   exact request.joined.floor_le.trans (Data.Nat.Order.le_max_left _ _)
 
-set_option genInjectivity false in
 /-- The actual replacement chart plans for the supplied original cap sample and a sufficient shared reading stage. -/
 structure Plan (request : JoinedChartRequest prepared
   totalTarget areaTarget floor)
@@ -166,7 +164,6 @@ variable {depth readingIndex : Nat} {originalTarget : Normalization.InverseRootP
   {original : ReciprocalBoundaryArea.Cover.AreaRequest cover depth originalTarget}
   {capSample : Cap.Primitives.Sample cap differential original.index box}
 
-set_option genInjectivity false in
 /-- The complete original joined-parent comparison with its actual replacement vertices.
 
 Retain shared endpoint-reading identities and the paid total and area bounds. -/

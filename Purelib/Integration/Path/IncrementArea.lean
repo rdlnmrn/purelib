@@ -324,7 +324,6 @@ end
 
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Path in
-set_option genInjectivity false in
 /-- Cached total displacement and zero-start area for the exact ordered increment list.
 
 Both caches retain defining equalities to the original list operations, allowing assembly to reuse the stored readings.

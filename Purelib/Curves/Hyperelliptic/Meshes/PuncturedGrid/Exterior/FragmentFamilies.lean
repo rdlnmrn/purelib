@@ -246,7 +246,6 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.FragmentFam
   PrimitivePoint :=
   ((fragments.map OwnedFragment.pair).map Prod.snd).flatten
 
-set_option genInjectivity false in
 /-- A retained parent and its selected source piece, shared by a physical piece and the owner junction immediately
 following it. -/
 structure LocatedSourceBlock (evaluated : ParentEvaluation plan sample otherSample fine)
@@ -392,7 +391,6 @@ end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.FragmentFamilies.
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.FragmentFamilies
 
-set_option genInjectivity false in
 /-- The original certified piece and junction banks with cached ordered fragments, source increments, source area and
 aggregate error.
 

@@ -184,7 +184,6 @@ private theorem not_simultaneously_small (f g : Basic.DenseBivariate Canonical) 
   rw [Rat.Fraction.Field.mul_comm] at lower
   exact not_lt_of_ge (floorBound.trans lower) paid
 
-set_option genInjectivity false in
 /-- One retained derivative-separation threshold common to the original specialized fibres.
 
 The exact resultant floor and the displayed common parameter and fibre boxes

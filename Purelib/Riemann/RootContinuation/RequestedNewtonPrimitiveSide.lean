@@ -78,7 +78,6 @@ open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
 open Purelib.Riemann.Readings in
-set_option genInjectivity false in
 /-- Cached original primitive and numerical path summaries with paid area and endpoint errors.
 
 The retained local target and requested parent bank index both actual increment lists, with separate guarantees against

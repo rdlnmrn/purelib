@@ -28,7 +28,6 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Geometry.Rational (Box)
 
-set_option genInjectivity false in
 /-- One actual original even-quartic residual and its retained local box after a shared stage `floor`. -/
 structure TailBox {a b : Rational} {channel : CoherentNamed}
     (original : Residual (Gaussian.EvenQuartic.polynomial a b) channel) (floor : Nat) where
@@ -43,7 +42,6 @@ structure TailBox {a b : Rational} {channel : CoherentNamed}
 
 constructive_injectivity TailBox
 
-set_option genInjectivity false in
 /-- Two actual original residuals with their retained local tails and computed divided-difference interval.
 
 Both supplied input records remain stored with their identities. Their
@@ -66,7 +64,6 @@ structure Attempt {a b : Rational} {firstChannel secondChannel : CoherentNamed}
 
 constructive_injectivity Attempt
 
-set_option genInjectivity false in
 /-- The same finite original-tail attempt whose computed divided-difference gap is positive. -/
 structure Certificate {a b : Rational} {firstChannel secondChannel : CoherentNamed}
     (first : Residual (Gaussian.EvenQuartic.polynomial a b) firstChannel)
@@ -163,7 +160,6 @@ def equivalent (certificate : Certificate first second) : NamedEquivalent firstC
 
 end Certificate
 
-set_option genInjectivity false in
 /-- A computed local gap comparison or the unresolved sufficient test on its same actual original inputs. -/
 inductive Outcome {a b : Rational} {firstChannel secondChannel : CoherentNamed}
     (first : Residual (Gaussian.EvenQuartic.polynomial a b) firstChannel)

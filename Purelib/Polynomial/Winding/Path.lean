@@ -35,7 +35,6 @@ open Purelib.Polynomial.Dense.Rational.CauchyIndex
 open Purelib.Polynomial.Dense.Rational.Pair.Product (productReal productImag eval_productReal eval_productImag)
 open Purelib.Polynomial.Clearance.Pair.Basic (Certificate)
 
-set_option genInjectivity false in
 /-- One oriented polynomial edge `(realPart, imagPart)` on `[lower, upper]` with uniform sum-of-squares clearance. -/
 structure ClearEdge where
   /-- Rational polynomial for the real coordinate. -/
@@ -244,7 +243,6 @@ theorem positiveDot_of_normSq_lt {z w : Canonical} (dom : normSq (w - z) < normS
 
 end ClearEdge
 
-set_option genInjectivity false in
 /-- Open chain of clear edges whose consecutive evaluated endpoints match exactly. -/
 inductive ClearChain : Canonical → Canonical → Type where
   /-- Empty chain starting and ending at the same point. -/
@@ -333,7 +331,6 @@ def phaseFormula : {a b : Canonical} → (chain : ClearChain a b) →
 
 end ClearChain
 
-set_option genInjectivity false in
 /-- A closed loop of joined clear polynomial edges returning to its base value. -/
 structure ClosedLoop where
   /-- Base Gaussian value at which the loop begins and closes. -/
@@ -392,7 +389,6 @@ theorem reverse_winding (loop : ClosedLoop) : loop.reverse.winding = -loop.windi
 
 end ClosedLoop
 
-set_option genInjectivity false in
 /-- Synchronized pair of open clear chains with matching parameter intervals and orientations. -/
 inductive SyncChains : {a1 b1 a2 b2 : Canonical} → ClearChain a1 b1 → ClearChain a2 b2 → Type where
   /-- Two empty chains are synchronized. -/
@@ -653,7 +649,6 @@ theorem ClosedLoop.rect4_rawWinding (base : Canonical) (e1 e2 e3 e4 : ClearEdge)
   change e1.rawIndex + (e2.rawIndex + (e3.rawIndex + (e4.rawIndex + 0))) = _
   ring1
 
-set_option genInjectivity false in
 /-- Synchronization witness certifying that two `ClearEdge`s share their parameter interval and orientation. -/
 structure EdgeSync (a c : ClearEdge) : Prop where
   /-- Lower parameter endpoints agree. -/

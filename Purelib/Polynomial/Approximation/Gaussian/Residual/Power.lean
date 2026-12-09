@@ -51,7 +51,6 @@ def powerIdentity (residual : Residual polynomial channel) (parameter : Canonica
     (Equivalence.NamedEquivalent.refl _) negative
   exact Coherent.Additive.equivalent_of_sub_zero power exactParameter (replaceNegative.trans zeroDifference)
 
-set_option genInjectivity false in
 /-- The actual polynomial's checked monic pure-power form or its proved coefficient mismatch.
 
 Degree and parameter are read from the same retained polynomial. A successful

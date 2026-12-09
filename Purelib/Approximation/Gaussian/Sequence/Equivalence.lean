@@ -9,6 +9,10 @@ import Purelib.Approximation.Gaussian.Sequence
 
 import Purelib.Data.Nat.Order
 import Purelib.Data.Gaussian.Basic
+import Purelib.Data.Gaussian.Norm.Bounds
+import Purelib.Data.Rat.Fraction.Order.Field
+import Purelib.Data.Rat.Fraction.Field
+import Purelib.Tactic.Ring
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -56,6 +60,34 @@ error bookkeeping. -/
           intro leftLater rightLater leftOrder rightOrder
           rw [← samples rightLater]
           exact comparison.close leftOrder rightOrder }
+
+open Purelib.Data.Gaussian
+open Purelib.Data.Rat
+
+/-- Arbitrarily late pairs of close samples suffice for operational equivalence.
+
+Each stream answers one ordinary accuracy request. The two late witnesses may have different
+indices and are used only to prove the tail estimate at the returned stages. -/
+def equivalent_of_cofinal_samples (left right : ApproximationData)
+    (close : ∀ (start : Nat) (tolerance : Fraction.Rational), 0 < tolerance →
+      ∃ i j, start ≤ i ∧ start ≤ j ∧ Norm.Basic.normSq (left.sample i - right.sample j) ≤ tolerance) :
+    Equivalent left right where
+  compare leftStart rightStart target positive := by
+    let tolerance := target / 10
+    have pos : 0 < tolerance := Fraction.Order.Field.div_pos_direct positive (by decide)
+    let first := (Equivalent.refl left).compare leftStart leftStart tolerance pos
+    let last := (Equivalent.refl right).compare rightStart rightStart tolerance pos
+    refine ⟨first.leftIndex, last.rightIndex, first.left_ge, last.right_ge, ?_⟩
+    intro a b ha hb
+    obtain ⟨i, j, hi, hj, middle⟩ := close (Nat.max first.rightIndex last.leftIndex) tolerance pos
+    have front := first.close ha ((Purelib.Data.Nat.Order.le_max_left ..).trans hi)
+    have back := last.close ((Purelib.Data.Nat.Order.le_max_right ..).trans hj) hb
+    have total := Norm.Bounds.normSq_sub_le_weighted_sum (left.sample a) (left.sample i) (right.sample j)
+      (right.sample b) _ tolerance tolerance (le_refl _) middle back.le
+    have bound := Fraction.Order.Arithmetic.mul_lt_mul_of_pos_left_direct (by decide : (0 : Fraction.Rational) < 2)
+      (Fraction.Order.Arithmetic.add_lt_add_right_direct front (2 * (tolerance + tolerance)))
+    exact (total.trans_lt bound).trans_eq ((by ring1 : 2 * (tolerance + 2 * (tolerance + tolerance)) =
+      tolerance * 10).trans (Fraction.Field.div_mul_cancel_of_ne target 10 (by decide)))
 
 /-- Compare an original approximation with an exact constant from its geometric sample bounds.
 
@@ -182,19 +214,33 @@ process keeps the caller's original starting index.
     (value : Gaussian.Basic.Canonical) (scale : Fraction.Rational) (nonnegative : 0 ≤ scale)
     (residual : ∀ index, Gaussian.Norm.Basic.normSq (source.sample index - value) ≤
       quarterRadius scale index) :
+    Equivalent source (Constant.constantApproximation value) :=
+  Sequence.Equivalence.equivalent_constant source value scale nonnegative residual
+
+/-- A geometric residual compares a sample stream to its exact value at one common stage.
+
+The finite search starts beyond both requests. Both output indices are the same,
+and the original residual controls every subsequent sample.
+-/
+@[expose] def Equivalent.of_geometric_residual_common (source : ApproximationData)
+    (value : Gaussian.Basic.Canonical) (scale : Fraction.Rational) (nonnegative : 0 ≤ scale)
+    (residual : ∀ index, Gaussian.Norm.Basic.normSq (source.sample index - value) ≤
+      quarterRadius scale index) :
     Equivalent source (Constant.constantApproximation value) where
-  compare := by
-    intro leftStart rightStart target positive
-    let index := Geometric.Search.firstQuarterBelow scale leftStart target
-    have small := Geometric.Search.firstQuarterBelow_accurate scale nonnegative leftStart target positive
-    exact
-      { leftIndex := index
-        rightIndex := rightStart
-        left_ge := Geometric.Search.firstQuarterBelow_ge scale leftStart target
-        right_ge := Nat.le_refl rightStart
-        close := by
-          intro later _rightLater order _rightOrder
-          exact (residual later).trans_lt
-            ((quarterRadius_antitone nonnegative order).trans_lt small) }
+  compare left right target positive := by
+    let start := max left right
+    let comparison := (Equivalent.of_geometric_residual source value scale nonnegative residual).compare
+      start right target positive
+    have leftLe : left ≤ start := by
+      change left ≤ max left right
+      rw [Purelib.Data.Nat.Order.max_eq_natMax]
+      exact Purelib.Data.Nat.Order.le_max_left _ _
+    have rightLe : right ≤ start := by
+      change right ≤ max left right
+      rw [Purelib.Data.Nat.Order.max_eq_natMax]
+      exact Purelib.Data.Nat.Order.le_max_right _ _
+    exact ⟨comparison.leftIndex, comparison.leftIndex, leftLe.trans comparison.left_ge,
+      rightLe.trans comparison.left_ge,
+      fun le _ => comparison.close (rightLater := comparison.rightIndex) le (Nat.le_refl comparison.rightIndex)⟩
 
 end Purelib.Approximation.Gaussian.Equivalence

@@ -36,7 +36,6 @@ namespace Purelib.Approximation
 namespace Bound
 end Bound
 
-set_option genInjectivity false in
 /-- A finite rational enclosure process with an executable operation that separates its putative value from each
 individually supplied rational. -/
 structure RationalGapProcess where

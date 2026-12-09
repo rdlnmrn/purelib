@@ -88,7 +88,6 @@ open Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 
 open Purelib.Riemann.Topology.PreparedSurfaceCoercivity
 
-set_option genInjectivity false in
 open Purelib.Data in
 open Purelib.Geometry.Rational (Box) in
 open Purelib.Geometry.Rectangle.Partition in
@@ -194,7 +193,6 @@ end PrimitiveBoxSurface
 
 namespace PrimitiveBoxSurface
 
-set_option genInjectivity false in
 open Purelib.Data in
 open Purelib.Polynomial.Dense.Gaussian.Basic in
 /-- A retained point owner and one actual operational root reading at a specified index.
@@ -296,7 +294,6 @@ variable {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.Coe
   {preflight : PrimitiveBasisPreflight patch count} {box : Geometry.Rational.Box} {target :
     Data.Rat.Fraction.Rational}
 
-set_option genInjectivity false in
 open Purelib.Data in
 /-- A finite root-reading bank indexed by the actual retained triangle faces.
 

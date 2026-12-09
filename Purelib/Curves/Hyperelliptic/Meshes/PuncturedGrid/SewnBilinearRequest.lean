@@ -124,7 +124,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     FaceDomainBank frames faces.regulars}
   {i j : Fin genus}
 
-set_option genInjectivity false in
 /-- The original paired differential magnitude and contact preparations on one retained sewn polygon. -/
 structure BilinearPreparation (polygon : SinglePolygon forest)
     (domains : FaceDomainBank frames faces.regulars) (i j : Fin genus) where
@@ -154,7 +153,6 @@ variable {polygon : SinglePolygon forest}
     ContactPreparations.ofAssembly contacts (PeriodMatrix.standardDifferential i) domains,
     ContactPreparations.ofAssembly contacts (PeriodMatrix.standardDifferential j) domains⟩
 
-set_option genInjectivity false in
 /-- A paid paired sewing-area budget and both contact requests on the original preparation. -/
 structure Request (prepared : BilinearPreparation polygon
   domains i j) (target : Coordinate) (floor : Nat) where

@@ -53,7 +53,6 @@ public theorem projectionCap_nonneg (prepared : SectionInput.Prepared input equa
     0 ≤ projectionCap prepared :=
   (prepared.sections.projectionGapRate_nonneg prepared.clearance 0).trans (projectionRate_le_cap prepared 0)
 
-set_option genInjectivity false in
 /-- A retained rational anchor and a paid collar for the later original named samples.
 
 Every later sample stays within half the displacement budget of that

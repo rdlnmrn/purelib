@@ -171,7 +171,6 @@ public theorem image_denominator (strip : GraphStrip) (side : Index) (time : Rat
   exact Sparse.eval_congr _ _ _ read
 
 attribute [local irreducible] image in
-set_option genInjectivity false in
 /-- The actual restricted side curve and its saved formal differential of the same original image map. -/
 public structure Side (strip : GraphStrip) (side : Index) where
   /-- The common-denominator restriction of the original image map. -/
@@ -473,7 +472,6 @@ public def directionClearance {edge : PolynomialEdge} {interval : Bounds}
     (paid : 0 < attempt.result.normFloor) : Pair.Basic.Certificate edge.realPart edge.imagPart interval :=
   ⟨attempt.result.normFloor, paid, fun _ inside => attempt.result.cover.norm_le inside⟩
 
-set_option genInjectivity false in
 /-- The original curved-side direction check either saves its full scan or retains every unresolved leaf. -/
 public inductive Side.Scan {strip : GraphStrip} {side : Index} {saved : Side strip side}
     (prepared : Prepared saved.differential.tangentCurve 0 1) {parameter : Rational} (positive : 0 < parameter)

@@ -44,7 +44,6 @@ variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
   {lifted : FaceLift prepared index weights}
   {first : DerivativeRanges equation (input.partition.leaves.get (divNat lifted.cell))}
 
-set_option genInjectivity false in
 /-- The retained actual period expression and its two original squared Horner bounds. -/
 public structure PeriodRefinement (lifted : FaceLift prepared index weights)
     {first : DerivativeRanges equation (input.partition.leaves.get (divNat lifted.cell))}

@@ -73,7 +73,6 @@ open Purelib.Riemann.Normalization
 open Purelib.Polynomial.Dense.Power (OddPowers)
 open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
 
-set_option genInjectivity false in
 /-- Nominal bundle retaining one coarse occurrence's edge, anchored cache, piece, precision, and source. -/
 private structure ParentPrecisionBundle.{u₁, u₂, u₃, u₄, u₅} {Edge : Type u₁} {Anchored : Edge → Type u₂}
     {Piece : Type u₃} (edgeSpec : Edge) (anchoredSpec : (e : Edge) → Anchored e) (pieceSpec : Piece)
@@ -89,7 +88,6 @@ private structure ParentPrecisionBundle.{u₁, u₂, u₃, u₄, u₅} {Edge : T
   /-- The prepared curve source associated with the retained anchored target. -/
   source : SourceT edge.val anchored.val
 
-set_option genInjectivity false in
 /-- Nominal bundle retaining the parent plan, common stage, fine refinement, and ordered coefficient requests. -/
 private structure RequestedScalarRefinementBundle.{u₁, u₂, u₃} {ValuesT : Type u₁} {FineT : Nat → Type u₂}
     (stageSpec : ValuesT → Nat)
@@ -951,7 +949,6 @@ open Purelib.Algebra
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
 
-set_option genInjectivity false in
 /-- The same actual coarse occurrence retains its computed edge, original root cache, initial piece and paid model.
 
 This nominal view keeps whole actual inputs as runtime caches beside the

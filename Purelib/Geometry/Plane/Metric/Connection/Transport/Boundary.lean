@@ -45,7 +45,6 @@ open Purelib.RationalFunctions.Curve.Canonical
 variable {scale : RationalFunction 2} {map : RationalMap}
   {horizontal : RationalMap.Horizontal map 0} {differential : horizontal.curve.Differential}
 
-set_option genInjectivity false in
 /-- Actual physical prefix and source caches indexed by the same original bank and independent integrand.
 
 The record stores three distinct construction boundaries. Each affine source

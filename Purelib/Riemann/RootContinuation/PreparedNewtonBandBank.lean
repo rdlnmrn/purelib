@@ -79,7 +79,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
   {profile : Profile curve.squarefree current.box} {fixed : DifferentialProfile profile differential.exponent}
   {target : Purelib.Data.Rat.Fraction.Rational}
 
-set_option genInjectivity false in
 /-- An ordered bank of original boundary-parent refinements for the same retained band request.
 
 Each refinement retains its original parent index and exact child block, preserving the complete original parent list.

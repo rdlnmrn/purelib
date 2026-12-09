@@ -48,7 +48,6 @@ theorem modelView_injective (first second : Basic.PathModel)
   rfl
 
 open Purelib.Integration.Polynomial.Gaussian.Cell in
-set_option genInjectivity false in
 open Purelib.Integration.Polynomial.Gaussian.Path in
 /-- Retained unequal executable path views certifying a restored model differs from its original source.
 

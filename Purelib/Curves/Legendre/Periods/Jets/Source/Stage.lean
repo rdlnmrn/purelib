@@ -45,7 +45,6 @@ namespace Cell
 
 variable {parameter : Canonical} {start finish : LiftedPoint 2} {lifted : LiftedCell start finish}
 
-set_option genInjectivity false in
 /-- An original source cell's prepared endpoint and its retained common-owner transport to a finite bank entry.
 
 The source point belongs to the original cell's chart. Its primitive requests
@@ -102,7 +101,6 @@ def ofPlan (cell : Cell (parameter := parameter) lifted) {point : LiftedPoint 2}
 
 end Endpoint
 
-set_option genInjectivity false in
 /-- The computed local admission of one actual source cell to the original count-paid vertex telescope.
 
 The request target is the original computed displacement-cost allocation.
@@ -249,7 +247,6 @@ end Admission
 
 end Cell
 
-set_option genInjectivity false in
 /-- Original source-cell admissions in exact lifted-path order under one computed whole-stage budget and finite bank. -/
 inductive Admissions {parameter : Canonical} {baseStart baseFinish : LiftedPoint 2}
     {original : LiftedPath 2 baseStart baseFinish} {stage : Nat}
@@ -364,7 +361,6 @@ section
 
 attribute [local irreducible] RootBranch.Comparison RootBranch.Refinement
 
-set_option genInjectivity false in
 /-- A prepared endpoint attached to one exact original bank occurrence and its retained common-root factory.
 
 The source Point, plan and attachment remain unchanged. Its positional
@@ -408,7 +404,6 @@ namespace OccurrenceEndpoint
 
 end OccurrenceEndpoint
 
-set_option genInjectivity false in
 /-- One source cell's computed admission at two original bank-position keys.
 
 Each endpoint retains its actual complete bank occurrence and original
@@ -533,7 +528,6 @@ end OccurrenceAdmission
 
 end Cell
 
-set_option genInjectivity false in
 /-- Original source-cell admissions sharing actual bounded endpoint occurrences along the same physical path.
 
 The middle occurrence is retained by both adjacent cells. Equal physical
@@ -617,7 +611,6 @@ entry identity at the retained legacy basepoint lookup.
 
 end Admissions
 
-set_option genInjectivity false in
 /-- One original closed lifted representative with its actual sources and internally paid primitive endpoint banks.
 
 Each stage retains its actual numerical precision, bank basepoint and

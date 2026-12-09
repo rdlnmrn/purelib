@@ -26,7 +26,6 @@ open Purelib.Approximation
 open Purelib.Data.Rat
 open Purelib.Integration.Partition
 
-set_option genInjectivity false in
 /-- A rational tag with one actual request to its original point-enclosure process.
 
 The previous and returned states remain indexed by the original rational tag.
@@ -174,7 +173,6 @@ abbrev Observation (source : Fraction.Rational → BoundProcess) (interval : Par
 abbrev StartObservation (source : Fraction.Rational → BoundProcess) (interval : Partition.Interval)
     (request : AccuracyRequest) := Observation source interval interval.start request
 
-set_option genInjectivity false in
 /-- A point decision either reuses an adequate original observation or requests its exact predecessor state. -/
 inductive Selection (source : Fraction.Rational → BoundProcess) (point : Fraction.Rational)
     (request : AccuracyRequest) where
@@ -550,7 +548,6 @@ theorem refine_reading {source : Fraction.Rational → BoundProcess}
 
 end NumericalPoint
 
-set_option genInjectivity false in
 /-- A numerical source frontier with pointwise admission of all original finite point states.
 
 The partition, ordered cells and exact lengths are retained. At every

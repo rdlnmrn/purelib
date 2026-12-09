@@ -33,7 +33,6 @@ derive_exposed_repr BlockKind
 
 open Purelib.Data in
 open Purelib.Data.ComplexContinuedFraction.Encoding in
-set_option genInjectivity false in
 /-- Retain the unfinished parser phase, unary count and exact sector bits already read.
 
 The initial state has no selected branch. Unary phases retain their natural count; a sector phase keeps the original

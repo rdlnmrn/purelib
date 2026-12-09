@@ -26,7 +26,6 @@ open Purelib.Algebra.Field
 open Purelib.Geometry
 open scoped Purelib.Data.Nat
 
-set_option genInjectivity false in
 /-- A displayed conic `⟨d : e : f : a : b : c⟩` with nonzero quadratic part.
 
 The six retained coefficients retain their order and scalar carrier. The

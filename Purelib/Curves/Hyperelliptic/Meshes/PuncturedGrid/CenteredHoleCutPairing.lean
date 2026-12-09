@@ -111,7 +111,6 @@ theorem Readings.centered_holes_bound (readings : CutPairingRequest.Readings req
     (allocated.physical_accurate samples endpointsLater readings.normalized readings.neighbors readings.left
       readings.right)
 
-set_option genInjectivity false in
 /-- Retain the chosen endpoint request and the common numerical bank, so subsequent Newton comparisons consume these
 same roots, traces, and values. -/
 structure CenteredHoleAcquisition (request : RequestedCutPairing.CutPairingRequest lifted domains i j target floor)

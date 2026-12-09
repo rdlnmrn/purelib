@@ -85,7 +85,6 @@ theorem faceOccurrences_unique (banks : (bank : Fin bankCount) → Slabs (strips
     rcases OfFn.Basic.mem_ofFn.mp fromLast with ⟨_, readLast⟩
     exact different ((congrArg Sigma.fst readFirst).trans (congrArg Sigma.fst readLast).symm)
 
-set_option genInjectivity false in
 /-- A finite layout of actual slab banks in common rational endpoint coordinates.
 
 The label map identifies vertices across banks. It retains the original
@@ -472,7 +471,6 @@ theorem edgePoint_finish (layout : Sewing strips cuts points) (corner : Corner l
   rw [endpoint]
   exact layout.sourcePoint_eval corner.next
 
-set_option genInjectivity false in
 /-- Declared pairs are read at actual original corner indices, with an exact reversed parameter readback.
 
 A none entry declares an exterior original occurrence. Each some entry
@@ -488,7 +486,6 @@ structure Identifications (layout : Sewing strips cuts points) where
 
 constructive_injectivity Identifications
 
-set_option genInjectivity false in
 /-- The finite result preserves the original mismatching occurrence or the actual manifold check. -/
 inductive Preparation (layout : Sewing strips cuts points) (identifications : Identifications layout) where
   /-- A computed mate differs from the declared curve correspondence at this original corner. -/

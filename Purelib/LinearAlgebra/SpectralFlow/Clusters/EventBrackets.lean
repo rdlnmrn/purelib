@@ -40,7 +40,6 @@ theorem realEventPolynomial_zero {n : Nat} (piece : RawPiece n) (value : Rationa
   rw [realEventPolynomial_eval]
   exact normSq_eq_zero
 
-set_option genInjectivity false in
 /-- An original Sturm partition leaf and its actual endpoint or interior event reading. -/
 inductive EventBracket {n : Nat} (piece : RawPiece n) (cell : Interval.Proper.Cell) where
   /-- The original matrix is singular at the lower endpoint. -/
@@ -81,7 +80,6 @@ constructive_injectivity EventBracket
       exact .single (same ▸ lower) (same ▸ upper) (sameCount.symm.trans one)
     else exact .unresolved (same ▸ lower) (same ▸ upper) doubled sameCount none one
 
-set_option genInjectivity false in
 /-- The finite event subdivision of the exact determinant on its requested interval. -/
 inductive EventBrackets {n : Nat} (piece : RawPiece n) (cell : Interval.Proper.Cell) (depth : Nat) where
   /-- The determinant vanishes at every real parameter. -/

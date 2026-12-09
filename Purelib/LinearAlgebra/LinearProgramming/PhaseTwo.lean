@@ -63,7 +63,6 @@ private theorem before_trans (e : Fin n) (i j k : Fin m) (h : T.before e i j) (g
     · exact .inl (eq.symm ▸ lt')
     · exact .inr ⟨eq.trans eq', Nat.le_trans le le'⟩
 
-set_option genInjectivity false in
 /-- Inspecting a dictionary yields an optimality test, an unbounded direction test, or a Bland pivot. -/
 inductive BlandChoice where
   /-- All reduced costs are nonnegative. -/
@@ -91,7 +90,6 @@ namespace Program
 
 variable (p : Program r n)
 
-set_option genInjectivity false in
 /-- A nonnegative point satisfying every original equation. -/
 structure PrimalSolution where
   /-- The exact vector of decision variables. -/
@@ -99,7 +97,6 @@ structure PrimalSolution where
   /-- The original primal conditions hold for the displayed vector. -/
   feasible : p.Feasible point
 
-set_option genInjectivity false in
 /-- A row multiplier satisfying the original dual bounds. -/
 structure DualSolution where
   /-- The multipliers in original row order. -/
@@ -107,7 +104,6 @@ structure DualSolution where
   /-- The dual inequalities hold at the displayed vector. -/
   feasible : p.DualFeasible point
 
-set_option genInjectivity false in
 /-- A nonnegative homogeneous direction that strictly decreases the original cost. -/
 structure RecessionRay where
   /-- The original variable coordinates per unit advance. -/
@@ -119,7 +115,6 @@ structure RecessionRay where
   /-- Each unit advance strictly lowers the objective. -/
   improves : dot p.cost vector < 0
 
-set_option genInjectivity false in
 /-- A feasible linear program terminates with attaining primal and dual vectors or an improving ray. -/
 inductive PhaseTwoResult where
   /-- The displayed primal and dual solutions attain the same value. -/
@@ -127,7 +122,6 @@ inductive PhaseTwoResult where
   /-- Travel from the displayed feasible point along the displayed improving ray. -/
   | unbounded (base : p.PrimalSolution) (ray : p.RecessionRay)
 
-set_option genInjectivity false in
 /-- A separating combination of the original rows, nonnegative on columns and negative on the right-hand side. -/
 structure FarkasCertificate where
   /-- The separating multiplier in the original row order. -/
@@ -145,7 +139,6 @@ theorem FarkasCertificate.excludes {p : Program r n} (f : p.FarkasCertificate)
       (fun j => Order.Arithmetic.mul_nonneg_direct (f.onColumns j) (feasible.1 j))
   exact f.onRhs.not_ge (nonnegative.trans_eq (p.pair_equations feasible.2 f.multiplier))
 
-set_option genInjectivity false in
 /-- The three possible certified outcomes of an arbitrary standard-form minimization problem. -/
 inductive LPResult where
   /-- Feasible primal and dual points attain the same value. -/
@@ -162,7 +155,6 @@ def PhaseTwoResult.toLPResult {p : Program r n} : p.PhaseTwoResult → p.LPResul
 
 end Program
 
-set_option genInjectivity false in
 /-- A feasible canonical dictionary representing the same original program throughout Phase II. -/
 structure Dictionary (p : Program r n) (m : Nat) where
   /-- The current simplex tableau. -/

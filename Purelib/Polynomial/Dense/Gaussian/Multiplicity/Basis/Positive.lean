@@ -34,7 +34,6 @@ namespace Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Positive
 
 /-! ## Positive-degree basis exposed to root isolation -/
 
-set_option genInjectivity false in
 /-- One positive-degree pairwise-coprime squarefree factor with its exact
 exponent in the weighted product. -/
 structure PositiveEntry where

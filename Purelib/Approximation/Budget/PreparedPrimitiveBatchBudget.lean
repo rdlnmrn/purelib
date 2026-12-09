@@ -38,7 +38,6 @@ namespace Purelib.Approximation.Budget.PreparedPrimitiveBatchBudget
 open Purelib.Approximation.Rational.Budget.Aggregate (perTerm perTerm_positive)
 open Purelib.Riemann.Readings.PreparedPrimitiveRequests (Coordinate)
 
-set_option genInjectivity false in
 /-- Defining allocation equations linking the five retained batch tolerances to the original inputs. -/
 structure BatchAllocationEquations (target : PreparedPrimitiveRequests.Coordinate) (parentCount pieceCount : Nat)
     (mass periodTarget localTarget coefficientTarget errorBound pieceTarget : PreparedPrimitiveRequests.Coordinate) :
@@ -54,7 +53,6 @@ structure BatchAllocationEquations (target : PreparedPrimitiveRequests.Coordinat
   /-- The piece target is the minimum of the error, parent and coefficient allowances. -/
   pieceTarget_eq : pieceTarget = min errorBound (min localTarget coefficientTarget)
 
-set_option genInjectivity false in
 /-- Positivity and comparison certificates for the five retained batch tolerances. -/
 structure BatchAllocationBounds
     (periodTarget localTarget coefficientTarget errorBound pieceTarget : PreparedPrimitiveRequests.Coordinate) :
@@ -76,7 +74,6 @@ structure BatchAllocationBounds
   /-- The piece target is bounded by the retained error allowance. -/
   piece_error_le : pieceTarget ≤ errorBound
 
-set_option genInjectivity false in
 /-- A positive finite error allocation for a prepared primitive batch.
 
 Its period, parent, coefficient and piece budgets retain the original target, both finite counts and the full

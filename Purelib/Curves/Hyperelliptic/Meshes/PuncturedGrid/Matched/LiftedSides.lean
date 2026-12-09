@@ -91,7 +91,6 @@ variable (request : TwoSheetRequest (fun sheet
   => RegularMeshes.build domains cuts sheet
   coarseDepth) fixed target)
 
-set_option genInjectivity false in
 /-- An actual lifted top-to-bottom crossing with the corresponding retained matched observation boundary.
 
 The next sheet comes from the original crossing and both lifted side orientations are certified. -/
@@ -131,7 +130,6 @@ def HorizontalCrossing.build (first : mesh.LocatedFace firstPosition firstSheet)
     FaceSides.matchedTopBottom request firstSheet
       crossing.next.sheet firstPosition nextPosition lowerEq upperEq adjacent⟩
 
-set_option genInjectivity false in
 /-- An actual lifted right-to-left crossing with the corresponding retained matched observation boundary.
 
 The next sheet comes from the original crossing and both lifted side orientations are certified. -/

@@ -129,7 +129,6 @@ namespace PhysicalBasisRequest
 
 end PhysicalBasisRequest
 
-set_option genInjectivity false in
 /-- Synchronized physical-depth, numerical-stage, and cap-depth laws for `PhysicalBasisRequest`. -/
 structure PhysicalBasisRequestLaws {target : Fraction.Rational} (minimum depthFloor : Nat)
     {preparations : BasisArcRequest.BasisArcPreparations regular domains}
@@ -152,7 +151,6 @@ structure PhysicalBasisRequestLaws {target : Fraction.Rational} (minimum depthFl
   /-- Every original basis-pair schedule is paid at the common cap depth. -/
   depth_ge : ∀ first second, ((schedules.get first).get second).depth ≤ depth
 
-set_option genInjectivity false in
 /-- All basis pairs retain their query-refined source owners and use one physical depth, one cap depth and one numerical
 stage. -/
 structure PhysicalBasisRequest (regular : RegularBounds.Data cap)

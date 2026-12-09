@@ -157,7 +157,6 @@ private theorem kernel_eq (jet : PolynomialJet first) (normal : Fin 3) (point : 
     jet.periodValue_eq, periodDensity_eq_quotient _ _ _ nonzero]
   rfl
 
-set_option genInjectivity false in
 /-- The fixed coefficients and finite original derivative bounds pay one uniform squared residual.
 
 The spatial and auxiliary rates retain the same original jet, axis and

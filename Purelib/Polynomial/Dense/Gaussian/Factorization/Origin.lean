@@ -18,7 +18,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 
-set_option genInjectivity false in
 /-- The exact retained prefix scan of one ascending coefficient table. -/
 private structure Prefix (coefficients : List Canonical) where
   /-- The computed number of initial zero coefficients. -/ order : Nat
@@ -54,7 +53,6 @@ private theorem reversed_origin (coefficients : List Canonical) :
 
 public section
 
-set_option genInjectivity false in
 /-- The original polynomial's coordinate power and retained nonzero-origin cofactor.
 
 Its exact normalized coefficient table is reconstructed by appending the

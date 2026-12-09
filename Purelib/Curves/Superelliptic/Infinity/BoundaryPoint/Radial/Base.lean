@@ -102,9 +102,10 @@ public def radialBaseImage
               originalApart stage).symm))))
   let namedProduct := Sequence.Arithmetic.Multiplication.Bridge.mulToNamed_equivalent_pointwise
     exactCoefficient.toApproximation originalBase.toApproximation radialBase.toApproximation read
-  have imageRead : actual.image.val.1.name = (progressiveBase curve original originalApart).name :=
+  have imageRead : actual.image.val.1.name =
+      (baseOfParameter curve (original.prepared originalApart) (original.preparedApart originalApart)).name :=
     congrArg (fun pair : CoherentNamed × CoherentNamed => pair.1.name) actual.image.property
-  let originalRead := (progressiveBase_equivalent curve original originalApart).symm.trans
+  let originalRead := (preparedBase_equivalent curve original originalApart).symm.trans
     (actual.baseEquivalent.transport imageRead rfl)
   let x := CoherentNamed.ofApproximation originalBase.toApproximation
   let c := CoherentNamed.ofApproximation exactCoefficient.toApproximation
@@ -114,8 +115,7 @@ public def radialBaseImage
   let exactRead := Name.Coherent.Exact.Arithmetic.exact_mul coefficient entry.point.val
   let exactPoint := exactRead.transport rfl
     (congrArg (fun value => (CoherentNamed.Coherence.exact value).name) (Scale.scalar_mul_eq_scale scale⁻¹ _))
-  let compared := (progressiveBase_equivalent curve parameter.val apart).trans
-    (namedProduct.symm.trans (productRead.trans exactPoint))
+  let compared := namedProduct.symm.trans (productRead.trans exactPoint)
   exact ⟨⟨point, ⟨rfl, exterior⟩⟩, apart, compared⟩
 
 end BoundaryGrid.ComponentPoint

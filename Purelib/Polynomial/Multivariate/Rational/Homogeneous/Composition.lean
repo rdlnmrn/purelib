@@ -1,8 +1,10 @@
 module
 
-public import Purelib.Polynomial.Multivariate.Rational.Homogeneous
+public import Purelib.Polynomial.Multivariate.Sparse
+public import Purelib.Polynomial.Multivariate.Evaluation
+public import Purelib.Data.Rat.Fraction.Field
+import Purelib.Polynomial.Multivariate.Rational.Homogeneous
 import Purelib.Polynomial.Multivariate.Composition
-import Purelib.Data.Rat.Fraction.Field
 
 /-!
 # Homogenizing a sparse composition by an original unit form

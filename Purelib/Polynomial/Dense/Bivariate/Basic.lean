@@ -38,7 +38,6 @@ sparse polynomial, a generic matrix determinant, or any infinite carrier.
 
 namespace Purelib.Polynomial.Dense.Bivariate.Basic
 
-set_option genInjectivity false in
 /-- Outer coefficients are dense polynomials in the inner variable. -/
 structure DenseBivariate (K : Type*) where
   /-- Outer coefficients in descending degree order, each retaining its dense inner-variable table. -/ coeffs : List

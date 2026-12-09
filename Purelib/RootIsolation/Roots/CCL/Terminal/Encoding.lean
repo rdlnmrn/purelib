@@ -58,7 +58,6 @@ end Basic.NonzeroTerminal
 
 /-! ## Unified exact terminal transducer -/
 
-set_option genInjectivity false in
 /-- A distinguished zero terminal, or a coherently advancing cursor through
 the complete finite encoding of an exact nonzero rational root. -/
 inductive Encoding.TerminalTransducer (p :

@@ -46,7 +46,6 @@ public abbrev SharedFrameWords := DependentVector fun index : Fin order.length =
   ContactChordWord (ambientTrimPolynomial height normal ambient) height grid
     (cycle.exitTag index steps) (cycle.entryTag index steps) (tags index)
 
-set_option genInjectivity false in
 /-- The shared frame readback keeps original attempts or adopts all of their exact directed words. -/
 public inductive SharedFrameOutcome
   /-- The named actual original arc contains an unresolved affine chord or endpoint frame. -/

@@ -45,7 +45,6 @@ private abbrev Coordinate := Fraction.Rational
 variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {differential :
   Purelib.Curves.Hyperelliptic.Differentials.Basic.Differential genus}
 
-set_option genInjectivity false in
 /-- An ordered endpoint-safe block for each original parent edge.
 
 Each block retains its exact parent owner and child list; the inductive tail preserves the original parent order. -/
@@ -85,7 +84,6 @@ def rootChain : ∀ {parents : List (CenteredEdge curve differential)} {first la
 
 end SafeRefinement
 
-set_option genInjectivity false in
 /-- An original proper prepared path with both its geometric chain and retained endpoint root-name chain.
 
 The exact lifted endpoints, root names and ordered parent list remain indices and fields; geometric connection and

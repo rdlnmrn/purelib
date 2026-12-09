@@ -153,7 +153,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 namespace CutBalance
 
-set_option genInjectivity false in
 /-- The two retained closed sheet-boundary words of a regular cell.
 
 Both words use the original paired placement of the resplit cell boundary,
@@ -238,7 +237,6 @@ end CutBalance.BoundaryWords
 variable {localValues : Fin lifted.mesh.triangles.length →
   PrimitiveValues 3}
 
-set_option genInjectivity false in
 /-- The original regular-cell region balance on the actual sewn cut surface.
 
 A complete projected pairing retains both sheet boundaries alongside the selected cut triangles. -/

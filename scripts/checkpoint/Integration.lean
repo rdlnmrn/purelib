@@ -122,7 +122,6 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq_eq_canonical)
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel LocalObservation)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 
-set_option genInjectivity false in
 /-- A signed integer numerator and natural denominator serialized as decimal strings.
 
 Both strings retain the exact signed numerator and natural denominator text.
@@ -135,7 +134,6 @@ deriving Json.ToJson, Json.FromJson
 
 constructive_injectivity FractionData
 
-set_option genInjectivity false in
 /-- Serialized exact real and imaginary rational coordinates.
 
 The real and imaginary fields retain separate exact rational encodings.
@@ -147,7 +145,6 @@ deriving Json.ToJson, Json.FromJson
 
 constructive_injectivity GaussianData
 
-set_option genInjectivity false in
 /-- Serialized local parameter, integrand reading and retained error.
 
 The parameter, reading and error retain the original local observation data.
@@ -160,7 +157,6 @@ deriving Json.ToJson, Json.FromJson
 
 constructive_injectivity LocalData
 
-set_option genInjectivity false in
 /-- The complete serialized finite cell model and its local observations.
 
 Endpoints, ordered coefficients, allowance and local observations remain
@@ -176,7 +172,6 @@ deriving Json.ToJson, Json.FromJson
 
 constructive_injectivity CellData
 
-set_option genInjectivity false in
 /-- The serialized cached integral sample and aggregate allowance.
 
 The sample and allowance retain the numerical reply independently.
@@ -189,7 +184,6 @@ deriving Json.ToJson, Json.FromJson
 
 constructive_injectivity ReplyData
 
-set_option genInjectivity false in
 /-- Serialized controller error-scale and center bounds.
 
 The two retained bounds remain separate exact rational encodings.
@@ -201,7 +195,6 @@ deriving Json.ToJson, Json.FromJson
 
 constructive_injectivity ControlData
 
-set_option genInjectivity false in
 /-- Typed invalidity of an exact numerical checkpoint field or equation.
 
 Each constructor retains the actual malformed data or scalar operands together
@@ -537,7 +530,6 @@ retain the original text-reader diagnostics. -/
 @[expose] def loadJson {α : Type} [Json.FromJson α] (path : System.FilePath) : IO α := do
   parseJson path.toString (← FS.readFile path)
 
-set_option genInjectivity false in
 /-- A retained phase marker with monotonic time, process CPU ticks and memory readings.
 
 The phase, elapsed milliseconds, CPU ticks and memory lines retain the measured
@@ -672,7 +664,6 @@ ordered cells are decoded and checked; a nonempty following line is rejected. -/
     (s!"model-{index}.reply.json"))))
   return (← checked s!"model {index}" (decodeReply model data)).val
 
-set_option genInjectivity false in
 /-- Fresh cells retain their exact source equation. Disk cells acquire that equation only through the explicit
 comparison with restored source data.
 
@@ -685,7 +676,6 @@ structure CellBatch (specification : List CellModel) where
 
 constructive_injectivity CellBatch
 
-set_option genInjectivity false in
 /-- One checked finite cell with an optional exact original-source equation.
 
 The retained cell and specification remain the original two owners. An absent
@@ -697,7 +687,6 @@ structure CellResult (specification : CellModel) where
 
 constructive_injectivity CellResult
 
-set_option genInjectivity false in
 /-- Reload may use an independently restored finite source cell. Without that data it remains explicitly numerical-only;
 a path or hash cannot stand in for the missing source equation.
 
@@ -710,7 +699,6 @@ inductive CellReload (source : CellModel) where
 
 constructive_injectivity CellReload
 
-set_option genInjectivity false in
 /-- The original cell thunk and its explicit numerical or certified reload policy.
 
 The policy is indexed by that same original thunk value. Its cached witness
@@ -788,7 +776,6 @@ cell generators. The caller must first open the input-fingerprinted store. -/
         | _, _ => none
       pure ⟨result.cell :: rest.cells, sourceEqual⟩
 
-set_option genInjectivity false in
 /-- A model together with its actual source equation. Fresh generation and independently restored source data can supply
 it; disk decoding alone cannot.
 
@@ -800,7 +787,6 @@ structure FreshModel (source : CachedProgram) (index : Nat) where
 
 constructive_injectivity FreshModel
 
-set_option genInjectivity false in
 /-- A retained cached reply with its original source index and exact stage equation.
 
 The same ordered source index identifies the retained complete reply. Its
@@ -812,7 +798,6 @@ structure KnownReply (source : CachedProgram) where
 
 constructive_injectivity KnownReply
 
-set_option genInjectivity false in
 /-- Fresh controller data carry exact source equations. Keeping the source only in proof fields permits phased
 preparation without forcing it again.
 
@@ -831,7 +816,6 @@ constructive_injectivity KnownControl
 @[expose] def KnownControl.canonical (source : CachedProgram) : KnownControl source :=
   ⟨IntegrationReplay.control source, rfl, rfl⟩
 
-set_option genInjectivity false in
 /-- Preparation states explicitly whether original-source evidence is present.
 
 Certified preparation keeps the retained controller and seeded replies with
@@ -853,7 +837,6 @@ theorem canonical_model (reply : CachedModel) :
       cases allowanceEq
       rfl
 
-set_option genInjectivity false in
 /-- A generated model may include checked disk cells. Such reuse retains numerical certificates without manufacturing
 the stronger source equation.
 
@@ -881,7 +864,6 @@ abbrev ModelGenerator (source : CachedProgram) (State : Type u) :=
   {Result : Type} → (index : Nat) → State →
     (PendingModel source index → State → IO Result) → IO Result
 
-set_option genInjectivity false in
 /-- Source restoration is an explicit alternative to numerical-only reuse. It must consume restored data, not invoke the
 completed model generator. The continuation also retains any reconstructed higher-universe state.
 
@@ -896,7 +878,6 @@ inductive ModelReload (source : CachedProgram) (State : Type u) where
 
 constructive_injectivity ModelReload
 
-set_option genInjectivity false in
 /-- An explicit choice between numerical controller reuse and certified source restoration.
 
 Certified restoration returns the same retained controller with both original
@@ -908,7 +889,6 @@ inductive ControlReload (source : CachedProgram) where
 
 constructive_injectivity ControlReload
 
-set_option genInjectivity false in
 /-- The independent controller and model restoration policies for one retained source.
 
 Both policies refer to the same original cached program. Model restoration
@@ -984,7 +964,6 @@ source equality is derived here. -/
     rw [knownStage_eq, control.centerBound_eq]
     exact source.get.sample_bounded index
 
-set_option genInjectivity false in
 /-- The exact checkpoint format, executable fingerprint and requested source identity.
 
 The format, binary digest and source identity remain distinct retained strings.
@@ -1006,7 +985,6 @@ def instBEqManifest.beq (left right : Manifest) : Bool :=
 /-- Manifest equality compares the exact format, binary digest and input identity. -/
 instance instBEqManifest : BEq Manifest := ⟨instBEqManifest.beq⟩
 
-set_option genInjectivity false in
 /-- The retained finite observation result and its explicit source-verification status.
 
 The requested payment, ordered words and queries, selected observation,

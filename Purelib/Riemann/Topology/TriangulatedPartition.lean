@@ -39,7 +39,6 @@ open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Riemann.Topology.PreparedSurfaceCoercivity (AffineSurfaceSample)
 open Purelib.Topology.Mesh (CoordinateTriangulation)
 
-set_option genInjectivity false in
 /-- Cache a coordinate-realized, incidence-certified triangulation of a specific geometric partition. The existing
 partition is reused unchanged.
 

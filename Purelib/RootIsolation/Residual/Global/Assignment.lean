@@ -152,7 +152,6 @@ public theorem residualThreshold_pos
   · rw [residualThreshold, ite_eq_right inside]
     exact Bounds.outsideResidualThreshold_pos input.degreePositive
 
-set_option genInjectivity false in
 /-- Radius, containment, winding, track-start and distance laws for `AssignedResult`. -/
 public structure AssignedResultLaws
     {p : CanonicalCoefficients.CoefficientPolynomial} (input : FTA.Squarefree.Input p)
@@ -181,7 +180,6 @@ public structure AssignedResultLaws
   chordalBound : ∀ z, state.box.Contains z →
     Geometry.Projective.Chordal.Affine.affineChordalSq sample z ≤ 18 * epsilon ^ 2
 
-set_option genInjectivity false in
 /-- A localized winding-one state and its owner in the computed finite isolation.
 
 The record retains the chosen radius, complete shrinking track, initial-state

@@ -24,7 +24,6 @@ open Purelib.Polynomial.Dense.Roots
 
 variable {K : Type*} [CommRing K] [DecidableEq K] {polynomial : DensePolynomial K}
 
-set_option genInjectivity false in
 /-- The original retained block selection and the actual boundary coordinates on its same computed word.
 
 The original labels and complete word remain in the selection cache. Its

@@ -217,7 +217,6 @@ theorem area_difference_bound (sample : Sample sources bank) {magnitude : Ration
   rw [areaPairs_length sample] at estimate
   exact estimate.trans_eq (by ring1)
 
-set_option genInjectivity false in
 /-- Both full paths are cached. The original side consumes the path sample's already evaluated increments rather than
 rerunning local models. -/
 structure AreaSample (sample : Sample sources bank) where

@@ -47,7 +47,6 @@ open Purelib.Data.CCL.Transducer
 open Purelib.Data.ComplexContinuedFraction.Encoding
 open Purelib.Data.Gaussian
 
-set_option genInjectivity false in
 /-- The original low-state unary or selected-sector decision over its same cached ball. -/
 inductive Selection (ball : Ball) where
   /-- The original strict small-center branch. -/ | low (small : Norm.Basic.normSq ball.center < 1)

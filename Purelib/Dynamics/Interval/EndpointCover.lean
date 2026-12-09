@@ -54,7 +54,6 @@ abbrev FirstReplacement {first second target : CoherentNamed} (original : Strict
     { result : Strict target second // result.firstState = aligned.targetRequest.reading.state ∧
       result.secondState = original.secondState ∧ result.gap = original.gap / 4 }
 
-set_option genInjectivity false in
 /-- Cached transports for the ordered cycle `x → y → z → x`.
 
 The strict comparisons keep the original channels and their positive gaps.
@@ -114,7 +113,6 @@ def bToB {polynomial : CoefficientPolynomial} {x y z : CoherentNamed}
 
 end Forward
 
-set_option genInjectivity false in
 /-- Cached transports for the ordered cycle `x → z → y → x`. -/
 structure Reverse (polynomial : CoefficientPolynomial) (x y z : CoherentNamed)
     (xy : Strict x y) (yz : Strict y z)
@@ -179,7 +177,6 @@ open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 
 variable {polynomial : CoefficientPolynomial} {left right low high innerLow innerHigh : CoherentNamed}
 
-set_option genInjectivity false in
 /-- The exact paid restriction of one original endpoint cover. -/
 inductive Restriction (lowerInside : Weak low innerLow) (upperInside : Weak innerHigh high) :
     Covers polynomial left right low high → Type 1 where
@@ -248,7 +245,6 @@ def endpointHorner {polynomial : Ascending.Rational.Basic.CoefficientPolynomial}
     (NamedEquivalent.refl (Coherence.exact 0).name)
     (Map.Gaussian.gaussianPolynomial (Ascending.ofAscending polynomial)).coeffs
 
-set_option genInjectivity false in
 /-- Two original owned endpoints strictly ordered inside an original outer interval. -/
 structure IntervalWithin (outerLeft outerRight : CoherentNamed) where
   /-- The original first selected channel. -/
@@ -280,7 +276,6 @@ namespace IntervalWithin
   | false => interval.left
   | true => interval.right
 
-set_option genInjectivity false in
 /-- An actual real algebraic owner weakly between the retained original endpoints. -/
 structure Point {outerLeft outerRight : CoherentNamed} (interval : IntervalWithin outerLeft outerRight) where
   /-- The original input channel. -/
@@ -296,7 +291,6 @@ structure Point {outerLeft outerRight : CoherentNamed} (interval : IntervalWithi
 
 constructive_injectivity Point
 
-set_option genInjectivity false in
 /-- A point's original weak bounds composed with the interval's outer bounds. -/
 structure Outer {outerLeft outerRight : CoherentNamed} {interval : IntervalWithin outerLeft outerRight}
     (point : Point interval) where
@@ -329,7 +323,6 @@ def Outer.upperBound {outerLeft outerRight : CoherentNamed} {interval : Interval
 
 end IntervalWithin
 
-set_option genInjectivity false in
 /-- An original interval with its actual endpoint owners, realness and strict order. -/
 structure OwnedInterval where
   /-- The original lower endpoint. -/

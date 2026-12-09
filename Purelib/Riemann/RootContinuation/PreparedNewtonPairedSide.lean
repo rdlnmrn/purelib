@@ -75,7 +75,6 @@ open Purelib.Data.Gaussian in
 open Purelib.Integration.Path in
 open Purelib.Polynomial in
 open Purelib.Riemann.Paths in
-set_option genInjectivity false in
 /-- An original covered side with retained trace budget, paired refinements and cached area summary.
 
 The source owner, segment, sheet and band request index the actual covered parents and their shared ordered paired

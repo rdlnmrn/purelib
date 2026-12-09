@@ -118,7 +118,6 @@ theorem surfaceCells_box (partitions : GridPartitions observations grid)
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Observation meshes on the exact local cut boxes and retained original face domains.
 
 Each entry keeps the original flattened occurrence, its cached regular position and the chosen original sheet's domain
@@ -182,7 +181,6 @@ def Numerics.atDomain (cache : Numerics domains stage) (position : Fin grid.face
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Cached basis readings on each retained local observation mesh from one original numerical cache.
 
 Every dependent entry keeps its exact original domain, sheet, regular position and local surface; the shared cache
@@ -212,7 +210,6 @@ open Purelib.Algebra in
 open Purelib.Data in
 open Purelib.Data.Rat in
 open Purelib.Riemann.Readings in
-set_option genInjectivity false in
 /-- A dependent bank of exact local affine-surface budgets and its cached finite total.
 
 Each budget is owned by the original retained basis-reading entry, preserving its local triangulation and separate
@@ -267,7 +264,6 @@ open Purelib.Data in
 open Purelib.Data.Rat in
 open Purelib.LinearAlgebra.Gaussian in
 open Purelib.Riemann.Integration in
-set_option genInjectivity false in
 /-- Defining sample-entry, coercivity, error and boundary-energy equalities for a `Bound`. -/
 structure BoundLaws (budget : Budget samples) (coefficients : Energy.GaussianVector genus)
     (entries : Vector.DependentVector (fun index : Fin partitions.indices.length =>
@@ -288,7 +284,6 @@ open Purelib.Data in
 open Purelib.Data.Rat in
 open Purelib.LinearAlgebra.Gaussian in
 open Purelib.Riemann.Integration in
-set_option genInjectivity false in
 /-- Cached local surface samples with exact aggregate lower, error and boundary-energy readbacks.
 
 The entry equation binds every sample to its original budget and coefficient vector. The record separately retains the

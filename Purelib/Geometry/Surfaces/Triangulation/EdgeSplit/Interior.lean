@@ -260,7 +260,6 @@ theorem faceAt_oldFace_quadrances (original : FaceBank owner sourceInputs) (chec
     rewrite (config := {transparency := .default}) [Face.reindex_quadrances, originalFace_oldFace]
     rfl
 
-set_option genInjectivity false in
 /-- One retained original incident face together with its lookup equation and local two-child split cache. -/
 structure ParentSplit (original : FaceBank owner sourceInputs) (checked : Incidence sourceGluing)
     (selected : Fin owner.internalEdges.length) (side : Bool)
@@ -277,7 +276,6 @@ constructive_injectivity ParentSplit
 
 end Interior
 
-set_option genInjectivity false in
 /-- A complete metric interior split retains both original parents and the actual four-child outcome bank.
 
 The boundary EdgeSplit owns one selected original face and two children.

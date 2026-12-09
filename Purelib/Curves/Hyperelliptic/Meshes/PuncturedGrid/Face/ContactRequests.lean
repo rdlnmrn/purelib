@@ -139,7 +139,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   (last : EnteredPath lastModels prepared
     differential parentSheet)
 
-set_option genInjectivity false in
 /-- A cached tolerance and common lower indices for two retained face comparisons.
 
 The two face budgets retain separate prepared-request floors. Their maxima
@@ -206,7 +205,6 @@ theorem right_later
   rw [budget.index_eq] at later
   exact (Data.Nat.Order.le_max_right _ _).trans later
 
-set_option genInjectivity false in
 /-- Two retained face comparisons sharing one actual prepared primitive sum.
 
 Each comparison keeps its supplied primitive data and actual request. The

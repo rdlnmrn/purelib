@@ -129,7 +129,6 @@ open Purelib.Data in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Riemann.RootContinuation in
-set_option genInjectivity false in
 /-- Cached original paired polynomial values, boundary area and certified decay bound.
 
 The actual bounded radial refinement and both energy witnesses index the vertex cache and exact area/error readbacks. -/

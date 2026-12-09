@@ -37,7 +37,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 
 namespace TetrahedronInspection
 
-set_option genInjectivity false in
 /-- The original polynomial values in the specified tetrahedron's original vertex order. -/
 public structure VertexReadings (equation : Sparse Rational 3) (box : Box) (index : Fin 6) where
   /-- The four retained evaluations in the original order. -/
@@ -104,7 +103,6 @@ public theorem negative (readings : VertexReadings equation box index) (vertex :
 
 end VertexReadings
 
-set_option genInjectivity false in
 /-- The directional secant ranges and optional refinements for a mixed tetrahedron. -/
 public structure MixedSlope (equation : Sparse Rational 3) (box : Box) (index : Fin 6)
     {readings : VertexReadings equation box index}
@@ -121,7 +119,6 @@ public structure MixedSlope (equation : Sparse Rational 3) (box : Box) (index : 
   /-- The endpoint projections if neither cheaper lower endpoint was positive. -/
   endpoint : Option {range : Bounds // range = secants.endpointDirection index first last}
 
-set_option genInjectivity false in
 /-- The retained evidence for a tetrahedron with both negative and positive vertices. -/
 public structure MixedAttempt {equation : Sparse Rational 3} {box : Box} {index : Fin 6}
     (readings : VertexReadings equation box index) where
@@ -216,7 +213,6 @@ public def inspect (readings : VertexReadings equation box index)
       if 0 < previous.val.lower then none else some ⟨secants.endpointDirection index first last, rfl⟩
   ⟨nonzero, first, last, firstRange, lastRange, ⟨secants, coarse, rfl, correlation, endpoint⟩, none⟩
 
-set_option genInjectivity false in
 /-- The signs and positive clock floor for the original tetrahedral bracket family. -/
 public structure Admitted (attempt : MixedAttempt readings) : Prop where
   /-- The whole original false face lies below zero. -/
@@ -226,7 +222,6 @@ public structure Admitted (attempt : MixedAttempt readings) : Prop where
   /-- The retained check gives a positive quantitative floor for the original crossings. -/
   clockPositive : 0 < attempt.clockFloor
 
-set_option genInjectivity false in
 /-- The result of checking the three retained inequalities of the original attempt. -/
 public inductive Outcome (attempt : MixedAttempt readings) where
   /-- The original tetrahedron has the retained oriented bracket family. -/
@@ -364,7 +359,6 @@ public theorem slopeUpper_pos {attempt : MixedAttempt readings} (certificate : A
 end Admitted
 end MixedAttempt
 
-set_option genInjectivity false in
 /-- Check for an original vertex on the chosen side, or prove all vertices are on the other side. -/
 private inductive SideSearch (labels : Fin 4 → Bool) (side : Bool) where
   | present (seed : { vertex : Fin 4 // labels vertex = side })
@@ -379,7 +373,6 @@ private def findSide (labels : Fin 4 → Bool) (side : Bool) : SideSearch labels
       have different := outside vertex
       cases side <;> cases seen : labels vertex <;> first | exact rfl | exact (different seen).elim)
 
-set_option genInjectivity false in
 /-- The bounded inspection keeps the original observations for every classification.
 
 A grid vertex equal to zero is a degeneracy of this attempt. An

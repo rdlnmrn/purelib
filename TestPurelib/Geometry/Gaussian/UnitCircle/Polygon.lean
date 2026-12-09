@@ -1,6 +1,7 @@
 module
 
 import Purelib.Examples.Geometry.Gaussian.UnitCircle.Polygon
+import Purelib.Geometry.Gaussian.UnitCircle.Stereographic.Cayley
 import Purelib.Geometry.Gaussian.UnitCircle.Presentation
 import Purelib.Geometry.Gaussian.UnitCircle.Polygon.Presentation
 import Purelib.Data.List.Map
@@ -15,6 +16,11 @@ open Gaussian.UnitCircle
 open Gaussian.UnitCircle.Polygon.Presentation
 open Polygons.SignedArea.Basic (polygonSignedArea)
 open Purelib.Examples.Geometry.Gaussian.UnitCircle.Polygon
+
+/-- Going from parameter `-1` to `1` passes through the real parameter at infinity and turns by `-1`. -/
+example : Stereographic.unitQuarterPoint 1 = Stereographic.unitQuarterPoint (-1) * (-1) := by
+  have step := Stereographic.Cayley.relative (-1) 1
+  exact step.trans (congrArg (Stereographic.unitQuarterPoint (-1) * ·) (by decide +kernel))
 
 example : diamond ≠ rotatedDiamond := diamond_ne_rotated
 

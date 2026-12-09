@@ -108,7 +108,6 @@ def preparePositiveScaledInverse {d : Nat} (D : PolyMatrix d) (lower upper : Rat
         else tryList rest
   tryList candidates
 
-set_option genInjectivity false in
 /-- Block permutation `(k, d)`, certified complementary scaled inverse `(δ, M)`,
 constant-inertia clearance of `D`, and exact Schur quotient `N = q * R` on `[lower, upper]`. -/
 structure SchurReduction {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
@@ -138,7 +137,6 @@ structure SchurReduction {n : Nat} (piece : RawPiece n) (hermitian : Coefficient
 
 constructive_injectivity SchurReduction
 
-set_option genInjectivity false in
 /-- Proved nontransverse crossing obstruction on `[lower, upper]` for a Hermitian piece and real factor `q`.
 
 Retains the original piece, factor `q`, block permutation `(k, d)`, certified complementary inverse `(δ, M)`,
@@ -177,7 +175,6 @@ theorem NontransverseObstruction.det_reduced_zero_of_div {k : Nat} {factor detQu
     Determinant.eval_determinant] at zeroEval
   exact zeroEval
 
-set_option genInjectivity false in
 /-- Stopping reason when a finite crossing-model search ends inconclusively. -/
 inductive SearchStopReason where
   /-- The clearance bisection budget was exhausted before certifying `D` and `R`. -/
@@ -189,7 +186,6 @@ inductive SearchStopReason where
 
 constructive_injectivity SearchStopReason
 
-set_option genInjectivity false in
 /-- Typed outcome of searching for a transverse model or obstruction on `[lower, upper]` for factor `q`. -/
 inductive LocalModelOutcome {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
     (lower upper : Rational) (ordered : lower ≤ upper) (factor : Poly) where

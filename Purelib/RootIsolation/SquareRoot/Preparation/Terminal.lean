@@ -65,7 +65,6 @@ theorem castOwner_terminal_heq {left : Endpoint}
   cases equal
   rfl
 
-set_option genInjectivity false in
 /-- A successful finite subdivision with its endpoint and terminal owner cached during execution.
 
 The checker equation and exact owner identities specify these retained values without recomputing the dependent terminal
@@ -88,7 +87,6 @@ structure Execution (segment : Geometry.ClearPath.ClearSegment polynomial ambien
 
 constructive_injectivity Execution
 
-set_option genInjectivity false in
 /-- The exact result of a finite subdivision attempt, retaining success or the checker's failure equation.
 
 An accepted result retains the actual successful execution. A declined result supplies the equation that the same finite
@@ -155,7 +153,6 @@ corresponding checker failure. -/
 
 end TerminalAcquisition
 
-set_option genInjectivity false in
 /-- A successful dyadic segment with its computed terminal owner cached.
 The checker and owner equalities are specifications only, not runtime readers.
 

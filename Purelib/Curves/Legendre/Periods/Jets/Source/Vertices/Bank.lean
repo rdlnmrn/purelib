@@ -24,7 +24,6 @@ open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint)
 
 attribute [local irreducible] Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
 
-set_option genInjectivity false in
 /-- One original lifted vertex together with its actual owner and three paid bank-channel readings. -/
 structure Vertex.Entry (parameter : Canonical) (allocation : Rational) where
   /-- The exact original lifted coordinate and selected sheet. -/
@@ -226,7 +225,6 @@ private theorem find_ne_none (bank : Vertex.Bank parameter allocation) (entry : 
             find_cons_ne first remaining entry.point different
           exact fun absent => ih (unchanged.symm.trans absent)
 
-set_option genInjectivity false in
 /-- A retained successful finite lookup, including its actual selected original bank entry. -/
 structure Found (bank : Vertex.Bank parameter allocation) (point : LiftedPoint 2) where
   /-- The actual original selected entry, owner and three requests. -/
@@ -243,7 +241,6 @@ def ofMember (bank : Vertex.Bank parameter allocation) (entry : Vertex.Entry par
   | some selected => ⟨selected, present, bank.find_point entry.point selected present⟩
   | none => False.elim (find_ne_none bank entry member present)
 
-set_option genInjectivity false in
 /-- The actual result of locating one original lifted point in a finite retained bank. -/
 inductive Outcome (bank : Vertex.Bank parameter allocation) (point : LiftedPoint 2) where
   /-- The original finite bank contains a retained matching vertex. -/
@@ -564,7 +561,6 @@ theorem original_eq_entry {bank : Vertex.Bank parameter allocation} {point : Lif
 
 end Found
 
-set_option genInjectivity false in
 /-- Either all original bank keys are distinct or two actual original occurrences have the same lifted point.
 
 The repeated case retains an exact prefix/tail decomposition and the

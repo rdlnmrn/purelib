@@ -25,7 +25,6 @@ namespace Purelib.Integration.Polynomial.Gaussian.Partition
 open Purelib.Data.List
 
 open Purelib.Integration.Polynomial.Gaussian.Segment.Basic (PolynomialSegment)
-set_option genInjectivity false in
 /-- A compiled child retaining its original source index, nominal source segment and dependent ownership.
 
 The child remains indexed by that exact source segment, while the source index supports readback into the original

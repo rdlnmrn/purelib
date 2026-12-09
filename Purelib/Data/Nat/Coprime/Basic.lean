@@ -31,7 +31,6 @@ open Purelib.Algebra
 attribute [local instance high] Semiring.Nat.commSemiring
 attribute [local instance high] CommSemiring.toSemiring Semiring.toMonoid
 
-set_option genInjectivity false in
 /-- Retain integer Bézout coefficients witnessing coprimality of two naturals.
 
 The left and right integer fields multiply the corresponding natural inputs cast to

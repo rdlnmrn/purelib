@@ -20,7 +20,6 @@ namespace Purelib.Data.List
 
 universe u v
 
-set_option genInjectivity false in
 /-- An ordered finite path retaining each original source-target step and an included terminal source. -/
 inductive Path {α : Type u} (Step : α → α → Type v) (Included : α → Prop) :
     α → List α → Type (max u v) where

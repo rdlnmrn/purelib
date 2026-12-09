@@ -88,7 +88,6 @@ public def prepareChartPeriodModels
     (vectorOfFn_apply row basis)
   exact read.trans (vectorOfFn_apply (entry basis) chord)
 
-set_option genInjectivity false in
 /-- Signed cycle period weights and named A/B period matrices built from a given model matrix. -/
 public structure PeriodMatrices {source target size : Nat}
     {labels : Fin source → Fin target} {edges : List (OrientedEdge source)} {anchor : Fin source}

@@ -22,7 +22,6 @@ expectations are exact rational calculations.
 
 namespace Purelib.Measure
 
-set_option genInjectivity false in
 /-- Retain a finite list of nonnegative weighted occurrences with total weight exactly one.
 
 The original ordered list is the probability representation, including repeated payloads and zero-weight occurrences.

@@ -31,7 +31,6 @@ namespace Purelib.Geometry.Rotations.Ternary.Split.Theory.MinkowskiClifford
 variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
 section
 
-set_option genInjectivity false in
 /-- The completed finite split-form package: explicit matrix equivalence, projective null-conic coverage, and certified
 parabolics on every nonzero null axis. -/
 structure SplitTheory [DecidableEq K]

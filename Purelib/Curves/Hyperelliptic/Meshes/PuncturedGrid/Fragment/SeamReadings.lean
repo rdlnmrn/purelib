@@ -178,7 +178,6 @@ theorem atPoint_eq_of_chart {first last : LiftedFragment axes domains mesh sourc
     SharedValues.atPoint
       ((FaceSharedMeshes.get shared owner.1).atSheet owner.2).readings point) equal pointEq
 
-set_option genInjectivity false in
 /-- Endpoint-matching, distinct-chart, and reading-readback laws for a chart-changing seam. -/
 structure SeamLaws (shared : FaceSharedMeshes budgets numerics)
     (left right : LiftedFragment axes domains mesh source count target)
@@ -196,7 +195,6 @@ structure SeamLaws (shared : FaceSharedMeshes budgets numerics)
   /-- The transition discrepancy is exactly the difference of its retained endpoint reading caches. -/
   value_eq : value = leftValue - rightValue
 
-set_option genInjectivity false in
 /-- A genuine change of chart, carrying both actual original endpoint roots and cached numerical readings. The root
 comparison is erased proof data. -/
 structure Seam (shared : FaceSharedMeshes budgets numerics) : Type 2 where
@@ -472,7 +470,6 @@ theorem seamWalk_members (shared : FaceSharedMeshes budgets numerics)
           (remaining next List.mem_cons_self) (fun piece present => remaining piece (List.mem_cons_of_mem _ present))
             seam member
 
-set_option genInjectivity false in
 /-- Exact chart-transition reduction of one cached closed original word. -/
 structure ClosedSeams (shared : FaceSharedMeshes budgets numerics)
     (pieces : List (LiftedFragment axes domains mesh source count target)) : Type 2 where

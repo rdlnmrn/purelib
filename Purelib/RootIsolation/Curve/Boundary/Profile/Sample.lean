@@ -87,7 +87,6 @@ variable {boundary : Analysis.CurveBoundary p reference current denominatorMargi
 
 /-! ## Executable sampling and ownership at the combined request -/
 
-set_option genInjectivity false in
 /-- A denominator-safe rational parameter computed inside one requested
 condition-profile event interval. -/
 structure NonpoleProfileRequestSample
@@ -144,7 +143,6 @@ request.  Only the chart's displayed nondegeneracy certificate is used. -/
           denominatorZero,
           Gaussian.Norm.Basic.normSq_zero] }
 
-set_option genInjectivity false in
 /-- Total result of classifying one displayed non-pole profile sample against
 the complete finite family of separated boxes. -/
 inductive CombinedProfileSampleClassification
@@ -197,7 +195,6 @@ request profile sample. -/
         (Box.Family.Search.findContainingBoxIndex_none
           boxes point found)
 
-set_option genInjectivity false in
 /-- Fully computed non-pole sample and finite owner/outside classification
 for the shared sign-and-separation request. -/
 structure RequestedCombinedProfileSample

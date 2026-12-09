@@ -33,7 +33,6 @@ open Purelib.Data
 open Purelib.Data.Rat
 open Purelib.Polynomial
 
-set_option genInjectivity false in
 /-- Exact construction equalities for cached polynomial pair sample-and-variation bounds. -/
 public structure CertificateLaws (realPolynomial imagPolynomial : Dense.Rational.Basic.CoordinatePolynomial)
     (parameters : Interval.Bounds) (sample : Gaussian.Basic.Canonical)
@@ -49,7 +48,6 @@ public structure CertificateLaws (realPolynomial imagPolynomial : Dense.Rational
   /-- The floor is half the sample quadrance minus the bounded variation. -/
   normFloor_eq : normFloor = Gaussian.Norm.Basic.normSq sample / 2 - slopeBound * radiusSq
 
-set_option genInjectivity false in
 /-- Cached sample-and-variation data for two rational polynomials on an interval.
 
 The lower-endpoint sample, combined squared Lipschitz bound, squared radius and proposed quadrance floor retain their

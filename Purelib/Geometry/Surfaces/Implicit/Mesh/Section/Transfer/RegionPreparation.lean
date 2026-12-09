@@ -37,7 +37,6 @@ public abbrev PatchManifold (regions : FacePartition.Bank stage.incidence bank.a
     { orders : VectorData (LinkOrder (regions.get label).2.triangulation) (regions.get label).1.vertexCount //
       Manifold receipt.gluing orders }
 
-set_option genInjectivity false in
 /-- The actual compact region with checked manifold, winding, and projected triangle outline. -/
 public structure ProjectedPatch (regions : FacePartition.Bank stage.incidence bank.assignment)
     (ready : ∀ child, bank.Located child) (rightMesh : SectionMesh nextProposal) (label : Fin next.flat.faceCount) where
@@ -57,7 +56,6 @@ public theorem ProjectedPatch.euler_eq_one (saved : ProjectedPatch regions ready
     (regions.get label).2.triangulation.eulerCharacteristic = 1 :=
   saved.outline.euler_eq_one saved.topology.1 saved.winding
 
-set_option genInjectivity false in
 /-- The complete compact-region preparation, with original evidence from any stopped stage. -/
 public inductive PatchOutcome (regions : FacePartition.Bank stage.incidence bank.assignment)
     (ready : ∀ child, bank.Located child) (rightMesh : SectionMesh nextProposal) (label : Fin next.flat.faceCount) where

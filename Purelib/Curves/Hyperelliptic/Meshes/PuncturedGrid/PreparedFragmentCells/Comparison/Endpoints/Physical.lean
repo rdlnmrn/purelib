@@ -129,7 +129,6 @@ attribute [local irreducible] sourceOwner targetOwner sourceEquivalent targetEqu
   castOwnerParameter PreparedEdge.Query.owner PreparedEdge.Query.direct
   Entry.next CoherentRoot.StateCache.first
 
-set_option genInjectivity false in
 /-- Exact factory laws tying the comparisons, crop, endpoint joins and composed path of `SampleCrop`. -/
 structure SampleCropLaws
     (physical : CropComparisons parent interval.lower interval.upper fragment.lower_inside fragment.upper_inside)
@@ -160,7 +159,6 @@ structure SampleCropLaws
       (OwnerLink.stationary curve.polynomial fragment.last target)
       (OwnerPath.nil fragment.last upper.sample.owner)))
 
-set_option genInjectivity false in
 /-- Five complete retained results and their exact original factories on the supplied physical crop and Queries.
 
 The carriers are independent: one comparison pair, one query-owned crop,

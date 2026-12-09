@@ -64,7 +64,6 @@ namespace Conics.Ribbon
         simpa only [pow_two] using
           ExplicitField.mul_ne_zero lineBNonzero lineBNonzero))
 
-set_option genInjectivity false in
 /-- A scaled coefficient presentation of a ribbon conic.
 
 It retains a non-null defining line, a nonzero common scale and all six equations for the cleared point-to-line

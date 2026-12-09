@@ -1,10 +1,10 @@
 module
+import Purelib.Geometry.Projective.Line.Hermitian
 import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Rational.Budget.Quotient
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -13,6 +13,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Geometry.Projective.Line.Hermitian.Proj (normSq_cross_le)
 open Purelib.Data.Rat.Fraction.Order
 
 public section
@@ -77,46 +78,13 @@ theorem normSq_div_sub_div_le
   have rootMovementNonnegative : 0 <= rootMovement :=
     (Basic.normSq_nonneg (rightDenominator - leftDenominator)).trans
       rootDifference
-  have numeratorIdentity :
-      leftNumerator * rightDenominator -
-          rightNumerator * leftDenominator =
-        (leftNumerator - rightNumerator) * rightDenominator +
-          rightNumerator * (rightDenominator - leftDenominator) := by
-    apply Basic.ext <;>
-      simp only [Basic.sub_re, Basic.sub_im, Basic.add_re, Basic.add_im, Basic.mul_re, Basic.mul_im] <;> ring1
   have numeratorEstimate :
       Basic.normSq (leftNumerator * rightDenominator -
           rightNumerator * leftDenominator) <=
         2 * (numeratorSlope * pointMovement * denominatorBound +
-          numeratorBound * rootMovement) := by
-    rw [numeratorIdentity]
-    calc
-      Basic.normSq ((leftNumerator - rightNumerator) * rightDenominator +
-          rightNumerator * (rightDenominator - leftDenominator)) <=
-        2 *
-          (Basic.normSq ((leftNumerator - rightNumerator) * rightDenominator) +
-            Basic.normSq (rightNumerator *
-              (rightDenominator - leftDenominator))) :=
-        Bounds.normSq_add_le_two _ _
-      _ = 2 *
-          (Basic.normSq (leftNumerator - rightNumerator) *
-              Basic.normSq rightDenominator +
-            Basic.normSq rightNumerator *
-              Basic.normSq (rightDenominator - leftDenominator)) := by
-        rw [Basic.normSq_mul, Basic.normSq_mul]
-      _ <= 2 * (numeratorSlope * pointMovement * denominatorBound +
-          numeratorBound * rootMovement) := by
-        apply Arithmetic.mul_le_mul_of_nonneg_left_direct
-        · exact add_le_add
-            (Arithmetic.mul_le_mul_direct
-              numeratorDifference rightDenominatorBound
-              (Basic.normSq_nonneg rightDenominator)
-              slopeMovementNonnegative)
-            (Arithmetic.mul_le_mul_direct
-              rightNumeratorBound rootDifference
-              (Basic.normSq_nonneg (rightDenominator - leftDenominator))
-              numeratorBoundNonnegative)
-        · decide
+          numeratorBound * rootMovement) :=
+    normSq_cross_le ⟨leftNumerator, leftDenominator⟩ ⟨rightNumerator, rightDenominator⟩
+      numeratorDifference rootDifference rightNumeratorBound rightDenominatorBound
   have denominatorLower : lowerSq * lowerSq <=
       Basic.normSq leftDenominator * Basic.normSq rightDenominator :=
     Arithmetic.mul_le_mul_direct leftLower rightLower

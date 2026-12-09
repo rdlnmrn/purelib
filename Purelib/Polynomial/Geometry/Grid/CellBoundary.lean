@@ -410,7 +410,6 @@ end
 
 namespace Purelib.Polynomial.Geometry.Grid.CellBoundary
 
-set_option genInjectivity false in
 /-- Values on positively oriented horizontal and vertical grid edges.  A
 reversed traversal consumes their negatives, not an independent reading. -/
 structure EdgeValues where

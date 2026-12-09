@@ -41,7 +41,6 @@ section
 
 namespace Purelib.Algebra.Quadratic.Ternary.Basic.TernaryForm
 
-set_option genInjectivity false in
 /-- A special orthogonal transformation of a displayed ternary form. -/
 structure SpecialOrthogonal (form : Ternary.Basic.TernaryForm
   K) extends form.Isometry where

@@ -135,7 +135,6 @@ indices on its two patches. -/
 variable {overlap : Overlap cap point owner} {sample
   : Primitives.Sample cap differential index box}
 
-set_option genInjectivity false in
 /-- Both rational values are cached, with literal coordinate and polynomial provenance. A rational coordinate reading is
 not asserted to be an exact root. -/
 structure ChartReading (overlap : Overlap cap point owner)
@@ -182,7 +181,6 @@ theorem value_sample {stage : Nat} (reading :
 
 end ChartReading
 
-set_option genInjectivity false in
 /-- Abstract stream parameters keep the request independent of the concrete owner process's state representation. -/
 structure ChartRequestData (source : Gaussian.Sequence.ApproximationData) (coordinate : Basic.Named)
     (parameter : Data.Gaussian.Basic.Canonical) (expected : GeometricApproximation) (target :
@@ -255,7 +253,6 @@ theorem square_accurate (request : ChartRequest
   exact request.square.close ((Data.Nat.Order.le_max_right _ _).trans (request.stage_eq ▸ later)) (Nat.le_refl
     request.square.rightIndex)
 
-set_option genInjectivity false in
 /-- The reading index and both cached values are retained with independent certificates for the chart value and its
 coordinate residual. -/
 structure Evaluation (request : ChartRequest endpoint

@@ -193,7 +193,6 @@ end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapEnergy.Regular
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapAccuracy
 
-set_option genInjectivity false in
 /-- A successful finite cap request retains the bounds, both selected
 depths, the actual mesh and sampled energies, and the proved requested total. -/
 structure RequestedRegularEnergy (geometry

@@ -327,7 +327,6 @@ theorem reciprocal_side_sample_error_le (family : Family (box := box) horizontal
   side_sample_error_le family forms _ _ (Reciprocal.box_value_error_le bounds.1 models.1)
     (Reciprocal.box_value_error_le bounds.2 models.2) programs bottom right top left stage
 
-set_option genInjectivity false in
 /-- Retain the actual area output, ordered side output and their derived operational comparison.
 
 Both cache equations refer to the original integration program and original

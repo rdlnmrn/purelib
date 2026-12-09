@@ -6,10 +6,9 @@ public import Purelib.Data.CCL.Progressive.Cursor.Request
 public import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealBracket
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Geometry.Rational.Box.Bounds
+import Purelib.Geometry.Rational.Box.Interval
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
-import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!
@@ -56,7 +55,6 @@ open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Basic (NonzeroResult)
 open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Index.NonzeroResult (RootIndex)
 open Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Persistent.NonzeroResult
 
-set_option genInjectivity false in
 /-- Persistent pure-rational bisection box and CCL cursor state for a real-bracketed isolated root. -/
 structure BracketState {channel : CoherentNamed} (view : CertifiedName.View channel)
     (data : RealBracket.RealRootData view) where
@@ -96,92 +94,29 @@ def initial (data : RealBracket.RealRootData view) : BracketState view data :=
 /-- Advance the bisection box to squared diagonal at most `epsilon ^ 2` and emit `count` CCL bits. -/
 def request (state : BracketState view data) (epsilon : Rational) (positive : 0 < epsilon) (count : Nat) :
     BracketState view data :=
-  let half := epsilon * (1 / 4 : Rational)
-  have halfPos : 0 < half := Arithmetic.mul_pos_direct positive (by decide)
   let epsSq := epsilon ^ 2
-  have epsSqPos : 0 < epsSq := Arithmetic.pow_pos_direct positive 2
-  let target := epsSq * (1 / 2 : Rational)
-  have targetPos : 0 < target := Arithmetic.mul_pos_direct epsSqPos (by decide)
-  let step := state.refined.refineTo target targetPos
-  let yLo' := max state.yLower (-half)
-  let yHi' := min state.yUpper half
-  have negHalfNonpos : -half ≤ 0 := by
-    have h := Arithmetic.neg_le_neg_direct halfPos.le
-    have eq0 : -(0 : Rational) = 0 := by decide
-    rwa [eq0] at h
+  have epsSqPos := Arithmetic.pow_pos_direct positive 2
+  let step := state.refined.refineTo epsSq epsSqPos
   { refined := step.1
-    yLower := yLo'
-    yUpper := yHi'
-    yLower_nonpos := Basic.max_le state.yLower_nonpos negHalfNonpos
-    yUpper_nonneg := Basic.le_min state.yUpper_nonneg halfPos.le
+    yLower := 0
+    yUpper := 0
+    yLower_nonpos := le_rfl
+    yUpper_nonneg := le_rfl
     cursor := state.cursor.request epsSq epsSqPos count }
 
-/-- Requesting a tighter box preserves nesting inside the previous box. -/
+/-- Requesting a tighter real bracket preserves nesting inside the previous box. -/
 theorem request_box_refines (state : BracketState view data) (epsilon : Rational) (positive : 0 < epsilon)
     (count : Nat) : (state.request epsilon positive count).box.Refines state.box := by
-  unfold request box
-  dsimp only
-  let step := state.refined.refineTo (epsilon ^ 2 * (1 / 2 : Rational))
-    (Arithmetic.mul_pos_direct (Arithmetic.pow_pos_direct positive 2) (by decide))
-  exact ⟨step.2.down.1, step.2.down.2.1, Basic.le_max_left _ _, Basic.min_le_left _ _⟩
+  let step := state.refined.refineTo (epsilon ^ 2) (Arithmetic.pow_pos_direct positive 2)
+  exact ⟨step.2.down.1, step.2.down.2.1, state.yLower_nonpos, state.yUpper_nonneg⟩
 
-/-- Every refined bisection box has squared diagonal at most `epsilon ^ 2`. -/
+/-- A requested real-axis box spends its entire squared-diagonal allowance on its interval width. -/
 theorem request_box_accurate (state : BracketState view data) (epsilon : Rational) (positive : 0 < epsilon)
     (count : Nat) : (state.request epsilon positive count).box.diagonalSq ≤ epsilon ^ 2 := by
-  unfold request box
-  dsimp only
-  rw [Box.diagonalSq_eq_original]
-  have halfPos : 0 < epsilon * (1 / 4 : Rational) := Arithmetic.mul_pos_direct positive (by decide)
-  let step := state.refined.refineTo (epsilon ^ 2 * (1 / 2 : Rational))
-    (Arithmetic.mul_pos_direct (Arithmetic.pow_pos_direct positive 2) (by decide))
-  have xSqLe : (step.1.interval.upper - step.1.interval.lower) ^ 2 ≤ epsilon ^ 2 * (1 / 2 : Rational) :=
-    step.2.down.2.2
-  have yHiLe : min state.yUpper (epsilon * (1 / 4 : Rational)) ≤ epsilon * (1 / 4 : Rational) :=
-    Basic.min_le_right _ _
-  have yLoGe : -(epsilon * (1 / 4 : Rational)) ≤ max state.yLower (-(epsilon * (1 / 4 : Rational))) :=
-    Basic.le_max_right _ _
-  have ySpanNonneg : 0 ≤ min state.yUpper (epsilon * (1 / 4 : Rational)) -
-      max state.yLower (-(epsilon * (1 / 4 : Rational))) := by
-    have yLoNonpos : max state.yLower (-(epsilon * (1 / 4 : Rational))) ≤ 0 :=
-      Basic.max_le state.yLower_nonpos (by
-        have h := Arithmetic.neg_le_neg_direct halfPos.le
-        have eq0 : -(0 : Rational) = 0 := by decide
-        rwa [eq0] at h)
-    have yHiNonneg : 0 ≤ min state.yUpper (epsilon * (1 / 4 : Rational)) :=
-      Basic.le_min state.yUpper_nonneg halfPos.le
-    have h := Arithmetic.sub_le_sub_right_direct (yLoNonpos.trans yHiNonneg)
-      (max state.yLower (-(epsilon * (1 / 4 : Rational))))
-    have eq0 : max state.yLower (-(epsilon * (1 / 4 : Rational))) -
-        max state.yLower (-(epsilon * (1 / 4 : Rational))) = 0 := by ring1
-    rwa [eq0] at h
-  have ySpanLe : min state.yUpper (epsilon * (1 / 4 : Rational)) -
-      max state.yLower (-(epsilon * (1 / 4 : Rational))) ≤ epsilon * (1 / 2 : Rational) := by
-    have h := Arithmetic.sub_le_sub_direct yHiLe yLoGe
-    have eqR : epsilon * (1 / 4 : Rational) - -(epsilon * (1 / 4 : Rational)) = epsilon * (1 / 2 : Rational) := by
-      have c : (1 / 4 : Rational) + (1 / 4 : Rational) = (1 / 2 : Rational) := by decide
-      calc epsilon * (1 / 4 : Rational) - -(epsilon * (1 / 4 : Rational))
-          = epsilon * ((1 / 4 : Rational) + (1 / 4 : Rational)) := by ring1
-        _ = epsilon * (1 / 2 : Rational) := by rw [c]
-    rwa [eqR] at h
-  have ySqLe : (min state.yUpper (epsilon * (1 / 4 : Rational)) -
-      max state.yLower (-(epsilon * (1 / 4 : Rational)))) ^ 2 ≤ epsilon ^ 2 * (1 / 2 : Rational) := by
-    have h1 := Arithmetic.pow_le_pow_direct ySpanNonneg ySpanLe 2
-    have h2 : (epsilon * (1 / 2 : Rational)) ^ 2 ≤ epsilon ^ 2 * (1 / 2 : Rational) := by
-      have c1 : (1 / 2 : Rational) ^ 2 = (1 / 4 : Rational) := by decide
-      have eqL : (epsilon * (1 / 2 : Rational)) ^ 2 = epsilon ^ 2 * (1 / 4 : Rational) := by
-        calc (epsilon * (1 / 2 : Rational)) ^ 2 = epsilon ^ 2 * (1 / 2 : Rational) ^ 2 := by ring1
-          _ = epsilon ^ 2 * (1 / 4 : Rational) := by rw [c1]
-      rw [eqL]
-      exact Arithmetic.mul_le_mul_of_nonneg_left_direct (by decide) (Arithmetic.pow_pos_direct positive 2).le
-    exact h1.trans h2
-  have sumLe := Arithmetic.add_le_add_direct xSqLe ySqLe
-  have eqSum : epsilon ^ 2 * (1 / 2 : Rational) + epsilon ^ 2 * (1 / 2 : Rational) = epsilon ^ 2 := by
-    have c : (1 / 2 : Rational) + (1 / 2 : Rational) = 1 := by decide
-    calc epsilon ^ 2 * (1 / 2 : Rational) + epsilon ^ 2 * (1 / 2 : Rational)
-        = epsilon ^ 2 * ((1 / 2 : Rational) + (1 / 2 : Rational)) := by ring1
-      _ = epsilon ^ 2 * 1 := by rw [c]
-      _ = epsilon ^ 2 := by ring1
-  rwa [eqSum] at sumLe
+  let step := state.refined.refineTo (epsilon ^ 2) (Arithmetic.pow_pos_direct positive 2)
+  change (Box.Interval.intervalBox step.1.interval).diagonalSq ≤ epsilon ^ 2
+  rw [Box.Interval.intervalBox_diagonalSq]
+  exact step.2.down.2.2
 
 end BracketState
 
@@ -654,7 +589,6 @@ def cursorOrbit_equivalent {input : Input} {period : Nat} {positive : 0 < period
   rw [leftEq, rightEq]
   exact iterateRespects (BaseCursor.channel_equivalent result.admission) position.val
 
-set_option genInjectivity false in
 /-- Persistent CCL state for a certified periodic orbit and all of its orbit coordinates.
 
 Indexed by the exact `PeriodicOrbit`, so every request preserves the selected

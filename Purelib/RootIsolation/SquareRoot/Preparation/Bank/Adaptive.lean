@@ -72,7 +72,6 @@ abbrev Box := Geometry.Rational.Box
 /-- The original square-root continuation owner type. -/
 abbrev Owner := Topology.SquareRootContinuationChain.Owner
 
-set_option genInjectivity false in
 /-- One clear polynomial path with its exact endpoints, ambient containment and initial root owner.
 
 All retained banks are indexed by this original geometric task. -/
@@ -96,7 +95,6 @@ constructive_injectivity Task
       Task polynomial :=
   ⟨ambient, start, finish, path, within, owner⟩
 
-set_option genInjectivity false in
 /-- The heterogeneous paths and owners remain indices of their actual
 cached banks; a family cannot silently substitute another geometric task.
 
@@ -191,7 +189,6 @@ tail, common diameter and positivity witness. -/
             exact Order.le_max_right _ _
           exact tailBound.trans enough))
 
-set_option genInjectivity false in
 /-- A retained bank family at a common selected depth between the requested minimum and the computed safe upper bound.
 
 The original heterogeneous tasks, diameter and positivity witness remain indices of the successful family. -/

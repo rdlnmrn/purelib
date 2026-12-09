@@ -42,7 +42,6 @@ namespace Purelib.Geometry.Plane.Reflection.Iteration
 
 variable {K : Type*} [Algebra.Field.ExplicitField K]
 
-set_option genInjectivity false in
 /-- One finite state of the reflection recurrence, including the certificates needed to execute the next reflection. -/
 structure ReflectionPair (K : Type*) [Algebra.Field.ExplicitField K] where
   /-- Earlier line of the adjacent reflection pair. -/ previous : Line K

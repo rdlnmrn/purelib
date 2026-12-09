@@ -16,7 +16,6 @@ same source and target operations through that retained map.
 
 namespace Purelib.Algebra.Field
 
-set_option genInjectivity false in
 /-- An injective map preserving the supplied explicit field operations.
 
 The record retains the map, its injectivity, and preservation of zero, one, addition, negation, multiplication and total

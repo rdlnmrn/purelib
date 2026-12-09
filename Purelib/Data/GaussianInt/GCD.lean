@@ -28,7 +28,6 @@ finite program and introduces neither choice nor a completed carrier.
 
 namespace Purelib.Data.GaussianInt.GCD
 
-set_option genInjectivity false in
 /-- Retained Bezout coefficient, exact quotient and factor law for one original Gaussian input. -/
 structure FactorSide (divisor input : GaussianInt) where
   /-- The retained Bezout coefficient of the original input. -/ coefficient : GaussianInt
@@ -36,7 +35,6 @@ structure FactorSide (divisor input : GaussianInt) where
   /-- The computed divisor times its retained quotient equals the original input. -/ factor :
     input = divisor * quotient
 
-set_option genInjectivity false in
 /-- Retain extended Gaussian Euclidean data for two original integral inputs.
 
 The record stores their common divisor, explicit Bezout coefficients and both exact

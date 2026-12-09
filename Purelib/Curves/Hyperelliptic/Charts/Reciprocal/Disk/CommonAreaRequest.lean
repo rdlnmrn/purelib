@@ -128,7 +128,6 @@ private theorem regularMaximum_bounds {allowance : Normalization.InverseRootPoly
       · exact ⟨(ih member).1.trans (Basic.le_max_right ..), (ih member).2.trans
           (Basic.le_max_right ..)⟩
 
-set_option genInjectivity false in
 /-- Cached regular and source scales, density, stage and geometric error for `AreaRequest`. -/
 structure AreaRequestData where
   /-- The maximum regular scale of the original ribbon plans. -/
@@ -144,7 +143,6 @@ structure AreaRequestData where
   /-- The cached geometric area allowance at the retained stage. -/
   error : Normalization.InverseRootPolynomial.Coordinate
 
-set_option genInjectivity false in
 /-- Count, regular-scale, source-slope, density and weighted-scale laws for `AreaRequest`. -/
 structure AreaRequestScaleLaws (request : CommonRibbonFamily.CommonRibbonRequest regular
     common target minimum) (planCount : Nat) (payload : AreaRequestData) : Prop where
@@ -170,7 +168,6 @@ structure AreaRequestScaleLaws (request : CommonRibbonFamily.CommonRibbonRequest
         (planCount : Normalization.InverseRootPolynomial.Coordinate) ^ 4) *
         payload.regularScale * payload.density
 
-set_option genInjectivity false in
 /-- Stage-selection, floor and geometric-error accuracy laws for `AreaRequest`. -/
 structure AreaRequestStageLaws (request : CommonRibbonFamily.CommonRibbonRequest regular
     common target minimum) (payload : AreaRequestData) : Prop where
@@ -187,7 +184,6 @@ structure AreaRequestStageLaws (request : CommonRibbonFamily.CommonRibbonRequest
   /-- The retained geometric allowance is strictly below the original target. -/
   accurate : payload.error < target
 
-set_option genInjectivity false in
 /-- A computed stage paying the original whole-parent area error.
 
 Cache the actual plan count, cover-dependent scales and geometric error with exact identities and strict payment. -/
@@ -454,7 +450,6 @@ theorem AreaRequest.budget_accurate (prepared : AreaRequest
 
 namespace AreaRequest
 
-set_option genInjectivity false in
 /-- Certified strict success for the actual two concatenated parent paths.
 The source models, alignments, bounds, paths and summaries remain available. -/
 structure Certified (prepared : AreaRequest request)

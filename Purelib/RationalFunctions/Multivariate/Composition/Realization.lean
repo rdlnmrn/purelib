@@ -22,7 +22,6 @@ open Purelib.Data.Rat
 open Fraction.Order
 open Purelib.Polynomial.Multivariate (Sparse)
 
-set_option genInjectivity false in
 /-- Construction provenance indexed by the original outer function, shared source caches and actual result.
 
 The guarded alternative retains its actual homogeneous construction bank.

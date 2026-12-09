@@ -65,7 +65,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {lifted : Meshes.LiftedPuncturedGrid base} {rows : List (Int × List (OrientedEdge
     lifted.vertices.count))}
 
-set_option genInjectivity false in
 /-- Cached integer weights and their certified combination operator on the original exterior rows. -/
 structure ExteriorRowCoefficients (split : PhysicalLoopSplit lifted
   rows) where

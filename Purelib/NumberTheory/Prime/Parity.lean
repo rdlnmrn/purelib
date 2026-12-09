@@ -34,7 +34,6 @@ attribute [local instance high] Semiring.Nat.commSemiring
 attribute [local instance high] CommSemiring.toSemiring Semiring.toMonoid
 attribute [local instance high] Monoid.toSemigroup Divisibility.decidable
 
-set_option genInjectivity false in
 /-- Complete extraction of one displayed prime power.
 
 The extracted exponent and positive remainder retain their equation with
@@ -103,7 +102,6 @@ retained remainder and its certificates come from that quotient run. -/
             exponent_positive_of_dvd := fun sourceDivides =>
               (divides sourceDivides).elim }
 
-set_option genInjectivity false in
 /-- A finite square-free kernel decomposition of one positive natural.
 
 The retained root and ordered list of distinct prime support entries

@@ -97,7 +97,6 @@ variable {branches : Branches.BranchIsolation.Data curve}
     (Branches.BranchConfiguration.configurationOfData curve branches).branches higher}
   {lifted : Meshes.LiftedPuncturedGrid base} {index : Fin genus}
 
-set_option genInjectivity false in
 /-- One retained retraction and both materialized tour images. No new path preparation, root selection, or analytic
 certificate is needed.
 

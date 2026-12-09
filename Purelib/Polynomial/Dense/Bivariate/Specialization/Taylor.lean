@@ -65,7 +65,6 @@ private theorem fold_upper (coefficients : List CoefficientPolynomial)
         (Arithmetic.add_le_add_direct lower.2.1
           (Arithmetic.mul_le_mul_of_nonneg_left_direct lower.2.2 fibreBox.normSqBound_nonneg)) (by decide +kernel)
 
-set_option genInjectivity false in
 /-- One retained value, slope and Taylor envelope for the exact specialised Horner programs. -/
 public structure TaylorBounds (family : Basic.DenseBivariate Canonical) (parameterBox fibreBox : Box) where
   /-- The one computed spatial Horner envelope. -/

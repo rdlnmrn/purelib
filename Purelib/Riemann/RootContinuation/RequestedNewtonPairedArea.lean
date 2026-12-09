@@ -62,7 +62,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {first other :
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Paid double-boundary area request for two differential profiles.
 
 Retains a positive internal allowance, one shared band selection and the actual two-traversal boundary, with its cached

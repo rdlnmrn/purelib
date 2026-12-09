@@ -22,7 +22,6 @@ open Purelib.Geometry.Space (Box)
 open Purelib.Geometry.Space.Tetrahedron renaming Fiber → TetraFiber
 open Purelib.Polynomial.Multivariate (Sparse)
 
-set_option genInjectivity false in
 /-- Uniform control of the original bracket and transverse derivative on all complementary-face fibers. -/
 public structure FiberRegularity (equation : Sparse Rational 3) (box : Box) (index : Fin 6)
     (labels : Fin 4 → Bool) where

@@ -23,7 +23,6 @@ no finite sites, and the identically-zero numerator has its own constructor.
 
 namespace Purelib.RootIsolation.Multiplicity.Side.Basic
 
-set_option genInjectivity false in
 /-- A nonzero reduced cofactor has either no finite sites because it is
 constant, or the complete positive multiplicity basis above. -/
 inductive SideResult (source opposite :

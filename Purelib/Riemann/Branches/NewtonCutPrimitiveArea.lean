@@ -145,7 +145,6 @@ variable {vertexCount faceCount : Nat} {faces : Fin faceCount → OrientedTriang
 
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Energy in
-set_option genInjectivity false in
 /-- Cached raw occurrence area and exact displacement corrections for a retained cut-source word.
 
 The stored terms and sums retain the same original edge order and sewn vertex values. -/
@@ -236,7 +235,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
 open Purelib.Topology.Surface in
-set_option genInjectivity false in
 /-- An original annular comparison with its retained cut word, source count, magnitude and prepared contacts.
 
 The cut edges retain their original source owners, while the contact bank and shape cache refer to the same sewn
@@ -332,7 +330,6 @@ theorem source_magnitude {stage : Nat} (later : comparison.original.reference.in
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
 open Purelib.Topology.Surface in
-set_option genInjectivity false in
 /-- A cut-area request with an exact path-area budget and contact request beyond the original reference floor.
 
 The same retained contact preparations pay the path tolerance, and the stage floor includes the original comparison
@@ -404,7 +401,6 @@ end Request
 open Purelib.Integration.Path.BoundaryRibbon (area) in
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Topology.Surface in
-set_option genInjectivity false in
 /-- Cached source-path and area readbacks for the same original sewn sample and cut comparison.
 
 The exact original cached path drives the area sample, while occurrence readbacks retain the same sewn vertex values. -/

@@ -70,7 +70,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
   {regular : RegularBounds.Data cap}
   {parents : List (Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)}
 
-set_option genInjectivity false in
 /-- A shared-stage regular-cap comparison request retaining the original controlled exterior-path integrator. -/
 structure RegularRequest (prepared : ParentJoins.Path.Preparation regular parents)
   (totalTarget areaTarget : Normalization.InverseRootPolynomial.Coordinate) (minimum : Nat) where
@@ -120,7 +119,6 @@ variable {prepared : ParentJoins.Path.Preparation regular parents} {totalTarget
   {box : Rational.Box} {sample : Cap.Primitives.Sample cap differential
     index box}
 
-set_option genInjectivity false in
 /-- The original controlled source evaluation and complete regular-cap path with retained total, area and integral
 bounds. -/
 structure Evaluation (request : RegularRequest prepared
@@ -195,7 +193,6 @@ constructive_injectivity Evaluation
       rw [show 2 * (totalTarget / 4 + totalTarget / 4) = totalTarget / 4 * 4 by ring1]
       exact Fraction.Field.div_mul_cancel_of_ne _ _ (by decide)))
 
-set_option genInjectivity false in
 /-- The exact shared cap-polynomial sample and original path comparison evaluated at its retained stages. -/
 structure Acquisition (request : RegularRequest prepared
   totalTarget areaTarget minimum) (depth : Nat) where

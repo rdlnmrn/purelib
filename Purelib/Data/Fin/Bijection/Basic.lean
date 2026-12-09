@@ -21,7 +21,6 @@ namespace Purelib.Data.Fin.Bijection.Basic
 
 universe u v w x y
 
-set_option genInjectivity false in
 /-- Retain two inverse maps on one displayed finite index type.
 
 The forward and backward maps are executable functions on Fin count. Their two
@@ -67,7 +66,6 @@ namespace Purelib.Data.Fin
 
 /-! ## Finite bijections without a global choice principle -/
 
-set_option genInjectivity false in
 /-- Retain an executable bijection between two displayed finite index types.
 
 Both directions and both pointwise inverse laws are explicit data. The source and

@@ -78,7 +78,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 
 open Purelib.Data.Rat.Fraction.Compatibility
 
-set_option genInjectivity false in
 /-- Cached polynomial bounds for the actual reciprocal basis, independent
 of any later coefficient vector or geometric refinement. -/
 structure RegularBasisBounds (polynomials :

@@ -58,7 +58,6 @@ public theorem clearance_pos (inspection : Inspection equation box index) (ready
     exact Basic.lt_min
       (StrictSign.margin_negative ready.negative ▸ (StrictSign.negative ready.negative).margin_pos) ready.positive
 
-set_option genInjectivity false in
 /-- The original mixed inspection and its admitted fiber at a particular point. -/
 public structure CrossingAt (inspection : Inspection equation box index) (point : Barycentric) where
   /-- The original two face ranges and slope range. -/

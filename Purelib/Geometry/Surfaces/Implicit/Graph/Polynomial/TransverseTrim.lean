@@ -74,7 +74,6 @@ public theorem coefficientLevel (a b c : Rational) (nonconstant : ¬ (a = 0 ∧ 
         ring1
       _ = _ := by rw [cancel]
 
-set_option genInjectivity false in
 /-- The retained apex clipping of an original counterclockwise chart triangle.
 
 The active branch keeps the selected positive half-plane. Both plane meets
@@ -88,7 +87,6 @@ public structure ApexClip (first last : Canonical) (source : Triangle) where
   /-- The original cached intersections and sewn cut children at that apex. -/
   cut : CrossingCache first last (CoordinateFan.triangle source.first source.second source.third) apex
 
-set_option genInjectivity false in
 /-- The original affine classification together with the implemented apex clip.
 
 Classification outside the apex branch records its actual on-plane,

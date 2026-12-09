@@ -96,7 +96,6 @@ theorem concatenate_left (first : PrimitiveValues firstCount) (second : Primitiv
   exact dite_eq_left index.isLt
 
 open Purelib.Topology.Surface.Sewing.VertexSewing.EndpointGluing in
-set_option genInjectivity false in
 /-- Retained primitive gluing across one original selected seam.
 
 The right primitive is translated at the first endpoint; the second endpoint keeps its exact defect and
@@ -255,7 +254,6 @@ namespace CutPatch.Assembly
 variable {vertexCount faceCount : Nat} {faces : Fin faceCount → OrientedTriangle vertexCount}
 
 open Purelib.Topology.Surface.Sewing.VertexSewing.EndpointGluing in
-set_option genInjectivity false in
 /-- Local primitive readings and the retained seam data of an assembly.
 
 Each triangle keeps its supplied reading. Each original sew node retains both
@@ -318,7 +316,6 @@ theorem charges_length {localValues : Fin faceCount → PrimitiveValues 3}
 
 end Readings
 
-set_option genInjectivity false in
 /-- Cached primitive values and all original seam charges for one retained cut assembly.
 
 The assembly-indexed reading certificate owns these exact values. Its ordered

@@ -44,7 +44,6 @@ variable {polynomial : Geometry.ClearPath.GaussianPolynomial} {baseAmbient : Box
   {degree : Nat.Positive.RootDegree} {cell : Geometry.Grid.ClearGrid.Cell polynomial baseAmbient}
   {clearance : Clearance.Box.Region.RegionClearance polynomial cell.box}
 
-set_option genInjectivity false in
 /-- One retained padded slope, uniform movement slack and positive common source radius.
 
 This structure stores numerical values and their original readbacks;
@@ -340,7 +339,6 @@ theorem atLeaf_box (source : InverseSource budget savedPolynomial box lower uppe
       Box.Square.Centered.Affine.centeredSquare center source.radius source.radius_bounds.1.le :=
   atLeafBoxRead source depth ordered leaf member center centerInside
 
-set_option genInjectivity false in
 /-- The original positive root floor, common derivative margin and one finite full-leaf depth payment.
 
 The seed and variation radii use the supplied actual degree constants and

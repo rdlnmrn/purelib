@@ -41,7 +41,6 @@ variable {parameter : Canonical} (frame : Paths.Frame parameter) {basis : Differ
 variable {baseStart baseFinish : LiftedPoint 2} {original : LiftedPath 2 baseStart baseFinish} {stage : Nat}
 variable {targets : CellEndpoints.Targets original stage}
 
-set_option genInjectivity false in
 /-- Uniform integrand certificates for the six literal source lists on the identical original centered path.
 
 The original prepared cells, model and request caches remain indices. Each

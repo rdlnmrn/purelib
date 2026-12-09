@@ -54,7 +54,6 @@ different unresolved atom.
 
 namespace Purelib.RootIsolation.CCL.Persistent.Boundary
 
-set_option genInjectivity false in
 /-- The strict next-bit inspection with universal equality boundaries already
 discharged. -/
 inductive NextInspection

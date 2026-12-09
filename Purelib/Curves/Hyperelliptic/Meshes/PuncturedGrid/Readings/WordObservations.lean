@@ -118,7 +118,6 @@ theorem edge_bounded {values : Values owner} (magnitude : EdgeMagnitude values)
       exact forward edge.reverse
     · exact Data.Gaussian.Norm.Basic.normSq_zero.trans_le nonnegative
 
-set_option genInjectivity false in
 /-- Exact identity and total-norm bound laws for `Observation`. -/
 structure ObservationLaws (values : Values owner) (word : Word owner) (supplied : EdgeMagnitude values)
     (magnitude : EdgeMagnitude values) (edges : Word owner) (increments : List Gaussian)
@@ -134,7 +133,6 @@ structure ObservationLaws (values : Values owner) (word : Word owner) (supplied 
   /-- The squared norm of the actual cached increment total is at most the retained bound. -/
   bounded : Basic.normSq summary.total ≤ bound
 
-set_option genInjectivity false in
 /-- The cached canonical increments and executable summary of an original ordered mesh word.
 
 The exact original value owner, edge list and supplied magnitude certificate remain retained with the paid total bound.

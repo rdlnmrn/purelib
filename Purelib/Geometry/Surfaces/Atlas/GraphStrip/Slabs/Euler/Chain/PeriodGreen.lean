@@ -33,7 +33,6 @@ open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 
 variable {strip : GraphStrip} {cuts : List Rational} {depth : Nat}
 
-set_option genInjectivity false in
 /-- The bounds for the Green defect in the actual original chart.
 
 The determinant interval and weighted defect are independent of the

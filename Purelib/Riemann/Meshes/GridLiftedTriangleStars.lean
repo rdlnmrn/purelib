@@ -184,7 +184,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     RootIsolation.SquareRoot.Grid.RootEdgeBank frames}
 
 open Purelib.Riemann in
-set_option genInjectivity false in
 /-- Decode an actual triangle at a retained root-labelled vertex.
 
 The regular incident face, its selected corner lift and triangle half retain the original triangle index and a canonical

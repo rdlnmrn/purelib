@@ -37,7 +37,6 @@ from finite coefficient candidates, never from evaluation over a carrier.
 
 namespace Purelib.Polynomial.Dense.Rational.Factorization
 
-set_option genInjectivity false in
 /-- One squarefree factor together with its displayed cofactor in the source
 factor and its exact equality/apart relation to every condition already
 processed.
@@ -157,7 +156,6 @@ theorem extend_rootCoverage
 
 end ConditionProfile
 
-set_option genInjectivity false in
 /-- Complete finite profile family after processing a displayed list of
 conditions.
 

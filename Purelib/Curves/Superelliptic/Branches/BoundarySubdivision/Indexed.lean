@@ -67,7 +67,6 @@ variable {cycle : lifted.Cycle baseSheet} {start : Nat} {requested : Fraction.Ra
   {square : Geometry.Rational.Box}
   {overlaps : BranchOverlaps cycle start square} {path : ParameterPath overlaps requested}
 
-set_option genInjectivity false in
 /-- An actual saved outer occurrence with its original joined index and shared interval arithmetic.
 
 The original payload is read from the supplied saved table. Its strictly
@@ -192,7 +191,6 @@ private def prepareRefinedParent (polygon : Polygon path) (extra : Nat)
   let count := children.length
   ⟨position, index, ⟨original, rfl, reading⟩, ⟨width, rfl, Arithmetic.sub_pos_direct ordered⟩,
     ⟨inverse, rfl⟩, ⟨children, rfl⟩, ⟨count, rfl⟩⟩
-set_option genInjectivity false in
 /-- A child retains its actual parent cache, original child position and the two normalized local times. -/
 public structure RefinedEntry (polygon : Polygon path) (extra : Nat)
     (saved : {entries : List (boundary.LiftedOccurrence identified × Subdivision.ParameterEdge) //

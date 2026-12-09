@@ -40,7 +40,6 @@ open Residual.Global.Bounds (outsideResidualThreshold outsideResidualThreshold_p
 
 variable {p : CoefficientPolynomial} {input : FTA.Squarefree.Input p} {localBox : Box}
 
-set_option genInjectivity false in
 /-- The actual endpoint selection and shared winding witness for two original owners. -/
 public structure Endpoint (target : FTA.Squarefree.Preparation input)
     (transported : Track.Basic.WindingOneTrack p localBox) where

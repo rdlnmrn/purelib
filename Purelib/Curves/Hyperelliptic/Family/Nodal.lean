@@ -26,7 +26,6 @@ open Purelib.Polynomial.Dense.Bivariate.Basic (GaussianBivariate)
 open Purelib.Polynomial.Dense.Bivariate.Specialization (atInner)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 
-set_option genInjectivity false in
 /-- Intrinsic finite data for a one-parameter simple-nodal hyperelliptic degeneration.
 
 Retains only the exact bivariate coefficients, identified critical parameter
@@ -77,7 +76,6 @@ end SimpleNodalHyperellipticFamily
 @[expose] def legendreBivariate : GaussianBivariate :=
   ⟨[DensePolynomial.constant 1, ⟨[-1, -1]⟩, ⟨[1, 0]⟩, 0]⟩
 
-set_option genInjectivity false in
 /-- Intrinsic data for either labelled Legendre nodal collision (`λ = 0` or `λ = 1`).
 
 Unlike a transverse simple node (winding `1`), the Legendre parameter `λ` has

@@ -43,7 +43,6 @@ section Name
 
 namespace Basic.Name
 
-set_option genInjectivity false in
 /-- A fixed positive denominator lower bound, uniformly valid for every finite request. It is stronger than centre
 non-vanishing and is precisely what makes division constructively continuous on the supplied domain. -/
 structure Apart (name : Gaussian.Request.Basic.Name) where

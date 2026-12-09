@@ -112,7 +112,6 @@ theorem normalized_root_bound {parameter inverse : Gaussian}
 variable {polynomial : Polynomial} {box : Box}
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Cached point evaluations for one inverse-root model's finite root-sample sequence.
 
 Retain the parameter, initial inverse value and parameter norm with exact equations so later requests refine scalar

@@ -96,7 +96,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {domains : FaceDomainBank frames
     base.faces.regulars} {differential : Differential genus}
 
-set_option genInjectivity false in
 /-- The dependent ordered list of signed source/chart comparison requests.
 
 Every retained source occurrence keeps its original chart location, orientation and tolerance. -/

@@ -32,7 +32,6 @@ it is intentionally not inferred merely from reversal of the geometric path.
 
 namespace Purelib.Integration.Path.Lifted.Combination
 
-set_option genInjectivity false in
 open Purelib.Geometry.Path.Gaussian in
 open Purelib.Integration.Path.Lifted in
 /-- An integer coefficient paired with an original lifted cycle and its retained period program.

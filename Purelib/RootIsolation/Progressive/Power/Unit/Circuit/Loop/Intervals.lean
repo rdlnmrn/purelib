@@ -1,5 +1,7 @@
 module
 
+public import Purelib.Approximation.Gaussian.Equivalence.Chain
+
 import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Preparation
 import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Lift
 public import Purelib.RootIsolation.Progressive.Power.Unit.Circuit.Loop.Outputs
@@ -184,6 +186,24 @@ def adjacentComparison (value : Prepared degree degreeTwo)
   exact outputs.castTarget
     (congrArg₂ (fun lastValue firstValue : Canonical =>
       2 * (epsilon + (128 * normSq (lastValue - firstValue) + epsilon))) lastParameterRead firstParameterRead)
+
+/-- Synchronize root readings along consecutive retained loop occurrences.
+
+Each edge is paid once from the two existing frames and original root label. A shared vertex uses
+the maximum of its incident floors. The resulting chain bounds endpoint chordal quadrance for every
+later joint reading, with each edge's actual parameter displacement and allowance.
+-/
+def adjacentComparisonChain (value : Prepared degree degreeTwo) {count : Nat}
+    {parameters : Fin (count + 1) → Canonical}
+    (outputs : Data.Vector.DependentVector (fun i => SourceOutputs value (parameters i)))
+    (adjacent : ∀ i : Fin count, (outputs.get i.succ).occurrence.val = (outputs.get i.castSucc).occurrence.val + 1)
+    (index : Fin degree.value) (targetStarts sourceStarts : Fin count → Nat)
+    (allowance : Fin count → Fraction.Rational) (positive : ∀ i, 0 < allowance i) :
+    Equivalence.Comparison.Chain (fun i => ((outputs.get i).get index).toApproximation)
+    (fun i => 2 * (allowance i + (128 * normSq (parameters i.succ - parameters i.castSucc) + allowance i)))
+    targetStarts sourceStarts :=
+  ⟨Data.Vector.DependentVector.ofFn fun i => adjacentComparison value (outputs.get i.castSucc) (outputs.get i.succ)
+      ((Nat.le_succ _).trans_eq (adjacent i).symm) (adjacent i) index (targetStarts i) (sourceStarts i) (positive i)⟩
 
 /-- Compare the original named samplers at consecutive saved source occurrences.
 
@@ -850,7 +870,6 @@ private def toEnd_terminal_equation {parameter : Canonical} (outputs : SourceOut
     (CoherentNamed.ofApproximation root.output.val.toApproximation) degree.value point)
       (Point.first_zero degree degreeTwo)) equation
 
-set_option genInjectivity false in
 /-- The original suffix's endpoint quotients by its same cached terminal root.
 
 The terminal remains at the actual full-loop phase index, including the

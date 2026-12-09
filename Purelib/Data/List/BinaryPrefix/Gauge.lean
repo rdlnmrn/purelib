@@ -35,7 +35,6 @@ occur here.
 
 namespace Purelib.Data.List.BinaryPrefix
 
-set_option genInjectivity false in
 /-- A positive rational value on finite Boolean words that strictly decreases at each
 child.
 

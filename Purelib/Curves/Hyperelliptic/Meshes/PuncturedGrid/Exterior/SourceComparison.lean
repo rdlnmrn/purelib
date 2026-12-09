@@ -121,7 +121,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 variable {other : Differentials.Basic.Differential genus} {requested :
   InverseRootPolynomial.Coordinate} {minimum : Nat}
 
-set_option genInjectivity false in
 /-- The two original source primitives and controlled references at one paired parent index.
 
 Both polynomial identities, the finite reference depth and its paid dyadic error are retained together. -/
@@ -175,7 +174,6 @@ constructive_injectivity SourceComparison.SourceReferenceEntry
       (entries.get i).otherSource)
     (entries.get i).depth 0 1)
 
-set_option genInjectivity false in
 /-- A closed source comparison retains the actual primitive owners and
 reference depths, independently of the chart certificate used to bound it. -/
 structure

@@ -84,7 +84,6 @@ public def cut_output_equivalent
 
 end OutputComparison
 
-set_option genInjectivity false in
 /-- An integration certificate on a box together with its polynomial boundary family and residual scale. -/
 public structure IntegralWitness (source : Canonical → Rational) (box : Box) (program : CachedProgram) where
   /-- Horizontal polynomial boundary sequence. -/
@@ -98,7 +97,6 @@ public structure IntegralWitness (source : Canonical → Rational) (box : Box) (
   /-- Proof that the program integrates the source on this box. -/
   integrates : Integrates family source scale program
 
-set_option genInjectivity false in
 /-- A coordinate cut together with integration certificates for the parent and both ordered children. -/
 public structure CutSplit (source : Canonical → Rational) (box : Box)
     (parent first last : CachedProgram) where
@@ -111,7 +109,6 @@ public structure CutSplit (source : Canonical → Rational) (box : Box)
   /-- Integration certificate on the second child box. -/
   lastMeaning : IntegralWitness source (cut.child 1) last
 
-set_option genInjectivity false in
 /-- An ordered tree of genuine box restrictions of the same integral source.
 
 Each split retains the original parent and child programs and their

@@ -200,7 +200,6 @@ theorem original_projected_area
 
 end OriginalCutBalance
 
-set_option genInjectivity false in
 /-- The complete original-cell excision balance on actual cut triangles.
 
 The selected triangles, inner cut occurrences and doubled enclosing word retain a complete projected pairing, including

@@ -36,7 +36,6 @@ open Purelib.Data.Vector (zipWith)
 open Purelib.Data.Vector.Basic (zipWith_apply)
 open Purelib.LinearAlgebra.Gaussian
 
-set_option genInjectivity false in
 /-- One cons-step of a count-matched round-trip connection trace, parameterized by the inner return trace family. -/
 structure ConnectionReturnStep {start middle : Canonical} {segment : AxisSegment start middle}
     (safe : AxisSegment.Safe segment) (refinement : Nat)

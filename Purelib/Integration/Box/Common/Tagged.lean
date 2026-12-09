@@ -22,7 +22,6 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Integration.Partition
 open Purelib.Geometry.Rational
 
-set_option genInjectivity false in
 /-- Tags supplied for the indexed original boxes of a Cartesian partition.
 
 Containment is certified for every actual pair of original interval readings;

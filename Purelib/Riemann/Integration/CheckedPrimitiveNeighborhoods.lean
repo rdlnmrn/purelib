@@ -55,7 +55,6 @@ open Purelib.Geometry in
 /-- Closed rational boxes for polynomial evaluation. -/
 abbrev Box := Rational.Box
 
-set_option genInjectivity false in
 /-- A retained polynomial representing the change from a fixed center.
 
 Its evaluation at a translated argument is exactly the original polynomial's increment, allowing coefficient
@@ -88,7 +87,6 @@ end Variation
 
 open Purelib.Polynomial in
 open Purelib.Geometry in
-set_option genInjectivity false in
 /-- A cached symmetric test box and finite bound for a translated polynomial.
 
 The box and norm bound retain their exact defining equalities at the supplied positive radius. -/

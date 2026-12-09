@@ -42,7 +42,6 @@ open Purelib.RootIsolation.Track.Basic (WindingOneTrack)
 open Purelib.RootIsolation.State.WindingOne.Basic (WindingOneState)
 open Purelib.RootIsolation.Owner.Local.Basic (LocalOwner)
 
-set_option genInjectivity false in
 /-- One rational chart of a finite family of original winding-one tracks.
 
 Each finite index retains its actual refined state in its original ambient

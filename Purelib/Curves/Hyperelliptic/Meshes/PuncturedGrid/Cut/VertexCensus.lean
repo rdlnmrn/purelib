@@ -81,7 +81,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.VertexCensus
 
-set_option genInjectivity false in
 /-- Retain the cut-vertex enumeration and its actual surface-label fibers.
 
 The cached boundary-start list enumerates each active cut vertex once. Its

@@ -43,7 +43,6 @@ decisions; this module alone is not an arbitrary-prefix replay theorem.
 
 namespace Purelib.Approximation.Gaussian.Process
 
-set_option genInjectivity false in
 /-- Bounds are retained at chart construction, not recomputed by traversing the whole expression on every downstream
 refinement request. -/
 inductive Recipe where
@@ -59,6 +58,8 @@ inductive Recipe where
   /-- Divide the retained Gaussian numerator by the child using the supplied whole-ball lower bound and cached center
     bound. -/ | divide (child : Recipe) (numerator :
     Data.Gaussian.Basic.Canonical) (wholeBallLower bound : Fraction.Rational)
+  /-- Evaluate the inverse of a scaled input with its paid radius coefficient and center bound. -/
+  | inverse (child : Recipe) (scale : Data.Gaussian.Basic.Canonical) (coefficient bound : Fraction.Rational)
 deriving DecidableEq
 
 constructive_injectivity Recipe
@@ -72,7 +73,7 @@ def centerBound (control : IntegrationReplay.Control)
   | .translate _ _ bound => bound
   | .scale _ _ bound => bound
   | .apart child _ => child.centerBound control
-  | .divide _ _ _ bound => bound
+  | .divide _ _ _ bound | .inverse _ _ _ bound => bound
 
 /-- Construct a translated numerical recipe with the computed squared-norm center bound. -/
 def translated (control : IntegrationReplay.Control)
@@ -103,6 +104,8 @@ def transform :
   | .scale child factor _, ball => (child.transform ball).scale factor
   | .apart child _, ball => child.transform ball
   | .divide child numerator lower _, ball => (child.transform ball).divide numerator lower
+  | .inverse child factor coefficient _, ball =>
+    (child.transform ball).scaledInverse factor coefficient
 end Recipe
 
 end Purelib.Approximation.Gaussian.Process

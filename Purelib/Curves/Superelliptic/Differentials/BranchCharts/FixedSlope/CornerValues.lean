@@ -22,7 +22,6 @@ variable {sheets : Nat} {DegreeShape : CoefficientPolynomial → Type}
   {source : Cap original index} {higher : 1 < curve.polynomial.natDegree}
   {coefficients : GaussianVector curve.differentialDimension} {count : Nat}
 
-set_option genInjectivity false in
 /-- A centered corner table sharing one actual finite primitive and its zero reading.
 
 The supplied parameter table fixes the original corner order. The fixed

@@ -29,7 +29,6 @@ section
 
 namespace Purelib.Polynomial.Dense.Rational.Sign
 
-set_option genInjectivity false in
 /-- Finite Boolean formulas over univariate rational-polynomial atoms. -/
 inductive PolynomialFormula where
   /-- The formula that holds at every parameter. -/ | truth

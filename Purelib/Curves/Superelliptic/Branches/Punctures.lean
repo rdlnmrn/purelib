@@ -32,7 +32,6 @@ variable {sheets : Nat}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree}
 
-set_option genInjectivity false in
 /-- One original ordinary grid face with its branch exclusion and full closed-box polynomial clearance. -/
 structure RegularFace (bank : BranchGrid neighborhoods higher) where
   /-- The complete original cell, including its original line-clearance payloads. -/
@@ -48,7 +47,6 @@ structure RegularFace (bank : BranchGrid neighborhoods higher) where
 
 constructive_injectivity RegularFace
 
-set_option genInjectivity false in
 /-- One original selected branch cell with its same branch occurrence and promoted winding-one state. -/
 structure BranchHole (bank : BranchGrid neighborhoods higher) where
   /-- The retained original finite branch occurrence. -/
@@ -113,7 +111,6 @@ variable {bank : BranchGrid neighborhoods higher}
 
 end FaceSplit
 
-set_option genInjectivity false in
 /-- The exact original cell partition with materialized ordinary-face and branch-hole caches.
 
 Both ordered lists are bound to the same indexed spine over the complete

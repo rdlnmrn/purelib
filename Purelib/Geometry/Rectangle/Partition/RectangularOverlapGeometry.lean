@@ -128,7 +128,6 @@ theorem shared_boundary (axis : Axis steps) (first last : Fin (steps + 1)) {poin
 
 end Axis
 
-set_option genInjectivity false in
 /-- A retained rational parameter for a point on a closed nondegenerate axis segment.
 
 The unit-interval bound and affine equality certify the original lower and upper coordinates at the supplied point. -/

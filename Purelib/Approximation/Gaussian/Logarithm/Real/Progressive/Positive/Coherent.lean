@@ -163,6 +163,12 @@ open Purelib.Approximation.Gaussian
 open Purelib.Data.Rat
 open Purelib.Data.Gaussian.Basic (Canonical)
 
+open Purelib.Data.Gaussian.RationalEmbedding.PolynomialEmbedding (coordinate)
+
+/-- The native positive logarithm of an exact positive rational, including its automatic dyadic correction. -/
+@[expose] def exact (q : Rational) (positive : 0 < q) : CoherentNamed :=
+  positiveLog (Named.exact (coordinate q)) (PositiveReal.exact q positive)
+
 /-- The same original positive-unit output is zero by its genuine automatic chart and finite Horner samples.
 
 The actual automatic chart has exponent zero and factor one. Its reduced

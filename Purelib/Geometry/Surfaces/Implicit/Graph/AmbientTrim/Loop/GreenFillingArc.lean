@@ -24,7 +24,6 @@ variable {clip : ClipObservation original (ambientTrimPolynomial height normal a
 variable {bank : PieceBank clip contactDepth} {cycle : OrderedContact bank}
 variable {clockDepth rootDepth : Nat} (saved : Filling cycle clockDepth rootDepth)
 
-set_option genInjectivity false in
 /-- The checked Green data of one actual original indexed filled arc.
 
 The clock, window bank, and terminal selection are read directly from the
@@ -83,7 +82,6 @@ public def sides : List FillingSide.Occurrence :=
 
 end GreenArc
 
-set_option genInjectivity false in
 /-- The exact original indexed attempt either has all Green data, or keeps its first failed condition. -/
 public inductive GreenArcCheck (index : Fin cycle.word.length)
   | clockUnresolved (failed : ∀ clock windows, saved.arcs.get index ≠ .ready clock windows)

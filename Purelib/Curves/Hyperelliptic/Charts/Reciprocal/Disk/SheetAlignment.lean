@@ -284,7 +284,6 @@ theorem flip_eq_points (sample : Sample comparison capSample)
   rw [atZero, atOne] at equal
   exact equal
 
-set_option genInjectivity false in
 /-- A retained sign comparison and signed shared primitive on a reciprocal arc.
 
 The initial comparison bit applies at every point of the covered arc. The

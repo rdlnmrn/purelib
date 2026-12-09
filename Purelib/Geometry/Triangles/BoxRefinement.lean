@@ -1031,7 +1031,6 @@ theorem Location.cornerEdges_same {query : Canonical} {faces : List CoordinateTr
       edges.2.1.after = selected.after ∧ edges.2.2.after = selected.after := by
   exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-set_option genInjectivity false in
 /-- Search results for the opposite of one particular original directed edge occurrence.
 
 An earlier match is indexed by the selected occurrence's actual prefix;

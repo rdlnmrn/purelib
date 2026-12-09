@@ -22,7 +22,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
 open Purelib.Algebra in
 open Purelib.Approximation in
 open Purelib.LinearAlgebra in
-set_option genInjectivity false in
 /-- Cached quadrance bounds for every retained A/B period name and their finite aggregate.
 
 Both matrices read the center bounds of the actual sampling approximations. The aggregate sums all entries and bounds

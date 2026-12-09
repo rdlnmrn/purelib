@@ -16,7 +16,6 @@ import Purelib.Approximation.Gaussian.Enclosure.Ball.Box
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.CCL.Progressive.Cursor.Request
 import Purelib.Data.CCL.Transducer.Machine.Basic
-import Purelib.Data.Rat.Bounds.AccuracyRadius
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic

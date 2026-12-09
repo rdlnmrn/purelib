@@ -51,7 +51,6 @@ open Purelib.RationalFunctions.Curve.Canonical.Circle.Integral (circleBox circle
 variable {genus : Nat} {curve : HyperellipticCurve genus}
   {collar : ReciprocalExteriorCollar.Data curve} {cap : ReciprocalInnerInverse.Data curve collar}
 
-set_option genInjectivity false in
 /-- The original padded numerator and both actual polynomial tables of the same cap-parameter scalar quotient. -/
 structure Polynomials (differential : OddPowerDifferential curve.polynomial) where
   /-- The retained padded numerator table at its original curve and differential indices. -/

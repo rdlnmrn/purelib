@@ -49,7 +49,6 @@ abbrev Request := CertifiedProgram.Request
 
 open Purelib.Curves in
 open Purelib.Geometry in
-set_option genInjectivity false in
 /-- A period observation retaining its differential, shared cycle thunk and certified program.
 
 The program is indexed by that exact cached lifted cycle and differential, so every requested model remains tied to the
@@ -186,7 +185,6 @@ theorem replay (entry : Entry curve) (request : Request) (count : Nat) :
 
 end Entry
 
-set_option genInjectivity false in
 /-- An A- or B-period entry indexed by differential and cycle in the finite genus. -/
 inductive StandardEntry (genus : Nat) where
   /-- Select an A-cycle period for the supplied differential and cycle indices. -/ | a (differential cycle : Fin genus)

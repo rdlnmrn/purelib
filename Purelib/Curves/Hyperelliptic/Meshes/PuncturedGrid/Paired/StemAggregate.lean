@@ -183,7 +183,6 @@ end OrderedBranchPairs.EndingTours
 
 namespace Paired.StemAggregate
 
-set_option genInjectivity false in
 /-- The ordered request bank for all corrected branch stems at one common allowance. -/
 inductive StemRequests (bank : LiftedPuncturedGrid.BasedBranchBank lifted) (fixed :
   MagnitudeBank.FaceMagnitudeBank
@@ -261,7 +260,6 @@ end PeriodPrograms.Prepared
 
 namespace StemAggregate.Prepared
 
-set_option genInjectivity false in
 /-- A finite request paying every corrected stem defect, including terminal excursions.
 
 The retained label list preserves multiplicity and sheet choices, and its aggregate allowance determines the actual

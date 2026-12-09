@@ -18,7 +18,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Endpoints
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedExteriorReciprocal
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames
@@ -119,7 +118,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
   {owner : SquareRootContinuationChain.Owner
     ((HyperellipticReciprocal.polynomial curve).eval point)}
 
-set_option genInjectivity false in
 /-- The actual reciprocal disk occurrence and its retained regular cap root, quotient coordinate and attached winding
 owner.
 
@@ -217,7 +215,6 @@ end Overlap
 
 variable {source : Gaussian}
 
-set_option genInjectivity false in
 /-- The retained affine owner, its scaled root, its attached reciprocal owner, and its common cap coordinate all refer
 to the actual inverse boundary point.
 
@@ -238,40 +235,70 @@ structure BoundaryData {parameter : Gaussian} (original : CertifiedSquareRoot.Ce
 
 constructive_injectivity BoundaryData
 
-/-- The original affine boundary owner with its retained reciprocal scaling and cap-coordinate occurrence at the actual
-inverse point. -/
-abbrev BoundaryPoint (cap : ReciprocalInnerInverse.Data curve collar) (source : Gaussian)
-    (original : SquareRootContinuationChain.Owner (curve.polynomial.eval source)) :=
-  BoundaryData (original.certificate original.parameterNonzero)
-    (factor genus source)
-    (HyperellipticReciprocal.polynomial curve) source⁻¹
-    (Boundary.OnBoxBoundary (Cuts.Ambient curve) source)
-      (Overlap cap source⁻¹)
+/-- An original affine owner with its reciprocal scaling and cap coordinates at its actual inverse.
+The source condition records the domain at which the owner was admitted. -/
+abbrev SourcePoint (cap : ReciprocalInnerInverse.Data curve collar) (source : Gaussian)
+    (original : SquareRootContinuationChain.Owner (curve.polynomial.eval source)) (condition : Prop) :=
+  BoundaryData (original.certificate original.parameterNonzero) (factor genus source)
+    (HyperellipticReciprocal.polynomial curve) source⁻¹ condition (Overlap cap source⁻¹)
 
-namespace BoundaryPoint
+open Projective
 
-/-- Retain the original affine boundary owner, its reciprocal root scaling and actual inverse-point disk coordinates. -/
-@[expose] def build (cap : ReciprocalInnerInverse.Data curve collar) {source : Gaussian}
-    (boundary : Boundary.OnBoxBoundary (Cuts.Ambient curve) source)
-    (original : SquareRootContinuationChain.Owner (curve.polynomial.eval source)) :
-      BoundaryPoint cap source original :=
-  let scaled := ReciprocalRootNames.ofBoundaryOwner curve source boundary original
+namespace SourcePoint
+
+/-- Interpret a saved exterior reading at any equivalent affine source, carrying the supplied winding sheet.
+The reciprocal quotient consumes the supplied regular channel at the cached coordinate. -/
+@[expose] def ofReading {x : Line.GaussianLine} (cap : ReciprocalInnerInverse.Data curve collar)
+    (reading : ExteriorReading curve x) {source : Gaussian}
+    (same : x.Equivalent (Line.Proj.affine source))
+    (original : SquareRootContinuationChain.Owner (curve.polynomial.eval source))
+    (regular : DiskPoint cap reading.coordinate.value := reading.atCap cap) :
+    SourcePoint cap source original (ReciprocalExteriorCollar.Exterior curve x) := by
+  have cross : x.p = source * x.q := (Data.Gaussian.Basic.mul_one _).symm.trans same
+  have nonzero : source ≠ 0 := fun zero => reading.numerator (cross.trans (by rw [zero, Data.Gaussian.Basic.zero_mul]))
+  have inverse : x.q / x.p = source⁻¹ := by
+    apply Line.Gaussian.Proj.affineReading_eq_of_equivalent (point := ⟨x.q, x.p⟩) reading.numerator
+    change x.q * 1 = source⁻¹ * x.p
+    rw [cross, ← Data.Gaussian.Basic.mul_assoc, Data.Gaussian.Basic.Canonical.inv_mul_cancel source nonzero,
+      Data.Gaussian.Basic.one_mul, Data.Gaussian.Basic.mul_one]
+  let scaled := ReciprocalRootNames.ofOwner curve source nonzero original
   let attached := ReciprocalRootOwners.attach scaled
-  ⟨boundary, scaled, attached, Overlap.ofPoint
-    (atInverseBoundary cap boundary) attached.owner⟩
+  exact ⟨reading.outside, scaled, attached,
+    Overlap.ofPoint (reading.coordinate.eq.trans inverse ▸ regular) attached.owner⟩
 
 /-- The differential coefficient retains the reciprocal Jacobian sign and is operationally tied to the original affine
 root, at its actual point. -/
-@[expose] def coefficient_transport {original : SquareRootContinuationChain.Owner (curve.polynomial.eval source)}
-    (point : BoundaryPoint cap source original) (differential : Differential genus)
+@[expose] def coefficient_transport {condition : Prop}
+    {original : SquareRootContinuationChain.Owner (curve.polynomial.eval source)}
+    (point : SourcePoint cap source original condition) (differential : Differential genus)
     (owned : ReciprocalRootOwners.Coefficient point.scaled differential) :
     NamedEquivalent (ReciprocalRootOwners.coefficient owned).name
       (mul (exact (-(source ^ 2))) (Value.differentialValue
         differential source
         (original.certificate original.parameterNonzero).value (original.certificate
           original.parameterNonzero).apart)).name :=
-  ReciprocalRootOwners.coefficient_transport differential source
-    (PreparedExteriorReciprocal.boundary_nonzero point.boundary) owned
+  ReciprocalRootOwners.coefficient_transport differential source owned
+
+end SourcePoint
+
+/-- The original boundary occurrence retains its square-side evidence as well as the reciprocal winding owner. -/
+abbrev BoundaryPoint (cap : ReciprocalInnerInverse.Data curve collar) (source : Gaussian)
+    (original : SquareRootContinuationChain.Owner (curve.polynomial.eval source)) :=
+  SourcePoint cap source original (Boundary.OnBoxBoundary (Cuts.Ambient curve) source)
+
+namespace BoundaryPoint
+
+export SourcePoint (coefficient_transport)
+
+/-- Retain the original affine boundary owner, its reciprocal root scaling and actual inverse-point disk coordinates. -/
+@[expose] def build (cap : ReciprocalInnerInverse.Data curve collar) {source : Gaussian}
+    (boundary : Boundary.OnBoxBoundary (Cuts.Ambient curve) source)
+    (original : SquareRootContinuationChain.Owner (curve.polynomial.eval source)) :
+      BoundaryPoint cap source original :=
+  let reading := ExteriorReading.build curve (Line.Gaussian.Proj.affine_hasNonzeroCoordinate source)
+    (ReciprocalExteriorCollar.boundary_exterior curve boundary)
+  let point := SourcePoint.ofReading cap reading rfl original
+  ⟨boundary, point.scaled, point.attached, point.coordinates⟩
 
 end BoundaryPoint
 

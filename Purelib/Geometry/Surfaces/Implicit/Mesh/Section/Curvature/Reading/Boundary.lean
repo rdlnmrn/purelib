@@ -37,7 +37,6 @@ variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
   {prepared : Prepared input equation} {spatialDepth extraDepth : Nat}
   {quarter : QuarterPeriod.Quadrature}
 
-set_option genInjectivity false in
 /-- The boundary edit of the original checked mesh with one coverage word per original face.
 
 Each retained face outcome refers to the exact original face

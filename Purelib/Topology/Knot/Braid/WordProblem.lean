@@ -685,7 +685,6 @@ theorem dehornoySign_isSome_of_handleFree {n : Nat} (fuel : Nat) (w : Word n)
 
 /-! ## Constructive decision certificate for the braid word problem -/
 
-set_option genInjectivity false in
 /-- Typed obstruction witness explaining why two braid words are not Artin-equivalent. -/
 inductive BraidObstruction (n : Nat) where
   /-- The two words have distinct integer writhes. -/
@@ -697,7 +696,6 @@ inductive BraidObstruction (n : Nat) where
   /-- The two words have distinct images in the Iwahori–Hecke algebra `H_n(v, z)`. -/
   | heckeAlgebra
 
-set_option genInjectivity false in
 /-- Constructive decision certificate for the braid word problem `Artin.Equivalent w₁ w₂`. -/
 inductive BraidWordCert {n : Nat} (w₁ w₂ : Word n) where
   /-- Certified Artin equivalence witness from handle reduction. -/

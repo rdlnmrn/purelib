@@ -24,7 +24,6 @@ open Dense.Gaussian.Bounds.RootRadius.Box (largeSquareBox)
 open Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
 open Power.Gaussian (rootPolynomial)
 
-set_option genInjectivity false in
 /-- Frame, isolation, input and elimination-equality laws for `Prepared`. -/
 structure PreparedLaws {parameter : Canonical} (nonzero : parameter ≠ 0)
     (degree : RootDegree) (degreeTwo : 2 ≤ degree.value)
@@ -44,7 +43,6 @@ structure PreparedLaws {parameter : Canonical} (nonzero : parameter ≠ 0)
   /-- The retained elimination certificate is the same input's complete original constructor. -/
   elimination_eq : elimination = input.elimination
 
-set_option genInjectivity false in
 /-- A cached complete frame equal to the original coefficient-selected power frame.
 
 The cached frame retains its original reference table, complete ordered owner

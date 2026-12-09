@@ -45,7 +45,6 @@ limit, or ergodic theorem is introduced here.
 
 namespace Purelib.NumberTheory.Approximation.Dirichlet.Sharpness.FiniteDynamics
 
-set_option genInjectivity false in
 /-- A finite dynamical region whose every selected state constructs a bad
 window at the requested threshold and scale. -/
 structure BadWindowRegion (state : Type) (threshold : Fraction.Rational)

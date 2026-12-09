@@ -913,7 +913,6 @@ section
 
 open Purelib.Polynomial.Geometry.Grid
 
-set_option genInjectivity false in
 /-- The original endpoint, coarse-side, native-key and ordered-source caches for one retained frame walk.
 
 Every numerical value is retained beside its defining scalar readback.

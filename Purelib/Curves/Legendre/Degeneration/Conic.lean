@@ -113,7 +113,6 @@ attribute [local irreducible] Lift.cofactor Lift.CofactorOwner Lift.CofactorRoot
   Lift.RootEquation Lift.ValueEquation Lift.SquareComparison
   Lift.CoordinateRootEquation Lift.PlusComparison Lift.MinusComparison
 
-set_option genInjectivity false in
 /-- Owner-identity, cofactor-root, value-product and coordinate-root laws for `Lift`. -/
 structure LiftLaws {site : Fin 2} {parameter : Canonical} (point : Point site parameter)
     (unit : Lift.CofactorOwner point) (unitOwner : Lift.CofactorOwner point)
@@ -128,7 +127,6 @@ structure LiftLaws {site : Fin 2} {parameter : Canonical} (point : Point site pa
   /-- The forward construction consumes the identical retained cofactor certificate. -/
   coordinates_unitRoot : Lift.CoordinateRootEquation point value unitOwner coordinates unitRoot
 
-set_option genInjectivity false in
 /-- Actual original cubic channels and forward coordinates retaining one exact Gaussian conic point.
 
 The original conic inputs remain indices. The signed cofactor owner, its full

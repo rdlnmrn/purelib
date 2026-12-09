@@ -72,7 +72,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 
 namespace CornerFamily
 
-set_option genInjectivity false in
 /-- The original A and corrected B corner banks with their separately paid scalar requests. -/
 structure CornerRowBudget (prepared : PeriodPrograms.Prepared paired)
     (domains : Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars)
@@ -116,7 +115,6 @@ end CornerFamily.CornerRowBudget
 
 namespace CornerFamily
 
-set_option genInjectivity false in
 /-- All original paired-row scalar budgets with their exact common minimum numerical stage. -/
 structure CornerScalars (prepared : PeriodPrograms.Prepared paired)
     (domains : Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars)
@@ -162,7 +160,6 @@ theorem b_minimum_le (scalars : CornerScalars prepared domains
   rw [scalars.minimum_eq]
   exact (Nat.Order.le_max_right _ _).trans (scalars.rows.get_le_maximum (fun _ row => row.minimum) index)
 
-set_option genInjectivity false in
 /-- The actual original A/B requests acquired from one retained shared face bank. -/
 structure Row (scalars : CornerScalars prepared domains
   differential target) {numericalIndex : Nat}
@@ -201,7 +198,6 @@ namespace Row
 
 end Row
 
-set_option genInjectivity false in
 /-- Supplying a surface bank at a sufficient index reuses it literally.
 Neither A nor B constructs an independent primitive bank. -/
 structure Requested (scalars : CornerScalars prepared domains
@@ -272,7 +268,6 @@ theorem b_accurate (requested : Requested scalars
 end Requested
 end CornerFamily.CornerScalars
 
-set_option genInjectivity false in
 /-- Automatic acquisition given the retained surface domains and positive
 error request. The numerical and period floors may be raised independently. -/
 structure CornerFamily (prepared : PeriodPrograms.Prepared paired) (domains :

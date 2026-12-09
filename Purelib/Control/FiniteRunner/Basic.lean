@@ -8,7 +8,6 @@ section
 
 namespace Purelib.Control.FiniteRunner.LegendreFold
 
-set_option genInjectivity false in
 /-- A completed result or a retained state from a finite execution attempt.
 
 The two constructors preserve the supplied payload types. Exhaustion carries a resumable state and makes no claim that
@@ -31,7 +30,6 @@ section
 namespace Purelib.Control.FiniteRunner
 namespace LegendreTransport
 
-set_option genInjectivity false in
 /-- A completed result or a retained state from a finite execution attempt.
 
 The two constructors preserve the supplied payload types. Exhaustion carries a resumable state and makes no claim that

@@ -51,7 +51,6 @@ namespace TestPurelib.Riemann.SquareFactorInconclusiveTests
 open Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 open Purelib.Integration.Algebraic.SquareFactor.PathInput (Coordinate)
 
-set_option genInjectivity false in
 /-- The exact parameter cell, attempted depth, norm floor and coordinate enclosures of one retained clearance leaf. -/
 structure LeafSummary where
   /-- The original unresolved parameter interval's lower endpoint. -/ lower : PathInput.Coordinate

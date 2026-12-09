@@ -29,7 +29,6 @@ open Purelib.Data.Rat.Sign.Basic (sign)
 open Purelib.RootIsolation.Sturm.Count.Basic (sturmRootCount2)
 open Purelib.Data.List
 
-set_option genInjectivity false in
 /-- The original rational coordinate and its complete local linear-factor certificate. -/
 structure Event (p : CoordinatePolynomial) where
   /-- The rational parameter on the original piece. -/
@@ -125,7 +124,6 @@ theorem total_eq {p q : CoordinatePolynomial} (nz : p.isZero = false) (cell : In
       negativeInertia (factorAt p nz cell.interval.upper).leftSign :=
   total_eq_of_constant_sign nz cell removed (residual_sign_constant_of_sturm_zero nz cell removed clear)
 
-set_option genInjectivity false in
 /-- The exact distinction between a complete rational inventory and missed interior Sturm events. -/
 inductive ResidualCount (p : CoordinatePolynomial) (cell : Interval.Proper.Cell) where
   /-- There are zero interior residual events. -/
@@ -189,7 +187,6 @@ def residualCount (q : CoordinatePolynomial) (cell : Interval.Proper.Cell)
       exact read.symm ▸ h
     exact .missed count (Nat.pos_of_ne_zero (fun h => zero (by rw [exactCount, h]; rfl))) exactCount
 
-set_option genInjectivity false in
 /-- Exact rational event analysis, retaining the actual cofactor-removal steps and residual reading. -/
 inductive Analysis (p : CoordinatePolynomial) (cell : Interval.Proper.Cell) where
   /-- Every rational point is singular. -/

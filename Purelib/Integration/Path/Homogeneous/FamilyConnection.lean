@@ -29,7 +29,6 @@ open Purelib.Integration.Budget.Trace.Family (basisFamilyLoss basisFamilyLoss_co
 
 open Purelib.Integration.Path in
 open Purelib.LinearAlgebra.Gaussian in
-set_option genInjectivity false in
 /-- An ordered family of homogeneous traces retaining shared endpoints, potentials and original path lists.
 
 Each original segment count pays its own energy contribution plus the common allowance; the indexed family keeps the

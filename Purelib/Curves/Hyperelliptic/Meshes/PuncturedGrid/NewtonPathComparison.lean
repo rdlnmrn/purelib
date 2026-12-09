@@ -206,7 +206,6 @@ theorem corner_bound {domains : Face.DomainBanks.FaceDomainBank frames
 
 end NewtonReferences
 
-set_option genInjectivity false in
 /-- Cache the finite common stage once. The reference bank itself retains
 the original parent polynomials and their Newton-controlled resamplings. -/
 structure NewtonReferenceBank (band : RootContinuation.PreparedNewtonBandSamples.PreparedBandRequest fixed target)

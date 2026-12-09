@@ -85,7 +85,6 @@ end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.EdgeOccurrences
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.WalkOccurrences
 
-set_option genInjectivity false in
 /-- Paired original triangle-edge occurrences aligned with every edge of a retained grid walk.
 
 Successive source selection follows each actual edge's sheet permutation. -/

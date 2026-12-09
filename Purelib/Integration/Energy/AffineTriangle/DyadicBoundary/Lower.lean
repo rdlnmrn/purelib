@@ -22,7 +22,6 @@ open Purelib.Polynomial.Dense.Gaussian
 open Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Primitive.Certificate (DensePrimitive)
 
-set_option genInjectivity false in
 /-- One directed triangle edge whose start vertex lies in `box` and whose squared length is at most `span ^ 2`. -/
 public structure DirectedEdgeSpan (box : Box) (start finish : Canonical) (span : Rational) : Prop where
   /-- The starting vertex belongs to the containing support. -/
@@ -30,7 +29,6 @@ public structure DirectedEdgeSpan (box : Box) (start finish : Canonical) (span :
   /-- The directed edge has squared length at most `span ^ 2`. -/
   bound : normSq (finish - start) ≤ span ^ 2
 
-set_option genInjectivity false in
 /-- The original oriented triangle and its three length bounds in one containing support. -/
 public structure OrientedTriangleSpan (box : Box) (first second third : Canonical) (span : Rational) : Prop where
   /-- First vertex containment and first directed edge bound. -/

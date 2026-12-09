@@ -141,7 +141,6 @@ private def expandedHeight (patch : Patch equation ambient normal) (cell : Recta
   exact ⟨⟨first, last, left.trans (selected.valid.trans right)⟩,
     ⟨Basic.le_max_left _ _, Basic.min_le_left _ _⟩, ⟨left, right⟩⟩
 
-set_option genInjectivity false in
 /-- A whole-cell height attempt retains the original tagged graph bracket and actual proposed face tests. -/
 public structure ProjectedHeight (patch : Patch equation ambient normal) {cell : Rectangle}
     (tag : Tagged cell) (depth : Nat) where

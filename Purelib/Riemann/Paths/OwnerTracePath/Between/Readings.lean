@@ -159,7 +159,6 @@ theorem checkedAt_eq (index : Fin path.vertices.length) :
   unfold checkedAt
   rfl
 
-set_option genInjectivity false in
 /-- One original link, both complete native objects and its SAME checked Edge, with their exact extraction factories. -/
 structure Read (index : Fin path.vertices.length) where
   /-- The SAME original bounded link, preserving its tails, thresholds and realization operation. -/

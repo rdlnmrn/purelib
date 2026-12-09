@@ -84,7 +84,6 @@ public theorem cofactorMajorant_upper (cofactor : CoefficientPolynomial) (bounds
 
 end FactorMargin
 
-set_option genInjectivity false in
 /-- A factor margin retaining its original source certificate and coefficient factorization.
 
 The same original cofactor table supplies one cached value/slope fold and its

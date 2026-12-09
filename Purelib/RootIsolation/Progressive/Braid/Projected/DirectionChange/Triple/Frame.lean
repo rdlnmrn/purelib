@@ -84,7 +84,6 @@ public def Events.crossingAtTie {count : Nat} {boxes : Fin count → Box} {first
   | some crossing => ⟨crossing, rfl⟩
   | none => False.elim (events.crossingAt?_ne_none initial unit inLeft inRight tie found)
 
-set_option genInjectivity false in
 /-- The actual simultaneous triple and its three original event-table readbacks. -/
 public structure FrameTriple {count : Nat} (boxes : Fin count → Box) (first last : Rational)
     (events : Events boxes first last) (left middle right : Fin count) where

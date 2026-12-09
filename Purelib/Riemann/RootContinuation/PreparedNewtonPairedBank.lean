@@ -76,7 +76,6 @@ open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 
 open Purelib.Curves.Hyperelliptic in
-set_option genInjectivity false in
 /-- Paired refinements indexed by the exact original ordered parent list.
 
 Each retained head keeps both differential refinements of one original parent, while its tail retains the remaining

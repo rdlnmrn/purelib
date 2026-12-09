@@ -82,7 +82,6 @@ variable {genus count otherCount : Nat} {curve : HyperellipticCurve genus}
 /-- Read an original common-cover interval with its retained finite-index bound. -/
 def IntervalAt (i : Fin common.intervals.length) := common.intervals[i.val]'i.isLt
 
-set_option genInjectivity false in
 /-- The two original cell comparisons and intrinsic coordinate bounds at one retained common-cover interval. -/
 structure ChartPreparationAt (i : Fin common.intervals.length) where
   /-- The original first covered cell's retained regular comparison. -/ first : ArcSamples.Data regular
@@ -104,7 +103,6 @@ def chartGeometricScale (arcScale : Coordinate) (entries :
   (common.intervals.length : Coordinate) * sumFin (fun i => 4 * arcScale *
     ((entries.get i).coordinates.slope + 4)^2)
 
-set_option genInjectivity false in
 /-- Cached depth-independent chart comparisons for an original common cover.
 
 The entries retain both source cells, a shared padded coefficient bound and the exact finite geometric scale, without

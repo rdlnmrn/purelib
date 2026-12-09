@@ -30,7 +30,6 @@ variable {vertexCount faceCount : Nat}
 @[expose] def slotCount (owner : Stokes.Triangulation vertexCount faceCount) : Nat :=
   owner.boundary.length + owner.internalEdges.length * 2
 
-set_option genInjectivity false in
 /-- One original boundary or internal edge cell, identified by its bounded position in that retained bank. -/
 inductive EdgeCell (owner : Stokes.Triangulation vertexCount faceCount) where
   /-- The original boundary cell at this bounded bank position. -/
@@ -41,7 +40,6 @@ deriving @[expose] DecidableEq
 
 constructive_injectivity EdgeCell
 
-set_option genInjectivity false in
 /-- The single original boundary slot or one of the two opposite slots of an original internal cell. -/
 inductive Slot (owner : Stokes.Triangulation vertexCount faceCount) where
   /-- The original boundary slot has its retained positive boundary orientation. -/

@@ -133,7 +133,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     next.faces.regulars}
   {leftDifferential rightDifferential : Differential genus}
 
-set_option genInjectivity false in
 /-- A paid paired-area request on the actual doubled original-cell cut word.
 
 Both differentials share the retained occurrence count, contact bank and path budget, with every cut offset preserved.

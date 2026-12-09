@@ -108,7 +108,6 @@ public theorem abs_term_sub_preparedFan_le (source : ChartedCorners corners axis
 
 end ChartedCorners
 
-set_option genInjectivity false in
 /-- The actual signed projected fan attempt retains the accepted chart or its unfulfilled pivot bound. -/
 public inductive ProjectedFanAttempt (image : ProjectiveImage original row column) (depth : Nat) where
   /-- The original chart supports the whole source cell and keeps its exact original fan. -/

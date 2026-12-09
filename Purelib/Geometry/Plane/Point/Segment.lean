@@ -30,7 +30,6 @@ open Determinant (positionDeterminant)
 
 attribute [local instance high] Purelib.Algebra.Group.Negation.subNegZeroMonoid
 
-set_option genInjectivity false in
 /-- An original segment's cached rational interpolation with fraction strictly between zero and one.
 
 The endpoints remain indices. Geometric distinctness requires distinct

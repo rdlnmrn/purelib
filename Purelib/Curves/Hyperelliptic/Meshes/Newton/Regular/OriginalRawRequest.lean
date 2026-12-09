@@ -64,7 +64,6 @@ variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {b
     Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse.Data curve collar}
   (regular : Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds.Data cap)
 
-set_option genInjectivity false in
 /-- One retained raw Newton grid with its original-period sheet and paid sampler comparison.
 
 Allocate half the positive observation margin to the original sampler transfer and retain a common sufficient stage. -/

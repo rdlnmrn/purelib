@@ -235,7 +235,6 @@ public theorem subtriangleMidpoint_parameter (slot : Fin 3) (axis : Fin 2) :
   rcases allSlots slot with h | h | h <;> subst slot <;>
     rcases allAxes axis with h | h <;> subst axis <;> decide +kernel
 
-set_option genInjectivity false in
 /-- The six retained implicit crossings of a barycentric subtriangle of one original physical face.
 
 Both parameter mapping and finite bracket depth belong to the original

@@ -21,7 +21,6 @@ open Purelib.Computation.Query
 open Purelib.Data
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- A numerical cursor request asks for additional prefix bits or a strictly positive squared-chordal allowance. -/
 inductive Request where
   /-- Extend the exact already exposed word by this additional finite count. -/ | bits (count : Nat)
@@ -52,7 +51,6 @@ namespace Request
 
 universe u v w
 
-set_option genInjectivity false in
 /-- A request payment retains the common reading, original prefix and exact count or strict allowance.
 
 The supplied projections read the same original preceding and next code owners.
@@ -68,7 +66,6 @@ structure Payment {Code : Type u} {Point : Type v} (point : Code → Point)
   /-- An enclosure request pays its original strictly positive squared target. -/ accurate :
     ∀ target positive, request = .enclosure target positive → allowance next < target
 
-set_option genInjectivity false in
 /-- A saved transition retains intrinsic next-code validity and its complete numerical payment.
 
 The validity predicate belongs to the representation of the same cached next
@@ -80,7 +77,6 @@ structure ValidStep {Code : Type u} {Point : Type v} (point : Code → Point)
     Payment point word allowance earlier step.next step.request where
   /-- The exact retained next code has its intrinsic representation validity. -/ nextValid : valid step.next
 
-set_option genInjectivity false in
 /-- A prepared transition retains independent next-code checks and complete numerical payment before containment.
 
 Only candidate containment is omitted. The retained prepared predicate and
@@ -92,7 +88,6 @@ structure PreparedStep {Code : Type u} {Point : Type v} (point : Code → Point)
     Payment point word allowance earlier step.next step.request where
   /-- The exact retained next code passed its independent checks. -/ next : prepared step.next
 
-set_option genInjectivity false in
 /-- A saved request identifies the exact next-code, reading, prefix, count or allowance condition that failed.
 
 The original code-defect family remains representation-specific. Every payment

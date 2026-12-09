@@ -121,7 +121,6 @@ namespace Between
 end Between
 
 attribute [local irreducible] InteriorReadings Between.Execution in
-set_option genInjectivity false in
 /-- A retained original realization whose complete endpoint reading objects are the two supplied inputs.
 
 The original interior reading spine and certified realization remain two

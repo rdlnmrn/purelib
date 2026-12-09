@@ -49,7 +49,6 @@ private theorem homogeneous_zero_iff (point : Fraction.Rational) (coefficients :
         rewrite [zero, mul_zero] at scaled
         exact Fraction.Cast.Compatibility.intCast_injective_direct scaled
 
-set_option genInjectivity false in
 /-- The complete denominator-clearance record for one original rational coefficient list.
 
 The retained integer table and positive common denominator are exactly the

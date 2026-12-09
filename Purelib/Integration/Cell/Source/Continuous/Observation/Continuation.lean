@@ -29,7 +29,6 @@ universe u
 abbrev Query {source : Fraction.Rational → Fraction.Rational} {modulus : Rational.Uniform.Modulus source}
     (prepared : Preparation modulus) := Sum (Entry prepared) Fraction.Rational
 
-set_option genInjectivity false in
 /-- An invalid exact source reply at one of the two displayed request boundaries. -/
 inductive Failure {source : Fraction.Rational → Fraction.Rational} {modulus : Rational.Uniform.Modulus source}
     (prepared : Preparation modulus) where

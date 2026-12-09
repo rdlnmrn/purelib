@@ -64,7 +64,6 @@ abbrev Observation (argument : PositiveArgument inventory) (bounds : Bounds.Fami
     (bounds.boundsAt index) budget leading reading gainEq
       (Stages.Reading.factor_eq_map reading mappedEq) (Fraction.Order.Basic.le_refl _)
 
-set_option genInjectivity false in
 set_option genSizeOf false in
 /-- The retained original factor associations certifying one same original stage realization.
 
@@ -124,7 +123,6 @@ variable
   {parent : Weight K} {gain target tolerance : Rational}
   {parameters : StageParameters bounds.radii stages parent gain}
 
-set_option genInjectivity false in
 /-- The same original common stage model with its retained original geometric associations.
 
 The model stores its actual endpoint for execution. The separate trace

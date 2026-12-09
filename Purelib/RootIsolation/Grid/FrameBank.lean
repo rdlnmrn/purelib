@@ -32,7 +32,6 @@ universe u
 
 namespace FrameBank
 
-set_option genInjectivity false in
 /-- One exact rational base point with its original retained frame indexed by that same point. -/
 structure Entry (Frame : Gaussian.Basic.Canonical → Type u) where
   /-- The actual original coordinate of the retained frame. -/
@@ -217,7 +216,6 @@ end Entry
 
 end FrameBank
 
-set_option genInjectivity false in
 /-- A retained frame bank covering every exact vertex of its original clear grid.
 
 The grid and point-indexed frame family remain parameters. The original

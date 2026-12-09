@@ -187,7 +187,6 @@ theorem area_bound (samples : RequestedHoleCentering.CenteredPerimeters request 
 
 end BandOccurrenceReference
 
-set_option genInjectivity false in
 /-- Materialized requests retain the exact occurrence list, with one cached
 maximum controlling both components of every later side reading. -/
 structure BandOccurrenceBank (traces : PerimeterTraceBank

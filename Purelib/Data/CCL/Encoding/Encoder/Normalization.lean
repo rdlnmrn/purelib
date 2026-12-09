@@ -48,7 +48,6 @@ open Purelib.Data.List
 open Purelib.Geometry.Projective
 open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2
 
-set_option genInjectivity false in
 /-- Branch, header, radial-bracket, normalization and projective-reconstruction laws for an initial normalization
 result. -/
 structure InitialResultLaws (fraction : SourceEncodingEncoderFracAlias)
@@ -74,7 +73,6 @@ structure InitialResultLaws (fraction : SourceEncodingEncoderFracAlias)
   radial_den_ne :
     (Line.Matrix.act radial ⟨annulus.frac.numerator, annulus.frac.denominator⟩).q ≠ 0
 
-set_option genInjectivity false in
 /-- Retain an initial normalization header, integral radial matrix and exact annulus with reconstruction evidence.
 
 The radial matrix sends the annulus's original displayed pair to a point equivalent to the input pair. Its retained

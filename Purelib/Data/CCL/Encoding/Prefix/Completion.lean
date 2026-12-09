@@ -29,7 +29,6 @@ open Purelib.Data.ComplexContinuedFraction.Encoding
 open Purelib.Geometry.Projective
 open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2
 
-set_option genInjectivity false in
 /-- Retained terminal sector, cached annulus encoding and previously exposed two-bit sector fragment. -/
 structure CompletionSector where
   /-- The original terminal sector selected for this same affine tail. -/
@@ -41,7 +40,6 @@ structure CompletionSector where
   /-- The already exposed second sector bit. -/
   second : Bool
 
-set_option genInjectivity false in
 /-- Validity, encoder readback, word extension and parser transition laws for a terminal completion. -/
 structure CompletionEncodingLaws (cursor : Cursor) (bit : Bool)
     (sectorData : CompletionSector) (word : List Bool) (state : Parser.State) : Prop where
@@ -58,7 +56,6 @@ structure CompletionEncodingLaws (cursor : Cursor) (bit : Bool)
   /-- The completed state parses this same exact extended word. -/
   stateSpec : state = Parser.State.parse word
 
-set_option genInjectivity false in
 /-- Projective reconstruction, terminal-word semantics and stop-condition laws for a terminal completion. -/
 structure CompletionTerminalLaws (cursor : Cursor) (word : List Bool) (state : Parser.State) : Prop where
   /-- The actual completed matrix reads the same original rational point at its final projective infinity tail. -/
@@ -68,7 +65,6 @@ structure CompletionTerminalLaws (cursor : Cursor) (word : List Bool) (state : P
   /-- The original terminal excludes both further affine next bits at this same input. -/
   stopped : ∀ next, ¬ Parser.Semantics.Prefix.CanStep cursor.state cursor.point next
 
-set_option genInjectivity false in
 /-- Retain a canonical terminal word extending its exact original cursor and the original tail encoder's sector bits. -/
 structure Completion (cursor : Cursor) where
   /-- The final bit completing the retained two-bit sector fragment. -/
@@ -289,7 +285,6 @@ def complete (cursor : Cursor) (valid : cursor.Valid)
           rewrite [phase] at impossible
           nomatch impossible)
 
-set_option genInjectivity false in
 /-- Validity, caching, stopping and literal word-equality laws for a finished prefix encoding. -/
 structure FinishedEncodingLaws (cursor : Cursor) (fraction : GaussianInt.Fraction)
     (numeratorNonzero : fraction.numerator ≠ 0) (encoding : Encoder.Integral.CompleteEncoding fraction)
@@ -311,7 +306,6 @@ structure FinishedEncodingLaws (cursor : Cursor) (fraction : GaussianInt.Fractio
   /-- The complete terminal word is literally the same cached full encoder word. -/
   wordEqual : completion.word = encoding.word
 
-set_option genInjectivity false in
 /-- Retain automatic completion of the same original cursor against one cached full integral encoding.
 
 The bound is the number of remaining canonical word bits. Canonical affine

@@ -31,7 +31,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 
 variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
 
-set_option genInjectivity false in
 /-- A retained original face bank stores each actual preparation outcome and its success certificate. -/
 structure FaceBank (owner : Stokes.Triangulation vertexCount faceCount) (inputs : VectorData FaceData faceCount) where
   /-- Every actual original face outcome is materialized once at its original bounded face index. -/
@@ -68,7 +67,6 @@ Stored lookup consumes these exact outcomes; no successful face is rebuilt. -/
   { outcomes, outcome_eq := equations
     accepted := fun index => by rewrite [equations index]; exact admitted index }
 
-set_option genInjectivity false in
 /-- Face-bank preparation retains all computed original outcomes and the first failed original face when present. -/
 inductive Preparation (owner : Stokes.Triangulation vertexCount faceCount)
     (inputs : VectorData FaceData faceCount) where
@@ -137,7 +135,6 @@ instance matchedEdgeDecidable (surface : Surface.Triangulation.Manifold gluing o
 
 end Realization
 
-set_option genInjectivity false in
 /-- The original surface has positive metric faces and equal retained quadrances at each actual paired cell. -/
 structure Realization (surface : Surface.Triangulation.Manifold gluing orders)
     (inputs : VectorData FaceData faceCount) where
@@ -173,7 +170,6 @@ abbrev sectors {surface : Surface.Triangulation.Manifold gluing orders}
     Metric.Sector (inputs occurrence.face).form :=
   (value.face occurrence.face).sector occurrence.position
 
-set_option genInjectivity false in
 /-- Metric realization preparation retains success, an original failed face cache, or an actual paired-cell mismatch. -/
 inductive Preparation (surface : Surface.Triangulation.Manifold gluing orders)
     (inputs : VectorData FaceData faceCount) where

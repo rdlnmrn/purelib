@@ -70,7 +70,6 @@ theorem margin_positive {lowerBound : Fraction.Rational} (positive : 0 < lowerBo
     0 < margin lowerBound := Fraction.Order.Basic.lt_min (by decide)
   (Fraction.Order.Field.div_pos_direct positive (by decide))
 
-set_option genInjectivity false in
 /-- Retained positive lower and upper radicand quadrance bounds matching their scalar indices. -/
 structure ScalarRange (lowerBound ceiling : Fraction.Rational) where
   /-- The actual retained radicand quadrance floor. -/
@@ -88,7 +87,6 @@ structure ScalarRange (lowerBound ceiling : Fraction.Rational) where
 
 constructive_injectivity ScalarRange
 
-set_option genInjectivity false in
 /-- Defining slope, Taylor, derivative, radius and clearance-bound equations for `Budget`. -/
 structure BudgetLaws (lowerBound ceiling : Fraction.Rational) (degree : Nat.Positive.RootDegree)
     (range : ScalarRange lowerBound ceiling) (lipschitz taylor derivative radius bound : Fraction.Rational) :
@@ -109,7 +107,6 @@ structure BudgetLaws (lowerBound ceiling : Fraction.Rational) (degree : Nat.Posi
   bound_eq : bound = (margin range.lower * radius ^ 2 - 36 * taylor * (radius ^ 2) ^ 2) ^ 2 /
     (4 * (2 * derivative * radius ^ 2))
 
-set_option genInjectivity false in
 /-- Retained numerical bounds and a common root-preparation radius for nonzero power radicands.
 
 The displayed quadrance floor, ceiling and power degree remain indices.

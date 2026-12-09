@@ -42,7 +42,6 @@ inductive RunKind
   /-- The supplied finite scheduler budget is exhausted. -/ | exhausted
   deriving DecidableEq
 
-set_option genInjectivity false in
 /-- The certified output, typed requirement or exhaustion evidence indexed by the retained scheduler state and stop
 kind. -/
 inductive RunPayload (client :
@@ -60,7 +59,6 @@ inductive RunPayload (client :
 
 constructive_injectivity RunPayload
 
-set_option genInjectivity false in
 /-- A bounded run retains one current dependency-tree state and finite reachability from its start. -/
 structure RunResult (client :
     Client) (start :

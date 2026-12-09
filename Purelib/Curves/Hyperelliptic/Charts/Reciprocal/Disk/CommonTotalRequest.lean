@@ -134,7 +134,6 @@ theorem AreaRequest.Certified.total_bound (certified : AreaRequest.Certified pre
   dsimp only [Function.comp_def] at compositionResult ⊢
   exact compositionResult
 
-set_option genInjectivity false in
 /-- A separate paid total-discrepancy request on the original paired area comparison.
 
 The retained count and regular scale determine a common geometric stage above the original area stage; the actual shared

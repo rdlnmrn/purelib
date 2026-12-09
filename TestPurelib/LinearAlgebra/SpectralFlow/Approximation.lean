@@ -20,6 +20,7 @@ public section
 namespace TestPurelib.LinearAlgebra.SpectralFlow.Approximation
 
 open Purelib.Data
+open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed.Coherence (exact)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order.Arithmetic (pow_pos_direct)
 open Purelib.Data.Rat.Fraction.Order.Field (div_pos_direct)
@@ -143,9 +144,9 @@ def run : IO Unit := do
       tOrdered := by decide
       entries := fun r c =>
         match r, c with
-        | ⟨0, _⟩, ⟨0, _⟩ => MatrixEntryChannel.ofExact fun t => ⟨t, 0⟩
-        | ⟨1, _⟩, ⟨1, _⟩ => MatrixEntryChannel.ofExact fun _ => 1
-        | _, _ => MatrixEntryChannel.ofExact fun _ => 0
+        | ⟨0, _⟩, ⟨0, _⟩ => fun t => exact ⟨t, 0⟩
+        | ⟨1, _⟩, ⟨1, _⟩ => fun _ => exact 1
+        | _, _ => fun _ => exact 0
       lipschitzSq := 1
       lipschitzSq_nonneg := by decide }
   let reqSing : ChannelPathRequest :=

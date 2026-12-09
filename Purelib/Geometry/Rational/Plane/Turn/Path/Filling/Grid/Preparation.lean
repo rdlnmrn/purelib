@@ -899,7 +899,6 @@ abbrev LeafLaw (horizontal vertical : Sparse Rational 2) (leaf : Box) (floor : R
     CoordinateProducts Quadrilateral.surface.incidence originalComparisons
       (fun face => Point.Vector.Pivot.axis (centers face))
 
-set_option genInjectivity false in
 /-- A certified structure of the same original parameter, path, comparison and face-center banks of one actual leaf. -/
 structure LeafData (horizontal vertical : Sparse Rational 2) (leaf : Box) (floor : Rational) where
   /-- The four retained parameter vertices of the leaf box. -/
@@ -1020,7 +1019,6 @@ def ofLeaf (box : Box) (horizontal vertical : Sparse Rational 2) (horizontalBoun
     leaf_products box horizontal vertical horizontalBounds verticalBounds horizontal_eq vertical_eq floor positive
       member uniform parameters inside originalPaths unit realized originalComparisons centers centers_eq⟩
 
-set_option genInjectivity false in
 /-- A dyadic leaf list and its stored dependent bank at the retained actual depth.
 
 Every stored leaf has its own geometric certificate. The actual depth is
@@ -1410,7 +1408,6 @@ private theorem mesh_distinct (leaves : List Box) (proper : ∀ leaf ∈ leaves,
     (fun same => distinct.2.2 (coordinates.2.2.symm.trans
       ((congrArg mesh.coordinate same).trans coordinates.1)))⟩
 
-set_option genInjectivity false in
 /-- The retained raw coordinate occurrence bank and same actual active mesh have certified original occurrence tables.
 
 This nominal structure keeps both vertex banks and their true original
@@ -3820,7 +3817,6 @@ abbrev ComparisonReadback (gluing : Gluing mesh.triangulation) {originalPaths : 
   ∀ index : Fin (slotCount mesh.triangulation), HEq (originalComparisons.get index)
     (cornerComparison prepared mesh (Corner.ofCode mesh.triangulation (gluing.corners index)))
 
-set_option genInjectivity false in
 /-- A filled original grid retains its actual mesh, global path bank and independently adopted scan bank.
 
 This nominal structure keeps the original triangulation and every
@@ -4424,7 +4420,6 @@ theorem finish_inside (box : Box) (side : Fin 4) : box.Contains (finish box side
 
 end WholeSides
 
-set_option genInjectivity false in
 /-- Four original whole-grid restrictions, their independent scans and the same retained raw reversal.
 
 This nominal structure preserves the original coordinate pair and box as indices.
@@ -5204,7 +5199,6 @@ theorem codes_boundary (decomposed : Decomposition prepared) (coded : Codes prep
 
 end FilledBoundary
 
-set_option genInjectivity false in
 /-- One original prepared image keeps its coherent filled mesh, ordered boundary selectors and whole-side scans.
 
 This nominal structure retains every nominal preparation, filling,

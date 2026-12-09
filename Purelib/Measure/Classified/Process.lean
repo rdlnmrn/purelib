@@ -27,7 +27,6 @@ that request.
 
 namespace Purelib.Measure
 
-set_option genInjectivity false in
 open Purelib.Data.Rat in
 /-- Retain an executable request process whose exact classified frontiers refine and resolve every positive tolerance.
 

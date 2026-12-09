@@ -16,14 +16,12 @@ open Purelib.Data.Rat
 open Purelib.Integration.Partition
 open Purelib.Integration.NumericalFrontier
 
-set_option genInjectivity false in
 /-- Retained additions, returned bank and caller-bank retention law for one side of a failed common request. -/
 structure FailureBank {source : Fraction.Rational → BoundProcess} (saved : List (NumericalPoint source)) where
   /-- Actual completed or partially completed observations, in original order. -/ added : List (NumericalPoint source)
   /-- The actual returned point bank. -/ bank : List (NumericalPoint source)
   /-- The actual additions precede the exact caller-supplied bank. -/ retained : bank = added ++ saved
 
-set_option genInjectivity false in
 /-- A failed common request with every completed child and both retained original-owner banks. -/
 structure Failure {leftSource rightSource : Fraction.Rational → BoundProcess}
     (left : NumericalFrontier leftSource) (right : NumericalFrontier rightSource) (request : AccuracyRequest)
@@ -133,7 +131,6 @@ abbrev LeftSelected (index : Independent.Index left right) :=
 abbrev RightSelected (index : Independent.Index left right) :=
   {point : NumericalPoint rightSource // point = (rightPoint left right rightBank request index).val}
 
-set_option genInjectivity false in
 /-- One returned original occurrence and its owner-specific cached point. -/
 inductive Reply where
   /-- A returned left-owner occurrence and its certified bank-selected point. -/

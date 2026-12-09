@@ -61,7 +61,6 @@ attribute [local irreducible]
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
   Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
 
-set_option genInjectivity false in
 /-- The actual scalar span, target incidence, sharp Geometry and complete original paid Block factory.
 
 Both old source/target Readings remain unchanged. The target incidence is

@@ -34,7 +34,6 @@ an infinite-field extensionality argument.
 
 namespace Purelib.Polynomial.Clearance.Pair.Basic
 
-set_option genInjectivity false in
 /-- Positive uniform sum-of-squares clearance on a finite interval. -/
 structure Certificate (p q : Dense.Rational.Basic.CoordinatePolynomial)
   (interval : Data.Rat.Interval.Bounds) where

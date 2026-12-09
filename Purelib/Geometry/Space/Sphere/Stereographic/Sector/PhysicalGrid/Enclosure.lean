@@ -596,7 +596,6 @@ theorem enclosureDepth_width {quarter : Quadrant} (request : Rational) (positive
     (reading : Reading quarter (enclosureDepth request positive floor)) : reading.boxBound.width < request :=
   enclosureDepth_width_of_le request positive floor (Nat.le_refl _) reading
 
-set_option genInjectivity false in
 /-- A finite source enclosure at a paid depth, retaining its original grid reading. -/
 structure RequestedEnclosure (quarter : Quadrant) (request : Rational) (floor : Nat) where
   /-- The retained chronological grid depth. -/ depth : Nat

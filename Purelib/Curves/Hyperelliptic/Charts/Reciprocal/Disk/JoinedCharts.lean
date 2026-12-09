@@ -101,7 +101,6 @@ variable {genus count index depth readingIndex floor minimum pairFloor : Nat} {c
         JoinedCharts.replacementPaths tail cells evaluated.2 rest
           readings.2 readings.1.lastValue
 
-set_option genInjectivity false in
 /-- The original joined parent and its retained chart replacement with unchanged total and per-cell area errors. -/
 structure Replacement {edges : List Branches.ClearSheetContinuation.Subdivision.ParameterEdge} {bank :
   ParentBank.Bank regular data edges} {owners :

@@ -34,7 +34,6 @@ namespace Purelib.Integration.Polynomial.Rational.Cell.Basic
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Polynomial.Ascending in
-set_option genInjectivity false in
 /-- A retained local integrand reading with exact polynomial residual and squared-error allowance.
 
 The parameter, reading and error are stored explicitly and tied to the original polynomial and rational allowance by
@@ -57,7 +56,6 @@ open Purelib in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Polynomial.Ascending in
-set_option genInjectivity false in
 /-- A polynomial integration cell with endpoints, nonnegative local allowance and retained certified observations.
 
 The polynomial is expressed in the cell's local parameter; its integral sample is multiplied by the exact endpoint

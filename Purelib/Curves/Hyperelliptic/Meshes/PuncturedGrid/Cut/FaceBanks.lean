@@ -206,7 +206,6 @@ end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.CyclePrograms.CutCycle
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.FaceBanks
 
-set_option genInjectivity false in
 /-- Geometry is attached to the actual period segment bank, not to a second preparation or a path having merely the same
 endpoints. -/
 structure FaceBank (prepared : CyclePrograms.CutCycleProgram lifted source) where

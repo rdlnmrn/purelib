@@ -23,7 +23,6 @@ limits, infinitesimals, or an unspecified big-O relation.
 
 namespace Purelib.Calculus.Jet.Quadratic.Basic
 
-set_option genInjectivity false in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 /-- An exact first-order expansion with a quadratic quadrance bound at one increment.

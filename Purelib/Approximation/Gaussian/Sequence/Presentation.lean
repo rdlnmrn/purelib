@@ -14,7 +14,6 @@ open Purelib.Data.Gaussian
     (value : Basic.Canonical) : Prop :=
   start ≤ later ∧ value = approximation.sample later
 
-set_option genInjectivity false in
 /-- The finite check of one proposed later index and its proposed reading. -/
 public inductive WitnessCheck (approximation : ApproximationData) (start later : Nat)
     (value : Basic.Canonical) where

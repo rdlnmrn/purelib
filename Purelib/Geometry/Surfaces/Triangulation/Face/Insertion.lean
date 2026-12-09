@@ -69,7 +69,6 @@ namespace Face
 variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
   {index : Fin faceCount} {data : FaceData}
 
-set_option genInjectivity false in
 /-- A retained actual face insertion keeps its original face and child triangles.
 
 The three new radial quadrances have one shared retained bank. -/

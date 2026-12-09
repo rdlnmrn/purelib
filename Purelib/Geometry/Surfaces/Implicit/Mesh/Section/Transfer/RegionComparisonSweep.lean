@@ -47,7 +47,6 @@ end Terminal
 
 namespace Trace
 
-set_option genInjectivity false in
 /-- A terminal transfer inspection and the comparison of its already placed original meshes. -/
 public structure ComparisonAt (mesh : SectionMesh proposal) (rightMesh : SectionMesh nextProposal)
     (shared : CommonRefinement input.partition nextInput.partition)

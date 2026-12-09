@@ -34,7 +34,6 @@ abbrev Reply {source : Fraction.Rational → BoundProcess} {modulus : Rational.U
   Sum (CachedReply prepared cached)
     (Sigma fun bank : List (NumericalPoint source) => Common.Observation.Reply bank request)
 
-set_option genInjectivity false in
 /-- A wrong reply or invalid point occurrence at the numerical continuation boundary. -/
 inductive Failure {source : Fraction.Rational → BoundProcess} {modulus : Rational.Uniform.Numerical source}
     (prepared : Preparation modulus) where

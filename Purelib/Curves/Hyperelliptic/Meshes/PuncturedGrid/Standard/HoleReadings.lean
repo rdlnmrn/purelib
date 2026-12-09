@@ -142,7 +142,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 
 namespace HoleReadings
 
-set_option genInjectivity false in
 /-- The original physical-loop decomposition and paid weighted hole requests for both period rows.
 
 Both requests retain the same boundary contacts and the computed integer hole coefficients. -/
@@ -188,7 +187,6 @@ readings. -/
 
 end HoleReadings.HolePreparation
 
-set_option genInjectivity false in
 /-- The original period-relation readings acquired after both weighted hole requests are paid. -/
 structure HoleReadings
     (periods : TourChordPeriods.ChordPeriods row.span prepared components)

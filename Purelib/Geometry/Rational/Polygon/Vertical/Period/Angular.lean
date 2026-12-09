@@ -27,7 +27,6 @@ open SquareBoundaryJets (AnglePiece)
 
 variable {loops : List (List (Point Rational))} {region : Region loops} {metric : Field} {metricDepth : Nat}
 
-set_option genInjectivity false in
 /-- The exact original square metric's diagonal, derivative and determinant interval bounds. -/
 structure AngularCell (sources : PeriodSources region metric metricDepth) (cell : SquareCell region.triangles) where
   /-- The same original physical coefficient and derivative bounds for all its sides. -/
@@ -50,7 +49,6 @@ def angularCell (sources : PeriodSources region metric metricDepth) (cell : Squa
   let bound := admitted.determinantDomain sources.connection original.val original.property
   ⟨ceilings, bound.val, bound.property.1, bound.property.2.1, bound.property.2.2⟩
 
-set_option genInjectivity false in
 /-- Cache the original angular bounds for each original generated square. -/
 structure AngularBank (sources : PeriodSources region metric metricDepth) where
   /-- All original chart angular floors and ceilings in their original index order. -/
@@ -85,7 +83,6 @@ def cell (bank : AngularBank sources) (index : SquareCell region.triangles) : An
 
 end AngularBank
 
-set_option genInjectivity false in
 /-- One original exterior observation retains its exact framed source and scan at a common auxiliary grid. -/
 structure CalibratedPiece (sources : PeriodSources region metric metricDepth) (bank : AngularBank sources)
     (grid : Quadrature) (piece : AnglePiece region.triangles) where

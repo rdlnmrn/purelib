@@ -28,7 +28,6 @@ universe u
 
 variable {Alpha : Type u} {key : Alpha → Fraction.Rational}
 
-set_option genInjectivity false in
 /-- An executable path through actual adjacent intervals.
 
 The endpoints index a finite oriented spine. Every nonempty step retains an original adjacent interval and its
@@ -186,7 +185,6 @@ so recursive suffixes are not repeatedly copied just to reindex membership. -/
   increasingIn (ClearGrid.Interval.adjacent entries ordered) start finish entries
     ordered (fun _ member => member) startMember finishMember forward
 
-set_option genInjectivity false in
 /-- One orientation bit and one monotone retained path.
 
 Forward traversal follows the stored increasing path from start to finish. Backward traversal uses the same retained
@@ -212,7 +210,6 @@ Use the increasing walk in the appropriate direction; equal endpoints produce an
   else .backward (increasing finish start entries ordered finishMember startMember (le_of_not_ge
     forward))
 
-set_option genInjectivity false in
 /-- A finite coordinate lookup preserving the original cached payload.
 
 The selected entry belongs to the original axis and reads the requested rational coordinate. The finite scan retains

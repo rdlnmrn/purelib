@@ -19,7 +19,6 @@ open Purelib.Data.List
 
 variable {m n : Nat} {p : Program m n}
 
-set_option genInjectivity false in
 /-- A feasible basis together with the inverse used to construct its dictionary. -/
 structure FeasibleBasis (p : Program m n) where
   /-- Sorted basic variables in original program coordinates. -/
@@ -135,7 +134,6 @@ private theorem unique (bs : List (Basis m n)) (distinct : bs.Nodup) :
 
 end FeasibleBasis
 
-set_option genInjectivity false in
 /-- An indexed enumeration of the feasible bases of one rational program. -/
 structure FeasibleBases (p : Program m n) where
   /-- The inverse-bearing entries are retained in Pascal enumeration order. -/

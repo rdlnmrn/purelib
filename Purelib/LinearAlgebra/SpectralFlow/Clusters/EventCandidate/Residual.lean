@@ -101,7 +101,6 @@ def characteristicAt_exactSlice {n : Nat} {piece : RawPiece n} {cache : Coeffici
     (Purelib.Polynomial.Approximation.CoherentEvaluation.evaluate_agrees slice.coefficients
       root.value root.geometric root.geometric_agrees).symm)
 
-set_option genInjectivity false in
 /-- An exact candidate's actual characteristic slice and its original event-factor scan.
 
 The scan retains a computed quotient and zero proof when divisibility succeeds;
@@ -157,7 +156,6 @@ def ExactCandidateFibre.zero? {n : Nat} {piece : RawPiece n} {cache : Coefficien
   else
     exact none
 
-set_option genInjectivity false in
 /-- A certified original residual zero and its computed quotient at an original candidate. -/
 structure CertifiedResidualSplit {n : Nat} {piece : RawPiece n} {cache : CoefficientCache piece}
     {q : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack q ambient}
@@ -227,7 +225,6 @@ def ExactCandidateFibre.splitOfZero {n : Nat} {piece : RawPiece n} {cache : Coef
   let residual := AlgebraicSynthetic.quotient first (leading :: remaining)
   exact ⟨residualZero, AlgebraicSynthetic.quotient ⟨candidate.reading, candidate.owner⟩ residual, rfl⟩
 
-set_option genInjectivity false in
 /-- An exact-point request on the retained original candidate owner.
 
 A rational cache is read first, including original linear factors. Otherwise
@@ -277,7 +274,6 @@ def CandidateExactPoint.reading {n : Nat} {piece : RawPiece n} {cache : Coeffici
   | .unavailable _ _ => none
   | .inspected _ _ _ inspection _ => inspection.reading
 
-set_option genInjectivity false in
 /-- The computed outcome of attempting one exact candidate in the first residual.
 
 Coincidence and an unresolved slice are retained separately and do not exclude
@@ -360,7 +356,6 @@ variable (shape : view.table.coeffs.map (algebraicEventCoefficient root eventOwn
 variable (firstZero : Equivalence.Zero.ZeroIdentity
   (CoherentSynthetic.evaluate first.1 ((leading :: remaining).map (fun value => value.1))).channel)
 
-set_option genInjectivity false in
 /-- One original candidate's computed exact-point request and residual-split outcome. -/
 inductive ExactCandidateStep (index : ResultIndex source.isolation) (start : Nat) : Type 1 where
   /-- No exact reading was obtained; the entire point request remains available. -/
@@ -405,7 +400,6 @@ def ExactCandidateStep.split? {index : ResultIndex source.isolation} {start : Na
     | .selected _ _ _ _ _ _ split _ => some ⟨candidate, exact, split⟩
     | .coincident .. | .unresolved .. => none
 
-set_option genInjectivity false in
 /-- A candidate-budgeted pass over the original ordered isolation indices.
 
 Every visited candidate retains its actual exact-point and split attempt. The
@@ -497,7 +491,6 @@ def EventCandidateSource.inspectExactResidual (start budget : Nat) :
 
 end ExactSelection
 
-set_option genInjectivity false in
 /-- A bounded pass over original candidate indices and their residual observations.
 
 Each inspected entry keeps its original candidate and its actual geometric
@@ -648,7 +641,6 @@ theorem ResidualCandidatePass.outcomes {n : Nat} {piece : RawPiece n} {cache : C
       simp only [prepared, inconclusive, spent, observed]
       omega0
 
-set_option genInjectivity false in
 /-- The original source and residual caches with their bounded indexed observation pass. -/
 structure ResidualCandidateBatch {n : Nat} {piece : RawPiece n} {cache : CoefficientCache piece}
     {q : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack q ambient}
@@ -677,7 +669,6 @@ def EventCandidateSource.inspectResidualCandidates {n : Nat} {piece : RawPiece n
     ResidualCandidateBatch source coefficients budget :=
   ⟨source, rfl, coefficients, rfl, ResidualCandidatePass.prepare source coefficients source.indices budget, rfl⟩
 
-set_option genInjectivity false in
 /-- An original candidate, its actual residual evaluation and one bounded inspection.
 
 The original index belongs to the retained pencil isolation. The observation
@@ -726,7 +717,6 @@ def ResidualCandidateInspection.zero {n : Nat} {piece : RawPiece n} {cache : Coe
   exact identity.transport (AlgebraicSynthetic.evaluate_readback
     ⟨inspection.candidate.reading, inspection.candidate.owner⟩ coefficients)
 
-set_option genInjectivity false in
 /-- A certified candidate zero and the actual quotient computed from that same residual. -/
 structure ResidualCandidateSplit {n : Nat} {piece : RawPiece n} {cache : CoefficientCache piece}
     {q : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack q ambient}

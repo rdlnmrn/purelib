@@ -7,7 +7,8 @@ public import Purelib.Approximation.Box.Content
 public import Purelib.Data.CCL.Name.Boxed.Process
 import Purelib.Data.CCL.Name.Boxed.Refinement
 import Purelib.Geometry.Rational.Box.Content
-public import Purelib.Measure.Box.Cover
+import Purelib.Measure.Box.Cover
+public import Purelib.Measure.Box.Null
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.CCL.Name.Boxed.Basic
@@ -102,6 +103,17 @@ theorem areaCover_content_lt (name : Boxed.Process.ProgressiveName)
   simpa only [BoxCover.content, List.map_cons,
     List.map_nil, List.sum_cons, List.sum_nil, add_zero] using
       (areaCertificate_content_lt name) state target positive
+
+open Purelib.Data.CCL.Name in
+/-- Every point which remains possible after each request from this state has effectively null area.
+
+The finite cover for a tolerance is the singleton box already returned by the name's area request. -/
+def toEffectiveNull (name : Boxed.Process.ProgressiveName) (state : name.State) :
+    Purelib.Measure.Box.Null.EffectiveNull
+      (fun point => ∀ target (positive : 0 < target), (areaCertificate name state target positive).Possible point) where
+  request target positive := ⟨[(areaCertificate name state target positive).box]⟩
+  covers target positive point persists := areaCertificate_cover name state target positive point (persists _ _)
+  small := areaCover_content_lt name state
 
 open Purelib in
 open Purelib.Approximation.Rational in

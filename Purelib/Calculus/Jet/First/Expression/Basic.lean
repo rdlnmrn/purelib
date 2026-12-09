@@ -25,7 +25,6 @@ namespace Purelib.Calculus.Jet.First.Expression.Basic
 /-! ## Finite expression syntax and one-pass differentiation -/
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- Finite syntax for Gaussian rational expressions in one input.
 
 Arithmetic nodes combine displayed values. Exponential and logarithm nodes request finite samples at the evaluation

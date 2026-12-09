@@ -330,7 +330,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {geometry : ReciprocalGeometry
     attached}
 
-set_option genInjectivity false in
 /-- The actual attachment words with independently chosen edge depths.
 The retained summary includes all cross-edge and cross-component terms. -/
 structure AdaptivePath (attached : CapAttachment
@@ -373,7 +372,6 @@ def adaptivePath (attached : CapAttachment
 
 namespace PairedFamilyRequest.Evaluation
 
-set_option genInjectivity false in
 /-- Executable full forward path, not a list of endpoint chords or a sum of
 independently reset areas. The summary is computed once and then reused. -/
 structure ForwardPath (evaluated :

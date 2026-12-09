@@ -45,7 +45,6 @@ open Purelib.Data.Nat
 open Purelib.Integration.Program.Gaussian.Cached.Basic (CachedProgram)
 open Purelib.Integration.Exponential.Geometry (Policy)
 
-set_option genInjectivity false in
 /-- One original integration program and its normalized integrand-scaled cache.
 
 The original program is computed once from its policy and schedule. The scaled
@@ -171,7 +170,6 @@ theorem samples_bound {leftIntegrand rightIntegrand : Integrand} {leftPolicy rig
     NamedEquivalent left.output.name right.output.name :=
   (left.equivalent right same).toNamed
 
-set_option genInjectivity false in
 /-- A finite comparison retaining both actual selected integration caches and its original request. -/
 structure Observation {leftIntegrand rightIntegrand : Integrand} {leftPolicy rightPolicy : Policy}
     {leftSchedule rightSchedule : Schedule.PositiveStride} {leftExtra rightExtra : Nat}
@@ -207,7 +205,6 @@ constructive_injectivity Observation
   let rightCache := right.integral.stage comparison.rightIndex
   ⟨comparison, leftCache, rightCache, rfl, rfl, comparison.close (Nat.le_refl _) (Nat.le_refl _)⟩
 
-set_option genInjectivity false in
 /-- Distinct normalized coefficients retain the exact unresolved supported-integrand comparison. -/
 structure CoefficientMismatch (left right : Integrand) where
   /-- The actual left normalized coefficient. -/

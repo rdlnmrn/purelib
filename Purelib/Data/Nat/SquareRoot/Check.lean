@@ -52,7 +52,6 @@ theorem Output.not_square {value : Nat} (output : Output value)
   exact different ((congrArg (fun root : Nat => root ^ 2)
     (output.root_eq_of_square candidate same)).trans same)
 
-set_option genInjectivity false in
 /-- An exact square witness or a certified floor excluding every natural square root. -/
 inductive Decision (value : Nat) where
   /-- Retain the computed floor and its exact defining square equation. -/
@@ -63,7 +62,6 @@ inductive Decision (value : Nat) where
 
 constructive_injectivity Decision
 
-set_option genInjectivity false in
 /-- A complete natural-square decision retaining the original value as executable data. -/
 structure Inspection (original : Nat) where
   /-- The actual original natural value inspected by the procedure. -/

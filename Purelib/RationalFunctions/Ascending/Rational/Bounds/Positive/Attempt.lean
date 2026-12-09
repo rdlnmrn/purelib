@@ -22,7 +22,6 @@ open Purelib.Polynomial.Dense.Rational
 
 variable {expression : RationalPolynomial} {interval : Rat.Interval.Bounds}
 
-set_option genInjectivity false in
 /-- The actual numerator sample, allowance and independent finite classification.
 
 Both branches retain the original classifier outcome; failure records only the failed endpoint margin.

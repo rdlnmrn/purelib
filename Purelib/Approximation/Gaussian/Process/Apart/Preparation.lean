@@ -52,7 +52,6 @@ explicit finite state.  No completed value is selected.
 
 namespace Purelib.Approximation.Gaussian.Process.Apart.Preparation
 
-set_option genInjectivity false in
 /-- State of a process whose whole displayed ball, rather than merely its finite candidates, has been made uniformly
 apart from zero. -/
 structure ApartState (process :

@@ -39,7 +39,6 @@ starts five persistent ordinary CCL cursors at precisely that index.
 namespace Purelib.Calculus.Jet.Progressive.Quadratic.First
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- A first jet whose value, slope and remainder come from one quadratic trace.
 
 The trace retains a common increment sequence, geometric closeness scale and center bound. Its indexed quadratic

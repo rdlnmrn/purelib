@@ -33,7 +33,6 @@ open Purelib.Data.List
 
 variable {vertexCount faceCount : Nat}
 
-set_option genInjectivity false in
 /-- Two retained bounded occurrence tables on one original triangulation, before their inverse and endpoint checks. -/
 structure Gluing (owner : Stokes.Triangulation vertexCount faceCount) where
   /-- The actual original slot assigned to each bounded face-edge occurrence. -/
@@ -102,7 +101,6 @@ instance distinctFaceDecidable (owner : Stokes.Triangulation vertexCount faceCou
 
 end Gluing
 
-set_option genInjectivity false in
 /-- The two original occurrence tables are inverse and preserve oriented endpoints. -/
 structure OccurrenceIncidence {owner : Stokes.Triangulation vertexCount faceCount} (gluing : Gluing owner) : Prop where
   /-- Every original face-edge position is recovered from its assigned slot. -/
@@ -196,7 +194,6 @@ theorem cell_count (checked : OccurrenceIncidence gluing) :
 
 end OccurrenceIncidence
 
-set_option genInjectivity false in
 /-- The original cached occurrence tables are mutual inverses and preserve the distinct original face endpoints. -/
 structure Incidence {owner : Stokes.Triangulation vertexCount faceCount} (gluing : Gluing owner) : Prop
     extends OccurrenceIncidence gluing where
@@ -331,7 +328,6 @@ theorem cell_count (checked : Incidence gluing) :
 
 end Incidence
 
-set_option genInjectivity false in
 /-- Preparation of the original cached gluing retains success or a bounded witness of its exact failed condition. -/
 inductive Preparation {owner : Stokes.Triangulation vertexCount faceCount} (gluing : Gluing owner) where
   /-- Every original occurrence is paired correctly and every original face has distinct corners. -/

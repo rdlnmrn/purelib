@@ -148,7 +148,6 @@ section BlockRequestParameters
 -- Retain the affine-point operation while generated field comparisons use independent parent parameters.
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
 
-set_option genInjectivity false in
 /-- A retained local block budget and cell-query schedule paying a complete fragment-path target.
 
 Cached cell-diameter maxima, the original source covers and the supplied fragment capacity determine all query

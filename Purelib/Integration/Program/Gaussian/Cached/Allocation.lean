@@ -27,7 +27,6 @@ namespace Purelib.Integration.Program.Gaussian.Cached
 namespace Allocation
 
 open Purelib.Integration.Program.Gaussian.Cached in
-set_option genInjectivity false in
 /-- A retained stage-prefix cache with its count for the exact original source program. -/
 structure Retained (source : Basic.CachedProgram) where
   /-- The retained original source cache's stage count. -/ count : Nat
@@ -89,7 +88,6 @@ end Allocation.Retained
 
 end
 
-set_option genInjectivity false in
 /-- An initial stage-prefix size followed by the retained ordered list of extension sizes. -/
 structure Allocation where
   /-- The requested initial source-prefix size. -/ initial : Nat

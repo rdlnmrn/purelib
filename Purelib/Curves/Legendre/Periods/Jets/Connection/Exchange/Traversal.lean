@@ -60,7 +60,6 @@ theorem euler_step_along_scaled (parameter direction : Canonical) (width : Ratio
   let middle := Euler.step (alongMatrix parameter first) firstWidth values
   Euler.step (alongMatrix (parameter + scale firstWidth first) last) lastWidth middle
 
-set_option genInjectivity false in
 /-- One oriented Euler step from a parameter with its adjacent-corner pole clearances. -/
 structure ExchangeStep (parameter : Canonical) (clearance : ParameterClearance parameter) where
   /-- The step direction. -/
@@ -74,7 +73,6 @@ structure ExchangeStep (parameter : Canonical) (clearance : ParameterClearance p
 
 constructive_injectivity ExchangeStep
 
-set_option genInjectivity false in
 /-- The unchanged Euler coefficient and width schedule after a local cell exchange. -/
 structure SuffixSchedule where
   /-- The original coefficient schedule after the cell. -/
@@ -88,7 +86,6 @@ structure SuffixSchedule where
 
 constructive_injectivity SuffixSchedule
 
-set_option genInjectivity false in
 /-- A cell exchange retains the two actual Euler steps, entered vector, and unchanged ordered suffix.
 
 Each replacement uses the same original geometric displacement and width

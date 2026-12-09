@@ -30,7 +30,6 @@ variable {box : Box} {nextInput : SectionInput box} {equation : Sparse Rational 
   {gluing : Gluing patch.2.triangulation}
   {orders : VectorData (LinkOrder patch.2.triangulation) patch.1.vertexCount}
 
-set_option genInjectivity false in
 /-- The signed exterior read is determined by the actual projected vertices and compact manifold.
 
 The retained affine rays check the chart orientation and the actual
@@ -49,7 +48,6 @@ public structure Winding (parameters : RegionParameters patch ready) (surface : 
   /-- The complete ordered original boundary components. -/
   boundary : BoundaryComponents surface
 
-set_option genInjectivity false in
 /-- A projected patch's winding check retains the actual failed orientation or link observation. -/
 public inductive WindingOutcome (parameters : RegionParameters patch ready) (surface : Manifold gluing orders) where
   /-- The original compact corner fails strict positive orientation in the exact target chart. -/

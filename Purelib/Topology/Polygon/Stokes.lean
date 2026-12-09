@@ -45,7 +45,6 @@ namespace Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
 
-set_option genInjectivity false in
 /-- Two displayed primitive values at one vertex of a finite cut polygon. -/
 structure PrimitivePoint where
   /-- First displayed Gaussian rational primitive value. -/ left : Gaussian.Basic.Canonical
@@ -218,7 +217,6 @@ theorem symplecticBoundaryArea_eq_two_mul_pairing {size : Nat}
 
 /-! ## Arbitrary finite triangulations -/
 
-set_option genInjectivity false in
 /-- One oriented edge in a finite vertex bank. -/
 structure OrientedEdge (vertexCount : Nat) where
   /-- Initial vertex index of the oriented edge. -/ start : Fin vertexCount
@@ -249,7 +247,6 @@ def reverse {vertexCount : Nat} (edge : OrientedEdge vertexCount) :
 
 end OrientedEdge
 
-set_option genInjectivity false in
 /-- One oriented triangle in the same finite vertex bank. -/
 structure OrientedTriangle (vertexCount : Nat) where
   /-- First vertex in the triangle's cyclic orientation. -/ first : Fin vertexCount
@@ -415,7 +412,6 @@ theorem triangleWedgeSum_eq_edgeListArea {vertexCount faceCount : Nat}
         edgeListArea]
       ring1
 
-set_option genInjectivity false in
 /-- A finite oriented triangulation is certified solely by incidence: its complete face-edge list can be reordered into
 the outer boundary followed by one edge/reverse-edge pair for every internal edge. -/
 structure Triangulation (vertexCount faceCount : Nat) where

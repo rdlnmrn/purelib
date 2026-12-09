@@ -232,7 +232,6 @@ variable {edges : List ParameterEdge} {bank :
     {evaluated : EvaluationData
     readingIndex plans cells}
 
-set_option genInjectivity false in
 /-- Retain the actual connector defects and their sum for the signed parent boundary identity; the certificate does not
 replace them by zero. -/
 structure BasisJoinSample (polynomials : CapBasisEnergy.RegularBasisPolynomials cap index box)

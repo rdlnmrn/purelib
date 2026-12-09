@@ -29,7 +29,6 @@ the eight clear cells of its complement.  Global nonnegativity makes exactly
 
 namespace Purelib.Polynomial.Clearance.Box.Region
 
-set_option genInjectivity false in
 /-- One clear region in a fixed finite ambient box. -/
 structure ClearRegion (p :
   CoefficientPolynomial) (ambient
@@ -64,7 +63,6 @@ section
 
 namespace Purelib.Polynomial.Clearance.Box.Region
 
-set_option genInjectivity false in
 /-- Minimal protected parent needed by residual Newton localization.  The
 parent winding count is intentionally absent: geometry, boundary clearance,
 and refinement into the fixed ambient box are sufficient.  The squarefree

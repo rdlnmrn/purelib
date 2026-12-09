@@ -1,12 +1,9 @@
 module
-import Purelib.Approximation.Gaussian.Enclosure.Ball.Apart
+public import Purelib.Approximation.Gaussian.Enclosure.Ball.Apart
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 public import Purelib.Approximation.Gaussian.Enclosure.Sector.Safe
-public import Purelib.Approximation.Gaussian.Process.Apart.Based
-import Purelib.Approximation.Gaussian.Process.Apart.Possible
-public import Purelib.Approximation.Gaussian.Process.Apart.Preparation
-import Purelib.Approximation.Gaussian.Process.Based
+public import Purelib.Approximation.Gaussian.Process.Based
 import Purelib.Approximation.Gaussian.Process.Basic
 public import Purelib.Approximation.Gaussian.Process.Translation
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
@@ -31,8 +28,6 @@ open Purelib.Approximation
 open Purelib.Approximation.Gaussian.Enclosure
 
 open Purelib.Approximation.Gaussian.Enclosure.Sector
-
-open Purelib.Approximation.Gaussian.Process.Apart
 
 open Purelib.Approximation.Gaussian.Process.Based
 
@@ -119,48 +114,6 @@ def residualInitial (source :
     (sector : Sector) :
     (residualProcess source base sector).State :=
   BasedState.initial source base
-
-/-- Candidate apartness inherited from a residual ball on which the small-or-apart controller selected its apart branch.
--/
-def residualFuturePossibleApart
-    (source : Approximation.Gaussian.Process) (base : source.State)
-    (sector : Sector)
-    (residualBase : (residualProcess source base sector).State)
-    (certificate : Ball.Apart
-      ((residualProcess source base sector).ball residualBase)) :
-    Possible.PossibleApart (Gaussian.Process.Based.based (residualProcess
-      source base sector) residualBase) :=
-  Based.possibleApartOfBall _ _ certificate
-
-/-- Apartified residual future used as the denominator of the exact inverse chart. -/
-def apartResidualFuture
-    (source : Approximation.Gaussian.Process) (base : source.State)
-    (sector : Sector)
-    (residualBase : (residualProcess source base sector).State)
-    (certificate : Ball.Apart
-      ((residualProcess source base sector).ball residualBase)) :
-        Approximation.Gaussian.Process :=
-  Preparation.apartify
-    (residualFuturePossibleApart source base sector residualBase
-      certificate)
-
-/-- The original safe-sector upper bound persists through rebasing and apartification of the residual process. -/
-theorem apartResidualFuture_norm_le_upper
-    (source : Approximation.Gaussian.Process) (base : source.State)
-    (sector : Sector)
-    (safe : Safe.SafeBall sector (source.ball base))
-    (residualBase : (residualProcess source base sector).State)
-    (certificate : Ball.Apart
-      ((residualProcess source base sector).ball residualBase))
-    {state : (apartResidualFuture source base sector residualBase
-      certificate).State} {residual : Data.Gaussian.Basic.Canonical}
-    (possible : (apartResidualFuture source base sector residualBase
-      certificate).Possible state residual) :
-    Data.Gaussian.Norm.Basic.normSq residual ≤ safeResidualUpper
-      sector (source.ball base) := by
-  apply translated_based_norm_le_safeResidualUpper source base sector
-    safe
-  exact state.source.persists possible
 
 /-- An apart residual ball forces the original safe-sector upper quadrance bound to be strictly positive. -/
 theorem safeResidualUpper_pos_of_apart

@@ -91,7 +91,6 @@ displayed coordinate points and every retained sample index.
     (Dense.Gaussian.GCD.derivative (Power.Gaussian.rootPolynomial 0 degree)) neighborhood.fibre.powerBox *
       separation.margin⁻¹
 
-set_option genInjectivity false in
 /-- A retained positive-power jet belonging to two original inverse coordinates.
 
 The coefficient is the Taylor bound on the original displayed power box.

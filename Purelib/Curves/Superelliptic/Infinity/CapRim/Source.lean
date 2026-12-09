@@ -35,7 +35,6 @@ private abbrev Ordinary :=
   (frame : (base : BoundaryGrid.Source neighborhoods higher) × BoundaryGrid.Framing base) ×
     (meshes : BoundaryGrid.Meshes frame.2) × BoundaryGrid.Realized meshes
 
-set_option genInjectivity false in
 /-- The original signed sources with the boundary data on which they depend. -/
 private structure OrdinarySources (ordinary : Ordinary (neighborhoods := neighborhoods) (higher := higher)) where
   /-- The side classifications on the ordinary vertex realization. -/

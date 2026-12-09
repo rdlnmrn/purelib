@@ -39,7 +39,6 @@ private def atEntry (code : Item → Fin (count * count)) (group : Group source)
   let right := Code.right (m := count) (n := count) (code (group.entries.get triangle.outer).1)
   left ≠ middle ∧ left ≠ right ∧ middle ≠ right
 
-set_option genInjectivity false in
 /-- A three-owner triangle uses every occurrence of the exact original class. -/
 public structure Whole (code : Item → Fin (count * count)) (group : Group source) where
   /-- The three chosen original occurrences and their directed incidences. -/
@@ -51,7 +50,6 @@ public structure Whole (code : Item → Fin (count * count)) (group : Group sour
   /-- Every original class address is one of the three chosen addresses. -/
   covers : ∀ index, index = triangle.inner ∨ index = triangle.outer ∨ index = triangle.final
 
-set_option genInjectivity false in
 /-- The precise obstruction to reading a whole three-owner triangle from this class. -/
 public inductive Rejected (code : Item → Fin (count * count)) (group : Group source) where
   /-- The original cardinality differs from three. -/

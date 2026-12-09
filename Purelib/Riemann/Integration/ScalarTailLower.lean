@@ -22,7 +22,6 @@ open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction.Compatibility
 
 open Purelib.Data in
-set_option genInjectivity false in
 /-- A positive scalar quadrance floor valid from a retained threshold onward.
 
 The floor concerns the canonical scaled inverse of the same named matrix. Samples before the threshold have no
@@ -39,6 +38,14 @@ constructive_injectivity ScalarTailLowerCertificate
 namespace ScalarTailLowerCertificate
 
 variable {size : Nat} {matrix : NamedMatrix size} (certificate : ScalarTailLowerCertificate matrix)
+
+/-- Every original scalar sample at or after the given threshold is nonzero. -/
+theorem sample_nonzero (stage : Nat) (late : certificate.threshold ≤ stage) :
+    (canonicalScaledInverse matrix).scalar.sample stage ≠ 0 := by
+  intro zero
+  have positive := certificate.positive.trans_le (certificate.sample_lower stage late)
+  rw [zero, Purelib.Data.Gaussian.Norm.Basic.normSq_zero] at positive
+  exact (lt_irrefl _ positive).elim
 
 section
 open Purelib.Approximation

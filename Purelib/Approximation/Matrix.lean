@@ -204,7 +204,6 @@ Sampling commutes with the retained finite sum and each scalar multiplication. -
     sampleVector_apply]
   exact Eq.refl _
 
-set_option genInjectivity false in
 /-- The synchronized scalar and matrix data of a fraction-free inverse.
 
 The original geometric scalar and dimension-indexed matrix are retained together.

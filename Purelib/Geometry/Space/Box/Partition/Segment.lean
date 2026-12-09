@@ -106,7 +106,6 @@ public theorem endpoints_length_le {domain : Interval} (clips : SegmentClips par
 
 end SegmentClips
 
-set_option genInjectivity false in
 /-- One actual adjacent clock interval and its original containing tetrahedron. -/
 public structure SegmentPiece (partition : box.Partition) (first last : Fin 3 → Rational) (interval : ClockCell) where
   /-- The original packed leaf and tetrahedron index. -/
@@ -259,7 +258,6 @@ private def assign {domain : Interval} (clips : SegmentClips partition first las
 
 end SegmentPiece
 
-set_option genInjectivity false in
 /-- The ordered clock subdivision and original containing tetrahedra of a whole segment. -/
 public structure SegmentSplit (partition : box.Partition) (first last : Fin 3 → Rational) (domain : Interval) where
   /-- The retained original exact tetrahedral clips. -/

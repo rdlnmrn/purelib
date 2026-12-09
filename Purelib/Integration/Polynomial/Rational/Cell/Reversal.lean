@@ -29,7 +29,6 @@ namespace CellModel
 
 open Purelib.Integration.Polynomial in
 open Purelib.Polynomial.Ascending in
-set_option genInjectivity false in
 /-- A retained replacement polynomial with the same unit-interval definite integral as the original cell polynomial.
 
 The certificate specifies equality of integrals; it does not assert a pointwise variable-reversal formula. -/

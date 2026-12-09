@@ -75,7 +75,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {domains : Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars}
     {differential : Differentials.Basic.Differential genus}
 
-set_option genInjectivity false in
 /-- The original physical hole and its paid area request for one retained branch label.
 
 The certified location and branch equality keep the request tied to the actual physical-hole list. -/
@@ -150,7 +149,6 @@ theorem accurate (row : HoleRowRequest fixed target branch) (bank :
 
 end HoleRowRequest
 
-set_option genInjectivity false in
 /-- One retained physical-hole area request per original branch label, with a cached common sufficient stage. -/
 structure HoleRequestBank (fixed : Face.MagnitudeBank.FaceMagnitudeBank domains
   differential) (target : Fraction.Rational) where

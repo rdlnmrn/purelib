@@ -133,7 +133,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {differential : Differential genus} {contacts : List
     (SourceContact lifted.mesh.triangulation.faces)}
 
-set_option genInjectivity false in
 /-- A paid original branch-hole increment request on the actual sewn cut boundary.
 
 The retained eight cut occurrences share the paired two-sheet source cache and covered sewing contacts; their finite sum

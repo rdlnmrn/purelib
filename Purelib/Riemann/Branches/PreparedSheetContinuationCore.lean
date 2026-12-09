@@ -308,7 +308,6 @@ open Purelib.Riemann.RootContinuation in
     · exact coefficientStrengtheningRootEquivalent owner
     · exact recenteredRootEquivalent owner
 
-set_option genInjectivity false in
 /-- A target segment endpoint and a positive upper bound for the prepared root box's squared diameter.
 
 The target retains its original unit-interval evidence; the positive diameter is the quantitative preparation request.
@@ -469,7 +468,6 @@ public instance alreadyPreparedDecidable
 section
 open Purelib.Polynomial
 
-set_option genInjectivity false in
 /-- The original clearance floor and root box, shared by every readiness decision at one segment and diameter. -/
 public structure ReadinessThresholds {p : GaussianPolynomial} {ambient : Box} {a b : Gaussian}
     (segment : Geometry.ClearPath.ClearSegment p ambient a b mode) (diameter : Coordinate) where
@@ -606,7 +604,6 @@ open Purelib.RootIsolation.SquareRoot.Clearance in
   exact Equivalence.NamedEquivalent.trans oldToCommon newToCommon.symm
 
 open Purelib.RootIsolation.SquareRoot.Clearance in
-set_option genInjectivity false in
 /-- The original strengthening and recentering candidates of a retained preparation owner.
 
 The thunks compute candidates only when a guard asks for them. The cached values retain their exact original owner
@@ -743,7 +740,6 @@ public inductive RetryOrigin {parameter : Gaussian}
 
 open Purelib.Polynomial in
 open Purelib.RootIsolation.SquareRoot.Clearance in
-set_option genInjectivity false in
 /-- A retained retry candidate with its exact origin, readiness, and clearance for the requested move.
 
 The origin refers to the original candidates; readiness and the strict variation bound certify that this same candidate
@@ -1872,7 +1868,6 @@ public theorem prepared_margin_lower_of_ready_of_recenteredCarries
 end
 
 open Purelib.Polynomial in
-set_option genInjectivity false in
 /-- A retained prepared owner with equality to the canonical preparation of the exact source and request.
 
 Subsequent transport can consume this owner directly; the equality connects its cached data to the public preparation
@@ -2555,7 +2550,6 @@ public theorem transportedInterior_initial_box_refines
 
 end
 
-set_option genInjectivity false in
 /-- A target root owner with refinement of its initial box into the retained source box.
 
 The radicand and source box are indices of the certificate, so readback and containment concern those exact inputs. -/

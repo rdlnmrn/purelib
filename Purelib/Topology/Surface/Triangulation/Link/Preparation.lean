@@ -25,7 +25,6 @@ open Purelib.Topology.Polygon
 
 variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
 
-set_option genInjectivity false in
 /-- An original corner order submitted as a closed vertex cycle or an open boundary-vertex path. -/
 structure LinkOrder (owner : Stokes.Triangulation vertexCount faceCount) where
   /-- True requests a closed link cycle; false requests a boundary link path. -/
@@ -98,7 +97,6 @@ instance endpointsDecidable {gluing : Gluing owner} (checked : OccurrenceInciden
   | nil => exact .isFalse (fun impossible => impossible)
   | cons first remaining => split <;> infer_instance
 
-set_option genInjectivity false in
 /-- An exhaustive, nonempty original-corner cycle or path at one original vertex. -/
 structure VertexLink {gluing : Gluing owner} (checked : OccurrenceIncidence gluing) (vertex : Fin vertexCount)
     (order : LinkOrder owner) : Prop where
@@ -174,7 +172,6 @@ theorem member_vertex (link : VertexLink checked vertex order) (corner : Corner 
     (member : corner ∈ order.corners) : corner.vertex = vertex :=
   OccurrenceIncidence.VertexLink.member_vertex link corner member
 
-set_option genInjectivity false in
 /-- The checked submitted vertex link retains its certificate or the particular violated input condition. -/
 inductive Preparation (checked : Incidence gluing) (vertex : Fin vertexCount) (order : LinkOrder owner) where
   /-- The original order exhausts the original incident corners and follows their actual gluing. -/

@@ -108,7 +108,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 namespace SegmentPreparation
 
-set_option genInjectivity false in
 /-- A cached incoming owner on one specified face sheet. -/
 structure ForwardOwner (models : BranchCellBank.FaceModels frames face) (sheet : Fin 2) (point :
   Data.Gaussian.Basic.Canonical) where
@@ -137,7 +136,6 @@ def build (models : BranchCellBank.FaceModels frames face) (sheet : Fin 2)
 
 end SegmentPreparation.ForwardOwner
 
-set_option genInjectivity false in
 /-- The original owner and covered piece are shared by all differentials. -/
 structure SegmentPreparation (models : BranchCellBank.FaceModels frames face) (sheet : Fin 2)
     (segment : ClearPath.ClearSegment curve.polynomial ambient start finish) where

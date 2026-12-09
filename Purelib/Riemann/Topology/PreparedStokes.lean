@@ -222,7 +222,6 @@ def cellularBoundarySum_zero {baseCount : Nat}
       Cancellation.boundarySum_zero fun sheet =>
         (pairs base sheet).toBoundaryPair)
 
-set_option genInjectivity false in
 open Purelib in
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Integration.Path in
@@ -302,7 +301,6 @@ def boundarySum_zero {genus : Nat} {curve : Basic.HyperellipticCurve genus}
 
 end CellularEdgePairs
 
-set_option genInjectivity false in
 open Purelib.Approximation.Gaussian in
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Integration.Path in
@@ -446,7 +444,6 @@ end BoundaryReduction
 
 /-! ## Degree-shaped prepared surface reduction -/
 
-set_option genInjectivity false in
 open Purelib.Approximation.Gaussian in
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Riemann.Topology in
@@ -535,7 +532,6 @@ end CellularBoundaryReduction
 
 /-! ## Local two-dimensional triangulated Stokes input -/
 
-set_option genInjectivity false in
 open Purelib.Approximation.Gaussian in
 /-- Two retained geometric Gaussian streams providing the paired primitive coordinates.
 
@@ -617,7 +613,6 @@ theorem normSq_triangleIntegral_le {vertexCount : Nat}
       (by decide : (0 : Coordinate) ≤ 4))).trans_eq
     (Fraction.Field.mul_comm _ _)
 
-set_option genInjectivity false in
 open Purelib in
 open Purelib.Approximation.Rational in
 open Purelib.Curves.Hyperelliptic in
@@ -815,7 +810,6 @@ end LocalFaceCertificate
 
 /-! ## Refining two-dimensional cut-surface meshes -/
 
-set_option genInjectivity false in
 open Purelib in
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Gaussian in
@@ -960,7 +954,6 @@ theorem residualSample_le_sumBudget {genus : Nat}
 
 end RefiningFaceSample
 
-set_option genInjectivity false in
 open Purelib.Approximation.Rational in
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Riemann.Periods in
@@ -1088,7 +1081,6 @@ def closePrimitive {genus : Nat}
 
 end RefiningLocalFaceCertificate
 
-set_option genInjectivity false in
 open Purelib.Curves.Hyperelliptic in
 /-- A refining local-face certificate for every strictly ordered differential pair.
 
@@ -1287,7 +1279,6 @@ theorem handleTriangleSum_eq_residualSample {genus : Nat}
     (fun cycle => handleTriangleSum_eq_pairingTerm
       data row column cycle index)
 
-set_option genInjectivity false in
 open Purelib.Algebra in
 open Purelib.Approximation.Rational in
 open Purelib.Curves.Hyperelliptic in
@@ -1461,7 +1452,6 @@ def closePrimitive {genus : Nat}
 
 end HandleFaceCertificate
 
-set_option genInjectivity false in
 open Purelib.Curves.Hyperelliptic in
 /-- A retained handle-face certificate for every strictly ordered differential pair.
 
@@ -1556,7 +1546,6 @@ def ofCycleMinors {genus : Nat} {curve : Basic.HyperellipticCurve genus} (data :
 
 end UpperHandleFaceReduction
 
-set_option genInjectivity false in
 open Purelib.Curves.Hyperelliptic in
 /-- A fixed local-face certificate for every strictly ordered differential pair.
 
@@ -1696,7 +1685,6 @@ def closePrimitive_of_cellularProgramComparison {genus : Nat}
           boundaryProgramEquivalent)
         totalZero))
 
-set_option genInjectivity false in
 open Purelib.Approximation.Rational in
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Gaussian in
@@ -1824,7 +1812,6 @@ end CellularProgramBoundaryReduction
 
 /-! ## Independent upper-triangular surface comparisons -/
 
-set_option genInjectivity false in
 open Purelib.Approximation.Rational in
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Gaussian in

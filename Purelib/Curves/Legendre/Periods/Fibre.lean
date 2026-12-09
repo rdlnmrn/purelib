@@ -80,7 +80,6 @@ displayed simple-root chamber. -/
     (frame : Paths.Frame parameter) :
     (frameCurve frame).polynomial = Paths.polynomial parameter := rfl
 
-set_option genInjectivity false in
 /-- Certified raw periods on the exact fibre selected by one frame. -/
 structure FibreData {parameter : Data.Gaussian.Basic.Canonical} (frame :
   Paths.Frame parameter) where

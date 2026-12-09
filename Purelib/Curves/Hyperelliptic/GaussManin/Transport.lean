@@ -138,7 +138,6 @@ theorem dualPeriodMatrix_nil (genus strands : Nat) (row col : Fin (genus + genus
       standardBasisCycle row col :=
   dualPeriodMatrix_apply (actBraidWord genus ([] : Word strands)) row col
 
-set_option genInjectivity false in
 /-- Exact specialized regular hyperelliptic fibre, lifted punctured-grid period bank, and period theorem result. -/
 structure EndpointFibre (family : RegularHyperellipticFamily) (parameter : Canonical) where
   /-- Exact regular hyperelliptic curve at this endpoint parameter. -/
@@ -151,7 +150,6 @@ structure EndpointFibre (family : RegularHyperellipticFamily) (parameter : Canon
 
 constructive_injectivity EndpointFibre
 
-set_option genInjectivity false in
 /-- Forward and inverse genus-`g` symplectic homology transport operators and their invariance and inverse laws. -/
 structure SymplecticTransport (genus : Nat) where
   /-- Forward symplectic homology transport derived from a certified word (identity on empty word). -/
@@ -178,7 +176,6 @@ structure SymplecticTransport (genus : Nat) where
 
 constructive_injectivity SymplecticTransport
 
-set_option genInjectivity false in
 /-- Complete Stage-3 Gauss–Manin transport package for an arbitrary-genus admissible parameter path.
 
 Covers both odd (`2g + 1`) and even (`2g + 2`) degree parities and retains

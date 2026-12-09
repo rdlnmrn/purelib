@@ -19,7 +19,6 @@ computable joint request from `ProgressiveFiniteTable`.
 
 namespace Purelib.Polynomial.Ascending.Gaussian.Progressive.Basic
 
-set_option genInjectivity false in
 /-- A finite low-to-high table of productive CCL coefficient channels. -/
 structure TaylorJet where
   /-- The retained finite list of coherent productive Gaussian coefficient channels. -/ coefficients : List

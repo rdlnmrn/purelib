@@ -1,4 +1,5 @@
 module
+import Purelib.Geometry.Projective.Chordal.Reciprocal
 import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Basic
@@ -122,23 +123,6 @@ theorem source_boundary {box : Box} {first last : Basic.Canonical}
   · exact Or.inr (Or.inr (Or.inl (im_eq side.1 side.2)))
   · exact Or.inr (Or.inr (Or.inr (im_eq side.1 side.2)))
 
-/-- The difference of two nonzero Gaussian inverses factors through their original displacement and both inverses. -/
-private theorem inverse_difference {first last : Basic.Canonical} (firstNonzero : first ≠ 0) (lastNonzero
-  : last ≠ 0) :
-    first⁻¹ - last⁻¹ = (last - first) * first⁻¹ * last⁻¹ := by
-  have firstCancel : first⁻¹ * first = 1 := by
-    rw [Field.inv_eq]; exact Field.inv_mul first
-      firstNonzero
-  have lastCancel : last⁻¹ * last = 1 := by
-    rw [Field.inv_eq]; exact Field.inv_mul last
-      lastNonzero
-  apply Field.mul_right_cancel_of_ne (Field.mul_ne_zero_direct firstNonzero lastNonzero)
-  calc
-    _ = (first⁻¹ * first) * last - (last⁻¹ * last) * first := by ring1
-    _ = last - first := by rw [firstCancel, lastCancel]; ring1
-    _ = (last - first) * (first⁻¹ * first) * (last⁻¹ * last) := by rw [firstCancel, lastCancel]; ring1
-    _ = _ := by ring1
-
 variable {genus : Nat} {curve : HyperellipticCurve genus} {first last :
   Basic.Canonical}
 
@@ -159,57 +143,33 @@ theorem inverse_distance (firstInside : (Ambient curve).Contains first) (lastIns
     lastInside side (show (0 : Rational) ≤ 0 ∧ 0 ≤ 1 by decide)
   have lastBoundary := source_boundary firstInside
     lastInside side (show (0 : Rational) ≤ 1 ∧ 1 ≤ 1 by decide)
-  have atZero : ReciprocalRadial.source first last 0 = first := by apply
-    Basic.ext <;> simp only [-eq_self, -iff_self,
-    ReciprocalRadial.source, Basic.add_re,
-    Basic.add_im, Basic.sub_re, Basic.sub_im, Scale.scale_re, Scale.scale_im]
-    <;> ring1
-  have atOne : ReciprocalRadial.source first last 1 = last := by apply
-    Basic.ext <;> simp only [-eq_self, -iff_self,
-    ReciprocalRadial.source, Basic.add_re,
-    Basic.add_im, Basic.sub_re, Basic.sub_im, Scale.scale_re, Scale.scale_im]
-    <;> ring1
-  rw [atZero] at firstBoundary
-  rw [atOne] at lastBoundary
+  rw [ReciprocalRadial.source_eq_line, line_zero] at firstBoundary
+  rw [ReciprocalRadial.source_eq_line, line_one] at lastBoundary
   have edgeBound : Norm.Basic.normSq (last - first) ≤ 8 * ReciprocalExteriorCollar.radius curve ^
     2 :=
     (Norm.Bounds.normSq_sub_le_two last first).trans
       ((Arithmetic.mul_le_mul_of_nonneg_left_direct
       (Arithmetic.add_le_add_direct (ReciprocalExteriorCollar.boundary_norm_bounds curve lastBoundary).2
         (ReciprocalExteriorCollar.boundary_norm_bounds curve firstBoundary).2) (by decide)).trans_eq (by ring1))
-  have leftDisk := ReciprocalExteriorCollar.inverse_inDisk curve leftBoundary
-  have rightDisk := ReciprocalExteriorCollar.inverse_inDisk curve rightBoundary
-  have leftWeighted : ReciprocalExteriorCollar.radius curve ^ 2 * Norm.Basic.normSq
-    (ReciprocalRadial.source first last left)⁻¹ ≤ 1 := leftDisk
-  have rightBound := Reciprocal.Bounds.disk_unit_bound rightDisk
-  have product := Arithmetic.mul_le_mul_direct leftWeighted rightBound
-    (Norm.Basic.normSq_nonneg _) (by decide)
-  rw [Fraction.Field.one_mul] at product
-  rw [inverse_difference
-    (PreparedExteriorReciprocal.boundary_nonzero leftBoundary)
-    (PreparedExteriorReciprocal.boundary_nonzero rightBoundary), Norm.Basic.normSq_mul,
-      Norm.Basic.normSq_mul,
-      ReciprocalRadial.source_difference, normSq_scale]
-  have edgeScaled := Arithmetic.mul_le_mul_of_nonneg_left_direct edgeBound
-    (Arithmetic.sq_nonneg_direct (right - left))
-  have full := Arithmetic.mul_le_mul_of_nonneg_right_direct
-    (Arithmetic.mul_le_mul_of_nonneg_right_direct edgeScaled (Norm.Basic.normSq_nonneg
-      (ReciprocalRadial.source first last left)⁻¹))
-      (Norm.Basic.normSq_nonneg (ReciprocalRadial.source
-        first last right)⁻¹)
+  let a := ReciprocalRadial.source first last left
+  let b := ReciprocalRadial.source first last right
+  have leftNonzero : a ≠ 0 := PreparedExteriorReciprocal.boundary_nonzero leftBoundary
+  have rightNonzero : b ≠ 0 := PreparedExteriorReciprocal.boundary_nonzero rightBoundary
+  have productPositive := Arithmetic.mul_pos_direct (Norm.Basic.normSq_pos leftNonzero)
+    (Norm.Basic.normSq_pos rightNonzero)
+  have radial : ReciprocalExteriorCollar.radius curve ^ 2 ≤ Norm.Basic.normSq a * Norm.Basic.normSq b :=
+    (Fraction.Field.mul_one_direct _).symm.trans_le (Arithmetic.mul_le_mul_direct
+      (ReciprocalExteriorCollar.boundary_norm_bounds curve leftBoundary).1
+      (PreparedExteriorReciprocal.boundary_norm_lower rightBoundary) (by decide) (Norm.Basic.normSq_nonneg a))
+  apply Arithmetic.le_of_mul_le_mul_right_direct _ productPositive
+  rw [Geometry.Projective.Chordal.Reciprocal.affine_displacement leftNonzero rightNonzero,
+    ReciprocalRadial.source_difference, normSq_scale]
   calc
-    _ ≤ ((right - left) ^ 2 * (8 * ReciprocalExteriorCollar.radius curve ^ 2)) *
-        Norm.Basic.normSq (ReciprocalRadial.source
-          first last left)⁻¹ * Norm.Basic.normSq
-          (ReciprocalRadial.source first last right)⁻¹ := full
-    _ = (8 * (left - right) ^ 2) *
-        ((ReciprocalExteriorCollar.radius curve ^ 2 * Norm.Basic.normSq
-          (ReciprocalRadial.source first last left)⁻¹) *
-          Norm.Basic.normSq
-          (ReciprocalRadial.source first last right)⁻¹) := by ring1
-    _ ≤ (8 * (left - right) ^ 2) * 1 := Arithmetic.mul_le_mul_of_nonneg_left_direct product
+    _ ≤ (left - right) ^ 2 * (8 * ReciprocalExteriorCollar.radius curve ^ 2) :=
+      Arithmetic.mul_le_mul_of_nonneg_left_direct edgeBound (Arithmetic.sq_nonneg_direct _)
+    _ = (8 * (left - right) ^ 2) * ReciprocalExteriorCollar.radius curve ^ 2 := by ring1
+    _ ≤ _ := Arithmetic.mul_le_mul_of_nonneg_left_direct radial
       (Arithmetic.mul_nonneg_direct (by decide) (Arithmetic.sq_nonneg_direct _))
-    _ = _ := by ring1
 
 /-- Every unit-square parameter maps into the retained reciprocal disk. -/
 theorem point_inside (firstInside : (Ambient curve).Contains first) (lastInside : (Ambient curve).Contains

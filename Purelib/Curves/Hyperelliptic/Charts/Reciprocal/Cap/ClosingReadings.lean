@@ -250,7 +250,6 @@ theorem lastJunction_value {point : Normalization.InverseRootPolynomial.Gaussian
         ((Data.Nat.Order.le_max_right _ _).trans later) next ((Data.Nat.Order.le_max_right _ _).trans
           ready)
 
-set_option genInjectivity false in
 /-- An empty path has no closing comparison; a nonempty path retains exactly
 one. All late discrepancies refer to the actual refined endpoint values. -/
 structure ClosingRequest {parents : List (Parent curve differential)}

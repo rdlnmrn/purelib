@@ -25,7 +25,6 @@ open Purelib.Data.Rat
 open Purelib.Approximation.Gaussian.Observation.Observer
 open Purelib.Computation.Query
 
-set_option genInjectivity false in
 /-- Finite numerical instructions request productive bits and charted enclosures with explicit control. -/
 inductive Instruction where
   /-- Push a computed numerical register. -/ | assign (expression : Expr)
@@ -45,7 +44,6 @@ inductive Instruction where
   /-- Repeat a finite body while its numerical condition remains true. -/ | while
       (condition : Expr) (body : List Instruction)
 
-set_option genInjectivity false in
 /-- A finite mixed request operation retains the original numerical count or target expression. -/
 inductive Operation where
   /-- Request a computed additional natural bit count. -/ | bits (expression : Expr)

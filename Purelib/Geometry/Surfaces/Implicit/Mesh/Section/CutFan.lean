@@ -16,7 +16,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 
 variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
 
-set_option genInjectivity false in
 /-- The three original cut-plane corners are enclosed by both selected original cells.
 
 The two corresponding banks retain finite original geometry independent
@@ -31,7 +30,6 @@ public structure CutFan (input : SectionInput box) (axis : Fin 3) (coordinate : 
   /-- The exact three original corner tests in the second cell. -/
   last : ∀ corner, SegmentPiece.FanCornerFits input.partition right corners corner
 
-set_option genInjectivity false in
 /-- The original two-sided enclosure check succeeds or identifies a rejected original corner. -/
 public inductive CutFanOutcome (input : SectionInput box) (axis : Fin 3) (coordinate : Rational)
     (corners : Fin 3 → Fin 3 → Rational) (left right : Index input.partition) where

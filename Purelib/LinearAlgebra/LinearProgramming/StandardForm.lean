@@ -83,7 +83,6 @@ theorem dot_transpose {m n : Nat} (A : Fin m → Fin n → Rational)
       rw [← sumFin_mul_left]
       exact sumFin_congr (fun j => Purelib.Data.Rat.Fraction.mul_assoc _ _ _)
 
-set_option genInjectivity false in
 /-- Minimize the displayed linear cost subject to the displayed equations and nonnegative variables. -/
 structure Program (m n : Nat) where
   /-- One rational coefficient for each equation and variable. -/ matrix : Fin m → Fin n → Rational

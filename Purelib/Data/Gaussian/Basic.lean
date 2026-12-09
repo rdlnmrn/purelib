@@ -25,7 +25,6 @@ section
 @[expose] public section
 namespace Purelib.Data.Gaussian.Basic
 
-set_option genInjectivity false in
 /-- Retain a Gaussian rational as two canonical exact rational coordinates.
 
 The real and imaginary fields are structural canonical rationals. Equality and

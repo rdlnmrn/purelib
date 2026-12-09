@@ -101,7 +101,6 @@ end
 
 open Purelib.Data in
 open Purelib.Data.ComplexContinuedFraction in
-set_option genInjectivity false in
 /-- Retain a quotient and two adjacent convergent pairs representing the original source fraction.
 
 The exact current and previous pairs have determinant one or minus one. Their coordinate combination with the retained

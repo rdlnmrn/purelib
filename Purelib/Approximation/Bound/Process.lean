@@ -48,7 +48,6 @@ end ProgressiveObservation
 
 /-! ## Rational enclosure processes -/
 
-set_option genInjectivity false in
 /-- Finite-request rational bounds, useful for measures, integrals, and tail budgets. Coherence is expressed by endpoint
 refinement, not by a completed rational or real value. -/
 structure BoundProcess where

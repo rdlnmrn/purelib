@@ -163,7 +163,6 @@ theorem exteriorWalk_even (base : Meshes.FramedPuncturedGrid curve branches high
     SquareRootContinuationChain.Owner (curve.polynomial.eval (Cuts.Ambient curve).anchor) :=
   (lifted.frames.frameAt _ ⟨base.bank.frame.xLower, base.bank.frame.yLower⟩).owners sheet
 
-set_option genInjectivity false in
 /-- A period cache tied to the same grid tour and original shared owner.
 
 The sheet and closed period retain their original grid, differential and tour equation. -/

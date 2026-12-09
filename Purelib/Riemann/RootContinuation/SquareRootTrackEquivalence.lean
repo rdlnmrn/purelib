@@ -1066,7 +1066,6 @@ end
 
 section
 open Purelib.Riemann.Topology
-set_option genInjectivity false in
 /-- Displacement bounds supporting continuation of one source owner through its fresh and bridge-tail clearances. -/
 public structure ContinuationCongruenceSide {source : Gaussian}
     (sourceNonzero : source ≠ 0)
@@ -1079,7 +1078,6 @@ public structure ContinuationCongruenceSide {source : Gaussian}
   /-- The displacement is below the owner's exact common-tail clearance. -/
   bridge : normSq (source - target) < bridgeTailClearance sourceNonzero owner
 
-set_option genInjectivity false in
 /-- Seven exact displacement bounds supporting continuation of two equivalent source owners.
 
 The original, fresh and bridge clearances remain separate for both inputs; a final bound concerns the first fresh

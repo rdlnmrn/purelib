@@ -1,6 +1,7 @@
 module
 
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.AreaComparison
+import Purelib.Geometry.Plane.Metric.Curvature.Area.Bank.CCL
 
 /-! Ordinary-import checks of the independently seeded target area banks. -/
 
@@ -83,5 +84,18 @@ example := later_last 0
 example := later_last 1
 example : (laterRequest 0).last.val.bank.bound.width < (1 / 2 : Rational) := (laterRequest 0).accurate
 example : (laterRequest 1).last.val.bank.bound.width < (1 / 2 : Rational) := (laterRequest 1).accurate
+
+/-- A mixed bit and accuracy request on the later target bank still bounds the signed sum of the first. -/
+example (cell : Fin 2) (count : Nat) (tail : Purelib.Data.Gaussian.Basic.Canonical) :=
+  let saved := (laterRequest cell).last
+  let cursor := Area.Bank.On.cursor (admitted cell) (local_bounds cell).2 (physical cell) saved
+  Area.Bank.On.cursor_signed (admitted cell) (local_bounds cell).2 (physical cell) saved
+    (firstRequest cell).last (cursor.cursor.request 1 (by decide) count) (tail := tail)
+
+/-- Every physical integral admitted by the later bank has the raw word returned at the requested count. -/
+example (cell : Fin 2) (count : Nat) :=
+  let saved := (laterRequest cell).last
+  let raw := Area.Bank.On.canonicalPrefix (admitted cell) (local_bounds cell).2 (physical cell) saved count
+  @Area.Bank.On.prefix_represents _ _ _ _ _ _ _ (admitted cell) (local_bounds cell).2 (physical cell) saved raw.last
 
 end TestPurelib.Geometry.MappedBoxTargetArea

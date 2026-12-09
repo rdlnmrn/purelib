@@ -28,7 +28,6 @@ open Purelib.Geometry.Rectangle (AxisPartition)
 open Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions (Interval)
 open Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts (midpoint_bounds)
 
-set_option genInjectivity false in
 /-- A straight directed segment at its original component and segment position. -/
 structure Edge where
   /-- Position of the source boundary component. -/
@@ -416,7 +415,6 @@ instance orientedDecidable (edges : List Edge) : (word : List (Fin edges.length)
       let := orientedDecidable edges rest
       inferInstanceAs (Decidable (_ < _ ∧ _ < _ ∧ Oriented edges rest))
 
-set_option genInjectivity false in
 /-- A filled band between two actual directed crossings of a proper interval.
 
 Endpoint heights are allowed to agree. Its midpoint is strictly interior,
@@ -463,7 +461,6 @@ def pairBands (edges : List Edge) (span : Interval) :
       ⟨lower, upper, first.1 upper List.mem_cons_self, oriented.1, oriented.2.1⟩ ::
         pairBands edges span rest (List.pairwise_cons.mp first.2).2 oriented.2.2
 
-set_option genInjectivity false in
 /-- A chamber keeps the exact midpoint crossing word and its occupied bands.
 
 All comparisons use the original directed edge occurrences. An accepted
@@ -485,7 +482,6 @@ structure Chamber (edges : List Edge) (span : Interval) where
 
 constructive_injectivity Chamber
 
-set_option genInjectivity false in
 /-- The finite exact chamber comparison, including its original failed word. -/
 inductive Chamber.Preparation (edges : List Edge) (span : Interval) where
   /-- The checked original chamber. -/
@@ -514,7 +510,6 @@ def Chamber.prepare (edges : List Edge) (span : Interval) : Chamber.Preparation 
   | .ready _ => False
   | .order .. | .orientation .. => True
 
-set_option genInjectivity false in
 /-- A scan of the original retained horizontal intervals. -/
 private inductive Scan (edges : List Edge) (spans : List Interval) where
   /-- The ordered chamber cache has one entry per original retained interval. -/
@@ -540,7 +535,6 @@ private def scan (edges : List Edge) : (spans : List Interval) → Scan edges sp
       | .orientation word same ordered violation =>
           .rejected span List.mem_cons_self (.orientation word same ordered violation) True.intro
 
-set_option genInjectivity false in
 /-- Checked vertical preparation of the original displayed directed loops.
 
 The edge bank retains all original component and segment positions. The
@@ -781,7 +775,6 @@ theorem Prepared.winding_chamber {loops : List (List (Point Rational))} (saved :
     (point : Point Rational) : Prop :=
   ∃ chamber ∈ saved.chambers, ∃ band ∈ chamber.2.bands, band.Contains point
 
-set_option genInjectivity false in
 /-- The exact polygon sweep retains a successful cache or the witnessed first failed condition. -/
 inductive Preparation (loops : List (List (Point Rational))) where
   /-- All original source and horizontal chamber checks succeeded. -/

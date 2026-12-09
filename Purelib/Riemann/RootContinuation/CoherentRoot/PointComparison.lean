@@ -115,7 +115,6 @@ def equivalent_point_of_cofactor {polynomial : GaussianPolynomial} {ambient : Bo
 
 end CertifiedName
 
-set_option genInjectivity false in
 /-- Exact original-channel agreement or positive separation at one original paid root state. -/
 inductive PointOutcome {polynomial : GaussianPolynomial} {ambient : Box}
     {track : WindingOneTrack polynomial ambient} {root : CertifiedName track} {start : Nat}
@@ -127,7 +126,6 @@ inductive PointOutcome {polynomial : GaussianPolynomial} {ambient : Box}
 
 constructive_injectivity PointOutcome
 
-set_option genInjectivity false in
 /-- A complete coefficient-computed comparison of an original squarefree root channel with an exact point.
 
 Nonroots retain their original evaluation and exclusion request. Displayed

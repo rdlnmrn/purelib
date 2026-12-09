@@ -113,7 +113,6 @@ finite-boundary refinements to the dispatcher input. -/
     rw [Next.Strict.StableNext.state_word,
       prepared.word_eq])
 
-set_option genInjectivity false in
 /-- The exact dependent input bundle for finite boundary dispatch.
 
 It retains the prepared same-word state, positive denominator certificate, unresolved form multiset, sign cache and

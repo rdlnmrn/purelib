@@ -97,7 +97,6 @@ private theorem axis_intervals_eq {firstLower firstUpper lastLower lastUpper : R
   cases cutsEq
   rfl
 
-set_option genInjectivity false in
 /-- One cached cut list includes every model boundary on every piece and sheet. -/
 structure SurfaceCuts (partitions : SurfacePartitions observations grid)
     (domains : FaceDomainBank frames grid.faces.regulars) where

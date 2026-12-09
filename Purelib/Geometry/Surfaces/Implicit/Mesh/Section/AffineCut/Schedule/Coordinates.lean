@@ -63,14 +63,12 @@ public abbrev CornerCoordinates (prepared : Prepared input equation) (parent : F
     (actual : Vector3 Rational) :=
   { weights : FaceLift.ConvexWeights // prepared.linearPosition parent weights.val = actual }
 
-set_option genInjectivity false in
 /-- Exact convex coordinates of one child, read in the original parent recorded by this particular run. -/
 public structure ChildCoordinates (run : bank.Run) (child : Fin run.triangulation.2.1) where
   /-- Every coefficient row uses the precise scheduled point for that original child corner. -/
   corner : (slot : Fin 3) →
     CornerCoordinates prepared (run.faceParent child) (childCorner run child slot)
 
-set_option genInjectivity false in
 /-- Recover a particular child's original coordinates or retain a checked geometric obstruction. -/
 public inductive ChildCoordinateCheck (run : bank.Run) (child : Fin run.triangulation.2.1) where
   /-- The actual original parent has zero spatial cross product. -/

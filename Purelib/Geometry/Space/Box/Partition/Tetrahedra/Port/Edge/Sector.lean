@@ -65,7 +65,6 @@ private def edgeFirst (negative positive : Fin 4) (different : negative ≠ posi
     have moved : second.forward 1 = location := (transposition_forward 1 location 1).trans (swapIndices_left _ _)
     exact (congrArg first.forward moved).trans (first.forward_backward positive)
 
-set_option genInjectivity false in
 /-- The actual two original edge slots and two remaining facet slots of an incident tetrahedron. -/
 public structure IncidentCell (support : EdgeSupport original labels) (faces : CheckedFaces partition)
     (cell : Index partition) where
@@ -142,7 +141,6 @@ private theorem signedCross_flip (saved : IncidentCell support faces cell) (char
 
 end IncidentCell
 
-set_option genInjectivity false in
 /-- A positively oriented sector retains its two exact original triangular sides. -/
 public structure Sector (support : EdgeSupport original labels) (faces : CheckedFaces partition)
     (chart : Transverse support.edge) (cell : Index partition) where
@@ -192,7 +190,6 @@ public theorem direction_cross_pos (sector : Sector support faces chart cell) :
 
 end Sector
 
-set_option genInjectivity false in
 /-- The exact disposition of one original tetrahedron around the retained edge. -/
 public inductive SectorCheck (support : EdgeSupport original labels) (faces : CheckedFaces partition)
     (chart : Transverse support.edge) (cell : Index partition) where

@@ -49,7 +49,6 @@ open Purelib.Polynomial.Bounds (Horner)
 open Purelib.Approximation.Rational
 open Purelib.Integration.Path.Dyadic
 
-set_option genInjectivity false in
 /-- One regular original parallel quarter retaining the actual trace, endpoint lifts and prepared apart channels. -/
 structure Leg (site : Fin 2) (parameter : Canonical) (quarter : UnitCircuitQuarter) where
   /-- The original regular-parameter certificate. -/ regular : parameter ≠ criticalValue site
@@ -425,7 +424,6 @@ end Leg
     (first : Leg site parameter firstQuarter) (last : Leg site parameter lastQuarter) : Type :=
   NamedEquivalent first.target.lift.value.name last.source.lift.value.name
 
-set_option genInjectivity false in
 /-- The four original regular parallel quarters in geometric order with internally derived continuous cubic seams. -/
 structure Circuit (site : Fin 2) (parameter : Canonical) where
   /-- The original retained first quarter. -/ first : Leg site parameter .first

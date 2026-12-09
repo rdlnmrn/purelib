@@ -35,7 +35,6 @@ namespace Purelib.Approximation.Gaussian.Acquisition
 
 namespace State
 
-set_option genInjectivity false in
 /-- The retained source includes candidate provenance and the next canonical request index. The displayed ball is cached
 instead of recomputed for tests. -/
 structure StatePayload (sourceType : Type) (ballAt : sourceType

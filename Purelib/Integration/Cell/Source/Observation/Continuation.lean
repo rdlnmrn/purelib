@@ -26,7 +26,6 @@ open Purelib.Integration.Partition
 /-- A fresh partition occurrence or one rational common-refinement tag. -/
 abbrev Query (partition : Unit.Normalized) := Sum (Entry partition) Fraction.Rational
 
-set_option genInjectivity false in
 /-- An invalid source reply at a fresh or common rational point. -/
 inductive Failure (partition : Unit.Normalized) where
   /-- The fresh reply carries the wrong tag. -/ | source (invalid : InvalidTag partition)

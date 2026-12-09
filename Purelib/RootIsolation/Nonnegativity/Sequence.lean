@@ -35,7 +35,6 @@ namespace Purelib.RootIsolation.Nonnegativity
 
 open Purelib.Data
 
-set_option genInjectivity false in
 /-- After `count` removal steps, retain the current negative region and all
 pairwise-separated tracks constructed so far.
 

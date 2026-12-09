@@ -55,7 +55,6 @@ public instance PairedOutcome.decidableResolved {pair : Fin stage.owner.internal
 public def PairBank.verify (seams : PairBank bank ready rightMesh) : Check (fun pair => (seams.get pair).Resolved) :=
   Check.check (fun pair => (seams.get pair).Resolved)
 
-set_option genInjectivity false in
 /-- An actual compact boundary occurrence with its exact original pair and target interval.
 
 The pair is kept in the source stage's own index space. The selected side

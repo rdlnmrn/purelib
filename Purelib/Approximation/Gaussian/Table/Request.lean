@@ -114,7 +114,6 @@ theorem sharedName_radius_lt (channels : List CoherentNamed)
     (requestTarget_pos channels positive)).trans_le
       (requestTarget_le_target channels positive)
 
-set_option genInjectivity false in
 /-- One shared-table refinement and its evaluated enclosure, retained at the original request.
 
 The channel order, original channel and positive target index the result. Its

@@ -28,7 +28,6 @@ open Purelib.GameTheory
 variable {α : Type} {D : Distribution α} {d : Nat} {P Q : PositiveEventPartition D}
     {F : Filtration D P}
 
-set_option genInjectivity false in
 /-- A displayed coarse cell in a single refinement step of a discounted market. -/
 structure TradingCell (M : FiniteMarket D d F) (ref : PositivePartitionRefinement Q P) (prices : CellPrices α d) where
   /-- Bounded position of the coarse event in the original list. -/ index : Fin P.events.length
@@ -67,7 +66,6 @@ private theorem parent_at (j : Fin C.children.length) {a : Weighted α} (retaine
 private def increments (a : Fin d) (j : Fin C.children.length) : Rational :=
   prices a (C.child j) - M.quotes a C.event
 
-set_option genInjectivity false in
 /-- Positive conditional probabilities on the exact child list reproducing every parent quote. -/
 structure RiskNeutral where
   /-- Normalized weights of the listed children. -/ weights : SimplexVector C.children.length

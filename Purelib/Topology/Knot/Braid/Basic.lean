@@ -71,7 +71,6 @@ end CrossingSign
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- A signed crossing between two adjacent positions in a finite strand set.
 
 The index is bounded by one less than the strand count, so both adjacent positions exist. No generator exists on fewer

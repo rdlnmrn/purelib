@@ -43,7 +43,6 @@ variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical
 @[expose] public def displacementScale (direction : Canonical) (interval : Interval.Bounds) : Rational :=
   normSq direction * interval.width ^ 2
 
-set_option genInjectivity false in
 /-- An exact paid dyadic chain on one original affine leg.
 
 One retained quarter-radius selection pays the shared original movement

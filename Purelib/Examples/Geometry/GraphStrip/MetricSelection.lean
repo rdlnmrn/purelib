@@ -24,7 +24,6 @@ def Preset.metric : Preset → Field
   | .euclidean => UnitSquare.Euclidean.metric
   | .varying => UnitSquare.metric
 
-set_option genInjectivity false in
 /-- The runtime origin of the selected coefficient field. -/
 inductive Source where
   /-- The environment override was unset. -/
@@ -43,7 +42,6 @@ def Source.selectedPreset : Source → Preset
   | .default => .euclidean
   | .preset selected => selected
 
-set_option genInjectivity false in
 /-- An environment override that could not select a metric preset. -/
 inductive Error where
   /-- The override was present with an empty value. -/

@@ -165,7 +165,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 
 namespace BShear
 
-set_option genInjectivity false in
 /-- The cached complete cut coordinates and integral span of an actual signed B-tour correction.
 
 The original target row and weighted A rows retain their exact coefficient and signed face-correction readbacks. -/

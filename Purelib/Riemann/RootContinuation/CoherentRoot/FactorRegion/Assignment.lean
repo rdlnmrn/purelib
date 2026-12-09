@@ -23,7 +23,6 @@ open Purelib.Approximation.Gaussian
 open Purelib.Geometry.Rational
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- Paid refinement-request, stage and cache-read laws for an assigned original factor state. -/
 structure AssignmentStageLaws {factor : GaussianPolynomial} {factorAmbient : Box}
     {track : WindingOneTrack factor factorAmbient} (factorRoot : CertifiedName track)
@@ -42,7 +41,6 @@ structure AssignmentStageLaws {factor : GaussianPolynomial} {factorAmbient : Box
   /-- The actual original factor state meets this output's ownership budget. -/
   diagonal_lt : current.box.diagonalSq < targetSq
 
-set_option genInjectivity false in
 /-- An original factor-root stage assigned to one actual cached owner of a prepared source partition.
 
 The paid ownership request, index and cache read retain the original factor
@@ -371,7 +369,6 @@ original protection and ownership requests.
         diagonal_lt := second.diagonal_lt }
     separation := Box.separationCertificate separated }
 
-set_option genInjectivity false in
 /-- A checked original-channel equality or positive original-stage gap for two retained source assignments. -/
 inductive Comparison {source firstFactor firstCofactor secondFactor secondCofactor : GaussianPolynomial}
     {firstAmbient secondAmbient sourceAmbient : Box}

@@ -8,7 +8,6 @@ section
 
 namespace Purelib.Control.FiniteRunner.Reachable
 
-set_option genInjectivity false in
 /-- A budget-indexed result retaining a final state and its reachability evidence.
 
 Both success and exhaustion preserve evidence in the supplied state-dependent family; success additionally carries the

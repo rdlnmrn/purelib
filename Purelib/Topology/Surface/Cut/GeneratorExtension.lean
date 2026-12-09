@@ -87,7 +87,6 @@ namespace GeneratorExtension
 end GeneratorExtension
 
 open Purelib.Topology.Surface.Cut in
-set_option genInjectivity false in
 /-- Both the cut potential and the surface increments are retained executable data. -/
 structure GeneratorExtension where
   /-- Cached boundary potential whose increments agree with the original generator extension. -/ potential :

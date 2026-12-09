@@ -73,7 +73,6 @@ namespace AffineSelection
 
 universe u v w x
 
-set_option genInjectivity false in
 /-- The retained owner, physical input, comparison vector and numerical matching of a vertex table.
 
 The original finite label bound indexes every comparison. Each numerical

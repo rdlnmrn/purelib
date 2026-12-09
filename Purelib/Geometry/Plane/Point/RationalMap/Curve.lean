@@ -50,7 +50,6 @@ namespace Horizontal
 @[expose] def dense (polynomial : Ascending.Rational.Basic.CoefficientPolynomial) : DensePolynomial Canonical :=
   Ascending.Gaussian.Dense.Evaluation.toDense (Ascending.Gaussian.RationalEmbedding.Basic.ofRational polynomial)
 
-set_option genInjectivity false in
 /-- One retained horizontal coordinate restriction with its converted dense numerator and denominator tables. -/
 structure Coordinate (expression : Purelib.RationalFunctions.Multivariate.RationalFunction 2)
     (ordinate : Rational) where
@@ -71,7 +70,6 @@ constructive_injectivity Coordinate
 
 end Horizontal
 
-set_option genInjectivity false in
 /-- Original coordinate restrictions and the cached quotient curve of an actual horizontal map restriction.
 
 The original rational map and ordinate are indices. Each retained coordinate

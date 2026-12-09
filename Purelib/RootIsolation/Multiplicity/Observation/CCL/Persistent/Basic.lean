@@ -33,7 +33,6 @@ existing results without duplicating any RFAP isolation or winding proof.
 
 namespace Purelib.RootIsolation.Multiplicity.Observation.CCL.Persistent.Basic
 
-set_option genInjectivity false in
 /-- Uniform persistent site state.  Its cursor is never restarted. -/
 structure ObservationPersistentState
     {source opposite : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}

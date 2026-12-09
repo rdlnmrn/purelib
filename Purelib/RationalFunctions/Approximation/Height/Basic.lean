@@ -25,7 +25,6 @@ so its shrinking quantity is the reciprocal residual.
 
 namespace Purelib.RationalFunctions.Approximation.Height.Basic
 
-set_option genInjectivity false in
 open Purelib.Data in
 open Purelib.Polynomial in
 open Purelib.Geometry in

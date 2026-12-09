@@ -75,7 +75,6 @@ end Root
 
 namespace Trace
 
-set_option genInjectivity false in
 /-- Original geometric continuation and algebraic sidecars on its actual retained initial and endpoint caches.
 
 The numerical endpoint is not operationally identified with the starting

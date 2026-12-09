@@ -2,6 +2,7 @@ module
 
 import TestPurelib.Curves.Superelliptic.Inputs
 import Purelib.Curves.Superelliptic.Basic
+import Purelib.Curves.Superelliptic.Infinity.Reciprocal.OuterRadius.Parameters
 import Purelib.Curves.Superelliptic.Ramification
 import Purelib.Curves.Superelliptic.Sheets.Construction
 import Purelib.Data.Fin.Bijection.Basic
@@ -106,6 +107,16 @@ private theorem base : (mixed42).infinityBasePower = 2 := by
   rewrite [divisor]
   decide
 
+/-- A mixed ramification index squares the original two coordinates and exchanges their order. -/
+example : projectiveBase mixed42 ⟨2, 3⟩ = ⟨9, 4⟩ := by
+  unfold projectiveBase
+  rw [base]
+  decide
+
+/-- The same ramified chart reads infinity at zero without a denominator clearance certificate. -/
+example : projectiveBase mixed42 (Geometry.Projective.Line.Proj.affine 0) = Geometry.Projective.Line.Proj.omega :=
+  projectiveBase_zero mixed42
+
 /-- Prepare the actual original saved loop, leading-root products and complete matching once. -/
 private def products : RootProducts (mixed42) := RootProducts.ofCurve (mixed42)
 
@@ -173,6 +184,22 @@ private def point : Canonical := ⟨(OuterRadius.radius payment).val, 0⟩
 /-- The fixed point meets the exact original squared outer-radius payment. -/
 private theorem outside : (OuterRadius.radius payment).val ^ 2 ≤ normSq point :=
   radius_point (OuterRadius.radius payment).val
+
+open Geometry.Projective in
+/-- A rescaled zero parameter in the ramified chart enters every saved seed of the original curve at infinity. -/
+example (component : Fin products.components.components.length) :
+    (retained.seed component).domain.StrictContains (Line.Gaussian.Proj.affineReading ⟨0, ⟨0, 2⟩⟩) := by
+  let p : Line.GaussianLine := ⟨0, ⟨0, 2⟩⟩
+  have pole : (projectiveBase mixed42 p).Equivalent Line.Proj.omega := by
+    unfold projectiveBase
+    rw [base]
+    decide
+  have outsidePole : payment.Exterior (projectiveBase mixed42 p) := by
+    unfold OuterRadius.Exterior
+    rw [Chordal.Basic.chordalSq_eq_zero_of_equivalent pole]
+    exact Fraction.Order.Field.div_nonneg_direct (by decide)
+      (add_nonneg (by decide : (0 : Fraction.Rational) ≤ 1) (Fraction.Order.Arithmetic.sq_nonneg_direct _))
+  exact (payment.parameter_inside_of_projectiveBase (Or.inr (by decide : p.q ≠ 0)) outsidePole).2 component
 
 /-- The actual retained divided base power has degree at least two in this mixed case. -/
 private theorem power_two : 2 ≤ (OuterRadius.power payment).val :=

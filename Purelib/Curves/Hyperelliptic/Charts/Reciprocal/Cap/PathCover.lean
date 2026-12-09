@@ -155,7 +155,6 @@ abbrev Parent (curve : HyperellipticCurve genus) (differential : Differential
       rw [grow_base]
       exact patch.seed.rootEquivalent)⟩
 
-set_option genInjectivity false in
 /-- The exact patch equation ties the comparison model to the original prepared primitive cover, not merely to another
 neighborhood at its center. -/
 structure ParentData (cap : ReciprocalInnerInverse.Data curve collar) (differential : Differential
@@ -260,7 +259,6 @@ directly, including refined endpoints. -/
 
 end ParentData
 
-set_option genInjectivity false in
 /-- One certified cap comparison for every original parent occurrence. -/
 inductive Bank (cap : ReciprocalInnerInverse.Data curve collar) (differential : Differential genus)
   (count : Nat) :
@@ -310,7 +308,6 @@ variable {cap : ReciprocalInnerInverse.Data curve collar} {differential :
       | ⟨0, _⟩ => data
       | ⟨index + 1, inside⟩ => remaining.get ⟨index, Nat.lt_of_succ_lt_succ inside⟩
 
-set_option genInjectivity false in
 /-- The actual cap endpoint owners are joined in retained parent order. These links include the original path owners at
 both external boundaries. -/
 inductive RootLinks : {parents : List (Parent curve differential)}
@@ -428,7 +425,6 @@ theorem junctionsOfChain : ∀ {parents : List (Parent curve
       Join data.data.last.coordinates next.data.first.coordinates ×
         Bank.CoordinateLinkData (.cons next remaining)
 
-set_option genInjectivity false in
 /-- Cached cap-coordinate joins for every consecutive parent pair. The record lets concrete consumers access the spine
 without unfolding preparation. -/
 structure CoordinateLinks {parents : List (Parent curve
@@ -498,7 +494,6 @@ variable {cap : ReciprocalInnerInverse.Data curve collar} {first last :
   {owner : SquareRootContinuationChain.Owner
     ((HyperellipticReciprocal.polynomial curve).eval first)}
 
-set_option genInjectivity false in
 /-- The complete retained path may cross any number of segment boundaries. Its single parent bank preserves the actual
 root handoff at every corner. -/
 structure Data (cap : ReciprocalInnerInverse.Data curve collar)

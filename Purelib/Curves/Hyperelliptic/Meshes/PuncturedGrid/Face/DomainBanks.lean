@@ -69,7 +69,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     higher}
   {frames : RootFrames bank.grid}
 
-set_option genInjectivity false in
 /-- A retained regular-face model cache with lazily acquired domains for its two sheets.
 
 Each sheet domain depends on the same cached models and is evaluated only when requested. -/
@@ -116,7 +115,6 @@ def castFace {first last : RegularFace bank} (equal : first = last) (cached :
 
 end FaceDomains
 
-set_option genInjectivity false in
 /-- A lazy analytic-domain cache indexed by the exact ordered list of retained regular faces. -/
 inductive FaceDomainBank (frames : RootFrames bank.grid) : List
     (RegularFace bank) → Type

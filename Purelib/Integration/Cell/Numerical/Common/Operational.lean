@@ -23,7 +23,6 @@ namespace Purelib.Integration.NumericalFrontier
 open Purelib.Approximation
 open Purelib.Data.Rat
 
-set_option genInjectivity false in
 /-- Cached interval readback, process equation and overlap law for one side of a joint point request. -/
 structure JointReadingSide (process : BoundProcess) (sideState : process.State) (saved : Interval) where
   /-- The cached point interval read from the joint state. -/ bound : Interval
@@ -32,7 +31,6 @@ structure JointReadingSide (process : BoundProcess) (sideState : process.State) 
   /-- The saved point interval overlaps the actual joint interval. -/ overlap :
     saved.Overlaps bound
 
-set_option genInjectivity false in
 /-- A retained joint point request for the original common numerical observation.
 
 The original reading retains both indexed parents and cached point requests.
@@ -176,7 +174,6 @@ theorem discrepancy_le_requests {leftSource rightSource : Fraction.Rational → 
 
 end JointReading
 
-set_option genInjectivity false in
 /-- Actual joint point requests for all readings of the original common refinement.
 
 The list retains each original common observation and its own point

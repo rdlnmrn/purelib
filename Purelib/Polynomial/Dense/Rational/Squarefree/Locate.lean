@@ -33,7 +33,6 @@ from finite coefficient candidates, never from evaluation over a carrier.
 
 namespace Purelib.Polynomial.Dense.Rational.Squarefree
 
-set_option genInjectivity false in
 /-- Proof-bearing output of the executable first-zero-factor scan. -/
 structure LocatedFactor (factors : List
   Factor) (point : Fraction.Rational) where

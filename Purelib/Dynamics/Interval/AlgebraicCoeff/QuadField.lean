@@ -81,7 +81,6 @@ open Purelib.RootIsolation.Real (TotalRealBank TotalRealSite isolateTotal)
 
 /-! ### Exact quadratic field specification `QuadSpec` and scalars `QuadRat` -/
 
-set_option genInjectivity false in
 /-- Certified real quadratic field specification `ℚ(√d)` for a positive non-square rational `d`. -/
 structure QuadSpec : Type 2 where
   /-- Positive non-square radicand `d ∈ ℚ`. -/
@@ -103,7 +102,6 @@ structure QuadSpec : Type 2 where
 
 constructive_injectivity QuadSpec
 
-set_option genInjectivity false in
 /-- Exact element `a + b√d ∈ ℚ(√d)` represented by its rational coordinates `(a, b)`. -/
 structure QuadRat where
   /-- Rational part `a`. -/
@@ -1173,7 +1171,6 @@ theorem QuadRat.eq_zero_of_toCoherent_zero (spec : QuadSpec) (x : QuadRat)
 
 /-! ### Polynomials `QuadPoly` over `ℚ(√d)` and Galois norm elimination -/
 
-set_option genInjectivity false in
 /-- Dense polynomial with coefficients in `ℚ(√d)` stored high-to-low (matching `DensePolynomial`). -/
 structure QuadPoly where
   /-- Coefficients in descending degree order `[c_n, ..., c_0]`. -/

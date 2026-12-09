@@ -33,7 +33,6 @@ open Purelib.Data.Gaussian
 
 /-! ## Repeatable coefficient/root continuation programs -/
 
-set_option genInjectivity false in
 /-- Coefficient-target and state-refinement operations of a progressive root continuation program. -/
 structure RootContinuationStep (State : Type) where
   /-- Compute the coefficient allowance required for a displayed refinement request. -/
@@ -41,7 +40,6 @@ structure RootContinuationStep (State : Type) where
   /-- Advance the coefficient reading and every indexed owner for a positive accuracy request. -/
   refine : (state : State) → (epsilon : Fraction.Rational) → 0 < epsilon → State
 
-set_option genInjectivity false in
 /-- Initial-table, degree, winding, refinement and separation laws for progressive continuation states. -/
 structure RootContinuationStateLaws (initialTable : CoefficientTable) (State : Type) (initial : State)
     (table : State → CoefficientTable) (box : State → Fin initialTable.degree → Box) : Prop where
@@ -60,7 +58,6 @@ structure RootContinuationStateLaws (initialTable : CoefficientTable) (State : T
   /-- Different original degree indices have separated owner boxes in every state. -/
   pairwiseSeparated : ∀ state left right, left ≠ right → (box state left).Separated (box state right)
 
-set_option genInjectivity false in
 /-- Positivity, table-refinement, nesting and accuracy laws for a progressive root continuation step. -/
 structure RootContinuationRefineLaws (initialTable : CoefficientTable) (State : Type)
     (table : State → CoefficientTable) (box : State → Fin initialTable.degree → Box)
@@ -79,7 +76,6 @@ structure RootContinuationRefineLaws (initialTable : CoefficientTable) (State : 
   /-- Every refined owner's squared diagonal is at most the squared requested accuracy. -/
   accurate : ∀ state epsilon positive index, (box (step.refine state epsilon positive) index).diagonalSq ≤ epsilon ^ 2
 
-set_option genInjectivity false in
 /-- A finite, executable continuation program for all simple root owners of
 one progressive monic coefficient table.  A state contains one simultaneous
 coefficient reading and one rational owner box for every degree index.  The

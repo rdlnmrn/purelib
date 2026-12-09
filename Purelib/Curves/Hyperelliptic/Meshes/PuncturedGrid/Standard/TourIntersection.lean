@@ -85,7 +85,6 @@ variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {b
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourIntersection
 
-set_option genInjectivity false in
 /-- A retained standard period row with its actual tour geometry and integral span.
 
 The period identity and source equality bind every coordinate to the original canonical row. -/
@@ -135,7 +134,6 @@ end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourIntersection.
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourIntersection
 
-set_option genInjectivity false in
 /-- The three intersection blocks of the retained original standard tours.
 
 Cache the actual dependent rows and exact A–A, A–B and B–B integer pairings. -/
@@ -255,7 +253,6 @@ structure SymplecticTable (bank : IntersectionBank lifted
     first = last then 1 else 0
   /-- Every retained B–B entry is zero. -/ bb_zero : ∀ first last, bank.bb first last = 0
 
-set_option genInjectivity false in
 /-- An actual offending block entry of the retained intersection table, with its proved inequality. -/
 inductive InvalidTable (bank : IntersectionBank lifted
   integral) where
@@ -287,7 +284,6 @@ end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourIntersection.
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourIntersection.IntersectionBank
 
-set_option genInjectivity false in
 /-- Either the complete symplectic certificate or an actual offending entry of the retained table. -/
 inductive Check (bank : IntersectionBank lifted integral)
   where
@@ -298,7 +294,6 @@ inductive Check (bank : IntersectionBank lifted integral)
 
 constructive_injectivity Check
 
-set_option genInjectivity false in
 /-- Either all instances of a finite predicate or an explicit index with a proved failure. -/
 inductive FiniteCheck {size : Nat} (predicate : Fin size → Prop) where
   /-- A proof of the predicate at every original finite index. -/ | valid (checked : ∀ index, predicate index)
@@ -319,7 +314,6 @@ constructive_injectivity FiniteCheck
         | .invalid index different => .invalid index.succ different
       else .invalid 0 head
 
-set_option genInjectivity false in
 /-- Either entrywise equality of two finite integer arrays or an explicit unequal entry. -/
 inductive EntryCheck {rows columns : Nat} (left right : Fin rows → Fin columns → Int) where
   /-- Equality at every entry of the two original finite arrays. -/ | valid (checked : ∀ row column, left row column =

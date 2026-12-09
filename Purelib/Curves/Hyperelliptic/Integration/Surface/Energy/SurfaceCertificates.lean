@@ -119,7 +119,6 @@ namespace Purelib.Curves.Hyperelliptic.Integration.Surface.Energy
 open Purelib.Data.Gaussian.Norm.Basic (normSq_eq_canonical)
 open Purelib.Riemann.Periods.PeriodMatrix (PeriodData sampledMatrix sampledMatrix_apply)
 
-set_option genInjectivity false in
 /-- One genus-one unit-differential triangulation with its positive lower energy distributed across an arbitrary finite
 bank of faces. Unlike the selected-face interface below, this records the genuinely local situation in which several
 triangles jointly carry the reference-box energy. -/
@@ -368,7 +367,6 @@ theorem
 
 end GenusOneCanonicalFaceLowerCertificate
 
-set_option genInjectivity false in
 /-- One genus-one unit-differential triangulation. Its number of triangles is independent of the single reference box:
 one selected face dominates that box's positive lower energy, while every other oriented face is nonnegative. -/
 structure GenusOneUnitTriangulatedSurfaceSample
@@ -465,7 +463,6 @@ theorem
 
 end GenusOneUnitTriangulatedSurfaceSample
 
-set_option genInjectivity false in
 /-- Boundary-matching, affine primitive-vertex, face-area, and positive-face laws for an affine triangulated
 genus-one unit surface sample. -/
 structure GenusOneUnitAffineTriangulatedSurfaceLaws
@@ -513,7 +510,6 @@ structure GenusOneUnitAffineTriangulatedSurfaceLaws
           (coordinate (triangulation.faces positiveFace).third) *
         Norm.Basic.normSq (faceCoefficient positiveFace)
 
-set_option genInjectivity false in
 /-- Affine local presentation of one genus-one unit surface. Every face is an explicitly oriented rational coordinate
 triangle carrying one rational constant differential model. Nonnegativity and the selected positive-face lower bound are
 transported to primitive energy by the exact affine Jacobian theorem. -/
@@ -709,7 +705,6 @@ theorem
 
 end GenusOneUnitAffineTriangulatedSurfaceSample
 
-set_option genInjectivity false in
 /-- Per-face affine differential coefficients, error comparison certificates, and selected positive face for a
 genus-one unit triangulated surface sample. -/
 structure GenusOneUnitErrorControlledFaceModel
@@ -730,7 +725,6 @@ structure GenusOneUnitErrorControlledFaceModel
   /-- The retained original face that carries the unit reference energy lower bound. -/
   positiveFace : Fin faceCount
 
-set_option genInjectivity false in
 /-- Boundary-matching, face-budget, and positive-face laws for an error-controlled affine triangulated genus-one unit
 surface sample. -/
 structure GenusOneUnitErrorControlledAffineTriangulatedSurfaceLaws
@@ -773,7 +767,6 @@ structure GenusOneUnitErrorControlledAffineTriangulatedSurfaceLaws
         Norm.Basic.normSq
           (faceModel.faceCoefficient faceModel.positiveFace)
 
-set_option genInjectivity false in
 /-- Error-controlled affine presentation of one genus-one unit surface. Primitive vertices may differ from their local
 affine models; each face pays the resulting three-term square budget. -/
 structure GenusOneUnitErrorControlledAffineTriangulatedSurfaceSample
@@ -991,7 +984,6 @@ theorem
 
 end GenusOneUnitErrorControlledAffineTriangulatedSurfaceSample
 
-set_option genInjectivity false in
 /-- A distributed triangulated unit surface at every synchronized genus-one sample. This is the certificate-level form
 of the exact two-dimensional surface assembly. -/
 structure
@@ -1045,7 +1037,6 @@ theorem
 
 end GenusOneCanonicalFaceLowerCertificate
 
-set_option genInjectivity false in
 /-- The reduced genus-one surface input with a genuine triangulated witness at every synchronized sample of the standard
 unit differential. -/
 structure GenusOneUnitTriangulatedSurfaceCertificate
@@ -1072,7 +1063,6 @@ theorem
 
 end GenusOneUnitTriangulatedSurfaceCertificate
 
-set_option genInjectivity false in
 /-- The reduced genus-one surface input with affine local differential models on every oriented triangle at every
 synchronized sample. -/
 structure
@@ -1101,7 +1091,6 @@ theorem
 
 end GenusOneUnitAffineTriangulatedSurfaceCertificate
 
-set_option genInjectivity false in
 /-- Genus-one unit surface whose finite primitive vertices are compared with local affine models through explicit
 rational error budgets. -/
 structure

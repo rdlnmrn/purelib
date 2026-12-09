@@ -91,7 +91,6 @@ theorem edgeTriangle_sector (original : Face owner index data) (position corner 
   rcases Cases.three position with position | position | position <;> cases position
   all_goals rcases Cases.three corner with corner | corner | corner <;> cases corner <;> rfl
 
-set_option genInjectivity false in
 /-- An actual face-edge split retains its unchanged original face, requested corner and shared new quadrances.
 
 Its children adopt a cyclic view of the original triangle caches and use the

@@ -140,7 +140,6 @@ section
 
 attribute [local irreducible] Comparison.raySegment
 
-set_option genInjectivity false in
 /-- The actual affine scan of two consecutive original rays in a common strict half-plane. -/
 public structure PortSegment (axis : Axis) (forward : Bool) where
   /-- The actual source ray and its original half-plane evidence. -/

@@ -1064,7 +1064,6 @@ open Purelib.Topology.Polygon in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Topology.Polygon in
-set_option genInjectivity false in
 /-- Oriented physical and source readbacks with separate area, total and magnitude estimates.
 
 The record keeps both area values and both paired total values alongside the three distinct rational rates used in
@@ -1649,7 +1648,6 @@ theorem component_source_magnitude_le_slope
 end
 
 open Purelib.Data.Rat in
-set_option genInjectivity false in
 /-- Separate count-based area, total and source-magnitude caps for one original exterior side. -/
 structure ExteriorCountSide where
   /-- The separate count-weighted squared area-difference rate. -/ areaError : Rational

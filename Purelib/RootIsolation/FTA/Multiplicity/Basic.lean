@@ -28,7 +28,6 @@ module is imported.
 
 namespace Purelib.RootIsolation.FTA.Multiplicity.Basic
 
-set_option genInjectivity false in
 /-- One pairwise-coprime squarefree basis factor and its box-only isolation. -/
 structure BoxFactor where
   /-- The actual original squarefree multiplicity-basis entry. -/ entry :
@@ -56,7 +55,6 @@ theorem occurrenceCountPositive (boxed :
 
 end BoxFactor
 
-set_option genInjectivity false in
 /-- Total box-only result for an arbitrary displayed polynomial. -/
 inductive BoxResult (p :
   Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial) where

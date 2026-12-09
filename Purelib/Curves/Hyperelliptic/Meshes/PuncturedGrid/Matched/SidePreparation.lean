@@ -81,7 +81,6 @@ variable {leftBox rightBox : Rational.Box}
   {side : Readings.RectangularMatchedObservationSides.ObservationMesh.MatchedHorizontalSide leftMesh rightMesh leftRow
     rightRow height}
 
-set_option genInjectivity false in
 /-- One original common-origin path bank for the retained matched horizontal trace.
 
 Both domain owners and containment certificates are retained for every indexed trace point. -/

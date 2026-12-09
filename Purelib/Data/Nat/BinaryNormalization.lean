@@ -37,7 +37,6 @@ theorem succ_le_two_pow (n : Nat) : n + 1 ≤ 2 ^ n := by
       rw [Nat.mul_comm 2 (2 ^ n)] at scaled
       exact Nat.le_trans step scaled
 
-set_option genInjectivity false in
 /-- A positive binary exponent bracketing a natural numerator by a scaled denominator.
 
 The certificate retains exponent ≥ 1, the lower bound 2^exponent * denominatorNorm ≤
@@ -52,7 +51,6 @@ structure HighResult (numeratorNorm denominatorNorm : Nat) where
 
 constructive_injectivity HighResult
 
-set_option genInjectivity false in
 /-- A binary exponent scaling a natural numerator into a denominator-width interval.
 
 The retained lower and strict upper bounds place 2^exponent * numeratorNorm between
@@ -66,7 +64,6 @@ structure LowResult (numeratorNorm denominatorNorm : Nat) where
 
 constructive_injectivity LowResult
 
-set_option genInjectivity false in
 /-- A binary exponent with a strict lower and weak upper scaled-denominator bound.
 
 The numerator is strictly above 2^exponent * denominatorNorm and at most the same
@@ -343,7 +340,6 @@ upper bound. -/
   refine ⟨result.exponent, result.holds, ?_⟩
   exact Nat.le_of_not_gt result.next_fails
 
-set_option genInjectivity false in
 /-- A binary scale placing a natural ratio between one inclusive and two exclusive.
 
 The retained exponent brackets numerator between 2^exponent times denominator and the

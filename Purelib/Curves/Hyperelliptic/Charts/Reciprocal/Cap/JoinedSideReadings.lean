@@ -132,7 +132,6 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {collar :
         refine charts.2 ((Data.Nat.Order.le_max_right _ _).trans later) next
           ((Data.Nat.Order.le_max_right _ _).trans ready)⟩
 
-set_option genInjectivity false in
 /-- The actual two cached endpoint channels at a parent boundary. -/
 structure StreamPair where
   /-- The first actual endpoint approximation stream at the retained parent boundary. -/ first :
@@ -144,7 +143,6 @@ structure StreamPair where
 
 constructive_injectivity StreamPair
 
-set_option genInjectivity false in
 /-- An operational comparison of the actual endpoint streams at one retained parent junction. -/
 structure Junction (error : Coordinate) where
   /-- The exact pair of cached endpoint streams and their retained stage floors. -/ source :
@@ -241,7 +239,6 @@ end Boundary
       headStreams charts ::
         FineSamples.streamPairs charts.2
 
-set_option genInjectivity false in
 /-- Flat retained comparisons, with exact ordered provenance for every junction. -/
 structure JunctionRequests {parents : List (Parent curve differential)} {bank : Bank cap
   differential count parents}

@@ -38,7 +38,6 @@ variable {degree : Nat.Positive.RootDegree} {DegreeShape : CoefficientPolynomial
   {baseAmbient : Box} {cell : Geometry.Grid.ClearGrid.Cell curve.polynomial baseAmbient}
   {clearance : Clearance.Box.Region.RegionClearance curve.polynomial cell.box}
 
-set_option genInjectivity false in
 /-- The original selected row, product, affine evaluation, defining value, raw H and all actual sheet queries.
 
 The curve has exactly the supplied root degree's sheet count. The original

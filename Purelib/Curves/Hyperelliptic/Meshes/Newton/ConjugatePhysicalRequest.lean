@@ -264,7 +264,6 @@ coefficient vector is supplied. -/
     Data.Gaussian.Norm.Basic.normSq (pair.boundaryArea - (regularSamples.corrections +
       branchSamples.corrections) - (area + area)) < error
 
-set_option genInjectivity false in
 /-- The cached requests and paid stage for one original conjugate physical comparison.
 
 Regular and branch requests keep their original geometric owners, and the certificate applies to those exact retained
@@ -337,7 +336,6 @@ variable {prepared} {newSheet : Fin 2} {excision :
   (pair : ConjugatePair leftSurface rightSurface)
 
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.ConjugatePhysicalRequest in
-set_option genInjectivity false in
 /-- Exact readback and scalar defining equations for `PairRequest.Sample`. -/
 structure SampleLaws (request : PairRequest prepared newSheet excision first second error floor)
     (regular : PairedRegularRequests.ConjugateSamples left right leftSurface rightSurface pair request.regular)
@@ -357,7 +355,6 @@ structure SampleLaws (request : PairRequest prepared newSheet excision first sec
     (edgeValuation current.mesh left.values) (edgeValuation current.mesh right.values)
 
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.ConjugatePhysicalRequest in
-set_option genInjectivity false in
 /-- The actual regular and branch readbacks and cached scalars for a retained conjugate request.
 
 Every cache is tied by an equality to the supplied shared readings and their original sewn-surface pair. -/

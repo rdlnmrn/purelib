@@ -360,7 +360,6 @@ attribute [local irreducible]
   Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
   Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
 
-set_option genInjectivity false in
 /-- The SAME old whole quarter views and shared source family retain every actual original per-Route comparison
 cache. -/
 structure Compared where

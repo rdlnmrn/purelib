@@ -31,7 +31,6 @@ recursions on finite `List Int` values.
 
 namespace Purelib.Algebra.Quadratic
 
-set_option genInjectivity false in
 /-- Two coefficients in the formal quadratic basis one and a generator.
 
 The record retains scalar and generator coordinates; multiplication separately receives the trace parameter for the

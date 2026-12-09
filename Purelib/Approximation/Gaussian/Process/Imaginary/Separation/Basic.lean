@@ -34,7 +34,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Basic.Canonical
 
-set_option genInjectivity false in
 /-- A retained positive lower bound on squared imaginary coordinates.
 
 Every possible value at the selected state has imaginary square at least the square of the positive gap. This unsigned

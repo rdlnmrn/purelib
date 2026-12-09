@@ -162,7 +162,6 @@ theorem budgetedEntries_readback
   | nil => rfl
   | cons fragment rest ih => exact congrArg (List.cons fragment) (ih _)
 
-set_option genInjectivity false in
 /-- The certificate indexes the exact physical fragment list.
 
 The entries cache only the added budget evidence; the map equality retains every

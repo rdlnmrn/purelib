@@ -90,7 +90,6 @@ public theorem planeValue (point : Barycentric) (vertices : Fin 4 → Vector3 Ra
 
 end Barycentric
 
-set_option genInjectivity false in
 /-- An original separating plane and its exact two halfspace checks on the original vertices. -/
 public structure Separation (first last : Fin 4 → Vector3 Rational) where
   /-- The original affine plane. -/
@@ -104,7 +103,6 @@ namespace Separation
 
 variable {first last : Fin 4 → Vector3 Rational}
 
-set_option genInjectivity false in
 /-- The exact result of checking one submitted plane against two original tetrahedra. -/
 public inductive Outcome (first last : Fin 4 → Vector3 Rational) (plane : Plane3 Rational) where
   /-- The checked record keeps the submitted plane and both original families. -/

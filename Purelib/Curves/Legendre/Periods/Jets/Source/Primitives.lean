@@ -38,7 +38,6 @@ variable {parameter : Canonical} {count : Nat}
   {floor : Nat} {target : Rational} {request : Request cache floor target}
   {start finish : Canonical} {allowance : Rational}
 
-set_option genInjectivity false in
 /-- Defining norm, radius, bound and spatial-primitive equalities for one relation-cell primitive bundle. -/
 structure PrimitiveModelsLaws (models : CellModels request start finish allowance)
     (displacementNorm radius bound : Rational)
@@ -64,7 +63,6 @@ structure PrimitiveModelsLaws (models : CellModels request start finish allowanc
   /-- The scalar comparison retains the shared original local ceiling. -/
   scalar_bound_eq : scalar.bound = bound
 
-set_option genInjectivity false in
 /-- The original three relation-cell primitive caches with source-derived local bounds.
 
 The input cell models remain indexed. The original selected source radius

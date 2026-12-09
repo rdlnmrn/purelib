@@ -29,7 +29,6 @@ open Purelib.Geometry.Space
 open Tetrahedron (Barycentric)
 open Purelib.Polynomial.Multivariate (Sparse)
 
-set_option genInjectivity false in
 /-- A range for the original polynomial on one labeled face of the specified tetrahedron.
 
 The support condition uses the original labels and original four
@@ -262,7 +261,6 @@ public abbrev Fallback (equation : Sparse Rational 3) :=
   (box : Box) → (index : Fin 6) → {labels : Fin 4 → Bool} → (side : Bool) →
     { vertex : Fin 4 // labels vertex = side } → FaceValueRange equation box index labels side
 
-set_option genInjectivity false in
 /-- The original face enclosures in their order of attempted refinement.
 
 An unsigned box triggers interpolation. A supplied fallback runs only

@@ -28,7 +28,6 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
     (link : VertexLink checked vertex order) : Direction parameter :=
   if order.closed then Direction.one else saved.outgoing link.last
 
-set_option genInjectivity false in
 /-- The retained geometric observations of one original checked vertex link.
 
 Coverage keeps the complete exact cut result. The reversal decision tests
@@ -82,7 +81,6 @@ public theorem nonreversal_of_open (reading : LinkReading saved link) (accepted 
 
 end LinkReading
 
-set_option genInjectivity false in
 /-- The original complete vertex fan observations over a checked affine manifold. -/
 public structure LinkReadings (saved : AffineRays points parameter owner) (surface : Manifold gluing orders) where
   /-- Read each actual original vertex exactly once in its bounded index order. -/

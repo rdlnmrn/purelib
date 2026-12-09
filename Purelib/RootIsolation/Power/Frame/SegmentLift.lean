@@ -58,7 +58,6 @@ polynomial values, with its same cached Newton residual budget.
           (polynomial.eval (segment.pointAt parameterEdge.right.parameter) -
             polynomial.eval (segment.pointAt parameterEdge.left.parameter)) time) ≤ 4096 * budget.residualBound
 
-set_option genInjectivity false in
 /-- Exact terminal fibre, selected label, root centres and parameters of one original finite trace.
 
 The terminal fibre has the trace's original endpoint type. The root and

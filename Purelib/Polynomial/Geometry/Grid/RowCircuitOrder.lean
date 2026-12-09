@@ -54,7 +54,6 @@ open Purelib.Polynomial.Geometry.Grid.EdgeSides (EdgeCell)
 variable {polynomial : ClearPath.GaussianPolynomial} {ambient : Box} {grid :
   ClearGrid polynomial ambient}
 
-set_option genInjectivity false in
 /-- A finite ordered expression of based cell boundaries.
 
 Every leaf retains its original cell, grid membership and literal connector.
@@ -320,7 +319,6 @@ theorem comparison {frames : RootFrames grid} {vertices :
         (Walks.Walk.append_nil
           (CellBoundary.Cell.boundaryWalk cell cellMember))
 
-set_option genInjectivity false in
 /-- Exact construction equalities and edge-bank comparison for a prepared row circuit cache. -/
 structure PreparedLaws {start finish : Fraction.Rational}
     (walk : AxisWalks.IncreasingWalk grid.xIntervals start finish)
@@ -347,7 +345,6 @@ structure PreparedLaws {start finish : Fraction.Rational}
   /-- The retained product and outer boundary agree through the original edge and vertex banks. -/
   comparison : RootEdgeBank.ChainComparison edges vertices product outer
 
-set_option genInjectivity false in
 /-- Cache the ordered circuit expression and its materialized path.
 
 All correctness fields concern the same original axis, cell occurrences and

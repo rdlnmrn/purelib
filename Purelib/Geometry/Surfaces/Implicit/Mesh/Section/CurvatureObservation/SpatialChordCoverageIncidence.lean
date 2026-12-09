@@ -107,7 +107,6 @@ public def seams (saved : ProjectedFanBank original depth rowSkip) :
   exact (List.ofFn fun address : Fin ((original.cells.length - rowSkip) * original.cells.length) => address).flatMap
     (fun address => cell (divNat address) (modNat address))
 
-set_option genInjectivity false in
 /-- The exact original source boundary and seam banks required by planar clipping.
 
 Every triangle occurrence is an original index of the retained projected grid.
@@ -130,7 +129,6 @@ public structure Incidence (saved : ProjectedFanBank original depth rowSkip) whe
   /-- Each original side appears in the matched or unmatched bank. -/
   exhaustive : ∀ side : IndexedSide (List.ofFn saved.triangle), side.CoveredBy outer seams []
 
-set_option genInjectivity false in
 /-- Checking the original incidence either supplies the exact clipping bank or proves a repeated side. -/
 public inductive IncidenceInspection (saved : ProjectedFanBank original depth rowSkip) where
   /-- The actual complete checked original incidence. -/

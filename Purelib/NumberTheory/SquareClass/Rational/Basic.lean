@@ -26,7 +26,6 @@ namespace Purelib.NumberTheory.SquareClass.Rational.Basic.TheoremSixtyTwo
 
 @[expose] public section
 
-set_option genInjectivity false in
 /-- Retain a nonzero canonical rational square-class value with strict positivity.
 
 The original square-class representative is the nominal parent. Positivity

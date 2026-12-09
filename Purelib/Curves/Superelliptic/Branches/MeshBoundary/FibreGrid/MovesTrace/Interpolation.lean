@@ -532,7 +532,6 @@ end FibreGrid
 
 open Preparation.Budget (Fibre FibreAt Trace)
 
-set_option genInjectivity false in
 /-- One original source-edge occurrence with its actual boundary fibres, grid, Moves and endpoint rows.
 
 This is a nominal record of the existing owners. The original

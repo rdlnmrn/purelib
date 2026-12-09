@@ -132,7 +132,6 @@ public theorem dyadicEdgeWedge_shifted_pair_eq (read : Canonical → PrimitivePo
         congrArg₂ (· + ·) leftPair rightPair
       _ = _ := by ring1
 
-set_option genInjectivity false in
 /-- One directed triangle edge in a convex box with a squared-diameter upper bound. -/
 public structure BoxEdgeDiameter (box : Box) (start finish : Canonical) (diamSq : Rational) : Prop where
   /-- Starting vertex lies in the box. -/
@@ -140,7 +139,6 @@ public structure BoxEdgeDiameter (box : Box) (start finish : Canonical) (diamSq 
   /-- Squared length of the directed edge is at most `diamSq`. -/
   bound : normSq (finish - start) ≤ diamSq
 
-set_option genInjectivity false in
 /-- A triangle inside a convex box with a common squared-diameter bound on all three sides. -/
 public structure BoxTriangleDiameter (box : Box) (first second third : Canonical) (diamSq : Rational) : Prop where
   /-- First vertex containment and first side squared-diameter bound. -/

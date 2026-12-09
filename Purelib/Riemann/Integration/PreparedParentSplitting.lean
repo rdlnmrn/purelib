@@ -87,7 +87,6 @@ theorem prepared_point_eq (parent : CenteredEdge curve differential) (parameter 
   exact pointAt_eq_line
     parent.edge.localSegment parameter
 
-set_option genInjectivity false in
 /-- An ordered bank of geometric segment splits indexed by the original prepared parent list.
 
 Each retained split keeps the exact original parent endpoint values as its segment indices. -/
@@ -369,7 +368,6 @@ end Geometry
 
 open Purelib.Geometry.Rectangle.Partition in
 open Purelib.Riemann.Readings in
-set_option genInjectivity false in
 /-- One original common mesh containing all retained split endpoints and supplied extra points.
 
 The exact point-cache equation preserves parent order and extras, and the mesh remains indexed by that cache and the
@@ -460,7 +458,6 @@ theorem count_le (mesh : PreparedSplitMesh cuts parents extra) :
   apply Nat.mul_le_mul_left
   exact Nat.mul_le_mul (Nat.add_le_add_right mesh.points_length_le 1) (Nat.add_le_add_right mesh.points_length_le 1)
 
-set_option genInjectivity false in
 /-- Original common-mesh vertex indices for the exact endpoints of a retained fragment.
 
 Both bounded indices refer to the original shared mesh vertex cache. Their coordinate equations retain the exact

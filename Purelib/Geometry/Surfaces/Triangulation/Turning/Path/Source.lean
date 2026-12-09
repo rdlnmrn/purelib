@@ -901,7 +901,6 @@ open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Integration.Program.Gaussian.Cached.Basic (CachedProgram)
 open Purelib.Data.List
 
-set_option genInjectivity false in
 /-- Original physical metric, connection, curvature and scaled density factorization for a face. -/
 structure PhysicalMetric (parameter : Rational) where
   /-- The original physical metric field. -/
@@ -919,7 +918,6 @@ structure PhysicalMetric (parameter : Rational) where
   /-- The same original scaled connection and curvature construction. -/
   scaled : Scaled curvature factor
 
-set_option genInjectivity false in
 /-- Retained native metric, connection, curvature and scaled density factorization for one Green cell. -/
 structure GreenCellMetric where
   /-- The original metric field of the cell. -/
@@ -939,7 +937,6 @@ structure GreenCellMetric where
   /-- The original scaled connection construction over those same curvature and density parents. -/
   scaled : Scaled curvature factor
 
-set_option genInjectivity false in
 /-- Retained parameter box, polynomial boundary family, region map and area scale for one Green cell. -/
 structure GreenCellGeometry where
   /-- The original Green-cell parameter box. -/
@@ -957,7 +954,6 @@ structure GreenCellGeometry where
   /-- The retained original area residual scale. -/
   areaScale : Rational
 
-set_option genInjectivity false in
 /-- Retained per-cell metric and geometry owners for one Green cell. -/
 structure GreenCell where
   /-- The native metric, curvature and scaled density chain of this cell. -/
@@ -965,7 +961,6 @@ structure GreenCell where
   /-- The parameter box, polynomial boundary family, region map and area scale of this cell. -/
   geometry : GreenCellGeometry
 
-set_option genInjectivity false in
 /-- Retained cached area programmes, four-side connection programmes and mapped-curvature source bank. -/
 structure GreenCellSources (cellCount : Nat) (cells : Fin cellCount → GreenCell) where
   /-- The original cached finite area programmes. -/
@@ -984,7 +979,6 @@ structure GreenCellSources (cellCount : Nat) (cells : Fin cellCount → GreenCel
       (fun cell => (cells cell).geometry.areaScale)
       areaPrograms sidePrograms
 
-set_option genInjectivity false in
 /-- Retained local cell-incidence mesh, signed area comparison and cell-side curve and observation banks. -/
 structure GreenMesh {cellCount : Nat} {cells : Fin cellCount → GreenCell}
     (sources : GreenCellSources cellCount cells) where
@@ -1011,7 +1005,6 @@ structure GreenMesh {cellCount : Nat} {cells : Fin cellCount → GreenCell}
   cellViewsOriginal : ∀ cell slot,
       (cellViews.get cell).get slot = ((sources.sidePrograms.get cell).get slot).geometric
 
-set_option genInjectivity false in
 /-- Retained active boundary path and step-to-cell-side occurrence assignment. -/
 structure BoundaryWalk (cellCount : Nat) where
   /-- The original label type of the active boundary path. -/
@@ -1029,7 +1022,6 @@ structure BoundaryWalk (cellCount : Nat) where
   /-- The original boundary-step to cell-side occurrence assignment. -/
   active : ∀ {first last}, Step first last → Fin cellCount × Fin 4
 
-set_option genInjectivity false in
 /-- Retained collapsed occurrences, internal seam pairs, whole-mesh incidence and opposite-jet data. -/
 structure MeshIncidence {cellCount : Nat} {cells : Fin cellCount → GreenCell}
     {sources : GreenCellSources cellCount cells} (mesh : GreenMesh sources)
@@ -1055,7 +1047,6 @@ structure MeshIncidence {cellCount : Nat} {cells : Fin cellCount → GreenCell}
   seamOpposite : ∀ pair ∈ pairs,
       Family.SourceComparison.Opposite mesh.meshCells mesh.cellCurves mesh.cellDifferentials pair
 
-set_option genInjectivity false in
 /-- Retained local mapped Green filling with its cells, source bank, mesh, boundary walk and incidence. -/
 structure GreenFilling where
   /-- The original finite number of Green cells in this local filling. -/
@@ -1071,7 +1062,6 @@ structure GreenFilling where
   /-- The collapsed occurrences, internal seam pairs and whole-mesh incidence permutation. -/
   incidence : MeshIncidence mesh walk
 
-set_option genInjectivity false in
 /-- Retained pointwise metric, connection and differential data at one unit-interval side point. -/
 structure SidePointMetric {parameter : Rational} (physicalMetric : PhysicalMetric parameter)
     (curve : RationalCurve) (data : curve.Differential) (point : Point Rational) (unit : Rational) where
@@ -1094,7 +1084,6 @@ structure SidePointMetric {parameter : Rational} (physicalMetric : PhysicalMetri
   differential : Metric.Connection.Differential physicalMetric.connection pointData
       partialsRetained connection
 
-set_option genInjectivity false in
 /-- Retained pointwise determinant parameter map, aligned frame and geodesic jet equations. -/
 structure SidePointFrame {parameter : Rational} {physicalMetric : PhysicalMetric parameter}
     {curve : RationalCurve} {data : curve.Differential} (acceleration : data.tangentCurve.Differential)
@@ -1112,7 +1101,6 @@ structure SidePointFrame {parameter : Rational} {physicalMetric : PhysicalMetric
   tangentEq : Geodesic.Source.Framed.TangentEquation data acceleration target
       metricData.connection frame unit
 
-set_option genInjectivity false in
 /-- Retained pointwise metric, connection, frame and geodesic-jet data at one unit-interval side point. -/
 structure SidePointData {parameter : Rational} (physicalMetric : PhysicalMetric parameter)
     (curve : RationalCurve) (data : curve.Differential) (acceleration : data.tangentCurve.Differential)
@@ -1123,7 +1111,6 @@ structure SidePointData {parameter : Rational} (physicalMetric : PhysicalMetric 
   /-- The pointwise aligned frame and framed geodesic jet equations at this side point. -/
   frame : SidePointFrame acceleration target metric
 
-set_option genInjectivity false in
 /-- Retained physical curve, jets, pointwise metric/frame data and intrinsic geodesic programme for one side. -/
 structure ActiveSide {parameter : Rational} (physicalMetric : PhysicalMetric parameter)
     {targetCurve : RationalCurve} (target : Prepared targetCurve 0 1) where
@@ -1146,7 +1133,6 @@ structure ActiveSide {parameter : Rational} (physicalMetric : PhysicalMetric par
   /-- The complete original intrinsic programme observation. -/
   intrinsicObservation : intrinsicProgram.Observation
 
-set_option genInjectivity false in
 /-- Retained three-entry intrinsic, angular, active connection and exterior observation folds. -/
 structure SideFolds
     {intrinsicPrograms : Fin 3 → RefinementProgram}
@@ -1168,7 +1154,6 @@ structure SideFolds
   exteriorWhole : Sum.ObservedFold (fun position => (observations (exterior position)).output)
       (fun position => (observations (exterior position)).geometric) [0, 1, 2]
 
-set_option genInjectivity false in
 /-- Retained positive-curvature, half-period, corner-fold and face-excess heads and readbacks. -/
 structure CornerExcess (areaHead : CoherentNamed) (periodHead : CoherentNamed)
     {programs : Fin 6 → RefinementProgram}
@@ -1195,7 +1180,6 @@ structure CornerExcess (areaHead : CoherentNamed) (periodHead : CoherentNamed)
   /-- The exact original construction equation for the retained excess. -/
   excessOriginal : excess = CoherentNamed.add cornerWhole.value (CoherentNamed.neg half)
 
-set_option genInjectivity false in
 /-- The three rational vertices of a reference triangle. -/
 structure ReferenceVertices where
   /-- The original reference vertex a. -/
@@ -1205,7 +1189,6 @@ structure ReferenceVertices where
   /-- The original reference vertex c. -/
   c : Point Rational
 
-set_option genInjectivity false in
 /-- Positivity laws for the parameter, reference Gram form and parameter-map factor of `ReferenceTriangle`. -/
 structure ReferenceTriangleLaws (parameter : Rational) (form : Gram Rational)
     (change : Pair.ParameterMap Rational form.determinant parameter) : Prop where
@@ -1216,7 +1199,6 @@ structure ReferenceTriangleLaws (parameter : Rational) (form : Gram Rational)
   /-- The genuine original change positive certificate. -/
   changePositive : 0 < change.factor
 
-set_option genInjectivity false in
 /-- Retained oriented reference triangle, Gram form, parameter map and reference frame. -/
 structure ReferenceTriangle (parameter : Rational) where
   /-- The original reference Gram form. -/
@@ -1262,7 +1244,6 @@ theorem changePositive {parameter : Rational} (ref : ReferenceTriangle parameter
 
 end ReferenceTriangle
 
-set_option genInjectivity false in
 /-- Uniform positivity and squared-mixed-entry bounds for the six pointwise coframe forms. -/
 structure CoframeBounds where
   /-- The retained uniform positive lower bound on the leading Gram entry. -/
@@ -1278,7 +1259,6 @@ structure CoframeBounds where
   /-- The retained original ceiling nonnegativity certificate. -/
   ceilingNonnegative : 0 ≤ ceiling
 
-set_option genInjectivity false in
 /-- Retained raw ray curve, matrix image, target preparation, scans and base map for one word slot. -/
 structure RayCurves (parameter : Rational) where
   /-- The original chronological side or exterior ray curve. -/
@@ -1300,7 +1280,6 @@ structure RayCurves (parameter : Rational) where
 
 namespace RayFrame
 
-set_option genInjectivity false in
 /-- Pointwise source, base-map and matrix domains together with the matrix-to-coframe reading on the unit interval. -/
 structure Domains {parameter : Rational} (coframe : Point Rational → Matrix Rational)
     (curves : RayCurves parameter) : Prop where
@@ -1316,7 +1295,6 @@ structure Domains {parameter : Rational} (coframe : Point Rational → Matrix Ra
       (Point.environment (⟨time.val, 0⟩ : Point Rational)) curves.matrix =
         coframe (curves.base.eval (⟨time.val, 0⟩ : Point Rational))
 
-set_option genInjectivity false in
 /-- Retained pointwise metric Gram forms, determinant parameter maps, frames and coframe readbacks. -/
 structure GramFrames {parameter : Rational} (coframe : Point Rational → Matrix Rational)
     (curves : RayCurves parameter) where
@@ -1330,7 +1308,6 @@ structure GramFrames {parameter : Rational} (coframe : Point Rational → Matrix
   frameReading : ∀ time,
       coframe (curves.base.eval (⟨time.val, 0⟩ : Point Rational)) = (frame time).map.matrix
 
-set_option genInjectivity false in
 /-- Retained Gram-entry and parameter-factor scalar functions together with their readbacks and uniform bounds. -/
 structure Coefficients {parameter : Rational} (bounds : CoframeBounds) (form : UnitTime → Gram Rational)
     (change : ∀ time, Pair.ParameterMap Rational (form time).determinant parameter) where
@@ -1349,7 +1326,6 @@ structure Coefficients {parameter : Rational} (bounds : CoframeBounds) (form : U
 
 end RayFrame
 
-set_option genInjectivity false in
 /-- Retained pointwise domain, coframe matrix reading, Gram frame and coefficient bounds for one ray slot. -/
 structure RayFrame {parameter : Rational} (coframe : Point Rational → Matrix Rational)
     (bounds : CoframeBounds) (curves : RayCurves parameter) where
@@ -1431,7 +1407,6 @@ theorem bound (saved : RayFrame coframe bounds curves) (time : UnitTime) :
 
 end RayFrame
 
-set_option genInjectivity false in
 /-- Retained adjacent base-point and scaled ray-chart meetings around the six-slot cycle. -/
 structure RayMeetings {parameter : Rational} (curves : Fin 6 → RayCurves parameter) where
   /-- Adjacent original base maps meet at their endpoints around the six-slot cycle. -/
@@ -1446,7 +1421,6 @@ structure RayMeetings {parameter : Rational} (curves : Fin 6 → RayCurves param
       ⟨rayFactors index * ((curves index).ray.chartPoint 1).x,
         rayFactors index * ((curves index).ray.chartPoint 1).y⟩
 
-set_option genInjectivity false in
 /-- Retained positive reference-triangle scaling factors and value equations for one side and exterior pair. -/
 structure RayFactor {parameter : Rational} (reference : ReferenceTriangle parameter) (position : Fin 3)
     (sideRay exteriorRay : RayCurves parameter) where
@@ -1470,7 +1444,6 @@ structure RayFactor {parameter : Rational} (reference : ReferenceTriangle parame
       Pair.scale exteriorFactor
         ⟨first.x + time * (last.x - first.x), first.y + time * (last.y - first.y)⟩
 
-set_option genInjectivity false in
 /-- Retained six-slot reference-triangle ray geometry, pointwise coframes, bounds and meetings. -/
 structure RayGeometry (parameter : Rational) where
   /-- The oriented reference triangle, Gram form, parameter map and reference frame. -/
@@ -1494,7 +1467,6 @@ structure RayGeometry (parameter : Rational) where
       (fun index => (curves index).raw.traversal.terminal.direction) JacobianTriangle.word
       (curves 0).raw.traversal.initial.direction (curves 0).raw.traversal.initial.direction
 
-set_option genInjectivity false in
 /-- Retained cover-source and chord banks for one prepared coframe image ray. -/
 structure RayCover (parameter : Rational) {curve : RationalCurve} (target : Prepared curve 0 1) where
   /-- The retained original cover interval. -/
@@ -1518,7 +1490,6 @@ structure RayCover (parameter : Rational) {curve : RationalCurve} (target : Prep
   /-- The retained original chord construction for that same source bank. -/
   chords : Chords bank parameter
 
-set_option genInjectivity false in
 /-- Retained cover scan, derivative, raw-expression and angular programme caches for one ray slot. -/
 structure RayCoverReadback {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
     (cover : RayCover parameter target) where
@@ -1542,7 +1513,6 @@ structure RayCoverReadback {parameter : Rational} {curve : RationalCurve} {targe
   /-- The complete original programme observation. -/
   observation : program.Observation
 
-set_option genInjectivity false in
 /-- Retained paired partial derivatives, pivot/transverse polynomials, derivatives and quotient bounds. -/
 structure RayLeafSideData (interval : Interval.Bounds) where
   /-- The retained original paired partial derivatives. -/
@@ -1558,7 +1528,6 @@ structure RayLeafSideData (interval : Interval.Bounds) where
   /-- The retained original quotient value and derivative bounds. -/
   values : Quotient.Values transverse pivot transverseDerivative pivotDerivative interval
 
-set_option genInjectivity false in
 /-- Exact construction equations certifying all retained derivative and coordinate caches of one leaf side. -/
 structure RayLeafSideLaws {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
     (cover : RayCover parameter target) (leaf : Fin cover.leaves.length) (side : Fin 2)
@@ -1578,7 +1547,6 @@ structure RayLeafSideLaws {parameter : Rational} {curve : RationalCurve} {target
   /-- The exact original construction equation for the retained transverse derivative. -/
   transverseDerivative_eq : data.transverseDerivative = Dense.Derivative.derivative data.transverse
 
-set_option genInjectivity false in
 /-- Retained paired derivative and quotient caches for one side of one cover leaf. -/
 structure RayLeafSide {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
     (cover : RayCover parameter target) (leaf : Fin cover.leaves.length) (side : Fin 2) where
@@ -1668,7 +1636,6 @@ theorem transverseDerivativeOriginal {parameter : Rational} {curve : RationalCur
 
 end RayLeafSide
 
-set_option genInjectivity false in
 /-- Admission and scale readback laws for `RayLeaf`. -/
 structure RayLeafLaws {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
     (cover : RayCover parameter target) (leaf : Fin cover.leaves.length)
@@ -1685,7 +1652,6 @@ structure RayLeafLaws {parameter : Rational} {curve : RationalCurve} {target : P
   commonAdmitted : common.Admits (fun time =>
       (⟨2 * radius / (1 + parameter * (-radius + 2 * radius * time) ^ 2), 0⟩ : Canonical))
 
-set_option genInjectivity false in
 /-- Retained observation, chord, paired quotient and common programme caches for one cover leaf. -/
 structure RayLeaf {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
     (cover : RayCover parameter target) (leaf : Fin cover.leaves.length) where
@@ -1736,7 +1702,6 @@ theorem commonAdmitted {parameter : Rational} {curve : RationalCurve} {target : 
 
 end RayLeaf
 
-set_option genInjectivity false in
 /-- Retained leaf-order folds, affine interval normalizations and leaf word for one ray slot. -/
 structure RayNormalization {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
     (cover : RayCover parameter target) (leaves : ∀ leaf : Fin cover.leaves.length, RayLeaf cover leaf)
@@ -1766,7 +1731,6 @@ structure RayNormalization {parameter : Rational} {curve : RationalCurve} {targe
   /-- The exact original construction equation for the retained leaf word. -/
   leafWordOriginal : leafWord = positions.map (fun leaf => (cover.bank.sources.get leaf).program)
 
-set_option genInjectivity false in
 /-- Retained per-leaf radial partitions, cell programmes, tables and programme columns for one ray slot. -/
 structure RayRadialProgramTables {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
     (cover : RayCover parameter target) where
@@ -1783,7 +1747,6 @@ structure RayRadialProgramTables {parameter : Rational} {curve : RationalCurve} 
   cellPrograms : DependentVector fun leaf : Fin cover.leaves.length =>
       VectorData RefinementProgram (parts.get leaf).count
 
-set_option genInjectivity false in
 /-- Exact construction equations for the programme columns, row words and cell list of `RayRadialCells`. -/
 structure RayRadialCellsLaws {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
     (cover : RayCover parameter target) (programTables : RayRadialProgramTables cover)
@@ -1800,7 +1763,6 @@ structure RayRadialCellsLaws {parameter : Rational} {curve : RationalCurve} {tar
   cells_eq : cells = Primitive.wordCells (point := fun point : Canonical => point)
       (starts := cover.chords.first) (finishes := cover.chords.last) programTables.parts cover.chords.positions
 
-set_option genInjectivity false in
 /-- Retained radial-cell partitions, tables, observations and folds for one ray slot. -/
 structure RayRadialCells {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
     (cover : RayCover parameter target) where
@@ -1876,7 +1838,6 @@ theorem cellsOriginal {parameter : Rational} {curve : RationalCurve} {target : P
 
 end RayRadialCells
 
-set_option genInjectivity false in
 /-- Retained initial and terminal canonical endpoint observations and geometric comparisons for one ray. -/
 structure RayEndpoints {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
     (scan : Comparison target.edge parameter) (canonical : Source parameter)
@@ -1890,7 +1851,6 @@ structure RayEndpoints {parameter : Rational} {curve : RationalCurve} {target : 
   /-- The paid original terminal endpoint-to-geometric comparison. -/
   terminalCompared : NamedEquivalent terminal.fold.1.name (PeriodMatrix.geometricNamed terminal.fold.2).name
 
-set_option genInjectivity false in
 /-- Retained canonical period source, programme, view and unit-interval reciprocal for the six-ray word. -/
 structure WordPeriod (parameter : Rational) where
   /-- The retained original unit-interval reciprocal. -/
@@ -1912,7 +1872,6 @@ structure WordPeriod (parameter : Rational) where
   /-- The paid original period-to-geometric comparison. -/
   periodCompared : NamedEquivalent periodView.1.name (PeriodMatrix.geometricNamed periodView.2).name
 
-set_option genInjectivity false in
 /-- Complete per-ray cover, readback, leaf, normalization, radial-cell and endpoint caches for one slot. -/
 structure RaySource {parameter : Rational} (curves : RayCurves parameter) (period : WordPeriod parameter) where
   /-- The retained cover-source and chord banks for this ray slot. -/
@@ -1928,7 +1887,6 @@ structure RaySource {parameter : Rational} (curves : RayCurves parameter) (perio
   /-- The initial and terminal canonical endpoint observations and comparisons. -/
   endpoints : RayEndpoints curves.scan period.canonical period.periodView
 
-set_option genInjectivity false in
 /-- Retained canonical period, six per-ray admitted source bundles and whole word observation fold. -/
 structure RayWord {parameter : Rational} (curves : Fin 6 → RayCurves parameter) where
   /-- The shared canonical period source, programme, view and unit-interval reciprocal. -/
@@ -1939,7 +1897,6 @@ structure RayWord {parameter : Rational} (curves : Fin 6 → RayCurves parameter
   whole : Sum.ObservedFold (fun index => (sources index).readback.observation.output)
       (fun index => (sources index).readback.observation.geometric) JacobianTriangle.word
 
-set_option genInjectivity false in
 /-- Retained cell-side connection admissions, active boundary labels and physical-to-cell side alignment. -/
 structure SideAlignment {parameter : Rational} (filling : GreenFilling)
     (physicalMetric : PhysicalMetric parameter)
@@ -1965,7 +1922,6 @@ structure SideAlignment {parameter : Rational} (filling : GreenFilling)
   connectionObservations : ∀ position,
       (Family.SourceComparison.occurrenceProgram filling.sources.sidePrograms (labels position)).Observation
 
-set_option genInjectivity false in
 /-- Actual retained construction inputs for one face's curvature, intrinsic and corner source comparison.
 
 The six original ray/coframe paths and admitted angular source caches,

@@ -37,7 +37,6 @@ variable {firstPolynomial secondPolynomial : GaussianPolynomial} {firstAmbient s
 variable {firstTrack : WindingOneTrack firstPolynomial firstAmbient}
 variable {secondTrack : WindingOneTrack secondPolynomial secondAmbient}
 
-set_option genInjectivity false in
 /-- Both original isolated root owners with the shared arithmetic cache on their same retained sample programs.
 
 The numerical arithmetic is indexed by the original roots' quantitative

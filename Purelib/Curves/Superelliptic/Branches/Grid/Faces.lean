@@ -28,7 +28,6 @@ variable {sheets : Nat}
   {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
   {higher : 1 < curve.polynomial.natDegree}
 
-set_option genInjectivity false in
 /-- Analytic data on an original branch-grid cell, indexed by its retained branch bank.
 
 A ramified face retains the exact selected-cell identity and the winding-one
@@ -81,7 +80,6 @@ theorem eval_ne_zero_of_ordinary (model : FaceModel bank cell) (ordinary : model
 
 end FaceModel
 
-set_option genInjectivity false in
 /-- One original grid-cell occurrence with its membership and retained analytic model. -/
 structure Face (bank : BranchGrid neighborhoods higher) where
   /-- The original complete cell of the retained affine grid. -/

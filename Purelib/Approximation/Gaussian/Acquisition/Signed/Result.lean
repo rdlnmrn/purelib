@@ -16,7 +16,6 @@ claim that all fractional transformations are undefined.
 
 namespace Purelib.Approximation.Gaussian.Acquisition.Signed.Result
 
-set_option genInjectivity false in
 /-- Mathematical negative and tolerance-relative outcomes remain distinct. This requested-accuracy API has no
 fuel-exhaustion constructor. -/
 inductive OutcomePayload.{u} (readyType : Type u)

@@ -86,7 +86,6 @@ public theorem overlapEndpointSigns (patch : Patch equation box normal) (here : 
   rw [neg_neg, neg_zero] at sign
   exact sign
 
-set_option genInjectivity false in
 /-- Certified room around a common rational observation in both original graph normal coordinates.
 
 Only the two directions changed by the transition require room. The

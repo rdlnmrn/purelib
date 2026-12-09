@@ -24,7 +24,6 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
   {gluing : Gluing owner} {orders : VectorData (LinkOrder owner) vertexCount}
   {inputs : VectorData FaceData faceCount}
 
-set_option genInjectivity false in
 /-- The checked links on a list, or the first original vertex and its failed check. -/
 inductive LinkList (incidence : OccurrenceIncidence gluing)
     (orders : VectorData (LinkOrder owner) vertexCount) (vertices : List (Fin vertexCount)) where
@@ -55,7 +54,6 @@ inductive LinkList (incidence : OccurrenceIncidence gluing)
     | result@(.adjacency _ _) => .rejected vertex result (by subst result; exact id)
     | result@(.endpoints _) => .rejected vertex result (by subst result; exact id)
 
-set_option genInjectivity false in
 /-- Original checked occurrence data and the subdivisions derived from its actual face bank. -/
 structure Surface (gluing : Gluing owner) (orders : VectorData (LinkOrder owner) vertexCount)
     (inputs : VectorData FaceData faceCount) where
@@ -86,7 +84,6 @@ theorem manifold (surface : Surface gluing orders inputs) :
 
 end Surface
 
-set_option genInjectivity false in
 /-- A complete original surface or the exact first failed original check. -/
 inductive SurfacePreparation (gluing : Gluing owner) (orders : VectorData (LinkOrder owner) vertexCount)
     (inputs : VectorData FaceData faceCount) where

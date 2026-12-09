@@ -68,7 +68,6 @@ variable {sheets : Nat} {curve : Curve sheets} {prepared : RootProducts curve}
 
 namespace SourcePayments.Radial
 
-set_option genInjectivity false in
 /-- Actual anchored endpoint programs and their selection in the original bottom-right parameter-root cache.
 
 The complete first header, native width, located coarse row and complete

@@ -29,7 +29,6 @@ open Purelib.Computation
 open Purelib.Computation.Query
 open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2
 
-set_option genInjectivity false in
 /-- A canonical numerical reply retains its exact word, original parser and inverse chart, and ambient enclosure. -/
 structure Reply where
   /-- The exact original affine raw prefix. -/ word : List Bool
@@ -41,7 +40,6 @@ deriving @[expose] DecidableEq
 
 namespace Reply
 
-set_option genInjectivity false in
 /-- One exact Gaussian candidate realizes the original canonical reply at its retained affine parser tail. -/
 structure Candidate (reply : Reply) (point : Basic.Canonical) where
   /-- The supplied exact affine tail in this same original chart. -/ tail : Basic.Canonical
@@ -66,7 +64,6 @@ end Reply
 
 namespace Continuation
 
-set_option genInjectivity false in
 /-- Finite canonical continuation code retains an exact affine cursor and its same complete numerical reply. -/
 structure Code where
   /-- The exact retained affine cursor, including its original parser and inverse chart. -/ cursor :
@@ -78,7 +75,6 @@ namespace Code
 /-- Read the same fixed Gaussian-rational input from the exact retained cursor. -/
 @[expose] def point (code : Code) : Basic.Canonical := code.cursor.point
 
-set_option genInjectivity false in
 /-- A canonical code binds its numerical reply to the same exact cursor, input and terminal convention. -/
 structure Valid (code : Code) : Prop where
   /-- The exact retained cursor has its complete affine representation. -/ cursor : code.cursor.Valid
@@ -218,7 +214,6 @@ end History
 
 end Continuation
 
-set_option genInjectivity false in
 /-- One original canonical exchange has its exact affine reading, prefix payment and strict enclosure accuracy. -/
 structure Realization (entry : Basic.Exchange Cursor.Question Reply) (point : Basic.Canonical) where
   /-- The exact old-chart candidate and complete original representation. -/ candidate : entry.reply.Candidate point
@@ -229,7 +224,6 @@ structure Realization (entry : Basic.Exchange Cursor.Question Reply) (point : Ba
   /-- An original enclosure request pays its same strict positive squared target. -/ accurate :
     ∀ target positive, entry.query.request = .enclosure target positive → entry.reply.ball.radiusSq < target
 
-set_option genInjectivity false in
 /-- Trace readback, uniform box realization, accuracy and consistency laws for an admitted canonical transcript. -/
 structure AdmittedTraceLaws (trace : Basic.Trace Cursor.Question Reply)
     (enclosure : Encoding.Prefix.Enclosure) (realization : enclosure.Realization)
@@ -246,7 +240,6 @@ structure AdmittedTraceLaws (trace : Basic.Trace Cursor.Question Reply)
   /-- Every repeated full path question has an identical complete original numerical reply. -/
   consistent : ∀ left ∈ trace, ∀ right ∈ trace, left.query = right.query → left.reply = right.reply
 
-set_option genInjectivity false in
 /-- History validity, endpoint readback, cursor agreement and trace coverage laws for an admitted transcript. -/
 structure AdmittedHistoryLaws (trace : Basic.Trace Cursor.Question Reply)
     (enclosure : Encoding.Prefix.Enclosure) (realization : enclosure.Realization)
@@ -262,7 +255,6 @@ structure AdmittedHistoryLaws (trace : Basic.Trace Cursor.Question Reply)
   /-- Every recorded or recalled exchange belongs to that same chronological saved request chain. -/
   covered : ∀ entry ∈ trace, entry ∈ history.trace
 
-set_option genInjectivity false in
 /-- One canonical transcript retains a proper uniform realization box and its actual rational survivor. -/
 structure Admitted (trace : Basic.Trace Cursor.Question Reply) where
   /-- The exact final proper prefix enclosure, retaining its original parser and inverse chart. -/

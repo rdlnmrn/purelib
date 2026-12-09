@@ -259,7 +259,6 @@ theorem geometricArcScale_preparation (controls :
   exact FiniteSum.Fin.sumFin_congr (fun i => congrArg (fun slope => 4 * request.preparation.arcScale * (slope + 4)^2)
     (controls.get i).slope_eq)
 
-set_option genInjectivity false in
 /-- A cached quarter-geometric ceiling for the actual prepared arc comparison.
 
 The scale retains its exact coordinate-control readback and dominates the already computed original arc bound. -/

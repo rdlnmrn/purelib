@@ -117,7 +117,6 @@ theorem rational_only_zero_null_vector
   only_zero_null_vector
     rationalSumSquaresSeparate vector null
 
-set_option genInjectivity false in
 /-- The explicit collision between the two square tables used by the finite field proof of Theorem 2. -/
 structure SquareCollision (K : Type*) [Algebra.Field.ExplicitField
   K] where
@@ -163,7 +162,6 @@ end Purelib.Geometry.Quadratic.Space3.NullVectors.SquareCollision
 
 namespace Purelib.Geometry.Quadratic.Space3.NullVectors
 
-set_option genInjectivity false in
 /-- A nonzero null vector stored together with the two finite certificates needed by every downstream use. -/
 structure NonzeroNullVector (K : Type*)
   [Algebra.Field.ExplicitField K] where
@@ -216,7 +214,6 @@ end
 
 namespace Purelib.Geometry.Quadratic.Space3.NullVectors
 
-set_option genInjectivity false in
 /-- Exact constructive input replacing the paper's cardinality argument for a displayed finite field of odd
 characteristic. A presentation supplies the collision calculated for that field rather than globally enumerating all its
 elements. -/

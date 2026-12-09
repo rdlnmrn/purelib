@@ -90,7 +90,6 @@ public def queries_equivalent
   let y := firstToEdge.trans (across.trans lastToEdge.symm)
   exact ⟨x, y⟩
 
-set_option genInjectivity false in
 /-- The two actual original query tuples and their retained paired whole-side comparisons.
 
 Both queries keep their exact leaf/sheet/half and signed clocks alongside

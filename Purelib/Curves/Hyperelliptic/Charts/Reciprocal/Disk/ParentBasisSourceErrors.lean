@@ -212,7 +212,6 @@ variable {edges : List ParameterEdge} {bank :
     Samples numerical plans
     cells evaluated sources planned}
 
-set_option genInjectivity false in
 /-- Sum only the certified cell area discrepancies. Joining polygons and trace origins remain separate obligations in
 the surface comparison. -/
 structure ErrorSum (polygons : SourcePolygons numerical coefficients allowance plans cells evaluated

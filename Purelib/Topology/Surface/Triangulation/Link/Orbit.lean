@@ -1,8 +1,12 @@
 module
 
-public import Purelib.Topology.Surface.Triangulation.Link.Endpoints
-import Purelib.Data.Fin.Bijection.Orbit
-import Purelib.Data.Fin.Check
+import Purelib.Topology.Surface.Triangulation.Link.Endpoints
+public import Purelib.Topology.Surface.Triangulation.Corner
+public import Purelib.Topology.Surface.Triangulation.Incidence
+public import Purelib.Topology.Surface.Triangulation.Link.Preparation
+public import Purelib.Data.Fin.Bijection.Basic
+public import Purelib.Data.Fin.Bijection.Orbit
+public import Purelib.Data.Fin.Check
 import Purelib.Data.List.Map
 import Purelib.Data.List.Nodup
 import Purelib.Data.List.GetD

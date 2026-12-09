@@ -9,7 +9,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Exact
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Geometry.Rational.Plane.Turn.Lifted.Correction
 import Purelib.Data.Rat.Fraction.Literal
-import Purelib.Tactic.Ring
 
 /-!
 # Actual zero-correction product source programs
@@ -63,10 +62,9 @@ private def chart (point : Canonical) (lower : Rational) (positive : 0 < lower)
       rw [possible, Data.Gaussian.Basic.one_mul]
       exact denominator)
     (by
-      intro numerator denominator numeratorPossible denominatorPossible
+      intro numerator numeratorPossible
       change numerator = point at numeratorPossible
-      change denominator = point at denominatorPossible
-      rw [numeratorPossible, denominatorPossible, Data.Gaussian.Basic.one_mul]
+      rw [numeratorPossible, Data.Gaussian.Basic.one_mul]
       exact reduced)
     (Named.exact 0)
 
@@ -110,10 +108,9 @@ private theorem reduced_bound (point : Canonical)
     normSq candidate ≤ bound := by
   rcases Reduction.reduced_possible (Named.exact point) original.chart.factor
     original.chart.denominatorApart possible with
-    ⟨numerator, denominator, numeratorPossible, denominatorPossible, valueEq⟩
+    ⟨numerator, numeratorPossible, valueEq⟩
   change numerator = point at numeratorPossible
-  change denominator = point at denominatorPossible
-  rw [valueEq, numeratorPossible, denominatorPossible, factor, Data.Gaussian.Basic.one_mul]
+  rw [valueEq, numeratorPossible, factor, Data.Gaussian.Basic.one_mul]
   exact reading
 
 /-- Actual first-chart source candidates lie in the retained individual region. -/
@@ -241,7 +238,7 @@ private def productPath := PrimitivePath.cons productEdge (.nil product.output)
 
 /-- The original seed is zero by its actual reduced Horner samples and unchanged correction. -/
 private def seedZero : Equivalence.NamedEquivalent seed.output.name (CoherentNamed.Coherence.exact 0).name :=
-  (Arithmetic.Add.coherentAdd_zero_right _).trans (Primitive.localOutput_zero 1 seed.chart (by decide))
+  Primitive.unitOutput_zero
 
 /-- Actual source FTC and derived product alignment compare the three retained source-program outputs. -/
 def original_product_source : Equivalence.NamedEquivalent productPath.integralSum.name

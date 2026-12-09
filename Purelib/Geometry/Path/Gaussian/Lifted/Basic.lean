@@ -25,7 +25,6 @@ local polynomial integrand models.
 
 namespace Purelib.Geometry.Path.Gaussian.Lifted.Basic
 
-set_option genInjectivity false in
 /-- One displayed point of the base path together with its labelled sheet.
 
 The canonical coordinate and finite sheet label are retained together. Their original carriers provide the endpoint
@@ -36,7 +35,6 @@ structure LiftedPoint (sheets : Nat) where
 
 constructive_injectivity LiftedPoint
 
-set_option genInjectivity false in
 /-- One finite geometric edge and its certified sheet transport.
 
 The original bijection transports the starting sheet to the finishing sheet. The stored equation links that exact
@@ -65,7 +63,6 @@ reversed transport without rebuilding the permutation. -/
 
 end LiftedCell
 
-set_option genInjectivity false in
 /-- A finite path whose dependent endpoints enforce geometric and sheet continuity between consecutive cells.
 
 The empty path retains its original point. Each nonempty path retains one cell and the exact remaining path, with their

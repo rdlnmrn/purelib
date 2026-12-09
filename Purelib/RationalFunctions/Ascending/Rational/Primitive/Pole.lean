@@ -34,7 +34,6 @@ open Purelib.Polynomial.Dense.Gaussian.Factorization
 open Purelib.Polynomial.Dense.Gaussian.LinearFactor
 open Purelib.Algebra.Field (ExplicitField)
 
-set_option genInjectivity false in
 /-- A displayed simple pole retains the original integrand and its exact coefficient realizations.
 
 Both dense tables are the original rational coefficient embedding and
@@ -190,7 +189,6 @@ theorem difference_eval_error {integrand candidate : RationalPolynomial} (comput
 
 end Computation
 
-set_option genInjectivity false in
 /-- A retained primitive computation fails at a computed point inside its original supplied rational interval.
 
 The original integrand, candidate and computation remain indices. Both

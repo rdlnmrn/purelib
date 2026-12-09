@@ -36,7 +36,6 @@ variable {count : Nat}
 
 namespace Coefficients
 
-set_option genInjectivity false in
 /-- Exact scalar and polynomial provenance equations for retained endpoint-chord source coefficient tables. -/
 structure Laws (first last : Fin count → Canonical) (minima : Fin count → Rational)
     (ceilings : VectorData Rational count) (expressions : VectorData RationalPolynomial count)
@@ -62,7 +61,6 @@ structure Laws (first last : Fin count → Canonical) (minima : Fin count → Ra
 
 end Coefficients
 
-set_option genInjectivity false in
 /-- Actual endpoint points and retained pivot floors determine seven original chord-source coefficient tables.
 
 The structure retains each computed table together with its original scalar

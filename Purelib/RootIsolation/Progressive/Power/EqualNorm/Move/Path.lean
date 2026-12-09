@@ -131,7 +131,6 @@ then rebase through a refined common target-polynomial box. -/
       degreeAtLeastTwo small)
       (.nil (Frame.Basic.chamberFrame targetNonzero degree degreeAtLeastTwo)))
 
-set_option genInjectivity false in
 /-- A finite polygonal chain of certified equal-norm parameter moves for `Z^d - w` starting at an
 arbitrary nonzero basepoint `start` and ending at `finish` with the same squared norm. -/
 inductive EqualNormChain (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value) :

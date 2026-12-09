@@ -188,7 +188,6 @@ private theorem sum_changingChords (parent : Patch equation ambient normal)
       change liftedChord parent derivatives grid depth edge + _ = liftedChord parent derivatives grid depth edge + _
       exact congrArg (fun value => liftedChord parent derivatives grid depth edge + value) tail
 
-set_option genInjectivity false in
 /-- Compare the original implicit boundary connection with its exact swept polygon boundary.
 
 The selected polygon comes from the sampled contour or the checked kept

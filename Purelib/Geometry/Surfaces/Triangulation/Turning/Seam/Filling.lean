@@ -82,7 +82,6 @@ abbrev ReverseCache {first last : Corner owner} {path : Incidence.Path surface.i
 
 end Filling
 
-set_option genInjectivity false in
 /-- A finite signed original star filling certifies its exact actual closed seam boundary word.
 
 Word and Transport already own endpoint incidence and metric execution.

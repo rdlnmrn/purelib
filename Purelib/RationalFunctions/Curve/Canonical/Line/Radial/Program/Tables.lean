@@ -90,7 +90,6 @@ abbrev ProgramColumns :=
   {value : DependentVector fun index : Fin count => VectorData RefinementProgram (parts.get index).count //
     ∀ index, value.get index = programs (banks.get index)}
 
-set_option genInjectivity false in
 /-- Six retained columns keep the same original finite radial-bank family as their parent.
 
 The nominal structure retains all six outer column arrays and their per-row

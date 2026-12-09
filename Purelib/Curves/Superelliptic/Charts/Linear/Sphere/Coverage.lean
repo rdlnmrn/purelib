@@ -120,7 +120,6 @@ theorem faceQuery_fan (branch : FanBranch saved point) :
 
 end PointQuery
 
-set_option genInjectivity false in
 /-- A paid named-point query in the original indexed atlas.
 
 The search pays movement from one actual saved y reading. The selected

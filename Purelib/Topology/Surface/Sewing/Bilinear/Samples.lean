@@ -60,7 +60,6 @@ open Purelib.Topology.Surface.Word.ProjectedEdgePairs (ProjectedEdgePairing)
 variable {vertexCount faceCount : Nat} {faces : Fin faceCount → Stokes.OrientedTriangle vertexCount}
   {patch : SewingTree.SewnPatch faces} {leftLocal rightLocal : Fin faceCount → PrimitiveSewing.PrimitiveValues 3}
 
-set_option genInjectivity false in
 /-- Centered two-component primitive readings from two cached samples on one retained cut surface.
 
 The original cut anchor determines both origins, and the complete boundary area is cached with its exact edge-list
