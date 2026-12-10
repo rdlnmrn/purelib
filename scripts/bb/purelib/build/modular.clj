@@ -360,6 +360,7 @@
 (def ^:private umbrella-min-efficiency 0.0)
 (def ^:private modular-max-closure-by-checker {"con-leche" 20000 "con-ron" 20000})
 (def ^:private modular-max-closure 20000)
+(def ^:private modular-per-job-cap 450)
 (def ^:private modular-bytes-per-module-by-checker
   {"con-leche" (* 2200 1024)
    "con-ron" (* 2850 1024)})
@@ -372,7 +373,9 @@
   ([parallel-checkers] (modular-memory-budget parallel-checkers nil nil))
   ([parallel-checkers checker all-checkers]
    (let [avail (or (resources/available-memory) 0)
-         reserve (min (quot avail 3) (* 12 resources/gib))
+         reserve (if (and (= 1 parallel-checkers) (<= avail (* 20 resources/gib)))
+                   (min (quot avail 4) (* 5 (quot resources/gib 2)))
+                   (min (quot avail 3) (* 12 resources/gib)))
          usable (max 0 (- avail reserve))]
      (if (and checker (> (count all-checkers) 1) (> parallel-checkers 1))
        (let [total-bpm (reduce + 0 (map bytes-per-module all-checkers))]
@@ -382,16 +385,12 @@
 (defn- max-modular-closure
   ([checker memory-budget batch-jobs]
    (max-modular-closure checker memory-budget batch-jobs nil))
-  ([checker memory-budget batch-jobs uncached-count]
+  ([checker memory-budget _batch-jobs _uncached-count]
+   ;; `--only-modules` chunks large uncached sets to stay within batch timeouts,
+   ;; so closure planning is bounded by RAM rather than a low-core time cap.
    (let [checker-cap (get modular-max-closure-by-checker (:name checker) modular-max-closure)
-         per-job-cap 450
-         by-memory (max 0 (quot (- memory-budget (* 1 resources/gib)) (bytes-per-module checker)))
-         time-cap (* per-job-cap (max 1 batch-jobs))
-         ;; With `--only-modules`, only uncached modules are type-checked; total closure only bounds RAM.
-         by-time (if (and uncached-count (<= uncached-count time-cap))
-                   checker-cap
-                   (min checker-cap time-cap))]
-     (min by-memory by-time))))
+         by-memory (max 0 (quot (- memory-budget (* 1 resources/gib)) (bytes-per-module checker)))]
+     (min checker-cap by-memory))))
 
 (defn- bitset-set! [^longs bs ^long idx]
   (let [w (unsigned-bit-shift-right idx 6)]
@@ -633,13 +632,12 @@
                   (println (str "modular umbrella fallback: " (.getMessage e))))
                 nil))))))))
 
-(defn- run-modular-batch!
-  [{:keys [lifecycle cache supervisor jobserver slot-semaphore]} checker search-dirs modules {:keys [root closure umbrella? umbrella-name] umbrella-search-dirs :search-dirs} uncached-set batch-jobs parallel-checkers? tracker & [on-started!]]
+(defn- run-modular-batch-once!
+  [{:keys [lifecycle cache supervisor jobserver slot-semaphore]} checker search-dirs modules {:keys [root closure umbrella? umbrella-name] umbrella-search-dirs :search-dirs} uncached-mods batch-jobs parallel-checkers? tracker on-started!]
   (let [root-label (if umbrella? umbrella-name (artifacts/spelling root))
         directory-option (if umbrella?
                            (str "--search-path=" (str/join ":" umbrella-search-dirs))
                            (path-option search-dirs (:directories (modules root))))
-        uncached-mods (filterv uncached-set closure)
         uncached-count (count uncached-mods)
         by-spelling (into {} (map (juxt artifacts/spelling identity)) closure)
         uncached-by-spelling (into {} (map (juxt artifacts/spelling identity)) uncached-mods)
@@ -729,6 +727,31 @@
                 (assoc item :committed true :pass-digest sha)
                 item))
             passes))))
+
+(defn- run-modular-batch!
+  [opts checker search-dirs modules {:keys [closure] :as batch} uncached-set batch-jobs parallel-checkers? tracker verify! & [on-started!]]
+  (let [uncached-mods (filterv uncached-set closure)
+        chunk-cap (* modular-per-job-cap (max 1 batch-jobs))
+        commit-chunk! (fn [pairs]
+                        (if (seq pairs)
+                          (do
+                            (verify!)
+                            (let [committed (commit-passes! (mapv second pairs))]
+                              (mapv (fn [[m _] item] [m item]) pairs committed)))
+                          []))]
+    (if (<= (count uncached-mods) chunk-cap)
+      (commit-chunk!
+        (run-modular-batch-once! opts checker search-dirs modules batch uncached-mods
+                                 batch-jobs parallel-checkers? tracker on-started!))
+      (let [chunks (vec (partition-all chunk-cap uncached-mods))]
+        (into []
+              (mapcat (fn [idx chunk]
+                        (commit-chunk!
+                          (run-modular-batch-once! opts checker search-dirs modules batch (vec chunk)
+                                                   batch-jobs parallel-checkers? tracker
+                                                   (when (zero? idx) on-started!)))))
+              (range (count chunks))
+              chunks)))))
 
 (defn- run-graph-checks!
   [check-options checkers search-dirs owners graph-roots public-inputs graph-incarnation order edges subprocess-budget]
@@ -879,7 +902,7 @@
      :umbrella-dirs @dirs}))
 
 (defn- run-checker-batches!
-  [check-options checker search-dirs modules batches conc per-batch-jobs parallel-checkers? uncached-all tracker batches-started]
+  [check-options checker search-dirs modules batches conc per-batch-jobs parallel-checkers? uncached-all tracker batches-started verify!]
   (cond
     (empty? batches) []
 
@@ -890,7 +913,7 @@
       (try
         (loop [bs batches, uncached uncached-all, acc []]
           (if-let [batch (first bs)]
-            (let [pairs (run-modular-batch! check-options checker search-dirs modules batch uncached per-batch-jobs parallel-checkers? tracker signal!)
+            (let [pairs (run-modular-batch! check-options checker search-dirs modules batch uncached per-batch-jobs parallel-checkers? tracker verify! signal!)
                   covered (set (map first pairs))]
               (recur (rest bs) (apply disj uncached covered) (into acc pairs)))
             acc))
@@ -916,7 +939,7 @@
                                      (recur))))]
                       (if (empty? mine)
                         (recur acc)
-                        (let [pairs (run-modular-batch! check-options checker search-dirs modules batch mine per-batch-jobs parallel-checkers? tracker signal!)]
+                        (let [pairs (run-modular-batch! check-options checker search-dirs modules batch mine per-batch-jobs parallel-checkers? tracker verify! signal!)]
                           (recur (into acc pairs)))))
                     acc))
                 (finally (signal!)))))]
@@ -934,7 +957,7 @@
         unplanned-leftover (sort-tasks-longest-first
                              modules
                              (filterv (fn [[m _]] (not (planned-covered m))) missing-for-checker))
-        batch-pairs (run-checker-batches! check-options checker search-dirs modules batches conc per-batch-jobs parallel-checkers? uncached-all tracker batches-started)
+        batch-pairs (run-checker-batches! check-options checker search-dirs modules batches conc per-batch-jobs parallel-checkers? uncached-all tracker batches-started verify!)
         committed-batch-outcomes (if (seq batch-pairs)
                                    (do
                                      (verify!)
@@ -991,7 +1014,7 @@
             (doseq [d umbrella-dirs]
               (try (fs/delete-tree d) (catch Exception _ nil)))))))))
 
-(defn- check! [lifecycle {:keys [root tool-root search-dir roots cache receipt jobs shard graph-only no-graph reuse-only quiet progress mode] :as options}]
+(defn- check! [lifecycle {:keys [root tool-root search-dir roots cache receipt jobs shard graph-only no-graph reuse-only quiet progress mode checker] :as options}]
   (let [cache (or cache (fs/path root ".lake/verification/modular"))
         mode (or mode "auto")
         passes-present? (has-dir-entries? cache "passes")
@@ -1012,10 +1035,19 @@
         public-inputs (artifacts/digest (mapv #(vector % (first (:parts (modules %)))) by-name))
         graph-incarnation (artifacts/digest (mapv #(:incarnation (modules %)) by-name))
         edges (transduce (map #(count (:imports %))) + (vals modules))
-        checkers (mapv (fn [[checker pin]]
-                         (let [installed (runtime! (tools/installed root checker pin) cache)]
+        all-pins (tools/pins tool-root)
+        selected-pins (if checker
+                        (let [matched (filterv #(= checker (name (first %))) all-pins)]
+                          (artifacts/require! (= 1 (count matched))
+                                              (str "unknown --checker " (pr-str checker)
+                                                   " (expected one of: " (str/join ", " (map (comp name first) all-pins)) ")"))
+                          matched)
+                        all-pins)
+        checkers (mapv (fn [[checker-name pin]]
+                         (let [installed (runtime! (tools/installed root checker-name pin) cache)]
                            (assoc installed :key (checker-key installed))))
-                       (tools/pins tool-root))
+                       selected-pins)
+        checker-label (str/join " and " (map :name checkers))
         verify! (fn [] (artifacts/verify! graph) (run! verify-checker! checkers))
         run-graph! #(run-graph-checks! check-options checkers search-dirs owners graph-roots
                                        public-inputs graph-incarnation order edges subprocess-budget)]
@@ -1030,7 +1062,7 @@
              :passes (->> graph-passes (map #(artifacts/digest (:pass %))) sort vec)}
             verify!))
         (when-not quiet
-          (println (str "Verified import graph (" (count order) " modules, " edges " edges) with con-leche and con-ron. Reused "
+          (println (str "Verified import graph (" (count order) " modules, " edges " edges) with " checker-label ". Reused "
                         (count (filter :reused graph-passes)) " of " (count graph-passes) " graph checks."))))
       (let [tasks (vec (for [module order, checker checkers] [module checker]))
             selected (if-let [[k n] shard]
@@ -1091,7 +1123,7 @@
                   verify!))
               (when tracker ((:finish! tracker)))
               (when-not quiet
-                (println (str "Verified " (count order) " modules with con-leche and con-ron. Reused "
+                (println (str "Verified " (count order) " modules with " checker-label ". Reused "
                               (count (filter :reused outcomes)) " of " (count tasks) " module checks."))))))))))
 
 (defn -main [& args]
@@ -1116,6 +1148,7 @@
                                           :quiet {:coerce :boolean}
                                           :progress {:coerce :int}
                                           :mode {:coerce :string :default "auto"}
+                                          :checker {:coerce :string}
                                           :cache {}}})
               modules (if-let [manifest (:manifest opts)]
                         (do (artifacts/require! (empty? args) "provide a manifest or positional modules")

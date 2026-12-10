@@ -9,7 +9,7 @@ import Std.Sync.Semaphore
 open System Lake DSL
 
 package purelib where
-  version := v!"4.1.1"
+  version := v!"4.1.2"
   builtinLint? := true
   -- These weak options apply to project modules, including Core-only sources.
   -- See docs/linting.md for the selected policies and intentional exclusions.
@@ -1557,15 +1557,15 @@ private def startModularPipeline (pkg : Package) (directory : FilePath) (startSt
               modify fun s => { s with activeChild := none }
       IO.sleep 2000
 
-/-- Run both pinned modular proof checkers against one elaborated artifact graph in parallel. -/
+/-- Run pinned modular proof checker(s) against one elaborated artifact graph in parallel. -/
 private def modularAudit (pkg : Package) (modules : Array Module) (label : String)
-    (after : Job Unit := Job.pure ()) : FetchM (Job FilePath) := do
+    (after : Job Unit := Job.pure ()) (checker? : Option String := none) : FetchM (Job FilePath) := do
   let directory := pkg.lakeDir / "verification" / "modular" / label
   let request := directory / "modules"
   let output := directory / "result.json"
   let noBuild ← getNoBuild
   let pipelineDisabled := (← IO.getEnv "PURELIB_DISABLE_MODULAR_PIPELINE") == some "1"
-  let wantPipeline := !noBuild && !pipelineDisabled && label == "full" && modules.size > 512 && (← verificationThreads) >= 16
+  let wantPipeline := !noBuild && !pipelineDisabled && checker?.isNone && label == "full" && modules.size > 512 && (← verificationThreads) >= 16
   let startStamp : Option IO.FS.SystemTime ←
     if wantPipeline then do
       let stampPath := directory / ".pipeline-start"
@@ -1604,6 +1604,9 @@ private def modularAudit (pkg : Package) (modules : Array Module) (label : Strin
     let args := #[
       "--supervisor", (sysroot / "bin/purelib-supervise").toString,
       "--jobs", toString modularJobs, "--receipt", output.toString, "--manifest", request.toString] ++ searches
+    let args := match checker? with
+      | some name => args ++ #["--checker", name]
+      | none => args
     let args := if noBuild then args.push "--reuse-only" else args
     let args := if progressSteps > 0 then args ++ #["--progress", toString progressSteps] else args
     let env ← artifactEnvironment
@@ -1618,6 +1621,16 @@ private def modularAudit (pkg : Package) (modules : Array Module) (label : Strin
 target verifyModular pkg : FilePath := do
   let modules ← (← (pkg.facet `verificationModules).fetch).await
   modularAudit pkg modules "full"
+
+/-- Independently check all configured project artifacts with `con-leche`. -/
+target verifyModularConLeche pkg : FilePath := do
+  let modules ← (← (pkg.facet `verificationModules).fetch).await
+  modularAudit pkg modules "con-leche" (checker? := some "con-leche")
+
+/-- Independently check all configured project artifacts with `con-ron`. -/
+target verifyModularConRon pkg : FilePath := do
+  let modules ← (← (pkg.facet `verificationModules).fetch).await
+  modularAudit pkg modules "con-ron" (checker? := some "con-ron")
 
 /-- Read the artifact and executable jobs registered in this Lake invocation. -/
 private def buildStoreSnapshot : FetchM BuildStore :=

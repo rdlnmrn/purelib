@@ -91,10 +91,13 @@ standalone targets (each also runnable individually):
   `con-ron`) over the resolved compiled artifact graph (including private parts
   and generated declarations), with live progress (`modular:graph`,
   `modular:k/16`), automatic `--modular` (with `--only-modules=FILE` partial
-  filtering) vs `--module` selection within host RAM and watchdog limits,
-  concurrent checker execution on large hosts (`>= 64` cores), and root-agnostic
-  completion-driven `--no-graph` pre-check waves on large rebuild tails
-  (disableable with `PURELIB_DISABLE_MODULAR_PIPELINE=1`).
+  filtering and chunking for small-runner timeouts) vs `--module` selection
+  within host RAM and watchdog limits, concurrent checker execution on large
+  hosts (`>= 64` cores), and root-agnostic completion-driven `--no-graph`
+  pre-check waves on large rebuild tails (disableable with
+  `PURELIB_DISABLE_MODULAR_PIPELINE=1`). `verifyModularConLeche` and
+  `verifyModularConRon` run one pinned checker individually while sharing
+  `.lake/verification/modular/passes/`.
 - `verifyTooling` — Clojure tooling suite in one supervised controller with
   reusable parallel worker JVMs, longest-case-first scheduling, and live
   per-case progress (`tooling:<suite>/<case>` + `tooling:summary`).
@@ -291,16 +294,15 @@ For scoped construction or execution diagnostics (which disable pass reuse):
 
 Verification manifests live under `.lake/verification/`. GitHub Actions CI
 (`.github/workflows/lean-ci.yml`) runs checked Lake on pushes to `master`,
-non-draft PRs targeting `master`, and manual dispatches. One matrix job runs
-`verifyAxioms verifyTooling verifyModules` followed by `verifyRegressions`
+non-draft PRs targeting `master`, and manual dispatches. First, the `build` job
+runs `verifyAxioms verifyTooling verifyModules` followed by `verifyRegressions`
 (using one worker on runners with four or fewer CPUs so each native regression
-mode gets dedicated CPU time within its watchdog); the other matrix job runs
-`verifyModular`. The final `Build and audit` job requires both matrix jobs to
-succeed. Each job saves the checked SDK, pinned checkers, and its own validated
-Lean/proof checkpoints after passing, and uploads logs and timings under
+mode gets dedicated CPU time within its watchdog) and caches the built Lean
+artifacts. Once `build` succeeds, a two-job `modular` matrix runs
+`verifyModularConLeche` and `verifyModularConRon` in parallel, restoring the
+exact compiled artifacts from `build` (with no redundant Lean compilation) plus
+each checker's own modular pass cache (saved even on timeout so partial cold
+progress is retained). The final `Build and audit` job requires `build` and both
+modular checker jobs to succeed. Each job saves the checked SDK and pinned
+checker installations after setup, and uploads logs and timings under
 `.lake/verification/full/`, `.lake/module-times/`, and `.lake/ci-logs/`.
-It saves the checked SDK and pinned checker installations after their setup
-steps succeed, and saves the Lean build and proof checkpoints after full
-verification succeeds. It uploads available records under
-`.lake/verification/full/`, `.lake/module-times/`, and `.lake/ci-logs/`,
-including setup output and disk usage.

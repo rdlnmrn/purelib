@@ -81,7 +81,7 @@ while (($#)); do
         if ((build)); then
           target=1
           case "$arg" in
-            verify|verifyRequested|verifyModules|verifyRegressions|verifyAxioms|verifyModular|verifyTooling|verifySelectedAxioms|verifySelectedModular)
+            verify|verifyRequested|verifyModules|verifyRegressions|verifyAxioms|verifyModular|verifyModularConLeche|verifyModularConRon|verifyTooling|verifySelectedAxioms|verifySelectedModular)
               full=1 ;;
           esac
         elif [[ $arg == build ]]; then

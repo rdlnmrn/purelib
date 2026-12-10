@@ -158,3 +158,13 @@ fi
   --jobs 2 --no-graph --mode modular -- ModularFixture.Left ModularFixture.Leaf |
   rg 'Verified 2 modules.*Reused 0 of 4 module checks'
 check after-wave.json --mode auto | rg 'Verified 3 modules.*Reused 4 of 6 module checks'
+
+rm -rf .lake/verification/modular/passes
+if check bad-checker.json --checker unknown > bad-checker.log 2>&1; then
+  echo "modular checking accepted unknown --checker" >&2
+  exit 1
+fi
+rg -q 'unknown --checker' bad-checker.log
+check only-leche.json --checker con-leche --mode modular | rg 'Verified 3 modules with con-leche\. Reused 0 of 3 module checks'
+check only-ron.json --checker con-ron --mode modular | rg 'Verified 3 modules with con-ron\. Reused 0 of 3 module checks'
+check combined-from-checkers.json --reuse-only | rg 'Verified 3 modules with con-leche and con-ron\. Reused 6 of 6 module checks'
